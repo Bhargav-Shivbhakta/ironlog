@@ -1,0 +1,21 @@
+request: today-b-suites-mxyp378p by builder
+PASS 135s #1 node features/todo/door-check.js
+FAIL 162s #2 node tools/test/today-shell.js
+    FAIL no control cut off on any page: page 3 cut off: diet "Ate breakfast, 437 kcal" | page 6 cut off: cook "Serve"
+    FAIL no control cut off on any page: page 3 cut off: diet "Ate breakfast, 437 kcal" | page 6 cut off: cook "Serve"
+PASS 13s #3 node tools/test/today-new-persist.js
+FAIL 176s #4 node tools/test/today-new-pages.js
+    FAIL Larger text: every page fits its screen ( 7 pages)
+    FAIL preset balanced: 6 pages at normal text (Larger text: 7, expected 8), every page fits [precision]
+    FAIL preset compact: 5 pages at normal text (Larger text: 7, expected 7), every page fits [precision]
+    FAIL preset focus: 6 pages at normal text (Larger text: 7, expected 8), every page fits [precision]
+    FAIL Larger text: every page fits its screen ( 7 pages)
+    FAIL preset balanced: 6 pages at normal text (Larger text: 7, expected 8), every page fits [almanac]
+    FAIL preset compact: 5 pages at normal text (Larger text: 7, expected 7), every page fits [almanac]
+    FAIL preset focus: 6 pages at normal text (Larger text: 7, expected 8), every page fits [almanac]
+PASS 138s #5 node tools/test/today-pages.js
+FAIL 116s #6 node tools/test/today-cards.js
+    FAIL 1440 click .day-card [data-act^="day.done"]
+FAIL 437s #7 node tools/test/today-looks.js
+    FAIL 390 voice: locator.fill: Timeout 30000ms exceeded.
+    FAIL 1440 voice: locator.fill: Timeout 30000ms exceeded.

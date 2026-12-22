@@ -1,0 +1,134 @@
+$ node tools/test/today-looks.js
+ ok  390 theme midnight: applied
+ ok  390 sheet midnight: contrast (21 texts)
+ ok  390 settings midnight: contrast (23 texts)
+ ok  390 today midnight: contrast (24 texts)
+ ok  390 theme sepia: applied
+ ok  390 sheet sepia: contrast (21 texts)
+ ok  390 settings sepia: contrast (23 texts)
+ ok  390 today sepia: contrast (24 texts)
+ ok  390 theme p-Teal-light: applied
+ ok  390 sheet p-Teal-light: contrast (33 texts)
+ ok  390 settings p-Teal-light: contrast (23 texts)
+ ok  390 today p-Teal-light: contrast (24 texts)
+ ok  390 theme p-Rose-dark: applied
+ ok  390 sheet p-Rose-dark: contrast (29 texts)
+ ok  390 settings p-Rose-dark: contrast (23 texts)
+ ok  390 today p-Rose-dark: contrast (24 texts)
+ ok  390 theme glass: applied
+ ok  390 sheet glass: contrast (19 texts)
+ ok  390 settings glass: contrast (23 texts)
+ ok  390 today glass: contrast (24 texts)
+ ok  390 glass colour, opacity and blur are saved {"c1":"#336699","op":12,"blur":10}
+ ok  390 glass reset
+ ok  390 reset to defaults removes the theme
+ ok  390 the theme is saved on the account (dark)
+ ok  390 color-scheme switches live (dark, only light)
+ ok  390 Only me and Shared take a tap with a toast just shown
+ ok  390 light wallpaper preset applied
+ ok  390 settings wallpaper light: contrast (23 texts)
+ ok  390 today wallpaper light: contrast (24 texts)
+ ok  390 dark wallpaper preset applied
+ ok  390 settings wallpaper dark: contrast (23 texts)
+ ok  390 today wallpaper dark: contrast (22 texts)
+ ok  390 uploaded photo is the wallpaper
+ ok  390 settings photo: contrast (23 texts)
+ ok  390 photo stays after reload
+ ok  390 photo removed
+ ok  390 matched pair sets both colours
+ ok  390 colours sheet: contrast (20 texts)
+ ok  390 their colour by hex (they gave edit)
+ ok  390 my colour
+ ok  390 "let them change my colour" sets only my colour switch (true,none; false,none)
+ ok  390 without edit their colour is locked
+ ok  390 colours locked: contrast (20 texts)
+ ok  390 voice: AI off state with no key
+ ok  390 voice AI off: contrast (14 texts)
+ FAIL 390 voice: locator.fill: Timeout 30000ms exceeded.
+ ok  390 automations: master switch
+ ok  390 automations: pause for today
+ ok  390 automations: rule mode
+ ok  390 automations: Check now (Everything is up to date)
+ ok  390 automations: Undo (Undone)
+ ok  390 household: a full one offers no Invite and says so
+ ok  390 household: remove the partner
+ ok  390 household: invite code shown
+ ok  390 sharing invite: contrast (10 texts)
+ ok  390 household: leave
+ ok  390 household: a wrong code is refused
+ ok  390 household: join with the code
+ ok  390 household: start a new one
+ ok  390: no JS errors 
+ ok  1440 theme midnight: applied
+ ok  1440 sheet midnight: contrast (21 texts)
+ ok  1440 settings midnight: contrast (47 texts)
+ ok  1440 today midnight: contrast (127 texts)
+ ok  1440 theme sepia: applied
+ ok  1440 sheet sepia: contrast (21 texts)
+ ok  1440 settings sepia: contrast (47 texts)
+ ok  1440 today sepia: contrast (127 texts)
+ ok  1440 theme p-Teal-light: applied
+ ok  1440 sheet p-Teal-light: contrast (44 texts)
+ ok  1440 settings p-Teal-light: contrast (47 texts)
+ ok  1440 today p-Teal-light: contrast (127 texts)
+ ok  1440 theme p-Rose-dark: applied
+ ok  1440 sheet p-Rose-dark: contrast (37 texts)
+ ok  1440 settings p-Rose-dark: contrast (47 texts)
+ ok  1440 today p-Rose-dark: contrast (127 texts)
+ ok  1440 theme glass: applied
+ ok  1440 sheet glass: contrast (25 texts)
+ ok  1440 settings glass: contrast (47 texts)
+ ok  1440 today glass: contrast (127 texts)
+ ok  1440 glass colour, opacity and blur are saved {"c1":"#336699","op":12,"blur":10}
+ ok  1440 glass reset
+ ok  1440 reset to defaults removes the theme
+ ok  1440 the theme is saved on the account (dark)
+ ok  1440 color-scheme switches live (dark, only light)
+ ok  1440 Only me and Shared take a tap with a toast just shown
+ ok  1440 light wallpaper preset applied
+ ok  1440 settings wallpaper light: contrast (47 texts)
+ ok  1440 today wallpaper light: contrast (127 texts)
+ ok  1440 dark wallpaper preset applied
+ ok  1440 settings wallpaper dark: contrast (47 texts)
+ ok  1440 today wallpaper dark: contrast (125 texts)
+ ok  1440 uploaded photo is the wallpaper
+ ok  1440 settings photo: contrast (47 texts)
+ ok  1440 photo stays after reload
+ ok  1440 photo removed
+ ok  1440 matched pair sets both colours
+ ok  1440 colours sheet: contrast (25 texts)
+ ok  1440 their colour by hex (they gave edit)
+ ok  1440 my colour
+ ok  1440 "let them change my colour" sets only my colour switch (true,none; false,none)
+ ok  1440 without edit their colour is locked
+ ok  1440 colours locked: contrast (30 texts)
+ ok  1440 voice: AI off state with no key
+ ok  1440 voice AI off: contrast (16 texts)
+ FAIL 1440 voice: locator.fill: Timeout 30000ms exceeded.
+ ok  1440 automations: master switch
+ ok  1440 automations: pause for today
+ ok  1440 automations: rule mode
+ ok  1440 automations: Check now (Everything is up to date)
+ ok  1440 automations: Undo (Undone)
+ ok  1440 household: a full one offers no Invite and says so
+ ok  1440 household: remove the partner
+ ok  1440 household: invite code shown
+ ok  1440 sharing invite: contrast (10 texts)
+ ok  1440 household: leave
+ ok  1440 household: a wrong code is refused
+ ok  1440 household: join with the code
+ ok  1440 household: start a new one
+ ok  1440: no JS errors 
+ ok  door today: saved theme and look before any app code (dark rgb(18, 52, 86))
+ ok  door budget/: saved theme and look before any app code (dark rgb(18, 52, 86))
+ ok  door chores/: saved theme and look before any app code (dark rgb(18, 52, 86))
+ ok  door diet/: saved theme and look before any app code (dark rgb(18, 52, 86))
+ ok  door grocery/: saved theme and look before any app code (dark rgb(18, 52, 86))
+ ok  door pledge/: saved theme and look before any app code (dark rgb(18, 52, 86))
+ ok  door schedule/: saved theme and look before any app code (dark rgb(18, 52, 86))
+ ok  door skin/: saved theme and look before any app code (dark rgb(18, 52, 86))
+ ok  door todo/: saved theme and look before any app code (dark rgb(18, 52, 86))
+ ok  door training/: saved theme and look before any app code (dark rgb(18, 52, 86))
+RESULT: FAIL (2)
+
+
