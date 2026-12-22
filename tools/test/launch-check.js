@@ -17,7 +17,7 @@ const ROOT = A.ROOT, argv = process.argv.slice(2), val = (k) => { const i = argv
 const OUT = path.resolve(val('--out') || '/home/claude/work/launch');
 const LINES = {
   A1: 'Nothing lost', A2: 'Taps', A3: 'Phone and laptop', A4: 'Navigation', A5: 'Readable', A6: 'Accessible', A7: 'Words', A8: 'Undo', A9: 'Sharing',
-  A10: 'Speed', A11: 'Offline', A12: 'Safe', A13: 'Old data', A14: 'Automated', A15: '10 out of 10', A16: 'No double information', A17: 'One design system' };
+  A10: 'Speed', A11: 'Offline (own controls)', A11s: 'Offline (shell: nav, search, weather, settings)', A12: 'Safe', A13: 'Old data', A14: 'Automated', A15: '10 out of 10', A16: 'No double information', A17: 'One design system' };
 const MANUAL = {
   A1: ['Pick every control of the original page (apps/<app>.html or gym/) and click its new home (control-by-control table in features/<app>/README.md)', 'Any control dropped: the CEO decision is in docs/DECISIONS.md'],
   A3: ['Laptop page looks like the approved mockup (compare the 1024/1440 screenshots below)'],
@@ -33,7 +33,7 @@ const MANUAL = {
   A15: ['Every Must and Should in docs/product/<app>-ten.md is built', 'Every gap from the competitor research is closed (docs/ratings/market/)', 'A fresh rater scores 10 on every measure in docs/ratings/METRICS.md', 'Side by side against EVERY competing app in the category'],
   A16: ['No scan exists yet: on every screen, each fact, person, control and number appears once', 'The profile is only in the nav, never in a header', 'A banner never repeats what a widget below it shows'],
 };
-const AUTO = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A9', 'A11', 'A12', 'A13', 'A14', 'A17'];
+const AUTO = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A9', 'A11', 'A11s', 'A12', 'A13', 'A14', 'A17'];
 const q = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'";
 const L = (line, run) => ({ line, run });
 
@@ -66,6 +66,7 @@ function jobsFor(app, only) {
 function sharedJobs(only) {
   const J = [];
   if (!only || only.includes('A4')) J.push({ key: 'shared-a4', app: '*', minutes: 20, cmds: [L('A4', 'node tools/test/nav-check.js')] });
+  if (!only || only.includes('A11s')) J.push({ key: 'shared-a11-shell', app: '*', minutes: 15, cmds: [L('A11s', 'node tools/test/launch/a11-offline.js today --shell')] });
   if (!only || only.includes('A9')) J.push({ key: 'shared-a9-rules', app: '*', minutes: 25, cmds: [L('A9', 'cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf \'{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}\' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub "node --test --test-concurrency=1 *.test.js"')] });
   return J;
 }
@@ -121,6 +122,29 @@ function fromConsole(state) {
 }
 const failLines = (file) => { try { return fs.readFileSync(file, 'utf8').split('\n').filter((l) => /^\s*(FAIL|not ok|TIMEOUT|ERROR)\b/.test(l)).map((l) => l.trim().slice(0, 220)); } catch { return []; } };
 
+// A2: for every failed job, which step stopped and on which control, so a builder can act. The tap counter says the job, the width, the
+// taps done before it stopped and the error kind; the step is the first one of that kind reached after that many counted taps (job file).
+const TP = require('./lib/taps');
+function a2Steps(app, state) {
+  const out = [];
+  for (const j of state.jobs.filter((x) => x.app === app && x.done)) j.cmds.forEach((c, i) => {
+    if (c.line !== 'A2') return; const r = j.res[i + 1]; if (!r || r.status === 'PASS') return;
+    const file = (c.run.match(/jobs\/([\w.-]+\.json)/) || [])[1]; let jobs = []; try { jobs = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/test/jobs', file), 'utf8')); } catch {}
+    const lines = j.via === 'console' ? r.fails || [] : failLines(path.join(j.dir, i + 1 + '.log'));
+    if (r.status === 'TIMEOUT') out.push({ file, job: '(whole file)', where: '', step: '', ctl: '', err: `timed out after ${j.minutes} min` });
+    for (const l of lines) {
+      const m = l.match(/^FAIL (\w+) (\d+) \| (daily|weekly) +(\d+) taps? +\| (.*?) \| (.*)$/); if (!m) { if (/JS errors/.test(l)) out.push({ file, job: '(page)', where: '', step: '', ctl: '', err: l.slice(0, 160) }); continue; }
+      const [, look, w, , n, name, err] = m, job = jobs.find((x) => x.name === name), kind = /locator\.click/.test(err) ? ['click', 'type'] : /locator\.fill/.test(err) ? ['fill'] : /waitFor/.test(err) ? ['expect'] : null;
+      let step = '', ctl = '';
+      if (job && kind) { let t = 0; const hits = []; job.steps.forEach((st, k) => { if (kind.some((x) => st[x] != null) && t === +n) hits.push(k); if (TP.isTap(st)) t++; });
+        if (hits.length) { const st = job.steps[hits[0]], v = st.click ?? (st.type || st.fill || [])[0] ?? st.expect; step = `step ${hits[0] + 1} of ${job.steps.length} (${kind.find((x) => st[x] != null)})` + (hits.length > 1 ? `; if that one ran, one of steps ${hits.slice(1).map((h) => h + 1).join(', ')}` : ''); ctl = typeof v === 'string' ? v : JSON.stringify(v); } }
+      else if (!kind) step = 'count'; 
+      out.push({ file, job: name, where: `${look} ${w}`, step, ctl, err: err.slice(0, 120) });
+    }
+  });
+  const seen = new Set(); return out.filter((x) => { const k = x.file + x.job + x.step + x.err; if (seen.has(k)) return false; seen.add(k); return true; });
+}
+
 function report(state) {
   fs.mkdirSync(OUT, { recursive: true });
   const table = {};
@@ -141,10 +165,10 @@ function report(state) {
           if (!r.j.done) continue;
           const log = path.join(r.j.dir, r.i + '.log'), rel = path.relative(OUT, log), con = r.j.via === 'console';
           ev.push(con ? `[${r.j.key}#${r.i} ${res[k]}](${r.j.url}) (console only)` : `[${r.j.key}#${r.i} ${res[k]}](${rel})`);
-          if (res[k] !== 'PASS') why.push(...(con ? ((r.j.res[r.i] || {}).fails || []) : failLines(log)).filter((l) => r.j.app !== '*' || new RegExp('\\b' + app + '\\b', 'i').test(l) || line === 'A4').slice(0, 4));
+          if (res[k] !== 'PASS') why.push(...(con ? ((r.j.res[r.i] || {}).fails || []) : failLines(log)).filter((l) => r.j.app !== '*' || new RegExp('\\b' + app + '\\b', 'i').test(l) || line === 'A4' || line === 'A11s').slice(0, 4));
           if (res[k] === 'TIMEOUT') why.push(`${r.j.key}#${r.i}: timed out after ${r.j.minutes} min`);
         }
-        const shots = [...new Set(runs.filter((r) => r.j.done).map((r) => r.j.dir))].flatMap((d) => { try { return fs.readdirSync(path.join(d, 'shots')).filter((f) => f.startsWith(app) || line === 'A4').map((f) => `[${f}](${path.relative(OUT, path.join(d, 'shots', f))})`); } catch { return []; } });
+        const shots = [...new Set(runs.filter((r) => r.j.done).map((r) => r.j.dir))].flatMap((d) => { try { return fs.readdirSync(path.join(d, 'shots')).filter((f) => f.startsWith(app) || line === 'A4' || (line === 'A11s' && f.startsWith('shell'))).map((f) => `[${f}](${path.relative(OUT, path.join(d, 'shots', f))})`); } catch { return []; } });
         ev.push(...shots.slice(0, 12));
       }
       if (!status) continue;
@@ -156,6 +180,9 @@ function report(state) {
       'PASS / FAIL come from scripts run on GitHub (logs linked). MANUAL lines need a person; the checklist says what. A PASS row with a checklist still needs those items ticked for the line to be done.', '',
       '| Line | | Result | Evidence | Why (first fails) |', '|---|---|---|---|---|'];
     for (const r of rows) md.push(`| ${r.line} | ${LINES[r.line]} | **${r.status}** | ${r.ev.join(' ') || '-'} | ${r.why.map((w) => w.replace(/\|/g, '/')).join('<br>') || '-'} |`);
+    const a2 = a2Steps(app, state);
+    if (a2.length) { md.push('', '## A2: jobs that stopped (what to fix)', '', 'The step is worked out from the job file: the first step of the failing kind after the taps the counter had done. "count" = the job ran but needs more taps than declared or than the limit.', '', '| Job file | Job | Run | Step | Control not found | Error |', '|---|---|---|---|---|---|');
+      for (const x of a2) md.push(`| ${x.file} | ${String(x.job).replace(/\|/g, '/')} | ${x.where} | ${x.step} | ${x.ctl ? '`' + x.ctl.replace(/\|/g, '\\|').replace(/`/g, "'") + '`' : '-'} | ${x.err.replace(/\|/g, '/')} |`); }
     md.push('', '## Checklist for MANUAL lines and the parts scripts cannot see', '');
     for (const r of rows) if (r.manual.length) md.push(`**${r.line} ${LINES[r.line]}** (${r.status})`, ...r.manual.map((m) => `- [ ] ${m.replace(/<app>/g, app)}`), '');
     fs.writeFileSync(path.join(OUT, `${app}${state.brk ? '-break' : ''}.md`), md.join('\n') + '\n');
@@ -182,7 +209,9 @@ async function waitAll(state, file, limitMin) {
   if (argv.includes('--report')) {   // several rounds (comma-separated state files) are merged into one report
     const fl = val('--report').split(','), ss = fl.map((f) => JSON.parse(fs.readFileSync(f, 'utf8')));
     if (!argv.includes('--no-fetch')) { ss.forEach(collect); if (!argv.includes('--no-console')) ss.forEach(fromConsole); } ss.forEach((s, i) => fs.writeFileSync(fl[i], JSON.stringify(s, null, 1)));
-    const m = { ...ss[0], id: ss.map((s) => s.id).join('+'), apps: [...new Set(ss.flatMap((s) => s.apps))], jobs: ss.flatMap((s) => s.jobs) };
+    // a later round replaces an earlier job of the same key (a rerun); jobs only in the earlier round are kept
+    const byKey = new Map(); ss.forEach((s) => s.jobs.forEach((j) => { if (!j.error) byKey.set(j.key, j); }));
+    const m = { ...ss[0], id: ss.map((s) => s.id).join('+'), apps: [...new Set(ss.flatMap((s) => s.apps))], jobs: [...byKey.values()] };
     if (ss.some((s) => s.only && !s.brk)) m.only = null;
     console.log(report(m)); const left = m.jobs.filter((j) => j.sha && !j.done).length; console.log(`${m.jobs.length - left}/${m.jobs.length} jobs back`); return;
   }

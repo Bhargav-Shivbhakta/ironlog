@@ -44,11 +44,14 @@ jobs:
           [ -f out/summary.txt ] || { mkdir -p out; echo "RUNNER: no summary (setup failed)" > out/summary.txt; }
       - uses: actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3 # v4.3.1
         with: { name: results, path: out, retention-days: 3 }
+      # screenshots also kept as their own run artifact (14 days), so they survive even if publishing to ci-results fails
+      - uses: actions/upload-artifact@5d5d22a31266ced268874388b861e4b58bb5c2f3 # v4.3.1
+        with: { name: shots, path: out/shots, retention-days: 14, if-no-files-found: ignore }
   publish:
     needs: run
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     permissions:
       contents: write
     steps:
@@ -65,12 +68,24 @@ jobs:
           NAME="${REF#ci/}"
           [ -f res/summary.txt ] || { mkdir -p res; echo "RUNNER: no results" > res/summary.txt; }
           URL="https://x-access-token:${TOKEN}@github.com/${REPO}.git"
-          for i in 1 2 3 4 5 6; do
-            rm -rf rb
-            if git clone -q --depth 1 --branch ci-results "$URL" rb 2>/dev/null; then :; else git init -q rb && git -C rb checkout -q -b ci-results && git -C rb remote add origin "$URL"; fi
-            mkdir -p "rb/results/$NAME/$SHA" && cp -r res/. "rb/results/$NAME/$SHA/"
-            git -C rb config user.name hub-ci; git -C rb config user.email hub-ci@users.noreply.github.com
-            git -C rb add -A && git -C rb commit -qm "results $NAME ${SHA:0:7}" && git -C rb push -q origin ci-results && break
-            sleep $((i*5))
+          # Many checks finish at once (launch-check --all sends ~150) and ci-results is large (screenshots): re-cloning it for every try took
+          # ~45 s, so another publish nearly always landed first and all 6 tries failed (2026-12-22: 136 of 188 results lost). Now each try
+          # fetches only the newest tip (depth 1, no checkout), adds this run's files to it with a private index (plumbing, seconds), and
+          # pushes; on a reject it waits a growing, random time (jitter) and tries again, up to 20 times.
+          git init -q rb && git -C rb remote add origin "$URL"
+          git -C rb config user.name hub-ci; git -C rb config user.email hub-ci@users.noreply.github.com
+          export GIT_INDEX_FILE="$PWD/rb/.git/pub-index"
+          ok=0
+          for i in $(seq 1 20); do
+            rm -f "$GIT_INDEX_FILE"; parent=""
+            if git -C rb fetch -q --depth 1 origin ci-results 2>/dev/null; then parent=$(git -C rb rev-parse FETCH_HEAD); git -C rb read-tree "$parent";
+            elif git -C rb ls-remote --exit-code --heads origin ci-results >/dev/null 2>&1; then sleep $((RANDOM % 10 + 1)); continue; fi
+            (cd res && find . -type f | sed 's|^\./||') | while read -r f; do printf '100644 %s\tresults/%s/%s/%s\n' "$(git -C rb hash-object -w "../res/$f")" "$NAME" "$SHA" "$f"; done | git -C rb update-index --add --index-info
+            tree=$(git -C rb write-tree)
+            commit=$(git -C rb commit-tree "$tree" ${parent:+-p "$parent"} -m "results $NAME ${SHA:0:7}")
+            if git -C rb push -q origin "$commit:refs/heads/ci-results"; then ok=1; break; fi
+            sleep $(( (i < 6 ? i : 6) * 3 + RANDOM % 15 ))
           done
-          git -C rb push -q origin --delete "$REF" || true
+          unset GIT_INDEX_FILE
+          # the ci/ branch is deleted only once the results are on ci-results; otherwise it stays, so the run can be found and published again
+          if [ "$ok" = 1 ]; then git -C rb push -q origin --delete "$REF" || true; else echo "::warning::results of $NAME not published after 20 tries; ci/$NAME kept, results are in this run's artifacts"; fi

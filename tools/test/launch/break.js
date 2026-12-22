@@ -30,6 +30,7 @@ const B = {
   A9: () => { sub('features/view-only.js', 'export function allowed(app, act, may) {', 'export function allowed(app, act, may) { return true;'); sub('features/view-only.js', 'export function strip(el, app, may) {', 'export function strip(el, app, may) { return;'); sub('features/view-only.js', 'export const editable = (app, may) =>', 'export const editable = (app, may) => true || '); },
   // the service worker caches nothing
   A11: () => { for (const f of ['app/sw.js', 'sw.js']) if (A.exists(f)) fs.writeFileSync(R(f), "self.addEventListener('install', () => self.skipWaiting()); self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim())); self.addEventListener('fetch', () => {});\n"); },
+  A11s: () => B.A11(),
   // a personal email and a safety claim in the app's code (built here, so no such text is ever in the repo)
   A12: () => fs.writeFileSync(R(`features/${app}/zz-lc-break.js`), `export const who = '${['pat', 'person'].join('.')}${'@'}${['mailbox', 'lc', 'net'].join('-').replace(/-net$/, '.net')}';\nexport const say = '${'This is safe ' + 'to eat'}';\n`),
   // the copier changes one field of every record of this app

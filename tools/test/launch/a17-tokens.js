@@ -39,6 +39,7 @@ for (const f of A.files(app)) {
 const by = {}; for (const h of hits) by[h.kind] = (by[h.kind] || 0) + 1;
 const files = {}; for (const h of hits) files[h.f] = (files[h.f] || 0) + 1;
 console.log(`info ${app}: ${tokens.size} kit tokens; ${A.files(app).length} files scanned`);
+const live = A.files(app, { live: true }); if (live.length) console.log(`info ${app}: live old-Hub files, not counted (untouchable): ${live.join(' ')}`);
 if (unknown.size) console.log(`info ${app}: var(--x) names not in design/tokens.css (app-local or kit-component vars; check they map to a token): ${[...unknown].slice(0, 15).join(' ')}`);
 for (const [f, n] of Object.entries(files).sort((a, b) => b[1] - a[1]).slice(0, verbose ? 999 : 12)) console.log(`  ${n}\t${f}`);
 for (const h of hits.slice(0, verbose ? 1e9 : 25)) console.log(`  ${h.f}:${h.line} ${h.kind}: ${h.decl}`);

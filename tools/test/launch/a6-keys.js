@@ -50,7 +50,7 @@ const active = (p) => p.evaluate(() => { const e = document.activeElement; retur
       const acts2 = await p.evaluate(() => [...document.querySelectorAll('[data-act]')].filter((e) => e.getClientRects().length && !/^(open\||nav\||lay\.)/.test(e.dataset.act)).slice(0, 4).map((e) => e.dataset.act));
       const long = [];
       for (const a of acts2) {
-        await p.evaluate((x) => { const e = [...document.querySelectorAll('[data-act]')].find((y) => y.dataset.act === x); e && e.click(); }, a); await p.waitForTimeout(60);
+        await p.evaluate((x) => { const e = [...document.querySelectorAll('[data-act]')].find((y) => y.dataset.act === x); e && e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window })); }, a); await p.waitForTimeout(60);
         long.push(...(await p.evaluate(() => document.getAnimations().filter((x) => x.playState === 'running' && (x.effect && x.effect.getComputedTiming().duration) > 1).map((x) => x.animationName || x.transitionProperty || 'animation'))));
         await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       }
