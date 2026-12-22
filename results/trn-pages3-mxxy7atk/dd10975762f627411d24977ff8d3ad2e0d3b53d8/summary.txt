@@ -1,0 +1,5 @@
+request: trn-pages3-mxxy7atk by builder
+PASS 628s #1 node tools/test/training-pages-check.js --widths 390,820,1440 --larger
+PASS 277s #2 node tools/test/training-taps.js tools/test/jobs/training-pages.json --page app/training/index.html --widths 390,820,1440
+PASS 139s #3 node tools/test/training-pages-check.js --widths 390,820 --looks precision --larger --long
+PASS 208s #4 node tools/test/training-pages-check.js --widths 390,1440 --themes dark

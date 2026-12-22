@@ -1,0 +1,8 @@
+$ node tools/test/training-pages-check.js --widths 390,820 --looks precision --larger --long
+precision light 390 | PASS
+precision light 390 +Larger | PASS
+precision light 820 | PASS
+precision light 820 +Larger | PASS
+RESULT: PASS over 64 states
+
+
