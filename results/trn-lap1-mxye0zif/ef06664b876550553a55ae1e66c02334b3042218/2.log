@@ -1,0 +1,1068 @@
+$ node --test features/training/*.test.js engines/training/test/*.test.js
+TAP version 13
+# Subtest: old meta ids -> the ids the app reads, shapes unchanged; other meta docs keep meta-<id>
+ok 1 - old meta ids -> the ids the app reads, shapes unchanged; other meta docs keep meta-<id>
+  ---
+  duration_ms: 1.683919
+  type: 'test'
+  ...
+# Subtest: restored settings are what the app reads: units, warm-ups, order
+ok 2 - restored settings are what the app reads: units, warm-ups, order
+  ---
+  duration_ms: 0.837592
+  type: 'test'
+  ...
+# Subtest: saveSet: one tap adds a set to the session record (fixed id), emits workout.saved
+ok 3 - saveSet: one tap adds a set to the session record (fixed id), emits workout.saved
+  ---
+  duration_ms: 19.661455
+  type: 'test'
+  ...
+# Subtest: finishWorkout appends a session, sums sessionDurationSec (as the old app) and emits workout.finished
+ok 4 - finishWorkout appends a session, sums sessionDurationSec (as the old app) and emits workout.finished
+  ---
+  duration_ms: 8.797631
+  type: 'test'
+  ...
+# Subtest: last time, PR, records, strength series and next session from stored history
+ok 5 - last time, PR, records, strength series and next session from stored history
+  ---
+  duration_ms: 6.775722
+  type: 'test'
+  ...
+# Subtest: check-in: saved as one record per date, readiness reads it, event emitted
+ok 6 - check-in: saved as one record per date, readiness reads it, event emitted
+  ---
+  duration_ms: 9.45628
+  type: 'test'
+  ...
+# Subtest: cardio: random-id records, cardio.saved carries id and date
+ok 7 - cardio: random-id records, cardio.saved carries id and date
+  ---
+  duration_ms: 1.4104
+  type: 'test'
+  ...
+# Subtest: plan from the stored plan record; swap a day and go back; custom exercises
+ok 8 - plan from the stored plan record; swap a day and go back; custom exercises
+  ---
+  duration_ms: 5.340667
+  type: 'test'
+  ...
+# Subtest: recovery: weekly volume, back-to-back days, split and tonnage from stored sessions; overlap with planned moves
+ok 9 - recovery: weekly volume, back-to-back days, split and tonnage from stored sessions; overlap with planned moves
+  ---
+  duration_ms: 3.709435
+  type: 'test'
+  ...
+# Subtest: streak from check-ins and sessions
+ok 10 - streak from check-ins and sessions
+  ---
+  duration_ms: 2.765997
+  type: 'test'
+  ...
+# Subtest: partner view: refused without a share, works with one, never writes
+ok 11 - partner view: refused without a share, works with one, never writes
+  ---
+  duration_ms: 23.158834
+  type: 'test'
+  ...
+# Subtest: plan-core gives the same phases, workouts and warm-up items as plan.js, taper weeks included
+ok 12 - plan-core gives the same phases, workouts and warm-up items as plan.js, taper weeks included
+  ---
+  duration_ms: 27.594444
+  type: 'test'
+  ...
+# Subtest: the default rule and the deloads are the same in progression-core and progression.js; the other rules come only with progression.js
+ok 13 - the default rule and the deloads are the same in progression-core and progression.js; the other rules come only with progression.js
+  ---
+  duration_ms: 2.879819
+  type: 'test'
+  ...
+# golden body comparisons so far: 25468
+# golden body comparisons so far: 27468
+# Subtest: golden cardio: kcal and steps per machine, speed, incline, split sessions, watch numbers
+ok 14 - golden cardio: kcal and steps per machine, speed, incline, split sessions, watch numbers
+  ---
+  duration_ms: 128.305108
+  type: 'test'
+  ...
+# Subtest: golden steps breakdown: every text and total, for sessions with and without watch numbers
+ok 15 - golden steps breakdown: every text and total, for sessions with and without watch numbers
+  ---
+  duration_ms: 4836.8038
+  type: 'test'
+  ...
+# Subtest: golden cardio entry: the saved shape equals the live save-cardio form handler
+ok 16 - golden cardio entry: the saved shape equals the live save-cardio form handler
+  ---
+  duration_ms: 6.578047
+  type: 'test'
+  ...
+# Subtest: golden energy ring: age, BMR, burned, percent, net, copy, empty state
+ok 17 - golden energy ring: age, BMR, burned, percent, net, copy, empty state
+  ---
+  duration_ms: 2184.383837
+  type: 'test'
+  ...
+# Subtest: golden medals + shelf text + heatmap + session chart (zone UTC)
+ok 18 - golden medals + shelf text + heatmap + session chart (zone UTC)
+  ---
+  duration_ms: 1843.210056
+  type: 'test'
+  ...
+# Subtest: golden medals + shelf text + heatmap + session chart (zone America/Chicago)
+ok 19 - golden medals + shelf text + heatmap + session chart (zone America/Chicago)
+  ---
+  duration_ms: 1449.22244
+  type: 'test'
+  ...
+# golden dashboard comparisons: 3135
+# Subtest: golden today targets: bar rows, edited targets, per-phase edits, week counts, plain rows (TRN-031/032)
+ok 20 - golden today targets: bar rows, edited targets, per-phase edits, week counts, plain rows (TRN-031/032)
+  ---
+  duration_ms: 533.551594
+  type: 'test'
+  ...
+# Subtest: target numbers and edits (TRN-031/032)
+ok 21 - target numbers and edits (TRN-031/032)
+  ---
+  duration_ms: 19.282047
+  type: 'test'
+  ...
+# Subtest: golden goal rings: percent, full, 1.2k numbers, order, empty text (TRN-028)
+ok 22 - golden goal rings: percent, full, 1.2k numbers, order, empty text (TRN-028)
+  ---
+  duration_ms: 555.875071
+  type: 'test'
+  ...
+# Subtest: golden tiles: programme day, phase text, latest weight and to-go (TRN-029)
+ok 23 - golden tiles: programme day, phase text, latest weight and to-go (TRN-029)
+  ---
+  duration_ms: 1647.65784
+  type: 'test'
+  ...
+# Subtest: golden progress numbers: totals, weight trend, cardio totals, weekly charts (TRN-162/168/169)
+ok 24 - golden progress numbers: totals, weight trend, cardio totals, weekly charts (TRN-162/168/169)
+  ---
+  duration_ms: 1624.615369
+  type: 'test'
+  ...
+# golden history/csv comparisons so far: 1834
+# Subtest: golden history view: rows, filters, sort, week groups, open state, dropdown options
+ok 25 - golden history view: rows, filters, sort, week groups, open state, dropdown options
+  ---
+  duration_ms: 1150.670794
+  type: 'test'
+  ...
+# Subtest: golden CSV: cell escaping and the three exports (text, row count, file name) with every filter
+ok 26 - golden CSV: cell escaping and the three exports (text, row count, file name) with every filter
+  ---
+  duration_ms: 2914.600785
+  type: 'test'
+  ...
+# Subtest: golden delete rows: ops (before/after), confirm words, trash items for daily, workout, bulk and single cardio sessions
+ok 27 - golden delete rows: ops (before/after), confirm words, trash items for daily, workout, bulk and single cardio sessions
+  ---
+  duration_ms: 4904.003003
+  type: 'test'
+  ...
+# golden history/csv/edit comparisons total: 7162
+# Subtest: golden delete week: ops, counts, message numbers, trash items
+ok 28 - golden delete week: ops, counts, message numbers, trash items
+  ---
+  duration_ms: 1738.204031
+  type: 'test'
+  ...
+# Subtest: golden trash: trim policy, labels, restore writes (whole document and single cardio session)
+ok 29 - golden trash: trim policy, labels, restore writes (whole document and single cardio session)
+  ---
+  duration_ms: 130.17288
+  type: 'test'
+  ...
+# Subtest: golden edits: daily, workout and cardio edit forms give the same ops and error messages
+ok 30 - golden edits: daily, workout and cardio edit forms give the same ops and error messages
+  ---
+  duration_ms: 14149.623208
+  type: 'test'
+  ...
+# golden history comparisons: 11643
+# Subtest: golden history: exKey, effort label, lastTimeText
+ok 31 - golden history: exKey, effort label, lastTimeText
+  ---
+  duration_ms: 10.935225
+  type: 'test'
+  ...
+# Subtest: golden history: lastExerciseLog, priorSets, prFor over 60 histories x many exercises and dates
+ok 32 - golden history: lastExerciseLog, priorSets, prFor over 60 histories x many exercises and dates
+  ---
+  duration_ms: 390.818659
+  type: 'test'
+  ...
+# Subtest: golden history: strengthSeries equals the data the live Strength chart draws
+ok 33 - golden history: strengthSeries equals the data the live Strength chart draws
+  ---
+  duration_ms: 44.412438
+  type: 'test'
+  ...
+# readiness cases 1717
+# golden misc comparisons total: 10184
+# Subtest: golden readiness: 4 inputs, every combination incl. missing values
+ok 34 - golden readiness: 4 inputs, every combination incl. missing values
+  ---
+  duration_ms: 27.07248
+  type: 'test'
+  ...
+# Subtest: golden lift kcal, check-in record (adherence and habits dropped)
+ok 35 - golden lift kcal, check-in record (adherence and habits dropped)
+  ---
+  duration_ms: 25.510751
+  type: 'test'
+  ...
+# Subtest: golden rest suggestion, fmtSec, plates
+ok 36 - golden rest suggestion, fmtSec, plates
+  ---
+  duration_ms: 55.46973
+  type: 'test'
+  ...
+# Subtest: golden streak: workoutStreak equals the live workoutStreakFor (zone UTC)
+ok 37 - golden streak: workoutStreak equals the live workoutStreakFor (zone UTC)
+  ---
+  duration_ms: 54.468964
+  type: 'test'
+  ...
+# Subtest: golden streak: workoutStreak equals the live workoutStreakFor (zone Asia/Kolkata)
+ok 38 - golden streak: workoutStreak equals the live workoutStreakFor (zone Asia/Kolkata)
+  ---
+  duration_ms: 56.800739
+  type: 'test'
+  ...
+# Subtest: golden streak: workoutStreak equals the live workoutStreakFor (zone America/Los_Angeles)
+ok 39 - golden streak: workoutStreak equals the live workoutStreakFor (zone America/Los_Angeles)
+  ---
+  duration_ms: 50.397869
+  type: 'test'
+  ...
+# Subtest: golden next-time tip equals the live finish-sheet suggestion (gym-v2.js collect)
+ok 40 - golden next-time tip equals the live finish-sheet suggestion (gym-v2.js collect)
+  ---
+  duration_ms: 25.538081
+  type: 'test'
+  ...
+# Subtest: golden misc total
+ok 41 - golden misc total
+  ---
+  duration_ms: 0.338731
+  type: 'test'
+  ...
+# golden muscles comparisons so far: 4760
+# golden muscles comparisons so far: 9520
+# golden muscles comparisons so far: 14280
+# Subtest: golden muscles: group, volume, overlap, back-to-back, split, tonnage (zone UTC)
+ok 42 - golden muscles: group, volume, overlap, back-to-back, split, tonnage (zone UTC)
+  ---
+  duration_ms: 702.028042
+  type: 'test'
+  ...
+# Subtest: golden muscles: group, volume, overlap, back-to-back, split, tonnage (zone America/New_York)
+ok 43 - golden muscles: group, volume, overlap, back-to-back, split, tonnage (zone America/New_York)
+  ---
+  duration_ms: 604.710212
+  type: 'test'
+  ...
+# Subtest: golden muscles: group, volume, overlap, back-to-back, split, tonnage (zone Pacific/Auckland)
+ok 44 - golden muscles: group, volume, overlap, back-to-back, split, tonnage (zone Pacific/Auckland)
+  ---
+  duration_ms: 562.772656
+  type: 'test'
+  ...
+# Subtest: golden muscles: more than 8 groups fold into Other like the live split chart
+ok 45 - golden muscles: more than 8 groups fold into Other like the live split chart
+  ---
+  duration_ms: 11.928104
+  type: 'test'
+  ...
+# golden plan comparisons: 5917
+# Subtest: golden plan: phaseFor, deloadFor, active, resolve, warmupFor, suryaFor on every date from before the plan to after its end
+ok 46 - golden plan: phaseFor, deloadFor, active, resolve, warmupFor, suryaFor on every date from before the plan to after its end
+  ---
+  duration_ms: 61.664351
+  type: 'test'
+  ...
+# Subtest: golden plan: a plan with no phases builds nothing, like the live engine
+ok 47 - golden plan: a plan with no phases builds nothing, like the live engine
+  ---
+  duration_ms: 0.834324
+  type: 'test'
+  ...
+# Subtest: golden start-date override: program, phases, hero text, tagline and brand shift together (TRN-030/221)
+ok 48 - golden start-date override: program, phases, hero text, tagline and brand shift together (TRN-030/221)
+  ---
+  duration_ms: 69.604615
+  type: 'test'
+  ...
+# Subtest: golden hidden exercises: hidden / visible, load pruning (TRN-081)
+ok 49 - golden hidden exercises: hidden / visible, load pruning (TRN-081)
+  ---
+  duration_ms: 197.187882
+  type: 'test'
+  ...
+# Subtest: hide / restore (click handlers in the live code are inline, so these are unit tests that copy their lines; source guards below catch drift)
+ok 50 - hide / restore (click handlers in the live code are inline, so these are unit tests that copy their lines; source guards below catch drift)
+  ---
+  duration_ms: 0.758053
+  type: 'test'
+  ...
+# Subtest: golden warm-up ticks: saved per date, empty removes, old dates pruned (TRN-082)
+ok 51 - golden warm-up ticks: saved per date, empty removes, old dates pruned (TRN-082)
+  ---
+  duration_ms: 256.578634
+  type: 'test'
+  ...
+# Subtest: golden units per exercise and tile order (TRN-070/076)
+ok 52 - golden units per exercise and tile order (TRN-070/076)
+  ---
+  duration_ms: 428.14931
+  type: 'test'
+  ...
+# Subtest: tile drag move: copies the live splice lines (inline in the pointer handler, so a unit test; source guard below)
+ok 53 - tile drag move: copies the live splice lines (inline in the pointer handler, so a unit test; source guard below)
+  ---
+  duration_ms: 0.664809
+  type: 'test'
+  ...
+# Subtest: golden Period-mode set and cardio note (TRN-061/084)
+ok 54 - golden Period-mode set and cardio note (TRN-061/084)
+  ---
+  duration_ms: 6.908759
+  type: 'test'
+  ...
+# golden session comparisons: 5806
+# Subtest: golden backup: isSafeDocId, parseBackup (new and old format, bad entries), summary and batches, export payload
+ok 55 - golden backup: isSafeDocId, parseBackup (new and old format, bad entries), summary and batches, export payload
+  ---
+  duration_ms: 56.599531
+  type: 'test'
+  ...
+# Subtest: golden live session: open/resume/replace state, kv round trip, memory fallback
+ok 56 - golden live session: open/resume/replace state, kv round trip, memory fallback
+  ---
+  duration_ms: 673.853362
+  type: 'test'
+  ...
+# Subtest: golden saving rules: log one exercise, save workout (guard, incomplete, session append)
+ok 57 - golden saving rules: log one exercise, save workout (guard, incomplete, session append)
+  ---
+  duration_ms: 1895.655126
+  type: 'test'
+  ...
+# Subtest: addSession builds the entry finishLiveSession passes in, and the day total
+ok 58 - addSession builds the entry finishLiveSession passes in, and the day total
+  ---
+  duration_ms: 0.28999
+  type: 'test'
+  ...
+# Subtest: golden rest timer: display text every second, finish, state kept and cleared, +15 s, restore after reload, chip text
+ok 59 - golden rest timer: display text every second, finish, state kept and cleared, +15 s, restore after reload, chip text
+  ---
+  duration_ms: 3153.246485
+  type: 'test'
+  ...
+# Subtest: floor mode rest adjust and hint
+ok 60 - floor mode rest adjust and hint
+  ---
+  duration_ms: 0.300239
+  type: 'test'
+  ...
+# Subtest: draft store: unsaved session survives a "crash" (new store on the same kv), is cleared on save, old drafts pruned
+ok 61 - draft store: unsaved session survives a "crash" (new store on the same kv), is cleared on save, old drafts pruned
+  ---
+  duration_ms: 2.750457
+  type: 'test'
+  ...
+# Subtest: start override: saved, read back, null when never set
+ok 62 - start override: saved, read back, null when never set
+  ---
+  duration_ms: 6.319731
+  type: 'test'
+  ...
+# Subtest: targets: an edit is saved only above zero, read back, per-phase on a fixed plan, rows and rings
+ok 63 - targets: an edit is saved only above zero, read back, per-phase on a fixed plan, rows and rings
+  ---
+  duration_ms: 4.504918
+  type: 'test'
+  ...
+# Subtest: hidden exercises: this day only, for good, restore, old "once" entries pruned
+ok 64 - hidden exercises: this day only, for good, restore, old "once" entries pruned
+  ---
+  duration_ms: 4.02855
+  type: 'test'
+  ...
+# Subtest: warm-up ticks: saved per date, cleared when empty, old dates dropped
+ok 65 - warm-up ticks: saved per date, cleared when empty, old dates dropped
+  ---
+  duration_ms: 2.181677
+  type: 'test'
+  ...
+# Subtest: units per exercise and tile order
+ok 66 - units per exercise and tile order
+  ---
+  duration_ms: 1.7595
+  type: 'test'
+  ...
+# Subtest: progress numbers: totals, weight trend, cardio totals and weekly charts
+ok 67 - progress numbers: totals, weight trend, cardio totals and weekly charts
+  ---
+  duration_ms: 4.17889
+  type: 'test'
+  ...
+# (node:4095) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/training/programme.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 50 or more ready programmes, each valid, each move in the library with the kit's equipment
+ok 68 - 50 or more ready programmes, each valid, each move in the library with the kit's equipment
+  ---
+  duration_ms: 16.026435
+  type: 'test'
+  ...
+# Subtest: pick: by equipment, goal and days a week, closest days first
+ok 69 - pick: by equipment, goal and days a week, closest days first
+  ---
+  duration_ms: 0.367566
+  type: 'test'
+  ...
+# Subtest: set types: untyped = working, warm-ups do not count
+ok 70 - set types: untyped = working, warm-ups do not count
+  ---
+  duration_ms: 2.445068
+  type: 'test'
+  ...
+# Subtest: RPE and RIR
+ok 71 - RPE and RIR
+  ---
+  duration_ms: 0.440982
+  type: 'test'
+  ...
+# Subtest: estimated 1RM: Epley, Brzycki, Lombardi, caps, RPE
+ok 72 - estimated 1RM: Epley, Brzycki, Lombardi, caps, RPE
+  ---
+  duration_ms: 0.324926
+  type: 'test'
+  ...
+# Subtest: supersets: blocks, play order, rest only after a round, suggestion after 3 repeats
+ok 73 - supersets: blocks, play order, rest only after a round, suggestion after 3 repeats
+  ---
+  duration_ms: 0.870112
+  type: 'test'
+  ...
+# Subtest: auto progression: double (default)
+ok 74 - auto progression: double (default)
+  ---
+  duration_ms: 1.093719
+  type: 'test'
+  ...
+# Subtest: auto progression: readiness, stalls, linear, %1RM, RPE, +10% cap
+ok 75 - auto progression: readiness, stalls, linear, %1RM, RPE, +10% cap
+  ---
+  duration_ms: 2.058447
+  type: 'test'
+  ...
+# Subtest: stall count: sessions without a better estimated max
+ok 76 - stall count: sessions without a better estimated max
+  ---
+  duration_ms: 0.522344
+  type: 'test'
+  ...
+# Subtest: nextTimeTip is the live rule
+ok 77 - nextTimeTip is the live rule
+  ---
+  duration_ms: 0.151343
+  type: 'test'
+  ...
+# Subtest: rest timer: start, remaining, +15 s, done, restore after a reload
+ok 78 - rest timer: start, remaining, +15 s, done, restore after a reload
+  ---
+  duration_ms: 0.556899
+  type: 'test'
+  ...
+# Subtest: plates: owned plates and bar
+ok 79 - plates: owned plates and bar
+  ---
+  duration_ms: 0.554664
+  type: 'test'
+  ...
+# Subtest: streak: best streak and compare
+ok 80 - streak: best streak and compare
+  ---
+  duration_ms: 0.891182
+  type: 'test'
+  ...
+# Subtest: progress: medals, one-time new tier, heatmap, session chart
+ok 81 - progress: medals, one-time new tier, heatmap, session chart
+  ---
+  duration_ms: 42.640016
+  type: 'test'
+  ...
+# Subtest: energy ring and steps from stored body stats, check-in, cardio and session time
+ok 82 - energy ring and steps from stored body stats, check-in, cardio and session time
+  ---
+  duration_ms: 5.852691
+  type: 'test'
+  ...
+# Subtest: history delete with undo, week delete, recently deleted, restore, purge
+ok 83 - history delete with undo, week delete, recently deleted, restore, purge
+  ---
+  duration_ms: 13.872681
+  type: 'test'
+  ...
+# Subtest: bin keeps 30 days and the newest 50
+ok 84 - bin keeps 30 days and the newest 50
+  ---
+  duration_ms: 3.692964
+  type: 'test'
+  ...
+# Subtest: edits: workout set changed, blank row dropped, half row refused; daily and cardio edit
+ok 85 - edits: workout set changed, blank row dropped, half row refused; daily and cardio edit
+  ---
+  duration_ms: 4.85957
+  type: 'test'
+  ...
+# Subtest: CSV: export then import round trip; Strong and Hevy files; hostile cells
+ok 86 - CSV: export then import round trip; Strong and Hevy files; hostile cells
+  ---
+  duration_ms: 4.441569
+  type: 'test'
+  ...
+# Subtest: backup: the old file format is only read (one-time import); there is no backup writer; bad files, cancel
+ok 87 - backup: the old file format is only read (one-time import); there is no backup writer; bad files, cancel
+  ---
+  duration_ms: 4.293403
+  type: 'test'
+  ...
+# Subtest: drafts, live session and rest timers are on the tools through the device store
+ok 88 - drafts, live session and rest timers are on the tools through the device store
+  ---
+  duration_ms: 0.886563
+  type: 'test'
+  ...
+# (node:4116) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/training/automations.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the rules are registered with ids, modes and an Undo
+ok 89 - the rules are registered with ids, modes and an Undo
+  ---
+  duration_ms: 52.194277
+  type: 'test'
+  ...
+# Subtest: low readiness proposes an easier week; accepting adds it to the plan and Undo removes it
+ok 90 - low readiness proposes an easier week; accepting adds it to the plan and Undo removes it
+  ---
+  duration_ms: 52.960736
+  type: 'test'
+  ...
+# Subtest: Sunday summary is a plain reminder in the ledger
+ok 91 - Sunday summary is a plain reminder in the ledger
+  ---
+  duration_ms: 35.494778
+  type: 'test'
+  ...
+# Subtest: three sessions with the same two lifts back to back propose a superset; accepting pairs them on the next Today
+ok 92 - three sessions with the same two lifts back to back propose a superset; accepting pairs them on the next Today
+  ---
+  duration_ms: 3.610029
+  type: 'test'
+  ...
+# (node:4123) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/training/circle.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: views by role: buddy sees sessions and streak, a group only streak and the week count, a coach sees sets; no grant is "not shared"; imported cardio is left out
+ok 93 - views by role: buddy sees sessions and streak, a group only streak and the week count, a coach sees sets; no grant is "not shared"; imported cardio is left out
+  ---
+  duration_ms: 46.174687
+  type: 'test'
+  ...
+# Subtest: the streak list takes any number of people from Sharing
+ok 94 - the streak list takes any number of people from Sharing
+  ---
+  duration_ms: 56.115517
+  type: 'test'
+  ...
+# Subtest: a coach assigns a workout; it shows on the client's Today as from the coach, and the client can go back to their own plan
+ok 95 - a coach assigns a workout; it shows on the client's Today as from the coach, and the client can go back to their own plan
+  ---
+  duration_ms: 32.7176
+  type: 'test'
+  ...
+# (node:4130) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/training/extras.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: quick workout keeps what fits in the time, 3 sets at most, and undo brings the rest back
+ok 96 - quick workout keeps what fits in the time, 3 sets at most, and undo brings the rest back
+  ---
+  duration_ms: 79.111535
+  type: 'test'
+  ...
+# Subtest: voice: "bench 60 for 8" is understood, logged as the next set, and nothing is invented
+ok 97 - voice: "bench 60 for 8" is understood, logged as the next set, and nothing is invented
+  ---
+  duration_ms: 46.239897
+  type: 'test'
+  ...
+# Subtest: voice screen stays off until AI is on
+ok 98 - voice screen stays off until AI is on
+  ---
+  duration_ms: 48.610517
+  type: 'test'
+  ...
+# Subtest: a coach comment is stored per day, in order, and trimmed; an empty one is refused
+ok 99 - a coach comment is stored per day, in order, and trimmed; an empty one is refused
+  ---
+  duration_ms: 35.994839
+  type: 'test'
+  ...
+# Subtest: progress photos: off by default, compare picks the oldest and newest of one angle
+ok 100 - progress photos: off by default, compare picks the oldest and newest of one angle
+  ---
+  duration_ms: 1.191531
+  type: 'test'
+  ...
+# Subtest: providers stay off until keys exist; imports are marked private
+ok 101 - providers stay off until keys exist; imports are marked private
+  ---
+  duration_ms: 52.246805
+  type: 'test'
+  ...
+# Subtest: the engine answers repeated reads from one query and a write clears it
+ok 102 - the engine answers repeated reads from one query and a write clears it
+  ---
+  duration_ms: 30.761794
+  type: 'test'
+  ...
+# (node:4137) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/training/health.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a day from samples: steps added up, sleep that ended that morning, latest weight
+ok 103 - a day from samples: steps added up, sleep that ended that morning, latest weight
+  ---
+  duration_ms: 2.519427
+  type: 'test'
+  ...
+# Subtest: the check-in is prefilled from Health and marked; a saved check-in is never replaced
+ok 104 - the check-in is prefilled from Health and marked; a saved check-in is never replaced
+  ---
+  duration_ms: 35.670795
+  type: 'test'
+  ...
+# (node:4144) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/training/laptop-data.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: weekly volume: Monday weeks, warm-ups left out, empty weeks are 0, lb counted in kg
+ok 105 - weekly volume: Monday weeks, warm-ups left out, empty weeks are 0, lb counted in kg
+  ---
+  duration_ms: 4.003573
+  type: 'test'
+  ...
+# Subtest: lift trends, records, a session, week groups, one exercise
+ok 106 - lift trends, records, a session, week groups, one exercise
+  ---
+  duration_ms: 2.530057
+  type: 'test'
+  ...
+# Subtest: phase bar: deloads cut into their phase; done, current and coming
+ok 107 - phase bar: deloads cut into their phase; done, current and coming
+  ---
+  duration_ms: 0.630856
+  type: 'test'
+  ...
+# (node:4151) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/training/library.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the library is the free-exercise-db data with its licence
+ok 108 - the library is the free-exercise-db data with its licence
+  ---
+  duration_ms: 1.167507
+  type: 'test'
+  ...
+# Subtest: names in a plan find their entry
+ok 109 - names in a plan find their entry
+  ---
+  duration_ms: 2.150079
+  type: 'test'
+  ...
+# Subtest: search by words, muscle and equipment
+ok 110 - search by words, muscle and equipment
+  ---
+  duration_ms: 0.966481
+  type: 'test'
+  ...
+# Subtest: like-for-like swaps: same muscle, only owned equipment, best first, never itself
+ok 111 - like-for-like swaps: same muscle, only owned equipment, best first, never itself
+  ---
+  duration_ms: 1.322856
+  type: 'test'
+  ...
+# Subtest: images are only linked when the media setting is on
+ok 112 - images are only linked when the media setting is on
+  ---
+  duration_ms: 0.966141
+  type: 'test'
+  ...
+# (node:4158) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/training/live.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: nothing before the first set, nothing on a rest day or when saved
+ok 113 - nothing before the first set, nothing on a rest day or when saved
+  ---
+  duration_ms: 1.283422
+  type: 'test'
+  ...
+# Subtest: rest phase carries an end time (so the timer runs with the app closed) and no names or weights by default
+ok 114 - rest phase carries an end time (so the timer runs with the app closed) and no names or weights by default
+  ---
+  duration_ms: 1.278784
+  type: 'test'
+  ...
+# Subtest: sync starts once, updates only on change, ends when the workout ends
+ok 115 - sync starts once, updates only on change, ends when the workout ends
+  ---
+  duration_ms: 1.940667
+  type: 'test'
+  ...
+# (node:4165) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/training/model.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: load: today is the plan day, with progression prefilled and last time known
+ok 116 - load: today is the plan day, with progression prefilled and last time known
+  ---
+  duration_ms: 66.392434
+  type: 'test'
+  ...
+# Subtest: tick a set: saved through the engine, rest starts, workout.saved is announced; untick takes it back
+ok 117 - tick a set: saved through the engine, rest starts, workout.saved is announced; untick takes it back
+  ---
+  duration_ms: 44.222518
+  type: 'test'
+  ...
+# Subtest: a heavier set is a PR once; the same weight next set is not
+ok 118 - a heavier set is a PR once; the same weight next set is not
+  ---
+  duration_ms: 31.777417
+  type: 'test'
+  ...
+# Subtest: warm-up sets stay out of PRs, volume and the saved totals
+ok 119 - warm-up sets stay out of PRs, volume and the saved totals
+  ---
+  duration_ms: 26.726792
+  type: 'test'
+  ...
+# Subtest: effort changes the rest (Hard is longer, Easy shorter); RPE is stored on the set
+ok 120 - effort changes the rest (Hard is longer, Easy shorter); RPE is stored on the set
+  ---
+  duration_ms: 23.283423
+  type: 'test'
+  ...
+# Subtest: rest timer: +15 s, skip, and it ends by the clock
+ok 121 - rest timer: +15 s, skip, and it ends by the clock
+  ---
+  duration_ms: 30.668821
+  type: 'test'
+  ...
+# Subtest: after the last set the model moves to the next exercise
+ok 122 - after the last set the model moves to the next exercise
+  ---
+  duration_ms: 34.099767
+  type: 'test'
+  ...
+# Subtest: superset: sets alternate and rest starts only after the pair
+ok 123 - superset: sets alternate and rest starts only after the pair
+  ---
+  duration_ms: 27.558904
+  type: 'test'
+  ...
+# Subtest: sets: add, remove (not below one), same as last, skip, remove for today, restore
+ok 124 - sets: add, remove (not below one), same as last, skip, remove for today, restore
+  ---
+  duration_ms: 28.467958
+  type: 'test'
+  ...
+# Subtest: kg to lb converts today's numbers and is remembered for the exercise
+ok 125 - kg to lb converts today's numbers and is remembered for the exercise
+  ---
+  duration_ms: 33.44165
+  type: 'test'
+  ...
+# Subtest: save with sets missing asks first; save anyway finishes and the next load shows it saved
+ok 126 - save with sets missing asks first; save anyway finishes and the next load shows it saved
+  ---
+  duration_ms: 27.098595
+  type: 'test'
+  ...
+# Subtest: check-in: saves through the engine, readiness follows, yesterday can be edited
+ok 127 - check-in: saves through the engine, readiness follows, yesterday can be edited
+  ---
+  duration_ms: 52.922214
+  type: 'test'
+  ...
+# Subtest: low readiness lowers the next-weights prefill
+ok 128 - low readiness lowers the next-weights prefill
+  ---
+  duration_ms: 29.714242
+  type: 'test'
+  ...
+# Subtest: swap to another day, rest day, and back to the plan
+ok 129 - swap to another day, rest day, and back to the plan
+  ---
+  duration_ms: 44.564464
+  type: 'test'
+  ...
+# Subtest: add an exercise for today, then cardio with a split; both reach the engine
+ok 130 - add an exercise for today, then cardio with a split; both reach the engine
+  ---
+  duration_ms: 33.901307
+  type: 'test'
+  ...
+# Subtest: undo puts the last change back and saves it again
+ok 131 - undo puts the last change back and saves it again
+  ---
+  duration_ms: 32.221405
+  type: 'test'
+  ...
+# Subtest: guided draft follows the next set; logging uses the typed weight and reps
+ok 132 - guided draft follows the next set; logging uses the typed weight and reps
+  ---
+  duration_ms: 29.19864
+  type: 'test'
+  ...
+# Subtest: a Rest day in the plan has no exercises and Today still loads
+ok 133 - a Rest day in the plan has no exercises and Today still loads
+  ---
+  duration_ms: 26.568828
+  type: 'test'
+  ...
+# Subtest: hidden exercises, warm-up ticks and units are kept by the engine meta tools
+ok 134 - hidden exercises, warm-up ticks and units are kept by the engine meta tools
+  ---
+  duration_ms: 40.236526
+  type: 'test'
+  ...
+# Subtest: analytics feed the history totals
+ok 135 - analytics feed the history totals
+  ---
+  duration_ms: 41.56885
+  type: 'test'
+  ...
+# Subtest: target edit, start date move and reset, reorder, period plan
+ok 136 - target edit, start date move and reset, reorder, period plan
+  ---
+  duration_ms: 54.825412
+  type: 'test'
+  ...
+# Subtest: swap an exercise for a like-for-like library entry: sets and reps kept, weight carried, old one hidden and kept after reload
+ok 137 - swap an exercise for a like-for-like library entry: sets and reps kept, weight carried, old one hidden and kept after reload
+  ---
+  duration_ms: 53.36004
+  type: 'test'
+  ...
+# Subtest: A8: a typed change to a logged set (today or a past day) is saved and says what changed, with Undo; a set not logged yet only fills the field
+ok 138 - A8: a typed change to a logged set (today or a past day) is saved and says what changed, with Undo; a set not logged yet only fills the field
+  ---
+  duration_ms: 41.277807
+  type: 'test'
+  ...
+# (node:4172) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/training/pages.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every page has a route on the Training door
+ok 139 - every page has a route on the Training door
+  ---
+  duration_ms: 1.02431
+  type: 'test'
+  ...
+# Subtest: dates read like words, never ISO
+ok 140 - dates read like words, never ISO
+  ---
+  duration_ms: 0.527474
+  type: 'test'
+  ...
+# Subtest: history row summary and edit fields carry the record
+ok 141 - history row summary and edit fields carry the record
+  ---
+  duration_ms: 0.662335
+  type: 'test'
+  ...
+# Subtest: backup files: new format, the old app's file, and junk
+ok 142 - backup files: new format, the old app's file, and junk
+  ---
+  duration_ms: 1.456385
+  type: 'test'
+  ...
+# Subtest: restore can be undone: replaced records return, new ones go
+ok 143 - restore can be undone: replaced records return, new ones go
+  ---
+  duration_ms: 15.003079
+  type: 'test'
+  ...
+# Subtest: history reaches records older than 400 days, and a cardio edit keeps watch fields
+ok 144 - history reaches records older than 400 days, and a cardio edit keeps watch fields
+  ---
+  duration_ms: 5.119704
+  type: 'test'
+  ...
+# Subtest: 7-day food averages use the logged days only; an empty Energy card asks for setup
+ok 145 - 7-day food averages use the logged days only; an empty Energy card asks for setup
+  ---
+  duration_ms: 0.406117
+  type: 'test'
+  ...
+# (node:4179) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/training/peek-read.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the peek state is the full model state for the first screen, and nothing is written
+ok 146 - the peek state is the full model state for the first screen, and nothing is written
+  ---
+  duration_ms: 65.857928
+  type: 'test'
+  ...
+# Subtest: mid-session: logged sets, a running rest and a check-in draw the same
+ok 147 - mid-session: logged sets, a running rest and a check-in draw the same
+  ---
+  duration_ms: 75.328253
+  type: 'test'
+  ...
+# Subtest: a rest day and a saved workout draw the same
+ok 148 - a rest day and a saved workout draw the same
+  ---
+  duration_ms: 103.65625
+  type: 'test'
+  ...
+# Subtest: Wide and Tall: the extras (streak, goals) come from the same reads
+ok 149 - Wide and Tall: the extras (streak, goals) come from the same reads
+  ---
+  duration_ms: 76.682717
+  type: 'test'
+  ...
+# Subtest: one file per size: each size file draws what the full widget draws, and the peek loads only that file
+ok 150 - one file per size: each size file draws what the full widget draws, and the peek loads only that file
+  ---
+  duration_ms: 45.656229
+  type: 'test'
+  ...
+# (node:4186) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/training/programme.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: validation says what is missing in plain words
+ok 151 - validation says what is missing in plain words
+  ---
+  duration_ms: 1.62563
+  type: 'test'
+  ...
+# Subtest: a draft becomes a plan with consecutive phases and back again
+ok 152 - a draft becomes a plan with consecutive phases and back again
+  ---
+  duration_ms: 2.415272
+  type: 'test'
+  ...
+# Subtest: the engine reads a user-made programme: today, the right exercises, sets in range
+ok 153 - the engine reads a user-made programme: today, the right exercises, sets in range
+  ---
+  duration_ms: 19.262859
+  type: 'test'
+  ...
+# Subtest: a Diet menu per phase: needs calories and protein, goes to Diet with the phase dates
+ok 154 - a Diet menu per phase: needs calories and protein, goes to Diet with the phase dates
+  ---
+  duration_ms: 10.213138
+  type: 'test'
+  ...
+# Subtest: deload weeks: the last week of each block, off when the person turns them off, and the engine sees them
+ok 155 - deload weeks: the last week of each block, off when the person turns them off, and the engine sees them
+  ---
+  duration_ms: 5.743687
+  type: 'test'
+  ...
+# (node:4193) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/training/views.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: before the check-in: S, M, L show Check in; L also shows warm-up, set rows, stepper, Skip, Cardio, Save
+ok 156 - before the check-in: S, M, L show Check in; L also shows warm-up, set rows, stepper, Skip, Cardio, Save
+  ---
+  duration_ms: 56.748757
+  type: 'test'
+  ...
+# Subtest: after the check-in the L header shows readiness; Wide and Tall show the readiness line, streaks and goal rings (Tall)
+ok 157 - after the check-in the L header shows readiness; Wide and Tall show the readiness line, streaks and goal rings (Tall)
+  ---
+  duration_ms: 69.099601
+  type: 'test'
+  ...
+# Subtest: mid-session: rest strip with +15 s, Skip and effort; M and S show Log set
+ok 158 - mid-session: rest strip with +15 s, Skip and effort; M and S show Log set
+  ---
+  duration_ms: 29.491275
+  type: 'test'
+  ...
+# Subtest: saved: every size says Saved and offers the summary
+ok 159 - saved: every size says Saved and offers the summary
+  ---
+  duration_ms: 32.399207
+  type: 'test'
+  ...
+# Subtest: rest day: Back to plan on every size
+ok 160 - rest day: Back to plan on every size
+  ---
+  duration_ms: 29.388965
+  type: 'test'
+  ...
+# Subtest: all sheets draw; titles, footers and controls are there
+ok 161 - all sheets draw; titles, footers and controls are there
+  ---
+  duration_ms: 57.542327
+  type: 'test'
+  ...
+# Subtest: text from the person is escaped
+ok 162 - text from the person is escaped
+  ---
+  duration_ms: 31.754104
+  type: 'test'
+  ...
+# Subtest: plates: 100 kg is a bar and 20 + 20 on each side; a weight under the bar says so
+ok 163 - plates: 100 kg is a bar and 20 + 20 on each side; a weight under the bar says so
+  ---
+  duration_ms: 25.322494
+  type: 'test'
+  ...
+# Subtest: insights: four cards in plain words with numbers only behind Why?; the volume chart has three views
+ok 164 - insights: four cards in plain words with numbers only behind Why?; the volume chart has three views
+  ---
+  duration_ms: 39.851138
+  type: 'test'
+  ...
+# Subtest: no programme at all: every widget size and the main sheets still draw, and point to My programme
+ok 165 - no programme at all: every widget size and the main sheets still draw, and point to My programme
+  ---
+  duration_ms: 2.229777
+  type: 'test'
+  ...
+1..165
+# tests 165
+# suites 0
+# pass 165
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 25287.226949
+
+

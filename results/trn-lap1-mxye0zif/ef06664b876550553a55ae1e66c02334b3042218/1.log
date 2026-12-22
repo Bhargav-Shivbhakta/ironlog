@@ -1,0 +1,48 @@
+$ node tools/test/training-laptop-check.js --widths 1440,1024 --themes light,dark
+light 1440 | FAIL
+  today more menu: harness: locator.click: Timeout 8000ms exceeded.
+  detail: harness: locator.click: Timeout 8000ms exceeded.
+  progress body: harness: locator.click: Timeout 8000ms exceeded.
+  progress food: harness: locator.click: Timeout 8000ms exceeded.
+  progress 1 year: harness: locator.click: Timeout 8000ms exceeded.
+  history second session: harness: locator.click: Timeout 8000ms exceeded.
+  programme thursday: harness: locator.click: Timeout 8000ms exceeded.
+  ready programmes: harness: locator.click: Timeout 8000ms exceeded.
+  ready, no equipment, 3 days: harness: locator.click: Timeout 8000ms exceeded.
+  sheet finished: harness: page.waitForSelector: Timeout 6000ms exceeded.
+light 1024 | FAIL
+  today more menu: harness: locator.click: Timeout 8000ms exceeded.
+  detail: harness: locator.click: Timeout 8000ms exceeded.
+  progress body: harness: locator.click: Timeout 8000ms exceeded.
+  progress food: harness: locator.click: Timeout 8000ms exceeded.
+  progress 1 year: harness: locator.click: Timeout 8000ms exceeded.
+  history second session: harness: locator.click: Timeout 8000ms exceeded.
+  programme thursday: harness: locator.click: Timeout 8000ms exceeded.
+  ready programmes: harness: locator.click: Timeout 8000ms exceeded.
+  ready, no equipment, 3 days: harness: locator.click: Timeout 8000ms exceeded.
+  sheet finished: harness: page.waitForSelector: Timeout 6000ms exceeded.
+dark 1440 | FAIL
+  today more menu: harness: locator.click: Timeout 8000ms exceeded.
+  detail: harness: locator.click: Timeout 8000ms exceeded.
+  progress body: harness: locator.click: Timeout 8000ms exceeded.
+  progress food: harness: locator.click: Timeout 8000ms exceeded.
+  progress 1 year: harness: locator.click: Timeout 8000ms exceeded.
+  history second session: harness: locator.click: Timeout 8000ms exceeded.
+  programme thursday: harness: locator.click: Timeout 8000ms exceeded.
+  ready programmes: harness: locator.click: Timeout 8000ms exceeded.
+  ready, no equipment, 3 days: harness: locator.click: Timeout 8000ms exceeded.
+  sheet finished: harness: page.waitForSelector: Timeout 6000ms exceeded.
+dark 1024 | FAIL
+  today more menu: harness: locator.click: Timeout 8000ms exceeded.
+  detail: harness: locator.click: Timeout 8000ms exceeded.
+  progress body: harness: locator.click: Timeout 8000ms exceeded.
+  progress food: harness: locator.click: Timeout 8000ms exceeded.
+  progress 1 year: harness: locator.click: Timeout 8000ms exceeded.
+  history second session: harness: locator.click: Timeout 8000ms exceeded.
+  programme thursday: harness: locator.click: Timeout 8000ms exceeded.
+  ready programmes: harness: locator.click: Timeout 8000ms exceeded.
+  ready, no equipment, 3 days: harness: locator.click: Timeout 8000ms exceeded.
+  sheet finished: harness: page.waitForSelector: Timeout 6000ms exceeded.
+RESULT: FAIL (40) over 60 states
+
+
