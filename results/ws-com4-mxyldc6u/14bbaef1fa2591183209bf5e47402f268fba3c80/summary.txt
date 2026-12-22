@@ -1,0 +1,4 @@
+request: ws-com4-mxyldc6u by builder
+FAIL 97s #1 firestore + storage rules (emulator)
+    not ok 24 - deny: personal data, contact details, claims, someone else’s name, extra fields; allow my own first name
+    error: 'Function WriteBatch.set() called with invalid data. Nested arrays are not supported (found in document community/routines/items/r1)'
