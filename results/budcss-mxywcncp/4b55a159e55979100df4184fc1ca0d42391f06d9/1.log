@@ -1,0 +1,18 @@
+$ node features/budget/laptop-check.js > /tmp/l.log 2>&1; c=$?; tail -15 /tmp/l.log | sed "s/^/error: /"; [ $c = 0 ]
+error:   ok budget: a transaction opens beside the list
+error:   ok budget: search keeps its focus
+error:   ok budget: 90 days
+error:   ok budget: category and repeat forms open
+error:   ok budget: bank and recap open
+error:   ok budget: pay a bill and undo
+error:   ok schedule: a block opens beside the day
+error:   ok schedule: tick and undo
+error:   ok schedule: More menu
+error:   ok schedule: edit a block
+error:   ok schedule: replan and task open
+error:   ok schedule: Mine / partner switch
+error:   ok budget: view-only pages offer no change
+error:   ok schedule: view-only pages offer no change
+error: PASS laptop pages
+
+
