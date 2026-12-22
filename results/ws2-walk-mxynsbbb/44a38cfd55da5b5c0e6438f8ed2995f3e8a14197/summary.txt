@@ -1,0 +1,8 @@
+request: ws2-walk-mxynsbbb by builder
+PASS 215s #1 node tools/test/water-skin-lap.js water
+PASS 264s #2 node tools/test/water-skin-lap.js skin
+PASS 129s #3 node tools/test/water-skin-new.js
+PASS 70s #4 node tools/test/skin-community.js
+PASS 29s #5 node tools/test/view-only.js water skin
+FAIL 190s #6 node tools/test/doors-open.js
+    FAIL  calendar (today, laptop) laptop page not drawn; not full width (0%);

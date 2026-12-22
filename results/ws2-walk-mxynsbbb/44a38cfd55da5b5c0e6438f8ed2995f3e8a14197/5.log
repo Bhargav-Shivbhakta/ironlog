@@ -1,0 +1,24 @@
+$ node tools/test/view-only.js water skin
+PASS the widget is drawn (water, view)
+PASS no Today edit mode (water, view)
+PASS says it is view only (water, view)
+PASS the store can be watched (water, view)
+PASS nothing written after 5 taps (water, view)
+PASS no field left to type a change into (water, view)
+PASS nothing offered that the store has to refuse (water, view)
+PASS no JS errors (water, view)
+PASS the widget is drawn (water, edit)
+PASS with edit the controls stay (water, edit)
+PASS the widget is drawn (skin, view)
+PASS no Today edit mode (skin, view)
+PASS says it is view only (skin, view)
+PASS the store can be watched (skin, view)
+PASS nothing written after 0 taps (skin, view)
+PASS no field left to type a change into (skin, view)
+PASS nothing offered that the store has to refuse (skin, view)
+PASS no JS errors (skin, view)
+PASS the widget is drawn (skin, edit)
+PASS with edit the controls stay (skin, edit)
+ALL PASS
+
+
