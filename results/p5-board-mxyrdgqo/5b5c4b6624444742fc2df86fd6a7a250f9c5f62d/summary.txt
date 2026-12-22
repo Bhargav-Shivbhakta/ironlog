@@ -1,0 +1,4 @@
+request: p5-board-mxyrdgqo by builder
+FAIL 1088s #1 node tools/release/build.js --no-budget >/dev/null; cp tools/release/build.js /tmp/b.js; python3 tools/perf/before-preload.py; node tools/release/build.js --out dist-before --no-budget >/dev/null; cp /tmp/b.js tools/release/build.js; for x in before after; do r=dist; [ $x = before ] && r=dist-before; echo "== $x"; node tools/perf/profile.js --root $r --only today,training,grocery,budget,notes --runs 3; done; echo '== routes'; node tools/perf/routecheck.js dist; echo '== shots'; node tools/perf/shotdiff.js dist-before dist --doors today,training-today,training,grocery --themed today,training-today
+    FAIL notes 1440: 1/4 Today-only files asked for /assets/chunk-B7HXQD7I.js
+    FAIL calendar 1440: 1/4 Today-only files asked for /assets/chunk-B7HXQD7I.js

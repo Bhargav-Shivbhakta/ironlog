@@ -1,0 +1,139 @@
+$ node tools/release/build.js --no-budget >/dev/null; cp tools/release/build.js /tmp/b.js; python3 tools/perf/before-preload.py; node tools/release/build.js --out dist-before --no-budget >/dev/null; cp /tmp/b.js tools/release/build.js; for x in before after; do r=dist; [ $x = before ] && r=dist-before; echo "== $x"; node tools/perf/profile.js --root $r --only today,training,grocery,budget,notes --runs 3; done; echo '== routes'; node tools/perf/routecheck.js dist; echo '== shots'; node tools/perf/shotdiff.js dist-before dist --doors today,training-today,training,grocery --themed today,training-today
+== before
+Measuring dist-before, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 782 | 325 | 120 | 86 | 1.20 | 0.21 | 0.68 | 1.92 | 267 | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| training | 789 | 314 | 90 | 82 | 1.26 | 0.24 | 0.62 | - | - | 1.27 | 1 / 53 | 1 / 51 | 0 | 0 | BYTES LONGTASK |
+| grocery | 467 | 193 | 90 | 41 | 1.24 | 0.21 | 0.36 | - | - | 1.25 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| budget | 577 | 235 | 90 | 52 | 1.24 | 0.22 | 0.39 | - | - | 1.25 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| notes | 524 | 216 | 96 | 57 | 1.28 | 0.23 | 0.42 | - | - | 1.29 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 818 | 343 | 120 | 111 | 1.19 | 0.18 | 0.56 | 1.80 | 234 | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| training | 812 | 324 | 90 | 86 | 1.22 | 0.20 | - | - | - | 1.28 | 0 / 0 | 1 / 51 | 0 | 0 | BYTES |
+| grocery | 591 | 245 | 90 | 74 | 1.22 | 0.19 | 0.45 | 2.03 | 245 | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| budget | 602 | 245 | 90 | 57 | 1.22 | 0.18 | 0.42 | 2.02 | 245 | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| notes | 544 | 225 | 96 | 59 | 1.29 | 0.19 | 0.45 | - | - | 1.35 | 0 / 0 | 1 / 53 | 0 | 0 | BYTES |
+== after
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 783 | 326 | 121 | 87 | 1.20 | 0.19 | 0.64 | 1.92 | 280 | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| training | 770 | 311 | 87 | 82 | 1.23 | 0.22 | 0.62 | - | - | 1.25 | 1 / 50 | 0 / 0 | 0 | 0 | BYTES |
+| grocery | 448 | 190 | 87 | 41 | 1.22 | 0.21 | 0.36 | - | - | 1.23 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| budget | 558 | 231 | 87 | 52 | 1.22 | 0.21 | 0.38 | - | - | 1.23 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| notes | 524 | 217 | 97 | 58 | 1.28 | 0.22 | 0.41 | - | - | 1.29 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 814 | 342 | 121 | 111 | 1.20 | 0.19 | 0.58 | 1.84 | 235 | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| training | 794 | 320 | 87 | 86 | 1.20 | 0.18 | - | - | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| grocery | 572 | 242 | 87 | 74 | 1.20 | 0.19 | 0.46 | 2.02 | 242 | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| budget | 584 | 242 | 87 | 57 | 1.20 | 0.18 | 0.43 | 2.01 | 242 | 1.26 | 0 / 0 | 1 / 51 | 0 | 0 | BYTES |
+| notes | 545 | 226 | 97 | 60 | 1.26 | 0.20 | 0.46 | - | - | 1.32 | 1 / 50 | 1 / 52 | 0 | 0 | BYTES |
+== routes
+PASS today 390: 4/4 Today-only files asked for /assets/chunk-MT6HEQMF.js /assets/chunk-B7HXQD7I.js /assets/chunk-3KXKGR2T.js /assets/chunk-LSQS5GZ2.js 
+PASS notes 390: 0/4 Today-only files asked for  
+PASS calendar 390: 0/4 Today-only files asked for  
+PASS today 1440: 4/4 Today-only files asked for /assets/chunk-MT6HEQMF.js /assets/chunk-B7HXQD7I.js /assets/chunk-3KXKGR2T.js /assets/chunk-LSQS5GZ2.js 
+FAIL notes 1440: 1/4 Today-only files asked for /assets/chunk-B7HXQD7I.js 
+FAIL calendar 1440: 1/4 Today-only files asked for /assets/chunk-B7HXQD7I.js 
+== shots
+today-390-base same
+today-390-dark same
+today-390-auto same
+today-390-almanac same
+today-390-daylight same
+today-390-daylight-dark same
+today-390-switch-dark same
+today-390-switch-almanac same
+today-390-switch-back same
+today-390-sheet same
+today-390-sheet-dark DIFF 4
+today-1440-base same
+today-1440-dark same
+today-1440-auto same
+today-1440-almanac DIFF 6
+today-1440-daylight same
+today-1440-daylight-dark same
+today-1440-switch-dark same
+today-1440-switch-almanac same
+today-1440-switch-back same
+today-1440-sheet same
+today-1440-sheet-dark same
+training-today-390-base same
+training-today-390-dark same
+training-today-390-auto same
+training-today-390-almanac same
+training-today-390-daylight same
+training-today-390-daylight-dark same
+training-today-390-switch-dark same
+training-today-390-switch-almanac same
+training-today-390-switch-back same
+training-today-390-sheet same
+training-today-390-sheet-dark same
+training-today-1440-base DIFF 2
+training-today-1440-dark same
+training-today-1440-auto same
+training-today-1440-almanac DIFF 690
+training-today-1440-daylight same
+training-today-1440-daylight-dark same
+training-today-1440-switch-dark same
+training-today-1440-switch-almanac same
+training-today-1440-switch-back same
+training-today-1440-sheet same
+training-today-1440-sheet-dark same
+training-390-base same
+training-1440-base same
+grocery-390-base same
+grocery-1440-base same
+
+44/48 screens identical
+DIFF today-390-sheet-dark: 4 px; elements with different computed styles: 56 e.g. 338 DIV.wgrid visibility:visible || 353 SECTION.widget visibility:visible || 354 DIV.whrow visibility:visible
+DIFF today-1440-almanac: 6 px; elements with different computed styles: 0
+DIFF training-today-1440-base: 2 px; elements with different computed styles: 0
+DIFF training-today-1440-almanac: 690 px; elements with different computed styles: 1 e.g. 384 SMALL. text-wrap-mode:wrap
+(node:3083) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3140) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+today phone cold ready 1.20 warm 0.21
+training phone cold ready 1.26 warm 0.24
+grocery phone cold ready 1.24 warm 0.21
+budget phone cold ready 1.24 warm 0.22
+notes phone cold ready 1.28 warm 0.23
+today laptop cold ready 1.19 warm 0.18
+training laptop cold ready 1.22 warm 0.20
+grocery laptop cold ready 1.22 warm 0.19
+budget laptop cold ready 1.22 warm 0.18
+notes laptop cold ready 1.29 warm 0.19
+today phone cold ready 1.20 warm 0.19
+training phone cold ready 1.23 warm 0.22
+grocery phone cold ready 1.22 warm 0.21
+budget phone cold ready 1.22 warm 0.21
+notes phone cold ready 1.28 warm 0.22
+today laptop cold ready 1.20 warm 0.19
+training laptop cold ready 1.20 warm 0.18
+grocery laptop cold ready 1.20 warm 0.19
+budget laptop cold ready 1.20 warm 0.18
+notes laptop cold ready 1.26 warm 0.20
+
+
