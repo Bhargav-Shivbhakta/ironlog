@@ -1,0 +1,81 @@
+$ export NODE_PATH=$(npm root -g); node tools/release/build.js --no-budget >/dev/null; cp features/app.js /tmp/a.js; cp features/integration/lazy.js /tmp/l.js; cp tools/perf/_b_app.js features/app.js; cp tools/perf/_b_lazy.js features/integration/lazy.js; node tools/release/build.js --out dist-before --no-budget >/dev/null; cp /tmp/a.js features/app.js; cp /tmp/l.js features/integration/lazy.js; ls dist-before/app/index.html; export DIST=dist; node tools/test/offline-today.js; for a in today training diet grocery water; do node tools/test/launch/a11-offline.js $a | grep -E 'FAIL|ALL'; done; node tools/test/launch/a11-offline.js today --shell | grep -E 'FAIL|ALL'; node tools/perf/shotdiff.js dist-before dist --doors today,training,diet,grocery --themed today,training
+dist-before/app/index.html
+PASS  every Today stylesheet is in the precache list
+PASS  the weather button is there offline (390)
+PASS  no file asked from the network offline, weather tap included (390)
+PASS  no JS errors offline (390)
+PASS  the weather button is there offline (1440)
+PASS  no file asked from the network offline, weather tap included (1440)
+PASS  no JS errors offline (1440)
+ALL PASS
+ALL PASS
+ALL PASS
+ALL PASS
+ALL PASS
+ALL PASS
+today-390-base same
+today-390-dark same
+today-390-auto same
+today-390-almanac same
+today-390-daylight same
+today-390-daylight-dark same
+today-390-switch-dark same
+today-390-switch-almanac same
+today-390-switch-back same
+today-390-sheet same
+today-390-sheet-dark same
+today-1440-base same
+today-1440-dark same
+today-1440-auto DIFF 858
+today-1440-almanac DIFF 694
+today-1440-daylight DIFF 785
+today-1440-daylight-dark DIFF 715
+today-1440-switch-dark same
+today-1440-switch-almanac same
+today-1440-switch-back DIFF 10
+today-1440-sheet same
+today-1440-sheet-dark same
+training-390-base same
+training-390-dark same
+training-390-auto same
+training-390-almanac same
+training-390-daylight same
+training-390-daylight-dark same
+training-390-switch-dark same
+training-390-switch-almanac same
+training-390-switch-back same
+training-390-sheet same
+training-390-sheet-dark same
+training-1440-base same
+training-1440-dark same
+training-1440-auto same
+training-1440-almanac DIFF 3
+training-1440-daylight same
+training-1440-daylight-dark same
+training-1440-switch-dark same
+training-1440-switch-almanac same
+training-1440-switch-back same
+training-1440-sheet same
+training-1440-sheet-dark same
+diet-390-base same
+diet-1440-base same
+grocery-390-base same
+grocery-1440-base same
+
+42/48 screens identical
+DIFF today-1440-auto: 858 px; elements with different computed styles: 5 e.g. 303 BUTTON.tap block-size:47.3594px;height:47.3594px;perspective-origin:72px 23.6719px || 304 P.wbig block-size:31.3594px;height:31.3594px;line-height:31.36px || 305 SMALL. line-height:16.8px
+DIFF today-1440-almanac: 694 px; elements with different computed styles: 5 e.g. 296 BUTTON.tap block-size:47.3594px;height:47.3594px;perspective-origin:70px 23.6719px || 297 P.wbig block-size:31.3594px;height:31.3594px;line-height:31.36px || 298 SMALL. line-height:16.8px
+DIFF today-1440-daylight: 785 px; elements with different computed styles: 1 e.g. 392 SMALL. text-wrap-mode:wrap
+DIFF today-1440-daylight-dark: 715 px; elements with different computed styles: 0
+DIFF today-1440-switch-back: 10 px; elements with different computed styles: 0
+DIFF training-1440-almanac: 3 px; elements with different computed styles: 0
+(node:3089) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3118) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
