@@ -35,6 +35,8 @@ const admin = (m) => require(require.resolve('firebase-admin/' + m, { paths: [pa
 (async () => {
   admin('app').initializeApp({ projectId: PROJECT }); const db = admin('firestore').getFirestore();
   const inDb = async (t) => (await db.collectionGroup('events').get()).docs.some((d) => String(d.data().title || '').includes(t) && !d.data().deleted);
+  // the made-up account was made before sign-up asked for the date of birth: give it an age band (only the server writes it) so no sheet covers the page
+  { const u = await admin('auth').getAuth().getUserByEmail('alex@example.test'); await db.doc(`users/${u.uid}`).set({ ageBand: '30-44' }, { merge: true }); }
   await openGate(); let server = await serve(0); const port = server.address().port, url = `http://127.0.0.1:${port}/app/#calendar`, browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, bypassCSP: true, timezoneId: 'UTC' }), page = await ctx.newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
