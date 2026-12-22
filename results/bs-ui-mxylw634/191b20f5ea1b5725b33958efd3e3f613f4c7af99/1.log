@@ -1,0 +1,66 @@
+$ node tools/test/ui-check.js app/budget/index.html --widths 390,820,1440 --larger --no-toast
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(24) js:PASS
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(24) js:PASS
+precision 820 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+precision 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(40) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+precision 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(97) js:PASS
+  warn overlap: clipped Wrenna11:15AMTue Dec 22Set y 1812>1440
+  warn overlap: ellipsis Set your place 89>87
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(97) js:PASS
+  warn overlap: clipped Wrenna11:15AMTue Dec 22Today 1812>1440
+  FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(23) js:PASS
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(24) js:PASS
+almanac 820 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(41) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+almanac 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(40) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+almanac 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(97) js:PASS
+  warn overlap: clipped Wrenna11:15AMTue Dec 22Set y 1812>1440
+  warn overlap: ellipsis Set your place 89>87
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(97) js:PASS
+  warn overlap: clipped Wrenna11:15AMTue Dec 22Today 1812>1440
+  FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:FAIL(1/24) js:PASS
+  FAIL contrast: 2.15:1 32px "Budget"
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:FAIL(1/24) js:PASS
+  FAIL contrast: 2.09:1 34px "Budget"
+daylight 820 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(40) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+daylight 820 +Larger | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(40) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(95) js:PASS
+  warn overlap: clipped Wrenna11:15AMTue Dec 22Set y 1812>1440
+  warn overlap: ellipsis Set your place 89>87
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:FAIL(1) scroll:PASS tabbar:n/a contrast:PASS(94) js:PASS
+  warn overlap: clipped Wrenna11:15AMTue Dec 22Today 1812>1440
+  FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+RESULT: FAIL (5 failing checks, 12 warnings)
+
+

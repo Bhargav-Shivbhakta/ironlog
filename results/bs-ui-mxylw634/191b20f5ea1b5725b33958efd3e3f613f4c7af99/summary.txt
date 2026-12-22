@@ -1,0 +1,15 @@
+request: bs-ui-mxylw634 by builder
+FAIL 40s #1 node tools/test/ui-check.js app/budget/index.html --widths 390,820,1440 --larger --no-toast
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+    FAIL contrast: 2.15:1 32px "Budget"
+    FAIL contrast: 2.09:1 34px "Budget"
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+FAIL 39s #2 node tools/test/ui-check.js app/schedule/index.html --widths 390,820,1440 --larger --no-toast
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+    FAIL contrast: 2.09:1 32px "Schedule"
+    FAIL contrast: 2.10:1 34px "Schedule"
+    FAIL targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+PASS 841s #3 SETTLE=3500 WIDTHS=390,1440 STATES=default THEME=light node tools/test/buttons.js app/budget/index.html app/schedule/index.html
+PASS 840s #4 SETTLE=3500 WIDTHS=390,1440 STATES=default THEME=dark node tools/test/buttons.js app/budget/index.html app/schedule/index.html
