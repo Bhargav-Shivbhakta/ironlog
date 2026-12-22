@@ -1,0 +1,18 @@
+$ node tools/check/rules-check.js --only=P-9 --no-tests | head -20
+rules-check  base=HEAD~1  133 changed files
+
+FAIL  P-9   Personal data scan: 2 findings, 205 allowlisted warnings (53 files/kinds), in 2791 files
+        first hit                         kind               hits  class                               
+        --------------------------------  -----------------  ----  ------------------------------------
+        out/1.log:1845                    weight (kg)        2     FAIL                                
+        assets/bhargav-plan.js:3          weight (kg)        5     seed file pending removal           
+        assets/bhargav-plan.js:3          weight/body value  1     seed file pending removal           
+        assets/owner-personal.js:3        weight (kg)        10    seed file pending removal           
+        assets/owner-personal.js:3        weight/body value  6     seed file pending removal           
+        design/analytics-mockup.html:121  weight (kg)        18    mockup/doc sample: reviewer confirms
+        ... 7 more (--verbose)
+
+0 PASS, 0 WARN, 0 SKIP, 1 FAIL in 3s
+RESULT: FAIL (do not push: Q-1)
+
+

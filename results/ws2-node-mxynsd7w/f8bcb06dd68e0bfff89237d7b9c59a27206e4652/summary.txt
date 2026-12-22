@@ -1,0 +1,8 @@
+request: ws2-node-mxynsd7w by builder
+FAIL 88s #1 all node tests
+    not ok 323 - tools/release/build.test.js
+    error: 'test failed'
+PASS 2s #2 functions tests
+FAIL 0s #3 node tools/release/build.js && node tools/release/budget.js 2>/dev/null | grep -iE 'water|skin|shell|FAIL' | head -20
+PASS 3s #4 node tools/check/rules-check.js --only=P-9 --no-tests | head -20
+    FAIL  P-9   Personal data scan: 2 findings, 205 allowlisted warnings (53 files/kinds), in 2791 files

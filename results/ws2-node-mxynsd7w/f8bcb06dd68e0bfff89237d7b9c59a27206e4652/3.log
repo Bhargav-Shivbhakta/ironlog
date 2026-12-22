@@ -1,0 +1,5 @@
+$ node tools/release/build.js && node tools/release/budget.js 2>/dev/null | grep -iE 'water|skin|shell|FAIL' | head -20
+Build failed with 1 error:
+features/calendar/laptop.js:178:3: ERROR: Expected "}" but found ";"
+
+
