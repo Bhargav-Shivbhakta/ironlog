@@ -1,0 +1,8 @@
+request: g-perf1-mxyoxp7p by builder
+PASS 26s #1 node tools/release/build.js && node tools/perf/profile.js --root dist --only grocery --runs 3 --loaf
+FAIL 9s #2 node tools/release/build.js --no-minify && node tools/perf/longtasks.js --root dist --doors grocery --runs 3 --min 45 --net
+    FAIL training: 14.2 KB (heaviest modules: features/training/model-read.js (8.8 KB min); engines/training/progression-core.js (3.6 KB min); engines/training/read.js (3.5 KB min); engines/training/plan-core.js (3.5 KB min); features/training/peek.js (1.8 KB min); engines/training/checkin-core.js (1.7 KB min))
+    FAIL water: 10.8 KB (heaviest modules: features/water/views-core.js (6.5 KB min); features/water/peek.js (2.4 KB min); engines/water/config.js (2.3 KB min); engines/water/read.js (2.3 KB min); engines/water/totals.js (2.1 KB min); engines/water/automations-read.js (1.1 KB min))
+    FAIL skin: 10.3 KB (heaviest modules: features/skin/widget-views-core.js (6.1 KB min); engines/skin/routine-core.js (3.3 KB min); engines/skin/read.js (3.1 KB min); features/skin/html-core.js (2.1 KB min); features/skin/model-read.js (1.4 KB min); engines/skin/expiry-core.js (1.4 KB min))
+    FAIL diet: 9.8 KB (heaviest modules: features/diet/widget-views-core.js (6.6 KB min); engines/diet/read.js (4.7 KB min); engines/diet/diary-day.js (2.2 KB min); engines/diet/recipes-core.js (1.9 KB min); features/diet/peek.js (1.7 KB min); engines/diet/nutrition-core.js (1.6 KB min))
+    FAIL chores: 9.5 KB (heaviest modules: engines/chores/rules.js (5.4 KB min); features/chores/model-read.js (3.8 KB min); features/chores/peek.js (3.4 KB min); engines/chores/board.js (3.1 KB min); engines/chores/infer-lite.js (1.1 KB min); engines/chores/config.js (0.8 KB min))
