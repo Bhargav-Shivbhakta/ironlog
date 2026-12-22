@@ -1,0 +1,2 @@
+request: cal-off29a-mxyrunii by builder
+PASS 115s #1 firebase emulators:exec --only auth,firestore --project demo-hub-e2e "node tools/release/e2e-emulator.js > /tmp/e2e.log 2>&1; NO_TIMING=1 DEBUG_CAL=1 node features/calendar/check/offline.js > /tmp/off.txt 2>&1; s=\$?; grep -E '^FAIL the add' /tmp/off.txt | head -1 | sed 's/\"widget\":\"[^\"]*\",//' | cut -c1-6000; grep -E '^FAIL' /tmp/off.txt | sed 's/| passed so far.*//' | cut -c1-200; exit \$s"
