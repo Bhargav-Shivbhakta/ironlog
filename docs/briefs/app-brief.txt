@@ -23,3 +23,5 @@ SHARED HELPERS (rules-check C-1; added 2026-12-22): never write your own copy of
 - HTML escaping: escapeHTML in core/widgets/frame.js.
 - pad/pad2, addDays, week start (weekStartOf), day keys (dateKey): engines/time/civil.js.
 If an engine can't import a helper, say so in your report; don't copy it.
+
+LEAD COMMITS (2026-12-22): before every commit run `bash tools/release/head-check.sh` (it builds the staged tree in a clean worktree). Builders: when you report, list EVERY new file your code imports.
