@@ -1,0 +1,33 @@
+$ bash tools/perf/_before/sw.sh
+== release, worker registered at once (before)
+| today | phone | 1.41 | 1.35 | - | null | 1130 | installing | 1.44 | - |
+| notes | phone | 1.58 | 1.51 | 2.48 | 257 | 913 | installing | 1.69 | 2.35 |
+| training | phone | 1.43 | 1.38 | 3.02 | 341 | 902 | installing | 1.59 | 2.76 |
+
+With the service worker, slow 4G, 4x CPU, median of 3
+| Door | View | Frame s | Ready s | Drawn s | KB gz by drawn | KB gz in 25 s | Worker | Warm ready s | Warm drawn s |
+|---|---|--:|--:|--:|--:|--:|---|--:|--:|
+| today | phone | 1.41 | 1.35 | - | null | 1130 | installing | 1.44 | - |
+| notes | phone | 1.58 | 1.51 | 2.48 | 257 | 913 | installing | 1.69 | 2.35 |
+| training | phone | 1.43 | 1.38 | 3.02 | 341 | 902 | installing | 1.59 | 2.76 |
+== release, worker registered when the page is quiet (after)
+| today | phone | 1.38 | 1.33 | - | null | 990 | installing | 1.37 | - |
+| notes | phone | 1.60 | 1.53 | 2.50 | 239 | 773 | installing | 1.71 | 2.46 |
+| training | phone | 1.44 | 1.39 | 2.95 | 320 | 765 | installing | 1.58 | 2.74 |
+
+With the service worker, slow 4G, 4x CPU, median of 3
+| Door | View | Frame s | Ready s | Drawn s | KB gz by drawn | KB gz in 25 s | Worker | Warm ready s | Warm drawn s |
+|---|---|--:|--:|--:|--:|--:|---|--:|--:|
+| today | phone | 1.38 | 1.33 | - | null | 990 | installing | 1.37 | - |
+| notes | phone | 1.60 | 1.53 | 2.50 | 239 | 773 | installing | 1.71 | 2.46 |
+| training | phone | 1.44 | 1.39 | 2.95 | 320 | 765 | installing | 1.58 | 2.74 |
+(node:3078) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3105) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
