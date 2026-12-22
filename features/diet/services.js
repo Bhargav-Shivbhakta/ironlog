@@ -111,7 +111,7 @@ export function createServices({ transport, fetchFn, kv = null, online = () => (
       const recipes = (S.recipes || []).filter((x) => (x.items || []).length).slice(0, 60).map((x) => ({ id: x.id, name: x.name }));
       const r = await call(PATHS.swap, { date, mealId, options, food, recipes, country }); if (!r.ok) return { ok: true, via: 'rules', options: own(), notice: r.say, code: r.code };
       const known = new Set((S.recipes || []).map((x) => x.id)), opts = (r.data.options || []).filter((o) => o && known.has(o.recipeId) && (!isSafe || isSafe((S.recipes || []).find((x) => x.id === o.recipeId)))).slice(0, 3);
-      return opts.length ? { ok: true, via: 'ai', options: opts } : { ok: true, via: 'rules', options: own(), notice: 'No safe options came back. Showing your own meals.' };
+      return opts.length ? { ok: true, via: 'ai', options: opts } : { ok: true, via: 'rules', options: own(), notice: 'No options passed your checks. Showing your own meals.' };
     },
     // food database: search falls back to the foods already in the app when the service is off or fails
     async search({ q, local = [] }) {

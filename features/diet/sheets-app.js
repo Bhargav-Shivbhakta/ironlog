@@ -103,7 +103,7 @@ export function progress(m, D) {
 }
 export function goals(m, D) {
   const g = A(D).gl, f = m.v.targets && m.v.targets.floor;
-  return { t: 'Daily goals', sub: 'Your own numbers', b: `<div class="dw-fields">${fld('gl.kcal', 'Calories', g.kcal, { mode: 'numeric', unit: 'kcal', max: 5 })}${fld('gl.protein', 'Protein', g.protein, { mode: 'numeric', unit: 'g', max: 3 })}${fld('gl.carbs', 'Carbs', g.carbs, { mode: 'numeric', unit: 'g', max: 4 })}${fld('gl.fat', 'Fat', g.fat, { mode: 'numeric', unit: 'g', max: 3 })}</div>${A(D).glErr ? `<p class="su-hint su-hint--red">${esc(A(D).glErr)}</p>` : ''}${note(f ? 'We will not go below ' + fmt(f) + ' kcal. That is the lowest we think is safe for you.' : 'These are your numbers. The weekly check can still suggest changes.')}`, f: back('library') + btn('a.gsave', 'Save', 'btn--primary', 'check') };
+  return { t: 'Daily goals', sub: 'Your own numbers', b: `<div class="dw-fields">${fld('gl.kcal', 'Calories', g.kcal, { mode: 'numeric', unit: 'kcal', max: 5 })}${fld('gl.protein', 'Protein', g.protein, { mode: 'numeric', unit: 'g', max: 3 })}${fld('gl.carbs', 'Carbs', g.carbs, { mode: 'numeric', unit: 'g', max: 4 })}${fld('gl.fat', 'Fat', g.fat, { mode: 'numeric', unit: 'g', max: 3 })}</div>${A(D).glErr ? `<p class="su-hint su-hint--red">${esc(A(D).glErr)}</p>` : ''}${note(f ? 'The minimum Wrenna sets for you is ' + fmt(f) + ' kcal. Check with a doctor or dietitian for a lower goal.' : 'These are your numbers. The weekly check can still suggest changes.')}`, f: back('library') + btn('a.gsave', 'Save', 'btn--primary', 'check') };
 }
 // ---- Programme menu ----
 export function programme(m, D) {
