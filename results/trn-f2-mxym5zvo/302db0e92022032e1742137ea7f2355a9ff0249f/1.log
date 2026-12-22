@@ -1,0 +1,45 @@
+$ node tools/test/training-laptop-check.js --widths 1440,1024 --themes light,dark --larger
+light 1440 | PASS
+light 1440 +Larger | PASS
+light 1024 | PASS
+light 1024 +Larger | PASS
+dark 1440 | FAIL
+  today: contrast: 4.48:1 13px "4 × 6–8, 62.5 kg"
+  today: contrast: 4.48:1 15px "62.5 × 7"
+  history: contrast: 4.48:1 13px "Sun 20 Dec, 50 min"
+  history: contrast: 4.48:1 15px "13 sets"
+  programme: contrast: 4.48:1 14px "Tuesday"
+  programme: contrast: 4.48:1 13px "5 exercises, about 35 min"
+  ready programmes: contrast: 4.48:1 13px "2 days a week, about 30 min. Gym"
+  ready, no equipment, 3 days: contrast: 4.48:1 13px "3 days a week, about 30 min. No "
+dark 1440 +Larger | FAIL
+  today: contrast: 4.48:1 13px "4 × 6–8, 62.5 kg"
+  today: contrast: 4.48:1 15px "62.5 × 7"
+  history: contrast: 4.48:1 13px "Sun 20 Dec, 50 min"
+  history: contrast: 4.48:1 15px "13 sets"
+  programme: contrast: 4.48:1 14px "Tuesday"
+  programme: contrast: 4.48:1 13px "5 exercises, about 35 min"
+  ready programmes: contrast: 4.48:1 13px "2 days a week, about 30 min. Gym"
+  ready, no equipment, 3 days: contrast: 4.48:1 13px "3 days a week, about 30 min. No "
+dark 1024 | FAIL
+  today: contrast: 4.48:1 13px "4 × 6–8, 62.5 kg"
+  today: contrast: 4.48:1 15px "62.5 × 7"
+  history: contrast: 4.48:1 13px "Sun 20 Dec, 50 min"
+  history: contrast: 4.48:1 15px "13 sets"
+  programme: contrast: 4.48:1 14px "Tuesday"
+  programme: contrast: 4.48:1 13px "5 exercises, about 35 min"
+  ready programmes: contrast: 4.48:1 13px "2 days a week, about 30 min. Gym"
+  ready, no equipment, 3 days: contrast: 4.48:1 13px "3 days a week, about 30 min. No "
+dark 1024 +Larger | FAIL
+  today: contrast: 4.48:1 13px "4 × 6–8, 62.5 kg"
+  today: contrast: 4.48:1 15px "62.5 × 7"
+  history: contrast: 4.48:1 13px "Sun 20 Dec, 50 min"
+  history: contrast: 4.48:1 15px "13 sets"
+  programme: contrast: 4.48:1 14px "Tuesday"
+  programme: contrast: 4.48:1 13px "5 exercises, about 35 min"
+  ready programmes: contrast: 4.48:1 13px "2 days a week, about 30 min. Gym"
+  ready, no equipment, 3 days: contrast: 4.48:1 13px "3 days a week, about 30 min. No "
+NOTE: the shell (.shell) is 372 px wider than the window: its .topbar, .statusbar and .appbar run past the right edge (shell, not Training)
+RESULT: FAIL (32) over 200 states
+
+
