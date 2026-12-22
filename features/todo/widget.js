@@ -37,13 +37,18 @@ export function installTodo(deps) {
   let V = null; const cur = () => V;
   ctx.V = cur;
 
-  // The shell redraws the whole page when another app finishes loading. If the add box had the keyboard and was swept away, the new one takes it
-  // (the typed words are kept in UI.draft), so Return still adds the task.
-  let had = null; if (typeof document !== 'undefined') document.addEventListener('focusin', (e) => { had = e.target; });
-  const keepTyping = (tries = 20) => { if (!had || had.isConnected) return; const k = had.dataset && had.dataset.in; if (!k || !k.startsWith('td.add|')) return; if (document.activeElement && document.activeElement !== document.body) return;
-    const i = document.querySelector(`.widget[data-type="todo"] [data-in="${CSS.escape(k)}"]`); if (!i) { if (tries) requestAnimationFrame(() => keepTyping(tries - 1)); return; }
-    i.focus({ preventScroll: true }); i.setSelectionRange(i.value.length, i.value.length); };
-  const settle = () => requestAnimationFrame(() => requestAnimationFrame(() => { fit(); keepTyping(); }));
+  // The shell redraws the whole page when another app finishes loading, at any moment and not only after our own load. If the add box had the keyboard
+  // and was swept away, the new one takes it (the typed words are kept in UI.draft) as soon as it is in the page, so no key is lost and Return still adds.
+  let had = null;
+  const keepTyping = () => { if (!had || had.isConnected) return; const k = had.dataset && had.dataset.in; if (!k || !k.startsWith('td.add|')) return; if (document.activeElement && document.activeElement !== document.body) return;
+    const i = document.querySelector(`.widget[data-type="todo"] [data-in="${CSS.escape(k)}"]`); if (!i) return;
+    i.value = UI.draft[k.split('|')[1]] || ''; had = i; i.focus({ preventScroll: true }); i.setSelectionRange(i.value.length, i.value.length); };
+  if (typeof document !== 'undefined') {
+    document.addEventListener('focusin', (e) => { had = e.target; });
+    document.addEventListener('pointerdown', (e) => { if (e.target !== had) had = null; }, true);      // a tap elsewhere gives the box up: a later redraw must not reopen the keyboard
+    if (typeof MutationObserver === 'function') new MutationObserver(keepTyping).observe(document.body, { childList: true, subtree: true });
+  }
+  const settle = () => requestAnimationFrame(() => requestAnimationFrame(() => fit()));
 
   // ---------- registration ----------
   const tools = (size) => (size === 'S' || size === 'M' ? '' : `<button type="button" class="icon-btn" data-act="td.menu|filter|${size}" aria-pressed="${!!UI.filter[size]}" aria-label="Show a list or tag" aria-haspopup="menu">${ic('list-filter')}</button><button type="button" class="icon-btn" data-act="td.sheet|search" aria-label="Search tasks">${ic('search')}</button><button type="button" class="icon-btn" data-act="td.menu|tmore|${size}" aria-label="More To-Do actions" aria-haspopup="menu">${ic('ellipsis')}</button>`);

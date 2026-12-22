@@ -9,6 +9,7 @@ import { APPS, ICONS, label } from '../../engines/todo/upnext.js';
 import { addDays, weekday, daysBetween, timeShort, timesIn, MON3 } from '../../engines/todo/dates.js';
 import { PRIORITIES } from '../../engines/todo/model.js';
 import { weekStartOf } from '../../engines/time/civil.js';
+import { yieldToMain, yieldFrame } from '../../core/ui/yield.js';
 
 export const TABS = [['today', 'Today'], ['upcoming', 'Upcoming'], ['week', 'This week'], ['someday', 'Someday'], ['all', 'All'], ['done', 'Done'], ['board', 'Board']];
 export const tabHash = (k) => (k === 'today' ? '#todo' : '#todo?tab=' + k);
@@ -187,12 +188,17 @@ export function createLaptop(ctx) {
   async function draw(v) {
     if (!el) return; const mine = ++seq, V = v || await ctx.build(); if (mine !== seq || !el) return;
     ctx.setV(V);
-    const active = document.activeElement, key = keyOf(active), inText = key && active.matches('input'), value = inText ? active.value : null, caret = inText ? active.selectionStart : null, y = el.scrollTop, had = el.dataset.tab === st.tab;
+    // The first draw of a page stays under 50 ms: nothing here forces layout (no scroll read or write, the sidebar is measured while the page is still clean),
+    // building the page and drawing it are two tasks, and the side column follows a frame later.
+    const first = !el.firstChild; if (first) place();
+    const active = document.activeElement, key = keyOf(active), inText = key && active.matches('input'), value = inText ? active.value : null, caret = inText ? active.selectionStart : null, had = el.dataset.tab === st.tab, y = had ? el.scrollTop : 0;
     const list = had && key ? [...el.querySelectorAll('.chk')].indexOf(active) : -1;
-    el.innerHTML = page(V); el.dataset.tab = st.tab; el.scrollTop = had ? y : 0;
+    const html = page(V); if (first) { await yieldToMain(); if (mine !== seq || !el) return; }
+    el.innerHTML = html; el.dataset.tab = st.tab; if (!first) el.scrollTop = y;
+    if (first) { const rest = el.querySelector('.cols>:not(.main1)'); if (rest) { const to = rest.parentNode; rest.remove(); await yieldFrame(); if (mine !== seq || !el) return; to.append(rest); } return; }
     if (key) { const n = el.querySelector(key) || (list >= 0 ? el.querySelectorAll('.chk')[Math.min(list, el.querySelectorAll('.chk').length - 1)] : null);
       if (n) { if (inText && value && n.value === '' && UI.draft.P) n.value = value; n.focus({ preventScroll: true }); if (caret != null && n.setSelectionRange) try { n.setSelectionRange(caret, caret); } catch { /* no caret */ } } }
-    place();
+    if (!first) place();
   }
   // beside the Hub sidebar or its rail, whatever width that has now
   function place() {
