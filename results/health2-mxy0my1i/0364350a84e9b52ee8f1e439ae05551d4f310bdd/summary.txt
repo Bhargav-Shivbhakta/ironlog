@@ -1,0 +1,12 @@
+request: health2-mxy0my1i by builder
+FAIL 84s #1 all node tests
+    not ok 263 - tools/release/build.test.js
+    error: 'test failed'
+PASS 1s #2 functions tests
+PASS 62s #3 firestore + storage rules (emulator)
+FAIL 3s #4 release build + budget
+    FAIL training: 16.8 KB (heaviest modules: features/training/widget-views-core.js (8.9 KB min); features/training/model-read.js (5.5 KB min); engines/training/progression-core.js (3.2 KB min); engines/training/plan.js (3.0 KB min); engines/training/read.js (2.0 KB min); features/training/html-core.js (1.4 KB min))
+PASS 103s #5 node tools/test/doors-open.js
+FAIL 1s #6 node tools/check/rules-check.js --only=DATA,C-1
+    FAIL  C-1   No toISOString for local dates in new code: 15 new lines build a date from toISOString (use engines/time dateKey; add // utc-ok if UTC is meant)
+PASS 1s #7 cd functions && npm test

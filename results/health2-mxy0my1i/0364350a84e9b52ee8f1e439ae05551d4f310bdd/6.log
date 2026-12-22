@@ -1,0 +1,19 @@
+$ node tools/check/rules-check.js --only=DATA,C-1
+rules-check  base=4b825dc642cb6eb9a060e54bf8d69288fbee4904  2282 changed files
+
+FAIL  C-1   No toISOString for local dates in new code: 15 new lines build a date from toISOString (use engines/time dateKey; add // utc-ok if UTC is meant)
+        where                                     line                                                                                      
+        ----------------------------------------  ------------------------------------------------------------------------------------------
+        assets/phone-home.js:53                   const calDate=()=>{try{return new Date((typeof today==='function'?today():new Date().toISO
+        assets/voice.js:183                       const date=typeof today==='function'?today():new Date().toISOString().slice(0,10);        
+        design/widgets/calendar.html:1360         function iso(d){return d.toISOString().slice(0,10)}                                       
+        features/diet/dev.js:50                   const y = new Date(today() + 'T00:00:00Z'); y.setUTCDate(y.getUTCDate() - 1); const yk = y
+        features/integration/packs/body.js:14     const d = await ctx.a('diet'), g = await ctx.a('grocery'), from = h.today(), to = new Date
+        features/integration/packs/calendar.js:4  const addDays = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString()
+        ... 9 more (--verbose)
+PASS  DATA  Kinds, rules, tests and docs agree: 68 kinds + 29 function-only collections in all four places; 30 kinds covered by the per-kind rules test only (not named elsewhere)
+
+1 PASS, 0 WARN, 0 SKIP, 1 FAIL in 1s
+RESULT: FAIL (do not push: Q-1)
+
+
