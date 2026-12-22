@@ -1,0 +1,2 @@
+request: l3-off3-mxyausr8 by builder
+PASS 52s #1 node tools/release/build.js --out /tmp/l3dist --no-budget > /tmp/b.log 2>&1; node tools/test/l3/offline2.js chores 1440 "Chores tools" "History and performance" "Backup and restore" "Points and rewards"; node tools/test/l3/offline2.js chores 390 "More Chores options"

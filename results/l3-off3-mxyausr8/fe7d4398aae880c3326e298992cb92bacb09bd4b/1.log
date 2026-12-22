@@ -1,0 +1,12 @@
+$ node tools/release/build.js --out /tmp/l3dist --no-budget > /tmp/b.log 2>&1; node tools/test/l3/offline2.js chores 1440 "Chores tools" "History and performance" "Backup and restore" "Points and rewards"; node tools/test/l3/offline2.js chores 390 "More Chores options"
+"Chores tools" -> no sheet; page: Chores tools Chores tools History and performance People and you Points and rewards Season
+"History and performance" -> no sheet; page: History and performance Chores tools History and performance People and you Points and rew
+"Backup and restore" -> no sheet; page: Backup and restore Chores tools History and performance People and you Points and rewards 
+"Points and rewards" -> no sheet; page: Points and rewards Chores tools History and performance People and you Points and rewards 
+failed requests offline: ["assets/chunk-LMAZ7Z52.js"]
+errors: ["console: Failed to load resource: net::ERR_FAILED"]
+"More Chores options" -> no sheet; page: Chores Chores 1 late · 2 due today · 2 done I have 15 min 30 min 1 h 2 h Clean the fridge 
+failed requests offline: []
+errors: []
+
+
