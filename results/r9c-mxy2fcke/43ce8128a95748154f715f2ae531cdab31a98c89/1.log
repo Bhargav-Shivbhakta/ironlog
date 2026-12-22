@@ -1,0 +1,16 @@
+$ ls tools/perf; node tools/release/build.js >/dev/null 2>&1; node tools/perf/zz-stack.js --root dist --runs 1 --net fast4g --only todo | grep -A12 PAGEERR | head -30
+REPORT.md
+bytes.js
+cpuprof.js
+hotpaths.js
+measure.js
+profile.js
+sample
+sw-run.js
+taps.js
+trace.js
+zz-stack.js
+todo phone cold ready 1.09 warm 0.22
+todo laptop cold ready 0.98 warm 0.20
+
+
