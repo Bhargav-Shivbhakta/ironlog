@@ -1,0 +1,3 @@
+request: trn-tok4-mxysfj39 by builder
+PASS 183s #1 node tools/test/training-laptop-check.js --widths 1440,1024 --themes light,dark
+PASS 318s #2 V=1 node tools/test/training-taps.js tools/test/jobs/training-laptop.json --page 'app/index.html?widgets=training:L' --widths 390
