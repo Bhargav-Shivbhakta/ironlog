@@ -1,0 +1,46 @@
+$ bash tools/perf/zz-r9.sh
+dist/app/grocery/index.html
+ diet  cold  1 / 52  warm  1 / 53 
+ todo  cold  1 / 52  warm  1 / 50 
+ schedule  cold  1 / 53  warm  1 / 51 
+ grocery  cold  0 / 0  warm  1 / 50 
+ diet  cold  1 / 69  warm  1 / 72 
+ todo  cold  1 / 72  warm  1 / 70 
+ schedule  cold  1 / 69  warm  1 / 74 
+ grocery  cold  1 / 71  warm  1 / 71 
+== grocery laptop warm
+script 33 ms: 
+task 54 ms at 343 ms: Layout 44 | UpdateLayoutTree 3 | Paint 2
+== grocery laptop cold
+script 24 ms: 
+task 88 ms at 356 ms: Layout 54 | ParseHTML 2 | UpdateLayoutTree 1 | FunctionCall boot-XR2RVDNI.js 0 | FunctionCall chunk-IK3Z7YLP.js 0
+task 63 ms at 203 ms: 
+== grocery phone warm
+script 24 ms: 
+task 55 ms at 296 ms: Layout 25 | ParseHTML 2 | UpdateLayoutTree 2 | FunctionCall boot-XR2RVDNI.js 0 | FunctionCall chunk-IK3Z7YLP.js 0
+== grocery phone cold
+script 26 ms: 
+task 60 ms at 366 ms: Layout 27 | UpdateLayoutTree 2 | ParseHTML 2 | FunctionCall boot-XR2RVDNI.js 0 | FunctionCall chunk-IK3Z7YLP.js 0
+task 56 ms at 222 ms: 
+== schedule laptop warm
+script 26 ms: 
+task 67 ms at 133 ms: Layout 58 | UpdateLayoutTree 2 | Paint 2 | HitTest 0
+== schedule laptop cold
+script 33 ms: 
+task 96 ms at 444 ms: Layout 57 | ParseHTML 3 | UpdateLayoutTree 2 | FunctionCall boot-XR2RVDNI.js 1 | FunctionCall chunk-IK3Z7YLP.js 0
+task 68 ms at 271 ms: 
+== schedule phone warm
+script 23 ms: 
+== schedule phone cold
+script 23 ms: 
+task 60 ms at 385 ms: Layout 26 | UpdateLayoutTree 3 | ParseHTML 2 | FunctionCall boot-XR2RVDNI.js 1 | FunctionCall chunk-IK3Z7YLP.js 0
+diet phone cold ready 0.84 warm 0.28
+todo phone cold ready 0.83 warm 0.28
+schedule phone cold ready 0.82 warm 0.28
+grocery phone cold ready 0.82 warm 0.27
+diet laptop cold ready 0.82 warm 0.27
+todo laptop cold ready 0.83 warm 0.27
+schedule laptop cold ready 0.82 warm 0.27
+grocery laptop cold ready 0.82 warm 0.26
+
+
