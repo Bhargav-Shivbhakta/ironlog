@@ -1,0 +1,64 @@
+$ node tools/test/peek-compare.js skin
+PASS  skin S 390px precision light
+PASS  skin S 390px precision dark
+PASS  skin S 390px almanac light
+PASS  skin S 390px almanac dark
+PASS  skin S 390px daylight light
+PASS  skin S 390px daylight dark
+PASS  skin M 390px precision light
+PASS  skin M 390px precision dark
+PASS  skin M 390px almanac light
+PASS  skin M 390px almanac dark
+PASS  skin M 390px daylight light
+PASS  skin M 390px daylight dark
+PASS  skin L 390px precision light
+PASS  skin L 390px precision dark
+PASS  skin L 390px almanac light
+PASS  skin L 390px almanac dark
+PASS  skin L 390px daylight light
+PASS  skin L 390px daylight dark
+PASS  skin W 390px precision light
+PASS  skin W 390px precision dark
+PASS  skin W 390px almanac light
+PASS  skin W 390px almanac dark
+PASS  skin W 390px daylight light
+PASS  skin W 390px daylight dark
+PASS  skin T 390px precision light
+PASS  skin T 390px precision dark
+PASS  skin T 390px almanac light
+PASS  skin T 390px almanac dark
+PASS  skin T 390px daylight light
+PASS  skin T 390px daylight dark
+PASS  skin S 1440px precision light
+PASS  skin S 1440px precision dark
+PASS  skin S 1440px almanac light
+PASS  skin S 1440px almanac dark
+PASS  skin S 1440px daylight light
+PASS  skin S 1440px daylight dark
+PASS  skin M 1440px precision light
+PASS  skin M 1440px precision dark
+PASS  skin M 1440px almanac light
+PASS  skin M 1440px almanac dark
+PASS  skin M 1440px daylight light
+PASS  skin M 1440px daylight dark
+FAIL  skin L 1440px precision light  pixels {"px":357,"box":[19,24,336,422]}
+PASS  skin L 1440px precision dark
+PASS  skin L 1440px almanac light
+PASS  skin L 1440px almanac dark
+PASS  skin L 1440px daylight light
+PASS  skin L 1440px daylight dark
+FAIL  skin W 1440px precision light  pixels {"px":704,"box":[19,25,707,422]}
+PASS  skin W 1440px precision dark
+PASS  skin W 1440px almanac light
+PASS  skin W 1440px almanac dark
+PASS  skin W 1440px daylight light
+PASS  skin W 1440px daylight dark
+FAIL  skin T 1440px precision light  pixels {"px":2705,"box":[1,1,358,856]}
+FAIL  skin T 1440px precision dark  pixels {"px":2703,"box":[1,1,358,856]}
+PASS  skin T 1440px almanac light
+PASS  skin T 1440px almanac dark
+FAIL  skin T 1440px daylight light  pixels {"px":1267,"box":[1,18,358,403]}
+FAIL  skin T 1440px daylight dark  pixels {"px":1217,"box":[16,18,353,403]}
+54 of 60 pass
+
+

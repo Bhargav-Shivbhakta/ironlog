@@ -1,0 +1,27 @@
+$ node tools/release/build.js --no-budget | grep -E 'skin|budget' ; node tools/perf/profile.js --root dist --only skin --query seed=0 --runs 3
+Widget first-paint budget: 8.0 KB gzip per widget (view code + read model; engines, sheets and automations load on first tap or idle)
+| skin (peek) | skin | 7.4 | 0.0 | 1.2 | 8.6 | 0.6 |
+| budget (peek) | budget | 0.5 | 0.0 | 2.8 | 3.2 | - |
+4 of 13 apps are over the budget; 1 are over their recorded debt (the build fails for those).
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| skin | 569 | 231 | 67 | 1.58 | 0.28 | 0.60 | 2.32 | 230 | 1.65 | 1 / 50 | 0 / 0 | 0 | 0 | BYTES COLD>1.5s 404:1 |
+
+### laptop
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| skin | 588 | 239 | 72 | 1.58 | 0.27 | 0.63 | - | - | 1.70 | 1 / 68 | 1 / 68 | 0 | 0 | BYTES COLD>1.5s LONGTASK 404:2 |
+(node:21472) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+skin phone cold ready 1.58 warm 0.28
+skin laptop cold ready 1.58 warm 0.27
+
+

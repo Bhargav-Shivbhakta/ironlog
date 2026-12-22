@@ -1,0 +1,500 @@
+$ node --test engines/skin/test/*.test.js
+TAP version 13
+# Subtest: ten rules, each with a mode and a title
+ok 1 - ten rules, each with a mode and a title
+  ---
+  duration_ms: 8.671586
+  type: 'test'
+  ...
+# Subtest: AUT-003: routine blocks go to Schedule and one Undo takes them away
+ok 2 - AUT-003: routine blocks go to Schedule and one Undo takes them away
+  ---
+  duration_ms: 7.241314
+  type: 'test'
+  ...
+# Subtest: AUT-015: reminders at the routine times
+ok 3 - AUT-015: reminders at the routine times
+  ---
+  duration_ms: 2.439957
+  type: 'test'
+  ...
+# Subtest: AUT-037 asks, AUT-038 reminds; household products are left alone
+ok 4 - AUT-037 asks, AUT-038 reminds; household products are left alone
+  ---
+  duration_ms: 5.028411
+  type: 'test'
+  ...
+# Subtest: AUT-035: a bought line refills only the own product that was sent
+ok 5 - AUT-035: a bought line refills only the own product that was sent
+  ---
+  duration_ms: 4.666085
+  type: 'test'
+  ...
+# Subtest: AUT-041: reminder times follow wake and sleep; Undo puts them back; the person can turn it off
+ok 6 - AUT-041: reminder times follow wake and sleep; Undo puts them back; the person can turn it off
+  ---
+  duration_ms: 2.371228
+  type: 'test'
+  ...
+# Subtest: SKN-UV: a hard Training day proposes skipping strong actives; Ask first; Undo
+ok 7 - SKN-UV: a hard Training day proposes skipping strong actives; Ask first; Undo
+  ---
+  duration_ms: 7.078006
+  type: 'test'
+  ...
+# Subtest: SKN-EXP and SKN-PHOTO: reminders only when there is something to remind
+ok 8 - SKN-EXP and SKN-PHOTO: reminders only when there is something to remind
+  ---
+  duration_ms: 4.571758
+  type: 'test'
+  ...
+# Subtest: every rule can be turned Off
+ok 9 - every rule can be turned Off
+  ---
+  duration_ms: 5.381731
+  type: 'test'
+  ...
+# Subtest: the table is ours and marked draft
+ok 10 - the table is ours and marked draft
+  ---
+  duration_ms: 1.759066
+  type: 'test'
+  ...
+# Subtest: every pair, same slot: the result is the table's level, in both directions
+ok 11 - every pair, same slot: the result is the table's level, in both directions
+  ---
+  duration_ms: 9.364259
+  type: 'test'
+  ...
+# Subtest: morning and night are different times of day: separate and caution do not cross slots
+ok 12 - morning and night are different times of day: separate and caution do not cross slots
+  ---
+  duration_ms: 0.841141
+  type: 'test'
+  ...
+# Subtest: a prescription product gets "follow your prescriber", never advice
+ok 13 - a prescription product gets "follow your prescriber", never advice
+  ---
+  duration_ms: 0.434261
+  type: 'test'
+  ...
+# Subtest: headline for two night steps; the free day keeps them apart
+ok 14 - headline for two night steps; the free day keeps them apart
+  ---
+  duration_ms: 0.496707
+  type: 'test'
+  ...
+# Subtest: classes are found from words in the name or ingredients, and by id
+ok 15 - classes are found from words in the name or ingredients, and by id
+  ---
+  duration_ms: 1.288106
+  type: 'test'
+  ...
+# Subtest: notes are plain: no diagnosis words, no brands
+ok 16 - notes are plain: no diagnosis words, no brands
+  ---
+  duration_ms: 0.467925
+  type: 'test'
+  ...
+# Subtest: Refilled: full again (exactly the capacity), one more refill; Undo puts both back
+ok 17 - Refilled: full again (exactly the capacity), one more refill; Undo puts both back
+  ---
+  duration_ms: 16.157366
+  type: 'test'
+  ...
+# Subtest: a Grocery purchase refills to the capacity and counts one refill
+ok 18 - a Grocery purchase refills to the capacity and counts one refill
+  ---
+  duration_ms: 0.33217
+  type: 'test'
+  ...
+# Subtest: percent, low, buy soon, cost per use, folded ledger
+ok 19 - percent, low, buy soon, cost per use, folded ledger
+  ---
+  duration_ms: 0.715507
+  type: 'test'
+  ...
+# Subtest: streak, best, days complete, average and the weakest weekday over a known month
+ok 20 - streak, best, days complete, average and the weakest weekday over a known month
+  ---
+  duration_ms: 1.177279
+  type: 'test'
+  ...
+# Subtest: saved nights, feelings and the days until a count is due
+ok 21 - saved nights, feelings and the days until a count is due
+  ---
+  duration_ms: 0.32645
+  type: 'test'
+  ...
+# Subtest: engine counts: 90-day days complete, tick all, weekly draft, sent to Grocery
+ok 22 - engine counts: 90-day days complete, tick all, weekly draft, sent to Grocery
+  ---
+  duration_ms: 63.303519
+  type: 'test'
+  ...
+# Subtest: start from a goal, tick, completion and one Undo
+ok 23 - start from a goal, tick, completion and one Undo
+  ---
+  duration_ms: 23.266434
+  type: 'test'
+  ...
+# Subtest: stock: a tick uses the product, an untick gives it back, low emits once
+ok 24 - stock: a tick uses the product, an untick gives it back, low emits once
+  ---
+  duration_ms: 14.260403
+  type: 'test'
+  ...
+# Subtest: opening date set on first use; Undo for a plan edit
+ok 25 - opening date set on first use; Undo for a plan edit
+  ---
+  duration_ms: 3.802091
+  type: 'test'
+  ...
+# Subtest: adaptive proposals: accept applies one change to the day, Undo takes it back
+ok 26 - adaptive proposals: accept applies one change to the day, Undo takes it back
+  ---
+  duration_ms: 3.308088
+  type: 'test'
+  ...
+# Subtest: check-ins: night and week saved, spot count feeds the trigger inputs
+ok 27 - check-ins: night and week saved, spot count feeds the trigger inputs
+  ---
+  duration_ms: 30.397078
+  type: 'test'
+  ...
+# Subtest: vault and photos through the engine; delete everything leaves nothing
+ok 28 - vault and photos through the engine; delete everything leaves nothing
+  ---
+  duration_ms: 291.183084
+  type: 'test'
+  ...
+# Subtest: backup round trip and the old backup file
+ok 29 - backup round trip and the old backup file
+  ---
+  duration_ms: 2.168089
+  type: 'test'
+  ...
+# progress golden comparisons 17280
+# page golden comparisons 48
+# Subtest: golden progress: completion, streak, best streak, complete days, heat equal the live code
+ok 30 - golden progress: completion, streak, best streak, complete days, heat equal the live code
+  ---
+  duration_ms: 6572.644148
+  type: 'test'
+  ...
+# Subtest: golden progress: the live page versions (routineCompletion, calculateStreak, completedDaysCount) equal the engine
+ok 31 - golden progress: the live page versions (routineCompletion, calculateStreak, completedDaysCount) equal the engine
+  ---
+  duration_ms: 101.991788
+  type: 'test'
+  ...
+# stock golden comparisons 9824
+# label comparisons 11151
+# refill golden comparisons 11191
+# Subtest: golden stock: seed, tick, untick, percent, status, low list over random sequences
+ok 32 - golden stock: seed, tick, untick, percent, status, low list over random sequences
+  ---
+  duration_ms: 427.562519
+  type: 'test'
+  ...
+# Subtest: golden stock: the live page functions (recordProductUse, restoreProductUse, productPercent, productStatusLabel, roundDose) equal the engine
+ok 33 - golden stock: the live page functions (recordProductUse, restoreProductUse, productPercent, productStatusLabel, roundDose) equal the engine
+  ---
+  duration_ms: 22.527233
+  type: 'test'
+  ...
+# Subtest: golden stock: product label under a step equals the live rule (core and page)
+ok 34 - golden stock: product label under a step equals the live rule (core and page)
+  ---
+  duration_ms: 4.160461
+  type: 'test'
+  ...
+# Subtest: golden stock: Grocery refill sync equals the live syncGroceryRefills
+ok 35 - golden stock: Grocery refill sync equals the live syncGroceryRefills
+  ---
+  duration_ms: 124.437507
+  type: 'test'
+  ...
+# tracking golden comparisons 1171
+# programme golden comparisons 4408
+# Subtest: golden tracking: trackSave, concerning, dueIn and the due sentence equal the live code
+ok 36 - golden tracking: trackSave, concerning, dueIn and the due sentence equal the live code
+  ---
+  duration_ms: 324.503599
+  type: 'test'
+  ...
+# Subtest: golden tracking: the weekly review key equals the live weekStartFor, in 3 zones
+ok 37 - golden tracking: the weekly review key equals the live weekStartFor, in 3 zones
+  ---
+  duration_ms: 27.700535
+  type: 'test'
+  ...
+# Subtest: golden programme: shifting the start moves ranges, plan dates and review dates exactly as the live calendar does
+ok 38 - golden programme: shifting the start moves ranges, plan dates and review dates exactly as the live calendar does
+  ---
+  duration_ms: 50.055758
+  type: 'test'
+  ...
+# Subtest: routine: every frequency kind, and moving the start shifts the dates
+ok 39 - routine: every frequency kind, and moving the start shifts the dates
+  ---
+  duration_ms: 2.604484
+  type: 'test'
+  ...
+# Subtest: routine: phases, off routines, optional steps are not required
+ok 40 - routine: phases, off routines, optional steps are not required
+  ---
+  duration_ms: 1.719361
+  type: 'test'
+  ...
+# Subtest: adapt: UV, dry air, hard day; thresholds; declined and accepted are not offered again; no data, no proposal
+ok 41 - adapt: UV, dry air, hard day; thresholds; declined and accepted are not offered again; no data, no proposal
+  ---
+  duration_ms: 2.05584
+  type: 'test'
+  ...
+# Subtest: expiry: months clamp, earlier date wins, reminders 30 days ahead, shelf order
+ok 42 - expiry: months clamp, earlier date wins, reminders 30 days ahead, shelf order
+  ---
+  duration_ms: 0.853794
+  type: 'test'
+  ...
+# Subtest: services: everything is off until switched on, and off means no request
+ok 43 - services: everything is off until switched on, and off means no request
+  ---
+  duration_ms: 0.980762
+  type: 'test'
+  ...
+# Subtest: services: the compare asks first, every time; notes describe change only
+ok 44 - services: the compare asks first, every time; notes describe change only
+  ---
+  duration_ms: 2.506702
+  type: 'test'
+  ...
+# Subtest: services: every error is a plain message with a manual fallback
+ok 45 - services: every error is a plain message with a manual fallback
+  ---
+  duration_ms: 10.658887
+  type: 'test'
+  ...
+# Subtest: services: a switch cannot be turned on without a server key
+ok 46 - services: a switch cannot be turned on without a server key
+  ---
+  duration_ms: 0.551711
+  type: 'test'
+  ...
+# Subtest: insights: nothing is claimed without enough days; the card says what is missing
+ok 47 - insights: nothing is claimed without enough days; the card says what is missing
+  ---
+  duration_ms: 7.461496
+  type: 'test'
+  ...
+# Subtest: share: allow-list views, partner level none sees nothing, photos and notes are never in any view
+ok 48 - share: allow-list views, partner level none sees nothing, photos and notes are never in any view
+  ---
+  duration_ms: 3.272922
+  type: 'test'
+  ...
+# Subtest: share: the clinician bundle is sealed; the key is only in the \# part; the wrong key opens nothing
+ok 49 - share: the clinician bundle is sealed; the key is only in the \# part; the wrong key opens nothing
+  ---
+  duration_ms: 29.271182
+  type: 'test'
+  ...
+# Subtest: starters carry no brand, ids are safe for the database, and each goal builds two routines
+ok 50 - starters carry no brand, ids are safe for the database, and each goal builds two routines
+  ---
+  duration_ms: 1.307452
+  type: 'test'
+  ...
+# Subtest: backup: new format round trips, old format is read once without ticks, nonsense is refused
+ok 51 - backup: new format round trips, old format is read once without ticks, nonsense is refused
+  ---
+  duration_ms: 1.030745
+  type: 'test'
+  ...
+# Subtest: cycle: off unless consent; luteal days only before a start we saw twice
+ok 52 - cycle: off unless consent; luteal days only before a start we saw twice
+  ---
+  duration_ms: 0.334966
+  type: 'test'
+  ...
+# Subtest: tips: ours, short, and the doctor line is always there
+ok 53 - tips: ours, short, and the doctor line is always there
+  ---
+  duration_ms: 0.190846
+  type: 'test'
+  ...
+# Subtest: recovery key: 20 characters, typed in any case with dashes or look-alikes; a wrong key opens nothing
+ok 54 - recovery key: 20 characters, typed in any case with dashes or look-alikes; a wrong key opens nothing
+  ---
+  duration_ms: 26.143246
+  type: 'test'
+  ...
+# Subtest: a photo is encrypted: the file, the thumbnail and the record hold no plain bytes, and each photo is its own file
+ok 55 - a photo is encrypted: the file, the thumbnail and the record hold no plain bytes, and each photo is its own file
+  ---
+  duration_ms: 23.413408
+  type: 'test'
+  ...
+# Subtest: offline: the photo is kept on the device and uploads later; Delete all leaves no file
+ok 56 - offline: the photo is kept on the device and uploads later; Delete all leaves no file
+  ---
+  duration_ms: 13.485035
+  type: 'test'
+  ...
+# Subtest: device only: stays off the server, and a warning says there is no backup copy
+ok 57 - device only: stays off the server, and a warning says there is no backup copy
+  ---
+  duration_ms: 6.938809
+  type: 'test'
+  ...
+# Subtest: delete one: recently deleted for 30 days, Undo brings it back, then the file is purged
+ok 58 - delete one: recently deleted for 30 days, Undo brings it back, then the file is purged
+  ---
+  duration_ms: 10.840786
+  type: 'test'
+  ...
+# Subtest: chaos: 100 runs of offline, failed uploads and the app killed in between: 0 lost photos
+ok 59 - chaos: 100 runs of offline, failed uploads and the app killed in between: 0 lost photos
+  ---
+  duration_ms: 661.904332
+  type: 'test'
+  ...
+# Subtest: no sharing level can reach a photo: the rule is written down for the sharing engine
+ok 60 - no sharing level can reach a photo: the rule is written down for the sharing engine
+  ---
+  duration_ms: 0.248735
+  type: 'test'
+  ...
+# Subtest: the monthly nudge and the default before/after pair
+ok 61 - the monthly nudge and the default before/after pair
+  ---
+  duration_ms: 5.416005
+  type: 'test'
+  ...
+# Subtest: start date: rules, listed dates, phases and milestones move together; ticks stay; Undo
+ok 62 - start date: rules, listed dates, phases and milestones move together; ticks stay; Undo
+  ---
+  duration_ms: 14.565353
+  type: 'test'
+  ...
+# Subtest: milestones: add, tick, overdue and today, remove, one Undo each
+ok 63 - milestones: add, tick, overdue and today, remove, one Undo each
+  ---
+  duration_ms: 4.548765
+  type: 'test'
+  ...
+# Subtest: month review: periods from the programme or calendar months, logged nights counted, saved with Undo, in the backup
+ok 64 - month review: periods from the programme or calendar months, logged nights counted, saved with Undo, in the backup
+  ---
+  duration_ms: 6.618451
+  type: 'test'
+  ...
+# Subtest: trend: spots, how it felt, reactions and old 0..10 scales
+ok 65 - trend: spots, how it felt, reactions and old 0..10 scales
+  ---
+  duration_ms: 3.149211
+  type: 'test'
+  ...
+# Subtest: weekly check-in: a counted spot number is that day's count, and Undo takes both back
+ok 66 - weekly check-in: a counted spot number is that day's count, and Undo takes both back
+  ---
+  duration_ms: 1.977743
+  type: 'test'
+  ...
+# Subtest: a declined change comes back with Undo
+ok 67 - a declined change comes back with Undo
+  ---
+  duration_ms: 2.480082
+  type: 'test'
+  ...
+# Subtest: importing an old backup keeps the ticked milestones, once
+ok 68 - importing an old backup keeps the ticked milestones, once
+  ---
+  duration_ms: 2.070787
+  type: 'test'
+  ...
+# Subtest: the last five spot counts, newest first
+ok 69 - the last five spot counts, newest first
+  ---
+  duration_ms: 3.858136
+  type: 'test'
+  ...
+# Subtest: no routine yet: empty, nothing written
+ok 70 - no routine yet: empty, nothing written
+  ---
+  duration_ms: 9.19337
+  type: 'test'
+  ...
+# Subtest: a started routine with stock, ticks, a night and a weekly review
+ok 71 - a started routine with stock, ticks, a night and a weekly review
+  ---
+  duration_ms: 60.939715
+  type: 'test'
+  ...
+# Subtest: the spot count carries over from an earlier day, other days read the same
+ok 72 - the spot count carries over from an earlier day, other days read the same
+  ---
+  duration_ms: 15.77326
+  type: 'test'
+  ...
+# Subtest: a streak longer than the window is counted as far as the engine counts it
+ok 73 - a streak longer than the window is counted as far as the engine counts it
+  ---
+  duration_ms: 147.256354
+  type: 'test'
+  ...
+# Subtest: a new vault is written to skinVault only, never to skinPlan
+ok 74 - a new vault is written to skinVault only, never to skinPlan
+  ---
+  duration_ms: 172.303875
+  type: 'test'
+  ...
+# Subtest: a vault record at the old place is copied over, and the old one is left alone
+ok 75 - a vault record at the old place is copied over, and the old one is left alone
+  ---
+  duration_ms: 158.599219
+  type: 'test'
+  ...
+# Subtest: new recovery key, step by step: the old key works until the new one is confirmed
+ok 76 - new recovery key, step by step: the old key works until the new one is confirmed
+  ---
+  duration_ms: 717.233639
+  type: 'test'
+  ...
+# Subtest: confirming a new key removes the old copy, so the old key cannot be used on it
+ok 77 - confirming a new key removes the old copy, so the old key cannot be used on it
+  ---
+  duration_ms: 196.509493
+  type: 'test'
+  ...
+# Subtest: delete everything removes the vault record at both places
+ok 78 - delete everything removes the vault record at both places
+  ---
+  duration_ms: 113.207684
+  type: 'test'
+  ...
+# Subtest: lost key: an unlocked device makes a new one after a fresh sign-in; a locked one cannot
+ok 79 - lost key: an unlocked device makes a new one after a fresh sign-in; a locked one cannot
+  ---
+  duration_ms: 383.780334
+  type: 'test'
+  ...
+# Subtest: a spare from another vault is never used
+ok 80 - a spare from another vault is never used
+  ---
+  duration_ms: 248.245038
+  type: 'test'
+  ...
+1..80
+# tests 80
+# suites 0
+# pass 80
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6908.92791
+
+

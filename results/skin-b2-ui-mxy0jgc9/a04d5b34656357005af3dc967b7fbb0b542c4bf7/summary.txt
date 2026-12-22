@@ -1,0 +1,27 @@
+request: skin-b2-ui-mxy0jgc9 by builder
+PASS 79s #1 node tools/test/skin-vault-flow.js
+PASS 7s #2 node --test engines/skin/test/*.test.js
+FAIL 275s #3 node tools/test/peek-compare.js skin
+    FAIL  skin L 1440px precision light  pixels {"px":357,"box":[19,24,336,422]}
+    FAIL  skin W 1440px precision light  pixels {"px":704,"box":[19,25,707,422]}
+    FAIL  skin T 1440px precision light  pixels {"px":2705,"box":[1,1,358,856]}
+    FAIL  skin T 1440px precision dark  pixels {"px":2703,"box":[1,1,358,856]}
+    FAIL  skin T 1440px daylight light  pixels {"px":1267,"box":[1,18,358,403]}
+    FAIL  skin T 1440px daylight dark  pixels {"px":1217,"box":[16,18,353,403]}
+PASS 26s #4 node tools/test/peek-compare.js skin --taps
+PASS 44s #5 node tools/test/ui-check.js 'features/skin/dev.html?app=today' --widths 390,820,1440 --larger
+PASS 16s #6 node tools/test/ui-check.js 'features/skin/dev.html?app=today&theme=dark' --widths 390,1440
+PASS 42s #7 node tools/test/ui-check.js 'features/skin/dev.html?app=shelf' --widths 390,820,1440 --larger
+PASS 15s #8 node tools/test/ui-check.js 'features/skin/dev.html?app=shelf&theme=dark' --widths 390,1440
+PASS 40s #9 node tools/test/ui-check.js 'features/skin/dev.html?app=photos&vault=1' --widths 390,820,1440 --larger
+PASS 14s #10 node tools/test/ui-check.js 'features/skin/dev.html?app=photos&vault=1&theme=dark' --widths 390,1440
+PASS 46s #11 node tools/test/ui-check.js 'features/skin/dev.html?app=insights' --widths 390,820,1440 --larger
+PASS 16s #12 node tools/test/ui-check.js 'features/skin/dev.html?app=insights&theme=dark' --widths 390,1440
+PASS 41s #13 node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:L' --widths 390,820,1440 --larger
+PASS 15s #14 node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:L&theme=dark' --widths 390,1440
+PASS 43s #15 node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:T' --widths 390,820,1440 --larger
+PASS 15s #16 node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:T&theme=dark' --widths 390,1440
+PASS 6s #17 node tools/test/contrast.js 'features/skin/dev.html?app=photos&vault=1&theme=dark' 390
+PASS 6s #18 node tools/test/contrast.js 'features/skin/dev.html?app=today&theme=dark' 1440
+PASS 21s #19 THEME=dark WIDTHS=390,1440 node tools/test/buttons.js 'features/skin/dev.html?widgets=skin:L'
+PASS 27s #20 node tools/release/build.js --no-budget | grep -E 'skin|budget' ; node tools/perf/profile.js --root dist --only skin --query seed=0 --runs 3
