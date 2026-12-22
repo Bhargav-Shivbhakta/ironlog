@@ -1,0 +1,4 @@
+request: skina3-jsm-mxy1ao0b by builder
+PASS 32s #1 node tools/test/training-taps.js tools/test/jobs/skin-m.json --page 'features/skin/dev.html?widgets=skin:M' --widths 390,1440
+PASS 19s #2 node tools/test/training-taps.js tools/test/jobs/skin-s.json --page 'features/skin/dev.html?widgets=skin:S' --widths 390,1440
+PASS 13s #3 node tools/test/training-taps.js tools/test/jobs/skin-streak.json --page 'features/skin/dev.html?widgets=skin-streak:S' --widths 390,1440
