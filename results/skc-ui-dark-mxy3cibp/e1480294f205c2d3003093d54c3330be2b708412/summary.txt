@@ -1,0 +1,6 @@
+request: skc-ui-dark-mxy3cibp by builder
+PASS 42s #1 node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:L&theme=dark' --widths 390,820,1440 --larger
+PASS 5s #2 node tools/test/ui-check.js 'features/skin/dev.html?app=today&theme=dark' --widths 390,1440 --looks precision
+PASS 5s #3 node tools/test/ui-check.js 'features/skin/dev.html?app=insights&theme=dark' --widths 390,1440 --looks precision
+PASS 5s #4 node tools/test/ui-check.js 'features/skin/dev.html?app=shelf&theme=dark' --widths 390,1440 --looks precision
+PASS 5s #5 node tools/test/ui-check.js 'features/skin/dev.html?app=photos&theme=dark' --widths 390,1440 --looks precision
