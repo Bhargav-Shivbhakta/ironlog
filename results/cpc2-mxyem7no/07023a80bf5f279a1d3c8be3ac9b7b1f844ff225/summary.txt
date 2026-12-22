@@ -1,0 +1,15 @@
+request: cpc2-mxyem7no by builder
+FAIL 573s #1 node tools/test/clock-pledge-chores-launch.js focus view
+    FAIL pledge 390: Enter on [data-app-tab="pledges"] keeps focus ()
+    FAIL pledge 390: Enter on [data-app-tab="recap"] keeps focus ()
+    FAIL pledge 390: Enter on [data-app-tab="partner"] keeps focus ()
+    FAIL pledge 390: Enter on [data-app-tab="today"] keeps focus ()
+    FAIL clock 1440: .lp [data-act="ck.fo.start"] is there
+    FAIL clock 390 view: their card is drawn
+    FAIL clock 390 edit: their card is drawn
+    FAIL clock 390 edit: reminders only | []
+    FAIL pledge 390 view: their card is drawn
+    FAIL pledge 390 edit: their card is drawn
+    FAIL chores 390 view: their card is drawn
+    FAIL chores 390 edit: their card is drawn
+    FAIL chores 390 edit: edit access can tick | []
