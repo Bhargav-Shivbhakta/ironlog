@@ -1,0 +1,15 @@
+request: cal-off23-mxyqt4qu by builder
+FAIL 126s #1 firebase emulators:exec --only auth,firestore --project demo-hub-e2e "node tools/release/e2e-emulator.js > /tmp/e2e.log 2>&1; NO_CAL_PRECACHE=1 node features/calendar/check/offline.js > /tmp/off.txt 2>&1; s=\$?; grep -E '^(PASS|FAIL|note)' /tmp/off.txt | sed 's/^PASS/FAIL ok:/;s/^note/FAIL note/' | sed 's/\"console\".*//' | sed 's/\"widget\":\"[^\"]*\",//' | cut -c1-500; exit \$s"
+    FAIL ok: a reload keeps the person signed in
+    FAIL note: after Add: {"toast":[],"sheet":[]}
+    FAIL ok: online: an event added with Add reaches the database
+    FAIL note: "Online lunch" showed after 5041 ms
+    FAIL ok: offline: the door opens and shows today
+    FAIL ok: offline: views switch with no page error
+    FAIL the add sheet took 5319 ms to open (limit 3000) | passed so far: a reload keeps the person signed in; online: an event added with Add reaches ; offline: the door opens and shows today; offline: views switch with no page error | DIAG {"url":"#calendar","state":"ready","sheet":["New event Event Birthday or yearly day Say it in plain words This fills the form. Check it, then add. Title Day · Today, 22 December M 21 , Monday 21 December, nothing T 22 , Tuesday 22 December, Today, 1 item W 23 ,
+    FAIL note: after Add: {"toast":[],"sheet":[]}
+    FAIL ok: offline: an event can be added
+    FAIL ok: offline: nothing has reached the database yet
+    FAIL ok: offline: the new event is still there after a reload
+    FAIL ok: reconnect: the event added offline reaches the database
+    FAIL ok: no page errors
