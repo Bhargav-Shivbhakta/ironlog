@@ -1,0 +1,7 @@
+$ node tools/test/view-only.js calendar > /tmp/o.txt 2>&1; s=$?; grep -E '^FAIL' /tmp/o.txt; tail -4 /tmp/o.txt | sed 's/^/FAIL tail: /'; exit $s
+FAIL tail: PASS no JS errors (calendar, own)
+FAIL tail: PASS the widget is drawn (calendar, edit)
+FAIL tail: PASS with edit the controls stay (calendar, edit)
+FAIL tail: ALL PASS
+
+
