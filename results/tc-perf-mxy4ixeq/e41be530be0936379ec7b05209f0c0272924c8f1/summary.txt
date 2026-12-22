@@ -1,0 +1,2 @@
+request: tc-perf-mxy4ixeq by builder
+FAIL 1s #1 node tools/release/build.js --out dist >/dev/null && node tools/perf/profile.js --runs 3 --vp phone,laptop --only today --root dist && node tools/perf/taps.js --root dist

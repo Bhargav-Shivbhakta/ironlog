@@ -1,0 +1,11 @@
+$ node tools/release/build.js --out dist >/dev/null && node tools/perf/profile.js --runs 3 --vp phone,laptop --only today --root dist && node tools/perf/taps.js --root dist
+✘ [ERROR] Could not resolve "./grocery-wire.js"
+
+    features/integration/lazy.js:24:301:
+      24 │ ..../engines/grocery/cook-engine.js'), import('./grocery-wire.js')]);
+         ╵                                               ~~~~~~~~~~~~~~~~~~~
+
+Build failed with 1 error:
+features/integration/lazy.js:24:301: ERROR: Could not resolve "./grocery-wire.js"
+
+
