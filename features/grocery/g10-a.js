@@ -51,7 +51,7 @@ function lunchSheet(m, X) { const l = X.lunch || { kids: [], days: {} }, D = m.D
     f: Object.values(l.days).some((x) => x.length) ? blockBtn('g.lshop', 'Shop for the week', 'btn--primary', 'plus') : '' }; }
 
 // the Cook sheet, plus each person's recipes: make their meal, add or take out a recipe (R-9 for the other person)
-function cookSheet(m, X) { const base = B.cookSheet(m, X), C = X.cook; if (!C) return base;
+function cookSheet(m, X) { const base = B.cookSheet(m, X), C = X.cook; if (!C || !C.slot) return base; // no meals at all: Cook's own empty state (A4)
   const per = C.people.map((p) => { const can = (X.canMeal || {})[p.pid], opts = (X.opts || {})[p.pid] || [];
     if (!can) return sec(esc(p.name), note('Their diet is not shared with you for changes.'));
     if (!p.has) return sec(esc(p.name), `<div class="inline-actions">${btn('c.make|' + esc(p.pid), 'Create ' + esc(C.slot.toLowerCase()) + ' for ' + esc(p.name), 'btn--secondary', 'plus')}</div>`);

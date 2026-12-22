@@ -38,15 +38,17 @@ export function createShareLevels({ watchShares, bus = null }) {
     bus?.emit('share.levels', { owner });   // a screen that offers or hides editing redraws
     if (had) for (const [kind, level] of had) if (level !== 'none' && (next.get(kind) ?? 'none') === 'none') bus?.emit('share.changed', { owner, kind, level: 'none' });   // the store ends that listener
   };
-  return (owner, kind) => {
+  const levelOf = (owner, kind) => {
     let o = owners.get(owner);
     if (!o) {
       o = { levels: null }; owners.set(owner, o);
-      try { watchShares(owner, (docs) => set(owner, new Map(docs.map((d) => [d.kind || d.id, d.pausedUntil > Date.now() ? 'none' : d.level]))), () => { set(owner, new Map()); }); } catch { owners.delete(owner); return 'none'; }
+      try { watchShares(owner, (docs) => { owners.get(owner).tick = !docs.some((d) => (d.kind || d.id) === 'tasks' && d.assigneeTick === false); set(owner, new Map(docs.map((d) => [d.kind || d.id, d.pausedUntil > Date.now() ? 'none' : d.level]))); }, () => { set(owner, new Map()); }); } catch { owners.delete(owner); return 'none'; }
       o = owners.get(owner) || o;
     }
     return o.levels ? o.levels.get(kind) ?? 'none' : PARTNER_DEFAULT;
   };
+  levelOf.assigneeTick = (owner) => { levelOf(owner, 'tasks'); return owners.get(owner)?.tick !== false; };       // on until the starter says otherwise
+  return levelOf;
 }
 
 // Household records (both people's: the Grocery list, chores, shared tasks, lists, events, money, foods and recipes) have no owner's tree to share from.
@@ -64,3 +66,16 @@ export const createHouseholdPermit = ({ me, household, levelOf }) => (key) => {
   const h = household(), by = h && h.createdBy;
   return !key || !by || by === me() || !(h.members || []).some((m) => m.uid === by) || levelOf(by, key) === 'edit';
 };
+
+// A task given to someone is theirs to tick (CEO interim 2026-12-22), even with view only, unless the household starter switched it off (assigneeTick on
+// their shares/tasks doc). Ticking and un-ticking only; a repeating task's next one, and taking that back, go with it. firestore.rules says the same.
+const TICK_FIELDS = new Set(['done', 'completedOn', 'doneBy', 'doneAt', 'spawnedId']);
+export function assigneeMay({ me, kind, op, fields = null, data = null, record }) {
+  const mine = (t) => !!t && (t.assignees || []).includes(me);
+  if (kind !== 'tasks') return false;
+  if (op === 'create') { const from = data && data.spawnedFrom && record(data.spawnedFrom); return mine(from) && data.done === false && data.title === from.title && String(data.assignees) === String(from.assignees); }
+  const t = record(), keys = Object.keys(fields || {});
+  if (!mine(t) || !keys.length) return false;
+  if (keys.length === 1 && keys[0] === 'deleted') return !!t.spawnedFrom && !t.done;
+  return keys.every((k) => TICK_FIELDS.has(k));
+}

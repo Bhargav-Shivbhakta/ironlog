@@ -52,7 +52,7 @@ export function mountPage(root, o) {
       const nav = `<nav class="${o.seg ? 'lp-seg' : 'lp-tabs'}" aria-label="${o.title} sections">${tabs}</nav>`;
       const more = d.more ? `<button type="button" class="lp-ib" data-lp-more aria-label="More" aria-haspopup="menu" aria-expanded="${S.more}">${ic('ellipsis')}</button>` : '';
       const menu = d.more && S.more ? `<div class="lp-pop" role="menu">${d.more.map((g) => g.map(([i, label, act]) => `<button type="button" class="lp-mi" role="menuitem" data-act="${esc(act)}">${ic(i)}${label}</button>`).join('')).join('<hr>')}</div>` : '';
-      root.innerHTML = `<div class="lp" data-app="${o.app}"><header class="lp-hd"><div class="lp-ttl"><h1>${o.title}</h1>${o.seg ? nav : ''}</div><div class="lp-tools">${o.seg ? more : ''}${d.tools || ''}${o.seg ? '' : more}</div>${menu}</header>${o.seg ? '' : nav}<div class="lp-body">${S.sub ? '' : d.body}</div></div>`;
+      root.innerHTML = `<div class="lp" data-app="${o.app}">${d.bare ? '' : `<header class="lp-hd"><div class="lp-ttl"><h1>${o.title}</h1>${o.seg ? nav : ''}</div><div class="lp-tools">${o.seg ? more : ''}${d.tools || ''}${o.seg ? '' : more}</div>${menu}</header>${o.seg ? '' : nav}`}<div class="lp-body">${S.sub ? '' : d.body}</div></div>`;
       if (S.sub) root.querySelector('.lp-body').append(S.sub); else place();
       if (kept && kept.isConnected) kept.focus({ preventScroll: true });
       root.scrollTop = y;

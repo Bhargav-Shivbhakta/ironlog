@@ -47,7 +47,7 @@ const APPS = {
     gaps: ['Water: days are read the old Hub\'s way (a day with only the plain `log`, or whose drinks disagree with it, is rebuilt from `log`, reported); the Hub<->Training copy marks (`sync`) are not needed', 'Hub photo widget pictures, insight settings and link rules -> photos/automations: no converter yet',
       'Clock and Calendar have their own copiers (`clock`, `calendar`): run them too'],
     read: (names) => [...names.flatMap((n) => [...variants(n).map((v) => ({ doc: `hub-profiles/${v}/data/water` })), { col: `profiles/${n.toLowerCase()}/dailyLogs` }]), ...HUB.oldDocs(names)],
-    writes: /^(users\/[^/]+\/(water|waterPlan|layouts)\/[^/]+|users\/[^/]+\/settings\/(look|look-photo|look-icons|weather)|households\/[^/]+\/settings\/colour-[^/]+)$/,
+    writes: /^(users\/[^/]+\/(water|waterPlan|layouts)\/[^/]+|users\/[^/]+\/settings\/(look|look-photo|look-icons|look-apps|look-banner|insights|weather)|users\/[^/]+\/photos\/[^/]+|users\/[^/]+\/automations\/rules|households\/[^/]+\/settings\/colour-[^/]+)$/,
     load: async () => ({ water: await RC.loadWater(), look: await esm('features/today/settings-look.js'), kinds: Object.keys((await esm('features/today/catalog.js')).KINDS) }),
     convert: (old, ctx, s, W) => { RC.convertWater(old, ctx, s, W.water); HUB.convertToday(old, ctx, s, W); }, view: V.water,
     checks: pick([]),
@@ -85,10 +85,10 @@ const APPS = {
     gaps: ['Schedule categories (schedule-profiles/{P}/data/categories) -> scheduleCategories/main: no converter yet (the new app starts with its own categories)',
       'Alternating-week Saturday (the old app swapped it in code): not copied; set it again in the routine editor (variants)',
       'Ticks whose block position is past the end of the current template: reported, not copied (DATA-MODEL 4.4)'],
-    read: (names) => names.flatMap((n) => variants(n).flatMap((v) => ['dayTemplates', 'templateLog', 'events', 'autoConfig'].map((k) => ({ doc: `schedule-profiles/${v}/data/${k}` })))),
+    read: (names) => names.flatMap((n) => variants(n).flatMap((v) => ['dayTemplates', 'templateLog', 'events', 'autoConfig'].map((k) => ({ doc: `schedule-profiles/${v}/data/${k}` })))).concat(HUB.linkDocs(names)),
     writes: /^(users\/[^/]+\/(routines|blockDone|events|settings)|households\/[^/]+\/events)\/[^/]+$/,
     settingsIds: ['schedule'],
-    convert: (old, ctx, s, B) => convertSchedule(old, ctx, s, B), view: V.schedule,
+    convert: (old, ctx, s, B) => { convertSchedule(old, ctx, s, B); HUB.linkSchedule(old, ctx, s); }, view: V.schedule,
     checks: (old, out, cfg, reported, ctx, B) => {
       const o = scheduleOldCounts(old, ctx, B), sumBlocks = kindsIn(out, /\/routines\//).reduce((n, p) => n + ((out[p].blocks || []).length), 0);
       return [
@@ -165,9 +165,9 @@ const APPS = {
       'Block links, usage ledger and shopping log: no place in the new app, kept in the old app (month reviews, milestones and the programme with its start ARE copied)',
       'Products with no capacity are skipped and stock above capacity is cut to capacity (the engine\'s own rules; both reported)',
       'Photos: the old app kept only the DATES of photo check-ins (no images, no vault): nothing to copy; skinPhotos and skinVault are never written'],
-    read: (names) => names.flatMap((n) => variants(n).flatMap((v) => SK.KEYS.map((k) => ({ doc: `skin-profiles/${v}/data/${k}` })))),
-    writes: /^users\/[^/]+\/(skinProducts|skinCheckins|skinTracking|skinReviews)\/[^/]+$|^users\/[^/]+\/skinPlan\/plan$/,
-    convert: (old, ctx, s, B) => { SK.convertSkin(old, ctx, s, B); PLANS.convertSkinPlan(old, ctx, s, ctx.skinPlanFile); }, view: V.skin,
+    read: (names) => names.flatMap((n) => variants(n).flatMap((v) => SK.KEYS.map((k) => ({ doc: `skin-profiles/${v}/data/${k}` })))).concat(HUB.linkDocs(names)),
+    writes: /^users\/[^/]+\/(skinProducts|skinCheckins|skinTracking|skinReviews)\/[^/]+$|^users\/[^/]+\/skinPlan\/(plan|settings)$/,
+    convert: (old, ctx, s, B) => { SK.convertSkin(old, ctx, s, B); PLANS.convertSkinPlan(old, ctx, s, ctx.skinPlanFile); HUB.linkSkin(old, ctx, s); }, view: V.skin,
     checks: (old, out, cfg, reported, ctx) => {
       const o = SK.skinOld(old, ctx), n = SK.skinNew(out), who = [...new Set([...Object.keys(o), ...Object.keys(n)])], f = ['products', 'remaining', 'refills', 'checkins', 'values', 'tracking', 'weeks', 'months'];
       const tot = (m, k) => Object.values(m).reduce((a, x) => a + x[k], 0), each = who.every((u) => f.every((k) => ((o[u] || {})[k] || 0) === ((n[u] || {})[k] || 0)));

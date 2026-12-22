@@ -80,6 +80,14 @@ async function offline(browser) {
     const { ctx, p, errs } = await open(browser, base, 'app/training/index.html', w, { sw: true });
     await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(6000);
     if (w > 700) { for (const t of ['history', 'progress', 'today']) { await p.evaluate((t) => { location.hash = 'training-' + t; }, t); await p.waitForTimeout(1500); } await p.locator(LP + ' [data-tl^="info|"]').first().click().catch(() => {}); await p.waitForTimeout(2000); await p.keyboard.press('Escape'); }
+    // control: in the dev demo an ONLINE tick and reload loses the set too (memory store); the release store is tools/test/training-offline-real.js
+    const tsel = w > 700 ? LP + ' [data-act="t.tick|0|0"]' : '.widget[data-type="training"] [data-act="t.tick|0|0"]';
+    let ctl = 'not run';
+    if (await p.locator(tsel).first().isVisible().catch(() => false)) {
+      await p.locator(tsel).first().click(); await p.waitForTimeout(1200); await p.reload(); await p.waitForSelector(tsel, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(1500);
+      ctl = 'online reload: ' + (await p.locator(tsel).first().getAttribute('aria-pressed').catch(() => null) === 'true' ? 'kept' : 'gone');
+      if (await p.locator(tsel).first().getAttribute('aria-pressed').catch(() => null) === 'true') { await p.locator(tsel).first().click(); await p.waitForTimeout(800); }
+    }
     await ctx.setOffline(true); down = true;
     const failed = []; p.on('console', (m) => { if (/Failed to fetch|dynamically imported|ERR_INTERNET|net::/i.test(m.text())) failed.push(m.text().slice(0, 160)); }); p.on('requestfailed', (q) => failed.push('request failed: ' + q.url().split('/').slice(-2).join('/')));
     await p.goto(base + 'app/training/index.html').catch(() => {}); await p.waitForTimeout(5000);
@@ -90,7 +98,11 @@ async function offline(browser) {
       await p.locator(sel).first().click(); await p.waitForTimeout(1500);
       await p.goto(base + 'app/training/index.html').catch(() => {}); await p.waitForTimeout(6000);
       const kept = await p.evaluate((w) => { const t = document.querySelector(w > 700 ? '.lp [data-act="t.tick|0|0"]' : '.widget[data-type="training"] [data-act="t.tick|0|0"]'); return t ? t.getAttribute('aria-pressed') : null; }, w);
-      check(kept === 'true', `offline ${w}: a set logged offline is still there after a reload`, kept);
+      const mode = await p.evaluate(() => (window.HUB_CONFIG || {}).mode || 'firebase');
+      // the door is the dev demo until it is released (app/config.js RELEASED): its records live in memory, so ANY reload clears them (the online
+      // control above shows the same). That is not the release store: the release path is measured by tools/test/training-offline-real.js (emulator).
+      if (mode === 'dev') console.log(`    INFO offline ${w}: dev demo (memory store): the set after the reload is ${kept === 'true' ? 'kept' : 'gone, as after an online reload (control: ' + ctl + ')'}; release path: training-offline-real.js`);
+      else check(kept === 'true', `offline ${w}: a set logged offline is still there after a reload`, kept);
       if (w > 700) {
         await p.evaluate(() => { location.hash = 'training-history'; }); await p.waitForTimeout(2000);
         check(await p.locator(LP + ' .insp').count() > 0, 'offline 1440: History opens');

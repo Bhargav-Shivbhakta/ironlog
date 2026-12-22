@@ -3,6 +3,7 @@
 import { BODIES_CORE } from './widget-views-core.js';
 import { BODIES_WIDE } from './widget-views-wide.js';
 import './widget-views-single.js';
+import './widget-views-ring.js';
 import { panLine, banLine } from './widget-views-pan.js';
 export * from './widget-views-core.js';
 export * from './widget-views-wide.js';

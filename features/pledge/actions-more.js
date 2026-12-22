@@ -54,8 +54,8 @@ export function makeActs(ctx) {
     'src.strava': async () => { const r = await eng.strava.connect(); if (r.url) return location.assign(r.url); ctx.D.msg = 'Strava is not available yet.'; ctx.redraw(); },
     'stake.arm': async (a) => { const [id, amount] = a.split('~'), r = await eng.stake.arm(id, +amount); if (r.url) { location.assign(r.url); return; } fin(ctx, r, 'Stake set'); ctx.D.stake = await eng.stake.status(id); ctx.redraw(); },
     'stake.cancel': async (id) => { const r = await eng.stake.cancel(id); fin(ctx, r, 'Stake removed'); ctx.D.stake = await eng.stake.status(id); ctx.redraw(); },
-    cfg: async (k) => { const cur = await eng.settings(), r = await eng.setSettings({ [k]: !(k === 'remind' ? cur[k] !== false : cur[k]) }); ctx.D.cfg = await eng.settings(); if (k === 'ai' && !ctx.ready.ai && ctx.D.cfg.ai) { await eng.setSettings({ ai: false }); ctx.D.cfg = await eng.settings(); toast({ message: 'Not available yet.' }); } await ctx.refresh(); },
-    'cfg.rest': async (v) => { await eng.setSettings({ restPerMonth: +v }); ctx.D.cfg = await eng.settings(); ctx.redraw(); },
+    cfg: async (k) => { const cur = await eng.settings(), r = await eng.setSettings({ [k]: !(k === 'remind' ? cur[k] !== false : cur[k]) }); ctx.D.cfg = await eng.settings(); if (k === 'ai' && !ctx.ready.ai && ctx.D.cfg.ai) { await eng.setSettings({ ai: false }); ctx.D.cfg = await eng.settings(); toast({ message: 'Not available yet.' }); } await ctx.refresh(); if (k !== 'ai') ctx.say({ msg: k === 'shareTitles' ? (ctx.D.cfg.shareTitles ? 'Partners see pledge names' : 'Partners no longer see pledge names') : ctx.D.cfg[k] === false ? 'Switched off' : 'Switched on', undo: async () => { await r.undo(); ctx.D.cfg = await eng.settings(); } }); },
+    'cfg.rest': async (v) => { const r = await eng.setSettings({ restPerMonth: +v }); ctx.D.cfg = await eng.settings(); ctx.redraw(); ctx.say({ msg: 'Rest days saved', undo: async () => { await r.undo(); ctx.D.cfg = await eng.settings(); } }); },
   };
 }
 

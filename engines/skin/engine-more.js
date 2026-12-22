@@ -42,6 +42,18 @@ export function createExtras(E, d) {
     return done;
   };
   out.expiryDue = async () => { await H.ensure(); return X.dueReminders(H.memo.products.filter((p) => !p.deleted), today()); };
+  // the 30-day expiry reminder of one product, back on
+  out.restoreExpiry = async (id) => { const row = H.prod(id); if (!row) return false; await store.update({ kind: 'skinProducts', id }, { expiryDismissed: null }); row.expiryDismissed = null; return true; };
+  // the clash note beside a routine step: {stepId: {level, say, name, draft}} for steps whose product must not (or should not) share a slot with another step's product
+  out.stepClashes = async () => {
+    await H.ensure(); const plan = H.memo.plan, notes = {};
+    for (const p of H.memo.products.filter((x) => !x.deleted)) {
+      const mine = (plan.routines || []).flatMap((r) => r.steps.filter((s) => s.product === p.id).map((step) => ({ slot: r.slot, step }))); if (!mine.length) continue;
+      const res = await out.clashFor(p, mine), w = res.warnings.find((x) => (x.level === 'separate' || x.level === 'caution') && x.shared && x.shared.length); if (!w) continue;
+      for (const s of w.shared) notes[s.mine.step.id] = notes[s.mine.step.id] || { level: w.level, say: w.say, name: w.name, draft: res.draft };
+    }
+    return notes;
+  };
   out.dismissExpiry = async (id) => { const row = H.prod(id), e = X.endDate(row); if (!row || !e) return false; await store.update({ kind: 'skinProducts', id }, { expiryDismissed: e }); row.expiryDismissed = e; return true; };
   // the clash check for a product being added or edited; the table is ours, marked draft until a dermatologist or pharmacist has reviewed it
   // mySteps = where the new product will be used: [{slot: 'am'|'pm', step?: {freq}}]; other products' steps come from the routine

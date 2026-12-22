@@ -67,3 +67,19 @@ button.ph-frame{cursor:zoom-in}
 .ins-wl{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-1)}
 .ins-wl li{display:flex;justify-content:space-between;gap:var(--space-3)}
 .set-field .ph-add{justify-self:stretch}
+.ins-chart{display:block;width:100%;max-width:520px;margin-inline:auto;overflow:visible}
+.ins-chart .ct{fill:var(--color-ink-2);font-size:var(--type-caption-size)}
+.ins-chart .cg{fill:none;stroke:var(--color-line);stroke-width:1}
+.ins-chart .cb{fill:color-mix(in srgb,var(--color-accent) 16%,transparent)}
+.ins-chart .cp{fill:none;stroke:var(--color-ink-2);stroke-width:1.5;stroke-dasharray:5 4}
+.ins-chart .cn{stroke:var(--color-line-strong);stroke-width:1}
+.ins-chart .cj{stroke:var(--color-ink-2);stroke-width:1.5;stroke-dasharray:1 4;stroke-linecap:round}
+.ins-chart .ca{fill:none;stroke:var(--color-accent-ink);stroke-width:2}
+.ins-chart .cd{fill:var(--color-ink)}
+.ins-chart .cr{fill:color-mix(in srgb,var(--color-accent) 30%,transparent);stroke:var(--color-accent-ink);stroke-width:2}
+/* the sidebar's clock + weather line: both halves fill the line and are never smaller than a target (32px with a mouse, 44px by touch), also before the forecast arrives */
+#shell .hn-clk{align-items:stretch}
+#shell .hn-clk>.hn-clock,#shell .hn-clk>.side-wx{min-height:var(--space-8);min-width:var(--touch-min);box-sizing:border-box;align-content:center}
+#shell .hn-clk>.side-wx{justify-content:flex-end;align-items:center}
+#shell .hn-clk>.side-wx:empty::before{content:"Weather";font-size:var(--type-footnote-size);color:var(--color-ink-2)}
+@media (pointer:coarse){#shell .hn-clk>.hn-clock,#shell .hn-clk>.side-wx{min-height:var(--touch-min)}}

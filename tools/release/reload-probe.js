@@ -50,5 +50,21 @@ async function makeAccount() {
     await p.reload(); const off = await state(); ok(off.ready && !off.signIn, `${door}: offline reload stays signed in (ready ${off.ready} ms)`);
     ok(!errs.length, `${door}: no page errors ${errs.slice(0, 2).join(' | ')}`); await ctx.close();
   }
+  // a brand-new account has NO users/{uid} document (the server writes it a moment later, or its step failed): it must never crash. Both ways in:
+  // signing in to such an account, and "Create an account" itself (no functions emulator here, so the server step cannot run: the worst case)
+  await send(AUTH, 'POST', '/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-key', { email: 'robin@example.test', password: 'example-pw-robin', returnSecureToken: true });
+  for (const [name, url, create] of [['sign in, today', 'app/index.html', false], ['sign in, notes', 'app/index.html#notes', false], ['sign in, training', 'app/training/', false], ['create account, today', 'app/index.html', true]]) {
+    const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, bypassCSP: true, serviceWorkers: 'block' });
+    await ctx.addInitScript(() => { let v; Object.defineProperty(window, '__today', { configurable: true, get: () => v, set: (x) => { v = x; window.__readyAt = 1; } }); });
+    const p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message));
+    await p.goto(base + url); await p.waitForSelector('input[name="password"]', { timeout: 40000 });
+    if (create) { await p.click('[data-mode]'); await p.fill('input[name="birthDate"]', '1990-03-04'); for (const n of ['terms', 'notMedical', 'healthData']) await p.check(`input[name="${n}"]`); }
+    await p.fill('input[type="email"]', create ? 'new-person@example.test' : 'robin@example.test'); await p.fill('input[name="password"]', 'example-pw-robin'); await p.press('input[name="password"]', 'Enter');
+    const shown = () => p.evaluate(() => ({ ready: !!window.__readyAt, crash: /Could not start/.test(document.body.innerText), signIn: !!document.querySelector('input[name="password"]') }));
+    const settled = async () => { await p.waitForFunction(() => window.__readyAt || /Could not start/.test(document.body.innerText), null, { timeout: 40000, polling: 100 }).catch(() => {}); await p.waitForTimeout(3000); return shown(); };
+    let s = await settled(); ok(s.ready && !s.crash && !s.signIn && !errs.length, `no profile, ${name}: opens ${JSON.stringify(s)} ${errs.slice(0, 2).join(' | ')}`);
+    await p.reload(); s = await settled(); ok(s.ready && !s.crash && !s.signIn && !errs.length, `no profile, ${name}: reload opens ${JSON.stringify(s)} ${errs.slice(0, 2).join(' | ')}`);
+    await ctx.close();
+  }
   await b.close(); server.close(); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(fails ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

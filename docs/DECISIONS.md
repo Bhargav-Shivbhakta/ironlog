@@ -235,3 +235,9 @@ A helper without an account ticks through a signed, rate-limited callable (`chor
 - Notes app colour = brown; each note/list is colour-coded by the person like Post-it notes (choose any colour per note). Water app colour = teal.
 - Minimum age 18. Skin community features: build them. Small laptops (≈ 768–1100 px) are treated as tablets with their own layout. Exercise animations: make our own (no licence budget). Ready programmes get a coach review (CEO to arrange).
 - 2026-12-22 (CEO): tablet layout APPROVED (design/tablet-mockup.html: icon rail upright, docked sidebar sideways, Post-it note colours, 44 px rows on small laptops). Each app builds its tablet layout per design/tablet.md.
+
+## 2026-12-22 · Skin: controls that differ from the original, WAITING FOR CEO OK
+Skin builder's record for LAUNCH A1 (table: features/skin/README.md, "Control by control"). Not approved yet. All follow from the old fixed, two-owner plan (rule P-1).
+1. **Shopping month view** (#28) and the retailer "Buy at …" lists are dropped. What stays: the product list by what is left, Add to Grocery, Send all.
+2. **Importing an old backup** (#43) brings stock, nightly tracking, check-ins and reviews, but not the old step ticks (they point at positions in the old fixed plan).
+3. **Switch profile** (#2, with the profile cards #1): one owner per account; anyone builds their own routine.

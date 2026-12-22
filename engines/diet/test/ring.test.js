@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { ringSegments, cleanRing } from '../read.js';
+import { ringSegments } from '../ring.js';
+import { cleanRing } from '../read.js';
 
 // the original widget's own ring code, cut out of assets/app.js and run as it stands
 const src = fs.readFileSync(new URL('../../../assets/app.js', import.meta.url), 'utf8');

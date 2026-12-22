@@ -101,7 +101,7 @@ export function installWater({ store = null, friends = null, bus = null, engine,
   async function toPage(tab) { if (tab === 'detail' && !D.date) tab = 'insights'; if (tab !== 'detail') D.date = null; if (tab === 'insights') { UI.off = 0; UI.sel = -1; await loadInsights(); } P.tab = tab; drawPage(V(), true); }
   async function mountApp(el, tab) {
     await ensure(); if (!P.code) { const [code, css] = await Promise.all([import('./laptop.js'), import('../lap.js')]); P.code = code; css.lapCss(el.ownerDocument); }
-    if (P.el !== el) { P.el = el; el.addEventListener('input', onInput); el.addEventListener('change', onChange); el.addEventListener('keydown', onEnter); }
+    if (P.el !== el) { P.el = el; el.addEventListener('input', onInput); el.addEventListener('change', onChange); el.addEventListener('keydown', onEnter); el.addEventListener('keydown', (e) => { const d = e.key === 'Escape' && e.target.closest && e.target.closest('details[open]'); if (d) { e.preventDefault(); d.open = false; d.querySelector('summary').focus(); } }); }
     await social(); await toPage(tab || P.tab);
   }
 

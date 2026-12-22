@@ -68,7 +68,7 @@ async function view(browser, base) {
 async function laptop(browser, base) {
   const seed = { clock: ['ck.al.new', 'SAVE', 'timers', 'ck.tm.quick|10', 'focus', 'ck.fo.start'], pledge: ['recap', 'p.newFrom', 'SAVE', 'recap', 'p.newFrom', 'SAVE'], chores: [] };
   const tabs = { clock: ['overview', 'reminders', 'timers', 'focus', 'stopwatch', 'world', 'history'], pledge: ['today', 'pledges', 'recap', 'partner'], chores: ['today', 'all', 'fair', 'history', 'points'] };
-  for (const app of Object.keys(tabs)) {
+  for (const app of Object.keys(tabs).filter((a) => !process.env.ONLY || a === process.env.ONLY)) {
     const { ctx, p, errs } = await open(browser, base, `app/${app}/index.html`, 1440);
     const click = async (sel) => { await p.locator(sel).locator('visible=true').first().click({ timeout: 5000 }).catch(() => check(false, `laptop ${app}: ${sel} can be clicked`)); await p.waitForTimeout(900); };
     for (const s of seed[app]) await click(s === 'SAVE' ? '.sheet .sheet-foot .btn--primary' : s.includes('.') ? `.lp [data-act^="${s}"]` : `.lp [data-lp="${s}"]`);
@@ -83,6 +83,7 @@ async function laptop(browser, base) {
     if (app === 'clock') {
       await click('.lp [data-lp="reminders"]'); await click('.lp [data-act^="ck.al.edit"]');
       check(await has('.lp .lp-insp [data-act="ck.al.save"]') > 0 && await has('body > .sheet') === 0, 'laptop clock: a reminder opens beside the list'); await shot('clock-detail');
+      check(await p.evaluate(() => { const i = document.querySelector('.lp-insp'); return !!i && getComputedStyle(i).position !== 'fixed'; }), 'laptop clock: the reminder sits in the page, not over it');
       await click('.lp .lp-insp [data-act^="ck.al.day"]'); check(await has('.lp .lp-insp') > 0, 'laptop clock: the inspector survives a redraw');
       await p.keyboard.press('Escape'); await p.waitForTimeout(900); check(await has('.lp .lp-insp') === 0, 'laptop clock: Escape closes it');
       check(await p.evaluate(() => { const c = document.querySelector('.hn-clock'); return !c || !c.getClientRects().length; }), 'laptop clock: the sidebar clock line is gone (A16)');
@@ -98,12 +99,13 @@ async function laptop(browser, base) {
       await click('.lp [data-lp="all"]');
       if (!(await has('.lp [data-act^="c.open|"]'))) { await click('.lp [data-act="c.setup.open"], .lp [data-act="c.add.open"]'); if (await has('.sheet [data-act^="c.rm|"]')) await click('.sheet [data-act^="c.rm|"]'); await click('.sheet [data-act="c.setup.save"]'); await click('.lp [data-lp="all"]'); }
       await click('.lp [data-act^="c.open|"]'); check(await has('.lp .lp-insp [data-act^="c.del|"]') > 0 && await has('body > .sheet') === 0, 'laptop chores: a chore opens beside the list'); await shot('chores-detail');
+      check(await p.evaluate(() => { const i = document.querySelector('.lp-insp'); return !!i && getComputedStyle(i).position !== 'fixed'; }), 'laptop chores: the chore sits in the page, not over it');
       await click('.lp .lp-insp [data-act^="c.edit.open"]'); check(await has('body .sheet [data-act="c.add.save"]') > 0, 'laptop chores: Edit is a side panel, as drawn'); await p.keyboard.press('Escape'); await p.waitForTimeout(900);
       await click('.lp [data-act^="c.ck|"]'); check(await has('.lp .lp-selbar [data-act="c.ck|*del"]') > 0, 'laptop chores: select several shows the bar'); await shot('chores-select');
       await click('.lp [data-act="c.ck|*none"]'); check(await has('.lp .lp-selbar') === 0, 'laptop chores: Cancel clears it');
       await click('.lp [data-lp="history"]'); await click('.lp [data-act="c.page|history"]');
       check(await has('.lp .lp-sub .c-page') > 0 && await has('.hn-clock, nav a') > 0, 'laptop chores: Edit and stats opens inside the frame, sidebar kept'); await shot('chores-stats');
-      await click('.lp [data-act="c.page.close"]'); check(await has('.lp .lp-sub') === 0 && await has('.lp .lp-tbl, .lp .lp-kv') > 0, 'laptop chores: Back returns to History');
+      await click('.lp [data-act="c.page.close"]'); check(await has('.lp .lp-sub') === 0 && await has('.lp .lp-tbl, .lp .lp-kv') > 0, 'laptop chores: Back returns to History', await p.evaluate(() => ({ url: location.href.split('/').slice(-2).join('/'), sub: !!document.querySelector('.lp-sub'), pages: [...document.querySelectorAll('.c-page')].map((e) => e.parentElement.className), body: (document.querySelector('.lp-body') || {}).innerText.slice(0, 200) })));
     }
     check(!errs.length, `laptop ${app}: no JS errors`, errs.slice(0, 3)); await ctx.close();
   }
@@ -132,6 +134,7 @@ async function parity(browser, base) {
         await escape();
         if (t) { await p.locator(w > 700 ? `.lp [data-lp="${t}"]` : `[data-app-tab="${t}"]`).locator('visible=true').first().click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(900); }
         await collect();
+        if (app === 'pledge' && w > 700 && t === 'pledges' && await p.locator('.lp [data-lpdetail]').count()) { await p.locator('.lp .lp-open [data-lpdetail]').first().click({ timeout: 4000 }).catch(() => {}); await p.waitForTimeout(900); await collect(); const row = p.locator('.lp [data-act^="p.sheet|"]').locator('visible=true').first(); if (await row.count()) { await row.click().catch(() => {}); await p.waitForTimeout(900); await collect(); await escape(); } }
         const more = p.locator('.lp [data-lp-more]'); if (await more.count()) { await more.first().click().catch(() => {}); await p.waitForTimeout(500); await collect(); await p.keyboard.press('Escape'); await p.waitForTimeout(300); }
         for (let n = 0; n < 60; n++) {
           const next = [...seen].find((a) => OPEN.test(a) && !tried.has(a.split('~')[0])); if (!next) break; tried.add(next.split('~')[0]);
@@ -143,7 +146,7 @@ async function parity(browser, base) {
       got[w] = new Set([...seen].map((a) => a.split('|')[0]));
       await ctx.close();
     }
-    const missing = [...got[390]].filter((a) => !got[1440].has(a));
+    const missing = [...got[390]].filter((a) => !got[1440].has(a) && a !== 'ck.tab'); // the laptop switches tabs with its own buttons
     console.log(`parity ${app}: phone ${got[390].size} actions, laptop ${got[1440].size}; phone: ${[...got[390]].sort().join(' ')}`);
     check(!missing.length, `parity ${app}: every phone action is on the laptop too`, missing);
   }

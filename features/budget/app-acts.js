@@ -1,4 +1,5 @@
 // The actions of the Budget app screens (data-act="b.<name>|<arg>"). Every change returns {msg, undo} to the widget, which shows the toast with Undo.
+import { computeTaxReturn } from '../../engines/budget/tax.js';
 import { importBank } from '../../engines/budget/services/bank-import.js';
 import { limitFromPerDay } from '../../engines/budget/food.js';
 import { pauseSeries, newSeries } from '../../engines/budget/recurring.js';
@@ -67,6 +68,7 @@ export function appActs({ m, eng, D, app, services, show, redraw, reload, done, 
     rno: async (merchant) => { const s = await sets(); return done(await patchSet({ dismissed: [...(s.dismissed || []), merchant] }, 'Okay, not a repeat')); },
     taxc: (v) => { A.tax.country = v; return redraw(true); }, taxf: (v) => { A.tax.f.filing = v; return redraw(true); },
     taxload: (y) => { const r = scoped(D.book, 'taxReturns').find((x) => String(x.year) === y); if (r) { A.tax.f = Object.fromEntries(Object.entries(r).filter(([k]) => ['year', 'filing', 'wages', 'freelance', 'interest', 'dividends', 'gains', 'itemized', 'dependents', 'otherCredits', 'stateRate', 'withheld'].includes(k)).map(([k, v]) => [k, String(v)])); } return redraw(true); },
+    taxfile: async () => { const f = readTaxForm({ ...A.tax.f, filing: A.tax.f.filing || 'Single' }, +today().slice(0, 4) - 1); const { downloadTax } = await import('./tax-file.js'); downloadTax(f, computeTaxReturn(f), today()); },
     taxsave: async () => { const f = readTaxForm({ ...A.tax.f, filing: A.tax.f.filing || 'Single' }, +today().slice(0, 4) - 1), r = await eng.put('taxReturns', 'personal', f, String(f.year)); return done({ msg: `Saved ${f.year}`, undo: r.undo }); },
     taxdel: async () => { const y = String(readTaxForm(A.tax.f, 0).year), r = await eng.remove('taxReturns', 'personal', y); return done({ msg: `Deleted ${y}`, undo: r.undo }); },
     why: (id) => { A.fresh['why' + id] = !A.fresh['why' + id]; return redraw(true); },
