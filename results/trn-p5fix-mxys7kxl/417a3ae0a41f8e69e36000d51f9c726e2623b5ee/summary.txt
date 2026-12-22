@@ -1,0 +1,5 @@
+request: trn-p5fix-mxys7kxl by builder
+PASS 84s #1 V=1 node tools/test/training-taps.js tools/test/jobs/training-pages.json --page 'app/index.html?widgets=training:L' --widths 390
+PASS 30s #2 node tools/test/training-phone-shots.js --tag new2 --looks daylight,precision
+PASS 0s #3 node tools/test/launch/a17-tokens.js training
+PASS 86s #4 node tools/test/training-long.js --widths 390
