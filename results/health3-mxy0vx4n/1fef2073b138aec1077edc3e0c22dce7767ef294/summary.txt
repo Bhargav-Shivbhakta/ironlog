@@ -1,0 +1,7 @@
+request: health3-mxy0vx4n by builder
+FAIL 54s #1 node tools/check/rules-check.js --no-tests --verbose
+    FAIL  P-9   Personal data scan: 28 findings, 174 allowlisted warnings (43 files/kinds), in 2228 files
+    FAIL  A-2   New or grown files over the line cap: 1 over the 400-line cap (new or crossed), 0 already-over files grew; 301 changed code files
+    FAIL  R-1   sw.js precache list has no missing files: 85 entries, 8 missing
+    FAIL  A-2   Line cap (existing a2-line-cap): 50 of 1718 files over 400 lines (81607 lines in them) [baseline 21, WORSE]
+    FAIL  C-1   Duplicate helpers (existing c1-duplicates): 1893 function names defined in 2+ files outside core/ (297 look like shared helpers) [baseline 502, WORSE]
