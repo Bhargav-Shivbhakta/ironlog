@@ -1,0 +1,3 @@
+request: calc-perf-mxy7xns0 by builder
+PASS 34s #1 node tools/perf/profile.js --only today --runs 3 --vp phone,laptop
+FAIL 1s #2 node tools/perf/taps.js
