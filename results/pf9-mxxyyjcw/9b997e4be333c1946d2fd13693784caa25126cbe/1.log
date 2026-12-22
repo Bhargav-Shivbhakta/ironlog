@@ -1,0 +1,77 @@
+$ node tools/release/build.js >/dev/null 2>&1; echo built $?; node tools/perf/profile.js --root dist --only grocery,schedule,todo,diet --runs 5 --loaf; node tools/perf/profile.js --only grocery,schedule --runs 1 --vp phone
+built 1
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 5. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| diet | 549 | 223 | 61 | 1.20 | 0.23 | 0.57 | - | - | 1.24 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| todo | 535 | 217 | 57 | 1.20 | 0.24 | 0.39 | 1.92 | 216 | 1.23 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| schedule | 533 | 216 | 58 | 1.19 | 0.23 | 0.39 | 2.07 | - | 1.23 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| grocery | 534 | 217 | 58 | 1.20 | 0.23 | 0.40 | 2.11 | - | 1.23 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| diet | 561 | 228 | 63 | 1.19 | 0.23 | - | - | - | 1.26 | 0 / 0 | 1 / 64 | 0 | 0 | BYTES |
+| todo | 546 | 222 | 59 | 1.19 | 0.24 | 0.42 | 1.93 | 221 | 1.25 | 0 / 0 | 1 / 63 | 0 | 0 | BYTES |
+| schedule | 545 | 221 | 60 | 1.20 | 0.23 | 0.45 | 2.10 | - | 1.26 | 0 / 0 | 1 / 61 | 0 | 0 | BYTES |
+| grocery | 545 | 221 | 60 | 1.20 | 0.22 | 0.42 | 2.10 | - | 1.26 | 0 / 0 | 1 / 61 | 0 | 0 | BYTES |
+
+Worst frames, diet phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  177 350ms  
+  1151 120ms  
+
+Worst frames, todo phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  172 348ms  
+  1141 71ms  
+
+Worst frames, schedule phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  173 347ms  
+  1133 74ms  
+
+Worst frames, grocery phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  172 352ms  
+  1142 76ms  
+
+Worst frames, diet laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  172 348ms  
+  1336 113ms  
+  1143 89ms  
+
+Worst frames, todo laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  172 346ms  
+  1140 94ms  
+
+Worst frames, schedule laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  172 348ms  
+  1145 92ms  
+  1238 50ms  31 Scheduler.yield.then  chunk-QGX25WTN.js -1
+
+Worst frames, grocery laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  173 347ms  
+  1139 89ms  
+Measuring the source tree (--root dist measures what ships), ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 1. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| schedule | 674 | 261 | 96 | 2.77 | 0.32 | 0.44 | - | - | 2.85 | 1 / 53 | 0 / 0 | 0 | 1 | BYTES COLD>1.5s LONGTASK |
+| grocery | 675 | 261 | 96 | 2.77 | 0.34 | 0.47 | - | - | 2.83 | 0 / 0 | 0 / 0 | 0 | 1 | BYTES COLD>1.5s |
+diet phone cold ready 1.20 warm 0.23
+todo phone cold ready 1.20 warm 0.24
+schedule phone cold ready 1.19 warm 0.23
+grocery phone cold ready 1.20 warm 0.23
+diet laptop cold ready 1.19 warm 0.23
+todo laptop cold ready 1.19 warm 0.24
+schedule laptop cold ready 1.20 warm 0.23
+grocery laptop cold ready 1.20 warm 0.22
+schedule phone cold ready 2.77 warm 0.32
+grocery phone cold ready 2.77 warm 0.34
+
+
