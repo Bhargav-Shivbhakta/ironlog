@@ -1,0 +1,22 @@
+$ node tools/test/ui-check.js app/training/index.html --widths 390 --jobs tools/test/jobs/training-core.json --max 40
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:PASS jobs:FAIL(5/59) js:PASS
+  FAIL jobs: 11 Add a set, take it away: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: 12 Next exercise: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 22 Guided session opens: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared 2]
+  FAIL jobs: 83 Cool-down, rules and next-time tags in the workout: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 123 Guided: change unit, clear, add a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 3, declared 3]
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 59 jobs
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:PASS jobs:FAIL(4/59) js:PASS
+  FAIL jobs: 11 Add a set, take it away: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: 12 Next exercise: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: 22 Guided session opens: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared 2]
+  FAIL jobs: 123 Guided: change unit, clear, add a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 3, declared 3]
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 59 jobs
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(17) toast:PASS jobs:FAIL(3/59) js:PASS
+  FAIL jobs: 11 Add a set, take it away: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: 22 Guided session opens: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared 2]
+  FAIL jobs: 123 Guided: change unit, clear, add a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 3, declared 3]
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 59 jobs
+RESULT: FAIL (3 failing checks, 0 warnings)
+
+
