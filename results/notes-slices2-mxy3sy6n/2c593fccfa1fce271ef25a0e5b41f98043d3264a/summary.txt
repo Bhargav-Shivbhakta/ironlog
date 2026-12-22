@@ -1,0 +1,10 @@
+request: notes-slices2-mxy3sy6n by builder
+FAIL 22s #1 node features/notes/test/slices.js
+    FAIL find in page finds the last row (below the fold) {"t":"Item number 500 with a few more words","found":false,"inLast":false}
+    FAIL find in page finds an arrived row during the fill {"t":"Item number 31 with a few more words","filling":true,"found":false,"rows":32}
+FAIL 22s #2 node features/notes/test/slices.js
+    FAIL find in page finds the last row (below the fold) {"t":"Item number 500 with a few more words","found":false,"inLast":false}
+    FAIL find in page finds an arrived row during the fill {"t":"Item number 31 with a few more words","filling":true,"found":false,"rows":32}
+FAIL 22s #3 node features/notes/test/slices.js
+    FAIL find in page finds the last row (below the fold) {"t":"Item number 500 with a few more words","found":false,"inLast":false}
+    FAIL find in page finds an arrived row during the fill {"t":"Item number 31 with a few more words","filling":true,"found":false,"rows":32}
