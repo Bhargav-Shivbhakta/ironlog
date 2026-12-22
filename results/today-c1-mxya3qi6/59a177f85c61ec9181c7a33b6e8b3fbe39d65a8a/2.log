@@ -1,0 +1,16 @@
+$ node tools/test/today-shell.js
+laptop 1440
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.evaluate: TypeError: Cannot read properties of null (reading 'getBoundingClientRect')
+    at eval (eval at evaluate (:234:30), <anonymous>:1:53)
+    at UtilityScript.evaluate (<anonymous>:236:17)
+    at UtilityScript.<anonymous> (<anonymous>:1:44)
+    at width (/home/runner/work/ironlog/ironlog/tools/test/today-shell.js:22:27)
+    at /home/runner/work/ironlog/ironlog/tools/test/today-shell.js:23:22
+
+Node.js v22.24.0
+
+

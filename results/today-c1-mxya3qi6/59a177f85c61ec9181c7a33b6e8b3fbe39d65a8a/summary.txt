@@ -1,0 +1,43 @@
+request: today-c1-mxya3qi6 by builder
+PASS 124s #1 node tools/test/today-cards.js --shots ${CI_SHOTS:-/tmp}
+FAIL 6s #2 node tools/test/today-shell.js
+PASS 194s #3 node tools/test/today-settings.js --widths 390,1440 --shots ${CI_SHOTS:-/tmp}
+FAIL 175s #4 node tools/test/today-new-pages.js
+    FAIL normal text: every page fits its screen ( 6 pages)
+    FAIL Larger text: every page fits its screen ( 7 pages)
+    FAIL preset balanced: 6 pages at normal text (Larger text: 7), every page fits
+    FAIL preset big: 6 pages at normal text (Larger text: 8), every page fits
+    FAIL preset compact: 5 pages at normal text (Larger text: 7), every page fits
+    FAIL preset focus: 6 pages at normal text (Larger text: 7), every page fits
+    FAIL tablet: 7 pages, each fits
+    FAIL touch: a swipe starting on the Smart Stack turns the page (2 -> 2)
+    FAIL normal text: every page fits its screen ( 6 pages)
+    FAIL Larger text: every page fits its screen ( 7 pages)
+    FAIL preset balanced: 6 pages at normal text (Larger text: 7), every page fits
+    FAIL preset big: 6 pages at normal text (Larger text: 8), every page fits
+    FAIL preset compact: 5 pages at normal text (Larger text: 7), every page fits
+    FAIL preset focus: 6 pages at normal text (Larger text: 7), every page fits
+    FAIL tablet: 7 pages, each fits
+    FAIL touch: a swipe starting on the Smart Stack turns the page (2 -> 2)
+    FAIL normal text: every page fits its screen ( 5 pages)
+    FAIL Larger text: every page fits its screen ( 5 pages)
+    FAIL slow drag of 35 %: follows the finger (4.00 pages) then springs back to page 5
+    FAIL slow drag past half (60 %): next page (6)
+    FAIL preset balanced: 5 pages at normal text (Larger text: 5), every page fits
+    FAIL preset big: 5 pages at normal text (Larger text: 5), every page fits
+    FAIL preset compact: 5 pages at normal text (Larger text: 5), every page fits
+    FAIL preset focus: 5 pages at normal text (Larger text: 5), every page fits
+    FAIL tablet: 6 pages, each fits
+    FAIL touch: a swipe starting on the Smart Stack turns the page (2 -> 2)
+PASS 13s #5 node tools/test/today-new-persist.js
+PASS 32s #6 node tools/test/today-new-toast.js
+FAIL 388s #7 node tools/test/today-looks.js --widths 390,1440 --shots ${CI_SHOTS:-/tmp}
+    FAIL 390 settings glass: contrast (23 texts) 4.37:1 13px "Apps"; 3.99:1 13px "Profile"
+    FAIL 390 Add reopened under a toast: locator.click: Timeout 8000ms exceeded.
+    FAIL 390 household: remove the partner
+    FAIL 390 household: leave
+    FAIL 1440 Add reopened under a toast: locator.click: Timeout 8000ms exceeded.
+    FAIL 1440 household: remove the partner
+    FAIL 1440 household: leave
+PASS 7s #8 node tools/test/snapshot-privacy.js
+PASS 2s #9 node tools/test/signin.js

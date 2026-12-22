@@ -1,0 +1,42 @@
+$ node tools/test/today-cards.js --shots ${CI_SHOTS:-/tmp}
+PASS 390 onboarding card on a first run
+PASS 390 onboarding opens at step 1 of 5
+PASS 390 morning pick confirms
+PASS 390 Undo brings the suggestion back
+PASS 390 Done acts and offers Undo
+PASS 390 Undo restores it
+PASS 390 focus mode opens
+PASS 390 apps sit in categories
+PASS 390 a count badge shows
+PASS 390 an app can be hidden
+PASS 390 Undo shows it again
+PASS 390 hide private leaves no money or weight on Today 
+PASS 390 pause sharing
+PASS 390 removing waits with Undo
+PASS 390 after Undo the partner is still there
+PASS 390 delete account is scheduled
+PASS 390 it can be kept
+PASS 390 theme change offers Undo
+PASS 390 Undo restores the theme
+PASS 1440 onboarding card on a first run
+PASS 1440 onboarding opens at step 1 of 5
+PASS 1440 morning pick confirms
+PASS 1440 Undo brings the suggestion back
+PASS 1440 Done acts and offers Undo
+PASS 1440 Undo restores it
+PASS 1440 focus mode opens
+PASS 1440 apps sit in categories
+PASS 1440 a count badge shows
+PASS 1440 an app can be hidden
+PASS 1440 Undo shows it again
+PASS 1440 hide private leaves no money or weight on Today 
+PASS 1440 pause sharing
+PASS 1440 removing waits with Undo
+PASS 1440 after Undo the partner is still there
+PASS 1440 delete account is scheduled
+PASS 1440 it can be kept
+PASS 1440 theme change offers Undo
+PASS 1440 Undo restores the theme
+PASS no page errors 
+
+
