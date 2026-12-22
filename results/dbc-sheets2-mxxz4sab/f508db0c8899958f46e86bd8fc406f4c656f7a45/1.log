@@ -1,0 +1,70 @@
+$ node features/diet/sheets-check.cjs --widths 390,820,1440 --looks precision --larger --long --only app-library,app-progress,app-history,app-backup,settings,meal,day,week
+precision 390 long
+  day: pass
+  meal: pass
+  week: pass
+  settings: pass
+  app-library: pass
+  app-history: pass
+  app-progress: pass
+  app-backup: pass
+precision 390 long setup
+
+precision 390 +Larger long
+  day: pass
+  meal: pass
+  week: pass
+  settings: pass
+  app-library: pass
+  app-history: pass
+  app-progress: pass
+  app-backup: pass
+precision 390 +Larger long setup
+
+precision 820 long
+  day: pass
+  meal: pass
+  week: pass
+  settings: pass
+  app-library: pass
+  app-history: pass
+  app-progress: pass
+  app-backup: pass
+precision 820 long setup
+
+precision 820 +Larger long
+  day: pass
+  meal: pass
+  week: pass
+  settings: pass
+  app-library: pass
+  app-history: pass
+  app-progress: pass
+  app-backup: pass
+precision 820 +Larger long setup
+
+precision 1440 long
+  day: pass
+  meal: pass
+  week: pass
+  settings: pass
+  app-library: pass
+  app-history: pass
+  app-progress: pass
+  app-backup: pass
+precision 1440 long setup
+
+precision 1440 +Larger long
+  day: pass
+  meal: pass
+  week: pass
+  settings: pass
+  app-library: pass
+  app-history: pass
+  app-progress: pass
+  app-backup: pass
+precision 1440 +Larger long setup
+
+RESULT: PASS
+
+
