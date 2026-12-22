@@ -1,0 +1,5 @@
+request: trn-vo-mxya21so by builder
+PASS 13s #1 node tools/test/view-only.js training
+FAIL 4s #2 node --test test/migration/*.test.js tools/release/release-tools.test.js
+    not ok 137 - owner-setup: dry run by default, two accounts required, --until parsed, names only typed
+    error: |-

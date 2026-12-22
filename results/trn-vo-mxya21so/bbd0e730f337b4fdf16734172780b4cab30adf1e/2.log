@@ -1,0 +1,878 @@
+$ node --test test/migration/*.test.js tools/release/release-tools.test.js
+TAP version 13
+# Subtest: every count check passes on the sample
+ok 1 - every count check passes on the sample
+  ---
+  duration_ms: 25.957185
+  type: 'test'
+  ...
+# Subtest: expected numbers: 6 workouts, 18 sets, 12 cardio, 6 check-ins, 4 water days + 2 gym-only
+ok 2 - expected numbers: 6 workouts, 18 sets, 12 cardio, 6 check-ins, 4 water days + 2 gym-only
+  ---
+  duration_ms: 1.425474
+  type: 'test'
+  ...
+# Subtest: fields: stamps, owner, ids, units
+ok 3 - fields: stamps, owner, ids, units
+  ---
+  duration_ms: 0.995054
+  type: 'test'
+  ...
+# Subtest: household records: owner null, tasks shared, shared recipe, chores with a household person
+ok 4 - household records: owner null, tasks shared, shared recipe, chores with a household person
+  ---
+  duration_ms: 0.969971
+  type: 'test'
+  ...
+# Subtest: events: mirrored copies are one record; the owner copy wins; shared goes to the household
+ok 5 - events: mirrored copies are one record; the owner copy wins; shared goes to the household
+  ---
+  duration_ms: 0.849653
+  type: 'test'
+  ...
+# Subtest: reported, not guessed
+ok 6 - reported, not guessed
+  ---
+  duration_ms: 0.76128
+  type: 'test'
+  ...
+# Subtest: repeatable: the second run is identical, and ids do not collide
+ok 7 - repeatable: the second run is identical, and ids do not collide
+  ---
+  duration_ms: 2.6877
+  type: 'test'
+  ...
+# Subtest: undo list holds only converter records and covers all of them
+ok 8 - undo list holds only converter records and covers all of them
+  ---
+  duration_ms: 0.810745
+  type: 'test'
+  ...
+# Subtest: share docs: one per shareable kind per person at view, and the list equals the rules file
+ok 9 - share docs: one per shareable kind per person at view, and the list equals the rules file
+  ---
+  duration_ms: 1.699184
+  type: 'test'
+  ...
+# Subtest: a broken converter is caught (negative check): dropping a set fails the sets count
+ok 10 - a broken converter is caught (negative check): dropping a set fails the sets count
+  ---
+  duration_ms: 5.959925
+  type: 'test'
+  ...
+# Subtest: the sample holds no real personal data (made-up names only)
+ok 11 - the sample holds no real personal data (made-up names only)
+  ---
+  duration_ms: 0.77287
+  type: 'test'
+  ...
+# (node:3598) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/today/settings-look.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: training: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 12 - training: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 47.16959
+  type: 'test'
+  ...
+# Subtest: water: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 13 - water: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 36.063433
+  type: 'test'
+  ...
+# Subtest: today: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 14 - today: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 36.562508
+  type: 'test'
+  ...
+# Subtest: diet: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 15 - diet: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 9.653499
+  type: 'test'
+  ...
+# Subtest: chores: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 16 - chores: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 18.565536
+  type: 'test'
+  ...
+# Subtest: todo: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 17 - todo: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 17.845665
+  type: 'test'
+  ...
+# Subtest: schedule: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 18 - schedule: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 141.36408
+  type: 'test'
+  ...
+# Subtest: budget: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 19 - budget: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 16.699859
+  type: 'test'
+  ...
+# Subtest: grocery: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 20 - grocery: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 28.760992
+  type: 'test'
+  ...
+# Subtest: pledge: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 21 - pledge: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 12.385155
+  type: 'test'
+  ...
+# Subtest: skin: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 22 - skin: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 92.738506
+  type: 'test'
+  ...
+# Subtest: notes: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 23 - notes: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 24.274932
+  type: 'test'
+  ...
+# Subtest: clock: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 24 - clock: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 18.724451
+  type: 'test'
+  ...
+# Subtest: calendar: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 25 - calendar: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 4.511804
+  type: 'test'
+  ...
+# Subtest: schedule: routines from the engine (ids, oldest saved shape), ticks by block id, one past the day reported, settings, events without To-Do items
+ok 26 - schedule: routines from the engine (ids, oldest saved shape), ticks by block id, one past the day reported, settings, events without To-Do items
+  ---
+  duration_ms: 1.935779
+  type: 'test'
+  ...
+# Subtest: a record the new app already made is kept, never overwritten, and reported (verify fails on that count)
+ok 27 - a record the new app already made is kept, never overwritten, and reported (verify fails on that count)
+  ---
+  duration_ms: 2.873215
+  type: 'test'
+  ...
+# Subtest: a broken copy is caught: a changed field fails the content check
+ok 28 - a broken copy is caught: a changed field fails the content check
+  ---
+  duration_ms: 2.595613
+  type: 'test'
+  ...
+# Subtest: without the partner signed in: the dry run says "not checked" for their records and the run refuses
+ok 29 - without the partner signed in: the dry run says "not checked" for their records and the run refuses
+  ---
+  duration_ms: 1.490498
+  type: 'test'
+  ...
+# Subtest: apps without a converter are refused before anything is read; too-big records are not copied
+ok 30 - apps without a converter are refused before anything is read; too-big records are not copied
+  ---
+  duration_ms: 1.467481
+  type: 'test'
+  ...
+# Subtest: create-only: a record made AFTER the plan (a day kind the rules would let a set replace) is kept and counted, never overwritten
+ok 31 - create-only: a record made AFTER the plan (a day kind the rules would let a set replace) is kept and counted, never overwritten
+  ---
+  duration_ms: 1.228222
+  type: 'test'
+  ...
+# Subtest: budget: personal and shared spaces, who -> uid, createdAt -> madeAt, both category lists, prefs; a 1-cent change fails the hidden money check
+ok 32 - budget: personal and shared spaces, who -> uid, createdAt -> madeAt, both category lists, prefs; a 1-cent change fails the hidden money check
+  ---
+  duration_ms: 6.87901
+  type: 'test'
+  ...
+# Subtest: grocery: the engine's own import (products with defaults, pantry with the copy's extra item, weeks, lines, moves, settings with the cycle from the old code), all household records
+ok 33 - grocery: the engine's own import (products with defaults, pantry with the copy's extra item, weeks, lines, moves, settings with the cycle from the old code), all household records
+  ---
+  duration_ms: 16.506885
+  type: 'test'
+  ...
+# Subtest: grocery code reader: plain literals only
+ok 34 - grocery code reader: plain literals only
+  ---
+  duration_ms: 0.911151
+  type: 'test'
+  ...
+# Subtest: pledge: the engine's own move: one record per owner, deleted kept as deleted, photo copied as it was, unusable ones reported
+ok 35 - pledge: the engine's own move: one record per owner, deleted kept as deleted, photo copied as it was, unusable ones reported
+  ---
+  duration_ms: 6.682332
+  type: 'test'
+  ...
+# Subtest: skin: stock, one check-in per day and kind, tracking as the app saves it, weekly reviews; no photos, no vault, gaps reported
+ok 36 - skin: stock, one check-in per day and kind, tracking as the app saves it, weekly reviews; no photos, no vault, gaps reported
+  ---
+  duration_ms: 39.466023
+  type: 'test'
+  ...
+# Subtest: skin product names come from the old app's per-profile list in its code (plain data only)
+ok 37 - skin product names come from the old app's per-profile list in its code (plain data only)
+  ---
+  duration_ms: 1.242901
+  type: 'test'
+  ...
+# Subtest: the app views catch what the copiers review found: the older prototype shapes FAIL verify (Training, Water, Diet, Chores, To-Do lists)
+ok 38 - the app views catch what the copiers review found: the older prototype shapes FAIL verify (Training, Water, Diet, Chores, To-Do lists)
+  ---
+  duration_ms: 21.706232
+  type: 'test'
+  ...
+# Subtest: engine shapes: Training (backup.js toRecords), Water (dayRecord, settings, template), Diet (targets, profileId), Chores (old field names, people by id), To-Do (lists first)
+ok 39 - engine shapes: Training (backup.js toRecords), Water (dayRecord, settings, template), Diet (targets, profileId), Chores (old field names, people by id), To-Do (lists first)
+  ---
+  duration_ms: 6.15724
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: grocery with a wrong product macros (review 4) FAILS
+ok 40 - verify bites a converter bug: grocery with a wrong product macros (review 4) FAILS
+  ---
+  duration_ms: 18.611869
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: pledge with a wrong pledge length (review 4) FAILS
+ok 41 - verify bites a converter bug: pledge with a wrong pledge length (review 4) FAILS
+  ---
+  duration_ms: 5.024616
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong skin product name (review 4) FAILS
+ok 42 - verify bites a converter bug: skin with a wrong skin product name (review 4) FAILS
+  ---
+  duration_ms: 89.509249
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong routine step amount (review 4) FAILS
+ok 43 - verify bites a converter bug: skin with a wrong routine step amount (review 4) FAILS
+  ---
+  duration_ms: 77.923284
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong routine time (review 4) FAILS
+ok 44 - verify bites a converter bug: skin with a wrong routine time (review 4) FAILS
+  ---
+  duration_ms: 83.969747
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong one dropped due day (review 4) FAILS
+ok 45 - verify bites a converter bug: skin with a wrong one dropped due day (review 4) FAILS
+  ---
+  duration_ms: 73.90861
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: calendar with a wrong occasion note (review 4, Low) FAILS
+ok 46 - verify bites a converter bug: calendar with a wrong occasion note (review 4, Low) FAILS
+  ---
+  duration_ms: 4.650672
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: calendar with a wrong occasion remind (review 4, Low) FAILS
+ok 47 - verify bites a converter bug: calendar with a wrong occasion remind (review 4, Low) FAILS
+  ---
+  duration_ms: 3.295653
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: clock with a wrong alarm days FAILS
+ok 48 - verify bites a converter bug: clock with a wrong alarm days FAILS
+  ---
+  duration_ms: 7.904247
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: clock with a wrong alarm sound FAILS
+ok 49 - verify bites a converter bug: clock with a wrong alarm sound FAILS
+  ---
+  duration_ms: 7.08099
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: clock with a wrong focus session day FAILS
+ok 50 - verify bites a converter bug: clock with a wrong focus session day FAILS
+  ---
+  duration_ms: 6.011747
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: clock with a wrong running timer end FAILS
+ok 51 - verify bites a converter bug: clock with a wrong running timer end FAILS
+  ---
+  duration_ms: 6.09781
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: clock with a wrong world city FAILS
+ok 52 - verify bites a converter bug: clock with a wrong world city FAILS
+  ---
+  duration_ms: 6.301993
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: clock with a wrong focus goal FAILS
+ok 53 - verify bites a converter bug: clock with a wrong focus goal FAILS
+  ---
+  duration_ms: 6.879251
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: clock with a wrong stopwatch time FAILS
+ok 54 - verify bites a converter bug: clock with a wrong stopwatch time FAILS
+  ---
+  duration_ms: 11.205944
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: calendar with a wrong occasion circle FAILS
+ok 55 - verify bites a converter bug: calendar with a wrong occasion circle FAILS
+  ---
+  duration_ms: 3.140349
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: calendar with a wrong Feb 29 day FAILS
+ok 56 - verify bites a converter bug: calendar with a wrong Feb 29 day FAILS
+  ---
+  duration_ms: 2.887617
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: calendar with a wrong kind name FAILS
+ok 57 - verify bites a converter bug: calendar with a wrong kind name FAILS
+  ---
+  duration_ms: 3.148717
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: training with a wrong exercise id FAILS
+ok 58 - verify bites a converter bug: training with a wrong exercise id FAILS
+  ---
+  duration_ms: 7.948059
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: training with a wrong cardio duration FAILS
+ok 59 - verify bites a converter bug: training with a wrong cardio duration FAILS
+  ---
+  duration_ms: 7.826862
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: training with a wrong check-in sleep FAILS
+ok 60 - verify bites a converter bug: training with a wrong check-in sleep FAILS
+  ---
+  duration_ms: 9.35644
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: training with a wrong units setting FAILS
+ok 61 - verify bites a converter bug: training with a wrong units setting FAILS
+  ---
+  duration_ms: 7.32745
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: today with a wrong per-day goal FAILS
+ok 62 - verify bites a converter bug: today with a wrong per-day goal FAILS
+  ---
+  duration_ms: 23.17968
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: today with a wrong water unit FAILS
+ok 63 - verify bites a converter bug: today with a wrong water unit FAILS
+  ---
+  duration_ms: 22.632541
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: diet with a wrong recipe ingredients FAILS
+ok 64 - verify bites a converter bug: diet with a wrong recipe ingredients FAILS
+  ---
+  duration_ms: 4.975586
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: diet with a wrong calorie target FAILS
+ok 65 - verify bites a converter bug: diet with a wrong calorie target FAILS
+  ---
+  duration_ms: 6.129216
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: chores with a wrong chore name FAILS
+ok 66 - verify bites a converter bug: chores with a wrong chore name FAILS
+  ---
+  duration_ms: 3.576171
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: chores with a wrong chore people as names FAILS
+ok 67 - verify bites a converter bug: chores with a wrong chore people as names FAILS
+  ---
+  duration_ms: 2.88818
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: chores with a wrong completion date FAILS
+ok 68 - verify bites a converter bug: chores with a wrong completion date FAILS
+  ---
+  duration_ms: 3.066304
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: todo with a wrong task title FAILS
+ok 69 - verify bites a converter bug: todo with a wrong task title FAILS
+  ---
+  duration_ms: 6.189948
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: todo with a wrong sub-step text instead of title FAILS
+ok 70 - verify bites a converter bug: todo with a wrong sub-step text instead of title FAILS
+  ---
+  duration_ms: 4.80951
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: todo with a wrong list name FAILS
+ok 71 - verify bites a converter bug: todo with a wrong list name FAILS
+  ---
+  duration_ms: 5.689867
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: todo with a wrong list colour FAILS
+ok 72 - verify bites a converter bug: todo with a wrong list colour FAILS
+  ---
+  duration_ms: 4.577696
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: budget with a wrong transaction category FAILS
+ok 73 - verify bites a converter bug: budget with a wrong transaction category FAILS
+  ---
+  duration_ms: 10.300831
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: budget with a wrong settings acct FAILS
+ok 74 - verify bites a converter bug: budget with a wrong settings acct FAILS
+  ---
+  duration_ms: 6.483697
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: grocery with a wrong product name FAILS
+ok 75 - verify bites a converter bug: grocery with a wrong product name FAILS
+  ---
+  duration_ms: 18.597513
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: grocery with a wrong pantry move date FAILS
+ok 76 - verify bites a converter bug: grocery with a wrong pantry move date FAILS
+  ---
+  duration_ms: 23.094276
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: grocery with a wrong settings start date FAILS
+ok 77 - verify bites a converter bug: grocery with a wrong settings start date FAILS
+  ---
+  duration_ms: 25.183633
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: pledge with a wrong pledge title FAILS
+ok 78 - verify bites a converter bug: pledge with a wrong pledge title FAILS
+  ---
+  duration_ms: 4.850647
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: pledge with a wrong pledge days FAILS
+ok 79 - verify bites a converter bug: pledge with a wrong pledge days FAILS
+  ---
+  duration_ms: 3.846102
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: pledge with a wrong pledge misses FAILS
+ok 80 - verify bites a converter bug: pledge with a wrong pledge misses FAILS
+  ---
+  duration_ms: 3.398394
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong skin start date FAILS
+ok 81 - verify bites a converter bug: skin with a wrong skin start date FAILS
+  ---
+  duration_ms: 77.341055
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong product capacity FAILS
+ok 82 - verify bites a converter bug: skin with a wrong product capacity FAILS
+  ---
+  duration_ms: 70.464837
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong tracking fields FAILS
+ok 83 - verify bites a converter bug: skin with a wrong tracking fields FAILS
+  ---
+  duration_ms: 70.074002
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong programme month aim FAILS
+ok 84 - verify bites a converter bug: skin with a wrong programme month aim FAILS
+  ---
+  duration_ms: 69.30834
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong month review fields emptied FAILS
+ok 85 - verify bites a converter bug: skin with a wrong month review fields emptied FAILS
+  ---
+  duration_ms: 75.22641
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong milestone tick date FAILS
+ok 86 - verify bites a converter bug: skin with a wrong milestone tick date FAILS
+  ---
+  duration_ms: 77.898324
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong ticked review (the wrong month) FAILS
+ok 87 - verify bites a converter bug: skin with a wrong ticked review (the wrong month) FAILS
+  ---
+  duration_ms: 75.851504
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong own milestone text FAILS
+ok 88 - verify bites a converter bug: skin with a wrong own milestone text FAILS
+  ---
+  duration_ms: 70.80252
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong goal that was never there FAILS
+ok 89 - verify bites a converter bug: skin with a wrong goal that was never there FAILS
+  ---
+  duration_ms: 71.079879
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong step order FAILS
+ok 90 - verify bites a converter bug: skin with a wrong step order FAILS
+  ---
+  duration_ms: 70.607577
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong weekly review count FAILS
+ok 91 - verify bites a converter bug: skin with a wrong weekly review count FAILS
+  ---
+  duration_ms: 72.260166
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: grocery with a wrong dropped cycle FAILS
+ok 92 - verify bites a converter bug: grocery with a wrong dropped cycle FAILS
+  ---
+  duration_ms: 18.163683
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: grocery with a wrong cycle with no items FAILS
+ok 93 - verify bites a converter bug: grocery with a wrong cycle with no items FAILS
+  ---
+  duration_ms: 24.619113
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: grocery with a wrong cycle start moved FAILS
+ok 94 - verify bites a converter bug: grocery with a wrong cycle start moved FAILS
+  ---
+  duration_ms: 17.357507
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: grocery with a wrong old cycle dropped FAILS
+ok 95 - verify bites a converter bug: grocery with a wrong old cycle dropped FAILS
+  ---
+  duration_ms: 16.411777
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: grocery with a wrong every-week list dropped FAILS
+ok 96 - verify bites a converter bug: grocery with a wrong every-week list dropped FAILS
+  ---
+  duration_ms: 16.58556
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: grocery with a wrong week completed FAILS
+ok 97 - verify bites a converter bug: grocery with a wrong week completed FAILS
+  ---
+  duration_ms: 20.899556
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: todo with a wrong finished task with no day FAILS
+ok 98 - verify bites a converter bug: todo with a wrong finished task with no day FAILS
+  ---
+  duration_ms: 5.186769
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: todo with a wrong field that was never in the old data FAILS
+ok 99 - verify bites a converter bug: todo with a wrong field that was never in the old data FAILS
+  ---
+  duration_ms: 4.497811
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong block link FAILS
+ok 100 - verify bites a converter bug: schedule with a wrong block link FAILS
+  ---
+  duration_ms: 100.771168
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong note text FAILS
+ok 101 - verify bites a converter bug: notes with a wrong note text FAILS
+  ---
+  duration_ms: 11.227721
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong note pin FAILS
+ok 102 - verify bites a converter bug: notes with a wrong note pin FAILS
+  ---
+  duration_ms: 8.537242
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong note source FAILS
+ok 103 - verify bites a converter bug: notes with a wrong note source FAILS
+  ---
+  duration_ms: 7.983942
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong binned note brought back FAILS
+ok 104 - verify bites a converter bug: notes with a wrong binned note brought back FAILS
+  ---
+  duration_ms: 11.409495
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong list title FAILS
+ok 105 - verify bites a converter bug: notes with a wrong list title FAILS
+  ---
+  duration_ms: 7.532201
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong list due day FAILS
+ok 106 - verify bites a converter bug: notes with a wrong list due day FAILS
+  ---
+  duration_ms: 7.445008
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong list colour FAILS
+ok 107 - verify bites a converter bug: notes with a wrong list colour FAILS
+  ---
+  duration_ms: 7.498864
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong template items FAILS
+ok 108 - verify bites a converter bug: notes with a wrong template items FAILS
+  ---
+  duration_ms: 9.476299
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong item tick FAILS
+ok 109 - verify bites a converter bug: notes with a wrong item tick FAILS
+  ---
+  duration_ms: 7.499864
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong sub-item parent FAILS
+ok 110 - verify bites a converter bug: notes with a wrong sub-item parent FAILS
+  ---
+  duration_ms: 8.85693
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong item assignee FAILS
+ok 111 - verify bites a converter bug: notes with a wrong item assignee FAILS
+  ---
+  duration_ms: 12.996551
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong item order FAILS
+ok 112 - verify bites a converter bug: notes with a wrong item order FAILS
+  ---
+  duration_ms: 11.452498
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong item words FAILS
+ok 113 - verify bites a converter bug: notes with a wrong item words FAILS
+  ---
+  duration_ms: 8.562542
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong tick source FAILS
+ok 114 - verify bites a converter bug: schedule with a wrong tick source FAILS
+  ---
+  duration_ms: 97.520149
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong block start FAILS
+ok 115 - verify bites a converter bug: schedule with a wrong block start FAILS
+  ---
+  duration_ms: 85.745041
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong tick block id FAILS
+ok 116 - verify bites a converter bug: schedule with a wrong tick block id FAILS
+  ---
+  duration_ms: 90.544079
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong event title FAILS
+ok 117 - verify bites a converter bug: schedule with a wrong event title FAILS
+  ---
+  duration_ms: 90.823466
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong settings auto FAILS
+ok 118 - verify bites a converter bug: schedule with a wrong settings auto FAILS
+  ---
+  duration_ms: 91.508174
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong event without the new shape FAILS
+ok 119 - verify bites a converter bug: schedule with a wrong event without the new shape FAILS
+  ---
+  duration_ms: 87.61238
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong fortnightly event repeating weekly FAILS
+ok 120 - verify bites a converter bug: schedule with a wrong fortnightly event repeating weekly FAILS
+  ---
+  duration_ms: 88.280206
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong event on the wrong day in the new shape FAILS
+ok 121 - verify bites a converter bug: schedule with a wrong event on the wrong day in the new shape FAILS
+  ---
+  duration_ms: 85.710877
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong event a Calendar edit would not write back to Schedule FAILS
+ok 122 - verify bites a converter bug: schedule with a wrong event a Calendar edit would not write back to Schedule FAILS
+  ---
+  duration_ms: 91.438629
+  type: 'test'
+  ...
+# Subtest: verify never prints health or money sums (ml, kcal, cents): those rows say hidden / match
+ok 123 - verify never prints health or money sums (ml, kcal, cents): those rows say hidden / match
+  ---
+  duration_ms: 74.249969
+  type: 'test'
+  ...
+# Subtest: the owners' programmes (CEO 2026-12-21): Training plan -> trainingPlan/plan of its owner, the new app builds the same days as the old app; a changed plan FAILS
+ok 124 - the owners' programmes (CEO 2026-12-21): Training plan -> trainingPlan/plan of its owner, the new app builds the same days as the old app; a changed plan FAILS
+  ---
+  duration_ms: 15.474282
+  type: 'test'
+  ...
+# Subtest: the owners' routines: Skin from the old app's plan code -> skinPlan/plan, every day's steps as the old app shows them; a dropped step FAILS
+ok 125 - the owners' routines: Skin from the old app's plan code -> skinPlan/plan, every day's steps as the old app shows them; a dropped step FAILS
+  ---
+  duration_ms: 67.645323
+  type: 'test'
+  ...
+# Subtest: the owners' Diet plan: plan phases -> goals/menus (a Training programme the new Diet reads), private goals and weight goal -> goals/targets; a changed phase FAILS
+ok 126 - the owners' Diet plan: plan phases -> goals/menus (a Training programme the new Diet reads), private goals and weight goal -> goals/targets; a changed phase FAILS
+  ---
+  duration_ms: 16.073236
+  type: 'test'
+  ...
+# Subtest: Clock: a focus session counts on the day the owners saw it (--zone), and the new Clock adds the same minutes per day
+ok 127 - Clock: a focus session counts on the day the owners saw it (--zone), and the new Clock adds the same minutes per day
+  ---
+  duration_ms: 4.210118
+  type: 'test'
+  ...
+# Subtest: Calendar: only the oldest birthdays list -> occasions tagged Birthday with the two built-in kinds, as the old page reads it
+ok 128 - Calendar: only the oldest birthdays list -> occasions tagged Birthday with the two built-in kinds, as the old page reads it
+  ---
+  duration_ms: 1.765502
+  type: 'test'
+  ...
+# Subtest: verify reads back only this app's records: another app's copies in a shared collection (settings) do not disturb it
+ok 129 - verify reads back only this app's records: another app's copies in a shared collection (settings) do not disturb it
+  ---
+  duration_ms: 55.173297
+  type: 'test'
+  ...
+# Subtest: copied events, every old shape: the new Schedule and the new Calendar show them on the days the old app did
+ok 130 - copied events, every old shape: the new Schedule and the new Calendar show them on the days the old app did
+  ---
+  duration_ms: 45.051463
+  type: 'test'
+  ...
+# Subtest: copy -> each Release 1 app's own engine loads it (no row empty, none failing)
+ok 131 - copy -> each Release 1 app's own engine loads it (no row empty, none failing)
+  ---
+  duration_ms: 119.245003
+  type: 'test'
+  ...
+# Subtest: phases carry the old months, shifted to the person's start; month reviews and ticks are copied
+ok 132 - phases carry the old months, shifted to the person's start; month reviews and ticks are copied
+  ---
+  duration_ms: 13.313557
+  type: 'test'
+  ...
+# Subtest: the new engine reads the copied plan: review milestones on each month end, programme-month reviews with their own fields
+ok 133 - the new engine reads the copied plan: review milestones on each month end, programme-month reviews with their own fields
+  ---
+  duration_ms: 8.245703
+  type: 'test'
+  ...
+# Subtest: the copy counts match, and a same-every-day routine gets no programme
+ok 134 - the copy counts match, and a same-every-day routine gets no programme
+  ---
+  duration_ms: 11.460376
+  type: 'test'
+  ...
+# Subtest: migrate-app: dry run by default; people map; --old must be one of them; --run and --verify are exclusive
+ok 135 - migrate-app: dry run by default; people map; --old must be one of them; --run and --verify are exclusive
+  ---
+  duration_ms: 1.677323
+  type: 'test'
+  ...
+# Subtest: migrate-app reads the public web settings from assets/firebase-config.js (the one copy)
+ok 136 - migrate-app reads the public web settings from assets/firebase-config.js (the one copy)
+  ---
+  duration_ms: 0.54445
+  type: 'test'
+  ...
+# Subtest: owner-setup: dry run by default, two accounts required, --until parsed, names only typed
+not ok 137 - owner-setup: dry run by default, two accounts required, --until parsed, names only typed
+  ---
+  duration_ms: 0.749905
+  type: 'test'
+  location: '/home/runner/work/ironlog/ironlog/tools/release/release-tools.test.js:23:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/ironlog/ironlog/tools/release/release-tools.test.js:25:40)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: secrets-check: every secret the functions define, missing ones listed (names only)
+ok 138 - secrets-check: every secret the functions define, missing ones listed (names only)
+  ---
+  duration_ms: 0.260276
+  type: 'test'
+  ...
+# Subtest: the app registry never writes the old tree, share settings, membership or the user doc
+ok 139 - the app registry never writes the old tree, share settings, membership or the user doc
+  ---
+  duration_ms: 1.040082
+  type: 'test'
+  ...
+# Subtest: rules-diff: the live rule as the console shows it (other spacing, comments, quotes) equals the rollback file; any change is caught
+ok 140 - rules-diff: the live rule as the console shows it (other spacing, comments, quotes) equals the rollback file; any change is caught
+  ---
+  duration_ms: 0.653659
+  type: 'test'
+  ...
+1..140
+# tests 140
+# suites 0
+# pass 139
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3701.545196
+
+
