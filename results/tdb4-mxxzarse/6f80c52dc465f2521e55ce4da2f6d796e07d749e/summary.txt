@@ -1,0 +1,23 @@
+request: tdb4-mxxzarse by builder
+FAIL 4s #1 release build + budget
+    FAIL training: 16.8 KB (heaviest modules: features/training/widget-views-core.js (8.9 KB min); features/training/model-read.js (5.5 KB min); engines/training/progression-core.js (3.2 KB min); engines/training/plan.js (3.0 KB min); engines/training/read.js (2.0 KB min); features/training/html-core.js (1.4 KB min))
+PASS 178s #2 node tools/test/today-new-pages.js
+PASS 13s #3 node tools/test/today-new-persist.js
+FAIL 162s #4 node tools/test/today-shell.js
+    FAIL no control cut off on any page: page 5 cut off: cook "Serve"
+    FAIL no control cut off on any page: page 5 cut off: cook "Serve"
+FAIL 398s #5 node tools/test/ui-check.js app/index.html --widths 390,820,1440 --jobs tools/test/jobs/today-new.json
+    FAIL jobs: quick add a task: toast covers Only me [quick.who|me]  [real taps 2, declared 2]
+    FAIL jobs: quick add a shopping line: Add, type, Add: toast covers Cancel [sheet.close]  [real taps 2, declared 2]
+    FAIL jobs: quick add a task: toast covers Cancel [sheet.close]  [real taps 2, declared 2]
+    FAIL contrast: 1.00:1 15px "Ate it"
+    FAIL contrast: 1.00:1 15px "Ate it"
+PASS 32s #6 node tools/test/today-new-toast.js
+FAIL 322s #7 WIDTHS=390,1440 node tools/test/buttons.js app/index.html
+    FAIL app/index.html 390 precision light rest hover · button.btn.btn--s.btn--secondary "Add 250 ml" · label #DDDFE3 on #EEF0F4 1.17
+    FAIL app/index.html 1440 almanac light rest default · button.icon-btn "Previous day" · icon #BCB8AF on #F0EADF 1.65
+    FAIL app/index.html 1440 almanac light rest default · button.btn.btn--s.btn--secondary "Skip breakfast" · icon #FFFCF6 on #C2B39A 2.01
+    FAIL app/index.html 1440 daylight light rest default · button.dw-link "Habits. Add your first habit" · icon #E9ECF2 on #FFFFFF 1.18
+    FAIL app/index.html 1440 daylight light banner hover · button.btn.btn--neutral.btn--block "Keep only one" · label #E0E1E5 on #FFFFFF 1.31
+    FAIL app/index.html 1440 daylight light gallery default · button.row "GrocerySmall, medium and large" · label #575D69 on #CDCEBF 4.15
+PASS 5s #8 node --test features/**/*.test.js doors/*.test.js core/ui/*.test.js
