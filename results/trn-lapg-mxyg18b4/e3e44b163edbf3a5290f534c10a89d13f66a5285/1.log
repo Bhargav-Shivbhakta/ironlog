@@ -1,0 +1,10 @@
+$ node tools/test/training-laptop-check.js --widths 1440,1024 --themes light,dark
+light 1440 | FAIL
+  today: targets: 16x4 Weather [weather.open] (fine pointer, 24 px)
+light 1024 | PASS
+dark 1440 | PASS
+dark 1024 | PASS
+NOTE: the shell (.shell) is 372 px wider than the window: its .topbar, .statusbar and .appbar run past the right edge (shell, not Training)
+RESULT: FAIL (1) over 96 states
+
+
