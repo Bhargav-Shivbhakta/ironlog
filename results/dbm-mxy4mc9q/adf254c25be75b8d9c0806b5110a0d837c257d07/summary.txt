@@ -1,0 +1,6 @@
+request: dbm-mxy4mc9q by builder
+PASS 84s #1 V=1 node tools/test/training-taps.js tools/test/jobs/diet-history.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440
+PASS 167s #2 V=1 node tools/test/training-taps.js tools/test/jobs/diet-core.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440
+PASS 40s #3 node tools/test/ui-check.js 'features/diet/dev.html?widgets=diet:L' --widths 390,820,1440 --larger --no-toast
+PASS 85s #4 node features/diet/sheets-check.cjs --widths 390,820,1440 --looks precision,almanac,daylight --only day,week
+PASS 57s #5 node features/diet/sheets-check.cjs --widths 390,1440 --looks precision,almanac,daylight --dark --only day,week

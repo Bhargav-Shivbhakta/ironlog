@@ -1,0 +1,49 @@
+$ node features/diet/sheets-check.cjs --widths 390,820,1440 --looks precision,almanac,daylight --only day,week
+precision 390
+  day: pass
+  week: pass
+precision 390 setup
+
+precision 820
+  day: pass
+  week: pass
+precision 820 setup
+
+precision 1440
+  day: pass
+  week: pass
+precision 1440 setup
+
+almanac 390
+  day: pass
+  week: pass
+almanac 390 setup
+
+almanac 820
+  day: pass
+  week: pass
+almanac 820 setup
+
+almanac 1440
+  day: pass
+  week: pass
+almanac 1440 setup
+
+daylight 390
+  day: pass
+  week: pass
+daylight 390 setup
+
+daylight 820
+  day: pass
+  week: pass
+daylight 820 setup
+
+daylight 1440
+  day: pass
+  week: pass
+daylight 1440 setup
+
+RESULT: PASS
+
+
