@@ -45,8 +45,8 @@ export function viewIdentity(identity) {
   return { ...identity, me: () => identity.partner() || identity.me(), partner: () => identity.me() };
 }
 // the bar over the screen while their day is showing
-export function viewBar(root, name) {
-  root.insertAdjacentHTML('afterbegin', `<div class="view-bar" role="status"><span>Showing ${esc(name)}’s day</span><button type="button" class="btn btn--primary btn--s" data-act="view.back">Back to me</button></div>`);
+export function viewBar(root, name, more = '') {
+  root.insertAdjacentHTML('afterbegin', `<div class="view-bar" role="status"><span>Showing ${esc(name)}’s day${more ? `.${more}` : ''}</span><button type="button" class="btn btn--primary btn--s" data-act="view.back">Back to me</button></div>`);
 }
 // the household's record, read after the first screen: if it differs from this device's copy, follow it
 export async function followSwitch({ store, was, viewing, people, clearScreen, win, app }) {

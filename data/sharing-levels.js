@@ -57,6 +57,7 @@ export function createShareLevels({ watchShares, bus = null }) {
   const owners = new Map();
   const set = (owner, next) => {
     const had = owners.get(owner).levels; owners.get(owner).levels = next;
+    bus?.emit('share.levels', { owner });   // a screen that offers or hides editing redraws
     if (had) for (const [kind, level] of had) if (level !== 'none' && (next.get(kind) ?? 'none') === 'none') bus?.emit('share.changed', { owner, kind, level: 'none' });   // the store ends that listener
   };
   return (owner, kind) => {

@@ -1,6 +1,7 @@
 // The Add sheet: one field, a destination (To-Do, Grocery, Schedule, Notes) and, for a task, date, time, priority and who sees it
 // (the old Hub's quick add: HUB-011, HUB-076). Add saves through each app's own engine and offers one Undo.
 import { openSheet } from '../../core/ui/sheet.js';
+import { dismissToast } from '../../core/ui/toast.js';
 import { icon as ic } from '../../core/ui/icon.js';
 import { escapeHTML as esc } from '../../core/widgets/frame.js';
 import { quickDest, DESTS } from './quick.js';
@@ -43,8 +44,18 @@ export async function saveQuick(hub, v) {
   return { msg: `${title} added to To-Do`, undo: r.undo };
 }
 
-export function openQuickAdd({ hub, today, done, fail, owned = () => true, whose = '' }) {
-  const dests = DESTS.filter((d) => d === 'Notes' || owned(d === 'To-Do' ? 'todo' : d.toLowerCase()));
+// the record kind each destination writes on the person's own side (Grocery is the household's list)
+const WRITES = { 'To-Do': 'tasks', Schedule: 'routines', Notes: 'notes' };
+// Where Add can go: apps I own; looking at a partner, only what they let me change (and the household list only along with one of those)
+export function destsFor({ owned = () => true, may = () => true } = {}) {
+  const l = DESTS.filter((d) => (d === 'Notes' || owned(d === 'To-Do' ? 'todo' : d.toLowerCase())) && (!WRITES[d] || may(WRITES[d])));
+  return l.some((d) => WRITES[d]) ? l : [];
+}
+
+export function openQuickAdd({ hub, today, done, fail, owned = () => true, whose = '', may }) {
+  dismissToast();                 // an earlier toast would sit on this sheet's controls on a phone
+  const dests = destsFor({ owned, may: whose ? may : undefined });
+  if (!dests.length) return openSheet({ title: 'View only', body: `<p class="wsub">${esc(`You can only view ${whose || 'their'}’s day.`)}</p>`, footer: '<button type="button" class="btn btn--neutral" data-act="sheet.close">Close</button>', detent: 'medium' });
   const v = { title: '', dest: dests[0], date: today(), time: '', priority: 0, shared: false };
   let manual = false, timeTouched = false, busy = false;
   const seg = (name, items, cur, act) => `<div class="seg seg--block" role="radiogroup" aria-label="${name}">${items.map(([k, l]) => `<button type="button" role="radio" aria-checked="${k === cur}" data-act="${act}|${k}">${l}</button>`).join('')}</div>`;

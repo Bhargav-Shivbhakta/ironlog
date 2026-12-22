@@ -77,6 +77,8 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   setHub(() => hubP);         // Today's weather and search read through the same hub
   const clearScreen = async () => { if (writer) writer.stop(); await Promise.all([clearSnapshots(kv), clearPeeks(kv, ls)]).catch(() => {}); };
   const people = {
+    // may I change the records of this kind on the screen that is showing? (mine always; theirs only when they gave edit)
+    canEdit: (kind) => !viewing || (!!bk.levelOf && bk.levelOf(viewing, kind) === 'edit'),
     on: switchOn, viewing: !!viewing, me: () => identity.me(), partner: () => identity.partner(),
     async setOn(v) { await (await switching()).writeSwitch(bk.dataStore, v); people.on = v; if (!v && viewing) { await clearScreen(); win.location.reload(); } },
     async show(them) { if (!!them === !!viewing) return; prefs.set('viewAs', them ? partnerKey : null); await clearScreen(); win.location.reload(); },
@@ -114,6 +116,7 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   // the kept screen belongs to one account: signing out, or a different account signing in on this device, deletes it (checked above before the first paint too; doors/snap.js checks the owner before painting)
   switched(uidNow());
   bus.on('session.changed', (env) => { const uid = env && env.data && env.data.uid; switched(uid || null); if (!uid) writer.stop(); });
+  if (viewing) bus.on('share.levels', () => app.render());       // what they let me change arrived or changed
   time.onDayChange(() => { check(); app.render(); });
   for (const t of ['profile.changed', 'household.changed']) bus.on(t, () => app.render());
   registerSw({ win, onUpdate: (apply) => { win.__applyUpdate = apply; win.dispatchEvent(new win.CustomEvent('hub:update-ready')); } });

@@ -41,7 +41,9 @@ export async function seedPartner(store, today, createHubCore, core) {
 export function devBackends({ bus }) {
   // the dev people may see and change each other's records (the made-up household granted edit), so Switch person can be tried
   const { store, backend } = createDevStore({ bus, permit: () => true, historyEntry: (e) => ({ ...e }) }), parts = devIdentityBackends();
-  return { mode: 'dev', identityParts: parts, dataStore: store, call: undefined, plug: () => {}, devSeed: true };
+  // ?partneredit=0: the partner only lets the other one look (what the screens then offer)
+  const levelOf = () => (/[?&]partneredit=0/.test(globalThis.location?.search || '') ? 'view' : 'edit');
+  return { mode: 'dev', identityParts: parts, dataStore: store, call: undefined, plug: () => {}, levelOf, devSeed: true };
 }
 
 // development only: the made-up household's records

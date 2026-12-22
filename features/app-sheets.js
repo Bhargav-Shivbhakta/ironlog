@@ -37,7 +37,7 @@ export function createSheets({ root, account, people, owned, style, refresh, tod
     setting: (name) => import('./today/settings.js').then((m) => m.openSetting(name, ctx)).catch((e) => notify(e?.message || 'That did not open. Try again.')),
     add: () => import('./today/quick-add.js').then(({ openQuickAdd }) => openQuickAdd({
       hub: ctx.hub, today, owned,
-      whose: people?.viewing ? nameOf() : '',
+      whose: people?.viewing ? nameOf() : '', may: people?.canEdit,
       done: (r) => { refresh(); say({ message: r.msg, action: r.undo ? { label: 'Undo', run: async () => { await r.undo(); refresh(); } } : null }); },
       fail: (m) => say({ message: m, kind: 'error' }),
     })),

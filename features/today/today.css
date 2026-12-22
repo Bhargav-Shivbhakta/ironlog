@@ -362,6 +362,9 @@ html[data-look="daylight"] .hero-c .c-rings{background:rgba(10,30,60,.34);border
 .tpages.tp-dealt>.tpage:not([data-pg="0"]){content-visibility:auto;contain-intrinsic-size:auto 100%}
 .widget:not(.edit .widget){contain:layout style}
 .board .stage{content-visibility:hidden}   /* laptop first paint: the top lays out in one frame, the widget grid and the rest in the next (today.js after()) */
+/* below the fold on a laptop: not styled or laid out until it comes near (the grid's fixed rows keep every widget's size) */
+.board-rest{content-visibility:auto;contain-intrinsic-size:auto 700px}
+.board:not(.edit *) .wgrid>.widget:nth-child(n+9){content-visibility:auto}
 /* laptop shell (HUB-008…014): brand button, sidebar foot (weather, clock, window), collapsed sidebar */
 button.side-head{appearance:none;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:start;min-height:var(--touch-min);flex:none}
 @container shell (min-width:1024px){

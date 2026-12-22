@@ -23,7 +23,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   // a routed page of an app ('diet-library') is drawn over that app's own widget
   const kindOf = (name) => (registry.get(name) ? name : name.split('-')[0]);
   const pageSize = (name) => (typeof window !== 'undefined' && window.innerWidth >= 701 && registry.supports(name, 'W') ? 'W' : 'L');
-  let busy = false, dirty = false, search = '', today = null, todayP = null;
+  let stopGuard = null, busy = false, dirty = false, search = '', today = null, todayP = null;
   // Today's own behaviour (board, edit, swipe, sheets: ~45 KB) loads when Today is drawn or when one of its actions is needed; another door's landing screen does not carry it
   const ensureToday = () => todayP || (todayP = import('./today/today.js').then(({ createToday }) => (today = createToday({ store, registry, owned, time, identity, notify, render: () => render() }))));
   // a toast waits until a sheet that is closing has left the screen, so it never sits on top of the sheet's buttons
@@ -64,7 +64,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   }
   async function draw() {
     const route = router.current() || { name: door.landing }, name = route.name;
-    const keep = document.activeElement?.dataset?.act, content = root.querySelector('.content'), scroll = content && !root.dataset.snapshot ? content.scrollTop : 0;      // reading scrollTop forces a layout: the kept first screen (data-snapshot) has no scroll to keep, and the layout would sit inside this task
+    const keep = document.activeElement?.dataset?.act, content = root.querySelector('.content'), scroll = content ? +content.dataset.last || 0 : 0;      // the place kept by the scroll listener below: reading scrollTop would force the whole layout inside this task
     const base = { route: name, app: name === 'today' || ['apps', 'search', 'settings'].includes(name) ? 'today' : name, title: router.current()?.title || 'Today', owned, name: nameOf(), big: false, panelOn: true };
     let v = null, html;
     if (name === 'today') {
@@ -86,7 +86,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     document.documentElement.toggleAttribute('data-inapp', !['today', 'apps', 'search', 'settings'].includes(name));      // an app's own screen keeps its own background
     if (!people?.on) root.querySelectorAll('[data-act="person.menu"]').forEach((b) => { b.removeAttribute('aria-haspopup'); if (b.hasAttribute('aria-label')) b.setAttribute('aria-label', 'Account'); });
     root.classList.toggle('has-view', !!people?.viewing);
-    if (people?.viewing) (await import('./today/settings-switch.js')).viewBar(root, nameOf());
+    if (people?.viewing) stopGuard = (await import('./view-only.js')).viewScreen(root, people, nameOf(), stopGuard);
     if (name === 'today') {
       fillDay();
       if (doc.documentElement.dataset.look === 'daylight') { const light = (await import('./today/banner-pick.js')).skyFor({ date: todayKey() }); if (light) root.querySelectorAll('.shell > .sky canvas[data-sky]').forEach((c) => { c.dataset.sky = light; }); }
@@ -146,5 +146,5 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   let w = window.innerWidth; window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - w) > 0) { w = window.innerWidth; rerender(); } });
   voice();
   import('./shell.js').catch(() => {});       // the laptop sidebar's tools and shortcuts, after the first screen
-  return { render, get today() { return today; }, ensureToday, notify, destroy() { mo.disconnect(); clearInterval(minute); clearTimeout(dayTimer); today && today.destroy(); } };
+  return { render, get today() { return today; }, ensureToday, notify, destroy() { stopGuard?.(); mo.disconnect(); clearInterval(minute); clearTimeout(dayTimer); today && today.destroy(); } };
 }

@@ -45,7 +45,7 @@ test('per-app edit switch (R-9): every shareable kind is in exactly one app; on 
 test('the partner levels are read from their share docs: view until known, then the docs; a missing doc or a refused read is none', async () => {
   const { createShareLevels, createPermit } = await import('./sharing-levels.js');
   let send, fail; const events = [];
-  const levelOf = createShareLevels({ watchShares: (uid, cb, onError) => { send = cb; fail = onError; }, bus: { emit: (t, d) => events.push([t, d.kind]) } });
+  const levelOf = createShareLevels({ watchShares: (uid, cb, onError) => { send = cb; fail = onError; }, bus: { emit: (t, d) => { if (t === 'share.changed') events.push([t, d.kind]); } } });
   const permit = createPermit({ me: () => 'me', partnerOf: () => 'sam', levelOf });
   assert.equal(permit('read', 'events', 'sam'), true); assert.equal(permit('write', 'events', 'sam'), false);       // not known yet: the default, view
   send([{ kind: 'events', level: 'edit' }, { kind: 'tasks', level: 'view' }]);
