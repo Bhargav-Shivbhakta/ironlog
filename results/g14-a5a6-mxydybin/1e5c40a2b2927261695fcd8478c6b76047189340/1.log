@@ -1,0 +1,32 @@
+$ node tools/test/grocery-sheets-check.js --larger --themes light --looks precision,almanac,daylight
+done light precision 390
+done light precision 390 +Larger
+found: page:add | access: no keyboard: g.lapgo|list  [light precision 820]
+found: page:send | access: no keyboard: g.lapgo|list  [light precision 820]
+found: page:finish | access: no keyboard: g.lapgo|shop  [light precision 820]
+found: cappaste | access: no keyboard: g.lapgo|list  [light precision 820]
+found: capcheck | access: no keyboard: g.lapgo|list  [light precision 820]
+done light precision 820
+done light precision 820 +Larger
+done light precision 1440
+done light precision 1440 +Larger
+done light almanac 390
+done light almanac 390 +Larger
+done light almanac 820
+done light almanac 820 +Larger
+done light almanac 1440
+done light almanac 1440 +Larger
+done light daylight 390
+done light daylight 390 +Larger
+done light daylight 820
+done light daylight 820 +Larger
+done light daylight 1440
+done light daylight 1440 +Larger
+FAIL page:add | access: no keyboard: g.lapgo|list  [12x, e.g. light precision 820]
+FAIL page:send | access: no keyboard: g.lapgo|list  [12x, e.g. light precision 820]
+FAIL page:finish | access: no keyboard: g.lapgo|shop  [12x, e.g. light precision 820]
+FAIL cappaste | access: no keyboard: g.lapgo|list  [12x, e.g. light precision 820]
+FAIL capcheck | access: no keyboard: g.lapgo|list  [12x, e.g. light precision 820]
+732 screens checked; RESULT: FAIL (5 different findings)
+
+

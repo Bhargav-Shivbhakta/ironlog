@@ -1,0 +1,15 @@
+request: g14-a5a6-mxydybin by builder
+FAIL 644s #1 node tools/test/grocery-sheets-check.js --larger --themes light --looks precision,almanac,daylight
+    FAIL page:add | access: no keyboard: g.lapgo|list  [12x, e.g. light precision 820]
+    FAIL page:send | access: no keyboard: g.lapgo|list  [12x, e.g. light precision 820]
+    FAIL page:finish | access: no keyboard: g.lapgo|shop  [12x, e.g. light precision 820]
+    FAIL cappaste | access: no keyboard: g.lapgo|list  [12x, e.g. light precision 820]
+    FAIL capcheck | access: no keyboard: g.lapgo|list  [12x, e.g. light precision 820]
+FAIL 218s #2 node tools/test/grocery-sheets-check.js --larger --themes dark --looks precision
+    FAIL page:add | access: no keyboard: g.lapgo|list  [4x, e.g. dark precision 820]
+    FAIL page:send | access: no keyboard: g.lapgo|list  [4x, e.g. dark precision 820]
+    FAIL page:finish | access: no keyboard: g.lapgo|shop  [4x, e.g. dark precision 820]
+    FAIL cappaste | access: no keyboard: g.lapgo|list  [4x, e.g. dark precision 820]
+    FAIL capcheck | access: no keyboard: g.lapgo|list  [4x, e.g. dark precision 820]
+PASS 39s #3 node tools/test/ui-check.js "features/grocery/dev.html?widgets=grocery:L,cook:L" --widths 390,820,1440 --larger --no-toast
+PASS 53s #4 WIDTHS=390,1440 THEME=light,dark node tools/test/buttons.js "features/grocery/dev.html?widgets=grocery:L,cook:L"

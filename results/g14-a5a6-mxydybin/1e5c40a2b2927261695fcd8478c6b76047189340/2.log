@@ -1,0 +1,20 @@
+$ node tools/test/grocery-sheets-check.js --larger --themes dark --looks precision
+done dark precision 390
+done dark precision 390 +Larger
+found: page:add | access: no keyboard: g.lapgo|list  [dark precision 820]
+found: page:send | access: no keyboard: g.lapgo|list  [dark precision 820]
+found: page:finish | access: no keyboard: g.lapgo|shop  [dark precision 820]
+found: cappaste | access: no keyboard: g.lapgo|list  [dark precision 820]
+found: capcheck | access: no keyboard: g.lapgo|list  [dark precision 820]
+done dark precision 820
+done dark precision 820 +Larger
+done dark precision 1440
+done dark precision 1440 +Larger
+FAIL page:add | access: no keyboard: g.lapgo|list  [4x, e.g. dark precision 820]
+FAIL page:send | access: no keyboard: g.lapgo|list  [4x, e.g. dark precision 820]
+FAIL page:finish | access: no keyboard: g.lapgo|shop  [4x, e.g. dark precision 820]
+FAIL cappaste | access: no keyboard: g.lapgo|list  [4x, e.g. dark precision 820]
+FAIL capcheck | access: no keyboard: g.lapgo|list  [4x, e.g. dark precision 820]
+244 screens checked; RESULT: FAIL (5 different findings)
+
+
