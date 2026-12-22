@@ -1,0 +1,2 @@
+request: l1222-a9rules-mxy7ubjv by builder
+PASS 13s #1 cp tools/test/launch1222/a9-rules.test.js test/rules/ && cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore --project demo-hub "node --test --test-concurrency=1 a9-rules.test.js"
