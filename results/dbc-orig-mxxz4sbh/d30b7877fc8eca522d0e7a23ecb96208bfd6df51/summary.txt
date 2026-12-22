@@ -1,0 +1,4 @@
+request: dbc-orig-mxxz4sbh by builder
+FAIL 140s #1 V=1 node tools/test/training-taps.js tools/test/jobs/diet-pages-orig-tmp.json --page 'features/diet/dev.html?widgets=diet:L' --widths 1440
+    FAIL precision 1440 | weekly 2 taps | P2 Recipes: new recipe with an ingredient, saved | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 2 taps | P10 Progress 7 days | locator.click: Timeout 3000ms exceeded.
