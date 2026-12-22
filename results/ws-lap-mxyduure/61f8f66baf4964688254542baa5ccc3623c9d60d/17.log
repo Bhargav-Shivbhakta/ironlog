@@ -1,0 +1,5 @@
+$ node tools/test/training-taps.js tools/test/jobs/skin-app.json --page 'features/skin/dev.html?app=today' --widths 390,1440 | tail -14
+FAIL precision 1440 | daily  1 tap  | App 4 Shelf: Add to Grocery for a low product | locator.click: Timeout 3000ms exceeded.
+skin-app.json: 16 job runs, 15 passed, 1 failed; 8 jobs (8 daily, max 2 taps; 0 weekly, max 0 taps)
+
+

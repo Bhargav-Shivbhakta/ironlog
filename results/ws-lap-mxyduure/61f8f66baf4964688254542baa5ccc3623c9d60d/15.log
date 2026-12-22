@@ -1,0 +1,28 @@
+$ node tools/test/buttons.js 'features/skin/dev.html?app=routine' 'features/skin/dev.html?app=shelf' 'features/skin/dev.html?app=insights'
+buttons.js: 649 control-state measurements (566 labels, 310 icons) over features/skin/dev.html?app=routine, features/skin/dev.html?app=shelf, features/skin/dev.html?app=insights · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/skin/dev.html?app=routine 390 precision light  rest 0s 0
+features/skin/dev.html?app=routine 390 almanac light  rest 5s 47
+features/skin/dev.html?app=routine 390 daylight light  rest 5s 94
+features/skin/dev.html?app=routine 1440 precision light  rest 5s 141
+features/skin/dev.html?app=routine 1440 almanac light  rest 5s 178
+features/skin/dev.html?app=routine 1440 daylight light  rest 5s 223
+features/skin/dev.html?app=shelf 390 precision light  rest 5s 268
+features/skin/dev.html?app=shelf 390 almanac light  rest 4s 305
+features/skin/dev.html?app=shelf 390 daylight light  rest 4s 342
+features/skin/dev.html?app=shelf 1440 precision light  rest 4s 379
+features/skin/dev.html?app=shelf 1440 almanac light  rest 3s 408
+features/skin/dev.html?app=shelf 1440 daylight light  rest 3s 437
+features/skin/dev.html?app=insights 390 precision light  rest 3s 466
+features/skin/dev.html?app=insights 390 almanac light  rest 5s 499
+features/skin/dev.html?app=insights 390 daylight light  rest 5s 532
+features/skin/dev.html?app=insights 1440 precision light  rest 5s 565
+features/skin/dev.html?app=insights 1440 almanac light  rest 4s 598
+features/skin/dev.html?app=insights 1440 daylight light  rest 4s 631
+
+

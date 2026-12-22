@@ -1,0 +1,13 @@
+$ node tools/test/ui-check.js 'features/skin/dev.html?app=today&services=1' --looks precision,almanac,daylight --widths 1440 --larger
+precision 1440 | overlap:PASS text13:FAIL(1) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(57) toast:n/a js:PASS
+  FAIL text13: 12.5px "23 complete"
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(57) toast:n/a js:PASS
+almanac 1440 | overlap:PASS text13:FAIL(1) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(57) toast:n/a js:PASS
+  FAIL text13: 12.5px "23 complete"
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(57) toast:n/a js:PASS
+daylight 1440 | overlap:PASS text13:FAIL(1) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(57) toast:n/a js:PASS
+  FAIL text13: 12.5px "23 complete"
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(57) toast:n/a js:PASS
+RESULT: FAIL (3 failing checks, 0 warnings)
+
+

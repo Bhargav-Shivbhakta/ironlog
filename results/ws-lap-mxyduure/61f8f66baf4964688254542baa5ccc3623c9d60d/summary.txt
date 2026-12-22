@@ -1,0 +1,92 @@
+request: ws-lap-mxyduure by builder
+FAIL 89s #1 all node tests
+    not ok 305 - tools/release/build.test.js
+    error: 'test failed'
+FAIL 2s #2 functions tests
+    not ok 115 - catalog: firestore.rules carries the bundle lists exactly as rulesFragment() prints them (review M5: rules and functions cannot drift)
+    error: 'householdPaidOk(hid, kind);'
+FAIL 5s #3 release build + budget
+FAIL 78s #4 firestore + storage rules (emulator)
+    not ok 75 - grocery (household): view = the one who joined reads and cannot add, tick or delete; edit = can; the starter always can
+    error: |-
+    not ok 77 - chores (household): view = the one who joined reads and cannot add, tick or delete; edit = can; the starter always can
+    error: |-
+FAIL 207s #5 node tools/test/water-skin-lap.js water
+    FAIL laptop page drawn: door-water-day-1440-light
+    FAIL laptop page drawn: door-water-plan-1440-light
+    FAIL laptop page drawn: door-water-insights-1440-light
+    FAIL laptop page drawn: door-water-settings-1440-light
+    FAIL laptop page drawn: door-water-day-1440-dark
+    FAIL laptop page drawn: door-water-plan-1440-dark
+    FAIL laptop page drawn: door-water-insights-1440-dark
+    FAIL laptop page drawn: door-water-settings-1440-dark
+    FAIL laptop page drawn: door-water-day-1280-light
+    FAIL laptop page drawn: door-water-plan-1280-light
+    FAIL laptop page drawn: door-water-insights-1280-light
+    FAIL laptop page drawn: door-water-settings-1280-light
+    FAIL laptop page drawn: door-water-day-1024-large-light
+    FAIL laptop page drawn: door-water-plan-1024-large-light
+    FAIL laptop page drawn: door-water-insights-1024-large-light
+    FAIL laptop page drawn: door-water-settings-1024-large-light
+    FAIL laptop page drawn: door-water-day-1024-large-dark
+    FAIL laptop page drawn: door-water-plan-1024-large-dark
+    FAIL laptop page drawn: door-water-insights-1024-large-dark
+    FAIL laptop page drawn: door-water-settings-1024-large-dark
+FAIL 257s #6 node tools/test/water-skin-lap.js skin
+    FAIL laptop page drawn: door-skin-today-1440-light
+    FAIL laptop page drawn: door-skin-routine-1440-light
+    FAIL laptop page drawn: door-skin-shelf-1440-light
+    FAIL laptop page drawn: door-skin-photos-1440-light
+    FAIL laptop page drawn: door-skin-insights-1440-light
+    FAIL laptop page drawn: door-skin-today-1440-dark
+    FAIL laptop page drawn: door-skin-routine-1440-dark
+    FAIL laptop page drawn: door-skin-shelf-1440-dark
+    FAIL laptop page drawn: door-skin-photos-1440-dark
+    FAIL laptop page drawn: door-skin-insights-1440-dark
+    FAIL laptop page drawn: door-skin-today-1280-light
+    FAIL laptop page drawn: door-skin-routine-1280-light
+    FAIL laptop page drawn: door-skin-shelf-1280-light
+    FAIL laptop page drawn: door-skin-photos-1280-light
+    FAIL laptop page drawn: door-skin-insights-1280-light
+    FAIL laptop page drawn: door-skin-today-1024-large-light
+    FAIL laptop page drawn: door-skin-routine-1024-large-light
+    FAIL laptop page drawn: door-skin-shelf-1024-large-light
+    FAIL laptop page drawn: door-skin-photos-1024-large-light
+    FAIL laptop page drawn: door-skin-insights-1024-large-light
+    FAIL laptop page drawn: door-skin-today-1024-large-dark
+    FAIL laptop page drawn: door-skin-routine-1024-large-dark
+    FAIL laptop page drawn: door-skin-shelf-1024-large-dark
+    FAIL laptop page drawn: door-skin-photos-1024-large-dark
+    FAIL laptop page drawn: door-skin-insights-1024-large-dark
+PASS 127s #7 node tools/test/water-skin-new.js
+PASS 28s #8 node tools/test/view-only.js water skin
+FAIL 185s #9 node tools/test/doors-open.js
+    FAIL  todo (todo, laptop) widget not filled (ready, 0);
+    FAIL  skin (skin, phone) app screen not drawn;
+    FAIL  skin (skin, laptop) app screen not drawn;
+    FAIL  chores (chores, laptop) widget not filled (undefined, 0); not full width (0%); no page links;
+    FAIL  pledge (pledge, phone) app screen not drawn;
+    FAIL  pledge (pledge, laptop) app screen not drawn; not full width (0%);
+    FAIL  clock (today, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  notes (today, laptop) widget not filled (ready, 0);
+    FAIL  deep link #skin-shelf (phone) page did not open;
+    FAIL  deep link #skin-shelf (laptop) page did not open;
+    FAIL  deep link #pledge-recap (phone) page did not open;
+    FAIL  deep link #pledge-recap (laptop) page did not open;
+PASS 13s #10 node tools/test/ui-check.js 'features/water/dev.html?app=day' --looks precision,almanac,daylight --widths 1440 --larger
+PASS 17s #11 node tools/test/ui-check.js 'features/water/dev.html?app=settings&theme=dark' --looks precision,almanac,daylight --widths 1440 --larger
+FAIL 15s #12 node tools/test/ui-check.js 'features/skin/dev.html?app=today&services=1' --looks precision,almanac,daylight --widths 1440 --larger
+    FAIL text13: 12.5px "23 complete"
+    FAIL text13: 12.5px "23 complete"
+    FAIL text13: 12.5px "23 complete"
+PASS 13s #13 node tools/test/ui-check.js 'features/skin/dev.html?app=shelf&theme=dark' --looks precision,almanac,daylight --widths 1440 --larger
+PASS 95s #14 node tools/test/buttons.js 'features/water/dev.html?app=day' 'features/water/dev.html?app=plan' 'features/water/dev.html?app=settings'
+PASS 80s #15 node tools/test/buttons.js 'features/skin/dev.html?app=routine' 'features/skin/dev.html?app=shelf' 'features/skin/dev.html?app=insights'
+PASS 278s #16 for s in l:L m:M s:S wide:W tall:T; do node tools/test/training-taps.js tools/test/jobs/water-${s%:*}.json --page "features/water/dev.html?widgets=water:${s#*:}" --widths 390,1440 | tail -4; done
+    FAIL precision 390 | daily  0 taps | Wide: see the last 30 days (chart is in the widget, no tap) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Wide: step to the earlier 30 days (chart Back) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Tall: tick a planned drink in the list | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Tall: untick a drunk drink | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Tall: see the household total (no tap) | locator.waitFor: Timeout 2500ms exceeded.
+PASS 50s #17 node tools/test/training-taps.js tools/test/jobs/skin-app.json --page 'features/skin/dev.html?app=today' --widths 390,1440 | tail -14
+    FAIL precision 1440 | daily  1 tap  | App 4 Shelf: Add to Grocery for a low product | locator.click: Timeout 3000ms exceeded.
