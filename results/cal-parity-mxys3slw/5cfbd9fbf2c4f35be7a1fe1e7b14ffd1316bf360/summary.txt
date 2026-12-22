@@ -1,0 +1,16 @@
+request: cal-parity-mxys3slw by builder
+FAIL 78s #1 node features/calendar/check/parity.js > /tmp/o.txt 2>&1; s=$?; grep -E '^FAIL' /tmp/o.txt | cut -c1-400; grep -cE '^PASS' /tmp/o.txt | sed 's/^/FAIL passes: /'; tail -2 /tmp/o.txt | sed 's/^/FAIL tail: /'; exit $s
+    FAIL Mini-month and month cell -> tap a day in Month, its Day view opens | "no Day view"
+    FAIL Meeting title, date, start -> Title, day strip, Starts | 5
+    FAIL Notes -> Notes and a private note | 1
+    FAIL Delete -> Delete in the item sheet, with Undo | "no Delete"
+    FAIL Conflict warning -> clash notice while editing | "locator.waitFor: Timeout 8000ms exceeded."
+    FAIL To-Do link on a task -> Open in To-Do | "locator.waitFor: Timeout 8000ms exceeded."
+    FAIL Chore pills -> Open in Chores | "locator.waitFor: Timeout 8000ms exceeded."
+    FAIL Reminder panel: list by month, edit, delete | 3
+    FAIL Reminder categories: add, delete -> Kinds | {"add":0,"del":2}
+    FAIL Birthday banner -> birthdays in the List | "no birthday shown"
+    FAIL passes: 26
+    FAIL tail: PASS no JS errors (Wide)
+    FAIL tail: 10 FAILED
+PASS 67s #2 node features/calendar/check/words.js > /tmp/o2.txt 2>&1; s=$?; grep -E '^(FAIL|note)' /tmp/o2.txt | sed 's/^note/FAIL note/' | cut -c1-300; exit $s
