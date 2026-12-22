@@ -1,0 +1,26 @@
+$ export NODE_PATH=$(npm root -g); node tools/release/build.js --no-budget >/dev/null && git apply -R tools/perf/before.patch && node tools/release/build.js --out dist-before --no-budget >/dev/null; git apply tools/perf/before.patch; export DIST=dist; node tools/test/offline-today.js; for a in today training diet grocery water; do node tools/test/launch/a11-offline.js $a | grep -E 'FAIL|ALL'; done; node tools/test/launch/a11-offline.js today --shell | grep -E 'FAIL|ALL'; node tools/perf/shotdiff.js dist-before dist --doors today,training,diet,grocery --themed today,training
+PASS  every Today stylesheet is in the precache list
+PASS  the weather button is there offline (390)
+PASS  no file asked from the network offline, weather tap included (390)
+PASS  no JS errors offline (390)
+PASS  the weather button is there offline (1440)
+PASS  no file asked from the network offline, weather tap included (1440)
+PASS  no JS errors offline (1440)
+ALL PASS
+ALL PASS
+ALL PASS
+ALL PASS
+ALL PASS
+ALL PASS
+today-390-base DIFF 17238
+today-390-dark DIFF 329160
+today-390-auto DIFF 329160
+today-390-almanac DIFF 328884
+(node:3306) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+error: can't open patch 'tools/perf/before.patch': No such file or directory
+error: can't open patch 'tools/perf/before.patch': No such file or directory
+
+ERROR spawnSync bash ETIMEDOUT
