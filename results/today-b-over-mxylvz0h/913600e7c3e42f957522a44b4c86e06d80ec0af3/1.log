@@ -1,0 +1,87 @@
+$ node tools/perf/zz-over.js
+precision light PASS person-menu
+precision light PASS quick
+precision light PASS settings
+precision light PASS weather
+precision light PASS detail
+precision light PASS detail-block-sheet
+precision light PASS detail-done
+precision light PASS detail-closed
+   picks 5 duplicates elsewhere [] cut titles 0
+precision light PASS panel-dedupe
+precision light PASS day-menu
+precision light PASS widget-settings
+precision light PASS layouts
+precision light JS errors []
+precision dark PASS person-menu
+precision dark PASS quick
+precision dark PASS settings
+precision dark PASS weather
+precision dark PASS detail
+precision dark PASS detail-block-sheet
+precision dark PASS detail-done
+precision dark PASS detail-closed
+   picks 5 duplicates elsewhere [] cut titles 0
+precision dark PASS panel-dedupe
+precision dark PASS day-menu
+precision dark PASS widget-settings
+precision dark PASS layouts
+precision dark JS errors []
+almanac light PASS person-menu
+almanac light PASS quick
+almanac light PASS settings
+almanac light PASS weather
+almanac light PASS detail
+almanac light PASS detail-block-sheet
+almanac light PASS detail-done
+almanac light PASS detail-closed
+   picks 5 duplicates elsewhere [] cut titles 0
+almanac light PASS panel-dedupe
+almanac light PASS day-menu
+almanac light PASS widget-settings
+almanac light PASS layouts
+almanac light JS errors []
+almanac dark PASS person-menu
+almanac dark PASS quick
+almanac dark PASS settings
+almanac dark PASS weather
+almanac dark PASS detail
+almanac dark PASS detail-block-sheet
+almanac dark PASS detail-done
+almanac dark PASS detail-closed
+   picks 5 duplicates elsewhere [] cut titles 0
+almanac dark PASS panel-dedupe
+almanac dark PASS day-menu
+almanac dark PASS widget-settings
+almanac dark PASS layouts
+almanac dark JS errors []
+daylight light FAIL person-menu locator.click: Timeout 30000ms exceeded.
+daylight light PASS quick
+daylight light PASS settings
+daylight light PASS weather
+daylight light PASS detail
+daylight light PASS detail-block-sheet
+daylight light PASS detail-done
+daylight light PASS detail-closed
+   picks 5 duplicates elsewhere [] cut titles 0
+daylight light PASS panel-dedupe
+daylight light PASS day-menu
+daylight light PASS widget-settings
+daylight light PASS layouts
+daylight light JS errors []
+daylight dark FAIL person-menu locator.click: Timeout 30000ms exceeded.
+daylight dark PASS quick
+daylight dark PASS settings
+daylight dark PASS weather
+daylight dark PASS detail
+daylight dark PASS detail-block-sheet
+daylight dark PASS detail-done
+daylight dark PASS detail-closed
+   picks 5 duplicates elsewhere [] cut titles 0
+daylight dark PASS panel-dedupe
+daylight dark PASS day-menu
+daylight dark PASS widget-settings
+daylight dark PASS layouts
+daylight dark JS errors []
+
+
