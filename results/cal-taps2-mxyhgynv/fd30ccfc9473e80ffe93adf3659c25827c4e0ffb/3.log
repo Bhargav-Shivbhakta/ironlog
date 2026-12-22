@@ -1,0 +1,4 @@
+$ node tools/test/training-taps.js tools/test/jobs/calendar-m.json --page 'features/calendar/dev.html?widgets=calendar:M' --widths 390,1440
+calendar-m.json: 8 job runs, 8 passed, 0 failed; 4 jobs (4 daily, max 2 taps; 0 weekly, max 0 taps)
+
+

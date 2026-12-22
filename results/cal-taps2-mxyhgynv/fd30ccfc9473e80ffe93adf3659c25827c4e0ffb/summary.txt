@@ -1,0 +1,8 @@
+request: cal-taps2-mxyhgynv by builder
+PASS 34s #1 node tools/test/training-taps.js tools/test/jobs/calendar-wide.json --page 'features/calendar/dev.html?widgets=calendar:W' --widths 1440
+PASS 14s #2 node tools/test/training-taps.js tools/test/jobs/calendar-tall.json --page 'features/calendar/dev.html?widgets=calendar:T' --widths 1440
+PASS 25s #3 node tools/test/training-taps.js tools/test/jobs/calendar-m.json --page 'features/calendar/dev.html?widgets=calendar:M' --widths 390,1440
+PASS 13s #4 node tools/test/training-taps.js tools/test/jobs/calendar-s.json --page 'features/calendar/dev.html?widgets=calendar:S' --widths 390,1440
+PASS 58s #5 node features/calendar/check/clicks.js
+PASS 141s #6 node tools/test/tmp-cal-lap.js
+PASS 56s #7 node tools/test/tmp-cal-new.js
