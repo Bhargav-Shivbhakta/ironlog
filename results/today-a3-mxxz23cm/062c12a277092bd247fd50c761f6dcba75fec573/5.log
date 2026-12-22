@@ -1,0 +1,7 @@
+$ node tools/test/ui-check.js app/index.html --widths 390 --looks precision --jobs tools/test/jobs/today-settings.json
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(32) toast:n/a jobs:PASS(6) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+RESULT: PASS (1 warnings)
+
+

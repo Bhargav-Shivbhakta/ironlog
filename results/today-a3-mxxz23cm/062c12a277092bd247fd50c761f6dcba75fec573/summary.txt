@@ -1,0 +1,11 @@
+request: today-a3-mxxz23cm by builder
+FAIL 82s #1 firestore + storage rules (emulator)
+    not ok 16 - your own colour, and the other person’s only with edit
+    error: 'assertSucceeds is not a function'
+PASS 297s #2 node tools/test/today-settings.js --widths 390,820,1440 --shots ${CI_SHOTS:-/tmp/shots}
+FAIL 454s #3 node tools/test/today-looks.js --widths 390,820,1440 --shots ${CI_SHOTS:-/tmp/shots}
+    FAIL 820 today glass: contrast (31 texts) 4.31:1 15px "Skip"
+PASS 86s #4 node tools/test/ui-check.js app/index.html --widths 390,820,1440 --larger
+PASS 23s #5 node tools/test/ui-check.js app/index.html --widths 390 --looks precision --jobs tools/test/jobs/today-settings.json
+PASS 8s #6 node tools/test/snapshot-privacy.js
+PASS 2s #7 node tools/test/signin.js
