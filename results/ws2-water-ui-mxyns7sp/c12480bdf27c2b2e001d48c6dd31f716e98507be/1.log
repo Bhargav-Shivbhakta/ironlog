@@ -1,0 +1,3 @@
+$ f=0; for u in widgets=water:S widgets=water:M widgets=water:L widgets=water:W widgets=water:T; do for t in light dark; do node tools/test/ui-check.js "features/water/dev.html?$u&theme=$t" --looks precision,almanac,daylight --widths 390,820,1440 --larger > /tmp/o 2>&1 || { f=1; echo "FAIL page $u $t"; grep FAIL /tmp/o | sort | uniq -c | head -8; }; done; done; exit $f
+
+

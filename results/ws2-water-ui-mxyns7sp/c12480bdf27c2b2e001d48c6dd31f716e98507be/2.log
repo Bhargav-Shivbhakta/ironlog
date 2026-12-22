@@ -1,0 +1,21 @@
+$ f=0; for u in app=day app=insights app=plan app=settings; do for t in light dark; do node tools/test/ui-check.js "features/water/dev.html?$u&theme=$t" --looks precision,almanac,daylight --widths 390,820,1440 --larger > /tmp/o 2>&1 || { f=1; echo "FAIL page $u $t"; grep FAIL /tmp/o | sort | uniq -c | head -8; }; done; done; exit $f
+FAIL page app=plan light
+      3   FAIL overlap: "Remove" over "Plan a drink"
+      6   FAIL overlap: "Remove" over "Remove"
+      6   FAIL overlap: "Skip" over "Skip"
+      1 RESULT: FAIL (9 failing checks, 0 warnings)
+      1 almanac 1440 +Larger | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+      1 almanac 1440 | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+      1 almanac 390 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+      1 daylight 1440 +Larger | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+FAIL page app=plan dark
+      3   FAIL overlap: "Remove" over "Plan a drink"
+      6   FAIL overlap: "Remove" over "Remove"
+      6   FAIL overlap: "Skip" over "Skip"
+      1 RESULT: FAIL (9 failing checks, 0 warnings)
+      1 almanac 1440 +Larger | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+      1 almanac 1440 | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+      1 almanac 390 +Larger | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+      1 daylight 1440 +Larger | overlap:FAIL(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(50) toast:PASS js:PASS
+
+

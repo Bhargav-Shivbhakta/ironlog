@@ -1,0 +1,34 @@
+$ node tools/test/buttons.js 'features/water/dev.html?widgets=water:L' 'features/water/dev.html?app=day' 'features/water/dev.html?app=plan' 'features/water/dev.html?app=insights'
+buttons.js: 868 control-state measurements (642 labels, 436 icons) over features/water/dev.html?widgets=water:L, features/water/dev.html?app=day, features/water/dev.html?app=plan, features/water/dev.html?app=insights · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 6
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/water/dev.html?widgets=water:L 390 precision light  rest 0s 0
+features/water/dev.html?widgets=water:L 390 almanac light  rest 4s 40
+features/water/dev.html?widgets=water:L 390 daylight light  rest 4s 80
+features/water/dev.html?widgets=water:L 1440 precision light  rest 4s 120
+features/water/dev.html?widgets=water:L 1440 almanac light  rest 4s 160
+features/water/dev.html?widgets=water:L 1440 daylight light  rest 4s 200
+features/water/dev.html?app=day 390 precision light  rest 4s 240
+features/water/dev.html?app=day 390 almanac light  rest 5s 271
+features/water/dev.html?app=day 390 daylight light  rest 5s 306
+features/water/dev.html?app=day 1440 precision light  rest 5s 341
+features/water/dev.html?app=day 1440 almanac light  rest 6s 372
+features/water/dev.html?app=day 1440 daylight light  rest 6s 407
+features/water/dev.html?app=plan 390 precision light  rest 6s 442
+features/water/dev.html?app=plan 390 almanac light  rest 6s 496
+features/water/dev.html?app=plan 390 daylight light  rest 6s 550
+features/water/dev.html?app=plan 1440 precision light  rest 6s 604
+features/water/dev.html?app=plan 1440 almanac light  rest 7s 658
+features/water/dev.html?app=plan 1440 daylight light  rest 7s 712
+features/water/dev.html?app=insights 390 precision light  rest 7s 766
+features/water/dev.html?app=insights 390 almanac light  rest 5s 793
+features/water/dev.html?app=insights 390 daylight light  rest 5s 820
+features/water/dev.html?app=insights 1440 precision light  rest 5s 847
+features/water/dev.html?app=insights 1440 almanac light  rest 6s 874
+features/water/dev.html?app=insights 1440 daylight light  rest 6s 901
+
+

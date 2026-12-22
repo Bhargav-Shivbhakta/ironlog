@@ -1,0 +1,6 @@
+request: ws2-water-ui-mxyns7sp by builder
+PASS 537s #1 f=0; for u in widgets=water:S widgets=water:M widgets=water:L widgets=water:W widgets=water:T; do for t in light dark; do node tools/test/ui-check.js "features/water/dev.html?$u&theme=$t" --looks precision,almanac,daylight --widths 390,820,1440 --larger > /tmp/o 2>&1 || { f=1; echo "FAIL page $u $t"; grep FAIL /tmp/o | sort | uniq -c | head -8; }; done; done; exit $f
+FAIL 404s #2 f=0; for u in app=day app=insights app=plan app=settings; do for t in light dark; do node tools/test/ui-check.js "features/water/dev.html?$u&theme=$t" --looks precision,almanac,daylight --widths 390,820,1440 --larger > /tmp/o 2>&1 || { f=1; echo "FAIL page $u $t"; grep FAIL /tmp/o | sort | uniq -c | head -8; }; done; done; exit $f
+    FAIL page app=plan light
+    FAIL page app=plan dark
+PASS 128s #3 node tools/test/buttons.js 'features/water/dev.html?widgets=water:L' 'features/water/dev.html?app=day' 'features/water/dev.html?app=plan' 'features/water/dev.html?app=insights'
