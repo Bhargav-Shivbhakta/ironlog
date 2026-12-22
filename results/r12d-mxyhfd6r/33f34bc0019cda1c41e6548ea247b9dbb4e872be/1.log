@@ -1,0 +1,20 @@
+$ mkdir -p shots; SHOTS=$PWD/shots node tools/test/view-only.js sharing; ls shots
+PASS view only is the default (sharing, 390)
+PASS full edit for all apps is saved at once (sharing, 390)
+PASS Undo puts it back (sharing, 390)
+PASS one app set on its own (sharing, 390)
+PASS the override stays when the level for all changes (sharing, 390)
+PASS no clipped label (sharing, 390)
+PASS no JS errors (sharing, 390)
+PASS view only is the default (sharing, 1440)
+PASS full edit for all apps is saved at once (sharing, 1440)
+PASS Undo puts it back (sharing, 1440)
+PASS one app set on its own (sharing, 1440)
+PASS the override stays when the level for all changes (sharing, 1440)
+PASS no clipped label (sharing, 1440)
+PASS no JS errors (sharing, 1440)
+ALL PASS
+sharing-1440.png
+sharing-390.png
+
+
