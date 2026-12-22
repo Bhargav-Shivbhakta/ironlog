@@ -1,0 +1,11 @@
+request: todo-r2a-mxyo5wzk by builder
+FAIL 61s #1 node features/todo/launch-check.js
+    FAIL 1440: locator.click: Timeout 4000ms exceeded.
+PASS 136s #2 node features/todo/door-check.js
+PASS 66s #3 node features/todo/lap-check.js
+PASS 26s #4 node features/todo/new-check.js
+FAIL 107s #5 node tools/test/view-only.js todo
+PASS 9s #6 node --test engines/todo/test/*.test.js features/todo/*.test.js features/integration/*.test.js core/structure.test.js data/store/indexes.test.js; node tools/release/build.js
+    not ok 7 - every range filter and orderBy in the source is declared, and its index exists
+    error: |-
+PASS 64s #7 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page app/todo/index.html --widths 390,1440
