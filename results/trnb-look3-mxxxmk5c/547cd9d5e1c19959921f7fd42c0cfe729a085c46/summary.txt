@@ -1,0 +1,63 @@
+request: trnb-look3-mxxxmk5c by builder
+FAIL 333s #1 r=0; for s in L M S; do node tools/test/ui-check.js 'app/index.html?widgets=training:'$s --widths 390,820,1440 --larger --max 20 || r=1; done; for s in T W; do node tools/test/ui-check.js 'app/index.html?widgets=training:'$s --widths 820,1440 --larger --max 20 || r=1; done; exit $r
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+FAIL 32s #2 node tools/test/ui-check.js 'app/tmp-trn-dark.html?widgets=training:L' --widths 390,820,1440 --max 30
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+    FAIL js: Cannot access 'say' before initialization
+FAIL 589s #3 WIDTHS=390,1440 node tools/test/buttons.js 'app/index.html?widgets=training:L'
+    FAIL app/index.html?widgets=training:L 1440 almanac light rest default · button.icon-btn "More Training actions" · icon #FFFCF6 on #F1EBE0 1.16
+    FAIL app/index.html?widgets=training:L 1440 almanac light rest default · button. "Remove a set" · icon #F3ECE0 on #FFFCF6 1.15
+    FAIL app/index.html?widgets=training:L 1440 almanac light rest default · button.icon-btn "Previous day" · icon #BCB8AF on #E8E1D5 1.52
+    FAIL app/index.html?widgets=training:L 1440 daylight light trn-workout default · button. "lb" · icon #F2F3F7 on #E2E3E8 1.16

@@ -1,0 +1,324 @@
+$ r=0; for s in L M S; do node tools/test/ui-check.js 'app/index.html?widgets=training:'$s --widths 390,820,1440 --larger --max 20 || r=1; done; for s in T W; do node tools/test/ui-check.js 'app/index.html?widgets=training:'$s --widths 820,1440 --larger --max 20 || r=1; done; exit $r
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:PASS js:FAIL(2)
+  warn overlap: clipped Today pages 3620>724
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(83) toast:PASS js:FAIL(3)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(79) toast:PASS js:FAIL(4)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(17) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(17) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS js:FAIL(2)
+  warn overlap: clipped Today pages 3620>724
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) toast:PASS js:FAIL(3)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:PASS js:FAIL(4)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(37) toast:PASS js:FAIL(2)
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Diet widget, size M 332>332
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(38) toast:PASS js:FAIL(2)
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 332>332
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(77) toast:PASS js:FAIL(3)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(76) toast:PASS js:FAIL(4)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+RESULT: FAIL (10 failing checks, 12 warnings)
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(29) toast:n/a js:FAIL(2)
+  warn overlap: clipped Today pages 2340>390
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(38) toast:n/a js:FAIL(3)
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+precision 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(38) toast:PASS js:FAIL(2)
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(79) toast:n/a js:FAIL(3)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(78) toast:n/a js:FAIL(4)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(17) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(17) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2730>390
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(33) toast:PASS js:FAIL(2)
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:FAIL(4)
+  warn overlap: clipped Today pages 3620>724
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(66) toast:n/a js:FAIL(4)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(65) toast:n/a js:FAIL(5)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(25) toast:PASS js:FAIL(2)
+  warn overlap: clipped Today pages 2340>390
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(25) toast:PASS js:FAIL(2)
+  warn overlap: clipped Today pages 2340>390
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(31) toast:PASS js:FAIL(2)
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Diet widget, size M 332>332
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(31) toast:PASS js:FAIL(2)
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 332>332
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(73) toast:n/a js:FAIL(3)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:n/a js:FAIL(4)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+RESULT: FAIL (15 failing checks, 12 warnings)
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(32) toast:n/a js:FAIL(2)
+  warn overlap: clipped Today pages 2340>390
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+precision 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(36) toast:n/a js:FAIL(3)
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+precision 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(36) toast:PASS js:FAIL(2)
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(85) toast:n/a js:FAIL(3)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(84) toast:n/a js:FAIL(4)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(17) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(17) toast:n/a js:PASS
+  warn overlap: clipped Today pages 2340>390
+almanac 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) toast:n/a js:FAIL(3)
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 330>330
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:FAIL(4)
+  warn overlap: clipped Today pages 3620>724
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) toast:n/a js:FAIL(4)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(69) toast:n/a js:FAIL(5)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) toast:n/a js:FAIL(2)
+  warn overlap: clipped Today pages 2340>390
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) toast:PASS js:FAIL(2)
+  warn overlap: clipped Today pages 2340>390
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:FAIL(2)
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Diet widget, size M 332>332
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:FAIL(2)
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Diet widget, size M 332>332
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(76) toast:n/a js:FAIL(3)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(75) toast:n/a js:FAIL(4)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+RESULT: FAIL (15 failing checks, 12 warnings)
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(92) toast:PASS js:FAIL(4)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(91) toast:PASS js:FAIL(4)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(81) toast:PASS js:FAIL(3)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(80) toast:PASS js:FAIL(4)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Today pages 3620>724
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(89) toast:PASS js:FAIL(3)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(89) toast:PASS js:FAIL(4)
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+RESULT: FAIL (6 failing checks, 6 warnings)
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:WARN(1) js:FAIL(2)
+  warn overlap: clipped Today pages 3620>724
+  warn toast: toast has no Undo: timing not checked
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(81) toast:PASS js:FAIL(3)
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 368>358
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(77) toast:PASS js:FAIL(4)
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 368>358
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:PASS js:FAIL(2)
+  warn overlap: clipped Today pages 3620>724
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(19) toast:n/a js:PASS
+  warn overlap: clipped Today pages 4344>724
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) toast:PASS js:FAIL(3)
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 366>356
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(72) toast:PASS js:FAIL(4)
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 366>356
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 820 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(45) toast:PASS js:FAIL(2)
+  warn overlap: clipped Today pages 2896>724
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 338>328
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 820 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(45) toast:PASS js:FAIL(2)
+  warn overlap: clipped Today pages 3620>724
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 338>328
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(79) toast:PASS js:FAIL(3)
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 367>357
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(78) toast:PASS js:FAIL(4)
+  warn overlap: clipped Warm-up0 of 3 doneBench pres 367>357
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+  FAIL js: Cannot access 'say' before initialization
+RESULT: FAIL (10 failing checks, 13 warnings)
+
+
