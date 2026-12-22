@@ -1,0 +1,7 @@
+$ node tools/test/training-taps.js tools/test/jobs/training-core.json --page 'app/index.html?widgets=training:L' --widths 390,1440
+FAIL precision 390 | daily  1 tap  | 7 See own and partner's streak | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | weekly 3 taps | 60 Fix a weight in a past workout, with Undo | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 3 taps | 60 Fix a weight in a past workout, with Undo | locator.click: Timeout 3000ms exceeded.
+training-core.json: 120 job runs, 117 passed, 3 failed; 60 jobs (33 daily, max 2 taps; 27 weekly, max 3 taps)
+
+
