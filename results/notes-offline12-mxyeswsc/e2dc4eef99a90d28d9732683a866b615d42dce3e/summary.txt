@@ -1,0 +1,5 @@
+request: notes-offline12-mxyeswsc by builder
+FAIL 134s #1 export NODE_PATH=$(npm root -g); printf "{\"firestore\":{\"rules\":\"firestore.rules\"},\"emulators\":{\"auth\":{\"host\":\"127.0.0.1\",\"port\":9099},\"firestore\":{\"host\":\"127.0.0.1\",\"port\":8080},\"ui\":{\"enabled\":false}}}" > firebase.ci.json; (cd functions && npm ci --no-audit --no-fund >/dev/null 2>&1); (cd tools/release && npm ci --no-audit --no-fund >/dev/null 2>&1); firebase emulators:exec --config firebase.ci.json --only auth,firestore --project demo-hub-e2e "node tools/release/e2e-emulator.js | tail -3; FIX_READY=1 CI_SHOTS=$CI_SHOTS node features/notes/test/offline.js"
+    FAIL door ready, cold, slow 4G + 4x CPU: 12389 ms (limit 1500)
+    FAIL door ready, warm: 3567 ms (limit 500)
+    FAIL page.waitForSelector: Timeout 15000ms exceeded. | Call log: |   - waiting for locator('.widget[data-type="notes"]').locator('text=offline-item') to be visible |
