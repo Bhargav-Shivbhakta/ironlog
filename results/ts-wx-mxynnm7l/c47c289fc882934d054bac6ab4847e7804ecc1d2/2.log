@@ -1,0 +1,88 @@
+$ WIDTHS=390,820,1440 node tools/test/buttons.js 'app/index.html?widgets=insights:M'
+buttons.js: 1995 control-state measurements (1666 labels, 1150 icons) over app/index.html?widgets=insights:M · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 18 (6 distinct)
+  FAIL app/index.html?widgets=insights:M 390 precision light rest default · button.btn.btn--s.btn--primary "New pledge" · icon #0F8F7F on #0C7568 1.4
+  FAIL app/index.html?widgets=insights:M 390 precision light rest hover · button.btn.btn--s.btn--primary "New pledge" · icon #0F8F7F on #0B695E 1.64
+  FAIL app/index.html?widgets=insights:M 390 precision light rest pressed · button.btn.btn--s.btn--primary "New pledge" · icon #0F8F7F on #0A6055 1.87
+  FAIL app/index.html?widgets=insights:M 390 daylight light rest default · button.btn.btn--s.btn--primary "New pledge" · icon #0C9684 on #097768 1.48
+  FAIL app/index.html?widgets=insights:M 390 daylight light rest hover · button.btn.btn--s.btn--primary "New pledge" · icon #0C9684 on #086B5E 1.74
+  FAIL app/index.html?widgets=insights:M 390 daylight light rest pressed · button.btn.btn--s.btn--primary "New pledge" · icon #0C9684 on #076255 1.98
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 157
+behind an open sheet (measured in the rest scene instead): 44
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+app/index.html?widgets=insights:M 390 precision light  rest 0s 0
+app/index.html?widgets=insights:M 390 precision light  quick 24s 136
+app/index.html?widgets=insights:M 390 precision light  banner 7s 136
+app/index.html?widgets=insights:M 390 precision light  edit 7s 136
+app/index.html?widgets=insights:M 390 precision light  wset 7s 136
+app/index.html?widgets=insights:M 390 precision light  gallery 7s 136
+app/index.html?widgets=insights:M 390 precision light  gallery2 7s 136
+app/index.html?widgets=insights:M 390 precision light  paywall 6s 136
+app/index.html?widgets=insights:M 390 almanac light  rest 7s 144
+app/index.html?widgets=insights:M 390 almanac light  quick 26s 285
+app/index.html?widgets=insights:M 390 almanac light  banner 7s 285
+app/index.html?widgets=insights:M 390 almanac light  edit 7s 285
+app/index.html?widgets=insights:M 390 almanac light  wset 7s 285
+app/index.html?widgets=insights:M 390 almanac light  gallery 7s 285
+app/index.html?widgets=insights:M 390 almanac light  gallery2 7s 285
+app/index.html?widgets=insights:M 390 almanac light  paywall 6s 285
+app/index.html?widgets=insights:M 390 daylight light  rest 7s 293
+app/index.html?widgets=insights:M 390 daylight light  quick 32s 434
+app/index.html?widgets=insights:M 390 daylight light  banner 7s 434
+app/index.html?widgets=insights:M 390 daylight light  edit 7s 434
+app/index.html?widgets=insights:M 390 daylight light  wset 7s 434
+app/index.html?widgets=insights:M 390 daylight light  gallery 7s 434
+app/index.html?widgets=insights:M 390 daylight light  gallery2 7s 434
+app/index.html?widgets=insights:M 390 daylight light  paywall 6s 434
+app/index.html?widgets=insights:M 820 precision light  rest 8s 442
+app/index.html?widgets=insights:M 820 precision light  quick 25s 658
+app/index.html?widgets=insights:M 820 precision light  banner 7s 658
+app/index.html?widgets=insights:M 820 precision light  edit 7s 658
+app/index.html?widgets=insights:M 820 precision light  wset 7s 658
+app/index.html?widgets=insights:M 820 precision light  gallery 7s 658
+app/index.html?widgets=insights:M 820 precision light  gallery2 7s 658
+app/index.html?widgets=insights:M 820 precision light  paywall 7s 658
+app/index.html?widgets=insights:M 820 almanac light  rest 5s 658
+app/index.html?widgets=insights:M 820 almanac light  quick 28s 888
+app/index.html?widgets=insights:M 820 almanac light  banner 7s 888
+app/index.html?widgets=insights:M 820 almanac light  edit 7s 888
+app/index.html?widgets=insights:M 820 almanac light  wset 7s 888
+app/index.html?widgets=insights:M 820 almanac light  gallery 7s 888
+app/index.html?widgets=insights:M 820 almanac light  gallery2 7s 888
+app/index.html?widgets=insights:M 820 almanac light  paywall 7s 888
+app/index.html?widgets=insights:M 820 daylight light  rest 5s 888
+app/index.html?widgets=insights:M 820 daylight light  quick 42s 1118
+app/index.html?widgets=insights:M 820 daylight light  banner 7s 1118
+app/index.html?widgets=insights:M 820 daylight light  edit 7s 1118
+app/index.html?widgets=insights:M 820 daylight light  wset 7s 1118
+app/index.html?widgets=insights:M 820 daylight light  gallery 7s 1118
+app/index.html?widgets=insights:M 820 daylight light  gallery2 7s 1118
+app/index.html?widgets=insights:M 820 daylight light  paywall 7s 1118
+app/index.html?widgets=insights:M 1440 precision light  rest 6s 1118
+app/index.html?widgets=insights:M 1440 precision light  quick 25s 1410
+app/index.html?widgets=insights:M 1440 precision light  banner 7s 1410
+app/index.html?widgets=insights:M 1440 precision light  edit 7s 1410
+app/index.html?widgets=insights:M 1440 precision light  wset 7s 1410
+app/index.html?widgets=insights:M 1440 precision light  gallery 7s 1410
+app/index.html?widgets=insights:M 1440 precision light  gallery2 7s 1410
+app/index.html?widgets=insights:M 1440 precision light  paywall 7s 1410
+app/index.html?widgets=insights:M 1440 almanac light  rest 6s 1410
+app/index.html?widgets=insights:M 1440 almanac light  quick 28s 1715
+app/index.html?widgets=insights:M 1440 almanac light  banner 7s 1715
+app/index.html?widgets=insights:M 1440 almanac light  edit 7s 1715
+app/index.html?widgets=insights:M 1440 almanac light  wset 7s 1715
+app/index.html?widgets=insights:M 1440 almanac light  gallery 7s 1715
+app/index.html?widgets=insights:M 1440 almanac light  gallery2 7s 1715
+app/index.html?widgets=insights:M 1440 almanac light  paywall 7s 1715
+app/index.html?widgets=insights:M 1440 daylight light  rest 6s 1715
+app/index.html?widgets=insights:M 1440 daylight light  quick 38s 2019
+app/index.html?widgets=insights:M 1440 daylight light  banner 7s 2019
+app/index.html?widgets=insights:M 1440 daylight light  edit 7s 2019
+app/index.html?widgets=insights:M 1440 daylight light  wset 7s 2019
+app/index.html?widgets=insights:M 1440 daylight light  gallery 7s 2019
+app/index.html?widgets=insights:M 1440 daylight light  gallery2 7s 2019
+app/index.html?widgets=insights:M 1440 daylight light  paywall 7s 2019
+
+

@@ -1,0 +1,9 @@
+request: ts-wx-mxynnm7l by builder
+PASS 100s #1 node tools/test/ui-check.js 'app/index.html?widgets=insights:M' --widths 390,820,1440 --larger
+FAIL 696s #2 WIDTHS=390,820,1440 node tools/test/buttons.js 'app/index.html?widgets=insights:M'
+    FAIL app/index.html?widgets=insights:M 390 precision light rest default · button.btn.btn--s.btn--primary "New pledge" · icon #0F8F7F on #0C7568 1.4
+    FAIL app/index.html?widgets=insights:M 390 precision light rest hover · button.btn.btn--s.btn--primary "New pledge" · icon #0F8F7F on #0B695E 1.64
+    FAIL app/index.html?widgets=insights:M 390 precision light rest pressed · button.btn.btn--s.btn--primary "New pledge" · icon #0F8F7F on #0A6055 1.87
+    FAIL app/index.html?widgets=insights:M 390 daylight light rest default · button.btn.btn--s.btn--primary "New pledge" · icon #0C9684 on #097768 1.48
+    FAIL app/index.html?widgets=insights:M 390 daylight light rest hover · button.btn.btn--s.btn--primary "New pledge" · icon #0C9684 on #086B5E 1.74
+    FAIL app/index.html?widgets=insights:M 390 daylight light rest pressed · button.btn.btn--s.btn--primary "New pledge" · icon #0C9684 on #076255 1.98
