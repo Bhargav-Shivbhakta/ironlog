@@ -1,0 +1,7 @@
+request: cal-off12-mxyp1rd7 by builder
+FAIL 80s #1 firebase emulators:exec --only auth,firestore --project demo-hub-e2e "node tools/release/e2e-emulator.js > /tmp/e2e.log 2>&1; DEBUG_CAL=1 node features/calendar/check/offline.js > /tmp/off.txt 2>&1; s=\$?; grep -E '^FAIL' /tmp/off.txt | sed 's/\"widget\":\"[^\"]*\",//' ; grep -iE 'cannot patch|Error' /tmp/off.txt | head -5 | sed 's/^/FAIL err: /'; exit \$s"
+    FAIL err: Build failed with 1 error:
+    FAIL err: engines/calendar/engine-more.js:66:167: ERROR: Expected ")" but found ";"
+    FAIL err: Error: Command failed: node tools/release/build.js
+    FAIL err: Build failed with 1 error:
+    FAIL err: engines/calendar/engine-more.js:66:167: ERROR: Expected ")" but found ";"
