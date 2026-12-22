@@ -1,0 +1,20 @@
+request: g10-core-mxy4o9e4 by builder
+FAIL 108s #1 all node tests
+    not ok 223 - features/notes/pause.test.js
+    error: 'test failed'
+    not ok 270 - tools/release/build.test.js
+    error: 'test failed'
+PASS 2s #2 functions tests
+FAIL 1s #3 release build + budget
+PASS 86s #4 firestore + storage rules (emulator)
+FAIL 52s #5 journeys
+    FAIL  J1  workout logged: Training saves, Diet offers training-day protein, accepting raises it, calories stay (losing)  (JS errors on the page)
+    FAIL  J2  meal plan: Grocery gets the items minus the pantry, Budget shows the planned cost  (JS errors on the page)
+    FAIL  J3  chore due: Schedule draws it; linked to the Tidy-up block, ticking that block in Schedule ticks the chore  (JS errors on the page)
+    FAIL  J4  allergen in a pantry item: the Diet plan swaps the recipe  (JS errors on the page)
+    FAIL  J5  shopping trip: Finish trip in Grocery closes the To-Do trip task and asks to log the spend  (AUT-036: a spend is logged or asked for: PLG-AUT-9,AUT-033 | transactions 33 -> 33)
+    FAIL  J6  pantry runs low: Grocery lists it and To-Do gets a Restock task  (JS errors on the page)
+    FAIL  J7  bill due: a Pay task appears in To-Do (Upcoming); ticking it asks, then Budget marks it paid; Undo reverses  (JS errors on the page)
+    FAIL  J8  workout done: the Gym block in Schedule is ticked automatically, in one chain with an Undo  (JS errors on the page)
+    FAIL  J9  meal eaten: Diet's "Ate it" lowers the pantry  (JS errors on the page)
+    FAIL  J10  apps closed: rules run with the Today page only; master off stops them; one Undo per chain  (JS errors on the page)
