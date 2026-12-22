@@ -1,0 +1,24 @@
+$ node tools/test/water-skin-double.js
+PASS water 390: double tap on add logs one drink
+PASS water 390: Undo takes it back
+PASS water 390: double tap on Drank it logs one drink
+PASS no JS errors: features/water/dev.html?widgets=water:L&time=13:00 390
+PASS skin 390: double tap on a step leaves it ticked once
+PASS skin 390: Undo unticks it
+PASS no JS errors: features/skin/dev.html?widgets=skin:L&time=21:40 390
+PASS skin 390: double tap on add puts one item on the wishlist
+PASS skin 390: Undo takes it off
+PASS no JS errors: features/skin/dev.html?app=shelf&time=21:40 390
+PASS water 1440: double tap on add logs one drink
+PASS water 1440: Undo takes it back
+PASS water 1440: double tap on Drank it logs one drink
+PASS no JS errors: features/water/dev.html?widgets=water:L&time=13:00 1440
+PASS skin 1440: double tap on a step leaves it ticked once
+PASS skin 1440: Undo unticks it
+PASS no JS errors: features/skin/dev.html?widgets=skin:L&time=21:40 1440
+PASS skin 1440: double tap on add puts one item on the wishlist
+PASS skin 1440: Undo takes it off
+PASS no JS errors: features/skin/dev.html?app=shelf&time=21:40 1440
+all pass
+
+
