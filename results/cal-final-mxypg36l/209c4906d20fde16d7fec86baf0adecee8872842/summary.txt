@@ -1,0 +1,12 @@
+request: cal-final-mxypg36l by builder
+PASS 8s #1 node --test engines/calendar/test/*.test.js features/calendar/peek.test.js
+PASS 58s #2 node features/calendar/check/clicks.js
+PASS 33s #3 node features/calendar/check/a11y.js
+PASS 40s #4 node features/calendar/check/lap-view-only.js
+PASS 35s #5 node tools/test/view-only.js calendar
+PASS 41s #6 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:L' --widths 390,820,1440 --larger
+PASS 27s #7 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:W' --widths 820,1440 --larger
+PASS 170s #8 V=1 node tools/test/training-taps.js tools/test/jobs/calendar-l.json --page "features/calendar/dev.html?widgets=calendar:L" --widths 390
+PASS 38s #9 V=1 node tools/test/training-taps.js tools/test/jobs/calendar-wide.json --page "features/calendar/dev.html?widgets=calendar:W" --widths 1440
+PASS 189s #10 node tools/test/doors-open.js
+PASS 6s #11 node tools/release/build.js
