@@ -1,0 +1,2 @@
+request: r10a-mxy4nilu by builder
+PASS 18s #1 node tools/release/build.js --no-budget >/dev/null 2>&1; for p in grocery todo schedule; do echo == $p; node tools/perf/zz-trace.js --root dist --page app/$p/index.html --vp laptop | grep -E '^Layout|^task' | sed 's/"frame":"[^"]*",//' | cut -c1-600; done; echo == today; node tools/perf/zz-trace.js --root dist --page app/index.html --vp laptop | grep -E '^Layout|^task' | cut -c1-600

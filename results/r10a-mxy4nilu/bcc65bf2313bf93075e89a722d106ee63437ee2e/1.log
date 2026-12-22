@@ -1,0 +1,45 @@
+$ node tools/release/build.js --no-budget >/dev/null 2>&1; for p in grocery todo schedule; do echo == $p; node tools/perf/zz-trace.js --root dist --page app/$p/index.html --vp laptop | grep -E '^Layout|^task' | sed 's/"frame":"[^"]*",//' | cut -c1-600; done; echo == today; node tools/perf/zz-trace.js --root dist --page app/index.html --vp laptop | grep -E '^Layout|^task' | cut -c1-600
+== grocery
+Layout 233 ms at 442 {"beginData":{"dirtyObjects":5,"partialLayout":false,"stackTrace":[{"columnNumber":7491,"functionName":"Tt","lineNumber":1,"scriptId":"29","url":"http://hub.test/assets/chunk-7BTYHA76.js"}],"totalObjects":6},"endData":{"layoutRoots":[{"depth":1,"nodeId":4,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+Layout 27 ms at 710 {"beginData":{"dirtyObjects":5,"partialLayout":false,"totalObjects":6},"endData":{"layoutRoots":[{"depth":1,"nodeId":4,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+Layout 219 ms at 862 {"beginData":{"dirtyObjects":18,"partialLayout":false,"totalObjects":273},"endData":{"layoutRoots":[{"depth":1,"nodeId":4,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+Layout 10 ms at 1399 {"beginData":{"dirtyObjects":106,"partialLayout":false,"stackTrace":[{"columnNumber":29044,"functionName":"H","lineNumber":1,"scriptId":"111","url":"http://hub.test/assets/chunk-WAMFR7RS.js"}],"totalObjects":430},"endData":{"layoutRoots":[{"depth":1,"nodeId":4,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+Layout 11 ms at 2553 {"beginData":{"dirtyObjects":5,"partialLayout":false,"stackTrace":[{"columnNumber":30152,"functionName":"G","lineNumber":1,"scriptId":"111","url":"http://hub.test/assets/chunk-WAMFR7RS.js"}],"totalObjects":164},"endData":{"layoutRoots":[{"depth":1,"nodeId":4,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+Layout 8 ms at 2619 {"beginData":{"dirtyObjects":11,"partialLayout":false,"totalObjects":399},"endData":{"layoutRoots":[{"depth":1,"nodeId":4,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+task 267 ms at 415 ms: Layout 233 | ParseHTML 2 | UpdateLayoutTree 1 | FunctionCall chunk-ZATFVMIN.js 1 | FunctionCall boot-J5JVNOB6.js 0
+task 224 ms at 860 ms: Layout 219 | UpdateLayoutTree 1 | Paint 1 | FireAnimationFrame 0 | FunctionCall chunk-QGX25WTN.js 0
+task 94 ms at 65 ms: ParseHTML 91 | EvaluateScript index.html?seed=0 2 | v8.compile index.html?seed=0 1 | v8.run 1
+task 92 ms at 60 ms: 
+== todo
+Layout 50 ms at 351 {"beginData":{"dirtyObjects":5,"partialLayout":false,"stackTrace":[{"columnNumber":7491,"functionName":"Tt","lineNumber":1,"scriptId":"29","url":"http://hub.test/assets/chunk-7BTYHA76.js"}],"totalObjects":6},"endData":{"layoutRoots":[{"depth":1,"nodeId":4,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+Layout 28 ms at 434 {"beginData":{"dirtyObjects":6,"partialLayout":false,"totalObjects":6},"endData":{"layoutRoots":[{"depth":1,"nodeId":4,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+task 81 ms at 327 ms: Layout 50 | ParseHTML 2 | UpdateLayoutTree 2 | FunctionCall chunk-ZATFVMIN.js 1 | FunctionCall boot-J5JVNOB6.js 1
+== schedule
+Layout 44 ms at 1252 {"beginData":{"dirtyObjects":5,"partialLayout":false,"stackTrace":[{"columnNumber":7491,"functionName":"Tt","lineNumber":1,"scriptId":"29","url":"http://hub.test/assets/chunk-7BTYHA76.js"}],"totalObjects":6},"endData":{"layoutRoots":[{"depth":1,"nodeId":2,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+Layout 30 ms at 1426 {"beginData":{"dirtyObjects":5,"partialLayout":false,"totalObjects":6},"endData":{"layoutRoots":[{"depth":1,"nodeId":2,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+Layout 10 ms at 1572 {"beginData":{"dirtyObjects":18,"partialLayout":false,"totalObjects":269},"endData":{"layoutRoots":[{"depth":1,"nodeId":2,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+task 126 ms at 668 ms: 
+task 125 ms at 161 ms: ParseHTML 121 | EvaluateScript index.html?seed=0 6 | v8.run 5 | v8.compile index.html?seed=0 1
+task 114 ms at 47 ms: 
+task 101 ms at 441 ms: Paint 90 | UpdateLayoutTree 6 | Layout 1
+task 91 ms at 946 ms: FunctionCall chunk-25NFRUTS.js 0
+task 88 ms at 945 ms: 
+== today
+Layout 51 ms at 483 {"beginData":{"dirtyObjects":5,"frame":"9A38EDAFF4C2B03ADC6D78481900797D","partialLayout":false,"totalObjects":6},"endData":{"layoutRoots":[{"depth":1,"nodeId":3,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+Layout 39 ms at 578 {"beginData":{"dirtyObjects":187,"frame":"9A38EDAFF4C2B03ADC6D78481900797D","partialLayout":false,"totalObjects":490},"endData":{"layoutRoots":[{"depth":1,"nodeId":3,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+Layout 31 ms at 631 {"beginData":{"dirtyObjects":20,"frame":"9A38EDAFF4C2B03ADC6D78481900797D","partialLayout":false,"totalObjects":484},"endData":{"layoutRoots":[{"depth":1,"nodeId":3,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+Layout 18 ms at 698 {"beginData":{"dirtyObjects":144,"frame":"9A38EDAFF4C2B03ADC6D78481900797D","partialLayout":false,"totalObjects":970},"endData":{"layoutRoots":[{"depth":1,"nodeId":3,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+Layout 17 ms at 795 {"beginData":{"dirtyObjects":5,"frame":"9A38EDAFF4C2B03ADC6D78481900797D","partialLayout":false,"totalObjects":6},"endData":{"layoutRoots":[{"depth":1,"nodeId":3,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+Layout 16 ms at 844 {"beginData":{"dirtyObjects":117,"frame":"9A38EDAFF4C2B03ADC6D78481900797D","partialLayout":false,"totalObjects":186},"endData":{"layoutRoots":[{"depth":1,"nodeId":3,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+Layout 32 ms at 887 {"beginData":{"dirtyObjects":20,"frame":"9A38EDAFF4C2B03ADC6D78481900797D","partialLayout":false,"totalObjects":484},"endData":{"layoutRoots":[{"depth":1,"nodeId":3,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+Layout 8 ms at 1087 {"beginData":{"dirtyObjects":15,"frame":"9A38EDAFF4C2B03ADC6D78481900797D","partialLayout":false,"totalObjects":983},"endData":{"layoutRoots":[{"depth":1,"nodeId":3,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+Layout 8 ms at 1192 {"beginData":{"dirtyObjects":14,"frame":"9A38EDAFF4C2B03ADC6D78481900797D","partialLayout":false,"totalObjects":911},"endData":{"layoutRoots":[{"depth":1,"nodeId":3,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+Layout 16 ms at 3021 {"beginData":{"dirtyObjects":19,"frame":"9A38EDAFF4C2B03ADC6D78481900797D","partialLayout":false,"stackTrace":[{"columnNumber":312,"functionName":"p","lineNumber":1,"scriptId":"86","url":"http://hub.test/assets/chunk-AXEKDQYU.js"}],"totalObjects":977},"endData":{"layoutRoots":[{"depth":1,"nodeId":3,"quads":[[0,0,1440,0,1440,900,0,900]]}]}}
+task 64 ms at 478 ms: Layout 51 | UpdateLayoutTree 4 | Paint 3 | FireAnimationFrame 0 | FunctionCall chunk-QGX25WTN.js 0
+task 56 ms at 569 ms: Layout 39 | UpdateLayoutTree 9 | Paint 4 | FireAnimationFrame 0 | HitTest 0
+task 54 ms at 1669 ms: UpdateLayoutTree 45 | Paint 2 | HitTest 0
+task 54 ms at 887 ms: Layout 32 | Paint 6 | FireAnimationFrame 0 | FunctionCall chunk-QGX25WTN.js 0 | UpdateLayoutTree 0
+task 53 ms at 631 ms: Layout 31 | Paint 6 | HitTest 1 | UpdateLayoutTree 1 | FireAnimationFrame 0
+task 51 ms at 737 ms: TimerFire 50 | ParseHTML 6 | FunctionCall boot-J5JVNOB6.js 2 | UpdateLayoutTree 2 | FunctionCall chunk-A54RZ2LA.js 0
+
+
