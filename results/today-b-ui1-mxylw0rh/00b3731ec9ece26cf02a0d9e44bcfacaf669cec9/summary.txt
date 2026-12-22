@@ -1,0 +1,6 @@
+request: today-b-ui1-mxylw0rh by builder
+FAIL 255s #1 node tools/test/ui-check.js app/index.html --widths 390,1440 --jobs tools/test/jobs/today-settings.json
+    FAIL contrast: 2.28:1 15px "Tuesday, 22 December"
+    FAIL contrast: 2.81:1 34px "Good morning"
+    FAIL contrast: 2.71:1 15px "Set your place"
+    FAIL contrast: 2.62:1 34px "Good morning"

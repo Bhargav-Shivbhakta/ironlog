@@ -1,0 +1,26 @@
+$ node tools/test/ui-check.js app/index.html --widths 390,1440 --jobs tools/test/jobs/today-settings.json
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) toast:PASS jobs:PASS(6) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(82) toast:PASS jobs:PASS(6) js:PASS
+  warn overlap: ellipsis Set your place 89>87
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(14) toast:PASS jobs:PASS(6) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(81) toast:PASS jobs:PASS(6) js:PASS
+  warn overlap: ellipsis Set your place 89>87
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:FAIL(3/12) toast:PASS jobs:PASS(6) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL contrast: 2.28:1 15px "Tuesday, 22 December"
+  FAIL contrast: 2.81:1 34px "Good morning"
+  FAIL contrast: 2.71:1 15px "Set your place"
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(1/80) toast:PASS jobs:PASS(6) js:PASS
+  warn overlap: ellipsis Set your place 89>87
+  FAIL contrast: 2.62:1 34px "Good morning"
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 6 jobs
+RESULT: FAIL (2 failing checks, 6 warnings)
+
+
