@@ -1,0 +1,58 @@
+$ WIDTHS=390,1440 node tools/test/buttons.js app/index.html
+buttons.js: 1899 control-state measurements (1373 labels, 1383 icons) over app/index.html · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: MISSING app/index.html precision light: meta=null css=light only; app/index.html almanac light: meta=null css=light only; app/index.html daylight light: meta=null css=light only; app/index.html precision light: meta=null css=light only; app/index.html almanac light: meta=null css=light only; app/index.html daylight light: meta=null css=light only
+not shown (could not be brought into view uncovered): 584
+behind an open sheet (measured in the rest scene instead): 257
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+app/index.html 390 precision light  rest 0s 0
+app/index.html 390 precision light  quick 23s 54
+app/index.html 390 precision light  banner 21s 76
+app/index.html 390 precision light  edit 20s 94
+app/index.html 390 precision light  wset 23s 126
+app/index.html 390 precision light  gallery 23s 149
+app/index.html 390 precision light  gallery2 26s 254
+app/index.html 390 precision light  paywall 21s 258
+app/index.html 390 almanac light  rest 18s 258
+app/index.html 390 almanac light  quick 25s 307
+app/index.html 390 almanac light  banner 21s 329
+app/index.html 390 almanac light  edit 20s 347
+app/index.html 390 almanac light  wset 22s 355
+app/index.html 390 almanac light  gallery 24s 373
+app/index.html 390 almanac light  gallery2 28s 478
+app/index.html 390 almanac light  paywall 22s 485
+app/index.html 390 daylight light  rest 18s 485
+app/index.html 390 daylight light  quick 27s 536
+app/index.html 390 daylight light  banner 22s 558
+app/index.html 390 daylight light  edit 22s 586
+app/index.html 390 daylight light  wset 26s 614
+app/index.html 390 daylight light  gallery 23s 627
+app/index.html 390 daylight light  gallery2 30s 732
+app/index.html 390 daylight light  paywall 21s 736
+app/index.html 1440 precision light  rest 18s 736
+app/index.html 1440 precision light  quick 34s 948
+app/index.html 1440 precision light  banner 21s 970
+app/index.html 1440 precision light  edit 20s 988
+app/index.html 1440 precision light  wset 48s 1033
+app/index.html 1440 precision light  gallery 22s 1046
+app/index.html 1440 precision light  gallery2 40s 1147
+app/index.html 1440 precision light  paywall 20s 1151
+app/index.html 1440 almanac light  rest 18s 1151
+app/index.html 1440 almanac light  quick 54s 1426
+app/index.html 1440 almanac light  banner 22s 1448
+app/index.html 1440 almanac light  edit 20s 1466
+app/index.html 1440 almanac light  wset 54s 1529
+app/index.html 1440 almanac light  gallery 22s 1542
+app/index.html 1440 almanac light  gallery2 41s 1643
+app/index.html 1440 almanac light  paywall 21s 1650
+app/index.html 1440 daylight light  rest 18s 1650
+app/index.html 1440 daylight light  quick 96s 1918
+app/index.html 1440 daylight light  banner 24s 1940
+app/index.html 1440 daylight light  edit 22s 1963
+app/index.html 1440 daylight light  wset 59s 2044
+app/index.html 1440 daylight light  gallery 23s 2052
+app/index.html 1440 daylight light  gallery2 29s 2153
+app/index.html 1440 daylight light  paywall 21s 2157
+
+

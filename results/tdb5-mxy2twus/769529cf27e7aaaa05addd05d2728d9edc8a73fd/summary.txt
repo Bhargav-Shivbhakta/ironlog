@@ -1,0 +1,9 @@
+request: tdb5-mxy2twus by builder
+FAIL 56s #1 node tools/test/today-shell.js
+    FAIL search "milk" finds the Grocery product
+    FAIL typing keeps the cursor and the words
+FAIL 1309s #2 WIDTHS=390,1440 node tools/test/buttons.js app/index.html
+PASS 6s #3 node --test features/**/*.test.js doors/*.test.js core/ui/*.test.js
+PASS 179s #4 node tools/test/today-new-pages.js
+PASS 14s #5 node tools/test/today-new-persist.js
+PASS 32s #6 node tools/test/today-new-toast.js

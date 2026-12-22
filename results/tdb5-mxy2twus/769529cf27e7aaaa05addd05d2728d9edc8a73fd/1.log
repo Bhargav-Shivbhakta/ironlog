@@ -1,0 +1,26 @@
+$ node tools/test/today-shell.js
+laptop 1440
+  ok   brand click collapses the sidebar (264 -> 88 px)
+  ok   collapsed is remembered after a reload
+  ok   brand click opens it again
+  ok   brand double click reloads, sidebar unchanged
+  ok   sidebar clock ticks (2:22:08 AM -> 2:22:10 AM)
+  ok   the clock opens Clock
+  ok   Ctrl K: Search, cursor in the box
+  FAIL search "milk" finds the Grocery product
+  FAIL typing keeps the cursor and the words
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#search-out .row').filter({ has: locator('.row-sub').filter({ hasText: 'Product' }) }).first()
+
+    at /home/runner/work/ironlog/ironlog/tools/test/today-shell.js:39:101 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
+
+
