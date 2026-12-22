@@ -69,6 +69,8 @@ export const todayTools = (m, X) => {
   const go = S.saved ? btn('t.sheet|finished', 'Summary', 'pri', 'check', ' l') : S.restDay ? btn('t.sheet|cardio', 'Log cardio', 'pri', 'activity', ' l') : btn('t.sheet|guided', S.guided ? 'Resume guided session' : 'Start guided session', 'pri', 'play', ' l');
   return dn + go;
 };
+// the library's how-to, cut after the last whole sentence that fits (the exercise sheet has all of it)
+const shortHow = (t) => { t = String(t); if (t.length <= 420) return t; const cut = t.slice(0, 420), end = cut.lastIndexOf('. '); return end > 120 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, '') + '…'; };
 // one exercise: its best lifts and every session (training-detail)
 export function detail(m, X, x) {
   const S = m.state, e = S.ex[x]; if (!e) return '<p class="sub">This exercise is not in today’s list any more.</p>';
@@ -80,7 +82,7 @@ export function detail(m, X, x) {
   const list = gl(h.list.slice(0, 12).map((q) => gr({ t: esc(nice(q.date, S.date)), s: esc(q.text), trail: h.best != null && q.v === h.best ? `<span class="pr">${ic('trophy')}Best</span>` : '' })));
   const how = lib ? lib.how : null;
   const fig = demo(e.name, 220);
-  const side = `<aside class="stack">${fig ? `<div class="insp trdemo-box" style="padding:12px">${fig}</div>` : ''}${how ? `<div class="insp"><div class="st" style="font-size:15px">How to do it</div><p class="s14" style="margin:0;color:var(--ink2);line-height:21px">${esc(String(how).slice(0, 420))}</p></div>` : ''}` +
+  const side = `<aside class="stack">${fig ? `<div class="insp trdemo-box" style="padding:12px">${fig}</div>` : ''}${how ? `<div class="insp"><div class="st" style="font-size:15px">How to do it</div><p class="s14" style="margin:0;color:var(--ink2);line-height:21px">${esc(shortHow(how))}</p></div>` : ''}` +
     gl([gr({ icon: 'dumbbell', t: 'Equipment', v: esc(e.equip || 'Not set') }), gr({ icon: 'timer', t: 'Rest', v: mmss(e.rest) }), gr({ icon: 'scale', t: 'Unit', trail: seg([['t.unit|kg', 'kg', u === 'kg'], ['t.unit|lb', 'lb', u === 'lb']], 'Unit') }), gr({ icon: 'target', t: 'Rep range', v: `${e.rr[0]} to ${e.rr[1]}` }), gr({ icon: 'list-ordered', t: 'Sets', v: e.sets.length })], 'ico') +
     gl([gr({ act: 't.remove', icon: 'eye-off', t: 'Hide from today only' }), gr({ act: 't.remove.good', icon: 'trash-2', x: 'danger', t: `Remove from ${esc(S.day)}s for good` })], 'ico') + '</aside>';
   return `<div class="cols" style="grid-template-columns:minmax(0,1fr) 360px"><div>${head}${nums}${chart}${st('Sessions', '', '').replace('class="st"', 'class="st" style="margin-top:22px"')}${list}</div>${side}</div>`;
