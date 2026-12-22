@@ -152,6 +152,57 @@ svg.wmk{overflow:visible;flex:none}
 @media (prefers-reduced-motion:reduce){.mz *,.mz{animation:none!important}.st-listen .w{opacity:1}}
 @media (max-width:900px){.r2grid{grid-template-columns:1fr}.states{grid-template-columns:repeat(2,1fr)}}
 
+/* ---------- Wrenna brand sheet */
+.sheet{background:#fff;border-radius:26px;padding:32px;box-shadow:0 0 0 1px rgba(0,0,0,.05);margin-top:40px}
+.sheet h2{font-size:34px;letter-spacing:-.015em;margin:0 0 6px}
+.sheet h3{font-size:20px;margin:36px 0 12px}
+.sheet p.lead{margin:0;color:#48484D;max-width:72ch;font-size:16px}
+.bs-hero{display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-top:24px}
+.bs-hero .ic{width:200px;height:200px;filter:drop-shadow(0 12px 28px rgba(0,0,0,.16))}
+.bs-lock{display:flex;flex-direction:column;gap:12px}
+.bs-lock div{padding:22px 26px;border-radius:18px}
+.bs-lock .l{background:#F6EEE7}.bs-lock .d{background:#1A1614}
+.bs-lock svg{height:64px;width:auto;display:block}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.sw div{border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
+.sw i{display:block;height:84px}
+.sw p{margin:0;padding:10px 12px 12px;font-size:13px;line-height:18px;color:#3A3A3F}
+.sw b{display:block;font-size:14px;color:#1D1D1F}
+.ty{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ty div{background:#F5F5F7;border-radius:16px;padding:18px 20px}
+.ty .big{font-size:34px;font-weight:700;letter-spacing:-.015em;line-height:40px}
+.sizes{display:flex;align-items:flex-end;gap:18px;flex-wrap:wrap;background:#F5F5F7;border-radius:16px;padding:18px}
+.sizes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sizes img{display:block;border-radius:22.4%}
+.sizes img.px{image-rendering:pixelated;border-radius:3px}
+.sizes figcaption{font-size:12px;color:#55555A;font-variant-numeric:tabular-nums}
+.mask{position:relative;width:192px;height:192px}
+.mask img{width:192px;height:192px;border-radius:0!important}
+.mask::after{content:"";position:absolute;inset:19px;border-radius:50%;box-shadow:0 0 0 2px #1C65E0 inset}
+.onb{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.onb .state svg{width:150px;height:150px}
+.bar{display:flex;flex-wrap:wrap;gap:12px}
+.bar .side{width:300px}
+.bar .vrow{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:8px;font-size:14px}
+.bar .vrow svg{width:24px;height:24px;flex:none;overflow:visible}
+.bar .side.l .vrow.on{background:#F6E3D8;color:#8A3B1B;font-weight:600}
+.bar .side.d .vrow.on{background:#3A2418;color:#F7B892;font-weight:600}
+.dd{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.dd figure{margin:0;background:#F5F5F7;border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.dd figure .ic{width:84px;height:84px}
+.dd figcaption{font-size:13px;line-height:18px;text-align:center;color:#3A3A3F}
+.dd figcaption b{display:block;font-size:14px}
+.dd .ok b{color:#00812F}.dd .no b{color:#C4161C}
+/* mascot tail + blink */
+.mz .tail{transform-box:fill-box;transform-origin:0% 100%}
+.mz .eo{transform-box:fill-box;transform-origin:50% 50%}
+.st-idle .eo{animation:blink 5.5s ease-in-out infinite}
+.st-listen .tail{transform:rotate(-12deg)}
+.st-done .tail{animation:wag 2.4s ease-in-out infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes wag{0%,60%,100%{transform:rotate(0)}20%{transform:rotate(-14deg)}40%{transform:rotate(6deg)}}
+@media (max-width:900px){.bs-hero .ic{width:42%;height:auto}.bs-lock{width:100%}.bs-lock svg{width:100%;height:auto}.sizes img[width='160']{width:120px;height:120px}.mask,.mask img{width:150px;height:150px}.mask::after{inset:15px}.onb,.dd{grid-template-columns:1fr 1fr}.ty{grid-template-columns:1fr}.ty svg,.dd svg{max-width:100%;height:auto}.dd figure{min-width:0}.onb .state svg{width:110px;height:110px}.sheet{padding:18px}.bar .side{width:100%}}
+
 .notes{margin-top:56px;background:#fff;border-radius:22px;padding:28px;box-shadow:0 0 0 1px rgba(0,0,0,.05)}
 @media (max-width:900px){.wrap{padding:28px 16px 64px}.hero{grid-template-columns:1fr 1fr}.hero .big{width:100%;height:auto}.marks{grid-column:1/-1}.wm{min-width:0}.concept{padding:18px}.ctx .stack[style]{flex-direction:column!important}.ladder .pair{flex-wrap:wrap}.tabs{width:100%;max-width:300px}.tab{width:auto;flex:1;min-width:0}}
 .notes h2{margin:0 0 10px;font-size:22px}
@@ -162,9 +213,10 @@ svg.wmk{overflow:visible;flex:none}
 <body>
 <div class="wrap">
 <header class="top">
-  <h1>Brand concepts for the household app</h1>
-  <p>Round 2 comes first: one quick concept for each of the three cleanest new names, then three assistant mascots. Round 1 (Sunnest and Homeloom; Homeloom is now ruled out) follows below. Round 1 has three logo concepts for each of its two names. Every mark is drawn on a 1024 grid, with a separate light and dark icon, a simplified 16 px cut for favicons, and a wordmark. Each is shown on an iPhone home screen, in the laptop sidebar header, as a browser favicon and on the sign-in screen. Proposal only, not wired into the app.</p>
+  <h1>Wrenna brand</h1>
+  <p>The chosen name is Wrenna and the assistant is Wren ("Hey Wren"). The brand sheet comes first; the exploration that led here follows. Round 2: one quick concept for each of the three cleanest new names, then three assistant mascots. Round 1 (Sunnest and Homeloom; Homeloom is now ruled out) follows below. Round 1 has three logo concepts for each of its two names. Every mark is drawn on a 1024 grid, with a separate light and dark icon, a simplified 16 px cut for favicons, and a wordmark. Each is shown on an iPhone home screen, in the laptop sidebar header, as a browser favicon and on the sign-in screen. Proposal only, not wired into the app.</p>
 </header>
+<section class="sheet" id="sheet"></section>
 <div id="r2"></div>
 <div id="mascot"></div>
 <div class="oldhead"><h2>Round 1 (kept for reference)</h2></div>
@@ -180,6 +232,7 @@ svg.wmk{overflow:visible;flex:none}
 </section>
 </div>
 
+<script src="brand/wrenna/wrenna-assets.js"></script>
 <script>
 /* ---------- geometry ---------- */
 let uid = 0;
@@ -367,6 +420,54 @@ for(const c of concepts){
 html+='</section>';
 document.getElementById('out').innerHTML = html;
 
+
+
+/* ================= Wrenna brand sheet (all marks from brand/wrenna/wrenna-assets.js) ================= */
+(function(){
+  const W = window.WRENNA; if(!W) return;
+  const P = W.palette, B = 'brand/wrenna/';
+  const cls = (svg,c)=>svg.replace('<svg ','<svg class="'+c+'" ');
+  const sw = [['Wren rust',P.rust,'Primary. Icon body, active tints. 4.95:1 on white: OK for large text and graphics, white text on it passes AA.'],
+    ['Bark',P.bark,'Tail and wing. Text-safe on white (9.0:1).'],['Ink',P.ink,'Wordmark and headings on light (15.5:1 on white).'],
+    ['Sand',P.sand,'Light icon ground, brand panels.'],['Night',P.night,'Dark icon ground, dark panels.'],
+    ['Ember',P.ember,'Rust for dark mode (7.4:1 on Night).'],['Plume',P.plume,'Tail on dark, soft accents.'],['Cream',P.cream,'The eye. Never a page background.']];
+  const side = (mode)=>{
+    const st = [['idle','Hey Wren'],['listen','Listening…'],['think','Thinking…'],['done','Added to groceries']];
+    return `<div class="side ${mode}"><div class="hd">${cls(W['icon_'+mode+'_round_s'],'ic')}${W['word_'+mode].replace('<svg ','<svg height="22" ')}</div>`+
+      st.map(([k,t],i)=>`<div class="vrow ${i===1?'on':''} st-${k}">${W['mascot_'+mode+'_s']}${t}</div>`).join('')+`</div>`;
+  };
+  const ST=[['idle','Idle','Breathes, blinks now and then'],['listen','Listening','Leans in, tail up, sound waves'],['think','Thinking','Looks up, three dots'],['done','Done','Happy eyes, tail wag, small hop']];
+  let h = `<h2>Wrenna</h2><p class="lead">A small wren that nests right beside the house. The app is Wrenna; its assistant is Wren, woken with "Hey Wren". Calm, warm and plain, with one bird for the brand and one character for the voice.</p>
+  <div class="bs-hero">${cls(W.icon_l_round,'ic')}${cls(W.icon_d_round,'ic')}<div class="bs-lock"><div class="l">${W.lockup_l}</div><div class="d">${W.lockup_d}</div></div></div>
+  <h3>Colour</h3><div class="sw">${sw.map(([n,c,t])=>`<div><i style="background:${c}"></i><p><b>${n} · ${c}</b>${t}</p></div>`).join('')}</div>
+  <p class="lead" style="margin-top:10px">Wrenna's colours are for the brand only: the icon, onboarding and the sign-in screen. Inside the Hub, each app keeps its own colour.</p>
+  <h3>Type</h3><div class="ty"><div><div class="big">Good morning, Anu</div><p class="lead">The interface uses SF Pro on Apple devices and Inter everywhere else, as the kit's tokens set it. No second typeface.</p></div>
+    <div>${W.word_l.replace('<svg ','<svg height="46" ')}<p class="lead" style="margin-top:12px">The wordmark is Inter SemiBold (620) converted to outlines, with tighter tracking and hand-set pairs (w–r, r–e, n–n). Always use the SVG files; never type the name in a font as a logo.</p></div></div>
+  <h3>Icon</h3><div class="sizes">
+    ${[1024,180,120,87,80,60,58,40,29,20].map(s=>`<figure><img src="${B}ios/AppIcon-${s}.png" width="${s===1024?160:s}" height="${s===1024?160:s}" alt="Wrenna icon ${s}px"><figcaption>${s===1024?'1024 (shown at 160)':s}</figcaption></figure>`).join('')}
+    <figure><img src="${B}ios/AppIcon-1024-dark.png" width="160" height="160" alt="Wrenna dark icon"><figcaption>1024 dark</figcaption></figure></div>
+  <p class="lead" style="margin:10px 0 14px">60 px and up use the full bird with its wing and pupil. 40 px and below use the small cut: no wing and a bigger, plain eye. The PNGs are square with no alpha, because iOS rounds the corners itself.</p>
+  <div class="sizes"><figure><div class="mask"><img src="${B}pwa/maskable-512.png" alt="Maskable icon"></div><figcaption>Maskable 512 (blue ring = safe zone)</figcaption></figure>
+    <figure><img src="${B}pwa/icon-192.png" width="96" height="96" alt="PWA icon"><figcaption>PWA 192</figcaption></figure>
+    <figure><img src="${B}favicon/favicon-32.png" width="32" height="32" alt=""><figcaption>Favicon 32</figcaption></figure>
+    <figure><img src="${B}favicon/favicon-16.png" width="16" height="16" alt=""><figcaption>16</figcaption></figure>
+    <figure><img class="px" src="${B}favicon/favicon-16.png" width="96" height="96" alt="Favicon 16 enlarged"><figcaption>16, enlarged 6×</figcaption></figure></div>
+  <h3>Wren, the assistant</h3><p class="lead" style="margin-bottom:14px">A wren chick facing you: round body, cocked tail and two dot eyes, and no eyebrows, so it never reads as angry. The same four states are used everywhere. With Reduce Motion on, the animation stops and the states still read.</p>
+  <div class="onb">${ST.map(([k,t,d])=>`<div class="state l st-${k}">${W.mascot_l}<b>${t}</b><span>${d}</span></div>`).join('')}</div>
+  <div class="onb" style="margin-top:12px">${ST.map(([k,t])=>`<div class="state d st-${k}">${W.mascot_d}<b>${t}</b><span>Dark</span></div>`).join('')}</div>
+  <p class="lead" style="margin:16px 0 10px">At 24 px in the sidebar the small cut drops the belly, wing, feet and cheeks, and keeps the eyes, beak and tail.</p>
+  <div class="bar">${side('l')}${side('d')}</div>
+  <h3>Do and don't</h3><div class="dd">
+    <figure class="ok">${cls(W.icon_l_round,'ic')}<figcaption><b>Do</b>Use the files as they are, on Sand, white or Night.</figcaption></figure>
+    <figure class="ok"><div style="background:#1A1614;border-radius:12px;padding:10px">${cls(W.icon_d_round,'ic')}</div><figcaption><b>Do</b>Switch to the dark cut on dark grounds.</figcaption></figure>
+    <figure class="ok"><div style="padding:6px 10px;background:#fff;border-radius:10px">${W.lockup_l.replace('<svg ','<svg height="40" ')}</div><figcaption><b>Do</b>Keep clear space of at least half the icon's height around the lockup.</figcaption></figure>
+    <figure class="ok">${W.mascot_l.replace('class="mz"','class="mz ic"')}<figcaption><b>Do</b>Use Wren only for the voice, onboarding and empty states.</figcaption></figure>
+    <figure class="no">${cls(W.icon_l_round,'ic').replace('class="ic"','class="ic" style="transform:scaleX(1.35)"')}<figcaption><b>Don't</b>Stretch, squash or rotate the bird.</figcaption></figure>
+    <figure class="no">${cls(W.icon_l_round,'ic').replace('class="ic"','class="ic" style="filter:hue-rotate(160deg)"')}<figcaption><b>Don't</b>Recolour it, or take on the open app's colour.</figcaption></figure>
+    <figure class="no"><div style="padding:8px;border-radius:12px;background:linear-gradient(135deg,#7AA,#E9A,#FD6)">${cls(W.icon_l_round,'ic')}</div><figcaption><b>Don't</b>Place it on busy photos or gradients.</figcaption></figure>
+    <figure class="no"><div style="display:flex;gap:4px">${W.mascot_l.replace('class="mz"','class="mz ic" style="width:60px;height:60px"')}${W.mascot_l.replace('class="mz"','class="mz ic" style="width:60px;height:60px;filter:hue-rotate(-30deg) saturate(2)"')}</div><figcaption><b>Don't</b>Add eyebrows, a red body or extra characters. One Wren.</figcaption></figure></div>`;
+  document.getElementById('sheet').innerHTML = h;
+})();
 
 /* ================= Round 2 ================= */
 const r2 = [
