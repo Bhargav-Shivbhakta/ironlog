@@ -1,0 +1,173 @@
+$ export NODE_PATH=$(npm root -g); (cd functions && npm ci) && npm ci --prefix tools/release && firebase emulators:exec --only auth,firestore --project demo-hub-e2e "node tools/release/e2e-emulator.js && node tools/release/door-probe.js"
+
+added 254 packages, and audited 255 packages in 2s
+
+41 packages are looking for funding
+  run `npm fund` for details
+
+9 moderate severity vulnerabilities
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+
+added 85 packages, and audited 86 packages in 50s
+
+3 packages are looking for funding
+  run `npm fund` for details
+
+11 vulnerabilities (6 moderate, 5 high)
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub-e2e", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode tools/release/e2e-emulator.js && node tools/release/door-probe.js[22m
+PASS owner-setup dry run
+PASS owner-setup dry run wrote nothing
+PASS owner-setup: without APPLY nothing is written and no email is marked verified (review L1)
+PASS owner-setup --apply
+PASS after APPLY: emails verified, plan claim written, the other claim kept
+PASS both owners in one household
+PASS the person without a login added once
+PASS owner-setup again: nothing new
+PASS training: dry run
+PASS training: --run without --accept-gaps stops
+PASS training: --run copies and verifies
+PASS training: --verify again (incl. what the app shows, through its own read code: 5 checks)
+PASS training: a second dry run has nothing left to copy (all "already copied")
+PASS water: dry run
+PASS water: --run without --accept-gaps stops
+PASS water: --run copies and verifies
+PASS water: --verify again (incl. what the app shows, through its own read code: 5 checks)
+PASS water: a second dry run has nothing left to copy (all "already copied")
+PASS today: dry run
+PASS today: --run without --accept-gaps stops
+PASS today: --run copies and verifies
+PASS today: --verify again (incl. what the app shows, through its own read code: 5 checks)
+PASS today: a second dry run has nothing left to copy (all "already copied")
+PASS diet: dry run
+PASS diet: --run without --accept-gaps stops
+PASS diet: --run copies and verifies
+PASS diet: --verify again (incl. what the app shows, through its own read code: 4 checks)
+PASS diet: a second dry run has nothing left to copy (all "already copied")
+PASS chores: dry run
+PASS chores: --run without --accept-gaps stops
+PASS chores: --run copies and verifies
+PASS chores: --verify again (incl. what the app shows, through its own read code: 5 checks)
+PASS chores: a second dry run has nothing left to copy (all "already copied")
+PASS todo: dry run
+PASS todo: --run without --accept-gaps stops
+PASS todo: --run copies and verifies
+PASS todo: --verify again (incl. what the app shows, through its own read code: 6 checks)
+PASS todo: a second dry run has nothing left to copy (all "already copied")
+PASS schedule: dry run
+PASS schedule: --run without --accept-gaps stops
+PASS schedule: --run copies and verifies
+PASS schedule: --verify again (incl. what the app shows, through its own read code: 5 checks)
+PASS schedule: a second dry run has nothing left to copy (all "already copied")
+PASS budget: dry run
+PASS budget: --run without --accept-gaps stops
+PASS budget: --run copies and verifies
+PASS budget: --verify again (incl. what the app shows, through its own read code: 4 checks)
+PASS budget: a second dry run has nothing left to copy (all "already copied")
+PASS grocery: dry run
+PASS grocery: --run without --accept-gaps stops
+PASS grocery: --run copies and verifies
+PASS grocery: --verify again
+PASS grocery: a second dry run has nothing left to copy (all "already copied")
+PASS pledge: dry run
+PASS pledge: --run without --accept-gaps stops
+PASS pledge: --run copies and verifies
+PASS pledge: --verify again (incl. what the app shows, through its own read code: 2 checks)
+PASS pledge: a second dry run has nothing left to copy (all "already copied")
+PASS skin: dry run
+PASS skin: --run without --accept-gaps stops
+PASS skin: --run copies and verifies
+PASS skin: --verify again (incl. what the app shows, through its own read code: 4 checks)
+PASS skin: a second dry run has nothing left to copy (all "already copied")
+PASS notes: dry run
+PASS notes: --run without --accept-gaps stops
+PASS notes: --run copies and verifies
+PASS notes: --verify again (incl. what the app shows, through its own read code: 3 checks)
+PASS notes: a second dry run has nothing left to copy (all "already copied")
+PASS clock: dry run
+PASS clock: --run without --accept-gaps stops
+PASS clock: --run copies and verifies
+PASS clock: --verify again (incl. what the app shows, through its own read code: 6 checks)
+PASS clock: a second dry run has nothing left to copy (all "already copied")
+PASS calendar: dry run
+PASS calendar: --run without --accept-gaps stops
+PASS calendar: --run copies and verifies
+PASS calendar: --verify again (incl. what the app shows, through its own read code: 1 checks)
+PASS calendar: a second dry run has nothing left to copy (all "already copied")
+PASS the old tree is exactly as before
+PASS an app without a converter is refused before sign-in (nosuchapp)
+PASS signing in as the wrong person stops
+
+ALL PASS
+PASS 390: app/clock/ opens on the copied data
+PASS 390: app/clock/ has no errors
+PASS 390: app/pledge/ opens on the copied data
+PASS 390: app/pledge/ has no errors
+PASS 390: app/chores/ opens on the copied data
+PASS 390: app/chores/ has no errors
+PASS 390: app/budget/ opens on the copied data
+PASS 390: app/budget/ has no errors
+PASS 390: app/schedule/ opens on the copied data
+PASS 390: app/schedule/ has no errors
+PASS 390: app/todo/ opens on the copied data
+PASS 390: app/todo/ has no errors
+PASS 390: app/water/ opens on the copied data
+PASS 390: app/water/ has no errors
+PASS 390: app/skin/ opens on the copied data
+PASS 390: app/skin/ has no errors
+PASS 390: app/diet/ opens on the copied data
+PASS 390: app/diet/ has no errors
+PASS 1440: app/clock/ opens on the copied data
+PASS 1440: app/clock/ has no errors
+PASS 1440: app/pledge/ opens on the copied data
+PASS 1440: app/pledge/ has no errors
+PASS 1440: app/chores/ opens on the copied data
+PASS 1440: app/chores/ has no errors
+PASS 1440: app/budget/ opens on the copied data
+PASS 1440: app/budget/ has no errors
+PASS 1440: app/schedule/ opens on the copied data
+PASS 1440: app/schedule/ has no errors
+PASS 1440: app/todo/ opens on the copied data
+PASS 1440: app/todo/ has no errors
+PASS 1440: app/water/ opens on the copied data
+PASS 1440: app/water/ has no errors
+PASS 1440: app/skin/ opens on the copied data
+PASS 1440: app/skin/ has no errors
+PASS 1440: app/diet/ opens on the copied data
+PASS 1440: app/diet/ has no errors
+
+ALL PASS
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@firebase/util@1.15.4',
+npm warn EBADENGINE   required: { node: '>=24.12.0' },
+npm warn EBADENGINE   current: { node: 'v22.24.0', npm: '10.9.9' }
+npm warn EBADENGINE }
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+npm warn deprecated uuid@9.0.1: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
+
+
+
