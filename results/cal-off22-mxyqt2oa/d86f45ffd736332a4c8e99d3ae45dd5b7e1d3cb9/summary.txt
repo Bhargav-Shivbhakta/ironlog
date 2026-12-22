@@ -1,0 +1,16 @@
+request: cal-off22-mxyqt2oa by builder
+FAIL 122s #1 firebase emulators:exec --only auth,firestore --project demo-hub-e2e "node tools/release/e2e-emulator.js > /tmp/e2e.log 2>&1; node features/calendar/check/offline.js > /tmp/off.txt 2>&1; s=\$?; grep -E '^(PASS|FAIL|note)' /tmp/off.txt | sed 's/^PASS/FAIL ok:/;s/^note/FAIL note/' | sed 's/\"console\".*//' | sed 's/\"widget\":\"[^\"]*\",//' | cut -c1-500; exit \$s"
+    FAIL ok: a reload keeps the person signed in
+    FAIL the add sheet took 11878 ms to open (limit 3000) | passed so far: a reload keeps the person signed in | DIAG {"url":"#calendar","state":"ready","sheet":["New event Event Birthday or yearly day Say it in plain words This fills the form. Check it, then add. Title Day · Today, 22 December M 21 , Monday 21 December, nothing T 22 , Tuesday 22 December, Today, nothing W 23 , Wednesday 23 December, nothing T 24 , Thursday 24 December, nothing F 25 , Friday 25 December, nothing S 26 , Saturday 26 D
+    FAIL note: after Add: {"toast":[],"sheet":[]}
+    FAIL ok: online: an event added with Add reaches the database
+    FAIL note: "Online lunch" showed after 3534 ms
+    FAIL ok: offline: the door opens and shows today
+    FAIL ok: offline: views switch with no page error
+    FAIL the add sheet took 3304 ms to open (limit 3000) | passed so far: a reload keeps the person signed in; online: an event added with Add reaches ; offline: the door opens and shows today; offline: views switch with no page error | DIAG {"url":"#calendar","state":"loading","sheet":["New event Event Birthday or yearly day Say it in plain words This fills the form. Check it, then add. Title Day · Today, 22 December M 21 , Monday 21 December, nothing T 22 , Tuesday 22 December, Today, 1 item W 23
+    FAIL note: after Add: {"toast":[],"sheet":[]}
+    FAIL ok: offline: an event can be added
+    FAIL ok: offline: nothing has reached the database yet
+    FAIL ok: offline: the new event is still there after a reload
+    FAIL ok: reconnect: the event added offline reaches the database
+    FAIL ok: no page errors
