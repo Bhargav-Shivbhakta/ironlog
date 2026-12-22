@@ -23,7 +23,7 @@ import { fit } from './fit.js';
 import { mmss, esc } from './html.js';
 import { insightData, buildCards } from './insights.js';
 
-const SHEETS = { day: H.day, preview: H.preview, endconfirm: H.endconfirm, restorecf: H.restorecf, quick: G.quick, voice: G.voice, csv: G.csv, connect: G.connect, photos: G.photos, comment: G.comment, checkin: A.checkin, ready: A.ready, workout: A.workout, more: A.more, swap: A.swap, setopt: A.setopt, plates: B.plates, add: B.add, warm: B.warm, cardio: B.cardio, guided: B.guided, confirm: B.confirm, finished: B.finished, insights: Cc.insights, history: Cc.history, target: B.target, start: B.start, programme: P.programme, pgday: P.pgday, pick: E.pick, library: E.library, exinfo: E.exinfo, equipment: E.equipment, circle: F.circle, assign: F.assign };
+const SHEETS = { day: H.day, preview: H.preview, endconfirm: H.endconfirm, restorecf: H.restorecf, quick: G.quick, voice: G.voice, csv: G.csv, connect: G.connect, photos: G.photos, comment: G.comment, checkin: A.checkin, ready: A.ready, workout: A.workout, more: A.more, swap: A.swap, setopt: A.setopt, plates: B.plates, add: B.add, warm: B.warm, cardio: B.cardio, guided: B.guided, confirm: B.confirm, finished: B.finished, insights: Cc.insights, target: B.target, start: B.start, programme: P.programme, pgday: P.pgday, pick: E.pick, library: E.library, exinfo: E.exinfo, equipment: E.equipment, circle: F.circle, assign: F.assign };
 const DETENT = { photos: 'large', csv: 'medium', comment: 'large', voice: 'medium', assign: 'large', circle: 'large', library: 'large', exinfo: 'large', programme: 'large', pgday: 'large', workout: 'large', guided: 'large', insights: 'large', history: 'large', checkin: 'large' };
 const num = (v) => parseFloat(String(v).replace(',', '.')) || 0;
 
@@ -82,10 +82,9 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     if (n === 'assign' && !D.as) D.as = { uid: (D.clients[0] || {}).uid, date: m.state.date, name: '', exercises: [], x: { name: '', sets: 3, a: 8, b: 12 } };
     if (n !== 'assign') D.as = null;
     if (n === 'start') D.start = await m.startInfo();
-    if (n === 'insights' || n === 'history') { const key = m.state.date + '|' + m.rev();
-      if (!insCache || insCache.key !== key) { const [ins, hist, an] = await Promise.all([insightData(engine, m.state.date), engine.history.rows('lift'), engine.analytics()]); insCache = { key, ins, hist: hist.slice(0, 40), an }; }   // read once per change (REPORT 4.5)
-      if (n === 'history') [D.histDaily, D.histCardio, D.rec] = await Promise.all([engine.history.rows('daily'), engine.history.rows('cardio'), engine.recovery({ today: m.today() })]);
-      D.ins = insCache.ins; D.cards = buildCards(D.ins, m); D.open = D.open || new Set(); D.volView = D.volView || 0; D.hist = insCache.hist; D.an = insCache.an; }
+    if (n === 'insights') { const key = m.state.date + '|' + m.rev();         // (History is a page now: pages-history.js; the old History sheet is gone)
+      if (!insCache || insCache.key !== key) insCache = { key, ins: await insightData(engine, m.state.date) };   // read once per change (REPORT 4.5)
+      D.ins = insCache.ins; D.cards = buildCards(D.ins, m); D.open = D.open || new Set(); D.volView = D.volView || 0; }
   }
   async function loadPhotos() {
     const on = await m.photos.on(), list = on ? await m.photos.list() : [], pair = on ? await m.photos.pair().catch(() => null) : null; D.ph = { on, list, pair }; D.phUrls = D.phUrls || {};
@@ -168,8 +167,6 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     'fl.prev': () => { m.resetGuided(); return m.act.go(-1).then(done); }, 'fl.next': () => { m.resetGuided(); return m.act.go(1).then(done); },
     // history and insights
     'cd.rm': async (i) => { const rows = (await engine.history.rows('cardio')).filter((r) => r.date === m.state.date).sort((a, b) => a.idx - b.idx), r = rows[+i]; if (!r) return; await engine.history.deleteRows('cardio', [r.rowId]); closeSheet(); await m.load(); await refresh(); say({ msg: 'Cardio session removed', action: { label: 'Undo', run: async () => { await engine.history.undo(); await m.load(); await refresh(); } } }); },
-    'hist.del': async (id) => { const r = await engine.history.deleteRows('lift', [id]); if (!r) return; D.hist = (await engine.history.rows('lift')).slice(0, 40); await m.load(); await refresh();
-      toast({ message: r.toast, action: { label: 'Undo', run: async () => { await engine.history.undo(); D.hist = (await engine.history.rows('lift')).slice(0, 40); await m.load(); await refresh(); } } }); placeToast(); },
     quick: (n) => m.act.quick(+n).then((r) => { closeSheet(); return done(r); }),
     'vc.mic': () => { const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return; const r = new R(); r.lang = document.documentElement.lang || 'en-US'; r.onresult = (e) => { D.vc.text = e.results[0][0].transcript; D.vcHit = parseVoice(D.vc.text, m.live()); redrawSheet(); }; try { r.start(); } catch { /* already listening */ } },
     'vc.go': async () => { const t = (D.vc && D.vc.text) || ''; D.vcHit = parseVoice(t, m.live()); const r = await m.act.voice(t); if (D.vcHit) { D.vc.text = ''; closeSheet(); } await done(r); },

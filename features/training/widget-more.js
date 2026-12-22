@@ -1,7 +1,5 @@
 // The device side of the logger and the newer controls: the rest-over beep (TRN-074), keeping the screen awake in a guided session (TRN-126),
-// the day being logged, delete a set, remove for good, ending a session, deleting history rows, the full backup, and keeping toasts off an open sheet.
-import { placeToast } from '../toast-place.js';
-import { toast } from '../../core/ui/toast.js';
+// the day being logged, delete a set, remove for good, ending a session, the full backup, and keeping toasts off an open sheet.
 import { daysBetween } from '../../engines/time/civil.js';
 
 // x: {m, D, engine, say, done, show, redraw, closeSheet, refresh, sheetName, download}
@@ -34,7 +32,6 @@ export function installMore({ m, D, engine, say, done, show, redraw, closeSheet,
     layer.style.bottom = Math.min(h, room) + 'px';
   }
   async function open(date) { closeSheet(); D.ck = null; await m.act.openDate(date); await refresh(); }
-  const hist = async () => { if (sheetName() === 'history') await show('history'); };
   async function endNow() { closeSheet(); const r = await m.act.endSession(); await done(r); }
   const acts = {
     'day.open': (d) => open(d), 'day.go': () => open(D.dayPick || m.state.date), 'day.today': () => open(null),
@@ -45,8 +42,6 @@ export function installMore({ m, D, engine, say, done, show, redraw, closeSheet,
     'fl.add': async () => { const r = await m.act.addSet(); m.resetGuided(); await done(r); },
     'fl.end': async () => { if (!m.state.saved && m.anyDone()) return show('endconfirm'); return endNow(); },
     'fl.end.force': endNow,
-    'hist.rm': async (a) => { const i = a.indexOf('|'), table = a.slice(0, i), r = await engine.history.deleteRows(table, [a.slice(i + 1)]); if (!r) return; await m.load(); await hist(); await refresh();
-      toast({ message: r.toast, action: { label: 'Undo', run: async () => { await engine.history.undo(); await m.load(); await hist(); await refresh(); } } }); placeToast(); clearOfSheet(); },
     'bk.x': async () => { const b = await m.day.exportBackup(); download(b.text, b.filename); D.csvRes = b.count + ' records saved as ' + b.filename; redraw(); },
     'bk.restore': async () => { const r = D.restore; D.restore = null; closeSheet(); if (!r) return; const n = await m.day.restoreBackup(r.records); await refresh(); say({ msg: n + ' records restored', noUndo: true }); },
   };

@@ -3,10 +3,10 @@
 // count the same way; writes, events and the other tools stay in the engine. The one read that wrote (restoring the rests dropped finished timers from the device) is
 // here without the write: engine-tools.js still does it when the full app loads.
 import { addDays } from '../time/civil.js';
-import { buildPlan } from './plan.js';
+import { buildPlanCore } from './plan-core.js';
 import { sortLifts, lastExerciseLog, lastTimeText } from './history-core.js';
 import { readinessFor, dayName } from './checkin-core.js';
-import { nextSession, stallCount } from './progression-core.js';
+import { nextSession as nextCore, stallCount } from './progression-core.js';
 import { normalizeRemovals, warmupDone, orderKey, applyOrder, workoutSetFor, periodCardioNote, hasPeriodMode } from './planmeta-read.js';
 import { restoreRests } from './rest-core.js';
 import { LIVE_KEY, REST_KEY } from './session-core.js';
@@ -15,8 +15,9 @@ export const workoutId = (date, mode, day) => `${date}:${mode}:${day}`;
 const clean = (m) => Object.fromEntries(Object.entries(m || {}).filter(([, v]) => v != null));
 const owner = (o) => (o && o.owner ? { owner: o.owner, source: 'server' } : {});
 
-// deps: {store, today: () => 'YYYY-MM-DD', historyDays?: 400, unitFor?: (exerciseId) => 'kg'|'lb', kv?}
-export function createRead({ store, today, historyDays = 400, unitFor = () => 'kg', kv = null }) {
+// deps: {store, today: () => 'YYYY-MM-DD', historyDays?: 400, unitFor?: (exerciseId) => 'kg'|'lb', kv?, buildPlan?, nextSession?}
+// buildPlan and nextSession: the first paint's (plan-core.js: no warm-up rounds or notes; progression-core.js: the default rule) unless the full ones are passed (engine.js passes plan.js and progression.js)
+export function createRead({ store, today, historyDays = 400, unitFor = () => 'kg', kv = null, buildPlan = buildPlanCore, nextSession = nextCore }) {
   let planCache = null, planKey = null;
   const doc = (id, o) => store.get({ kind: 'trainingPlan', id, owner: o && o.owner }, o && o.owner ? { owner: o.owner, source: 'server' } : undefined);
   async function lifts(o = {}) { const from = addDays(o.today || today(), -(o.days || historyDays)); return sortLifts(await store.query('workouts', [['date', '>=', from]], owner(o))); }

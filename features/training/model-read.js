@@ -47,7 +47,7 @@ export function trainingReaders({ engine, deps, kv, today, now, profile, units, 
     const cardio = (await engine.cardio.list({ days: 1 })).filter((c) => c.date === date);
     const live = await engine.live.read(), lst = startState(live, { profileId: deps.profileId || 'me', date, day: dn, now: now() });
     const saved = !!(rec && rec.sessions && rec.sessions.length);
-    const warmItems = (resolved && plan.engine.warmupFor(date, dn, 1) && plan.engine.warmupFor(date, dn, 1).items) || WARM_DEFAULT;
+    const warmItems = (resolved && plan.engine.warmItems(date, dn)) || WARM_DEFAULT;
     S = { mode, periodNote: mode === 'period' ? engine.period.cardioNote(profile, dn) : '', date, day: dn, planDay, swappedFrom: swapped, restDay: rest, planName: useAsg ? asg.name : titleOf(sched, rest), assigned: asg ? { by: asg.by, name: asg.name, on: useAsg } : null, sched, ex, cur: 0, checkin: ck, readiness: rd, saved, savedAt: saved ? hhmm(rec.sessions[rec.sessions.length - 1].endedAt) : '',
       startedAt: saved ? Date.parse(rec.sessions[rec.sessions.length - 1].startedAt) : (live && live.date === date ? live.startedAt : null), live: lst.state, rest: { on: false }, cardio, guided: !!(live && live.floor && live.date === date && !saved),
       warm: warmItems.map((t) => [t, warmDone.has(String(t))]), meta, dur: saved ? rec.sessionDurationSec : 0, persisted: !!rec };

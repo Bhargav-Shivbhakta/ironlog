@@ -2,6 +2,8 @@
 // Pure logic lives in the sibling modules; this file only reads, writes and announces.
 // Kinds used: workouts (fixed id `${date}:${mode}:${day}`), checkins (fixed id = date), cardio (random), trainingPlan (fixed: 'plan','overrides','custom').
 import { createRead, workoutId } from './read.js';
+import { buildPlan } from './plan.js';
+import { nextSession } from './progression.js';
 import { moreReads } from './read-more.js';
 import { addDays } from '../time/civil.js';
 import { priorSets, prFor, strengthSeries } from './history.js';
@@ -34,7 +36,7 @@ export function createTraining({ store: rawStore, bus, today, now = Date.now, un
   for (const w of ['create', 'update', 'softDelete', 'hardDelete', 'restore']) if (typeof rawStore[w] === 'function') store[w] = (...a) => { qcache.clear(); memo = null; return rawStore[w](...a); };
   const uf = unitFor || (() => unit);
   // the reads of today's first screen live in read.js (the peek uses the same ones)
-  const { lifts, workout, plan, dayFor, checkin, lastTime, progression, readiness, custom } = createRead({ store, today, historyDays, unitFor: uf });
+  const { lifts, workout, plan, dayFor, checkin, lastTime, progression, readiness, custom } = createRead({ store, today, historyDays, unitFor: uf, buildPlan, nextSession });
   const { records, streak } = moreReads({ store, today, lifts });
   const emit = (type, data) => bus && bus.emit(type, data);
   // the partner's records are read from the server (a cold device cache would answer with nothing)

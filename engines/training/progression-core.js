@@ -1,4 +1,5 @@
 // progression.js: the part that first-paint code needs, kept in its own file so a first paint does not carry the rest of the module (the original re-exports it).
+// nextSession here knows the default 'double' rule and the two deloads (low readiness, stalls); the linear, percent1rm and rpe rules are passed in by progression.js.
 import { countedSets, bestE1rm, roundTo } from './sets-core.js';
 import { lastExerciseLog } from './history-core.js';
 export const stepFor = (unit) => (unit === 'kg' ? 2.5 : 5);
@@ -18,7 +19,8 @@ export function lastWork(lifts, ex, beforeDate) {
 }
 export const fill = (n, weight, reps) => Array.from({ length: n }, () => ({ weight, reps, type: 'working' }));
 
-export function nextSession(lifts, ex, opts = {}) {
+// modes: the other rules by name (progression.js MODES); without them every mode is the default 'double' rule, which is all the first paint asks for
+export function nextSession(lifts, ex, opts = {}, modes = null) {
   const { mode = 'double', unit = 'kg', beforeDate, readiness = null } = opts;
   const step = stepFor(unit), nSets = ex.sets || 3, lo = ex.repMin || 8, hi = ex.repMax || 12;
   const prev = lastWork(lifts, ex, beforeDate);
@@ -37,26 +39,7 @@ export function nextSession(lifts, ex, opts = {}) {
     const dw = roundTo(top * 0.9, step / 2);
     return { weight: dw, reps: lo, sets: fill(nSets, dw, lo), action: 'deload', reason: 'No progress in ' + opts.stalls + ' sessions: take about 10% off and build back up.' };
   }
-  if (mode === 'linear') {
-    const ok = prev.sets.length >= nSets && prev.sets.every((s) => s.reps >= lo && s.weight >= top * 0.999);
-    return ok ? up(top + step, 'You hit ' + nSets + '×' + lo + ' at ' + top + ' ' + unit + '. Add ' + step + ' ' + unit + '.') : hold('Not every set reached ' + lo + ' reps. Repeat ' + top + ' ' + unit + '.', lo);
-  }
-  if (mode === 'percent1rm') {
-    const best = bestE1rm(prev.sets);
-    const pct = opts.pct ?? 0.75;
-    if (best == null) return hold('Reps were too high to estimate a max. Keep ' + top + ' ' + unit + '.', lo);
-    const w = roundTo(best * pct, step / 2);
-    const why = 'Estimated max ' + best + ' ' + unit + ': ' + Math.round(pct * 100) + '% is ' + w + ' ' + unit + '.';
-    return w > top ? up(w, why) : { weight: w, reps: lo, sets: fill(nSets, w, lo), action: 'hold', reason: why };
-  }
-  if (mode === 'rpe') {
-    const target = opts.targetRpe ?? 8, rated = atTop.filter((s) => s.rpe != null);
-    if (!rated.length) return hold('No effort rating last time. Keep ' + top + ' ' + unit + ' and rate your sets.', lo);
-    const avg = rated.reduce((a, s) => a + s.rpe, 0) / rated.length;
-    if (avg <= target - 1) return up(top + step, 'Last time felt like RPE ' + avg + ', target ' + target + '. Add ' + step + ' ' + unit + '.');
-    if (avg > target + 1) { const w = roundTo(top - step, step / 2); return { weight: w, reps: lo, sets: fill(nSets, w, lo), action: 'deload', reason: 'Last time felt like RPE ' + avg + ', target ' + target + '. Take ' + step + ' ' + unit + ' off.' }; }
-    return hold('Last time felt like RPE ' + avg + ', right on target. Keep ' + top + ' ' + unit + '.', Math.min(hi, Math.max(...atTop.map((s) => s.reps))));
-  }
+  if (modes && modes[mode]) return modes[mode]({ prev, top, atTop, hold, up, step, unit, nSets, lo, hi, opts });       // linear, percent1rm, rpe: progression.js
   // double progression (default): all sets at the top weight reached the top of the range -> heavier, back to the bottom of the range
   const tip = nextTimeTip(prev.sets.map((s) => [s.weight, s.reps]), hi, unit);
   if (tip.hitTop) return up(top + step, 'You hit ' + hi + ' reps on every set at ' + top + ' ' + unit + '. Add ' + step + ' ' + unit + '.');

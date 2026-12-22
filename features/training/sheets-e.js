@@ -25,7 +25,7 @@ export function exinfo(m, D) {
     : `<p class="tip" style="padding:0">${ic('image')}<span>Pictures are off.</span></p>${btn('media|1', 'Show pictures', 'btn--neutral', 'image')}`;
   const b = `<p class="wsub" style="font-size:var(--type-subhead-size)">${esc(lib.label(x))} · ${esc(cap(x.level))}${x.mechanic ? ' · ' + esc(x.mechanic) : ''}</p>${pics}` +
     `<p class="lh">How to</p><p class="how">${esc(x.how)}</p>` + (x.secondary.length ? `<p class="wsub">Also works: ${esc(x.secondary.map(cap).join(', '))}</p>` : '');
-  return { t: x.name, sub: lib.label(x), b, f: (e ? btn('pick.go|' + x.id, 'Swap in for ' + e.name, 'btn--primary btn--block', 'arrow-left-right') : '') + btn('lib.add|' + x.id, 'Add to today', 'btn--neutral btn--block', 'plus') };
+  return { t: x.name, sub: lib.label(x), b, f: (e ? btn('pick.go|' + x.id, 'Swap in for ' + esc(e.name), 'btn--primary btn--block', 'arrow-left-right') : '') + btn('lib.add|' + x.id, 'Add to today', 'btn--neutral btn--block', 'plus') };
 }
 export function equipment(m, D) {
   const own = new Set(D.eq), on = (k) => own.has(k);

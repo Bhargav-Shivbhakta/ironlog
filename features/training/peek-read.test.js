@@ -50,3 +50,13 @@ test('Wide and Tall: the extras (streak, goals) come from the same reads', async
   const mk = (s) => ({ get state() { return s; }, ...viewOf(() => s, { now: x.now }) }); assert.equal(wide.bodyWT(mk(S), 'W'), wide.bodyWT(mk(f), 'W')); assert.equal(wide.bodyWT(mk(S), 'T'), wide.bodyWT(mk(f), 'T'));
   assert.equal(widgetBody(mk(S), 'L', 'precision'), core(mk(S), 'L', 'precision', null));
 });
+test('one file per size: each size file draws what the full widget draws, and the peek loads only that file', async () => {
+  const x = await make(), S = x.model.state, m = { get state() { return S; }, ...viewOf(() => S, { now: x.now }) };
+  const [s, md, l] = await Promise.all([import('./widget-views-s.js'), import('./widget-views-m.js'), import('./widget-views-l.js')]);
+  for (const look of ['precision', 'almanac', 'daylight']) assert.equal(s.bodyS(m, look), widgetBody(m, 'S', look));
+  assert.match(s.bodyS(m, 'almanac'), /exercises today/); assert.doesNotMatch(s.bodyS(m, 'precision'), /exercises today/);
+  assert.equal(md.bodyM(m), widgetBody(m, 'M', 'precision')); assert.equal(l.bodyL(m), widgetBody(m, 'L', 'precision'));
+  for (const sz of ['S', 'M', 'L', 'W', 'T']) assert.equal(s.headTools(m, sz), headTools(m, sz)); assert.equal(typeof l.fit, 'function'); assert.equal(s.fit, undefined);
+  const src = (await import('node:fs')).readFileSync(new URL('./peek.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /^import .*widget-views-(core|s|m|l|wide)|^import .*plan\.js|^import .*progression\.js/m, 'the peek imports no view file and no full maths at once');
+});
