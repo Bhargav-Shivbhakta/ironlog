@@ -1,0 +1,2 @@
+request: perf-lt-mxygctlz by builder
+FAIL 1s #1 node tools/release/build.js --out dist-nm --no-budget --no-minify >/dev/null && node tools/perf/longtasks.js --root dist-nm --runs 1 --min 45

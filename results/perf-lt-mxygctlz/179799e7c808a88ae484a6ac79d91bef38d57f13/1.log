@@ -1,0 +1,5 @@
+$ node tools/release/build.js --out dist-nm --no-budget --no-minify >/dev/null && node tools/perf/longtasks.js --root dist-nm --runs 1 --min 45
+Build failed with 1 error:
+doors/app-entry.js:18:200: ERROR: Could not resolve "../features/training/laptop.js"
+
+
