@@ -1,0 +1,2 @@
+request: todaycss-shotdiff-mxywotn8 by builder
+FAIL 1701s #1 node tools/release/build.js --no-budget --out /tmp/after > /tmp/b1.log 2>&1; tail -1 /tmp/b1.log; git show HEAD~1:features/today/today.css > features/today/today.css; rm features/today/today-layout.css; git show HEAD~1:tools/release/build.js > tools/release/build.js; node tools/release/build.js --no-budget --out /tmp/before > /tmp/b2.log 2>&1; tail -1 /tmp/b2.log; node tools/perf/shotdiff.js /tmp/before /tmp/after --themed today,training,todo,schedule,diet --shots $CI_SHOTS
