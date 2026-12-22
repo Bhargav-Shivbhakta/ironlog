@@ -1,0 +1,2 @@
+request: l1222c-race-keys-mxy93dkk by builder
+PASS 144s #1 node tools/release/build.js > /dev/null 2>&1; node tools/test/launch1222/probe2.js dist $CI_SHOTS race,keys
