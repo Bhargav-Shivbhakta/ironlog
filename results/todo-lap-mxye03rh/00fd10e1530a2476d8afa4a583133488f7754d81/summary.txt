@@ -1,0 +1,91 @@
+request: todo-lap-mxye03rh by builder
+PASS 65s #1 node features/todo/lap-check.js
+FAIL 87s #2 node features/todo/door-check.js
+    FAIL app/todo/index.html 1440: locator.click: Timeout 4000ms exceeded.
+    FAIL app/index.html?widgets=todo:L 390: locator.click: Timeout 4000ms exceeded.
+    FAIL app/index.html?widgets=todo:L 1440: locator.click: Timeout 4000ms exceeded.
+FAIL 123s #3 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page app/todo/index.html --widths 390,1440
+    FAIL precision 390 | daily  0 taps | Door: add a task (type, Return) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: tick a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: move a task to tomorrow | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: delete a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: give a task to the partner | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Door: open New task and cancel it | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Door: open Search and close it | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Door: add a task with all details (More details, name, Add task) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Door: turn reminders on (More, Settings, switch) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: add a task (type, Return) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: tick a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: move a task to tomorrow | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: delete a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: give a task to the partner | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Door: open New task and cancel it | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Door: open Search and close it | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Door: add a task with all details (More details, name, Add task) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Door: turn reminders on (More, Settings, switch) | locator.click: Timeout 3000ms exceeded.
+FAIL 136s #4 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page 'app/index.html?widgets=todo:L' --widths 390,1440
+    FAIL precision 390 | daily  0 taps | Door: add a task (type, Return) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: tick a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: move a task to tomorrow | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: delete a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: give a task to the partner | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Door: open New task and cancel it | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Door: open Search and close it | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Door: add a task with all details (More details, name, Add task) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Door: turn reminders on (More, Settings, switch) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: add a task (type, Return) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: tick a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: move a task to tomorrow | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: delete a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: give a task to the partner | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Door: open New task and cancel it | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Door: open Search and close it | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Door: add a task with all details (More details, name, Add task) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Door: turn reminders on (More, Settings, switch) | locator.click: Timeout 3000ms exceeded.
+FAIL 26s #5 node tools/test/ui-check.js app/todo/index.html --widths 1440,1024 --larger
+    FAIL targets: 32x32 Collapse sidebar
+    FAIL targets: 236x32 Today [nav|today]
+    FAIL targets: 236x32 Search [hn.spot]
+    FAIL targets: 236x30 Plan [hn.fold|Plan]
+    FAIL targets: 236x32 To-Do [open|todo]
+    FAIL targets: 236x32 Schedule [open|schedule]
+    FAIL targets: 236x32 Calendar [open|calendar]
+    FAIL targets: 236x32 Clock [open|clock]
+    FAIL targets: 236x32 Notes [open|notes]
+    FAIL targets: 236x30 Health [hn.fold|Health]
+    FAIL targets: 32x32 Collapse sidebar
+    FAIL targets: 16x4 Weather [weather.open]
+    FAIL targets: 236x32 Today [nav|today]
+    FAIL targets: 236x32 Search [hn.spot]
+    FAIL targets: 236x30 Plan [hn.fold|Plan]
+    FAIL targets: 236x32 To-Do [open|todo]
+    FAIL targets: 236x32 Schedule [open|schedule]
+    FAIL targets: 236x32 Calendar [open|calendar]
+    FAIL targets: 236x32 Clock [open|clock]
+    FAIL targets: 236x32 Notes [open|notes]
+    FAIL targets: 32x32 Collapse sidebar
+    FAIL targets: 236x32 Today [nav|today]
+    FAIL targets: 236x32 Search [hn.spot]
+    FAIL targets: 236x30 Plan [hn.fold|Plan]
+    FAIL targets: 236x32 To-Do [open|todo]
+    FAIL targets: 236x32 Schedule [open|schedule]
+    FAIL targets: 236x32 Calendar [open|calendar]
+    FAIL targets: 236x32 Clock [open|clock]
+    FAIL targets: 236x32 Notes [open|notes]
+    FAIL targets: 236x30 Health [hn.fold|Health]
+    FAIL targets: 32x32 Collapse sidebar
+    FAIL targets: 16x4 Weather [weather.open]
+    FAIL targets: 236x32 Today [nav|today]
+    FAIL targets: 236x32 Search [hn.spot]
+    FAIL targets: 236x30 Plan [hn.fold|Plan]
+    FAIL targets: 236x32 To-Do [open|todo]
+    FAIL targets: 236x32 Schedule [open|schedule]
+    FAIL targets: 236x32 Calendar [open|calendar]
+    FAIL targets: 236x32 Clock [open|clock]
+    FAIL targets: 236x32 Notes [open|notes]
+PASS 54s #6 LOOK=precision THEME=dark STATES=default WIDTHS=1440 node tools/test/buttons.js app/todo/index.html
+FAIL 7s #7 node --test engines/todo/test/*.test.js features/todo/*.test.js features/integration/*.test.js; node tools/release/build.js
