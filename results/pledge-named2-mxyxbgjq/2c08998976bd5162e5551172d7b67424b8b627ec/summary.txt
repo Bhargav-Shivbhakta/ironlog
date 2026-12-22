@@ -1,0 +1,33 @@
+request: pledge-named2-mxyxbgjq by builder
+TIMEOUT 1200s #1 firestore + storage rules (emulator)
+PASS 728s #2 node tools/test/clock-pledge-chores-launch.js > /tmp/c.log 2>&1; c=$?; grep -iE "referee|FAIL|^PASS" /tmp/c.log | tail -30 | sed "s/^/error: /"; [ $c = 0 ]
+    error: PASS laptop clock: a reminder opens beside the list
+    error: PASS laptop clock: the reminder sits in the page, not over it
+    error: PASS laptop clock: the inspector survives a redraw
+    error: PASS laptop clock: Escape closes it
+    error: PASS laptop clock: the sidebar clock line is gone (A16)
+    error: PASS laptop clock: no JS errors
+    error: PASS laptop pledge: today reads cleanly
+    error: PASS laptop pledge: pledges reads cleanly
+    error: PASS laptop pledge: recap reads cleanly
+    error: PASS laptop pledge: partner reads cleanly
+    error: PASS laptop pledge: the pledge page opens
+    error: PASS laptop pledge: a switch works on the page
+    error: PASS laptop pledge: Done goes back
+    error: PASS laptop pledge: recap goes to the earlier week
+    error: PASS laptop pledge: no JS errors
+    error: PASS laptop chores: today reads cleanly
+    error: PASS laptop chores: all reads cleanly
+    error: PASS laptop chores: fair reads cleanly
+    error: PASS laptop chores: history reads cleanly
+    error: PASS laptop chores: points reads cleanly
+    error: PASS laptop chores: "I have 30 min" shows a plan
+    error: PASS laptop chores: Clear drops the plan
+    error: PASS laptop chores: a chore opens beside the list
+    error: PASS laptop chores: the chore sits in the page, not over it
+    error: PASS laptop chores: Edit is a side panel, as drawn
+    error: PASS laptop chores: select several shows the bar
+    error: PASS laptop chores: Cancel clears it
+    error: PASS laptop chores: Edit and stats opens inside the frame, sidebar kept
+    error: PASS laptop chores: Back returns to History
+    error: PASS laptop chores: no JS errors
