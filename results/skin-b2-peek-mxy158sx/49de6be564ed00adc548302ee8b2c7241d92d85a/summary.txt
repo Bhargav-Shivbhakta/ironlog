@@ -1,0 +1,8 @@
+request: skin-b2-peek-mxy158sx by builder
+PASS 95s #1 DUMP=1 node tools/test/peek-compare.js skin --widths 1440 --sizes L,W,T 2>&1 | grep -v 'open tag' | cut -c1-600
+    FAIL  skin L 1440px precision light  pixels {"px":357,"box":[19,24,336,422]}
+    FAIL  skin L 1440px precision dark  pixels {"px":353,"box":[19,25,336,422]}
+    FAIL  skin W 1440px precision light  pixels {"px":704,"box":[19,25,707,422]}
+    FAIL  skin T 1440px precision light  pixels {"px":2705,"box":[1,1,358,856]}
+    FAIL  skin T 1440px precision dark  pixels {"px":2703,"box":[1,1,358,856]}
+    FAIL  skin T 1440px daylight dark  pixels {"px":1217,"box":[16,18,353,403]}
