@@ -1,0 +1,4 @@
+$ node features/calendar/check/parity.js > /tmp/o.txt 2>&1; s=$?; grep -E '^FAIL' /tmp/o.txt | cut -c1-400; grep -cE '^PASS' /tmp/o.txt | sed 's/^/FAIL passes: /'; exit $s
+FAIL passes: 36
+
+
