@@ -1,0 +1,45 @@
+request: g18-final-mxyj8005 by builder
+PASS 103s #1 firestore + storage rules (emulator)
+PASS 48s #2 node tools/test/training-taps.js tools/test/jobs/grocery-s.json --page "features/grocery/dev.html?widgets=grocery:S" --widths 390,820,1440
+PASS 28s #3 node tools/test/training-taps.js tools/test/jobs/grocery-cook-s.json --page "features/grocery/dev.html?widgets=cook:S&hour=12" --widths 390,820,1440
+PASS 74s #4 node tools/test/training-taps.js tools/test/jobs/grocery-m.json --page "features/grocery/dev.html?widgets=grocery:M" --widths 390,820,1440
+PASS 27s #5 node tools/test/training-taps.js tools/test/jobs/grocery-cook-m.json --page "features/grocery/dev.html?widgets=cook:M&hour=12" --widths 390,820,1440
+PASS 143s #6 node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390,820,1440
+PASS 55s #7 node tools/test/training-taps.js tools/test/jobs/grocery-cook-l.json --page "features/grocery/dev.html?widgets=cook:L&hour=12" --widths 390,820,1440
+PASS 93s #8 node tools/test/training-taps.js tools/test/jobs/grocery-tall.json --page "features/grocery/dev.html?widgets=grocery:T" --widths 820,1440
+PASS 35s #9 node tools/test/training-taps.js tools/test/jobs/grocery-cook-tall.json --page "features/grocery/dev.html?widgets=cook:T&hour=12" --widths 820,1440
+PASS 93s #10 node tools/test/training-taps.js tools/test/jobs/grocery-wide.json --page "features/grocery/dev.html?widgets=grocery:W" --widths 820,1440
+PASS 42s #11 node tools/test/training-taps.js tools/test/jobs/grocery-cook-wide.json --page "features/grocery/dev.html?widgets=cook:W&hour=12" --widths 820,1440
+PASS 21s #12 node tools/test/training-taps.js tools/test/jobs/grocery-cook-dinner.json --page "features/grocery/dev.html?widgets=cook:L" --widths 390,820,1440
+PASS 41s #13 node tools/test/training-taps.js tools/test/jobs/grocery-products.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390,820,1440
+PASS 72s #14 node tools/test/training-taps.js tools/test/jobs/grocery-extras.json --page "features/grocery/dev.html?widgets=grocery:L&fake=1&on=receipts,ai,offers,photo" --widths 390,820,1440
+PASS 66s #15 node tools/test/training-taps.js tools/test/jobs/grocery-g10.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390,820,1440
+PASS 16s #16 node tools/test/training-taps.js tools/test/jobs/grocery-g10-cook.json --page "features/grocery/dev.html?widgets=cook:L&hour=12" --widths 390,820,1440
+PASS 199s #17 node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page "features/grocery/send-dev.html" --widths 390,820,1440
+PASS 100s #18 node tools/test/training-taps.js tools/test/jobs/grocery-laptop.json --page "features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12#grocery-list" --widths 1440,820
+PASS 34s #19 node tools/test/training-taps.js tools/test/jobs/grocery-family.json --page "features/grocery/family-dev.html" --widths 390,820,1440
+FAIL 670s #20 node tools/test/grocery-sheets-check.js --themes light,dark --looks precision,almanac,daylight
+    FAIL page:list | targets: 13x13 gi-urgent (fine pointer, 24 px)  [12x, e.g. light precision 820]
+    FAIL page:add | targets: 13x13 gi-urgent (fine pointer, 24 px)  [12x, e.g. light precision 820]
+    FAIL page:send | targets: 13x13 gi-urgent (fine pointer, 24 px)  [12x, e.g. light precision 820]
+    FAIL item | targets: 13x13 gi-urgent (fine pointer, 24 px)  [12x, e.g. light precision 820]
+    FAIL more | targets: 13x13 gi-urgent (fine pointer, 24 px)  [12x, e.g. light precision 820]
+    FAIL cappaste | targets: 13x13 gi-urgent (fine pointer, 24 px)  [12x, e.g. light precision 820]
+    FAIL capcheck | targets: 13x13 gi-urgent (fine pointer, 24 px)  [12x, e.g. light precision 820]
+FAIL 228s #21 node tools/test/grocery-sheets-check.js --larger --themes light --looks precision
+    FAIL page:list | targets: 13x13 gi-urgent (fine pointer, 24 px)  [4x, e.g. light precision 820]
+    FAIL page:add | targets: 13x13 gi-urgent (fine pointer, 24 px)  [4x, e.g. light precision 820]
+    FAIL page:send | targets: 13x13 gi-urgent (fine pointer, 24 px)  [4x, e.g. light precision 820]
+    FAIL item | targets: 13x13 gi-urgent (fine pointer, 24 px)  [4x, e.g. light precision 820]
+    FAIL more | targets: 13x13 gi-urgent (fine pointer, 24 px)  [4x, e.g. light precision 820]
+    FAIL cappaste | targets: 13x13 gi-urgent (fine pointer, 24 px)  [4x, e.g. light precision 820]
+    FAIL capcheck | targets: 13x13 gi-urgent (fine pointer, 24 px)  [4x, e.g. light precision 820]
+PASS 19s #22 node --test --test-concurrency=2 features/integration/*.test.js engines/grocery/test/*.test.js features/grocery/*.test.js features/view-only.test.js doors/*.test.js app/*.test.js src/migration/convert-grocery.test.js
+FAIL 3s #23 cd functions && npm test
+    not ok 15 - the server checks with the same rules the landing page ships (run tools/admin/sync-landing.js if this fails)
+    error: "ENOENT: no such file or directory, open '/home/runner/work/ironlog/ironlog/site/landing/config.js'"
+PASS 29s #24 node tools/release/build.js && node tools/perf/profile.js --root dist --only grocery --runs 3
+FAIL 39s #25 node tools/test/csp-check.js
+    FAIL app/help/index.html: boots and draws the shell under its CSP
+FAIL 52s #26 node tools/test/journeys.js
+    FAIL  J5  shopping trip: Finish trip in Grocery closes the To-Do trip task and asks to log the spend  (AUT-036: a spend is logged or asked for: PLG-AUT-9,AUT-033 | transactions 33 -> 33)

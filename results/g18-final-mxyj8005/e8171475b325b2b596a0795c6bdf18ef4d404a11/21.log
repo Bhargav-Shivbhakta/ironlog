@@ -1,0 +1,24 @@
+$ node tools/test/grocery-sheets-check.js --larger --themes light --looks precision
+done light precision 390
+done light precision 390 +Larger
+found: page:list | targets: 13x13 gi-urgent (fine pointer, 24 px)  [light precision 820]
+found: page:add | targets: 13x13 gi-urgent (fine pointer, 24 px)  [light precision 820]
+found: page:send | targets: 13x13 gi-urgent (fine pointer, 24 px)  [light precision 820]
+found: item | targets: 13x13 gi-urgent (fine pointer, 24 px)  [light precision 820]
+found: more | targets: 13x13 gi-urgent (fine pointer, 24 px)  [light precision 820]
+found: cappaste | targets: 13x13 gi-urgent (fine pointer, 24 px)  [light precision 820]
+found: capcheck | targets: 13x13 gi-urgent (fine pointer, 24 px)  [light precision 820]
+done light precision 820
+done light precision 820 +Larger
+done light precision 1440
+done light precision 1440 +Larger
+FAIL page:list | targets: 13x13 gi-urgent (fine pointer, 24 px)  [4x, e.g. light precision 820]
+FAIL page:add | targets: 13x13 gi-urgent (fine pointer, 24 px)  [4x, e.g. light precision 820]
+FAIL page:send | targets: 13x13 gi-urgent (fine pointer, 24 px)  [4x, e.g. light precision 820]
+FAIL item | targets: 13x13 gi-urgent (fine pointer, 24 px)  [4x, e.g. light precision 820]
+FAIL more | targets: 13x13 gi-urgent (fine pointer, 24 px)  [4x, e.g. light precision 820]
+FAIL cappaste | targets: 13x13 gi-urgent (fine pointer, 24 px)  [4x, e.g. light precision 820]
+FAIL capcheck | targets: 13x13 gi-urgent (fine pointer, 24 px)  [4x, e.g. light precision 820]
+244 screens checked; RESULT: FAIL (7 different findings)
+
+
