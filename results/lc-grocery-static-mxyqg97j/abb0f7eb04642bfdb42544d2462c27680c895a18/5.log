@@ -1,0 +1,39 @@
+$ node tools/test/launch/a17-tokens.js grocery --verbose
+info grocery: 446 kit tokens; 107 files scanned
+info grocery: var(--x) names not in design/tokens.css (app-local or kit-component vars; check they map to a token): v radius-m
+  9	features/grocery/shared.css
+  5	features/grocery/cook.css
+  5	features/grocery/shop.css
+  4	features/grocery/grocery.css
+  3	features/grocery/laptop.css
+  1	features/grocery/browse.css
+  features/grocery/browse.css:3 shadow: box-shadow: inset 0 0 0 2px var(--color-accent-ink)
+  features/grocery/cook.css:8 colour: background: color-mix(in srgb,var(--color-accent) 7%,var(--color-surfa
+  features/grocery/cook.css:28 shadow: box-shadow: inset 0 1px 0 var(--color-line)
+  features/grocery/cook.css:35 colour: background: color-mix(in srgb,var(--color-ink) 6%,var(--color-surface)
+  features/grocery/cook.css:45 colour: background: color-mix(in srgb,var(--color-accent) 7%,var(--color-surfa
+  features/grocery/cook.css:60 font: font: 600 calc(1.5rem * var(--text-scale))/1.2 var(--font-display)!imp
+  features/grocery/grocery.css:23 shadow: box-shadow: 0 0 0 1px var(--color-line)
+  features/grocery/grocery.css:27 shadow: box-shadow: 0 0 0 1px var(--color-line)
+  features/grocery/grocery.css:33 shadow: box-shadow: inset 0 1px 0 var(--color-line)
+  features/grocery/grocery.css:36 shadow: box-shadow: inset 0 1px 0 var(--color-line)
+  features/grocery/laptop.css:58 shadow: box-shadow: inset 3px 0 0 var(--color-graphic)
+  features/grocery/laptop.css:116 shadow: box-shadow: inset 3px 0 0 var(--color-graphic)
+  features/grocery/laptop.css:166 shadow: box-shadow: inset 0 0 0 1px var(--color-graphic)
+  features/grocery/shared.css:21 font: font: 400 calc(0.9375rem * var(--text-scale))/1.3 var(--font-sans)
+  features/grocery/shared.css:23 colour: background: color-mix(in srgb,var(--color-ink) 5%,var(--color-fill))
+  features/grocery/shared.css:24 shadow: box-shadow: inset 0 0 0 1px var(--color-line-strong)
+  features/grocery/shared.css:33 colour: background: color-mix(in srgb,var(--color-accent-ink) 6%,var(--color-s
+  features/grocery/shared.css:54 shadow: box-shadow: 0 0 0 1px var(--color-line)
+  features/grocery/shared.css:65 font: font: 700 calc(1.375rem * var(--text-scale))/1.2 var(--font-display)
+  features/grocery/shared.css:66 font: font: 400 calc(1.5rem * var(--text-scale))/1.2 var(--font-serif)
+  features/grocery/shared.css:78 colour: background: color-mix(in srgb,var(--color-danger) 8%,transparent)
+  features/grocery/shared.css:81 colour: background: color-mix(in srgb,var(--color-danger) 10%,var(--color-surf
+  features/grocery/shop.css:32 font: font: 12pt/1.5 var(--font-sans)
+  features/grocery/shop.css:32 colour: color: black
+  features/grocery/shop.css:32 colour: background: white
+  features/grocery/shop.css:33 font size: font-size: 18pt
+  features/grocery/shop.css:33 font size: font-size: 13pt
+FAIL grocery: hand-written design values 27 {"shadow":11,"colour":9,"font":5,"font size":2}
+
+
