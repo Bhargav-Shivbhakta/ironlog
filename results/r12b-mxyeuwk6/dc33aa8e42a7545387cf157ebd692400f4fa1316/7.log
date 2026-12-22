@@ -1,0 +1,304 @@
+$ for f in today-shell today-taps today-settings today-pages; do echo == $f; node tools/test/$f.js || echo FAILED $f; done
+== today-shell
+laptop 1440
+  ok   brand click collapses the sidebar (256 -> 60 px)
+  ok   collapsed is remembered after a reload
+  ok   brand click opens it again
+  ok   brand double click reloads, sidebar unchanged
+  ok   sidebar clock shows the time (8:10AM)
+  ok   and ticks to the next minute (8:10AM -> 8:11AM)
+  ok   the clock opens Clock
+  ok   Ctrl K: Search, cursor in the box
+  ok   search "milk" finds the Grocery product
+  ok   typing keeps the cursor and the words
+  ok   a result opens its app
+  ok   Ctrl Shift N opens Add
+  ok   full screen button enters full screen
+  ok   and leaves it
+  ok   close window: closed, or a plain message when the browser keeps the tab
+  ok   sidebar weather card: Weather · set your place
+  ok   no server: city search says it is not switched on, and offers latitude and longitude
+  ok   no server: the forecast says it is not switched on (no made-up numbers)
+  ok   forecast shows the temperature
+  ok   °F: 64°
+  ok   set as default location
+  ok   a second city shows its own forecast
+  ok   Cancel changes nothing
+  ok   Remove this city
+  ok   banner line: 18° Partly cloudy · Sample City With A Rather Long Name Indeed · Soft light, slow start
+  ok   weather off: no line in the banner, card says off
+  ok   weather on again: the line is back
+  ok   JS errors: none
+phone 390 precision light
+  ok   no control cut off on any page
+  ok   44 px targets and contrast on every page
+  ok   JS errors: none
+phone 390 precision dark
+  ok   no control cut off on any page
+  ok   44 px targets and contrast on every page
+  ok   JS errors: none
+phone 390 almanac light
+  ok   no control cut off on any page
+  ok   44 px targets and contrast on every page
+  ok   JS errors: none
+phone 390 almanac dark
+  ok   no control cut off on any page
+  ok   44 px targets and contrast on every page
+  ok   JS errors: none
+phone 390 daylight light
+  ok   no control cut off on any page
+  ok   44 px targets and contrast on every page
+  ok   JS errors: none
+phone 390 daylight dark
+  ok   no control cut off on any page
+  ok   44 px targets and contrast on every page
+  ok   JS errors: none
+long content and keyboard
+  ok   long names in Search stay inside the screen (0 rows)
+  FAIL normal text with long content: every page fits
+  FAIL Larger text with long content: every page fits
+  ok   Tab reaches banner tools, weather, person, dots, the tabs and Profile (person.menu, lay.edit, banner.menu, weather.open, open, dots, nav, hn.me, BODY)
+  ok   Enter opens the Weather sheet
+  ok   Escape closes it
+  ok   keyboard: Edit, Add, + adds a widget
+  ok   JS errors: none
+2 failed
+FAILED today-shell
+== today-taps
+precision phone {"person":"Showing Alex. Switch person","bannerMenu":"Banner options","bannerSheet":true,"edit":"Edit Today","editOn":true}
+precision tablet {"person":"Showing Alex. Switch person","bannerMenu":"Banner options","bannerSheet":true,"edit":"Edit Today","editOn":true}
+precision laptop {"person":"Showing Alex. Switch person","bannerMenu":"Banner options","bannerSheet":true,"edit":"Edit Today","editOn":true}
+almanac phone {"person":"Good morning, Alex. Showing Alex; switch person","bannerMenu":"n/a","edit":"n/a","barEdit":"Edit Today","editOn":true}
+almanac tablet {"person":"Good morning, Alex. Showing Alex; switch person","bannerMenu":"n/a","edit":"n/a","barEdit":"Edit Today","editOn":true}
+almanac laptop {"person":"Good morning, Alex. Showing Alex; switch person","bannerMenu":"n/a","edit":"n/a","barEdit":"Edit Today","editOn":true}
+daylight phone {"person":"Showing Alex. Switch person","bannerMenu":"Banner options","bannerSheet":true,"edit":"Edit Today","editOn":true}
+daylight tablet {"person":"Showing Alex. Switch person","bannerMenu":"Banner options","bannerSheet":true,"edit":"Edit Today","editOn":true}
+daylight laptop {"person":"Showing Alex. Switch person","bannerMenu":"Banner options","bannerSheet":true,"edit":"Edit Today","editOn":true}
+== today-settings
+ ok  390 light: the appearance is set before the app starts
+ ok  390 light today: contrast (34 texts)
+ ok  390 light settings: contrast (22 texts)
+ ok  390 light set.account: opens its sheet
+ ok  390 light set.account: contrast (13 texts)
+ ok  390 light set.sharing: opens its sheet
+ ok  390 light set.sharing: contrast (15 texts)
+ ok  390 light banner.menu: opens its sheet
+ ok  390 light banner.menu: contrast (7 texts)
+ ok  390 light weather.open: opens its sheet
+ ok  390 light weather.open: contrast (8 texts)
+ ok  390 light set.display: opens its sheet
+ ok  390 light set.display: contrast (19 texts)
+ ok  390 light set.automations: opens its sheet
+ ok  390 light set.automations: contrast (21 texts)
+ ok  390 light set.notify: opens its sheet
+ ok  390 light set.notify: contrast (18 texts)
+ ok  390 light set.voice: opens its sheet
+ ok  390 light set.voice: contrast (13 texts)
+ ok  390 light set.icons: opens its sheet
+ ok  390 light set.icons: contrast (24 texts)
+ ok  390 light set.install: opens its sheet
+ ok  390 light set.install: contrast (5 texts)
+ ok  390 light set.about: opens its sheet
+ ok  390 light set.about: contrast (13 texts)
+ ok  390 light switch person: contrast (9 texts)
+ ok  390 light: the other person's Today is showing
+ ok  390 light their today: contrast (26 texts)
+ ok  390 light: back to my own
+ FAIL 390 light: Sign out shows sign-in with Create account
+ ok  390 light sign in: contrast (7 texts)
+ ok  390 light: no JS errors 
+ ok  390 dark: the appearance is set before the app starts
+ ok  390 dark today: contrast (34 texts)
+ ok  390 dark settings: contrast (22 texts)
+ ok  390 dark set.account: opens its sheet
+ ok  390 dark set.account: contrast (13 texts)
+ ok  390 dark set.sharing: opens its sheet
+ ok  390 dark set.sharing: contrast (15 texts)
+ ok  390 dark banner.menu: opens its sheet
+ ok  390 dark banner.menu: contrast (7 texts)
+ ok  390 dark weather.open: opens its sheet
+ ok  390 dark weather.open: contrast (8 texts)
+ ok  390 dark set.display: opens its sheet
+ ok  390 dark set.display: contrast (19 texts)
+ ok  390 dark set.automations: opens its sheet
+ ok  390 dark set.automations: contrast (21 texts)
+ ok  390 dark set.notify: opens its sheet
+ ok  390 dark set.notify: contrast (18 texts)
+ ok  390 dark set.voice: opens its sheet
+ ok  390 dark set.voice: contrast (13 texts)
+ ok  390 dark set.icons: opens its sheet
+ ok  390 dark set.icons: contrast (24 texts)
+ ok  390 dark set.install: opens its sheet
+ ok  390 dark set.install: contrast (5 texts)
+ ok  390 dark set.about: opens its sheet
+ ok  390 dark set.about: contrast (13 texts)
+ ok  390 dark switch person: contrast (9 texts)
+ ok  390 dark: the other person's Today is showing
+ ok  390 dark their today: contrast (26 texts)
+ ok  390 dark: back to my own
+ FAIL 390 dark: Sign out shows sign-in with Create account
+ ok  390 dark sign in: contrast (7 texts)
+ ok  390 dark: no JS errors 
+ ok  1440 light: the appearance is set before the app starts
+ ok  1440 light today: contrast (101 texts)
+ ok  1440 light settings: contrast (46 texts)
+ ok  1440 light set.account: opens its sheet
+ ok  1440 light set.account: contrast (13 texts)
+ ok  1440 light set.sharing: opens its sheet
+ ok  1440 light set.sharing: contrast (15 texts)
+ ok  1440 light banner.menu: opens its sheet
+ ok  1440 light banner.menu: contrast (7 texts)
+ ok  1440 light weather.open: opens its sheet
+ ok  1440 light weather.open: contrast (8 texts)
+ ok  1440 light set.display: opens its sheet
+ ok  1440 light set.display: contrast (19 texts)
+ ok  1440 light set.automations: opens its sheet
+ ok  1440 light set.automations: contrast (24 texts)
+ ok  1440 light set.notify: opens its sheet
+ ok  1440 light set.notify: contrast (21 texts)
+ ok  1440 light set.voice: opens its sheet
+ ok  1440 light set.voice: contrast (16 texts)
+ ok  1440 light set.icons: opens its sheet
+ ok  1440 light set.icons: contrast (27 texts)
+ ok  1440 light set.install: opens its sheet
+ ok  1440 light set.install: contrast (5 texts)
+ ok  1440 light set.about: opens its sheet
+ ok  1440 light set.about: contrast (13 texts)
+ ok  1440 light switch person: contrast (9 texts)
+ ok  1440 light: the other person's Today is showing
+ ok  1440 light their today: contrast (103 texts)
+ ok  1440 light: back to my own
+ FAIL 1440 light: Sign out shows sign-in with Create account
+ ok  1440 light sign in: contrast (7 texts)
+ ok  1440 light: no JS errors 
+ ok  1440 dark: the appearance is set before the app starts
+ ok  1440 dark today: contrast (101 texts)
+ ok  1440 dark settings: contrast (46 texts)
+ ok  1440 dark set.account: opens its sheet
+ ok  1440 dark set.account: contrast (13 texts)
+ ok  1440 dark set.sharing: opens its sheet
+ ok  1440 dark set.sharing: contrast (15 texts)
+ ok  1440 dark banner.menu: opens its sheet
+ ok  1440 dark banner.menu: contrast (7 texts)
+ ok  1440 dark weather.open: opens its sheet
+ ok  1440 dark weather.open: contrast (8 texts)
+ ok  1440 dark set.display: opens its sheet
+ ok  1440 dark set.display: contrast (19 texts)
+ ok  1440 dark set.automations: opens its sheet
+ ok  1440 dark set.automations: contrast (24 texts)
+ ok  1440 dark set.notify: opens its sheet
+ ok  1440 dark set.notify: contrast (21 texts)
+ ok  1440 dark set.voice: opens its sheet
+ ok  1440 dark set.voice: contrast (16 texts)
+ ok  1440 dark set.icons: opens its sheet
+ ok  1440 dark set.icons: contrast (27 texts)
+ ok  1440 dark set.install: opens its sheet
+ ok  1440 dark set.install: contrast (5 texts)
+ ok  1440 dark set.about: opens its sheet
+ ok  1440 dark set.about: contrast (13 texts)
+ ok  1440 dark switch person: contrast (9 texts)
+ ok  1440 dark: the other person's Today is showing
+ ok  1440 dark their today: contrast (103 texts)
+ ok  1440 dark: back to my own
+ FAIL 1440 dark: Sign out shows sign-in with Create account
+ ok  1440 dark sign in: contrast (7 texts)
+ ok  1440 dark: no JS errors 
+RESULT: FAIL (4)
+FAILED today-settings
+== today-pages
+precision
+  ok   normal text: every page fits its screen (board 6 pages, board2 6 pages, edit 6 pages, editg 6 pages)
+  ok   Larger text: every page fits its screen (board 8 pages, board2 8 pages, edit 8 pages, editg 8 pages)
+  ok   dots 6 = pages 6 · page 1: banner
+  ok   tap the third dot: page 3 shows
+  ok   dots are one control 116x44
+  ok   slide along the dots: page 5 shows
+  ok   arrow key on the dots: page 4 shows, aria-valuenow 4
+  ok   drag sideways with the mouse: page 4 shows
+  ok   drag back: page 3 shows
+  ok   fast fling: exactly one page (3 -> 4)
+  ok   fling two screens wide: still one page (4 -> 5), never skips
+  ok   slow drag of 35 %: follows the finger (4.35 pages) then springs back to page 5
+  ok   slow drag past half (60 %): next page (6)
+  ok   first page: pull right rubber-bands (matrix(1, 0, 0, 1, 78, 0)) and settles back on page 1
+  ok   Long scroll: one scrolling page, no dots
+  ok   Pages again
+  ok   press and hold a widget: edit mode
+  ok   widget settings, Page 4: "Diet" moved there from page 2 (7 choices incl. New)
+  ok   Undo puts it back
+  ok   Add a page: empty page 6 of 7 shows, with Add a widget
+  ok   drag "Clock" from page 5 to the edge: page flips to 6; drop: it lives on page 6 (empty page 6)
+  ok   preset balanced: 6 pages at normal text (Larger text: 8), every page fits
+  ok   preset big: 6 pages at normal text (Larger text: 9), every page fits
+  ok   preset compact: 6 pages at normal text (Larger text: 8), every page fits
+  ok   preset focus: 6 pages at normal text (Larger text: 8), every page fits
+  ok   Undo after Focus: back to Compact (lay.preset|compact; sizes |SS|SSSSSS|SSSSSS|SSS|)
+  ok   no visible scrollbar anywhere
+  ok   tablet: 3 pages, each fits
+  ok   laptop: one screen, no pages
+  ok   JS errors: none
+almanac
+  ok   normal text: every page fits its screen (board 6 pages, board2 6 pages, edit 6 pages, editg 6 pages)
+  ok   Larger text: every page fits its screen (board 8 pages, board2 8 pages, edit 8 pages, editg 8 pages)
+  ok   dots 6 = pages 6 · page 1: banner
+  ok   tap the third dot: page 3 shows
+  ok   dots are one control 116x44
+  ok   slide along the dots: page 5 shows
+  ok   arrow key on the dots: page 4 shows, aria-valuenow 4
+  ok   drag sideways with the mouse: page 4 shows
+  ok   drag back: page 3 shows
+  ok   fast fling: exactly one page (3 -> 4)
+  ok   fling two screens wide: still one page (4 -> 5), never skips
+  ok   slow drag of 35 %: follows the finger (4.35 pages) then springs back to page 5
+  ok   slow drag past half (60 %): next page (6)
+  ok   first page: pull right rubber-bands (matrix(1, 0, 0, 1, 78, 0)) and settles back on page 1
+  ok   Long scroll: one scrolling page, no dots
+  ok   Pages again
+  ok   press and hold a widget: edit mode
+  ok   widget settings, Page 4: "Diet" moved there from page 2 (7 choices incl. New)
+  ok   Undo puts it back
+  ok   Add a page: empty page 6 of 7 shows, with Add a widget
+  ok   drag "Clock" from page 5 to the edge: page flips to 6; drop: it lives on page 6 (empty page 6)
+  ok   preset balanced: 6 pages at normal text (Larger text: 8), every page fits
+  ok   preset big: 6 pages at normal text (Larger text: 9), every page fits
+  ok   preset compact: 6 pages at normal text (Larger text: 8), every page fits
+  ok   preset focus: 6 pages at normal text (Larger text: 8), every page fits
+  ok   Undo after Focus: back to Compact (lay.preset|compact; sizes |SS|SSSSSS|SSSSSS|SSS|)
+  ok   no visible scrollbar anywhere
+  ok   tablet: 3 pages, each fits
+  ok   laptop: one screen, no pages
+  ok   JS errors: none
+daylight
+  ok   normal text: every page fits its screen (board 6 pages, board2 6 pages, edit 6 pages, editg 6 pages)
+  ok   Larger text: every page fits its screen (board 6 pages, board2 6 pages, edit 6 pages, editg 6 pages)
+  ok   dots 6 = pages 6 · page 1: banner + Diet, Water
+  ok   tap the third dot: page 3 shows
+  ok   dots are one control 116x44
+  ok   slide along the dots: page 5 shows
+  ok   arrow key on the dots: page 4 shows, aria-valuenow 4
+  ok   drag sideways with the mouse: page 4 shows
+  ok   drag back: page 3 shows
+  ok   fast fling: exactly one page (3 -> 4)
+  ok   fling two screens wide: still one page (4 -> 5), never skips
+  ok   slow drag of 35 %: follows the finger (4.35 pages) then springs back to page 5
+  ok   slow drag past half (60 %): next page (6)
+  ok   first page: pull right rubber-bands (matrix(1, 0, 0, 1, 78, 0)) and settles back on page 1
+  ok   Long scroll: one scrolling page, no dots
+  ok   Pages again
+  ok   press and hold a widget: edit mode
+  ok   widget settings, Page 3: "Diet" moved there from page 1 (7 choices incl. New)
+  ok   Undo puts it back
+  ok   Add a page: empty page 6 of 7 shows, with Add a widget
+  ok   drag "Recent ticks" from page 5 to the edge: page flips to 6; drop: it lives on page 6 (empty page 6)
+  ok   preset balanced: 6 pages at normal text (Larger text: 6), every page fits
+  ok   preset big: 6 pages at normal text (Larger text: 6), every page fits
+  ok   preset compact: 6 pages at normal text (Larger text: 6), every page fits
+  ok   preset focus: 6 pages at normal text (Larger text: 6), every page fits
+  ok   Undo after Focus: back to Compact (lay.preset|compact; sizes SS|SS|SSSSSS|SSSSSS|S|)
+  ok   no visible scrollbar anywhere
+  ok   tablet: 3 pages, each fits
+  ok   laptop: one screen, no pages
+  ok   JS errors: none
+all passed
+
+

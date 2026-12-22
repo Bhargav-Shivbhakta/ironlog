@@ -1,0 +1,41 @@
+request: r12b-mxyeuwk6 by builder
+PASS 80s #1 firestore + storage rules (emulator)
+PASS 50s #2 journeys
+FAIL 90s #3 all node tests
+    not ok 306 - tools/release/build.test.js
+    error: 'test failed'
+FAIL 2s #4 functions tests
+    not ok 115 - catalog: firestore.rules carries the bundle lists exactly as rulesFragment() prints them (review M5: rules and functions cannot drift)
+    error: 'householdPaidOk(hid, kind);'
+PASS 278s #5 node tools/test/view-only.js; cp /tmp/sharing-*.png . 2>/dev/null; true
+    FAIL nothing written after 14 taps (diet, view) | ["batch shopWeeks"]
+    FAIL nothing written after 4 taps (training, view) | ["batch shopWeeks"]
+    FAIL with edit the controls stay (pledge, edit) | ["open|pledge","p.sheet|more"]
+    FAIL nothing written after 13 taps (chores, own) | ["batch shopWeeks","create automations","create proposals"]
+    FAIL no field left to type a change into (chores, own) | 8
+    FAIL nothing written after 11 taps (schedule, view) | ["create reminders","batch shopWeeks"]
+    FAIL nothing written after 34 taps (grocery, view) | ["batch shopWeeks","create automations"]
+    FAIL nothing written after 60 taps (grocery, own) | ["batch shopWeeks","create automations","create proposals"]
+    FAIL with edit the controls stay (clock, edit) | ["open|clock","ck.sheet|world","ck.tab|L:alarms","ck.tab|L:timers","ck.tab|L:focus","ck.tab|L:sw","ck.al.new","ck.sheet|clock:alarms:L"]
+FAIL 186s #6 node tools/test/doors-open.js
+    FAIL  todo (todo, laptop) widget not filled (ready, 0);
+    FAIL  schedule (schedule, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  budget (budget, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  chores (chores, laptop) widget not filled (undefined, 0); not full width (0%); no page links;
+    FAIL  pledge (pledge, laptop) app screen not drawn; not full width (0%);
+    FAIL  calendar (today, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  clock (today, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  water (today, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  notes (today, laptop) widget not filled (ready, 0);
+    FAIL  deep link #pledge-recap (laptop) page did not open;
+PASS 532s #7 for f in today-shell today-taps today-settings today-pages; do echo == $f; node tools/test/$f.js || echo FAILED $f; done
+    FAIL normal text with long content: every page fits
+    FAIL Larger text with long content: every page fits
+    FAIL 390 light: Sign out shows sign-in with Create account
+    FAIL 390 dark: Sign out shows sign-in with Create account
+    FAIL 1440 light: Sign out shows sign-in with Create account
+    FAIL 1440 dark: Sign out shows sign-in with Create account
+FAIL 9s #8 node tools/release/build.js | tail -30; node --test tools/release/build.test.js
+    FAIL water: 9.9 KB (heaviest modules: features/water/views-core.js (5.6 KB min); engines/water/drinks.js (2.1 KB min); features/water/peek.js (1.7 KB min); engines/water/read.js (1.6 KB min); engines/water/totals.js (1.0 KB min); engines/water/config.js (0.9 KB min))
+    not ok 1 - tools/release/build.test.js
+    error: 'test failed'
