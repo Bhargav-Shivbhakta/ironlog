@@ -1,0 +1,3 @@
+request: g10b3-mxy0asle by builder
+PASS 72s #1 node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page 'features/grocery/send-dev.html?widgets=grocery:L&hour=12' --widths 390
+PASS 192s #2 node tools/test/grocery-shop-shots.js
