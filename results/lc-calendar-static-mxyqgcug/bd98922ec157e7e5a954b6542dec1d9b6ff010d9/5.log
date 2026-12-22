@@ -1,0 +1,38 @@
+$ node tools/test/launch/a17-tokens.js calendar --verbose
+info calendar: 446 kit tokens; 72 files scanned
+info calendar: var(--x) names not in design/tokens.css (app-local or kit-component vars; check they map to a token): evc tg-n tg-rows type-title3-size p1 p2 hol bday
+  25	features/calendar/calendar.css
+  5	features/calendar/laptop.css
+  features/calendar/calendar.css:19 font size: font-size: calc(1rem * var(--text-scale))
+  features/calendar/calendar.css:28 colour: background: color-mix(in srgb,var(--color-ink) 4%,transparent)
+  features/calendar/calendar.css:36 shadow: box-shadow: inset 3px 0 0 var(--color-ink-3)
+  features/calendar/calendar.css:54 font: font: 700 calc(1.25rem * var(--text-scale))/1.25 var(--font-display)
+  features/calendar/calendar.css:59 font: font: 700 calc(1.25rem * var(--text-scale))/1.3 var(--font-display)
+  features/calendar/calendar.css:68 colour: background: color-mix(in srgb,var(--color-ink) 5%,transparent)
+  features/calendar/calendar.css:74 shadow: box-shadow: inset 0 0 0 1.5px var(--color-graphic)
+  features/calendar/calendar.css:76 font size: font-size: calc(1rem * var(--text-scale))
+  features/calendar/calendar.css:82 colour: background: color-mix(in srgb,var(--color-accent) 9%,var(--color-surfa
+  features/calendar/calendar.css:82 shadow: box-shadow: inset 3px 0 0 var(--evc,var(--color-graphic))
+  features/calendar/calendar.css:113 font: font: 700 calc(1.375rem * var(--text-scale))/1.25 var(--font-display)
+  features/calendar/calendar.css:121 colour: background: color-mix(in srgb,var(--color-success) 10%,var(--color-sur
+  features/calendar/calendar.css:154 colour: background: color-mix(in srgb,var(--color-warning) 7%,transparent)
+  features/calendar/calendar.css:155 colour: background: color-mix(in srgb,var(--color-warning) 12%,transparent)
+  features/calendar/calendar.css:157 colour: background: color-mix(in srgb,var(--color-warning) 7%,transparent)
+  features/calendar/calendar.css:158 shadow: box-shadow: inset 3px 0 0 color-mix(in srgb,var(--color-graphic) 45%,t
+  features/calendar/calendar.css:168 shadow: box-shadow: inset 0 1px 0 var(--color-line)
+  features/calendar/calendar.css:216 font size: font-size: calc(1rem * var(--text-scale))
+  features/calendar/calendar.css:219 colour: background: color-mix(in srgb,var(--color-accent) 9%,var(--color-surfa
+  features/calendar/calendar.css:219 shadow: box-shadow: inset 3px 0 0 var(--evc,var(--color-graphic))
+  features/calendar/calendar.css:226 colour: background: color-mix(in srgb,var(--color-accent) 5%,transparent)
+  features/calendar/calendar.css:228 colour: background: color-mix(in srgb,var(--color-accent) 14%,var(--color-surf
+  features/calendar/calendar.css:228 shadow: box-shadow: inset 3px 0 0 var(--evc,var(--color-graphic))
+  features/calendar/calendar.css:229 shadow: box-shadow: inset 3px 0 0 var(--color-ink-3)
+  features/calendar/calendar.css:266 shadow: box-shadow: inset 0 -2px 0 var(--color-accent)
+  features/calendar/laptop.css:5 font size: font-size: calc(.9375rem*var(--text-scale,1))
+  features/calendar/laptop.css:10 font size: font-size: calc(1.875rem*var(--text-scale,1))
+  features/calendar/laptop.css:37 colour: background: color-mix(in srgb,var(--color-fill) 30%,transparent)
+  features/calendar/laptop.css:53 colour: color: color-mix(in srgb,var(--c) 50%,var(--color-ink))
+  features/calendar/laptop.css:54 colour: background: color-mix(in srgb,var(--c) 14%,transparent)
+FAIL calendar: hand-written design values 30 {"font size":5,"colour":13,"shadow":9,"font":3}
+
+
