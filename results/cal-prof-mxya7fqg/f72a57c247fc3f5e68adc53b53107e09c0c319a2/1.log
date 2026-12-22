@@ -1,0 +1,49 @@
+$ node tools/test/tmp-cal-prof.js 390
+{ widgets: 'calendar:L', nodes: 1174, sheetsCss: 28 }
+long [ 202 ]
+trace ms TimerFire:24 FunctionCall:8 EventDispatch:193 MinorGC:3 V8.GC_SCAVENGER:3 V8.GC_SCAVENGER_SCAVENGE:3 UpdateLayoutTree:9 Layout:10
+UpdateLayoutTree 6ms n=121 
+Layout 10ms n=209 
+--- self .widget[data-type="calendar"] [data-act="cal.view|L|day"]
+661ms (program) :-1
+50ms query store/memory-backend.js:135
+28ms addDays time/civil.js:19
+17ms restoreScroll calendar/grid.js:32
+15ms categorize schedule/categories.js:35
+7ms (garbage collector) :-1
+6ms rec store/store.js:13
+4ms cloneNode :-1
+4ms boardCore chores/board.js:23
+4ms refresh calendar/widget.js:37
+4ms closest :-1
+3ms stateFrom chores/board.js:9
+3ms transaction :-1
+3ms query store/store.js:124
+3ms  store/query.js:11
+3ms inferGuidance chores/infer.js:4
+3ms S.week schedule/engine.js:36
+2ms installController grocery/controller.js:27
+long [ 188 ]
+trace ms EventDispatch:182 MinorGC:2 V8.GC_SCAVENGER:2 V8.GC_SCAVENGER_SCAVENGE:2 ParseHTML:3 UpdateLayoutTree:5 Layout:3 TimerFire:7 FunctionCall:6
+UpdateLayoutTree 5ms n=117 
+--- self .widget[data-type="calendar"] [data-act="cal.view|L|list"]
+159ms (program) :-1
+35ms  store/memory-backend.js:78
+23ms addDays time/civil.js:19
+17ms ovr calendar/fit.js:2
+14ms categorize schedule/categories.js:35
+8ms (garbage collector) :-1
+6ms refresh calendar/widget.js:37
+5ms rec store/store.js:13
+5ms boardCore chores/board.js:23
+4ms query store/memory-backend.js:135
+4ms cloneNode :-1
+3ms build schedule/engine.js:60
+3ms statusFor chores/rules.js:68
+3ms guess schedule/links.js:17
+2ms S.day schedule/engine.js:80
+2ms parseKey time/civil.js:7
+2ms closest :-1
+2ms inferGuidance chores/infer.js:4
+
+
