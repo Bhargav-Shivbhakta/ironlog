@@ -16,7 +16,7 @@
     var dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches), m = document.querySelector('meta[name="theme-color"]');
     if (m && dark) m.setAttribute('content', '#000000');
     var cs = document.querySelector('meta[name="color-scheme"]');   // form controls and scrollbars follow the chosen look, not only the system's
-    if (cs) cs.setAttribute('content', dark ? 'dark' : 'light');
+    if (cs) cs.setAttribute('content', dark ? 'dark' : 'only light');   // 'only light' also opts out of the browser's forced dark mode
   } catch (e) {}
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__installEvent = e; });
 })();
