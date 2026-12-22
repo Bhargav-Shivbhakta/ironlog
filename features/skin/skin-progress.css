@@ -1,0 +1,39 @@
+/* Progress: date jump, 56-day map, symptom chart, milestones, the grouped "we changed tonight" card. */
+[data-app="skin"] .sk-jump{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+[data-app="skin"] .sk-jump .input{flex:1 1 9em;min-width:0}
+[data-app="skin"] .sk-jump .btn,.sheet[data-app="skin"] .chip,[data-app="skin"] .d-card .chip,[data-app="skin"] .d-adaptc .btn,[data-app="skin"] .sk-ms .tick{min-height:44px}
+[data-app="skin"] .sk-lab{font-size:var(--type-footnote-size);color:var(--color-ink-2);font-weight:600}
+[data-app="skin"] .sk-map{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+[data-app="skin"] .sk-map span{text-align:center;font-size:var(--type-footnote-size);color:var(--color-ink-2);font-weight:600}
+[data-app="skin"] .sk-map i{display:block;height:18px;border-radius:5px;background:var(--color-track)}
+[data-app="skin"] .sk-map i.l1{background:color-mix(in srgb,var(--color-graphic) 25%,var(--color-track))}
+[data-app="skin"] .sk-map i.l2{background:color-mix(in srgb,var(--color-graphic) 50%,var(--color-track))}
+[data-app="skin"] .sk-map i.l3{background:color-mix(in srgb,var(--color-graphic) 75%,var(--color-track))}
+[data-app="skin"] .sk-map i.l4{background:var(--color-graphic)}
+[data-app="skin"] .sk-map i.today{box-shadow:0 0 0 2px var(--color-surface),0 0 0 4px var(--color-graphic)}
+[data-app="skin"] .sk-chart{display:flex;gap:6px;align-items:stretch}
+[data-app="skin"] .sk-chart svg{flex:1;min-width:0;width:100%;height:auto}
+[data-app="skin"] .sk-chart .ax{fill:none;stroke:var(--color-line-strong)}
+[data-app="skin"] .sk-chart polyline{fill:none;stroke:var(--color-graphic);stroke-width:2.5}
+[data-app="skin"] .sk-chart circle{fill:var(--color-surface);stroke:var(--color-graphic);stroke-width:2}
+[data-app="skin"] .sk-y{display:flex;flex-direction:column;justify-content:space-between}
+[data-app="skin"] .sk-y,[data-app="skin"] .sk-x{font-size:var(--type-footnote-size);color:var(--color-ink-2)}
+[data-app="skin"] .sk-x{display:flex;justify-content:space-between;gap:8px}
+[data-app="skin"] .sk-ms .row-title{white-space:normal}
+[data-app="skin"] .sk-over{color:var(--color-danger)}
+[data-app="skin"] .d-adaptc{display:grid;gap:var(--space-2)}
+[data-app="skin"] .d-ahead{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+[data-app="skin"] .d-ahead p{margin:0;font-weight:600;min-width:0}
+[data-app="skin"] .d-adaptc .d-alist{box-shadow:none;background:transparent;border:0;border-radius:0}
+[data-app="skin"] .d-adaptc .d-alist .row{padding-inline:0;flex-wrap:nowrap;gap:var(--space-2);box-shadow:none;border:0}
+[data-app="skin"] .d-adaptc .d-alist .row-text{flex:1 1 0;min-width:0}
+[data-app="skin"] .d-adaptc .d-alist .row-trail{flex:none}
+[data-app="skin"] .d-alist .row-title,[data-app="skin"] .d-alist .row-sub{white-space:normal}
+[data-app="skin"] .d-areason{display:grid;gap:4px;justify-items:start}
+[data-app="skin"] .sk-hist ul{list-style:none;margin:4px 0 0;padding:0}
+[data-app="skin"] .sk-hist li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--color-line);font-size:var(--type-subhead-size)}
+[data-app="skin"] .sk-hist p{margin:0}
+/* very long programme, period and field names wrap, they never push the sheet wider */
+.sheet[data-app="skin"] h3{min-width:0;overflow-wrap:anywhere}
+.sheet[data-app="skin"] h4,.sheet[data-app="skin"] .row-title,.sheet[data-app="skin"] .row-sub{overflow-wrap:anywhere}
+.sheet[data-app="skin"] .chip{white-space:normal;max-width:100%;overflow-wrap:anywhere;text-align:start}

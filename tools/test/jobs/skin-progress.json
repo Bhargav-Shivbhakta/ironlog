@@ -1,0 +1,280 @@
+[
+ {
+  "name": "Today 1 Accept one change from the grouped card",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".d-adaptc [data-act^=\"k.accept|\"]"
+   },
+   {
+    "expect": "added to today"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Today 2 Not today, for all changes",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": "[data-act=\"k.declineall\"]"
+   },
+   {
+    "expect": "Left as it was"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Today 3 Why? shows every reason",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": "[data-act=\"k.why|adapt\"]"
+   },
+   {
+    "expect": ".d-whyp"
+   }
+  ]
+ },
+ {
+  "name": "Today 4 Photos row",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": "[data-act=\"k.tab|photos\"]:has-text(\"vault\")"
+   },
+   {
+    "expect": "Set up the photo vault"
+   }
+  ]
+ },
+ {
+  "name": "Today 5 Pattern row",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".d-lh ~ ul ~ ul [data-act=\"k.tab|insights\"], .scr-b > ul [data-act=\"k.tab|insights\"]"
+   },
+   {
+    "expect": "Progress"
+   }
+  ]
+ },
+ {
+  "name": "Progress 1 Tick a milestone (added first)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-act=\"k.tab|insights\"]",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"k.sheet|milestones\"]",
+    "setup": true
+   },
+   {
+    "fill": [
+     "#sk-mst",
+     "Compare photos"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"k.msadd\"]",
+    "setup": true
+   },
+   {
+    "expect": "Milestone added"
+   },
+   {
+    "click": ".sheet [aria-label=\"Close\"]",
+    "setup": true
+   },
+   {
+    "wait": 500
+   },
+   {
+    "click": "[data-act=\"k.tab|insights\"]"
+   },
+   {
+    "click": "[data-act=\"k.sheet|milestones\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"k.mstick|\"]"
+   },
+   {
+    "expect": "Milestone done"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Progress 2 Add a milestone",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-act=\"k.tab|insights\"]"
+   },
+   {
+    "click": "[data-act=\"k.sheet|milestones\"]"
+   },
+   {
+    "fill": [
+     "#sk-mst",
+     "Compare photos"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"k.msadd\"]"
+   },
+   {
+    "expect": "Milestone added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Progress 3 Month review: Save",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-act=\"k.tab|insights\"]"
+   },
+   {
+    "click": "[data-act=\"k.sheet|month\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"k.mrsave\"]"
+   },
+   {
+    "expect": "Month review saved"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Progress 4 Move the programme start date",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-act=\"k.tab|insights\"]"
+   },
+   {
+    "click": "[data-act=\"k.sheet|milestones\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"k.stedit\"]"
+   },
+   {
+    "fill": [
+     "#sk-start",
+     "2026-11-20"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"k.stsave\"]"
+   },
+   {
+    "expect": "Start date moved"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "Progress 5 Symptom trend: pick a measure",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-act=\"k.tab|insights\"]"
+   },
+   {
+    "click": "[data-act=\"k.metric|feel\"]"
+   },
+   {
+    "expect": ".sk-chart"
+   }
+  ]
+ },
+ {
+  "name": "Progress 6 Product: change size and amount left",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-act=\"k.tab|shelf\"]"
+   },
+   {
+    "click": "[data-act^=\"k.sheet|product~\"]"
+   },
+   {
+    "fill": [
+     "#sk-left",
+     "33"
+    ]
+   },
+   {
+    "click": ".sheet [data-act^=\"k.psave|\"]"
+   },
+   {
+    "expect": "Amounts saved"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Progress 7 Undo an edited amount",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-act=\"k.tab|shelf\"]",
+    "setup": true
+   },
+   {
+    "click": "[data-act^=\"k.sheet|product~\"]",
+    "setup": true
+   },
+   {
+    "fill": [
+     "#sk-left",
+     "33"
+    ]
+   },
+   {
+    "click": ".sheet [data-act^=\"k.psave|\"]",
+    "setup": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ }
+]

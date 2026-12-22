@@ -11,7 +11,7 @@ export function calorieFloor(sex, bmr) {
   const f = RULES.floor[sexKey(sex)];
   return RULES.floorNeverBelowBmr && bmr ? Math.max(f, bmr) : f;
 }
-// Lowest goal weight: BMI 18.5 at this height, rounded up to a whole kg (the mockup's "57 kg" at 175 cm).
+// Lowest goal weight: BMI 18.5 at this height, rounded up to a whole kilo (the number the mockup shows).
 export const lowestGoalKg = (cm) => Math.ceil(RULES.bmi.underweight * (cm / 100) * (cm / 100) - 1e-9);
 
 // Pace limits for a person. flags: any health flag. goalWeightKg: where they are heading (for the near-goal return).

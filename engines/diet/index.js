@@ -22,3 +22,4 @@ export { revertOps } from './engine-undo.js';
 export * from './automations.js';
 export { cookTogether, checkRecipe, portionsFor, shoppingFor } from './cook.js';
 export * as programme from './programme.js';
+export * from './meals.js';

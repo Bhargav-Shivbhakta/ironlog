@@ -49,3 +49,23 @@ export function createPermit({ me, partnerOf, levelOf, circleLevelOf = () => 'no
     return allows(action, effective(household, circleLevelOf(owner, kind)));
   };
 }
+
+// The household partner's share levels, kept current: levelOf(owner, kind) for createPermit. It starts watching an owner the first time it is asked.
+// Until the first answer it says the household default (view: reading works, the server rules still decide; writing waits for a real 'edit').
+// After that a missing doc is 'none', as the rules read it. A refused or ended watch is 'none'.
+export function createShareLevels({ watchShares, bus = null }) {
+  const owners = new Map();
+  const set = (owner, next) => {
+    const had = owners.get(owner).levels; owners.get(owner).levels = next;
+    if (had) for (const [kind, level] of had) if (level !== 'none' && (next.get(kind) ?? 'none') === 'none') bus?.emit('share.changed', { owner, kind, level: 'none' });   // the store ends that listener
+  };
+  return (owner, kind) => {
+    let o = owners.get(owner);
+    if (!o) {
+      o = { levels: null }; owners.set(owner, o);
+      try { watchShares(owner, (docs) => set(owner, new Map(docs.map((d) => [d.kind || d.id, d.level]))), () => { set(owner, new Map()); }); } catch { owners.delete(owner); return 'none'; }
+      o = owners.get(owner) || o;
+    }
+    return o.levels ? o.levels.get(kind) ?? 'none' : PARTNER_DEFAULT;
+  };
+}

@@ -1,0 +1,71 @@
+[
+ {
+  "name": "Days 1 See the 56-day map and the 90-day count",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] [data-act=\"k.pop|skin\"]"
+   },
+   {
+    "click": ".sk-menu [data-act=\"k.sheet|routine\"]"
+   },
+   {
+    "expect": "Last 56 days"
+   },
+   {
+    "expect": "Days complete, last 90"
+   }
+  ]
+ },
+ {
+  "name": "Days 2 Jump to any date",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] [data-act=\"k.pop|skin\"]"
+   },
+   {
+    "click": ".sk-menu [data-act=\"k.sheet|routine\"]"
+   },
+   {
+    "fill": [
+     "#sk-day",
+     "2026-11-13"
+    ]
+   },
+   {
+    "expect": ".sheet:has-text(\"Friday\")"
+   }
+  ]
+ },
+ {
+  "name": "Days 3 Today button comes back",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] [data-act=\"k.pop|skin\"]"
+   },
+   {
+    "click": ".sk-menu [data-act=\"k.sheet|routine\"]"
+   },
+   {
+    "fill": [
+     "#sk-day",
+     "2026-11-13"
+    ]
+   },
+   {
+    "expect": ".sheet [data-act=\"k.day|0\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"k.day|0\"]"
+   },
+   {
+    "expect": ".sheet:has-text(\"Today, Sunday\")"
+   }
+  ]
+ }
+]

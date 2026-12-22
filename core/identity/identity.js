@@ -54,6 +54,7 @@ export function createIdentity({ auth, functions, store, bus, allowSignUp = fals
     partner,
     household: () => (household ? { ...household, members: members.map((m) => ({ uid: m.uid, displayName: m.displayName, color: m.color })) } : null),
     async signIn({ email, password }) { return auth.signIn(email, password); },
+    async reauth(password) { return auth.reauth(password); },      // the signed-in person types their password again (before a sensitive step)
     async signUp({ email, password }) {
       if (!allowSignUp) throw Object.assign(new Error('auth/sign-up-closed: accounts are created by the owner'), { code: 'auth/sign-up-closed' });
       return auth.signUp(email, password);

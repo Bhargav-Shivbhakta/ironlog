@@ -27,7 +27,7 @@ export function shoppingFor(S, r, portions) {
   for (const id of Object.keys(need)) { const f = findFood(S, id); out.push({ foodId: id, name: f ? f.name : id, qty: Math.round(need[id] * total * 10) / 10, unit: f ? f.unit : '' }); }
   return { servings: total, lines: out };
 }
-export function cookTogether(S, people, recipes = S.recipes || []) {
-  const rs = recipes.filter((r) => (r.items || []).length && !(r.batch && r.batch.on)), checked = rs.map((r) => checkRecipe(S, r, people));
+export function cookTogether(S, people, recipes = S.recipes || [], { pots = false } = {}) {
+  const rs = recipes.filter((r) => (r.items || []).length && (pots || !(r.batch && r.batch.on))), checked = rs.map((r) => checkRecipe(S, r, people));
   return { people: people.length, ok: checked.filter((c) => c.ok), maybe: checked.filter((c) => c.worst === 'amber'), blocked: checked.filter((c) => c.worst === 'red') };
 }

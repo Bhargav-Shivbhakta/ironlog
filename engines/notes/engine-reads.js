@@ -1,7 +1,7 @@
 // Reads: what a screen shows. Nothing here writes.
 import * as LST from './list.js';
 import * as M from './model.js';
-import { dueShort, dueInfo, dueLong, ago, duePresets } from './dates.js';
+import { dueShort, dueInfo, dueLong, ago, duePresets, msOf } from './dates.js';
 import { sortNotes, countTags, folders, backlinks, linksIn, resolveLink } from './tags.js';
 import { search } from './search.js';
 import { groupBy } from './sectiongroup.js';
@@ -17,7 +17,7 @@ export function createReads(c, api) {
   const A = {
     heads: () => visible(), headOf: (id) => head(id),
     // the lists for the widget: pinned first, then by the order the person chose (sort 'edit' = last changed)
-    ordered: (how = 'edit') => sortNotes(visible(), how, true, pinned, (h) => h.createdAt ? Date.parse(h.createdAt) || 0 : h._at || 0, (h) => c.lastEdit(h).at),
+    ordered: (how = 'edit', pinFirst = true) => { const at = new Map(), edited = (h) => { let v = at.get(h.id); if (v === undefined) at.set(h.id, (v = c.lastEdit(h).at)); return v; }; return sortNotes(visible(), how, pinFirst, pinned, (h) => h.order || msOf(h.createdAt) || h._at || 0, edited); },
     recents: () => (S.settings.recents || []).map(head).filter((h) => h && !h.deleted && !h.archived),
     summaryOf: (id) => { const h = head(id); return h ? M.summary(h, h.locked ? [] : itemsOf(id), today(), dueShort) : ''; },
     progress: (id) => LST.prog(itemsOf(id)),

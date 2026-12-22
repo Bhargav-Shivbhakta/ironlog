@@ -8,6 +8,9 @@
 //             run read-only in a sandbox for every day of the old programme, and becomes U skinPlan/plan: one routine per old section, each
 //             step with the days it was due ({t:'daily'} or {t:'dates', dates}), templateStart = the old plan's start (2026-10-01), start =
 //             the person's old programme start, so the new engine shifts days exactly as the old one (engines/skin/routine-core.js).
+//             Its months (apps/skin.html SKIN_MONTHS_TEMPLATE and SKIN_TRACKING_FIELDS) become the plan's programme phases, so the review
+//             milestones and programme-month reviews carry on; ticked milestones (data/milestoneLog) stay ticked. A routine that is the
+//             same every day had no programme in the old app and gets none.
 //   Diet      the old Diet plan is in two private documents: the plan (phases with daily calories and protein, plan-engine applyDietPhase)
 //             and users/{old}/apps/hub/data/personal {json} (assets/personal-loader.js: `nutrition` = daily goals per profile id, used while
 //             the old profile still waits for them (goalsPending); `goals` = weight goal per profile name {start, target, startDate, endDate}).
@@ -16,6 +19,7 @@
 //             the new Diet (its phases carry numbers only): not copied, listed as a gap.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { payload } = require('./util');
+const { literal } = require('./grocery-code');
 const ROOT = path.join(__dirname, '..', '..');
 const PLAN_DOC = 'apps/hub/data/plan';
 const SKIN_CODE = path.join(ROOT, 'assets', 'skin-plan.js'), SKIN_TEMPLATE_START = '2026-10-01', SKIN_DAYS = 200;
@@ -35,6 +39,27 @@ function oldSkinPlan(file = SKIN_CODE) {
   const ctx = vm.createContext({ window: {}, Date, Math, JSON, Object, Array, String, Number, isFinite });
   vm.runInContext(fs.readFileSync(file, 'utf8'), ctx, { timeout: 2000 });
   return ctx.window.SkinPlan;
+}
+// the old programme's months as the new engine's phases (engines/skin/programme.js), read from the old app's code as plain data
+function oldProgramme(file, report) {
+  let months, fields;
+  try { const src = fs.readFileSync(file || path.join(ROOT, 'apps', 'skin.html'), 'utf8'); months = literal(src, 'SKIN_MONTHS_TEMPLATE'); fields = literal(src, 'SKIN_TRACKING_FIELDS'); } catch { report('skinProgrammeNotFound'); return []; }
+  let next = SKIN_TEMPLATE_START;
+  return months.map((m) => {
+    const [from, to] = m.range, days = Math.round((Date.parse(to) - Date.parse(from)) / 86400000) + 1;
+    if (from !== next) report('skinProgrammeGap'); next = addDays(to, 1);
+    return { key: m.key, name: m.name, days, objective: m.objective || '', fields: fields[m.key] || [] };
+  });
+}
+// the old keys are "date:<month name> review — ..."; a ticked one marks that phase's review, anything else is kept as a milestone of its own
+function oldMilestones(log, programme) {
+  const done = {}, own = [];
+  for (const [key, on] of Object.entries(log || {})) {
+    const m = /^(\d{4}-\d{2}-\d{2}):(.+)$/.exec(key); if (!m || !on) continue;
+    const p = programme.find((x) => m[2].startsWith(x.name + ' review'));
+    if (p) done['review-' + p.key] = m[1]; else { const id = 'ms-old-' + (own.length + 1); own.push({ id, date: m[1], text: m[2] }); done[id] = m[1]; }
+  }
+  return { done, own };
 }
 function convertSkinPlan(docs, ctx, s, file) {
   const SP = oldSkinPlan(file); if (!SP) return;
@@ -59,7 +84,14 @@ function convertSkinPlan(docs, ctx, s, file) {
         return { id, name: x.text, kind: 'step', seconds: 30, amount: x.qty || '', how: '', product: x.product || '', freq: x.dates.length === days.length ? { t: 'daily' } : { t: 'dates', dates: x.dates } };
       }), order: ri };
     });
-    s.put('users/' + uid + '/skinPlan/plan', uid, uid, { json: JSON.stringify({ v: 1, start, templateStart: SKIN_TEMPLATE_START, goal: null, routines, phases: [] }) }, 'code:assets/skin-plan.js#' + P);
+    const doc = (n) => { const k = Object.keys(docs).find((p) => p.toLowerCase() === ('skin-profiles/' + name + '/data/' + n).toLowerCase()); return (k && payload(docs[k])) || {}; };
+    const ticked = doc('milestoneLog'), phased = routines.some((r) => r.steps.some((x) => x.freq.t === 'dates')) || Object.keys(ticked).length > 0 || Object.keys(doc('monthReviews')).length > 0;
+    const programme = phased ? oldProgramme(ctx.skinAppFile, (k) => s.report(k)) : [], M = oldMilestones(ticked, programme);
+    let next = start; const phases = programme.map((p) => { const from = next, to = addDays(from, p.days - 1); next = addDays(to, 1); return { key: p.key, from, to }; });
+    const plan = { v: 1, start, templateStart: SKIN_TEMPLATE_START, goal: null, routines, phases };
+    if (programme.length) plan.programme = programme;
+    if (M.own.length) plan.milestones = M.own; if (Object.keys(M.done).length) plan.milestoneDone = M.done;
+    s.put('users/' + uid + '/skinPlan/plan', uid, uid, { json: JSON.stringify(plan) }, 'code:assets/skin-plan.js#' + P);
   }
 }
 const PERSONAL_DOC = 'apps/hub/data/personal', DIET_PROG = 'training-plan';

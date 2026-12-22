@@ -1,0 +1,361 @@
+[
+ {
+  "name": "C1 See each person's kcal and protein for this meal",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|cook\"]"
+   },
+   {
+    "expect": "css=:is(.sheet, .d-page) .row-sub:has-text(\"g protein\")"
+   },
+   {
+    "expect": "No allergen found"
+   },
+   {
+    "expect": "Based on the labels we have. Check the packs."
+   }
+  ]
+ },
+ {
+  "name": "C2 Tick an ingredient while cooking",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|cook\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act^=\"d.a.ct|\"]"
+   },
+   {
+    "expect": "css=:is(.sheet, .d-page) [data-act^=\"d.a.ct|\"][aria-pressed=\"true\"]"
+   },
+   {
+    "expect": "1 of"
+   }
+  ]
+ },
+ {
+  "name": "C3 Pick another meal to cook",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|cook\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.cslot|Dinner\"]"
+   },
+   {
+    "expect": "Tofu stir-fry"
+   }
+  ]
+ },
+ {
+  "name": "C4 Take a recipe out of my meal, inside Cook",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|cook\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act^=\"d.a.co|alex|\"]"
+   },
+   {
+    "toast": 1
+   },
+   {
+    "expect": "Taken out of lunch"
+   },
+   {
+    "expect": "No recipes in this meal yet"
+   }
+  ]
+ },
+ {
+  "name": "C5 Add a recipe to my meal, inside Cook",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|cook\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act^=\"d.a.ci|alex|\"] >> nth=0"
+   },
+   {
+    "toast": 1
+   },
+   {
+    "expect": "Added to lunch"
+   }
+  ]
+ },
+ {
+  "name": "C6 Create a meal for the other person",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|cook\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.cm|sam\"]"
+   },
+   {
+    "toast": 1
+   },
+   {
+    "expect": "Lunch created for Sam"
+   }
+  ]
+ },
+ {
+  "name": "M1 Add a meal for the other person with rule, icon and Schedule link",
+  "taps": 9,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|library\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|slots\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.who|sam\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.slot|\"]"
+   },
+   {
+    "fill": [
+     "css=:is(.sheet, .d-page) [data-ap=\"slot.name\"]",
+     "Late supper"
+    ]
+   },
+   {
+    "fill": [
+     "css=:is(.sheet, .d-page) [data-ap=\"slot.rule\"]",
+     "Keep it light"
+    ]
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.icon|soup\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.sch\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.sb|0\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.ssave\"]"
+   },
+   {
+    "toast": 1
+   },
+   {
+    "expect": "Late supper"
+   },
+   {
+    "expect": "Keep it light"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "M2 Edit this meal from Today (meal name)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] .dw-mrow:has-text(\"Lunch\") .t"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act^=\"d.a.medit|\"]"
+   },
+   {
+    "expect": "Edit meal"
+   }
+  ]
+ },
+ {
+  "name": "Y1 Cooking yield worked out and saved",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|yield\"]"
+   },
+   {
+    "fill": [
+     "css=:is(.sheet, .d-page) [data-ap=\"yl.raw\"]",
+     "300"
+    ]
+   },
+   {
+    "fill": [
+     "css=:is(.sheet, .d-page) [data-ap=\"yl.cooked\"]",
+     "825"
+    ]
+   },
+   {
+    "fill": [
+     "css=:is(.sheet, .d-page) [data-ap=\"yl.portion\"]",
+     "150"
+    ]
+   },
+   {
+    "expect": "5.5 portions"
+   },
+   {
+    "expect": "54.5 g dry or raw"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.ysave\"]"
+   },
+   {
+    "toast": 1
+   },
+   {
+    "expect": "Cooking yield saved"
+   }
+  ]
+ },
+ {
+  "name": "R1 Build a recipe, Save and log",
+  "taps": 6,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|library\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|recipes\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.recipe|\"]"
+   },
+   {
+    "fill": [
+     "css=:is(.sheet, .d-page) [data-ap=\"rec.name\"]",
+     "Plain rice"
+    ]
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act^=\"d.a.ri.add|\"] >> nth=0"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.rsavelog\"]"
+   },
+   {
+    "toast": 1
+   },
+   {
+    "expect": "Plain rice logged"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "F1 Own food with all its numbers",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|library\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|foods\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.food|\"]"
+   },
+   {
+    "fill": [
+     "css=:is(.sheet, .d-page) [data-ap=\"food.name\"]",
+     "My bar"
+    ]
+   },
+   {
+    "fill": [
+     "css=:is(.sheet, .d-page) [data-ap=\"food.satFat\"]",
+     "2"
+    ]
+   },
+   {
+    "fill": [
+     "css=:is(.sheet, .d-page) [data-ap=\"food.calcium\"]",
+     "120"
+    ]
+   },
+   {
+    "fill": [
+     "css=:is(.sheet, .d-page) [data-ap=\"food.iron\"]",
+     "1.5"
+    ]
+   },
+   {
+    "fill": [
+     "css=:is(.sheet, .d-page) [data-ap=\"food.potassium\"]",
+     "200"
+    ]
+   },
+   {
+    "fill": [
+     "css=:is(.sheet, .d-page) [data-ap=\"food.vitaminD\"]",
+     "3"
+    ]
+   },
+   {
+    "fill": [
+     "css=:is(.sheet, .d-page) [data-ap=\"food.pieceG\"]",
+     "45"
+    ]
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.a.fsave\"]"
+   },
+   {
+    "toast": 1
+   },
+   {
+    "expect": "Ingredient saved"
+   }
+  ],
+  "once": true
+ }
+]

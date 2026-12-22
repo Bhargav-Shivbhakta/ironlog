@@ -4,10 +4,8 @@
 // `call(name, payload)` (server names, features/integration/server.js). The SDK modules are loaded by `importer` so tests pass fakes.
 // NOT RUN against real Firebase (no network or emulator here): the tests use fake SDK modules and check the translation, the order and the switch.
 import { createStore } from '../data/store/store.js';
-import { createPermit } from '../data/sharing-levels.js';
+import { createPermit, createShareLevels } from '../data/sharing-levels.js';
 import { createFirebaseAuth, createFirebaseFunctions } from '../core/identity/firebase-adapters.js';
-import { createDevStore } from '../features/integration/dev-store.js';
-import { devIdentityBackends } from './dev-backends.js';
 import { serverCall } from '../features/integration/server.js';
 
 export const SDK_FILES = { app: 'firebase-app.js', appCheck: 'firebase-app-check.js', auth: 'firebase-auth.js', firestore: 'firebase-firestore.js', functions: 'firebase-functions.js' };
@@ -43,10 +41,7 @@ export async function resolveConfig(win) {
 export async function createBackends({ win, bus, config, importer }) {
   if (!config) config = await resolveConfig(win);
   const mode = pickMode(win.location.search, config);
-  if (mode === 'dev') {
-    const { store } = createDevStore({ bus }), parts = devIdentityBackends();
-    return { mode, identityParts: parts, dataStore: store, call: undefined, plug: () => {}, devSeed: true };
-  }
+  if (mode === 'dev') return (await import('./dev-backends.js')).devBackends({ bus });      // loaded only here: a signed-in (Firebase) start carries none of the made-up backends
   const sdk = await loadSdk(config, importer);
   if (config.appCheck) {                                                    // App Check first: every later call carries its token
     if (config.appCheck.debugToken) win.FIREBASE_APPCHECK_DEBUG_TOKEN = config.appCheck.debugToken === true ? true : config.appCheck.debugToken;
@@ -57,9 +52,10 @@ export async function createBackends({ win, bus, config, importer }) {
   const dataStore = createStore({ backend: createFirestoreBackend({ sdk: sdk.firestore, app }), bus });
   const functions = createFirebaseFunctions({ sdk: sdk.functions, functions: fns });
   const identityParts = { auth: createFirebaseAuth({ sdk: sdk.auth, auth}), functions, store: dataStore };
-  // once Identity exists: the Data store learns who is signed in and what a partner may do (sharing levels default to edit, written at setup)
-  const plug = (identity, { levelOf = () => 'edit', circleLevelOf } = {}) => dataStore.plug({ session: () => identity.session(), permit: createPermit({ me: () => identity.me() && identity.me().uid, partnerOf: () => (identity.partner() || {}).uid || null, levelOf, circleLevelOf }) });
-  return { mode, identityParts, dataStore, call: serverCall((n, p) => functions.call(n, p)), plug, devSeed: false };
+  // once Identity exists: the Data store learns who is signed in and what the partner lets me do (R-9: view by default, edit per app, read from their share docs)
+  const levelOf = createShareLevels({ watchShares: (uid, cb, onError) => dataStore.system.watchShares(uid, cb, onError), bus });
+  const plug = (identity, { levelOf: levels = levelOf, circleLevelOf } = {}) => dataStore.plug({ session: () => identity.session(), permit: createPermit({ me: () => identity.me() && identity.me().uid, partnerOf: () => (identity.partner() || {}).uid || null, levelOf: levels, circleLevelOf }), historyEntry: (e) => ({ ...e }) });
+  return { mode, identityParts, dataStore, call: serverCall((n, p) => functions.call(n, p)), plug, levelOf, devSeed: false };
 }
 let cached = new WeakMap();
 // config.appName (app/config.js): the new app's sign-in is kept apart from the old Hub's on the same site (its own saved session), so a

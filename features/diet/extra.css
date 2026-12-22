@@ -44,6 +44,20 @@
 .ap-row .field { flex: 1 1 8rem; min-width: 0; }
 .ap-row .icon-btn { flex: none; }
 .dw-chart { display: block; height: 7rem; max-width: 100%; }
+.dw-chart.ap-protein { height: 4.5rem; }
+.dw-chart line, .dw-chart polyline { fill: none; vector-effect: non-scaling-stroke; }
+.ap-bar { fill: var(--app-diet-graphic); }
+.ap-bar--miss { fill: var(--color-line-strong, var(--color-ink-3)); }
+.ap-line { stroke: var(--color-ink); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.ap-weight { stroke: var(--app-diet-graphic); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ap-trend { stroke: var(--color-ink); stroke-width: 2; stroke-dasharray: 6 4; }
+.ap-goal { stroke: var(--color-success); stroke-width: 2; }
+.ap-axis { display: flex; justify-content: space-between; margin: 0; font-size: var(--type-footnote-size); color: var(--color-ink-2); }
+.ap-legend { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; padding: 0; font-size: var(--type-footnote-size); }
+.ap-legend li { display: flex; align-items: center; gap: var(--space-2); }
+.ap-key { display: inline-block; width: 18px; border-top: 3px solid var(--app-diet-graphic); }
+.ap-key--trend { border-top: 2px dashed var(--color-ink); }
+.ap-key--goal { border-top: 2px solid var(--color-success); }
 .sheet-foot .btn { min-width: 0; }
 .dw-fields .field, .dw-fields .input-wrap { min-width: 0; }
 .dw-fields .input[type="date"], .dw-fields .input[type="time"] { min-width: 0; max-width: 100%; }

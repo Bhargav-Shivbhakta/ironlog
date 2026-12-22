@@ -1,6 +1,8 @@
 // What every control does. Each handler gets (argument string, the element, the event) and calls the engine through ctx.run, which shows the toast with Undo.
 import { toast } from '../../core/ui/toast.js';
 import { STARTERS } from '../../engines/notes/starters.js';
+import { jotChecklist } from '../../engines/notes/text.js';
+import { esc } from './html2.js';
 const P = (v) => String(v).split('|');
 export function makeActs(ctx) {
   const E = ctx.engine, UI = ctx.UI, show = (t, s) => ctx.show(t, s), sh = () => ctx.sheet();
@@ -8,15 +10,33 @@ export function makeActs(ctx) {
   const A = {
     'nt.close': () => ctx.closeSheet(), 'nt.menu.close': () => ctx.closeMenu(),
     'nt.app': () => ctx.onOpen('notes'),
-    'nt.open': (v) => { UI.cur = v; return show('note', { id: v }); },
+    'nt.open': (v) => { UI.cur = UI.peek = v; return show('note', { id: v }); },
     'nt.chip': async (v) => { UI.cur = v; await ctx.refresh(); },
-    'nt.pick': (v) => { UI.cur = v; return show('note', { id: v }); },
+    'nt.pick': (v) => { UI.cur = UI.peek = v; return show('note', { id: v }); },
     'nt.add': async (v) => { UI.cur = v; await show('note', { id: v }); const i = ctx.sheetEl() && ctx.sheetEl().querySelector('[data-key="add"],[data-ed]'); if (i) i.focus(); },
     'nt.item': async (v) => { const [l, i] = P(v); UI.cur = l; await show('note', { id: l, edit: i }); },
-    'nt.tick': (v) => { const [l, i] = P(v); return ctx.run(E.tick(l, i), { noSheet: false }); },
+    'nt.tick': (v) => { const [l, i] = P(v), x = L(l); return ctx.run(x && x.theirs ? E.theirTick(x.theirs, l, i) : E.tick(l, i), { noSheet: false }); },
+    'nt.showhid': () => show('note', { ...sh(), showHidden: !sh().showHidden }),
     'nt.untick': (v) => ctx.run(E.untickAll(v)), 'nt.clear': (v) => ctx.run(E.clearTicked(v)), 'nt.archive': async (v) => { const r = await ctx.run(E.archive(v, true)); if (r) { if (sh()) ctx.closeSheet(); } },
     'nt.unarchive': (v) => ctx.run(E.archive(v, false)),
-    'nt.task': (v) => ctx.run(E.makeTask(v)), 'nt.itask': async (v) => { const [l, i] = P(v); const it = E.itemsOf(l).find((x) => x.id === i); if (it) await ctx.run(E.makeTaskFrom(l, i)); },
+    // Make a task asks first: what, when, how important, whose, notes
+    'nt.task': (v) => toTask(v, null), 'nt.itask': (v) => { const [l, i] = P(v); return toTask(l, i); },
+    'nt.tk': (v) => { const [k, x] = P(v); return show('task', { ...sh(), [k]: k === 'pri' ? +x : x }); }, 'nt.tkdate.chg': (v, t) => show('task', { ...sh(), due: t.value || '' }),
+    'nt.tktext.in': (v, t) => { sh()[v] = t.value; },
+    'nt.taskgo': async (v, t) => { const S = sh(), who = S.who || 'me', other = who !== 'me' && who !== 'both', o = { title: t.querySelector('[name="title"]').value, notes: t.querySelector('[name="notes"]').value, due: S.due || null, priority: S.pri || 0, who: other ? who : null, household: who !== 'me' };
+      const r = await ctx.run(S.item ? E.makeTaskFrom(S.id, S.item, o) : E.makeTask(S.id, o), { noSheet: true, silent: true }); if (!r) return; if (S.fromSheet) await show('note', { id: S.id }); else ctx.closeSheet(); ctx.say(r.msg, r.undo); },   // the toast after the sheet has moved, so it covers nothing
+    'nt.sendcopy': async (v) => { const r = await ctx.run(E.sendCopy(v), { noSheet: true }); if (r) await show('note', { id: v }); },
+    // jot a new note in the colour picked (the colour stays for the next one)
+    'nt.jcol': (v) => { UI.jotCol = v; for (const b of ctx.sheetEl().querySelectorAll('[data-act^="nt.jcol|"]')) b.setAttribute('aria-checked', String(b.dataset.act === 'nt.jcol|' + v)); },
+    'nt.quick': async (v, t) => { const q = t.querySelector('[name="q"]'), text = q.value.trim(); if (!text) return; q.value = ''; const j = jotChecklist(text), share = (sh() || {}).share || 'me';
+      const r = await ctx.run(E.newList(j ? { title: j.title, items: j.items, color: UI.jotCol, space: share } : { title: text.slice(0, 60), type: 'note', html: '<div>' + esc(text) + '</div>', color: UI.jotCol, space: share }), { noSheet: true, silent: true });
+      if (!r) { q.value = text; return; } UI.cur = r.ids.find((x) => E.headOf(x)); ctx.closeSheet(); await ctx.refresh(); ctx.say(r.msg, r.undo); },
+    'nt.arrange': () => { ctx.closeMenu(); ctx.closeSheet(); const b = document.querySelector('[data-act="lay.edit"]'); if (b) b.click(); else toast({ message: 'Use Edit on Today to move and resize widgets.' }); },
+    // Switch person (the household turns it on in Settings)
+    'nt.switchperson': async (v, t) => { await E.setSwitchPerson(t.checked); if (!t.checked) UI.who = null; await ctx.refresh({ sheet: false }); },
+    'nt.person': async (v) => { ctx.closeMenu(); UI.who = v === ctx.V().me ? null : v; UI.cur = null; await ctx.refresh({ sheet: false }); if (sh() && sh().type === 'all') await show('all', { ...sh() }); },
+    'nt.set': async (v) => { const [k, x] = P(v); await E.setSettings({ [k]: x }); await ctx.refresh({ sheet: false }); await show('settings', {}); },
+    'nt.pinfirst': async (v, t) => { await E.setSettings({ pinFirst: t.checked }); await ctx.refresh({ sheet: false }); },
     'nt.new': (v) => show('new', { tpl: v === 'tpl', kind: 'check', share: E.settings().defaultSpace || 'me' }).then(() => { if (v === 'tpl') { const el = ctx.sheetEl().querySelector('[data-tpl]'); if (el) el.scrollIntoView({ block: 'start' }); } }),
     'nt.search': () => show('all', { tab: 'lists', q: '' }).then(() => { const i = ctx.sheetEl().querySelector('[data-key="q"]'); if (i) i.focus(); }),
     'nt.all': () => show('all', { tab: 'lists', q: '' }),
@@ -29,10 +49,12 @@ export function makeActs(ctx) {
     'nt.tpl.save': (v) => ctx.run(E.saveTemplate(v)),
     'nt.jot': async (v, t) => { const q = t.querySelector('[name="q"]'), text = q.value; if (!text.trim()) return; q.value = ''; const r = await ctx.run(E.jot(v, text)); if (r) { const id = r.ids.find((x) => E.headOf(x) && E.headOf(x).title && E.search); if (/^New checklist/.test(r.msg) && id) UI.cur = id; await ctx.refresh(); } else q.value = text; },
     'nt.additem': async (v, t) => { const q = t.querySelector('[name="q"]'), text = q.value; if (!text.trim()) return; const r = await ctx.run(E.addItems(v, text), { quiet: false }); if (r) { q.value = ''; await show('note', { ...sh(), whoSug: ctx.whoAfterAdd(v, text) }); } const el = ctx.sheetEl() && ctx.sheetEl().querySelector('[data-key="add"]'); if (el) el.focus(); },
-    'nt.item.in': (v, t) => { const [l, i] = P(v); return E.editItem(l, i, t.value).then(() => ctx.softRefresh()); },
+    // an item's text is saved on Enter, on Done and on leaving the field (not on every letter)
+    'nt.item.chg': (v, t) => { const [l, i] = P(v); return ctx.saveItem(l, i, t.value); }, 'nt.typing.in': () => {},
+    'nt.draft.chg': async (v, t) => { const [l, after] = P(v), x = t.value.trim(); if (!x) return; t.value = ''; await ctx.run(E.addItems(l, x, { after }), { noSheet: true }); },
     // note sheet
-    'nt.kind': (v) => { const [k] = P(v); return null || ctx.run(E.setKind(sh().id, k === 'note' ? 'note' : 'list')); },
-    'nt.edit': (v) => { const [l, i] = P(v); return show('note', { id: l, edit: i }); }, 'nt.idone': () => show('note', { id: sh().id }),
+    'nt.kind': (v) => { const [, k] = P(v); return ctx.run(E.setKind(sh().id, k === 'note' ? 'note' : 'list')); },
+    'nt.edit': (v) => { const [l, i] = P(v); return show('note', { id: l, edit: i }); }, 'nt.idone': async () => { await ctx.saving; await show('note', { ...sh(), edit: null }); },
     'nt.who': (v) => { const [l, i] = P(v); return ctx.run(E.assign(l, i), { noSheet: false }); },
     'nt.whoset': (v) => { const [l, i, w] = P(v); return ctx.run(E.assign(l, i, w || null)); },
     'nt.indent': (v) => { const [l, i] = P(v); return ctx.run(E.indent(l, i)); }, 'nt.outdent': (v) => { const [l, i] = P(v); return ctx.run(E.outdent(l, i)); },
@@ -97,7 +119,12 @@ export function makeActs(ctx) {
     'nt.exportall': (v) => { const r = E.exportAll(v); for (const f of r.files) ctx.saveFile(f.name, f.text, f.type); toast({ message: 'Exported ' + (r.counts ? r.counts.notes + ' notes and ' + r.counts.lists + ' lists' : r.files.length + ' files') + (r.leftOut ? '. ' + r.leftOut + ' locked left out.' : '') }); },
     'nt.importfiles.chg': async (v, t) => { const files = await Promise.all([...t.files].map(async (f) => ({ name: f.name, text: await f.text() }))); const r = E.importRead(files); ctx.pending = r.read; await show('io', { preview: r.preview }); },
     'nt.importgo': async () => { const r = await E.importApply(ctx.pending); ctx.pending = null; await ctx.refresh(); await show('io', { result: 'Added ' + r.made.notes + ' notes, ' + r.made.lists + ' lists, ' + r.made.items + ' items. ' + (r.check.ok ? 'Every one is there.' : 'Not everything arrived: ' + r.check.bad.join(', ') + '.') }); },
+    // several lines pasted into the add or jot field
+    'nt.paste': async (v, t, e, text) => { void v; void e; const f = t.closest('[data-form^="nt."]'), [kind, id] = P(f.dataset.form), was = t.value; t.value = ''; const r = await ctx.run(kind === 'nt.jot' ? E.jot(id, text) : E.addItems(id, text), { noSheet: false }); if (!r) { t.value = was; return; } if (sh() && sh().type === 'note') await show('note', { ...sh() }); },
     'nt.proposal.accept': (v) => ctx.run(E.accept(v)), 'nt.proposal.dismiss': (v) => E.dismiss(v),
   };
+  function toTask(id, item) { const d = E.taskDraft(id, item); if (!d) { toast({ message: 'Unlock it first.' }); return null; } const S = sh(); return show('task', { id, item, fromSheet: !!(S && (S.type === 'note' || S.fromSheet)), ...d, due: '', pri: 0, who: 'me' }); }
+  // save one item's text (nothing is written when it did not change or was emptied)
+  ctx.saveItem = (l, i, value) => { const L = ctx.V().by.get(l), it = L && L.items.find((x) => x.id === i), x = String(value).trim(); if (!it || !x || x === it.t) return Promise.resolve(); return (ctx.saving = ctx.run(E.editItem(l, i, x), { noSheet: true, quiet: true })); };
   return A;
 }

@@ -24,7 +24,7 @@ test('recovery key: 20 characters, typed in any case with dashes or look-alikes;
   assert.equal(await openVault({ ...v.doc, wrapped: v.doc.wrapped.slice(0, -4) + 'AAAA' }, v.recovery), null);
   const s = await sealBytes(v.key, img(100), 'p1'); assert.equal(await openBytes(v.key, s, 'p2'), null);       // a ciphertext moved to another photo does not open
   const r2 = await rotateRecovery(v.doc, v.recovery, { iter: ITER }); assert.ok(await openVault(r2.doc, r2.recovery)); assert.equal(await openVault(r2.doc, v.recovery), null);
-  assert.deepEqual(Object.keys(v.doc).sort(), ['iter', 'iv', 'salt', 'v', 'wrapped']);                          // nothing in the stored document is a key
+  assert.deepEqual(Object.keys(v.doc).sort(), ['iter', 'iv', 'salt', 'v', 'vid', 'wrapped']);                          // nothing in the stored document is a key
   const ks = memoryKeystore(); await ks.set(v.key); assert.equal(await ks.get(), v.key);
 });
 test('a photo is encrypted: the file, the thumbnail and the record hold no plain bytes, and each photo is its own file', async () => {

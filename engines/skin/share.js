@@ -3,7 +3,9 @@
 //   buddy (one mutual friend): streak and "done today", nothing else.
 //   clinician link: a read-only page of the routine, the product list, the trend and the photos the person picks; expires in 7 days; no account needed.
 // Every view is built from an allow-list, so a field nobody thought of cannot leak.
-import { sealBytes, openBytes, b64, unb64, shareKey, importShareKey } from './vault.js';
+// the crypto loads when a share is made or read, not with the app
+const V = () => import('./vault.js');
+const b64 = (u8) => { let s = ''; for (const b of u8) s += String.fromCharCode(b); return btoa(s); };
 
 export const PRIVATE_KINDS = Object.freeze(['skinPhotos', 'skinCheckins', 'skinTracking', 'skinReviews', 'skinVault']);
 export const isPrivateKind = (kind) => PRIVATE_KINDS.includes(kind);
@@ -32,11 +34,11 @@ export function bundleOf({ routine, products, trend, photos = [], includeMedicat
   };
 }
 export async function sealBundle(bundle) {
-  const k = await shareKey(), s = await sealBytes(k.key, new TextEncoder().encode(JSON.stringify(bundle)), 'clinician'); return { ciphertext: b64(s.data), iv: s.iv, key: k.raw };
+  const { shareKey, sealBytes } = await V(), k = await shareKey(), s = await sealBytes(k.key, new TextEncoder().encode(JSON.stringify(bundle)), 'clinician'); return { ciphertext: b64(s.data), iv: s.iv, key: k.raw };
 }
 // the viewer page runs this in the browser with the key from the link's # part
 export async function openBundle({ ciphertext, iv }, keyB64) {
-  const key = await importShareKey(keyB64), b = await openBytes(key, { iv, data: unb64(ciphertext) }, 'clinician'); return b ? JSON.parse(new TextDecoder().decode(b)) : null;
+  const { importShareKey, openBytes, unb64 } = await V(), key = await importShareKey(keyB64), b = await openBytes(key, { iv, data: unb64(ciphertext) }, 'clinician'); return b ? JSON.parse(new TextDecoder().decode(b)) : null;
 }
 // make a link: seal, upload, return the address (key in the # part, never sent to the server). Revoke is one call; opens shows when the page was opened.
 export async function createClinicianLink({ services, bundle, base = 'https://example.invalid/skin/share' }) {

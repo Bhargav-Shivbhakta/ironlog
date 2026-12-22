@@ -23,6 +23,9 @@ The Diet widget (S, M, L, Wide, Tall), its sheets, the first-run setup, the food
 ## Outside services (all built on the client, all off until the server has the key)
 Photo of a label, photo of a meal, voice, AI meal plan, AI swaps, food search, barcode. `services.js` keeps seven switches (Diet settings, **off by default**; a switch can only be turned on when `capabilities` says the server has the key). Every failure maps to one of the codes in `ERRORS` (`not_configured, offline, timeout, rate_limited, quota, not_found, bad_input, upstream, key_invalid, consent_required, sign_in, paid, blocked, safe_path, unknown`), each with a plain message and a fallback (add by numbers, saved foods, rules plan). Nothing is sent while a switch is off. A photo never claims allergens (source `photo`, so the allergen check treats them as unknown). The plan and swaps: the AI only **chooses recipes**; each choice is checked against the meal's own recipes and the person's allergies, then the rules engine prices and lists it (`planWeek` with `force`).
 
+## Meals for another person, and ports
+`meals-app.js` (Meals of the day, cooking yield) and `cook-app.js` use `engine.meals` (`engines/diet/meals.js`). Other apps call `mealCreate` / `mealPeople`: [PORTS.md](PORTS.md). The engine takes `mayEdit(uid)` and fails closed without it; the door must pass `levelOf` from the share documents. Dev page: `&partner=1` (edit) or `&partner=view`, `&hour=12`. Jobs: `tools/test/jobs/diet-cook.json`.
+
 ## Server contract
 The client talks to the server through `serverTransport({ call, flags })`, which uses what `functions/` has today. `call(name, payload)` is the callable door (rejects with `{code: 'functions/<grpc>', details: {code}}`, per `functions/lib/errors.js`).
 
@@ -58,7 +61,7 @@ Nothing is claimed that was not run. [x] = run here, [ ] = not done or needs som
 - [ ] Cross-app links both ways, sharing levels: not done here (Grocery port is a stub, no partner views).
 ### 3. Quality
 - [x] `ui-check` on the widget, 3 looks x 390/820/1440 x Larger text: **PASS**, 15 warnings (a sub-pixel "clipped Diet widget 356>356" with no element past the edge). [x] `sheets-check.cjs` (every sheet, setup excluded): precision at 390/820/1440 with and without Larger text **PASS**; almanac and daylight at 390 PASS; the long-content pass (`--long`: German-length words, a 45-letter word, 5-digit kcal, 100-row lists) at 390 and 1440 with Larger text found chips running off the sheet (fixed) and now passes for day, meal, plan, log, pantry, habits (the other views passed before the fix). The first-run setup screens are not in that script and were not run with long content. Not run: 820 and almanac/daylight with long content.
-- [x] Text over 13 px, 44 px targets, contrast: checked by the same tools. [ ] Screen reader and keyboard: labels and roles are set, not tested with a reader. [ ] Reduced motion: not checked. [ ] Speed (80 KB) and offline: not measured. [ ] Dark mode: not run. [x] `buttons.js` 390 and 1440, 3 looks: 0 below target (the empty ring track needed a darker hairline, a small change from the mockup). [ ] `rules-check.js`: U-2 still lists 6 hand-written values in the generated `diet.css` (from the mockup) and A-2 is clean for these files; the full sweep was not run (it takes minutes).
+- [x] Text over 13 px, 44 px targets, contrast: checked by the same tools. [ ] Screen reader and keyboard: labels and roles are set, not tested with a reader. [ ] Reduced motion: not checked. [ ] Speed (80 KB) and offline: not measured. [x] Dark (the kit's reserved `data-theme="dark"`, not shipped): dev page Light / Dark switch or `&theme=dark`; `ui-check` 390/820/1440 x 3 looks, `buttons.js`, `contrast.js` and `sheets-check.cjs --dark` pass (2026-12-22). [x] `buttons.js` 390 and 1440, 3 looks: 0 below target (the empty ring track needed a darker hairline, a small change from the mockup). [ ] `rules-check.js`: U-2 still lists 6 hand-written values in the generated `diet.css` (from the mockup) and A-2 is clean for these files; the full sweep was not run (it takes minutes).
 ### 4. Safe and legal
 - [ ] Security, compliance and privacy reviews: not done. Needed: Firestore rules and tests for the new `goals` ids (`allergies`, `prefs`); the health warnings in `docs/legal/health-compliance.md` are wired through the engine copy (Not medical advice, floor, support) but a reviewer has not checked them.
 ### 5. Built for everyone
@@ -92,7 +95,7 @@ AUT-031 (low stock to list) and AUT-033 (plan to list) now run in `engines/autom
 ## Not done
 - **Diet app pages** are one column, 46 rem wide on a laptop (no two-column layout). DIET-186 (help card), 191 and 192 (app navigation) are for the Hub door. The page routes work only once the shell's route table has them.
 - **Programme menu** (DIET-182, made general): a person builds phases (dates, calories, protein) and uses one; Diet swaps the daily numbers and keeps the old ones. It does not swap recipes or the planned meals of a phase (the original did); a phase only carries numbers. A Training programme attaches its phases with `engine.library.menus.attach({id, name, link: {app: 'training', id}, phases: [{id, name, from, to, kcal, protein, carbs?, fat?}]})`; nothing in Training calls it yet.
-- **Cook together**: the people are you, household members who share their list, and guests typed in (name and allergies, kept on this device in `diet.guests`). Portions follow each person's kcal wish; there is no per-person pot split for big pots.
+- **Cook together** (`cook-app.js`): meal picked by the time of day, recipes added or taken out per person, a meal created for a household member (needs their Diet edit right), per-person kcal, protein, rule and big-pot grams, tickable ingredients (ticks last while the app is open). Guests are not part of a pot split.
 - AUT-040 screen is built (banner on a training day: "Use it" / "Not today", Undo). The training-day numbers are kept for that day on the device. AUT-002 needs the Schedule port.
 - **D5 water** card reads the Water app's records (`water`, `waterPlan/settings`) through `engine.library.waterDays`; the "Add 250 ml" button needs the water port (above).
 - Cross-app: Training workouts into the Energy card are read from the store; the live Hub link to Schedule, Pledge and Water was not wired.
@@ -102,6 +105,13 @@ AUT-031 (low stock to list) and AUT-033 (plan to list) now run in `engines/autom
 ## Needs native or paid
 - **Native (`native/ios` or listed):** live barcode scanning with the camera (the web page has the number field and the photo path; `BarcodeDetector` is not on every phone), steps and workouts from Health, push reminders for meals, offline photo queue.
 - **Paid / keyed:** every AI item (label photo, voice, dish, plan, swaps) needs the Anthropic key and the Plus bundle; FatSecret needs its key; Open Food Facts needs a contact address in server config.
+
+## History, meal link, original plans, Progress (verify fixes 2026-12-22)
+- **History** has a date field: any past day opens (the model no longer stops at 7 days back; the engine widens its diary window for that day, and Undo compares the same window). A day far back shows "Back to today".
+- **The meal's name** at the top of the meal sheet opens its slot in Meals of the day (DIET-020).
+- **Restore original plans** (Diet settings, DIET-185), copy-only: the person's meals, recipes and daily numbers are kept once, just before their first change (`goals/original`, owner only). Restoring writes copies back, keeps a changed recipe as "name (your version)", never deletes and never overwrites an ingredient. One Undo (`engines/diet/original.js`).
+- **Progress**: weight by date with the trend line and goal line; "Days at protein target" (90 % of the goal) with a protein chart. The 14-day eaten-against-burned chart (DIET-163) is not built.
+- Job file: `tools/test/jobs/diet-history.json`. `diet-cook.json` needs `&partner=1&hour=12` on the page.
 
 ## P-1 list (for the CEO)
 - DIET-015 Quick add vs Log meal mode switch: dropped (one meal sheet does both).

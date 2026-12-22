@@ -3,13 +3,9 @@
 import { addDays } from './civil.js';
 import { isDue, weekdayName } from './routine.js';
 import { weekday } from './civil.js';
+import { NOTICE } from './notice.js';
+export { NOTICE };
 
-export const NOTICE = {
-  general: 'General guidance, not medical advice. It may miss your allergies or prescription products. Check the label. Ask a pharmacist or doctor about prescription products.',
-  patch: 'Patch test on a small spot first. Dab a little on your inner arm. Wait a day. Stop if it stings or turns red.',
-  notDoctor: 'Not a dermatologist. See a doctor about anything painful or new.',
-  prescription: 'Follow your prescriber for prescription products.',
-};
 // the table as the reference file holds it: {classes: {id: {label, words, prescription}}, pairs: [{a,b,level,say,why}], verified}
 export function tableFrom(ref) {
   const byId = Object.fromEntries((ref.entries || []).map((e) => [e.id, e]));

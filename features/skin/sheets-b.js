@@ -2,7 +2,7 @@
 // one photo, settings (outside services, which are off until a key exists). Each returns {t, sub, b, f}.
 import { ic, esc, btn, seg, plural } from './html.js';
 import { prodLine } from './widget-views.js';
-import { NOTICE } from '../../engines/skin/clash.js';
+import { NOTICE } from '../../engines/skin/notice.js';
 import { addMonths, endDate } from '../../engines/skin/expiry.js';
 import { SHARING } from '../../engines/skin/photos.js';
 import { FEATURES } from '../../engines/skin/services.js';
@@ -26,9 +26,13 @@ export function add(m, D, app) {
 }
 export function product(m, D) {
   const p = m.prodOf(D.product); if (!p) return { t: 'Product', b: '<p class="prose">This product is gone.</p>' };
-  return { t: esc(p.name), sub: esc(p.expiry.label || ''), b: `<div class="sbox" style="padding:12px 14px">${prodLine(m, p)}</div><div class="kv" style="--n:3"><div><small>Opened</small><b class="kv-t">${esc(nice(p.opened))}</b></div><div><small>Ends</small><b class="kv-t">${esc(nice(p.expiry.end))}</b></div><div><small>Refills</small><b class="kv-t">${p.refills || 0}</b></div></div>` + (p.costPerUse != null ? `<p class="prose-2">About ${p.costPerUse} per use.</p>` : ''),
+  return { t: esc(p.name), sub: esc(p.expiry.label || ''), b: `<div class="sbox" style="padding:12px 14px">${prodLine(m, p)}</div><div class="kv" style="--n:3"><div><small>Opened</small><b class="kv-t">${esc(nice(p.opened))}</b></div><div><small>Ends</small><b class="kv-t">${esc(nice(p.expiry.end))}</b></div><div><small>Refills</small><b class="kv-t">${p.refills || 0}</b></div></div>` + (p.costPerUse != null ? `<p class="prose-2">About ${p.costPerUse} per use.</p>` : '') + stockForm(p),
     f: `<div class="btnrow">${btn('refill|' + p.id, 'Refilled', 'btn--neutral', 'refresh-cw')}${btn('remove|' + p.id, 'Remove', 'btn--neutral', 'trash-2', ' data-confirm="1"')}</div>` };
 }
+// the live app's "Edit size" and "amount left": counted in uses, one Save, one Undo
+const num = (n) => Math.round(Number(n || 0) * 10) / 10;
+const field = (id, label, v, type) => `<div class="sgroup"><h4><label for="${id}">${label}</label></h4><input class="input" id="${id}" ${type === 'text' ? 'type="text"' : 'type="number" min="0" step="0.5" inputmode="decimal"'} value="${esc(v)}"></div>`;
+const stockForm = (p) => `<div class="sgroup"><h4>Size and amount left</h4>` + field('sk-left', 'Uses left', num(p.remaining)) + field('sk-cap', 'Uses in a full one', num(p.capacity)) + field('sk-size', 'Size on the label', p.size || '', 'text') + `<button type="button" class="btn btn--secondary btn--block" data-act="k.psave|${esc(p.id)}">${ic('check', 'icon--s')}<span>Save amounts</span></button></div>`;
 export function compare(m, D, app) {
   const A = app.A, C = A.cmp, list = A.photos; if (list.length < 2) return { t: 'Compare', b: '<p class="prose">Take two photos to compare them.</p>' };
   const [def] = [{ a: list[list.length - 1], b: list[0] }]; const a = list.find((p) => p.id === C.a) || def.a, b = list.find((p) => p.id === C.b) || def.b, opt = (cur) => list.map((p) => `<option value="${esc(p.id)}"${p.id === cur.id ? ' selected' : ''}>${esc(nice(p.date))} · ${esc(p.angle)}</option>`).join('');
@@ -44,15 +48,24 @@ export function compare(m, D, app) {
 export function vault(m, D, app) {
   const st = app.A.vault, S = m.S;
   return { t: 'Who can see photos', sub: 'Only you',
-    b: `<ul class="list d-privrows"><li><div class="row d-static"><span class="row-lead">${ic('lock')}</span><span class="row-text"><span class="row-title">Locked with your key</span></span><span class="row-trail">${st === 'open' ? 'On' : 'Locked'}</span></div></li><li><div class="row d-static"><span class="row-lead">${ic('share-2')}</span><span class="row-text"><span class="row-title">Sharing</span></span><span class="row-trail">${SHARING.photos === 'never' ? 'Off' : 'On'}</span></div></li></ul>` +
-    `<p class="prose-2">Not your partner, not a friend. We cannot open them. Only the AI compare, if you turn it on, sees two photos you pick.</p><label class="toggle-row"><span>Keep on this phone only</span><input type="checkbox" class="toggle" role="switch" data-chg="device"${app.A.deviceOnly ? ' checked' : ''}></label>` +
-    `<div class="d-two"><button type="button" class="btn btn--secondary" data-act="k.vlock">${ic('lock', 'icon--s')}<span>Lock now</span></button><button type="button" class="btn btn--secondary" data-act="k.sheet|newkey">${ic('key', 'icon--s')}<span>New recovery key</span></button></div>`,
+    b: `<ul class="list d-privrows"><li><div class="row d-static"><span class="row-lead">${ic('lock')}</span><span class="row-text"><span class="row-title">Locked with your key</span></span><span class="row-trail">${st === 'open' ? 'On' : 'Locked'}</span></div></li><li><div class="row d-static"><span class="row-lead">${ic('eye-off')}</span><span class="row-text"><span class="row-title">Sharing</span></span><span class="row-trail">${SHARING.photos === 'never' ? 'Off' : 'On'}</span></div></li></ul>` +
+    `<p class="prose-2">Not your partner, not a friend. We cannot open them. Only the AI compare, if you turn it on, sees two photos you pick.</p><label class="toggle-row"><span>Keep on this phone only</span><input type="checkbox" class="toggle" role="switch" data-chg="device"${app.A.settings && app.A.settings.deviceOnlyPhotos ? ' checked' : ''}></label>` +
+    `<div class="d-two"><button type="button" class="btn btn--secondary" data-act="k.vlock">${ic('lock', 'icon--s')}<span>Lock now</span></button><button type="button" class="btn btn--secondary" data-act="k.sheet|newkey">${ic('key-round', 'icon--s')}<span>New recovery key</span></button></div>`,
     f: `<button type="button" class="btn btn--danger btn--block" data-act="k.pdelall" data-confirm="Delete all photos? This cannot be undone.">${ic('trash-2', 'icon--s')}<span>Delete all photos</span></button>` };
 }
 export function key(m, D, app) {
   const k = app.A.key || { text: '' };
-  return { t: 'Save your recovery key', sub: 'Lose it and a new phone cannot open your photos.', b: `<p class="d-key" id="sk-keytext">${esc(k.text)}</p><div class="d-two"><button type="button" class="btn btn--secondary" data-act="k.kcopy">${ic('copy', 'icon--s')}<span>Copy</span></button><button type="button" class="btn btn--secondary" data-act="k.kprint">${ic('printer', 'icon--s')}<span>Print</span></button></div><p class="prose-2">Photos are locked on your phone before they leave it. We cannot read them, so we cannot get them back for you.</p>`,
+  return { t: 'Save your recovery key', sub: 'Lose it and a new phone cannot open your photos.', b: `<p class="d-key" id="sk-keytext">${esc(k.text)}</p><div class="d-two"><button type="button" class="btn btn--secondary" data-act="k.kcopy">${ic('copy-plus', 'icon--s')}<span>Copy</span></button><button type="button" class="btn btn--secondary" data-act="k.kprint">${ic('printer', 'icon--s')}<span>Print</span></button></div><p class="prose-2">Photos are locked on your phone before they leave it. We cannot read them, so we cannot get them back for you.</p>`,
     f: `<button type="button" class="btn btn--primary btn--block" data-act="k.ksaved">${ic('check', 'icon--s')}<span>I saved it</span></button>` };
+}
+// "New recovery key": a fresh sign-in (the vault is open on this phone), then the new key on the same screen as the first key. A device that was unlocked before this
+// version has no spare and asks for the current key instead. Until "I saved it" the old key is the one that works.
+export function newkey(m, D, app) {
+  if (app.A.key && app.A.key.rotate) { const c = key(m, D, app); return { ...c, sub: 'Your old key works until you press I saved it.' }; }
+  const here = app.A.rekey, label = here ? 'Your sign-in password' : 'Your current recovery key';
+  return { t: 'New recovery key', sub: 'The old key stops working once you have saved the new one.',
+    b: `<div class="sgroup"><h4><label for="sk-oldkey">${label}</label></h4><input class="input" id="sk-oldkey" data-chg="nkold"${here ? ' type="password" autocomplete="current-password"' : ' autocomplete="off" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX"'} value="${esc(app.A.nkText || '')}"></div><p class="prose-2">${here ? 'You do not need the old key. Your photos stay as they are.' : 'Your photos stay as they are.'}</p>`,
+    f: `<button type="button" class="btn btn--primary btn--block" data-act="k.nkmake">${ic('key-round', 'icon--s')}<span>Make a new key</span></button>` };
 }
 export function photo(m, D, app) {
   const p = app.A.photos.find((x) => x.id === D.photo); if (!p) return { t: 'Photo', b: '<p class="prose">This photo is gone.</p>' };
@@ -63,5 +76,6 @@ export function settings(m, D, app) {
   return { t: 'Skin settings', sub: 'Outside services are off until a key is set up',
     b: `<div class="sgroup"><h4>Outside services</h4><ul class="list">${(svc.length ? svc : FEATURES.map((f) => ({ ...f, on: false, available: false }))).map((f) => `<li><label class="row d-togrow"><span class="row-text"><span class="row-title">${esc(f.title)}</span><span class="row-sub">${esc(f.available ? f.line : 'Needs a key on the server first. ' + f.line)}</span></span><input type="checkbox" class="toggle" role="switch" data-chg="svc|${esc(f.key)}"${f.on ? ' checked' : ''}${f.available ? '' : ' disabled'} aria-label="${esc(f.title)}"></label></li>`).join('')}</ul></div>` +
     `<div class="sgroup"><h4>Privacy</h4><label class="toggle-row"><span>Cycle link<small class="wsub" style="display:block">${esc(CONSENT_TEXT)}</small></span><input type="checkbox" class="toggle" role="switch" data-chg="cycle"${app.A.settings && app.A.settings.cycle ? ' checked' : ''}></label><h4>Partner sees</h4>${seg('plevel', [['none', 'Nothing'], ['streak', 'Streak'], ['routine', 'Routine']], (app.A.settings && app.A.settings.partnerLevel) || 'none', 'What your partner sees', 'seg--fill')}<p class="prose-2">Photos, check-ins and notes are never shared.</p></div>` +
+    `<div class="sgroup"><h4>Programme</h4><button type="button" class="btn btn--secondary btn--block" data-act="k.sheet|milestones">${ic('calendar-days', 'icon--s')}<span>Start date and milestones</span></button></div>` +
     `<div class="sgroup"><h4>Your data</h4><div class="d-two"><button type="button" class="btn btn--secondary" data-act="k.export">${ic('download', 'icon--s')}<span>Export backup</span></button><label class="btn btn--secondary" for="sk-imp-f">${ic('upload', 'icon--s')}<span>Import backup</span></label><input id="sk-imp-f" class="sr-only" type="file" accept="application/json" data-chg="import"></div></div><p class="prose-2">${esc(NOTICE.notDoctor)} ${esc(NOTICE.general)}</p>` };
 }

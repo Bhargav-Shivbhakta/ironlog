@@ -11,13 +11,16 @@
 <link rel="stylesheet" href="skin-wide.css">
 <link rel="stylesheet" href="skin.css">
 <link rel="stylesheet" href="skin-app.css">
-<style>html,body{height:100%;margin:0}#app-root{min-height:100%;padding:var(--space-4);box-sizing:border-box}</style>
+<link rel="stylesheet" href="skin-progress.css">
+<link rel="stylesheet" href="skin-lap.css">
+<style>html,body{height:100%;margin:0}#app-root{min-height:100%;padding:var(--space-4);box-sizing:border-box}
+#app-root.is-app{max-width:420px;margin:0 auto}@media (min-width:701px){#app-root.is-app{max-width:none;padding:0}}</style>
 </head>
 <body>
 <div id="app-root"></div>
 <div id="overlay-root"></div>
 <script type="module">
-// Dev page: ?widgets=skin:L (S, M, L, W, T; skin-streak:S), ?app=today|shelf|photos|insights (the app screens), ?look=precision|daylight|almanac, ?long=1, ?empty=1, ?services=1 (fake weather, AI and barcode switched on),
+// Dev page: ?widgets=skin:L (S, M, L, W, T; skin-streak:S), ?app=today|shelf|photos|insights (the app screens), ?look=precision|daylight|almanac, ?theme=light|dark|auto, ?long=1, ?empty=1, ?services=1 (fake weather, AI and barcode switched on),
 // ?clash=1 (an acid toner step at night, to show the clash note), ?hard=0 (no hard training day), ?vault=1 (a vault with four photos), ?day=YYYY-MM-DD, ?time=HH:MM, ?text=large
 import { createRegistry } from '../../core/widgets/registry.js';
 import { mountGrid } from '../../core/widgets/grid.js';
@@ -26,17 +29,19 @@ import { memoryKv } from '../../data/sync/kv.js';
 import { setIconBase } from '../../core/ui/icon.js';
 import { watchSize } from '../../core/ui/size.js';
 import { registerSkin } from './register.js';
+import { createDevSkin } from './dev.js';
 setIconBase(new URL('../../design/kit/icons.svg', import.meta.url).href); watchSize(document.documentElement, window);
 const q = new URLSearchParams(location.search), day = q.get('day') || '2026-12-13', time = q.get('time') || '21:40';
 if (q.get('look')) document.documentElement.dataset.look = q.get('look');
+if (q.get('theme')) document.documentElement.dataset.theme = q.get('theme');
 if (q.get('text') === 'large') document.documentElement.dataset.textSize = 'large';
 const ref = await (await fetch('../../reference/skin-clash.json')).json();
 const bus = createBus({ strict: false }), registry = createRegistry();
-const w = await registerSkin({ registry, bus, today: () => day, hhmm: () => time, kv: memoryKv(), ref, dev: { long: q.get('long') === '1', empty: q.get('empty') === '1', services: q.get('services') !== '0', hard: q.get('hard') !== '0', clash: q.get('clash') === '1' } });
+const w = await registerSkin({ registry, bus, today: () => day, hhmm: () => time, kv: memoryKv(), ref, makeDev: createDevSkin, dev: { long: q.get('long') === '1', empty: q.get('empty') === '1', services: q.get('services') !== '0', hard: q.get('hard') !== '0', clash: q.get('clash') === '1' } });
 if (q.get('vault') === '1' && crypto.subtle) { await w.engine.vaultCreate(); const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0)); for (let i = 0; i < 4; i++) await w.engine.photos.add({ bytes: png, thumb: png, date: '2026-12-0' + (i + 1) }); await w.app.load(); }
 window.__skin2 = w;
 const a = q.get('app');
-if (a) { document.getElementById('app-root').style.cssText += 'max-width:420px;margin:0 auto'; const el = document.createElement('div'); document.getElementById('app-root').append(el); w.app.A.tab = a; await w.widget.mountApp(el); }
+if (a) { document.getElementById('app-root').classList.add('is-app'); const el = document.createElement('div'); document.getElementById('app-root').append(el); w.app.A.tab = a; await w.widget.mountApp(el); }
 else { const [type, size] = (q.get('widgets') || 'skin:L').split(':'); mountGrid(document.getElementById('app-root'), { layout: [{ id: type + '-1', type, size }], registry }); }
 </script>
 </body>

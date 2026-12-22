@@ -28,7 +28,7 @@ export function shimsFor(h) {
     // Training's Diet numbers: [eaten, target]
     trainingDiet: async () => { const d = await A('diet'), t = await d.totals(h.today()), g = await d.targetsFor(h.today()); return g ? { kcal: [Math.round(t.calories || 0), g.kcal], protein: [Math.round(t.protein || 0), g.protein] } : null; },
     // Grocery's Cook: Diet as Cook reads it
-    cookDiet: () => ({ state: call('diet', 'state'), logMine: call('diet', 'logMine'), logPartner: call('diet', 'logPartner'), askPartner: call('diet', 'askPartner'), undoMine: call('diet', 'undoMine'), saveCookedWeight: call('diet', 'saveCookedWeight') }),
+    cookDiet: () => ({ state: call('diet', 'state'), logMine: call('diet', 'logMine'), logPartner: call('diet', 'logPartner'), askPartner: call('diet', 'askPartner'), undoMine: call('diet', 'undoMine'), saveCookedWeight: call('diet', 'saveCookedWeight'), mealCreate: call('diet', 'mealCreate'), mealPeople: call('diet', 'mealPeople'), addRecipe: call('diet', 'addRecipe'), removeRecipe: call('diet', 'removeRecipe') }),
     // Grocery's automations: Budget, To-Do and Schedule as `io`
     groceryIo: () => ({ budget: { addExpense: async (x) => (await (await A('budget')).addExpense(x)).id, removeExpense: call('budget', 'removeExpense') }, tasks: { add: async (x) => (await (await A('todo')).add(x)).id, remove: call('todo', 'remove') }, schedule: { show: call('schedule', 'show'), remove: call('schedule', 'unshow') } }),
     // Calendar's ports: tasks, chores, routine blocks and deadlines, from the other apps' adapters
@@ -38,6 +38,7 @@ export function shimsFor(h) {
     // Diet widget ports
     dietPorts: () => ({ grocery: { listed: call('grocery', 'listed'), addLines: call('grocery', 'addLines'), removeLines: call('grocery', 'removeLines') }, todo: { add: async (t) => (await A('todo')).add(typeof t === 'string' ? { title: t } : t), remove: call('todo', 'remove') },
       water: { add: call('water', 'add') },                                             // turns on the Water card's "Add 250 ml" button (D5)
+      blocks: call('schedule', 'blocks'),                                               // a meal can be linked to Schedule blocks
       people: async () => h.people().map((id) => ({ id, name: h.nameOf(id) })) }),      // Diet's household allergies: who is who
   };
 }

@@ -14,3 +14,7 @@ export const DOORS = {
 };
 // Where an app's own door page is, relative to this site's `app/` folder (calendar and clock are routes of the Today door)
 export const doorPath = (app) => (DOORS[app] && app !== 'today' ? DOORS[app].path : null);
+
+// Purchases (entitlements arrive in B7): in development and in the built pages every released app is open (Budget and Pledge are built now). `?own=none` locks the apps in LOCKED_DEMO so the locked "Get" state can still be looked at.
+export const LOCKED_DEMO = ['budget', 'pledge'];
+export const devOwned = (app, win = typeof window !== 'undefined' ? window : null) => !(win && /[?&]own=none/.test(win.location.search) && LOCKED_DEMO.includes(app));

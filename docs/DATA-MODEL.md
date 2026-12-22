@@ -1213,7 +1213,7 @@ needs extra care (weight, body, period, birth year, progress photos: opt-in by n
 | `skinCheckins` | `users/{uid}/skinCheckins/{id}` | Skin (planned) | S | S | G | R1 | H+ |
 | `skinTracking` | `users/{uid}/skinTracking/{id}` | Skin (planned) | S | S D | G | R1 | H |
 | `skinReviews` | `users/{uid}/skinReviews/{id}` | Skin (planned) | S | S D | G p | R1 | H |
-| `skinPlan` | `users/{uid}/skinPlan/{id}` | Skin (planned) | S | S D | G | R1 | H |
+| `skinPlan` | `users/{uid}/skinPlan/{id}` | Skin (planned) | S | S D | G p | R1 | H |
 | `skinPhotos` | `users/{uid}/skinPhotos/{id}` | Skin (planned) | never | N | G p | R1 | H+ |
 | `skinVault` | `users/{uid}/skinVault/{id}` | Skin (planned) | never | N | G p | R1 | S |
 | `pledges` | `users/{uid}/pledges/{id}` | Pledge (planned) | never | N | G p | R1 | T |

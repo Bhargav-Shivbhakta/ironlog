@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Checks every Diet sheet and the setup (not only the widget at rest): overlap, text >= 13 px, touch targets, scroll, contrast, and the long-content pass (text overflow and clipping).
-//   NODE_PATH=$(npm root -g) node features/diet/sheets-check.cjs [--widths 390,820,1440] [--looks precision,almanac,daylight] [--larger] [--long] [--keys]
+//   NODE_PATH=$(npm root -g) node features/diet/sheets-check.cjs [--widths 390,820,1440] [--looks precision,almanac,daylight] [--larger] [--long] [--keys] [--dark]
 // --long uses ?long=1&many=1 (German-length words, a 45-letter word, 5-digit kcal, 100-row lists). Exit code 1 when anything fails.
 const { open } = require('../../tools/test/lib/open'); const R = require('../../tools/test/lib/rules'); const contrast = require('../../tools/test/lib/contrast');
 const argv = process.argv.slice(2), val = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; }, flag = (n) => argv.includes('--' + n);
@@ -18,6 +18,7 @@ const VIEWS = [
   ['app-food-new', [...via('library'), sh + q('d.sheet|foods'), sh + q('d.a.food|'), sh + q('d.a.al|allergens|milk')]],
   ['app-slot', [...via('library'), sh + q('d.sheet|slots'), sh + q('d.a.slot|')]],
   ['app-cook-result', [...via('library'), sh + q('d.sheet|cook'), sh + q('d.a.cg.new'), '@fill:[data-ap="cook.guest.name"]:Sam', sh + q('d.a.cg|peanuts'), sh + q('d.a.cg.save'), sh + q('d.a.cgo'), sh + '[data-act^="d.a.cr|"]']],
+  ['cook-menu', via('cook')], ['yield', via('yield')], ['app-slot-schedule', [...via('library'), sh + q('d.sheet|slots'), sh + q('d.a.slot|'), sh + q('d.a.sch')]],
   ['app-programme-new', [...via('library'), sh + q('d.sheet|programme'), sh + q('d.a.pgnew')]],
   ['low', [`.widget[data-type="diet"] .dw-pan ${q('d.sheet|low')}`]],
 ];
@@ -32,7 +33,7 @@ const overflow = () => { const out = []; const root = document.querySelector('.s
     if (el.children.length === 0 && (el.textContent || '').trim()) { if (el.scrollWidth > el.clientWidth + 2 && cs.overflowX !== 'visible' && cs.display !== 'inline') out.push('clipped sideways: ' + (el.className || el.tagName) + ' "' + el.textContent.trim().slice(0, 30) + '"'); if (cs.textOverflow === 'ellipsis') out.push('ellipsis hides text: ' + (el.className || el.tagName)); if (cs.overflowY === 'hidden' && el.scrollHeight > el.clientHeight + 2) out.push('clipped height: ' + (el.className || el.tagName) + ' "' + el.textContent.trim().slice(0, 30) + '"'); } }
   return out.slice(0, 8); };
 (async () => {
-  let fails = 0; const page = 'features/diet/dev.html?widgets=diet:L' + (long ? '&long=1&many=1' : '') + (flag('keys') ? '&keys=1' : '');
+  let fails = 0; const page = 'features/diet/dev.html?widgets=diet:L' + (long ? '&long=1&many=1' : '') + (flag('keys') ? '&keys=1' : '') + (flag('partner') ? '&partner=1&hour=12' : '') + (flag('dark') ? '&theme=dark' : '');
   for (const look of looks) for (const W of widths) for (const larger of flag('larger') ? [false, true] : [false]) {
    for (const group of [{ page, views: VIEWS }, { page: page + '&setup=0', views: SETUP }]) {
     const label = look + ' ' + W + (larger ? ' +Larger' : '') + (long ? ' long' : '') + (group.views === SETUP ? ' setup' : ''), r = await open({ page: group.page, look, W, larger }), p = r.p, res = [];
@@ -41,7 +42,7 @@ const overflow = () => { const out = []; const root = document.querySelector('.s
       await r.reload(); let ok = true;
       for (const s of steps) { try { if (s.startsWith('@range:')) { const i = s.lastIndexOf(':'), sel = s.slice(7, i), v = s.slice(i + 1); await p.locator(sel).first().evaluate((el, x) => { el.value = x; el.dispatchEvent(new Event('input', { bubbles: true })); }, v); } else if (s.startsWith('@fill:')) { const i = s.lastIndexOf(':'), sel = s.slice(6, i), v = s.slice(i + 1); await p.locator(sel).first().fill(v); } else await p.locator(s).first().click({ timeout: 3000 }); await p.waitForTimeout(450); } catch (e) { res.push(`${name}: could not open (${s.slice(0, 50)})`); ok = false; break; } }
       if (!ok) { fails++; continue; }
-      if (group.views === SETUP || await p.locator('.d-page').count()) await p.addStyleTag({ content: '.widget{visibility:hidden}' });   // the widget is under the full-screen setup: not part of what is seen
+      if (group.views === SETUP || await p.locator('.d-page').count()) await p.addStyleTag({ content: '.widget,.dev-theme{visibility:hidden}' });   // the widget is under the full-screen setup: not part of what is seen
       const bad = [];
       for (const [n, f] of [['overlap', () => R.overlap(p)], ['text13', () => R.text13(p)], ['targets', () => R.targets(p)], ['contrast', () => contrast(p)]]) { try { const x = await f(); (x.fails || []).slice(0, 3).forEach((m) => bad.push(n + ': ' + m)); } catch (e) { bad.push(n + ' harness: ' + e.message.split('\n')[0]); } }
       (await p.evaluate(overflow)).forEach((m) => bad.push('overflow: ' + m));

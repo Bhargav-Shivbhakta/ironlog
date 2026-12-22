@@ -2,7 +2,7 @@
 import { createAutomations } from '../../engines/automations/engine.js';
 import { allRules } from './packs/index.js';
 
-export function attachAutomations(h, { bus, store, kv, today, now, owns = () => true, levelOf = () => 'edit' }) {
+export function attachAutomations(h, { bus, store, kv, today, now, owns = () => true, levelOf = () => 'view' }) {
   const auto = createAutomations({ bus, store, kv, today, now, owns, levelOf, adapter: (a) => h.adapter(a) });
   auto.register(allRules(h));
   h.automations = auto;

@@ -247,3 +247,20 @@ test('pledgeShares: the partner reads the redacted record at view, answers at ed
   await shareDoc('pledgeShares', 'edit'); await assertSucceeds(partnerWrite('B', 'A', 'pledgeShares', 'p1', 'update', { reply: 'yes' }));
   await assertFails(as('X').doc('users/A/pledgeShares/p1').get());
 });
+
+// Skin's vault record: in `skinVault` now, and the copy left at its old place (skinPlan/vault) is closed to a partner at every share level too.
+test('the Skin vault record: a partner can never read or write it, new place or old, even with skinPlan shared at edit', async () => {
+  await assertSucceeds(as('A').doc('users/A/skinVault/vault').set(stamp('A', { owner: 'A', json: '{}' })));
+  await assertSucceeds(as('A').doc('users/A/skinPlan/vault').set(stamp('A', { owner: 'A', json: '{}' })));
+  await assertSucceeds(as('A').doc('users/A/skinPlan/plan').set(stamp('A', { owner: 'A', json: '{}' })));
+  for (const level of ['view', 'edit']) {
+    await shareDoc('skinPlan', level); await shareDoc('skinVault', level);             // a share doc forced in past the rules still opens nothing
+    await assertSucceeds(as('B').doc('users/A/skinPlan/plan').get());                  // the share itself works
+    await assertFails(as('B').doc('users/A/skinVault/vault').get()); await assertFails(as('B').collection('users/A/skinVault').get());
+    await assertFails(as('B').doc('users/A/skinPlan/vault').get()); await assertFails(as('B').collection('users/A/skinPlan').get());
+    await assertFails(partnerWrite('B', 'A', 'skinPlan', 'vault', 'update', { json: 'x' }));
+    await assertFails(partnerWrite('B', 'A', 'skinVault', 'vault', 'update', { json: 'x' }));
+  }
+  await assertFails(as('X').doc('users/A/skinPlan/vault').get());
+  await assertSucceeds(as('A').doc('users/A/skinPlan/vault').get());
+});

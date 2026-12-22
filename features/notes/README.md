@@ -7,7 +7,7 @@ One widget with two kinds, **Checklist** and **Note** (the old Checklists app an
 |---|---|
 | `engines/notes/` | The engine. Pure modules (list, rank, dates, reset, reminders, sections, aisles, search, tags, bin, text, starters, capture, exchange, pdf, crypto, automations, legacy, model, merge) and the store-facing parts (`engine.js` core + journal, `engine-items/-life/-share/-lock/-auto/-extras/-reads.js`). `createNotes(deps)` is the one entry. |
 | `features/notes/register.js` | `registerNotes({registry, bus, today, nowMin, engine?, onOpen, saveFile, events, dev})`. The Today door calls this only. `features/today/catalog.js` is untouched. |
-| First paint (about 18 KB raw): `register.js`, `widget.js` (shell), `views.js`, `model.js`, `html.js`, `fit.js`, `peek.js` | The widget (S, M, L, Wide, Tall) drawn from the engine; `peek.js` draws the last saved screen from kv before any of it loads (the shell maps `peeks.notes`). |
+| First paint (about 21 KB raw): `register.js`, `widget.js` (shell), `views.js`, `model.js`, `html.js`, `fit.js`, `peek.js` | The widget (S, M, L, Wide, Tall) drawn from the engine; `peek.js` draws the last saved screen from kv before any of it loads (the shell maps `peeks.notes`). |
 | Loaded after the first paint (idle or first tap): `live.js`, `sheets.js`, `sheets2.js`, `sheets3.js`, `acts.js`, `acts2.js`, `menus.js`, `html2.js`, `dom.js`, `insights.js` | The sheets (folders, links, helper, report), menus and every control (`data-act="nt.<name>|…"`). |
 | `dev.html`, `dev.js`, `sample.js` | Dev page with made-up people (Alex, Sam) and lists. `?widgets=notes:L` (S M L W T), `?look=`, `?long=1`, `?many=1` (120 items), `?empty=1`, `?keys=1` (the pretend server has its keys). |
 | `make_jobs.py` → `tools/test/jobs/notes-*.json` | Real-click jobs with tap counts. |
@@ -40,7 +40,7 @@ AES-256-GCM on the device (WebCrypto). A random data key is wrapped by a passcod
 AUT-016 list due reminder (push text hides the title by default); AUT-035N bought items go to Grocery stock; NOTES-TRIP packing list 3 days before a Calendar trip (with a reminder); NOTES-RESET weekly reset (unticks on its day, once, Undo puts the ticks back); NOTES-SORT shopping items go to the right shelf section; NOTES-TAG suggest a tag; NOTES-WHO suggest who; NOTES-UPNEXT assigned items in Up next. "Ask me" parks a proposal shown as a toast with "Do it".
 
 ## P-1: ported, changed or dropped (CEO to read)
-- Fixed names "Bhargav"/"Anusha" and the two-owner assignment (`nextAssignee`) → **generalised**: assignment cycles through the household's people from identity (any number, any names). Switch person and `checklist-profile` → **dropped** (sign-in decides who you are).
+- Fixed names "Bhargav"/"Anusha" and the two-owner assignment (`nextAssignee`) → **generalised**: assignment cycles through the household's people from identity (any number, any names). The old `checklist-profile` sign-in choice → **dropped** (sign-in decides who you are). Switch person → **kept as an option** (CEO, DECISIONS 2026-12-21): off by default, the household turns it on in Notes settings (`settings/notesHousehold {switchPerson}`); the other person's lists are view-only unless they gave edit access.
 - 700,000-character document cap → **removed** (one record per item; caps are now 5,000 items per list, 300,000 characters per note, 500 lists).
 - Arrow buttons ↑↓⇥⇤ (CHK-064) → **menu actions** "Move earlier / Move later", Indent / Outdent (rule: no up/down arrow controls). Drag to reorder: the grip opens the item's tools; **pointer drag and swipe-to-delete are not built** (Move earlier/later and Delete cover the job; listed under not done).
 - Toolbar "Undo last change" (CHK-014) → the toast Undo plus a 30-day **History** sheet with its own Undo per change.
@@ -90,7 +90,7 @@ Photo/scan reading (needs the `notes.readImage` AI task and a key); file storage
 **Against the live feature ids** (`docs/features/checklist.md`, TODO-09x, WID-133..139):
 | Ids | Where now |
 |---|---|
-| CHK-001 switch person | Dropped (P-1): sign-in decides. CHK-010 back to the Hub: the Today widget header link. CHK-015 theme: follows the Hub |
+| CHK-001 switch person | Notes settings › Switch person (off by default); then a person chip on the widget and in All. CHK-010 back to the Hub: the Today widget header link. CHK-015 theme: follows the Hub |
 | CHK-011 five views | Lists (chips, All sheet), one list (note sheet), Templates (New sheet), Archive and Deleted (All sheet tabs), History (History sheet and Recent activity) |
 | CHK-012 `?list=` link | `widget.open('note', {id})` / `nt.open|id`; the old link is retired |
 | CHK-013 toasts with Undo | Every write |
@@ -110,6 +110,139 @@ Photo/scan reading (needs the `notes.readImage` AI task and a key); file storage
 | WID-133..139 | Search, jot, Note/Checklist switch (`setKind`, nothing lost), tick/Clear/Untick, Make a task, assign, due |
 | Notes-ten N-01..N-25 | See the Done list below |
 
+## Round 4: the verifier's 11 fails
+| # | Fix |
+|---|---|
+| 1 | One `MessageChannel` per `pause()`; `pause.test.js` fails on the old code |
+| 2 | Checklist → Note reads the right argument |
+| 3 | A pasted list adds one item per line (jot and add field) |
+| 4 | Enter saves an item edit; Escape cancels only the edit |
+| 5 | Stay, Sink and Hide apply in the list sheet |
+| 6 | An archived list opens from the Archive tab |
+| 7 | Settings for WID-141..146; Send a copy (makes a household copy); checklist colour; task sheet (When, How important, Whose, Notes); jot a note in a colour; Enter/Tab/Backspace; Help; Arrange widgets |
+| 8 | Hint lines removed or put behind "Why?"; the lock warning stays |
+| 9 | Long names end with "…" |
+| 10 | Switch person works, off by default |
+| 11 | Tick met; the 50 ms task limit on open is not (see Done) |
+
+**For the CEO (P-1):** old per-card pixel resize and Arrange are covered by the widget sizes and Today's edit mode, not rebuilt; "Send a copy" now makes a household copy; a checklist's colour shows as a dot.
+
+## Control by control (`test/parity.js`, real clicks, on GitHub)
+| Check | 390 | 1440 |
+|---|---|---|
+| C1/H-app app link in the widget header (Back to Home is the shell) | pass | pass |
+| C12/WID-136 tick from the widget shows "Ticked" toast | pass | pass |
+| C4/CHK-013 toast has Undo | pass | pass |
+| C4 Undo tapped | pass | pass |
+| WID-134 "[ ] name" in the jot makes a new checklist | pass | pass |
+| N1/H-jot jot adds a line to the open list (Enter) | pass | pass |
+| WID-140 chip opens another list (replaces Back) | pass | pass |
+| WID-139/H-task Make a task from the widget gives a toast | pass | pass |
+| WID-136 Clear ticked toast with Undo | pass | pass |
+| C5/CHK-011 All › list opens the list sheet | pass | pass |
+| C13/H-edit Edit opens an inline field | pass | pass |
+| C13 Enter saves the edit | pass | pass |
+| C13 Escape cancels the edit and keeps the sheet | pass | pass |
+| C25 item tools open with one tap (no Edit order mode needed) | pass | pass |
+| C15/CHK-064 Move later changes the order | pass | pass |
+| C15 Move later has Undo | pass | pass |
+| C15 Move earlier moves it back | pass | pass |
+| C14/WID-138 assign an item to a person | pass | pass |
+| C16 Indent makes a sub-item | pass | pass |
+| C16 Outdent tapped | pass | pass |
+| C17 Delete item | pass | pass |
+| C17 Delete item has Undo | pass | pass |
+| C26 Add item with Enter | pass | pass |
+| C26 Add item with the Add button | pass | pass |
+| C26 several lines add several items | pass | pass |
+| C20 rename the list (title field, Enter) | pass | pass |
+| C22/WID-138 Sharing: Only me | pass | pass |
+| C23 Due: Today | pass | pass |
+| WID-138 Remind me 9:00 on the day | pass | pass |
+| C23 Pick a date input present | pass | pass |
+| C24 Sink tapped | pass | pass |
+| C24 Hide hides ticked items | pass | pass |
+| C27 Untick all | pass | pass |
+| C27 Untick all has Undo | pass | pass |
+| H-pin Pin switch present | pass | pass |
+| WID-135 Checklist → Note keeps the text | pass | pass |
+| WID-135 items are kept in the note | pass | pass |
+| WID-135 Note → Checklist back | pass | pass |
+| C28/CHK-080 Save as a template confirms | pass | pass |
+| C32 New sheet lists the saved template with Delete | pass | pass |
+| C32 Delete a template redraws without it | pass | pass |
+| C33/CHK-081 Starter Use makes a list | pass | pass |
+| C29/CHK-090 History of this list | pass | pass |
+| C29 History rows have Undo | pass | pass |
+| C9/CHK-091 Recent activity (all lists) | pass | pass |
+| C30 Archive a list (toast) | pass | pass |
+| C34 Archive tab shows it | pass | pass |
+| C34 an archived list can be opened to read (old: Open) | pass | pass |
+| C34 Restore from Archive | pass | pass |
+| C31 Delete a list (toast) | pass | pass |
+| C35 Deleted tab shows it, kept 30 days | pass | pass |
+| C35/WID-137 Restore | pass | pass |
+| C35 Delete forever asks first | pass | pass |
+| C35 gone after confirm | pass | pass |
+| N8 Bold button | pass | pass |
+| N8 Italic button | pass | pass |
+| N8 Underline button | pass | pass |
+| N9 Bulleted list button | pass | pass |
+| N9 Numbered list button | pass | pass |
+| N10 List style select (6 styles) | pass | pass |
+| N11 Font select (Serif, Mono, Handwritten, Casual) | pass | pass |
+| N8 Ctrl+B makes bold (keyboard shortcut kept) | pass | pass |
+| N13 colour picked | pass | pass |
+| N12 note text saved after closing the sheet | pass | pass |
+| TODO-092 "Edited by … · ago" line | pass | pass |
+| N3 note shows in the widget chips | pass | pass |
+| N4/H-newnote New › Note › Create makes a note | pass | pass |
+| H-menu widget More menu: All notes and lists, From a template, settings | pass | pass |
+| N5/TODO-095 View all → All notes and lists | pass | pass |
+| C11/CHK-032 empty widget says so | pass | pass |
+| C11 empty widget offers New | pass | pass |
+| H-send note: More has "Send a copy to <partner>" | pass | pass |
+| H-send Send a copy makes it, with Undo | pass | pass |
+| H-lcolour checklist colour dots (Hub list card) | pass | pass |
+| CHK-030 progress bar / count on the list | pass | pass |
+| WID-141 Settings: Show: Both / Notes / Lists | pass | pass |
+| WID-142 Settings: Order: Newest / Edited / Oldest | pass | pass |
+| WID-143 Settings: Pinned first | pass | pass |
+| WID-144 Settings: Text size S/M/L | pass | pass |
+| WID-145 Settings: Columns | pass | pass |
+| WID-146 Settings: Formatting toolbar: When editing / Always | pass | pass |
+| H-taskdlg Make a task asks When / How important / Whose / Notes (Hub dialog) | pass | pass |
+| H-help Help ("What do the tools do?") | pass | pass |
+| K-enter Enter starts the next item | pass | pass |
+| K-enter the next item is added under it | pass | pass |
+| K-esc Escape closes only the new field | pass | pass |
+| K-tab Tab makes a sub-item | pass | pass |
+| K-tab Shift+Tab takes it out | pass | pass |
+| K-back Backspace on an empty item deletes it | pass | pass |
+| K-back with Undo | pass | pass |
+| PASTE widget jot: a pasted list adds one item per line | pass | pass |
+| PASTE sheet add field: the same | pass | pass |
+| PASTE the sheet shows them | pass | pass |
+| WID-141 Show: Notes leaves only notes on the widget | pass | pass |
+| WID-142 Order: Oldest | pass | pass |
+| WID-143 Pinned first off: Newest leads, not the pinned list | pass | pass |
+| WID-144 Text size S < L, never under 13 | pass | pass |
+| WID-145 Columns saved | pass | pass |
+| WID-146 toolbar hidden until writing | pass | pass |
+| WID-146 toolbar shows when writing | pass | pass |
+| H-taskdlg asks When, How important, Whose, Notes | pass | pass |
+| H-taskdlg a typed name survives picking | pass | pass |
+| H-taskdlg task made | pass | pass |
+| TODO-090 jot a new note in a chosen colour | pass | pass |
+| H-lcolour a checklist takes a colour | pass | pass |
+| CHK-001 Switch person is off by default | pass | pass |
+| CHK-001 the household turns it on in Settings | pass | pass |
+| CHK-001 Sam: their lists and the shared ones, not my private ones | pass | pass |
+| CHK-001 view only without edit access | pass | pass |
+| CHK-001 back to my own | pass | pass |
+| CHK-001 with edit access a tick is saved | pass | pass |
+| CHK-001 and Undo takes it back | pass | pass |
+
 ## Done (copy of docs/DONE.md, plus the Notes must-pass items). `[x]` = shown with evidence above; `[ ]` = not done or not proven. **The app is NOT done: unticked lines are listed.**
 ### 1. Nothing lost
 - [x] Every feature id has a home or was dropped under P-1 (parity table). Templates can be saved, used and deleted (Delete beside Use in the New sheet).
@@ -127,7 +260,7 @@ Photo/scan reading (needs the `notes.readImage` AI task and a key); file storage
 - [x] No overflow with long content (long.js and `?long=1`). 
 - [x] buttons.js: 0 below target (widget only).
 - [x] Accessibility: contrast, targets, 13 px checked by ui-check; labels on every control. [ ] Screen reader and keyboard walk-through not done; reduced motion not tested.
-- [ ] Speed: opening a 500-item list is met unthrottled (36–93 ms), not on a throttled phone (164–254 ms); a task over 50 ms still happens when a tick redraws a big open list.
+- [ ] Speed (500-item list, 4x CPU, CI): a real tap shows the tick in 42–81 ms in the sheet and 37–39 ms on the widget (target ≤ 100 ms: met); one run of three had a 72 ms task after the sheet tick. A tick driven from code, timed until the full redraw has settled, takes 180–224 ms. Opening the list takes 125–161 ms and has one task of about 65–150 ms, varying by CI runner (target ≤ 50 ms: **not met**).
 - [x] Offline: sync torture with offline gaps. [ ] Not tried in a real browser offline.
 - [ ] Design critic. [ ] `rules-check` full run for my files (static C-1 passed; the full run was not completed).
 ### 4. Safe and legal
@@ -147,7 +280,7 @@ Photo/scan reading (needs the `notes.readImage` AI task and a key); file storage
 - [x] Locked notes: real end-to-end encryption, recovery key; search and AI skip locked notes (tests).
 - [x] Undo and restore for deleted notes and lists (Bin 30 days, History 30 days).
 - [x] Insight card through `engines/insights`.
-- [x] Open a 500-item list in under 150 ms: 36–93 ms unthrottled. [ ] Not met at 4x CPU (164–254 ms).
+- [x] Open a 500-item list in under 150 ms: about 28 ms unthrottled. [ ] Not always met at 4x CPU (125–161 ms).
 
 ## Not done (short list)
-Pointer drag and swipe-to-delete; speed on a throttled phone is not met (below); NOTES-TAG "Do it" is tested in the UI only for Ask me; the peek is built and tested alone but the shell does not map it yet; Firestore emulator tests; screen-reader pass; `rules-check` full run; blind test set for shelf sorting; `native/ios` items.
+Pointer drag and swipe-to-delete; the 50 ms task limit is not met when a long list opens on a throttled phone; NOTES-TAG "Do it" is tested in the UI only for Ask me; the peek is built and tested alone but the shell does not map it yet; Firestore emulator tests; screen-reader pass; `rules-check` full run; blind test set for shelf sorting; `native/ios` items.

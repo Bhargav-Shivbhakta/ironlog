@@ -1,4 +1,4 @@
-// Diet's health documents (goals/allergies, prefs, habits, pin, menus; setup, pace, proposal hold body figures, review H2): owner only, not reachable through a share level or a grant even when `goals` itself is shared;
+// Diet's health documents (goals/allergies, prefs, habits, pin, menus, original; setup, pace, proposal hold body figures, review H2): owner only, not reachable through a share level or a grant even when `goals` itself is shared;
 // the allergy list alone is readable (get, never list) by a household partner while its `share` field is true.
 // Owner A, household partner B (a member), X (household id set but NOT a member), N stranger, C grantee (viewer of goals), E editor grant on goals, K coach grant on goals.
 'use strict';
@@ -6,7 +6,7 @@ const { test } = require('node:test');
 const { assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
 const { useRules, as, stamp, partnerWrite } = require('./helpers');
 
-const ID = ['allergies', 'prefs', 'habits', 'pin', 'menus', 'setup', 'pace', 'proposal'];
+const ID = ['allergies', 'prefs', 'habits', 'pin', 'menus', 'setup', 'pace', 'proposal', 'original'];
 const BODY_DOCS = ['setup', 'pace', 'proposal'];   // birth year, height, sex, start/goal weight, pace; the pace record; the 7-day weight figure
 useRules('demo-hub-diet', async (db, by) => {
   const t = new Date(); await db.doc('users/A/shares/goals').set(Object.assign({ owner: 'A', level: 'edit' }, by('A')));
@@ -20,12 +20,12 @@ useRules('demo-hub-diet', async (db, by) => {
   await g('C__goals', 'C', 'viewer', 'view'); await g('E__goals', 'E', 'editor', 'edit'); await g('K__goals', 'K', 'coach', 'view');
 });
 
-test('the owner reads, writes and deletes all eight Diet documents', async () => {
+test('the owner reads, writes and deletes all nine Diet documents', async () => {
   for (const id of ID) { await assertSucceeds(as('A').doc(`users/A/goals/${id}`).get()); await assertSucceeds(as('A').doc(`users/A/goals/${id}`).update({ updatedBy: 'A', updatedAt: require('firebase/compat/app').firestore.FieldValue.serverTimestamp(), note: id })); }
   await assertSucceeds(as('A').doc('users/A/goals/prefs').delete());
 });
 test('a partner with edit share on goals still cannot read prefs, habits, pin or menus (or the rest of goals other than the allowed ones)', async () => {
-  for (const id of ['prefs', 'habits', 'pin', 'menus', ...BODY_DOCS]) await assertFails(as('B').doc(`users/A/goals/${id}`).get());
+  for (const id of ['prefs', 'habits', 'pin', 'menus', 'original', ...BODY_DOCS]) await assertFails(as('B').doc(`users/A/goals/${id}`).get());
   await assertSucceeds(as('B').doc('users/A/goals/targets').get());                       // the ordinary shared goals still follow the share level
   await assertFails(as('B').collection('users/A/goals').get());                            // a list would include the private documents
   for (const id of ['prefs', 'habits', 'pin', 'menus', 'allergies', ...BODY_DOCS]) await assertFails(partnerWrite('B', 'A', 'goals', id, 'update', { x: 1 }));

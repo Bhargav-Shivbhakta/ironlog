@@ -3,6 +3,6 @@ import { createHubCore } from './hub-core.js';
 import { attachAutomations } from './hub-rules.js';
 
 export function createHub(opts) {
-  const { bus, store, kv, today, now = Date.now, owns = () => true, levelOf = () => 'edit' } = opts;
+  const { bus, store, kv, today, now = Date.now, owns = () => true, levelOf = () => 'view' } = opts;
   return attachAutomations(createHubCore(opts), { bus, store, kv, today, now, owns, levelOf });
 }

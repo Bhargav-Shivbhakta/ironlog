@@ -19,7 +19,7 @@ export async function createDevSkin({ bus, today, hhmm = () => '21:40', now = Da
     if (/weather/.test(p)) return { days: [{ date: today(), uvIndexMax: 9, maxC: 21, minC: 8, humidityPct: 28 }] };
     if (/compare/.test(p)) return { result: { notes: ['Less redness on the left cheek.', 'Skin looks smoother.'] } };
     return { error: { code: 'not_found' } }; } });
-  const engine = createSkin({ store, bus, today, now, kv, uid: () => 'alex', table: tableFrom(ref), keystore: memoryKeystore(), storage: memoryStorage(), services: svc, io: { grocery: g } });
+  const engine = createSkin({ store, bus, today, now, kv, uid: () => 'alex', table: tableFrom(ref), keystore: memoryKeystore(), storage: memoryStorage(), services: svc, io: { grocery: g, reauth: async (password) => { if (!password || password === 'wrong') throw new Error('wrong password'); } } });
   const ids = await seedSample({ engine, store }, today(), { long, empty });
   if (clash && ids.toner) await engine.addStep('night', { name: 'Acid toner', kind: 'treatment', product: ids.toner, classes: ['bha'], amount: 'A few drops', freq: { t: 'weekdays', days: [1, 3, 5] } });
   if (services) { for (const k of ['weather', 'barcode', 'label', 'compare', 'clinician']) await svc.setFlag(k, true); await engine.setSettings({ place: { lat: 40, lon: -3, tz: 'UTC' } }); }

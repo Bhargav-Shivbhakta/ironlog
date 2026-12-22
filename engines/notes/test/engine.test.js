@@ -84,3 +84,30 @@ test('the bus hears lists.reset {ref, count} and notes.changed {refs, source}; i
   clock.today = '2026-12-14'; clock.nowMin = 8 * 60; await n.applyResets(); await flush(); const r = seen.find(([t]) => t === 'reset'); assert.deepEqual(r[1], { ref: id, count: 2 });
   assert.equal((await store.query('listItems', [])).length, 3); assert.equal((await store.query('lists', [])).filter((x) => x.type === 'item').length, 0);
 });
+
+test('make a task carries what the person chose to To-Do; a second one for the same list says so', async () => {
+  const sent = [], seen = new Set(); const d = await device({ ports: { todo: { add: async (x) => { sent.push(x); const k = x.from.ref, existed = seen.has(k); seen.add(k); return { id: 't' + sent.length, existed, undo: async () => {} }; } } } });
+  const r = await d.notes.newList({ title: 'Trip', items: ['Tent', 'Torch'] }), id = r.ids.find((x) => d.notes.headOf(x));
+  assert.deepEqual(d.notes.taskDraft(id), { title: 'Trip', notes: 'Tent\nTorch' });
+  await d.notes.makeTask(id, { title: 'Pack', notes: 'n', due: '2026-12-15', priority: 2, who: 'sam', household: true });
+  assert.deepEqual(sent[0], { title: 'Pack', notes: 'n', due: '2026-12-15', priority: 2, who: 'sam', household: true, from: { app: 'notes', ref: id } });
+  const item = d.notes.itemsOf(id)[0].id; await d.notes.makeTaskFrom(id, item); assert.equal(sent[1].from.ref, id + ':' + item); assert.equal(sent[1].title, 'Tent');
+  assert.equal(await d.notes.makeTask(id), null); assert.match(d.notes.lastWhy(), /already a task/);
+});
+
+test('send a copy: a separate household copy with ticks and sub-items; the original stays private; Undo removes it', async () => {
+  const d = await device(); const r = await d.notes.newList({ title: 'Trip', items: ['Bag', 'Shoes'], color: 'diet' }), id = r.ids.find((x) => d.notes.headOf(x));
+  const [a, b] = d.notes.itemsOf(id); await d.notes.indent(id, b.id); await d.notes.tick(id, b.id);
+  const s = await d.notes.sendCopy(id); assert.match(s.msg, /Sent a copy/);
+  const copy = d.notes.heads().find((h) => h.title === 'Trip' && h.id !== id); assert.equal(copy.space, 'household'); assert.equal(copy.color, 'diet'); assert.equal(d.notes.headOf(id).space, 'me');
+  const its = d.notes.itemsOf(copy.id); assert.deepEqual(its.map((x) => [x.t, x.done]), [['Bag', true], ['Shoes', true]]); assert.equal(its[1].parent, its[0].id); assert.notEqual(its[0].id, a.id);
+  await s.undo(); assert.equal(d.notes.heads().filter((h) => h.title === 'Trip').length, 1);
+  assert.equal(await d.notes.sendCopy(copy.id), null);
+});
+
+test('Order and Pinned first decide the order of the widget', async () => {
+  const d = await device(); for (const t of ['A', 'B', 'C']) { d.clock.ms += 60000; await d.notes.newList({ title: t }); }
+  const a = d.notes.heads().find((h) => h.title === 'A'); await d.notes.setPin(a.id, true);
+  const names = (how, pin) => d.notes.ordered(how, pin).map((h) => h.title).join('');
+  assert.equal(names('new', true)[0], 'A'); assert.equal(names('new', false), 'CBA'); assert.equal(names('old', false), 'ABC');
+});

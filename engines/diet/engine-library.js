@@ -3,7 +3,8 @@ import { plain } from './engine-state.js';
 import { loadState } from './engine-state.js';
 import { dayStat } from './diary.js';
 import { GOALS_IDS } from './keys.js';
-import { addDays } from '../time/civil.js';
+import { addDays, daysBetween } from '../time/civil.js';
+import { createOriginal } from './original.js';
 import * as P from './programme.js';
 
 const TEXT = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
@@ -18,6 +19,8 @@ export function createLibrary({ store, today, emit, setup }) {
       const { S } = await load(), name = TEXT(r.name, 80), items = cleanItems(S, r.items); if (!name) return { ok: false, why: 'name' }; if (!items.length) return { ok: false, why: 'items' };
       const data = { name, servings: Math.min(50, Math.max(1, +r.servings || 1)), items, method: TEXT(r.method, 2000) };
       if (r.batch && r.batch.on) data.batch = { on: true, days: Math.min(14, Math.max(1, Math.round(+r.batch.days) || 1)), perDay: Math.min(6, Math.max(1, Math.round(+r.batch.perDay) || 1)), cookedG: Math.max(0, +r.batch.cookedG || 0) };
+      else if (r.id && r.batch === null) data.batch = null;                 // big pot switched off (the write merges)
+      if (r.yield) data.yield = { raw: Math.max(0, +r.yield.raw || 0), cooked: Math.max(0, +r.yield.cooked || 0), portion: Math.max(0, +r.yield.portion || 0) };
       const ref = await store.create('recipes', data, r.id ? { id: r.id } : {}); emit('recipe.saved', { recipeId: ref.id }); return { ok: true, id: ref.id };
     },
     async remove(id) { await store.softDelete({ kind: 'recipes', id }); return { undo: () => store.restore({ kind: 'recipes', id }) }; },
@@ -28,6 +31,8 @@ export function createLibrary({ store, today, emit, setup }) {
       const data = { name, unit: TEXT(f.unit, 12) || 'g', basis: Math.max(1, +f.basis || 100), source: f.source || 'manual' };
       for (const k of NUMS) if (f[k] != null && Number.isFinite(+f[k])) data[k] = Math.max(0, +f[k]);
       if (Array.isArray(f.allergens)) data.allergens = f.allergens.map(String); if (Array.isArray(f.mayContain)) data.mayContain = f.mayContain.map(String);
+      if (f.id && f.allergens === null) data.allergens = data.mayContain = null;   // back to unknown: an old empty list must not stay (the write merges)
+      for (const k of ['pieceG', 'density']) if (+f[k] > 0) data[k] = +f[k]; else if (f.id && f[k] === 0) data[k] = 0;
       if (f.price != null && f.price !== '' && +f.price >= 0) data.price = +f.price; if (f.groceryProductId) data.groceryProductId = String(f.groceryProductId);
       const ref = await store.create('foods', data, f.id ? { id: f.id } : {}); return { ok: true, id: ref.id };
     },
@@ -46,14 +51,14 @@ export function createLibrary({ store, today, emit, setup }) {
     return out;
   }
   async function removeDay(date) {
-    const { S } = await load(60), ids = S.diary.filter((e) => e.date === date).map((e) => e.id); if (!ids.length) return { count: 0 };
+    const { S } = await load(Math.max(60, daysBetween(date, today()) + 1)), ids = S.diary.filter((e) => e.date === date).map((e) => e.id); if (!ids.length) return { count: 0 };
     await store.batch(ids.map((id) => ({ op: 'softDelete', ref: { kind: 'diary', id } })));
     return { count: ids.length, undo: () => store.batch(ids.map((id) => ({ op: 'restore', ref: { kind: 'diary', id } }))) };
   }
   // Progress: a day-by-day series (kcal, protein, goal) and the weigh-ins.
   async function progress(days = 30) {
     const { me, S } = await load(days), t = today(), rows = [];
-    for (let i = days - 1; i >= 0; i--) { const d = addDays(t, -i), s = dayStat(S, me, d, t); rows.push({ date: d, kcal: Math.round(s.kcal), protein: Math.round(s.protein), eaten: s.eaten }); }
+    for (let i = days - 1; i >= 0; i--) { const d = addDays(t, -i), s = dayStat(S, me, d, t); rows.push({ date: d, kcal: Math.round(s.kcal), protein: Math.round(s.protein), eaten: s.eaten, proteinOk: s.proteinOk }); }   // proteinOk: DIET-165, at least 90 % of the goal
     return rows;
   }
   // Water the person logged (read only, the Water app writes it): [{date, ml, goalMl}] for the days that have a total. Used by the water insight card.
@@ -82,7 +87,7 @@ export function createLibrary({ store, today, emit, setup }) {
     const ops = [], now = new Set();
     for (const k of EXPORT_KINDS) { const have = new Set((await store.query(k, k === 'diary' ? [['date', '>=', '2000-01-01']] : [])).map((r) => r.id)); for (const [i, r] of (data[k] || []).entries()) { if (!r || typeof r.id !== 'string' || r.id.length > 79) continue; const { id, ...rest } = r; const clean = plain(rest); if (!have.has(id)) ops.push({ op: 'create', kind: k, id, data: clean }); else ops.push({ op: 'update', ref: { kind: k, id }, fields: clean }); now.add(k + i); } }
     if (ops.length) await store.batch(ops);
-    for (const id of ['targets', 'allergies', 'prefs', 'habits', 'pin']) if (data.goals && data.goals[id]) await setup.put(id, data.goals[id]);
+    for (const id of ['targets', 'allergies', 'prefs', 'habits', 'pin', 'original']) if (data.goals && data.goals[id]) await setup.put(id, data.goals[id]);
     return { ok: true, count: ops.length };
   }
   // Edit the four daily numbers by hand (DIET-180/181). Never below the person's calorie floor; the rest is rounded and bounded.
@@ -103,5 +108,8 @@ export function createLibrary({ store, today, emit, setup }) {
     async use(progId) { const M = await menus.get(), t = await setup.rec(GOALS_IDS.targets), r = P.use(M, progId, today(), t || {}); if (!r) return null; await setup.put('menus', r.record); await writeTargets(r.targets); return r; },
     async putBack() { const M = await menus.get(), r = P.putBack(M); if (!r) return null; await setup.put('menus', r.record); await writeTargets(r.targets); return r; },
   };
-  return { waterDays, goals, recipes, foods, slots, history, removeDay, progress, exportAll, inspect, importAll, menus };
+  // DIET-185: the plan as it was is kept just before the first change to it, so it can be put back (original.js)
+  const original = createOriginal({ store, setup, load, writeTargets });
+  for (const [o, k] of [[recipes, 'save'], [recipes, 'remove'], [slots, 'save'], [slots, 'remove'], [goals, 'set'], [menus, 'use']]) { const run = o[k]; o[k] = async (...a) => { await original.keep(); return run(...a); }; }
+  return { original, waterDays, goals, recipes, foods, slots, history, removeDay, progress, exportAll, inspect, importAll, menus };
 }

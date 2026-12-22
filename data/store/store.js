@@ -170,6 +170,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
   const system = {
     async getDoc(path) { session(); if (!SYSTEM_DOC.test(path)) throw err('permission-denied', 'not a system document'); const d = await backend.get(path); return d.exists ? { id: d.id, ...d.data } : null; },
     watchDoc(path, cb) { session(); if (!SYSTEM_DOC.test(path)) throw err('permission-denied', 'not a system document'); return backend.watchDoc(path, (d) => cb(d.exists ? { id: d.id, ...d.data } : null)); },
+    watchShares(uid, cb, onError) { session(); return backend.watch(`users/${uid}/shares`, {}, (snap) => cb(snap.docs.map(rec)), onError); },   // the partner's share levels (R-9; the rules let a household partner read them)
     watchMembers(hid, cb) { session(); return backend.watch(`households/${hid}/members`, {}, (snap) => cb(snap.docs.map(rec))); },
     async listMembers(hid) { session(); return (await backend.query(`households/${hid}/members`, {}, { source: 'server' })).map(rec); },
     async setProfile(fields) {                       // the person edits only name and colour of their own users/{uid}

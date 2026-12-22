@@ -2,8 +2,8 @@
 // the old app's backup file (backupSnapshot: stepLog, shoppingLog, milestoneLog, checkins, trackingLog, skinBlockLinks, productState, usageLedger, monthReviews, weeklyReviews, programStartDate).
 // The old file's ticks name steps by position in a fixed plan that no longer exists, so ticks are not carried over; products' stock, nightly tracking, check-ins and reviews are.
 export const FORMAT = 'home-hub-skin-backup', VERSION = 2;
-export function exportBackup({ plan, settings, products, ledger, tracking, checkins, reviews, done, photosIndex = null, now }) {
-  return { format: FORMAT, version: VERSION, at: now, plan, settings, products, ledger, tracking, checkins, reviews, done, photos: photosIndex };
+export function exportBackup({ plan, settings, products, ledger, tracking, checkins, reviews, monthly = {}, done, photosIndex = null, now }) {
+  return { format: FORMAT, version: VERSION, at: now, plan, settings, products, ledger, tracking, checkins, reviews, monthly, done, photos: photosIndex };
 }
 export function parseBackup(text) {
   let j; try { j = typeof text === 'string' ? JSON.parse(text) : text; } catch { return { ok: false, say: 'That file is not a backup.' }; }
@@ -23,5 +23,6 @@ export function fromOld(old, { nameFor = (id) => 'Imported product' } = {}) {
   const checkins = []; for (const [k, arr] of Object.entries(old.checkins || {})) if (k === 'pimples' || k === 'weight' || k === 'waist') for (const e of arr || []) if (e && /^\d{4}-\d{2}-\d{2}$/.test(e.date) && num(e.value) != null) checkins.push({ date: e.date, kind: k, value: num(e.value) });
   const photoDays = (old.checkins && old.checkins.photos || []).filter((e) => e && /^\d{4}-\d{2}-\d{2}$/.test(e.date)).map((e) => e.date);
   const reviews = { weekly: Object.entries(old.weeklyReviews || {}).filter(([, t]) => typeof t === 'string' && t).map(([week, t]) => ({ week, improved: t, unc: '' })), month: Object.entries(old.monthReviews || {}).map(([key, r]) => ({ key, results: r.results || {}, score: num(r.score) || 0, note: r.note || '' })) };
-  return { products, tracking, checkins, photoDays, reviews, start: /^\d{4}-\d{2}-\d{2}$/.test(old.programStartDate || '') ? old.programStartDate : null, skipped: { ticks: Object.keys(old.stepLog || {}).length, blockLinks: Object.keys(old.skinBlockLinks || {}).length } };
+  const milestones = Object.entries(old.milestoneLog || {}).filter(([k, v]) => v && /^\d{4}-\d{2}-\d{2}:./.test(k)).map(([k]) => ({ date: k.slice(0, 10), text: k.slice(11) }));
+  return { products, tracking, checkins, photoDays, reviews, milestones, start: /^\d{4}-\d{2}-\d{2}$/.test(old.programStartDate || '') ? old.programStartDate : null, skipped: { ticks: Object.keys(old.stepLog || {}).length, blockLinks: Object.keys(old.skinBlockLinks || {}).length } };
 }

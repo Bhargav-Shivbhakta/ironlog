@@ -10,7 +10,7 @@ export { PAGE_ROUTES } from './pages.js';
 export async function registerDiet({ registry, bus, today, kv = null, engine = null, grocery = null, ports = null, transport = null, onOpen, prefill, look, setup = true, firstRun = false, long = false, many = false, train = false, keys, country = null, router = null }) {
   const dev = engine ? null : await (await import('./dev.js')).createDevDiet({ today, bus, kv: kv || undefined, setup, long, many, train });
   const eng = engine || dev.engine, g = grocery || (dev && dev.grocery), k = kv || (dev && dev.kv);
-  const tr = transport || (dev && (await import('./dev-transport.js')).devTransport({ keys })), P = ports || (dev && { todo: dev.ports.todo, water: dev.ports.water, grocery: groceryPort(g) });
+  const tr = transport || (dev && (await import('./dev-transport.js')).devTransport({ keys })), P = ports || (dev && { todo: dev.ports.todo, water: dev.ports.water, grocery: groceryPort(g), blocks: dev.ports.blocks, hour: dev.ports.hour, people: dev.ports.people });
   let real = null; const load = () => (real = real || import('./services.js').then((x) => x.createServices({ transport: tr, kv: k, country })));
   const services = new Proxy({}, { get: (_, key) => (key === 'then' ? undefined : async (...a) => (await load())[key](...a)) });   // services.js loads the first time a sheet needs it
   const model = createModel({ engine: eng, today, kv: k, grocery: g, ports: P || {}, services });

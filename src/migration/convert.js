@@ -12,7 +12,7 @@ const { convertChores, convertEvents, convertTasks } = require('./convert-home')
 function makeCtx(cfg) {
   const uids = Object.keys(cfg.people).map(k => cfg.people[k]);
   return {
-    hid: cfg.hid, time: cfg.time, uids, pivot: cfg.pivot || uids[0], trainingWater: {}, people: Object.assign({}, cfg.people), skinPlanFile: cfg.skinPlanFile, zone: cfg.zone || Intl.DateTimeFormat().resolvedOptions().timeZone,
+    hid: cfg.hid, time: cfg.time, uids, pivot: cfg.pivot || uids[0], trainingWater: {}, people: Object.assign({}, cfg.people), skinPlanFile: cfg.skinPlanFile, skinAppFile: cfg.skinAppFile, zone: cfg.zone || Intl.DateTimeFormat().resolvedOptions().timeZone,
     uidOf: n => cfg.people[String(n || '').toLowerCase()] || null,
     personOf: n => (cfg.noLogin || {})[String(n || '').toLowerCase()] || null,
   };

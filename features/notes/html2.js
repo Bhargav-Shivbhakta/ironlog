@@ -6,3 +6,5 @@ export const seg = (lab, opts, cur, act) => `<div class="seg seg--block" role="r
 export const chip = (act, label, on, extra) => `<button type="button" class="chip" role="radio" aria-checked="${!!on}" data-act="nt.${act}"${extra || ''}>${label}</button>`;
 export const row = (lead, title, sub, trail, act) => `<li><button type="button" class="row" data-act="nt.${act}"><span class="row-lead">${ic(lead, 'icon--s')}</span><span class="row-text"><span class="row-title">${esc(title)}</span>${sub ? `<span class="row-sub">${esc(sub)}</span>` : ''}</span>${trail || ''}${ic('chevron-right', 'icon--s chev')}</button></li>`;
 export const toggleRow = (title, sub, act, on) => `<li><label class="row"><span class="row-text"><span class="row-title">${esc(title)}</span>${sub ? `<span class="row-sub">${esc(sub)}</span>` : ''}</span><input type="checkbox" class="toggle" role="switch" data-act="nt.${act}"${on ? ' checked' : ''}></label></li>`;
+// the detail behind a tap, not a hint under every control (U-10)
+export const why = (text) => `<details class="nt-why"><summary>Why?</summary><p>${esc(text)}</p></details>`;

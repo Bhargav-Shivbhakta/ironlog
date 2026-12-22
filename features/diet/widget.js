@@ -13,8 +13,8 @@ import { openPage, PAGE_VIEWS, routeOf, viewOf } from './pages.js';
 // The sheet views, actions, setup and insights load the first time they are needed (the widget on Today stays small).
 const buildSheets = (P) => ({ day: P.SD.day, meal: P.SD.meal, week: P.SD.week, habits: P.SD.habits, menu: P.SD.menu, log: P.SL.log, check: P.SL.check, pantry: P.SP.pantry, low: P.SP.low, plan: P.SP.plan, weekly: P.SP.weekly, settings: P.SP.settings, insights: P.INS.insightsSheet,
   allergies: (m, D) => P.W.allergySheet(D.al),
-  library: P.SA.library, recipes: P.SA.recipes, recipe: P.SA.recipe, foods: P.SA.foods, food: P.SA.food, slots: P.SA.slots, history: P.SA.history, progress: P.SA.progress, goals: P.SA.goals, cook: P.SA.cook, programme: P.SA.programme, backup: P.SA.backup });
-const DETENT = { recipes: 'large', foods: 'large', history: 'large', cook: 'large', day: 'large', log: 'large', plan: 'large', insights: 'large', week: 'large', allergies: 'large' };
+  library: P.SA.library, recipes: P.SA.recipes, recipe: P.SA.recipe, foods: P.SA.foods, food: P.SA.food, slots: P.MS.slots, yield: P.MS.yieldView, history: P.SA.history, progress: P.SA.progress, goals: P.SA.goals, cook: P.CK.cook, programme: P.SA.programme, backup: P.SA.backup });
+const DETENT = { recipes: 'large', foods: 'large', history: 'large', cook: 'large', day: 'large', yield: 'large', log: 'large', plan: 'large', insights: 'large', week: 'large', allergies: 'large' };
 const uniq = (a) => [...new Set(a)];
 
 // deps: {model, registry, engine, today, look?, services, kv, onOpen?: () => void, prefill?: {heightCm, weightKg}, ports?: {grocery, schedule, ai}}
@@ -88,7 +88,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   async function show(n, arg) {
     await parts(); await prep(n, arg); name = n; const c = SHEETS[n](m, D), b = decorateBody(c);
     const asPage = PAGE_VIEWS.includes(n) && (forcePage || !!(handle && handle.isPage && handle.el.isConnected) || (typeof window !== 'undefined' && window.innerWidth > 700));
-    if (handle && handle.el.isConnected && !!handle.isPage !== asPage) { const old = handle; handle = null; leaving = true; old.close(true); leaving = false; }
+    if (handle && handle.el.isConnected && !!handle.isPage !== asPage) { const old = handle; handle = null; leaving = true; old.close(true); leaving = false; if (old.isPage && router && !routing) router.go('diet'); }
     if (handle && handle.el.isConnected) {
       setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = b; let f = handle.el.querySelector('.sheet-foot');
       if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
@@ -122,10 +122,10 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   // the first time a sheet, page, setup or the insights are needed: load their files, build the views and add their actions
   const parts = () => (P ? Promise.resolve() : (loadingParts = loadingParts || (async () => {
     // one file at a time, with a breath between them, so no single task parses more than one module (no task over 50 ms on a phone)
-    const got = []; for (const f of ['sheets-day', 'sheets-log', 'sheets-plan', 'sheets-app', 'why', 'insights', 'actions-log', 'actions-app']) { got.push(await import('./' + f + '.js')); await new Promise((r) => setTimeout(r, 0)); }
-    const [SD, SL, SP, SA, W, INS, AL, AA] = got;
-    P = { SD, SL, SP, SA, W, INS }; SHEETS = buildSheets(P); LG = AL.logActions(ctx);
-  AP = AA.appActions({ m, D, engine, services, kv, ports, today, show: (n, a) => show(n, a), reload: () => reload(), redraw: () => draw(), say, root: () => (handle && handle.body) || null, name: () => name, render: () => SHEETS[name](m, D).b });
+    const got = []; for (const f of ['sheets-day', 'sheets-log', 'sheets-plan', 'sheets-app', 'why', 'insights', 'actions-log', 'cook-app', 'meals-app', 'actions-app']) { got.push(await import('./' + f + '.js')); await new Promise((r) => setTimeout(r, 0)); }
+    const [SD, SL, SP, SA, W, INS, AL, CK, MS, AA] = got;
+    P = { SD, SL, SP, SA, W, INS, CK, MS }; SHEETS = buildSheets(P); LG = AL.logActions(ctx);
+  AP = AA.appActions({ m, D, engine, services, kv, ports, today, show: (n, a) => show(n, a), reload: () => refresh(), done: (r) => done(r), redraw: () => draw(), say, root: () => (handle && handle.body) || null, name: () => name, render: () => SHEETS[name](m, D).b });
     Object.assign(act, LG.A, AP.A); P.LG = LG; P.AP = AP;
   })()));
 
@@ -134,6 +134,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   const act = {
     sheet: (a) => { const p = a.split('|'); return show(p[0], p[0] === 'meal' ? p[1] : p[0] === 'log' && p[1] ? JSON.parse(p[1]) : undefined); },
     'sheet.close': closeSheet, close: closeSheet,
+    'slot.open': async (id) => { await show('slots'); await act['a.slot'](id); },
     day: async (d) => { m.go(+d); await refresh(); }, wsel: async (o) => { m.goTo(+o); await refresh(); }, wk: async (d) => { m.goWeek(+d); await refresh(); },
     menu: () => show('menu'), open: () => { closeSheet(); if (onOpen) onOpen(); }, setup: () => { closeSheet(); startSetup(); },
     eat: async (id) => done(await m.act.eat(id)), skip: async (id) => done(await m.act.skip(id)), unrow: async (id) => done(await m.act.unrow(id)),
@@ -204,11 +205,11 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   }, true);
   // a row that is a div with role=button also opens on Enter and Space
   document.addEventListener('keydown', (e) => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('div.row[data-act^="d."]')) { e.preventDefault(); t.click(); } });
-  function onInput(e) { const t = e.target; if (t.matches('[data-ap="rq"],[data-ap="fq"]')) AP.input(t); else if (t.matches('[data-lq]')) LG.input.lq(t); else if (t.matches('[data-code]')) LG.input.code(t); else if (t.matches('[data-aiq]')) LG.input.aiq(t); else if (t.matches('[data-voice]')) LG.input.voice(t); else if (t.matches('[data-hname]')) D.hname = t.value; else if (t.matches('[data-pname]')) LG.input.pname(t); else if (t.matches('[data-note]')) { LG.input.note(t); clearTimeout(onInput.t); onInput.t = setTimeout(() => m.act.note(D.meal.id, D.tags, D.noteText), 400); } else if (t.matches('[data-pbudget]')) { const R = D.range, val = +t.value; D.budget = val >= R.max ? null : val; const out = handle.el.querySelector('[data-out="bud"]'); if (out) out.textContent = D.budget == null ? 'No limit' : '$' + D.budget; clearTimeout(onInput.p); onInput.p = setTimeout(async () => { await planPrep({ keep: true, budget: D.budget }); draw(); }, 200); } }
+  function onInput(e) { const t = e.target; if (t.matches('[data-ap="rq"],[data-ap="fq"]')) AP.input(t); else if (t.matches('[data-ap^="yl."]')) AP.yieldInput(t); else if (t.matches('[data-lq]')) LG.input.lq(t); else if (t.matches('[data-code]')) LG.input.code(t); else if (t.matches('[data-aiq]')) LG.input.aiq(t); else if (t.matches('[data-voice]')) LG.input.voice(t); else if (t.matches('[data-hname]')) D.hname = t.value; else if (t.matches('[data-pname]')) LG.input.pname(t); else if (t.matches('[data-note]')) { LG.input.note(t); clearTimeout(onInput.t); onInput.t = setTimeout(() => m.act.note(D.meal.id, D.tags, D.noteText), 400); } else if (t.matches('[data-pbudget]')) { const R = D.range, val = +t.value; D.budget = val >= R.max ? null : val; const out = handle.el.querySelector('[data-out="bud"]'); if (out) out.textContent = D.budget == null ? 'No limit' : '$' + D.budget; clearTimeout(onInput.p); onInput.p = setTimeout(async () => { await planPrep({ keep: true, budget: D.budget }); draw(); }, 200); } }
   // Enter in a field runs its lookup (no extra tap); photo and label open the camera or file chooser straight away
   document.addEventListener('keydown', (e) => { const t = e.target; if (e.key !== 'Enter' || !handle || !t.matches || !handle.el.contains(t)) return;
     const a = t.matches('[data-code]') ? 'l.lookup' : t.matches('[data-aiq]') ? 'l.dish' : t.matches('[data-voice]') ? 'l.say' : null; if (a) { e.preventDefault(); act[a](''); } });
-  function onChange(e) { const t = e.target; if (t.matches('[data-ap-file]')) AP.file(t); else if (t.matches('[data-file]')) LG.file(t); else if (t.matches('[data-act="d.s.svc|photo"],[data-act^="d.s.svc"]')) { /* routed by the click handler */ } }
+  function onChange(e) { const t = e.target; if (t.matches('[data-ap-file]')) AP.file(t); else if (t.matches('[data-hdate]')) AP.date(t.value); else if (t.matches('[data-file]')) LG.file(t); else if (t.matches('[data-act="d.s.svc|photo"],[data-act^="d.s.svc"]')) { /* routed by the click handler */ } }
   function onSubmit(e) { const f = e.target; if (f.matches('[data-form="num"]')) { e.preventDefault(); LG.submitNum(f); } }
   // the numbers form submits on Enter too
   document.addEventListener('submit', (e) => { if (LG && e.target.matches && e.target.matches('[data-form="num"]') && handle && handle.el.contains(e.target)) { e.preventDefault(); LG.submitNum(e.target); } }, true);

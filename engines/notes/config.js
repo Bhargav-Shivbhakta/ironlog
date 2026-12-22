@@ -16,6 +16,7 @@ export const DEFAULTS = {
   hide: 'sink', remind: 'day', pushText: 'hidden',                              // push text says "A list is due", never the items (notes can hold health and money)
   autoSort: true, learn: true, relockMin: 5, suggestTags: true, history: true,
   aiOn: false, storageOn: false, voiceServer: false, pushOn: false,             // outside services: off until the key exists on the server
+  show: 'all', sort: 'edit', pinFirst: true, textSize: 'm', cols: 'auto', bar: 'always',   // how the widget looks (WID-141..146)
   auto: {}, recents: [], learnedSections: {}, tagPrefs: {}, often: {},
 };
 export const DEFAULT_SECTIONS = ['Produce', 'Bakery', 'Dairy', 'Meat and fish', 'Frozen', 'Pantry', 'Drinks', 'Household', 'Skin care', 'Other'];

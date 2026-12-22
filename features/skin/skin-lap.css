@@ -1,0 +1,29 @@
+/* Skin app on a laptop (design/skin-laptop.html), 701 px and wider: the released apps' desktop page. One header bar (app, tabs, streak, settings), then panes side by side
+   that follow the page's own width (container "sklap"), so it works with or without the Hub sidebar beside it. pages-lap.js puts the phone screen's blocks into the panes. */
+.scr.scr--lap[data-app="skin"]{border:0;border-radius:0;box-shadow:none;overflow:visible;grid-template-rows:auto auto;align-content:start;container:sklap / inline-size;min-height:100%}
+[data-app="skin"] .sk-lbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-5);padding:var(--space-4) var(--space-6) var(--space-3);border-bottom:1px solid var(--color-line)}
+[data-app="skin"] .sk-lbar h1{margin:0;display:flex;align-items:center;gap:var(--space-3);font-size:var(--type-title-1-size);line-height:var(--type-title-1-line);font-weight:var(--font-weight-bold)}
+.scr--lap[data-app="skin"] .d-ptabs{display:flex;flex-wrap:wrap;gap:4px;border:0;background:var(--color-fill);border-radius:var(--radius-md);padding:4px}
+.scr--lap[data-app="skin"] .d-ptab{display:flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--touch-min);padding:0 var(--space-4);border-radius:calc(var(--radius-md) - 4px);white-space:nowrap}
+.scr--lap[data-app="skin"] .d-ptab span{font-size:var(--type-subhead-size)}
+.scr--lap[data-app="skin"] .d-ptab[aria-current="page"]{background:var(--color-raised);box-shadow:var(--shadow-1)}
+[data-app="skin"] .sk-lbar-r{margin-inline-start:auto;display:inline-flex;align-items:center;gap:var(--space-4)}
+.scr--lap[data-app="skin"] .scr-b{display:block;padding:var(--space-5) var(--space-6) var(--space-8);width:100%;max-width:1320px;margin:0 auto;box-sizing:border-box}
+[data-app="skin"] .sk-lcols{display:grid;gap:var(--space-5);align-items:start;grid-template-columns:minmax(0,1fr)}
+[data-app="skin"] .sk-lcol{display:grid;gap:var(--space-4);align-content:start;min-width:0;grid-template-columns:minmax(0,1fr)}
+[data-app="skin"] .sk-pane{background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-lg);padding:var(--space-4)}
+[data-app="skin"] .sk-pane>.d-hd{margin:0}
+.scr--lap[data-app="skin"] .d-hd h1{font-size:var(--type-title-2-size,var(--type-headline-size));line-height:1.25}
+.scr--lap[data-app="skin"] .d-grid3{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+[data-app="skin"] .sk-lcols--insights{grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr))}
+.scr--lap[data-app="skin"] .d-pl{display:grid;gap:var(--space-4);justify-items:center;align-content:start}
+.scr--lap[data-app="skin"] .d-pl>.d-two,.scr--lap[data-app="skin"] .d-pl>.d-pseg,.scr--lap[data-app="skin"] .d-pl>.d-line{justify-self:stretch}
+@container sklap (min-width:760px){
+  [data-app="skin"] .sk-lcols--today{grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-app="skin"] .sk-lcols--shelf{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+  [data-app="skin"] .sk-lcols--photos{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+  [data-app="skin"] .sk-lcols--player{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@container sklap (min-width:1080px){ [data-app="skin"] .sk-lcols--today{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)} }
+.scr--lap[data-app="skin"] .d-ctr{text-align:center;justify-self:center}
+[data-app="skin"] .sk-lcols--insights>:is(h2,h3,h4,.list-head){grid-column:1/-1;margin-bottom:0}

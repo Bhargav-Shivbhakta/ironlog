@@ -140,38 +140,6 @@
   ]
  },
  {
-  "name": "Tall: 7 Spots today: plus, inline",
-  "taps": 1,
-  "daily": true,
-  "steps": [
-   {
-    "click": ".widget[data-type=\"skin\"] [data-act=\"k.pim|1\"]"
-   },
-   {
-    "expect": ".toast:has-text(\"Spots today: 3\")"
-   },
-   {
-    "toast": true
-   }
-  ]
- },
- {
-  "name": "Tall: 8 Reaction chip, inline",
-  "taps": 1,
-  "daily": true,
-  "steps": [
-   {
-    "click": ".widget[data-type=\"skin\"] [data-act=\"k.react|Redness\"]"
-   },
-   {
-    "expect": ".toast:has-text(\"redness\")"
-   },
-   {
-    "toast": true
-   }
-  ]
- },
- {
   "name": "Tall: 10 Weekly check-in (prompt, Save)",
   "taps": 2,
   "daily": false,
@@ -241,6 +209,44 @@
    },
    {
     "expect": "Saturday"
+   }
+  ]
+ },
+ {
+  "name": "Tall: 7 Spots today: plus (Details, then tap; all widths)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] [data-act=\"k.sheet|tonight\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"k.pim|1\"]"
+   },
+   {
+    "expect": ".toast:has-text(\"Spots today: 3\")"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Tall: 8 Reaction chip (Details, then tap; all widths)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"skin\"] [data-act=\"k.sheet|tonight\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"k.react|Redness\"]"
+   },
+   {
+    "expect": ".toast:has-text(\"redness\")"
+   },
+   {
+    "toast": true
    }
   ]
  }

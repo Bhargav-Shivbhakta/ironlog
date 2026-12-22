@@ -35,7 +35,7 @@ const srv = require('../../../tools/test/srv'); let fails = 0; const ok = (c, m)
     // report / block: a list from someone else in a group
     const cid = await E(async () => { const e = window.__notes.engine, r = await e.newList({ title: 'Reading club' }), id = r.ids.find((x) => e.head(x)), rec = e.state().recs.get(id); e.state().circles = [{ cid: 'c1', name: 'Book club', role: 'editor' }]; rec.space = 'circle:c1'; rec.createdBy = 'sam'; return id; });
     await E((id) => window.__notes.widget.show('more', { id }), cid); await T(); ok(await p.locator(S + '[data-act^="nt.sheet|report|"]').count() === 1, tag('More offers Report or block for a list from someone else'));
-    await p.click(S + '[data-act^="nt.sheet|report|"]'); await T(); ok(/made by Sam in Book club/.test(await p.innerText(S + '.sheet-body')), tag('the report screen says who made it and where')); await noClip('report');
+    await p.click(S + '[data-act^="nt.sheet|report|"]'); await T(); ok(/by Sam · Book club/.test(await p.innerText(S + '.sheet-body')), tag('the report screen says who made it and where')); await noClip('report');
     await p.locator(S + '[data-act^="nt.reportwhy|"]').nth(1).click(); await T(); ok(await p.locator(S + '[data-act^="nt.reportwhy|"]').nth(1).getAttribute('aria-checked') === 'true', tag('a reason can be picked'));
     await p.click(S + 'button[type=submit]'); await T(500); ok(/needs a connection|Thank you/.test(await p.innerText(S + '.sheet-body')), tag('Send report answers in plain words (no connection in the dev page)'));
     ok(await p.locator(S + '[data-act^="nt.blockgo|"]').count() === 1, tag('Block is one tap away'));

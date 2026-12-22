@@ -1,0 +1,20 @@
+/* The one head snippet of every door page (a classic script, inlined by tools/release/build.js): puts the saved look on the
+   page before the first paint (no flash) and keeps the browser's install offer for Settings > Install app. The keys are
+   written by features/today/settings-prefs.js. */
+(function () {
+  try {
+    var de = document.documentElement, get = function (k) { return localStorage.getItem('hub.' + k); };
+    var t = get('theme'), l = get('look');
+    if (t === 'light' || t === 'dark' || t === 'auto') de.setAttribute('data-theme', t);
+    if (l === 'precision' || l === 'almanac' || l === 'daylight') de.setAttribute('data-look', l);
+    if (get('textSize') === 'large') de.setAttribute('data-text-size', 'large');
+    if (get('contrast') === 'more') de.setAttribute('data-contrast', 'more');
+    if (get('transparency') === 'reduce') de.setAttribute('data-transparency', 'reduce');
+    if (get('side') === 'rail') de.setAttribute('data-side', 'rail');        // the collapsed sidebar (features/shell.js), without a jump
+    var css = get('css');
+    if (css) { var s = document.createElement('style'); s.id = 'hub-look'; s.textContent = css.replace('__HUB_PHOTO__', function () { return get('photo') || ''; }); document.head.appendChild(s); }
+    var dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches), m = document.querySelector('meta[name="theme-color"]');
+    if (m && dark) m.setAttribute('content', '#000000');
+  } catch (e) {}
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__installEvent = e; });
+})();

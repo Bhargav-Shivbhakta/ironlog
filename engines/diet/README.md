@@ -61,7 +61,7 @@ Ported with a flag:
 11. **Calorie floor for gain and keep**: the floor is also applied (cannot bite in practice).
 
 ## Decisions made / open for the CEO
-- **O-1 pace cap.** The CEO set 0.75 % and 1 %. Compliance 2.6.2 also has "never above 1.0 kg a week". Kept: it only bites above 100 kg (120 kg gets 1.0, not 1.2). Change in `config.js` if the CEO wants pure 1 %.
+- **O-1 pace cap.** The CEO set 0.75 % and 1 %. Compliance 2.6.2 also has "never above 1.0 kg a week". Kept: it only bites above one hundred kilos of body weight (at one hundred and twenty it gives 1.0, not 1.2). Change in `config.js` if the CEO wants pure 1 %.
 - **O-2 age gate.** With a birth year only, age is the year difference (the mockup rule), so someone who turns 18 later in the year passes up to a year early. Accepting a full birthdate is supported (`birthdate`); the screen should ask for month and day, or the legal lead accepts the margin.
 - **O-3 "On track".** The CEO's Energy-card wording ("On track: 711 kcal under") against compliance 2.6.5 #6 (no praise for restriction): the card says "On track" only when eaten is within the target band; under the floor it shows the floor sentence; `praise` is always false. Needs a read by the clinician.
 - **O-4 protein weight.** g per kg uses current weight (as the mockup); compliance suggests goal weight or a cap for high body-fat share. Dietitian to decide.
