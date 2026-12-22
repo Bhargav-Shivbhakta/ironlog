@@ -1,0 +1,6 @@
+request: gl-final-mxxzfzps by builder
+PASS 56s #1 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-pantry' --widths 1024,1280,1440,1920 --larger --no-toast
+PASS 29s #2 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1&theme=dark#grocery-pantry' --widths 1024,1440 --larger --no-toast
+PASS 10s #3 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-pantry' --widths 1440 --looks almanac,daylight --larger --no-toast
+PASS 262s #4 node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-list' --widths 1280,1440 --no-toast --jobs tools/test/jobs/grocery-laptop.json
+PASS 1s #5 node --test features/grocery/*.test.js core/router/*.test.js

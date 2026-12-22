@@ -1,0 +1,225 @@
+$ node --test features/grocery/*.test.js core/router/*.test.js
+TAP version 13
+# (node:7143) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/chores/pages.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: parse and build plain \#name hashes with params
+ok 1 - parse and build plain \#name hashes with params
+  ---
+  duration_ms: 3.380481
+  type: 'test'
+  ...
+# Subtest: empty hash lands on the landing; unknown names go to the landing and the address is corrected
+ok 2 - empty hash lands on the landing; unknown names go to the landing and the address is corrected
+  ---
+  duration_ms: 0.493734
+  type: 'test'
+  ...
+# Subtest: go changes the hash and notifies once; the same route twice does not notify twice
+ok 3 - go changes the hash and notifies once; the same route twice does not notify twice
+  ---
+  duration_ms: 0.386985
+  type: 'test'
+  ...
+# Subtest: hashchange from the system (back gesture, link) is followed
+ok 4 - hashchange from the system (back gesture, link) is followed
+  ---
+  duration_ms: 0.253096
+  type: 'test'
+  ...
+# Subtest: guard: a route whose needs are not met goes to the landing
+ok 5 - guard: a route whose needs are not met goes to the landing
+  ---
+  duration_ms: 0.327787
+  type: 'test'
+  ...
+# Subtest: back closes the top sheet first, then goes one screen back, then to the landing
+ok 6 - back closes the top sheet first, then goes one screen back, then to the landing
+  ---
+  duration_ms: 0.389859
+  type: 'test'
+  ...
+# Subtest: back from a first screen that is not the landing goes to the landing
+ok 7 - back from a first screen that is not the landing goes to the landing
+  ---
+  duration_ms: 0.237053
+  type: 'test'
+  ...
+# Subtest: every route has a door and a title; the nine apps and Today are doors
+ok 8 - every route has a door and a title; the nine apps and Today are doors
+  ---
+  duration_ms: 0.39763
+  type: 'test'
+  ...
+# Subtest: every Chores page is a route of the chores door, same names as the app
+ok 9 - every Chores page is a route of the chores door, same names as the app
+  ---
+  duration_ms: 4.991443
+  type: 'test'
+  ...
+# Subtest: every Grocery and To-Do page is a route of its door, same names as the app (register.js re-exports Grocery's)
+ok 10 - every Grocery and To-Do page is a route of its door, same names as the app (register.js re-exports Grocery's)
+  ---
+  duration_ms: 4.462498
+  type: 'test'
+  ...
+# (node:7144) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/grocery/family.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: ?add= and Share become names to check; web addresses are dropped; the address is cleaned
+ok 11 - ?add= and Share become names to check; web addresses are dropped; the address is cleaned
+  ---
+  duration_ms: 3.194915
+  type: 'test'
+  ...
+# Subtest: the share worker takes only the share POST and keeps the words after the \#
+ok 12 - the share worker takes only the share POST and keeps the words after the \#
+  ---
+  duration_ms: 28.629512
+  type: 'test'
+  ...
+# Subtest: links over REST: typed fields, create-only with the server’s time, no token for a guest, slots walked
+ok 13 - links over REST: typed fields, create-only with the server’s time, no token for a guest, slots walked
+  ---
+  duration_ms: 1.862376
+  type: 'test'
+  ...
+# Subtest: split: the logged trip is taken out, each payer’s money is shared equally to the cent, one Undo puts it back
+ok 14 - split: the logged trip is taken out, each payer’s money is shared equally to the cent, one Undo puts it back
+  ---
+  duration_ms: 1.088507
+  type: 'test'
+  ...
+# (node:7145) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/grocery/laptop.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every laptop page has its route in the Grocery door
+ok 15 - every laptop page has its route in the Grocery door
+  ---
+  duration_ms: 1.195175
+  type: 'test'
+  ...
+# Subtest: on a phone nothing is claimed and routes go to the widget
+ok 16 - on a phone nothing is claimed and routes go to the widget
+  ---
+  duration_ms: 1.391767
+  type: 'test'
+  ...
+# Subtest: on a laptop, sheets that are not pages stay sheets
+ok 17 - on a laptop, sheets that are not pages stay sheets
+  ---
+  duration_ms: 0.440884
+  type: 'test'
+  ...
+# Subtest: lines group by store, then by the aisle order, with a total per store
+ok 18 - lines group by store, then by the aisle order, with a total per store
+  ---
+  duration_ms: 0.797224
+  type: 'test'
+  ...
+# Subtest: the pantry table filters by place and words and sorts by use-by, soonest first
+ok 19 - the pantry table filters by place and words and sorts by use-by, soonest first
+  ---
+  duration_ms: 13.10917
+  type: 'test'
+  ...
+# (node:7165) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/grocery/model.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: load, tick, undo: the model and the engine agree
+ok 20 - load, tick, undo: the model and the engine agree
+  ---
+  duration_ms: 35.408029
+  type: 'test'
+  ...
+# Subtest: adding a product somebody is allergic to asks first; Add anyway adds it
+ok 21 - adding a product somebody is allergic to asks first; Add anyway adds it
+  ---
+  duration_ms: 11.150662
+  type: 'test'
+  ...
+# Subtest: only food is checked for allergens
+ok 22 - only food is checked for allergens
+  ---
+  duration_ms: 10.10582
+  type: 'test'
+  ...
+# Subtest: every size draws for every state, with long names and no throw
+ok 23 - every size draws for every state, with long names and no throw
+  ---
+  duration_ms: 91.251319
+  type: 'test'
+  ...
+# Subtest: Cook: one, two and three people; serve logs everyone once
+ok 24 - Cook: one, two and three people; serve logs everyone once
+  ---
+  duration_ms: 7.256908
+  type: 'test'
+  ...
+# Subtest: the pot with no weight says so instead of 0 g
+ok 25 - the pot with no weight says so instead of 0 g
+  ---
+  duration_ms: 3.102287
+  type: 'test'
+  ...
+# Subtest: every insight card action is wired: a sheet of this feature, or the door for another app
+ok 26 - every insight card action is wired: a sheet of this feature, or the door for another app
+  ---
+  duration_ms: 2.777966
+  type: 'test'
+  ...
+# Subtest: no sheet, widget size or Cook view ever shows NaN or undefined: dinner pot not weighed, lunch, weighed, empty history
+ok 27 - no sheet, widget size or Cook view ever shows NaN or undefined: dinner pot not weighed, lunch, weighed, empty history
+  ---
+  duration_ms: 92.434636
+  type: 'test'
+  ...
+# Subtest: Cook at dinner (pot not weighed) says "—" and "not weighed", never NaN
+ok 28 - Cook at dinner (pot not weighed) says "—" and "not weighed", never NaN
+  ---
+  duration_ms: 3.327492
+  type: 'test'
+  ...
+# Subtest: Products: add, edit and delete a product with Undo; the item is kept on the list as a plain line
+ok 29 - Products: add, edit and delete a product with Undo; the item is kept on the list as a plain line
+  ---
+  duration_ms: 18.571522
+  type: 'test'
+  ...
+# Subtest: Trips: the search finds by week, date or item, says "No trips match that search." and "1 trip"
+ok 30 - Trips: the search finds by week, date or item, says "No trips match that search." and "1 trip"
+  ---
+  duration_ms: 1.201614
+  type: 'test'
+  ...
+# Subtest: Item: the planned number can be changed, and what is left can be moved to another week with one Undo
+ok 31 - Item: the planned number can be changed, and what is left can be moved to another week with one Undo
+  ---
+  duration_ms: 12.260269
+  type: 'test'
+  ...
+# (node:7171) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/grocery/shop-plugin.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: shop, finish, list, add, paste, photo, check, send and Kroger draw cleanly
+ok 32 - shop, finish, list, add, paste, photo, check, send and Kroger draw cleanly
+  ---
+  duration_ms: 95.301159
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 502.413651
+
+

@@ -1,0 +1,16 @@
+$ node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L,cook:L&fake=1#grocery-list' --widths 1280,1440 --no-toast --jobs tools/test/jobs/grocery-laptop.json
+precision 1280 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(60) jobs:PASS(17) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 17 jobs
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(60) jobs:PASS(17) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 17 jobs
+almanac 1280 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(60) jobs:PASS(17) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 17 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(60) jobs:PASS(17) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 17 jobs
+daylight 1280 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(60) jobs:PASS(17) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 17 jobs
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(60) jobs:PASS(17) js:PASS
+  taps: real max daily 2 (limit 2), weekly 3 (limit 3), 17 jobs
+RESULT: PASS (0 warnings)
+
+
