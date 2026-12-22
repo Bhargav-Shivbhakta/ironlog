@@ -1,0 +1,10 @@
+$ node tools/test/ui-check.js 'app/index.html?widgets=training:L' --widths 1440 --jobs tools/test/jobs/training-core.json --max 40
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(83) toast:PASS jobs:PASS(59) js:PASS
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 59 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) toast:PASS jobs:PASS(59) js:PASS
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 59 jobs
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(77) toast:PASS jobs:PASS(59) js:PASS
+  taps: real max daily 2 (limit 2), weekly 6 (limit 3), 59 jobs
+RESULT: PASS (0 warnings)
+
+
