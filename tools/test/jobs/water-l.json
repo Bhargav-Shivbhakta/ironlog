@@ -62,7 +62,7 @@
     "click": ".sheet [data-act=\"wt.addplan\"]"
    },
    {
-    "expect": "Planned 250"
+    "expect": "Planned 500"
    },
    {
     "toast": true
@@ -70,12 +70,12 @@
   ]
  },
  {
-  "name": "L: snooze the next drink",
+  "name": "L: move the next drink later",
   "taps": 1,
   "daily": true,
   "steps": [
    {
-    "click": ".widget[data-type=\"water\"] [data-act=\"wt.snooze\"]"
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.later\"]"
    },
    {
     "expect": "moved to"
@@ -239,6 +239,145 @@
    },
    {
     "expect": "Not available"
+   }
+  ]
+ },
+ {
+  "name": "L: log a drink for earlier (+, when, Log)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.custom\"]"
+   },
+   {
+    "fill": [
+     ".sheet [data-bind=\"cu.at\"]",
+     "9:10"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"wt.clog\"]"
+   },
+   {
+    "expect": "logged"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: skip a planned drink in the plan sheet",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.planopen\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"wt.skip|\"]"
+   },
+   {
+    "expect": "skipped"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: bell off for one planned drink",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.planopen\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"wt.premind|\"]"
+   },
+   {
+    "expect": "Reminder off for this drink"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: open a past day (30 days, bar, Open)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.days\"]"
+   },
+   {
+    "click": ".sheet [data-scrub]"
+   },
+   {
+    "click": ".sheet [data-act^=\"wt.day|\"]"
+   },
+   {
+    "expect": "Today"
+   }
+  ]
+ },
+ {
+  "name": "L: see when you drink (30 days, When you drink)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.days\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"wt.pattern\"]"
+   },
+   {
+    "expect": "Last 7 days"
+   }
+  ]
+ },
+ {
+  "name": "L: open Water settings (30 days, settings)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.days\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"wt.settings\"]"
+   },
+   {
+    "expect": "Daily goal"
+   }
+  ]
+ },
+ {
+  "name": "L: type a goal (30 days, settings, type)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.days\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"wt.settings\"]"
+   },
+   {
+    "fill": [
+     ".sheet [data-bind=\"set.goal\"]",
+     "2700"
+    ]
+   },
+   {
+    "click": ".sheet .sheet-head h3"
+   },
+   {
+    "expect": "Daily goal"
    }
   ]
  }

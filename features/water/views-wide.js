@@ -1,16 +1,26 @@
 // The widget bodies the Wide and Tall bodies and the 30-day chart (laptop only; the phone never loads this file), ported from design/widgets/water.html (APP.W and its helper functions) onto the engine's numbers.
-import { ic, esc, ibtn, btn, tk, xr } from './html.js';
-import { clock } from '../../engines/water/units.js';
+import { ic, esc, ibtn, btn } from './html.js';
+import { tk, xr } from './controls.js';
+import { clock, fmt } from '../../engines/water/units.js';
 import { stats as statsOf } from '../../engines/water/totals.js';
 import { fit } from './fit.js';
-import { big, dlabel, dshort, needs, topRow, btnRow, paceLine, planRow, bell, bars7, footRow, planItem, amt } from './views-core.js';
+import { big, dlabel, dshort, needs, topRow, btnRow, paceLine, planRow, bell, bars7, footRow, amt, on } from './views-core.js';
 
+// ---- one planned drink as a row (the Tall list, the plan and past-day sheets) ----
+const statusWord = (v, p, isNext, past) => (p.s === 'done' ? (p.at == null ? 'Drank' : 'Drank at ' + clock(p.at)) : p.skipped ? 'Skipped' : p.s === 'missed' ? 'Missed' : p.s === 'due' ? 'Due now'
+  : (isNext ? 'Next' + (p.snoozed ? ' · moved' : '') : 'Planned') + (!past && v.w.rem && p.remind !== false ? ' · reminder on' : ''));
+const partial = (v, p) => (p.s !== 'done' && p.fill > 0 ? ` · ${fmt(v.w, p.fill)} of ${fmt(v.w, p.ml)}` : '');
+function planItem(v, p, nx, extra, past, tick = 'wt.ptick') {
+  const cls = p.s === 'done' || p.skipped ? ' past' : nx ? ' now' : '';
+  return `<div class="wl${cls}">${tk(tick + '|' + esc(p.id), p.s === 'done', (p.s === 'done' ? 'Not drunk: ' : 'Drank: ') + clock(p.time) + ', ' + amt(v, p.ml))}<span class="t">${clock(p.time)} · ${amt(v, p.ml)}<small>${statusWord(v, p, nx, past)}${partial(v, p)}</small></span>${extra || ''}</div>`;
+}
+export { planItem, statusWord, partial };
 const hhText = (v) => { const h = v.household; return `Together ${big(v, h.together)} · ${h.others.map((o) => esc(o.name) + ' ' + big(v, o.ml)).join(', ')}`; };
 const hhRow = (v) => (v.household && v.household.count > 1 ? xr(`<p class="wsub">${hhText(v)}</p>`) : '');
 const planList = (v) => v.plan.map((p) => planItem(v, p, v.next && p.id === v.next.id)).join('');
 function upcoming(v) {
   const l = v.plan.filter((p) => p.s !== 'done' && !p.skipped && !(v.next && p.id === v.next.id)); if (!l.length) return '';
-  return xr('<p class="wsec">Later today</p>') + l.map((p) => xr(`<div class="wl">${tk('wt.ptick|' + esc(p.id), false, 'Drank: ' + clock(p.time) + ', ' + amt(v, p.ml))}<span class="t">${clock(p.time)} · ${amt(v, p.ml)}<small>Planned</small></span></div>`)).join('');
+  return xr('<p class="wsec">Later today</p>') + l.map((p) => xr(`<div class="wl">${tk('wt.ptick|' + esc(p.id), false, 'Drank: ' + clock(p.time) + ', ' + amt(v, p.ml))}<span class="t">${clock(p.time)} · ${amt(v, p.ml)}<small>${statusWord(v, p, false)}</small></span></div>`)).join('');
 }
 // ---- the 30-day chart: windows of 30 days ending `off` windows ago; v.all = every day in the window of data, oldest first ----
 export function window30(v) {
@@ -30,15 +40,19 @@ export function chart30(v, compact) {
     W.rows.map((r, k) => `<span class="bb${r.pct < 100 ? ' off' : ''}${W.st + k === W.sel ? ' on' : ''}" aria-hidden="true"><i style="height:${(Math.min(max, r.pct) / max * 100).toFixed(1)}%"></i></span>`).join('') + '</div>' +
     `<div class="axis" aria-hidden="true"><span>${dshort(W.all[W.st].date)}</span><span>${dshort(W.all[W.st + Math.floor(W.rows.length / 2)].date)}</span><span>${v.off ? dshort(W.all[W.end - 1].date) : 'Today'}</span></div>` +
     `<p class="t-subhead" aria-live="polite"><b>${W.sel === W.n - 1 ? 'Today' : dlabel(sv.date)}</b> · ${big(v, sv.ml)} · ${sv.pct} % of goal</p>` +
+    (W.sel < W.n - 1 ? btn('wt.day|' + sv.date, 'Open ' + dlabel(sv.date), 'btn--secondary', 'calendar') : '') +
     (compact ? `<p class="wsub">Average ${big(v, s.avgMl)} · at goal ${s.atGoal} of ${s.days} days · longest streak ${s.best} days</p>` : `<div class="stats3">${statsInner(v)}</div>`) + '</div>';
 }
 // ---- the five sizes ----
-export const bodyW = (v) => `<div class="wsplit"><div>${needs(v)}${topRow(v)}${btnRow(v)}${paceLine(v)}${planRow(v)}${footRow(v)}${upcoming(v)}${hhRow(v)}</div><div>${chart30(v, true)}</div></div>`;
+export function bodyW(v) {
+  const left = needs(v) + topRow(v) + btnRow(v) + paceLine(v) + planRow(v) + footRow(v) + (on(v, 'showPlan') ? upcoming(v) : '') + hhRow(v);
+  return on(v, 'showChart') ? `<div class="wsplit"><div>${left}</div><div>${chart30(v, true)}</div></div>` : left;
+}
 export function bodyT(v) {
-  const n = v.next;
-  return needs(v) + topRow(v) + btnRow(v) + paceLine(v) + '<p class="wsec">Today\'s plan</p>' + planList(v) +
-    `<div class="wl">${n ? ibtn('wt.snooze', 'clock', `Snooze the next drink ${v.w.snooze} minutes`) + ibtn('wt.skip', 'x', 'Skip the next drink') : ''}${bell(v)}<span class="t"></span>${btn('wt.planopen', 'Plan a drink', 'btn--plain', 'plus')}</div>` +
-    '<p class="wsec">This week</p>' + bars7(v) + footRow(v) + hhRow(v) + xr(`<div class="stats3">${statsInner(v)}</div>`);
+  const n = v.next, plan = on(v, 'showPlan'), chart = on(v, 'showChart');
+  return needs(v) + topRow(v) + btnRow(v) + paceLine(v) + (plan ? '<p class="wsec">Today\'s plan</p>' + planList(v) +
+    `<div class="wl">${n ? ibtn('wt.later', 'clock', `Move the next drink ${v.w.snooze} minutes later`) + ibtn('wt.skip', 'x', 'Skip the next drink') : ''}${bell(v)}<span class="t"></span>${btn('wt.planopen', 'Plan a drink', 'btn--plain', 'plus')}</div>` : planRow(v)) +
+    (chart ? '<p class="wsec">This week</p>' + bars7(v) : '') + footRow(v) + hhRow(v) + (chart ? xr(`<div class="stats3">${statsInner(v)}</div>`) : '');
 }
 export const BODIES_WIDE = { W: bodyW, T: bodyT };
 // Wide and Tall: the rows marked .xr show only while they fit (fit.js): fit after the body is in, and again whenever a body changes size

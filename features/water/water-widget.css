@@ -31,7 +31,7 @@
 .stats3 b{font-size:var(--type-headline-size);line-height:var(--type-headline-line);font-variant-numeric:tabular-nums}
 .stats3 span{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2)}
 [data-look="almanac"] .stats3 b{font:400 calc(1.375rem * var(--text-scale))/1.2 var(--font-serif)}
-.bars7btn{appearance:none;border:0;background:transparent;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:4px;width:100%;color:inherit;font:inherit;border-radius:12px}
+.bars7btn{appearance:none;border:0;background:transparent;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;color:inherit;font:inherit;border-radius:12px}
 .bars7btn .bars7{display:flex;align-items:flex-end;height:56px}
 .bars7btn .lbls{display:flex;justify-content:space-between;font-size:var(--type-footnote-size);line-height:1.2;color:var(--color-ink-2)}
 .bars7btn .lbls span{width:20px;text-align:center}
@@ -58,3 +58,4 @@
 .ic .q{display:flex;align-items:center;gap:var(--space-2);color:var(--color-ink-2);font-size:var(--type-footnote-size);font-weight:600;flex-wrap:wrap}
 .ic .qi{width:28px;height:28px;border-radius:50%;background:var(--color-accent-soft);color:var(--color-accent-ink);display:grid;place-items:center;flex:none}
 .ic h3{margin:0;overflow-wrap:anywhere}
+.wdrop{position:fixed;z-index:50;width:8px;height:11px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--color-accent-ink);pointer-events:none}

@@ -6,7 +6,7 @@ Made-up sample data only. Registered through `register.js` (`registerWater({regi
 
 ## Files
 `widget.js` registers the widget, routes every `data-act="wt.<name>|<arg>"` (the mockup's `w.` renamed: the frame owns `w.move`/`w.size`), sheets, Undo, the 30 s clock, notifications.
-`views.js` S/M/L/W/T + the 30-day chart. `sheets.js` Custom amount, Today's plan, Last 30 days, Water settings. `model.js` the plain object the views draw. `html.js`, `fit.js`, `time-parse.js`, `water.css` (only the rules the kit lacks, lifted from the mockup), `dev.js` + `sample.js` (in-memory store, 90 days of made-up data), `register.js`.
+`views.js` S/M/L/W/T + the 30-day chart. `sheets.js` Custom amount, Today's plan, Last 30 days, a past day, When you drink, Water settings. `banner.js` (due-drink banner), `controls.js` (controls the first paint does not need), `effects.js` (drinking animation, notification permission), `test/` (browser checks). `model.js` the plain object the views draw. `html.js`, `fit.js`, `time-parse.js`, `water.css` (only the rules the kit lacks, lifted from the mockup), `dev.js` + `sample.js` (in-memory store, 90 days of made-up data), `register.js`.
 Engine: `engines/water/README.md` is not separate; see "Engine" below.
 
 ## Engine (`engines/water/`)
@@ -15,12 +15,15 @@ Pure modules, one store/bus layer. Kinds: `water` (one record per day: drinks, p
 |---|---|---|
 | `totals.js` `units.js` `pace.js` `plan.js` `sips.js` `reminders.js` | totals, goal per day, streak, 30-day series, pace by time of day, plan and status, nearest-drink matching, Auto-plan, add/remove/restore/set total, due reminder | `assets/app.js` water block and the pace pill and Auto-plan handlers |
 | `health-import.js` `weather-goal.js` `automations.js` `adapters.js` | NEW: import merge, hot-day bonus, three automations, the two adapter clients | not in the live app |
+| `older.js` | reads older days while the streak reaches the loaded window (no cap) | new |
 | `engine.js` | load a 120-day window, change = copy, run pure function, write the difference, emit; `snapshot`/`revert` = the one Undo; partner day; modes | |
 Golden tests (`engines/water/test/golden.test.js`): **46,943 comparisons** against the live functions in `assets/app.js` (totals, goal, units, streak, plan, status, nearest, due, add/remove/restore/set total, 2,000 pace cases, 1,200 auto-plan cases). Breaking `paceBehind`, `dueWindowMin`, `planRoundMl`, `streakCap` each failed the tests, then restored.
-Hand-computed tests: engine on the memory store, adapters (every error path), import, automations. **Water tests: 42 passed** (`node --test engines/water/test/*.test.js features/water/*.test.js`).
+Hand-computed tests: engine on the memory store, adapters (every error path), import, automations. **Water tests: 57 passed** (2026-12-21, includes `features/water/parity.test.js`) (`node --test engines/water/test/*.test.js features/water/*.test.js`).
 
 ## Run
 ```
+node features/water/test/parity.js                 # real clicks, every restored control
+node features/water/test/long.js                   # long content: past day, When you drink, settings
 node --test "engines/water/test/*.test.js" "features/water/*.test.js"
 export NODE_PATH=$(npm root -g)
 python3 tools/test/jobs/make-water-jobs.py      # writes tools/test/jobs/water-{s,m,l,wide,tall}.json
@@ -81,23 +84,66 @@ The only network call is `call(name, payload) -> Promise<response>` injected int
 | Last 30 days sheet (chart, stats) | Done | jobs |
 | Toast after every change with Undo that restores everything; "Undone" | Done (`engine.snapshot/revert`) | jobs |
 | Cross-app: header opens the app | Done by the frame | |
-Changed from the mockup: auto-plan spaces drinks by the "every N hours" setting (live rule), not 30-minute steps; snooze moves the next drink by the Snooze setting (15 min default, the mockup's); pace words use the live 3 % / 5 % thresholds with the mockup's wording rounded to 50 ml; a button drink counts for the nearest open planned drink (live "match", on by default) and a part-filled drink shows "250 of 500 ml".
+Changed from the mockup: auto-plan spaces drinks by the "every N hours" setting (live rule), not 30-minute steps; Snooze hides the due banner (live), and the clock button moves the next drink by the Snooze setting (the mockup's); pace words use the live 3 % / 5 % thresholds with the mockup's wording rounded to 50 ml; a button drink counts for the nearest open planned drink (live "match", on by default) and a part-filled drink shows "250 of 500 ml".
 
 ## Added beyond the mockup (the CEO should see these)
-- **Water settings sheet** (goal stepper, units, three button names and sizes, start and finish, match, reminders, browser notifications, repeat the plan, pace line, hot-day goal, Health import, the three automation modes, snooze, auto-plan hours). The mockup says these are set "in the Water settings" but draws no sheet. Opened from the plan sheet and the 30-day sheet.
+- **Water settings sheet** (typed goal with a stepper, units, three button names and sizes, start and finish, match, reminders, browser notifications, repeat the plan, pace line, hot-day goal, Health import, the three automation modes, typed snooze and auto-plan hours, the Show switches, Reset). The mockup says these are set "in the Water settings" but draws no sheet. Opened from the plan sheet and the 30-day sheet.
 - One line at the top of the widget when an automation (Ask mode) has a proposal: "Hot day: +250 ml?" with accept and "Not today".
 - Mode picker per automation; "Check the weather" and "Import now" buttons.
+
+## Control by control against the original Hub (`assets/app.js` water block, `assets/waterpantry.js`)
+| # | Original control | Here |
+|---|---|---|
+| 1 | + first / second / third button (third hidden at size 0) | Named buttons on M, L, Wide, Tall and on a past day; S has the first |
+| 2 | + Custom: typed amount 1-4999, Enter | Custom sheet: typed amount (ml or oz) up to 4999, stepper, sizes, Enter |
+| 3 | "When did you drink it?" | Time field in the Custom sheet; left alone on today it means now, a past day starts at 12:00 |
+| 4 | Toast "counted for your … drink", Undo | Toast "for 12:30", Undo |
+| 5 | Undo last drink | Undo (widget), Undo last drink (past day) |
+| 6 | Banner: Drank it | "12:30 · Drank it" top row |
+| 7 | Banner: Snooze (hides it for the snooze time) | Same: when a drink is due, a banner (Drank it, Snooze, Skip) stands in the top row of M, L, Wide, Tall; Snooze quiets it and its notification, the time stays; Undo. S has no banner. Second choice: the clock button moves the next drink later |
+| 8 | Skip on a missed or due drink | x on every missed and due row, and on the next one |
+| 9 | Missed: "I drank it" (planned time) | Tick (or "Drank it"): logged at the planned time |
+| 10 | Missed: "Now" | "Now" on the row |
+| 11 | Skipped: "undo" | "Un-skip" |
+| 12 | Part-filled: "Untick" | "Untick" |
+| 13 | Done: tap the dot to untick | Tick again |
+| 14 | Bell on one upcoming drink | Bell on each upcoming row |
+| 15 | Remove from plan, Undo | Trash, toast Undo |
+| 16 | Words missed / due now / drank at / reminder on / skipped | Same words on every plan row |
+| 17 | + Add: time, any amount, Plan it, Enter | Plan a drink: time, typed amount (default the second button) or 250/300/500, Add to plan, Enter |
+| 18 | Auto-plan, Undo, "No time left" | Same |
+| 19 | 30-day bars: tap a day | Chart: tap or arrow keys, earlier / later |
+| 20 | Past day: drinks, plan, log, Undo, ‹ › Today | "Open <day>" under the chart: the same, any of the last 120 days |
+| 21 | Streak | Streak line, no 120-day limit (tested with 5 years) |
+| 22 | When you drink (7 days, busiest hour) | "When you drink" screen (from Last 30 days) |
+| 23 | Pace pill, goal hit, next line | Pace line, "Goal reached", "Next / Due now / Missed 12:30" |
+| 24 | Ring %, ring marker, start-to-end track | Ring or bar tile (mockup); no marker or track (mockup) |
+| 25 | Drinking animation | Drops over the widget, more when the goal is reached; off with reduced motion (the figure and its words are not rebuilt) |
+| 26 | 30 s tick, in-app notification | 30 s timer, `notify` through the Notifications engine |
+| 27 | Gym reconcile | Gone by design (one record, P-1 #1) |
+| 28 | Evening "N planned drinks missed" | Widget line from 20:00 |
+| 29 | Pantry deduction (one fixed product) | Any product the person picks |
+| S1 | Daily goal typed 1-20,000 | Typed field, plus stepper |
+| S2-S8 | Units, three button names and sizes | Same |
+| S9-S10 | Start / Aim to finish by | Typed times |
+| S11-S12 | Match drinks, Reminders | Switches |
+| S13 | Browser notifications: permission asked, on only if granted | Same, asked through `h.notifier('water').requestPermission` (plugin, then browser); "Notifications were blocked" otherwise |
+| S14 | Snooze 1-120 min | Typed |
+| S15 | Auto-plan every 1-12 h | Typed |
+| S16 | Repeat the plan | Same (turning on remembers today's plan) |
+| S17-S22 | Show: Pace line, Plan for the day, 30-day chart, When you drink, Streak, Drinking animation | Six switches under Show. With the plan or chart off, a settings button stays on the widget |
+| S23 | Reset | Reset at the foot of Water settings, with Undo |
 
 ## Parity with live ids
 | Id | What | Here |
 |---|---|---|
 | WID-147 148 | named buttons, custom | Done |
-| WID-149 150 151 152 | plan, mark drunk, auto-plan, snooze/skip/untick, undo | Done (snooze differs, see above) |
-| WID-153 | 30-day chart with navigation | Done in Wide and the sheet; past-day selection shows that day's number (logging on a past day: P-1 #5) |
+| WID-149 150 151 152 | plan, mark drunk, auto-plan, snooze/skip/untick, undo | Done (snooze as live, plus move later) |
+| WID-153 | 30-day chart with navigation | Done in Wide and the sheet; a past day opens its drinks, plan, logging and Undo |
 | WID-154 | reminders bell + times | Done (bell, switch, planned times); browser notification while open |
-| WID-155..169 | goal, units, button names, window, match, reminders, notifications, snooze, auto-plan hours, repeat, pace line | Done in Water settings. "Plan for the day", "30-day chart", "When you drink", "Streak", "Drinking animation" are Today widget display toggles: not wired (they need the Today widget-settings to reach widgets) |
+| WID-155..169 | goal, units, button names, window, match, reminders, notifications, snooze, auto-plan hours, repeat, pace line | Done in Water settings. "Plan for the day", "30-day chart", "When you drink", "Streak", "Drinking animation": switches in Water settings (saved in `waterPlan/settings`) |
 | WID-170 | streak | Done (line) |
-| WID-171 | drinking animation | Not built (P-1 #7) |
+| WID-171 | drinking animation | Drops (see table row 25) |
 | HUB-079 | log, plan, streak, reminders, notifications | Done |
 | HUB-080, INT-002, INT-003, INT-018, INT-023, TRN-225 | reconcile with Training, push to it, shared with Pledge | Gone by design: one `water` record a day (architecture 14.2). Training and Pledge read `water.totalMl`; `engine.setDayTotal` is the entry for any writer |
 | HUB-081 | pantry water forecast | Not ported (P-1 #4) |
@@ -110,10 +156,10 @@ Changed from the mockup: auto-plan spaces drinks by the "every N hours" setting 
 2. **Old plain-list `log` per day** and the pass that turns it into untimed drinks: a one-time migration job, not engine logic. `log` and `sync` stay only inside the pure functions so the golden tests match; they are not stored.
 3. **Fixed personal goals** (`wDefGoal` reading a private value per named person): replaced by a neutral 2,000 ml default and a private value passed in.
 4. **Water out of one named pantry product** (`waterpantry.js`, product id `costco-water`, hard-coded for the first owners' shop): does not make sense for others. General version: Inventory listens to `water.logged` and takes it from any product the person marks as "drinking water". Built (see Generalised). (was: belongs to Inventory). 
-5. **Logging on a past day from the 30-day bars** (`waterView`): the engine takes a date; the approved mockup is today only. Not in the UI: tell me if you want it.
+5. (Restored 2026-12-21: logging on a past day.)
 6. **Missed-drink line in the evening nudge** (app.js 1431): built as AUT-017 in the widget; no longer dropped.
-7. **Drinking animation** (pour, goal splash): decoration; not built. The Today `Drinking animation` setting row is ignored.
-8. **Snooze that hides the reminder** (live `waterSnooze`): replaced by the mockup's "move the drink later".
+7. (Restored 2026-12-21: drinking animation, as falling drops. The body figure and its cheer words are not rebuilt: the mockup has no figure.)
+8. (Restored 2026-12-21: Snooze hides the due banner. Moving the next drink later is kept as a second button.)
 
 ## Generalised
 - Goal: no per-person default; neutral 2,000 ml, personal value from private data.
@@ -135,8 +181,16 @@ Changed from the mockup: auto-plan spaces drinks by the "every N hours" setting 
 - Speed (REPORT.md §4 has no Water item; `hotpaths.js` has no Water section, so I timed the engine at 5 years / 1,824 day records on the in-memory store): load 1 ms, add a drink 1 ms, streak/series/stats/pattern <1 ms on a 4x phone estimate; reads are bounded to the 120-day window. Insights compute only when the sheet opens, not at first paint. Whole-door profile (`profile.js`) not run: Water has no door of its own.
 - `tools/test/water-extra.js`: PASS (size 36.1 KB gzip, nudge, household, pantry select, offline logging, no JS errors). Not run: the Swift build.
 
+## Results, 2026-12-21 (verifier fails fixed)
+- Node: engine, golden and Water tests pass; `features/integration/round3.test.js` passes (no direct browser Notification).
+- Real clicks on GitHub: `test/parity.js` PASS, `test/long.js` PASS, `water-long.js` PASS, `water-extra.js` PASS.
+- Taps: L 22/22 at 390 and at 1440, S 1/1, M 3/3, Wide 7/7, Tall 10/10. Daily max 2, weekly max 3.
+- ui-check S, M, L, T, W and dark L: PASS. buttons.js: PASS.
+- Peek 8.5 KB (recorded debt 8.5: no room left). The repo build and `tools/release/build.test.js` fail on the Training peek, not on Water.
+- `tools/test/jobs/make-water-jobs.py` writes the job files exactly.
+
 ## Not done
-Today display toggles for the widget; past-day logging; Firestore rules tests; the Swift change is not compiled (Health permission text does not yet mention water); no `water-ten.md` to check Must/Should against; notifications are in-page only; design critic and people testing.
+Firestore rules tests; the Swift change is not compiled (Health permission text does not yet mention water); no `water-ten.md` to check Must/Should against; notifications are in-page only; design critic and people testing.
 
 ## Questions
 - Lead: `day.shapeChanged {wake, sleep}` is not in `core/bus/catalogue.js`; AUT-041 listens for it. Add it?

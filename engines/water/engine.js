@@ -1,7 +1,7 @@
 // The Water engine on the store and the bus. One `water` record a day (kind water, id = the date: drinks, the day's plan, its goal and total),
 // two fixed `waterPlan` records (`settings`, `template`). A change copies the state, runs a pure function from the sibling files, writes only
 // the records that differ, then emits water.logged. Reads of the partner's day go through the store (its permit decides what is shared).
-import { RULES } from './config.js';
+import { RULES, DEFAULTS, NEUTRAL_GOAL } from './config.js';
 import { addDays } from '../time/civil.js';
 import { total, goalFor, streak, series, stats, hourPattern, sipsOf } from './totals.js';
 import { fmt } from './units.js';
@@ -17,6 +17,7 @@ import { pantryDelta, trimLedger } from './pantry.js';
 import { createWeatherClient, createHealthClient, fail, codeOf } from './adapters.js';
 
 import { SETTING_KEYS, stateFrom } from './read.js';
+import { loadOlder } from './older.js';
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
 // deps: {store, bus, today: () => 'YYYY-MM-DD', nowMin: () => minutes since midnight, personalGoal?: () => ml | null, partnerUid?, ids?, call?: (name, payload) => Promise (the server adapters), place?: () => {lat, lon, tz} | null}
@@ -37,7 +38,7 @@ export function createWater({ store, bus, today, nowMin, personalGoal = () => nu
     const t = today(), from = addDays(t, -RULES.windowDays);
     const [set, tpl, days, led] = await Promise.all([store.get({ kind: 'waterPlan', id: 'settings' }), store.get({ kind: 'waterPlan', id: 'template' }), store.query('water', [['date', '>=', from]]), store.get({ kind: 'waterPlan', id: 'pantryLedger' })]);
     ledger = (led && led.map) || {};
-    w = stateFrom({ set, tpl, days, today: t, personalGoal }); return w;
+    w = await loadOlder(store, stateFrom({ set, tpl, days, today: t, personalGoal }), t); return w;
   }
   const dayRecord = (n, d) => ({ date: d, sips: n.sips[d] || [], plan: Array.isArray(n.plans[d]) ? n.plans[d] : null, goalMl: n.goals[d] || null, bonusMl: n.bonusDate === d ? n.bonus : 0, totalMl: total(n, d) });
   // run fn on a copy; write what differs; keep the copy
@@ -48,7 +49,7 @@ export function createWater({ store, bus, today, nowMin, personalGoal = () => nu
     for (const d of dates) { const a = JSON.stringify(dayRecord(before, d)), b = JSON.stringify(dayRecord(n, d)); if (a !== b) await store.create('water', dayRecord(n, d), { id: d }); }
     if (SETTING_KEYS.some((k) => JSON.stringify(before[k]) !== JSON.stringify(n[k]))) await store.create('waterPlan', Object.fromEntries(SETTING_KEYS.map((k) => [k, n[k]])), { id: 'settings' });
     if (JSON.stringify(before.template) !== JSON.stringify(n.template)) await store.create('waterPlan', { items: n.template }, { id: 'template' });
-    w = n; return res;
+    w = n; await loadOlder(store, w, today()); return res;
   }
   const goalNow = () => { const x = mine(), t = today(); if (!x.weatherGoal && !pend.workoutMin) return null; const hot = pend.weather && pend.weather.date === t ? pend.weather : {};
     const b = bonusFor({ tempMaxC: hot.tempMaxC, humidityPct: hot.humidityPct, workoutMin: pend.workoutMin }); return goalProposal(x, b, hot.tempMaxC >= 30 ? 'Hot day' : 'You trained'); };
@@ -80,36 +81,57 @@ export function createWater({ store, bus, today, nowMin, personalGoal = () => nu
       await change((n) => { const before = total(n, d); r = S.addSip(n, d, ml, o.at === undefined ? (d === t.today ? t.now : null) : o.at, o.plan, o.src, t); r.reached = S.reached(n, d, t, before); });
       logged(d); return r;
     },
-    async drinkPlanned(id, o = {}) {      // "Drank it": the rest of that planned drink, at the planned time or now
-      const d = today(), t = ctx(); let r = null;
+    // "Drank it": the rest of that planned drink. A missed one (or one on a past day) is logged at its planned time, else now; atPlanned overrides
+    async drinkPlanned(id, o = {}) {
+      const t = ctx(), d = o.date || t.today; let r = null;
       await change((n) => { const p = P.planList(n, d, t).find((z) => z.id === id); if (!p || P.status(n, p, d, t).s === 'done') return false;
-        const rest = Math.max(RULES.minDrinkMl, p.ml - P.fill(n, p, d)), before = total(n, d); r = S.addSip(n, d, rest, o.atPlanned ? p.time : t.now, p.id, 'plan', t); r.reached = S.reached(n, d, t, before); });
+        const atPlan = d !== t.today || (o.atPlanned ?? t.now >= p.time + RULES.dueWindowMin), rest = Math.max(RULES.minDrinkMl, p.ml - P.fill(n, p, d)), before = total(n, d); r = S.addSip(n, d, rest, atPlan ? p.time : t.now, p.id, 'plan', t); r.reached = S.reached(n, d, t, before); });
       delete snoozed[id]; if (r) logged(d); return r;
     },
-    async untick(id) {
-      const d = today(); let gone = [];
+    async untick(id, d = today()) {
+      let gone = [];
       await change((n, t) => { const ids = sipsOf(n, d).filter((s) => s.plan === id).map((s) => s.id); if (!ids.length) return false; gone = S.removeSips(n, d, ids, t); });
       if (gone.length) logged(d); return gone;
     },
+    // the bell on one planned drink of today
+    async toggleRemind(id) { let on = null; await change((n, t) => { const q = P.planList(n, t.today, t).find((z) => z.id === id); if (!q) return false; q.remind = q.remind === false; on = q.remind; P.remember(n, t); }); return on; },
     async remove(idList, d = today()) { let gone = []; await change((n, t) => { gone = S.removeSips(n, d, idList, t); }); logged(d); return gone; },
     async restore(gone, d = today()) { await change((n, t) => { S.restoreSips(n, d, gone, t); }); logged(d); },
     async undoLast(d = today()) { const l = sipsOf(mine(), d); if (!l.length) return null; return (await api.remove([l[l.length - 1].id], d))[0]; },
     async setDayTotal(d, ml) { await change((n, t) => { S.setTotal(n, d, ml, t); n.goals[t.today] = n.goal; }); logged(d); },
     async snooze() { const p = P.next(mine(), today(), ctx()); if (!p) return null; let to = 0; await change((n, t) => { to = snoozeNext(P.planList(n, t.today, t).find((z) => z.id === p.id), n); P.remember(n, t); }); return { id: p.id, time: to }; },
-    async skip(id) {
-      const p = id ? P.planList(mine(), today(), ctx()).find((z) => z.id === id) : P.next(mine(), today(), ctx()); if (!p) return null;
-      await change((n, t) => { const q = P.planList(n, t.today, t).find((z) => z.id === p.id); q.skipped = !q.skipped; P.remember(n, t); }); return { id: p.id, time: p.time, skipped: !p.skipped };
+    async skip(id, d = today()) {
+      const p = id ? P.planList(mine(), d, ctx()).find((z) => z.id === id) : P.next(mine(), d, ctx()); if (!p) return null;
+      await change((n, t) => { const q = P.planList(n, d, t).find((z) => z.id === p.id); q.skipped = !q.skipped; if (d === t.today) P.remember(n, t); }); return { id: p.id, time: p.time, skipped: !p.skipped };
     },
     async autoPlan() { const before = clone(P.planList(mine(), today(), ctx())); let r = null; await change((n, t) => { r = P.autoPlan(n, t); if (!r) return false; }); return r ? { ...r, before } : null; },
     async setPlan(list) { await change((n, t) => { n.plans[t.today] = list; P.remember(n, t); }); },
     async addPlan(time, ml) { let p = null; await change((n, t) => { p = P.addPlanned(n, time, ml, t); }); return p; },
     async removePlan(id) { let r = null; await change((n, t) => { r = P.removePlanned(n, id, t); if (!r) return false; }); return r; },
     async restorePlan(p, i) { await change((n, t) => { P.planList(n, t.today, t); (n.plans[t.today] = n.plans[t.today] || []).splice(i, 0, p); P.remember(n, t); }); },
-    async set(patch) { await change((n) => { for (const k of Object.keys(patch)) if (SETTING_KEYS.includes(k)) n[k] = patch[k]; n.unit = n.unit === 'oz' ? 'oz' : 'ml'; n.goal = Math.max(RULES.goalMin, Math.min(RULES.goalMax, Math.round(Number(n.goal) || NEUTRAL_GOAL))); }); },
-    // undo of any change: the whole state before it, written back (the mockup's Undo restores everything)
+    async set(patch) {
+      await change((n, t) => {
+        const clamp = (v, lo, hi, dflt) => Math.max(lo, Math.min(hi, Math.round(Number(v)) || dflt));
+        for (const k of Object.keys(patch)) if (SETTING_KEYS.includes(k)) n[k] = patch[k];
+        n.unit = n.unit === 'oz' ? 'oz' : 'ml'; n.goal = clamp(n.goal, RULES.goalMin, RULES.goalMax, NEUTRAL_GOAL);
+        if ('snooze' in patch) n.snooze = clamp(n.snooze, 1, RULES.snoozeMax, DEFAULTS.snooze);
+        if ('every' in patch) n.every = clamp(n.every, 1, RULES.everyMax, DEFAULTS.every);
+        if (patch.repeat) P.remember(n, t);
+      });
+    },
+    // the live Reset: every setting back to its default and the goal to the person's own; drinks and plans stay
+    async reset() { await change((n) => { for (const k of SETTING_KEYS) n[k] = k in DEFAULTS ? clone(DEFAULTS[k]) : n[k]; const g = Number(personalGoal()); n.goal = g > 0 ? g : NEUTRAL_GOAL; }); },
+    // undo of any change: the state before it, written back; days read after the snapshot (older than it) are left as they are
     snapshot: () => clone(mine()),
-    async revert(snap) { await change((n) => { for (const k of ['sips', 'plans', 'goals', 'log', 'template', 'bonus', 'bonusDate', ...SETTING_KEYS]) n[k] = clone(snap[k]); }); logged(today()); },
-    snoozeReminder: (id, minutes) => { snoozed[id] = ctx().now + minutes; },
+    async revert(snap) {
+      await change((n) => {
+        for (const k of ['sips', 'plans', 'goals', 'log']) n[k] = { ...Object.fromEntries(Object.entries(n[k]).filter(([d]) => d < snap.from)), ...clone(snap[k]) };
+        for (const k of ['template', 'bonus', 'bonusDate', ...SETTING_KEYS]) n[k] = clone(snap[k]);
+      }); logged(today());
+    },
+    // Snooze as live: the reminder and its banner stay quiet for `w.snooze` minutes (in memory); the drink keeps its time. unsnooze = Undo
+    snoozeReminder: (id, minutes = mine().snooze) => { snoozed[id] = ctx().now + minutes; return minutes; },
+    unsnooze: (id) => { delete snoozed[id]; },
     // the partner's day (read through the store: nothing comes back if it is not shared); null = not shared
     // household: every other member's day through the store (its permit decides; nothing comes back for a member who has not shared water)
     async partnerDay(d = today(), uid) {

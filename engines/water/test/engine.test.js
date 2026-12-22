@@ -72,7 +72,7 @@ test('repeat the plan: tomorrow starts from the saved template', async () => {
 test('settings are stored and read back: unit, goal clamp, button names', async () => {
   const a = setup(); await a.water.load(); await a.water.set({ unit: 'oz', goal: 99999, ncup: 'Cup' });
   const b = setup({ server: a.server }); await b.water.load(); const s = b.water.state();
-  assert.deepEqual([s.unit, s.goal, s.ncup, E.fmt(s, 500)], ['oz', 6000, 'Cup', '17 oz']);
+  assert.deepEqual([s.unit, s.goal, s.ncup, E.fmt(s, 500)], ['oz', 20000, 'Cup', '17 oz']);
 });
 test('pace uses the clock the engine is given', async () => {
   const { water, now } = setup(); await water.load(); await water.set({ goal: 2100, start: '07:00', end: '22:00' }); now.m = 840;   // 14:00 = 7 of 15 h = 980 ml expected

@@ -94,7 +94,7 @@
     "click": ".sheet [data-act=\"wt.addplan\"]"
    },
    {
-    "expect": "Planned 250"
+    "expect": "Planned 500"
    },
    {
     "toast": true
@@ -112,12 +112,12 @@
   ]
  },
  {
-  "name": "Tall: snooze the next drink",
+  "name": "Tall: move the next drink later",
   "taps": 1,
   "daily": true,
   "steps": [
    {
-    "click": ".widget[data-type=\"water\"] [data-act=\"wt.snooze\"]"
+    "click": ".widget[data-type=\"water\"] [data-act=\"wt.later\"]"
    },
    {
     "expect": "moved to"

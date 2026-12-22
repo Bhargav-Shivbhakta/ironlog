@@ -26,3 +26,28 @@
 .ic-table th,.ic-table td{padding:6px 4px;border-bottom:1px solid var(--color-line);text-align:left}.ic-table td{text-align:right;font-variant-numeric:tabular-nums}
 .ic-note,.ic-basis{margin:0;font-size:var(--type-footnote-size);color:var(--color-ink-2);overflow-wrap:anywhere}
 select.input{width:100%;min-height:var(--touch-min)}
+/* plan rows: the actions wrap under the text when they do not fit */
+.wsheet .plist>.wl{flex-wrap:wrap}
+.wsheet .plist>.wl>.t{flex:1 1 128px}
+.pacts{display:flex;flex-wrap:wrap;gap:var(--space-1);margin-left:auto;justify-content:flex-end;align-items:center}
+.pacts .btn,.pacts .icon-btn{min-height:var(--touch-min)}
+.bigfield{display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:0}
+.wsheet input.big-ml{width:6.5ch;max-width:100%;min-width:0;height:auto;padding:2px 4px;text-align:center}
+.wsheet input.big-ml.goal{font-size:2.25rem}
+.bigfield small{font:500 var(--type-headline-size)/1 var(--font-sans);color:var(--color-ink-2)}
+.setrow{display:flex;align-items:center;gap:var(--space-1)}
+.setrow>.row{flex:1;min-width:0}
+.row-title>.icon-btn{vertical-align:middle;margin-left:var(--space-1)}
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.hours{display:flex;align-items:flex-end;gap:3px;height:120px}
+.hours i{flex:1;border-radius:3px;background:var(--color-track)}
+.hours i.pk{background:var(--color-accent-ink)}
+.hours-ax{display:flex;justify-content:space-between;font-size:var(--type-footnote-size);color:var(--color-ink-2)}
+/* a past day's quick buttons: the same shape as on the widget */
+.wsheet .wrow2.nowrap{display:flex;gap:var(--space-2)}
+.wsheet .wrow2.nowrap>.btn{min-width:0;height:auto;min-height:var(--touch-min);padding-block:4px}
+.wsheet .wrow2.nowrap>.btn span,.wsheet .wrow2.nowrap>.btn small{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+/* the due-drink banner: one row, the height of the top row it stands in */
+.needs.due{gap:var(--space-1);padding-left:var(--space-2);flex-wrap:wrap}
+.needs.due .t{flex:1 1 88px}
+.needs.due .btn{padding-inline:var(--space-3)}

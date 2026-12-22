@@ -22,13 +22,14 @@ import { memoryKv } from '../../data/sync/kv.js';
 import { setIconBase } from '../../core/ui/icon.js';
 import { watchSize } from '../../core/ui/size.js';
 import { registerWater } from './register.js';
+import { requestPermission } from '../../engines/notify/permission.js';
 setIconBase(new URL('../../design/kit/icons.svg', import.meta.url).href); watchSize(document.documentElement, window);
 const q = new URLSearchParams(location.search), [type, size] = (q.get('widgets') || 'water:L').split(':'), day = q.get('day') || '2026-12-14', time = q.get('time') || '10:40';
 if (q.get('look')) document.documentElement.dataset.look = q.get('look');
 if (q.get('theme') === 'dark') { document.documentElement.dataset.theme = 'dark'; document.querySelector('meta[name=color-scheme]').content = 'dark'; }
 if (q.get('text') === 'large') document.documentElement.dataset.textSize = 'large';
 const bus = createBus({ strict: false }), registry = createRegistry(), kv = memoryKv(), nowMin = () => +time.slice(0, 2) * 60 + +time.slice(3, 5);
-window.__water = await registerWater({ registry, bus, today: () => day, nowMin, kv });
+window.__water = await registerWater({ registry, bus, today: () => day, nowMin, kv, notify: Object.assign(async () => {}, { requestPermission: () => requestPermission() }) });     // the shell's permission ask (h.notifier('water').requestPermission)
 mountGrid(document.getElementById('app-root'), { layout: [{ id: 'water-1', type, size }], registry });
 </script>
 </body>

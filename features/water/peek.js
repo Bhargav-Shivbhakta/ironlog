@@ -3,6 +3,8 @@
 // A tap before the engine is in is not lost: it is held, the full widget is asked for (ctx.ensure), and the same tap is replayed on the same control once it is in.
 // The pressed state comes from core/ui/press.js at the shell, so it shows at once.
 import { BODIES_CORE } from './views-core.js';
+import { streak } from '../../engines/water/totals.js';
+import { RULES } from '../../engines/water/config.js';
 import { stateFrom, windowFrom, readView } from '../../engines/water/read.js';
 
 const cssOnce = () => { if (!document.querySelector('link[data-water-peek-css]')) { const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('./water-widget.css', import.meta.url).href }); l.setAttribute('data-water-peek-css', ''); document.head.append(l); } };
@@ -13,7 +15,8 @@ export async function peek(h, reg, c = {}) {      // lazy.js PEEKS: via('../wate
   const look = c.look || (() => document.documentElement.dataset.look || 'precision'); let full = false, loadedFor = null, ready = null;
   const ensure = () => {                                         // one read of the settings, the plan template and the 120-day window (what the engine's load reads, minus the pantry ledger)
     if (ready && loadedFor === h.today()) return ready; const t = loadedFor = h.today();
-    return (ready = Promise.all([h.store.get({ kind: 'waterPlan', id: 'settings' }), h.store.get({ kind: 'waterPlan', id: 'template' }), h.store.query('water', [['date', '>=', windowFrom(t)]])]).then(([set, tpl, days]) => stateFrom({ set, tpl, days, today: t })));
+    return (ready = Promise.all([h.store.get({ kind: 'waterPlan', id: 'settings' }), h.store.get({ kind: 'waterPlan', id: 'template' }), h.store.query('water', [['date', '>=', windowFrom(t)]])]).then(async ([set, tpl, days]) => { const w = stateFrom({ set, tpl, days, today: t });
+      return streak(w, t) < RULES.windowDays - 1 ? w : (await import('../../engines/water/older.js')).loadOlder(h.store, w, t); }));
   };
   reg.register({ type: 'water', app: 'today', title: 'Water', icon: 'droplet', async load(size) { const w = await ensure(), wide = size === 'W' || size === 'T', X = wide ? await import('./views-wide.js') : null;
     if (wide) X.fitWhenSized();            // S, M and L have no rows that wait for room; Wide and Tall do (fit.js), and the frame sets their final size after the body is in
