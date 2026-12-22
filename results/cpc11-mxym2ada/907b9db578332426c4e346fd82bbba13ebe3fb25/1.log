@@ -1,0 +1,15 @@
+$ node tools/perf/measure.js --runs 1 --only app/clock/index.html
+
+### phone
+
+| Page | Code KB raw | gzip | Imgs KB | Outside KB (est, gz) | Req | FCP s | LCP s | Settled s | Long tasks (n / ms) | Script ms | Reads | Writes | SDK loads | After profile pick: reads / settle s / +KB | Budget KB |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|
+
+### laptop
+
+| Page | Code KB raw | gzip | Imgs KB | Outside KB (est, gz) | Req | FCP s | LCP s | Settled s | Long tasks (n / ms) | Script ms | Reads | Writes | SDK loads | After profile pick: reads / settle s / +KB | Budget KB |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|
+
+Service-worker precache (fit-hub-v125): 76 files, 3774 KB raw, 1177 KB gzip-estimate, missing: ./apps/schedule-v2.css, ./apps/calendar-v2.css, ./apps/skin-v2.css, ./apps/chores-v2.css, ./apps/grocery-v2.css, ./apps/budget-v2.css, ./apps/pledge-v2.css, ./apps/checklist-v2.css
+
+

@@ -1,0 +1,5 @@
+request: cpc11-mxym2ada by builder
+PASS 1s #1 node tools/perf/measure.js --runs 1 --only app/clock/index.html
+PASS 1s #2 node tools/perf/measure.js --runs 1 --only app/pledge/index.html
+PASS 1s #3 node tools/perf/measure.js --runs 1 --only app/chores/index.html
+PASS 11s #4 node --test "engines/pledge/test/perf.test.js" engines/chores/test/*.test.js engines/clock/test/*.test.js 2>&1 | grep -iE "perf|five years|5 years|^# (pass|fail)|^not ok"
