@@ -1,0 +1,12 @@
+request: cal-look2-mxyfztt5 by builder
+PASS 26s #1 node tools/test/tmp-cal-door.js
+PASS 140s #2 node tools/test/tmp-cal-lap.js
+PASS 28s #3 node tools/test/ui-check.js 'features/calendar/dev.html?page=month' --looks precision,almanac,daylight --widths 820,1440 --larger
+PASS 39s #4 node tools/test/buttons.js 'features/calendar/dev.html?page=month'
+PASS 39s #5 THEME=dark node tools/test/buttons.js 'features/calendar/dev.html?page=month'
+PASS 28s #6 node tools/test/ui-check.js 'features/calendar/dev.html?page=week' --looks precision,almanac,daylight --widths 820,1440 --larger
+PASS 33s #7 node tools/test/buttons.js 'features/calendar/dev.html?page=week'
+PASS 33s #8 THEME=dark node tools/test/buttons.js 'features/calendar/dev.html?page=week'
+PASS 28s #9 node tools/test/ui-check.js 'features/calendar/dev.html?page=day' --looks precision,almanac,daylight --widths 820,1440 --larger
+PASS 35s #10 node tools/test/buttons.js 'features/calendar/dev.html?page=day'
+PASS 34s #11 THEME=dark node tools/test/buttons.js 'features/calendar/dev.html?page=day'

@@ -1,0 +1,58 @@
+$ node tools/test/ui-check.js 'features/calendar/dev.html?page=week' --looks precision,almanac,daylight --widths 820,1440 --larger
+precision 820 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:n/a js:PASS
+  warn overlap: ellipsis Dentist 39>39
+  warn overlap: ellipsis Call with the bank 39>39
+  warn overlap: ellipsis Send the weekly report 90>90
+precision 820 +Larger | overlap:WARN(9) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:n/a js:PASS
+  warn overlap: ellipsis 15:00 – 16:00 95>90
+  warn overlap: ellipsis 19:30 – 21:30 95>90
+  warn overlap: ellipsis Dentist 39>39
+  warn overlap: ellipsis Call with the bank 39>39
+  warn overlap: ellipsis 18:30 – 20:00 95>90
+  warn overlap: ellipsis 18:00 – 19:00 95>90
+  warn overlap: ellipsis Send the weekly report 90>90
+  warn overlap: ellipsis 20:00 – 22:30 95>90
+  warn overlap: ellipsis Plan the week 90>90
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:n/a js:PASS
+  warn overlap: ellipsis Call with the bank 83>83
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:n/a js:PASS
+  warn overlap: ellipsis Call with the bank 83>83
+almanac 820 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:n/a js:PASS
+  warn overlap: ellipsis Dentist 39>39
+  warn overlap: ellipsis Call with the bank 39>39
+  warn overlap: ellipsis Send the weekly report 90>90
+almanac 820 +Larger | overlap:WARN(9) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:n/a js:PASS
+  warn overlap: ellipsis 15:00 – 16:00 95>90
+  warn overlap: ellipsis 19:30 – 21:30 95>90
+  warn overlap: ellipsis Dentist 39>39
+  warn overlap: ellipsis Call with the bank 39>39
+  warn overlap: ellipsis 18:30 – 20:00 95>90
+  warn overlap: ellipsis 18:00 – 19:00 95>90
+  warn overlap: ellipsis Send the weekly report 90>90
+  warn overlap: ellipsis 20:00 – 22:30 95>90
+  warn overlap: ellipsis Plan the week 90>90
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:n/a js:PASS
+  warn overlap: ellipsis Call with the bank 83>83
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:n/a js:PASS
+  warn overlap: ellipsis Call with the bank 83>83
+daylight 820 | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:n/a js:PASS
+  warn overlap: ellipsis Dentist 39>39
+  warn overlap: ellipsis Call with the bank 39>39
+  warn overlap: ellipsis Send the weekly report 90>90
+daylight 820 +Larger | overlap:WARN(9) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:n/a js:PASS
+  warn overlap: ellipsis 15:00 – 16:00 95>90
+  warn overlap: ellipsis 19:30 – 21:30 95>90
+  warn overlap: ellipsis Dentist 39>39
+  warn overlap: ellipsis Call with the bank 39>39
+  warn overlap: ellipsis 18:30 – 20:00 95>90
+  warn overlap: ellipsis 18:00 – 19:00 95>90
+  warn overlap: ellipsis Send the weekly report 90>90
+  warn overlap: ellipsis 20:00 – 22:30 95>90
+  warn overlap: ellipsis Plan the week 90>90
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:n/a js:PASS
+  warn overlap: ellipsis Call with the bank 83>83
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(70) toast:n/a js:PASS
+  warn overlap: ellipsis Call with the bank 83>83
+RESULT: PASS (12 warnings)
+
+

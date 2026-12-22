@@ -1,0 +1,9 @@
+$ node tools/test/tmp-cal-door.js
+PASS laptop #calendar {"cl":2190,"tab":"Month","width":95,"widget":"","over":0,"nav":"calendar"}
+PASS laptop #calendar-week {"cl":2118,"tab":"Week","width":95,"widget":"","over":0,"nav":"calendar"}
+PASS narrow #calendar {"cl":2190,"tab":"Month","width":91,"widget":"","over":0,"nav":"calendar"}
+PASS narrow #calendar-week {"cl":2118,"tab":"Week","width":91,"widget":"","over":0,"nav":"calendar"}
+PASS phone #calendar {"cl":0,"tab":"","width":0,"widget":"ready","over":0,"nav":"calendar"}
+fails 0
+
+

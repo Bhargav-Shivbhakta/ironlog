@@ -1,0 +1,16 @@
+$ THEME=dark node tools/test/buttons.js 'features/calendar/dev.html?page=week'
+buttons.js: 510 control-state measurements (462 labels, 96 icons) over features/calendar/dev.html?page=week · looks precision/almanac/daylight · dark · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/calendar/dev.html?page=week 390 precision dark  rest 0s 0
+features/calendar/dev.html?page=week 390 almanac dark  rest 5s 85
+features/calendar/dev.html?page=week 390 daylight dark  rest 5s 170
+features/calendar/dev.html?page=week 1440 precision dark  rest 5s 255
+features/calendar/dev.html?page=week 1440 almanac dark  rest 6s 340
+features/calendar/dev.html?page=week 1440 daylight dark  rest 6s 425
+
+

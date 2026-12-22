@@ -1,0 +1,16 @@
+$ node tools/test/buttons.js 'features/calendar/dev.html?page=day'
+buttons.js: 504 control-state measurements (456 labels, 96 icons) over features/calendar/dev.html?page=day · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/calendar/dev.html?page=day 390 precision light  rest 0s 0
+features/calendar/dev.html?page=day 390 almanac light  rest 5s 84
+features/calendar/dev.html?page=day 390 daylight light  rest 5s 168
+features/calendar/dev.html?page=day 1440 precision light  rest 5s 252
+features/calendar/dev.html?page=day 1440 almanac light  rest 6s 336
+features/calendar/dev.html?page=day 1440 daylight light  rest 6s 420
+
+
