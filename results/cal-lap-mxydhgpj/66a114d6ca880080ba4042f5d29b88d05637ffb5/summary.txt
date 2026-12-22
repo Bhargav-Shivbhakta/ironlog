@@ -1,0 +1,7 @@
+request: cal-lap-mxydhgpj by builder
+PASS 125s #1 node tools/test/tmp-cal-lap.js
+    FAIL missing .cl .mc.today .evc:has-text("Yoga") 1440-light
+    FAIL missing .cl .mc.today .evc:has-text("Yoga") 1440-dark
+    FAIL missing .cl .mc.today .evc:has-text("Yoga") 1280-light-larger
+    FAIL missing .cl .mc.today .evc:has-text("Yoga") 1024-light-larger
+    FAIL missing .cl .mc.today .evc:has-text("Yoga") 1024-dark-larger
