@@ -1,0 +1,9 @@
+request: dbg-final-mxy0oa6a by builder
+PASS 41s #1 node tools/test/ui-check.js 'features/diet/dev.html?widgets=diet:L' --widths 390,820,1440 --larger --no-toast
+PASS 40s #2 node tools/test/ui-check.js 'features/diet/dev.html?widgets=diet:L&theme=dark' --widths 390,820,1440 --larger --no-toast
+PASS 112s #3 node features/diet/sheets-check.cjs --widths 390,820,1440 --looks precision --larger --only day,meal,app-history,app-progress,settings --dark
+PASS 23s #4 node tools/test/buttons.js 'features/diet/dev.html?widgets=diet:L'
+PASS 23s #5 THEME=dark node tools/test/buttons.js 'features/diet/dev.html?widgets=diet:L&theme=dark'
+PASS 31s #6 node tools/test/peek-compare.js diet --taps
+FAIL 3s #7 node tools/release/build.js
+    FAIL training: 16.8 KB (heaviest modules: features/training/widget-views-core.js (8.9 KB min); features/training/model-read.js (5.5 KB min); engines/training/progression-core.js (3.2 KB min); engines/training/plan.js (3.0 KB min); engines/training/read.js (2.0 KB min); features/training/html-core.js (1.4 KB min))
