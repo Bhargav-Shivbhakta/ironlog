@@ -1,0 +1,21 @@
+$ bash tools/perf/zz-ab.sh
+=== after
+RUNS 1652:54;1851:54 1461:53 1329:54 0 0 0 0 1426:53 | warm 0 0 0 0 476:53 0 763:54 0
+| today | 832 | 342 | 110 | 1.09 | 0.23 | 0.87 | 2.14 | 341 | 1.16 | 1 / 53 | 1 / 50 | 0 | 0 | BYTES LONGTASK |
+| today | 848 | 349 | 120 | 1.09 | 0.22 | 0.74 | 1.77 | 339 | 1.19 | 2 / 55 | 3 / 57 | 0 | 0 | BYTES LONGTASK |
+=== before
+RUNS 1138:60;1423:71 1392:66 1377:67 1280:56 0 1377:66 1349:65 1355:66 | warm 0 0 285:51;489:52;541:75 0 267:51;439:51;525:51 0 511:52 430:51
+| today | 931 | 381 | 121 | 1.09 | 0.23 | 0.87 | 2.04 | 334 | 1.20 | 2 / 66 | 2 / 51 | 0 | 0 | BYTES LONGTASK |
+| today | 848 | 349 | 120 | 1.08 | 0.22 | 0.72 | 1.76 | 347 | 1.19 | 3 / 61 | 3 / 56 | 0 | 0 | BYTES LONGTASK |
+=== after-again
+RUNS 0 0 1518:51 1524:51 1511:51 0 0 0 | warm 459:52 0 0 0 0 0 0 0
+| today | 809 | 332 | 103 | 1.08 | 0.23 | 0.81 | 2.04 | - | 1.14 | 1 / 50 | 0 / 0 | 0 | 0 | BYTES |
+| today | 848 | 349 | 120 | 1.08 | 0.21 | 0.68 | 1.72 | 347 | 1.18 | 2 / 60 | 2 / 52 | 0 | 0 | BYTES LONGTASK |
+today phone cold ready 1.09 warm 0.23
+today laptop cold ready 1.09 warm 0.22
+today phone cold ready 1.09 warm 0.23
+today laptop cold ready 1.08 warm 0.22
+today phone cold ready 1.08 warm 0.23
+today laptop cold ready 1.08 warm 0.21
+
+
