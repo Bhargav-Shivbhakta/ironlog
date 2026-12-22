@@ -1,0 +1,27 @@
+$ export NODE_PATH=$(npm root -g); r=0; for t in features/notes/test/more.js features/notes/test/years.js features/notes/test/a11y.js features/notes/test/parity.js; do echo "=== $t"; timeout 400 node $t > /tmp/o.txt 2>&1 || r=1; grep -E "FAIL|TOTAL|ALL|years" /tmp/o.txt; done; echo "=== build"; node tools/release/build.js > /tmp/b.txt 2>&1; echo "build exit $?"; grep -E "notes|FAIL|rror" /tmp/b.txt; echo "=== doors"; node tools/test/doors-open.js --root dist | grep -E "FAIL|notes"; for s in M L; do echo "=== ui $s"; CI_SHOTS=$CI_SHOTS node tools/test/ui-check.js "features/notes/dev.html?widgets=notes:$s&keys=1" --widths 390,820,1440 --larger | grep -E "warn|RESULT|FAIL"; done; exit $r
+=== features/notes/test/more.js
+FAIL 390 page.click: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('[role="menuitem"][data-act="nt.new|tpl"]') | 
+FAIL 1440 page.click: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('[role="menuitem"][data-act="nt.new|tpl"]') | 
+FAIL 390-dark page.click: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('[role="menuitem"][data-act="nt.new|tpl"]') | 
+3 FAILED
+=== features/notes/test/years.js
+{"years":0,"records":5,"load":{"ms":13,"longest":0},"widgetRedraw":{"ms":49,"longest":0},"openAll":{"ms":71,"longest":0},"search":{"ms":29,"longest":0},"openList":{"ms":118,"longest":0}}
+{"years":5,"records":600,"load":{"ms":450,"longest":0},"widgetRedraw":{"ms":64,"longest":0},"openAll":{"ms":136,"longest":69},"search":{"ms":108,"longest":0},"openList":{"ms":288,"longest":60}}
+=== features/notes/test/a11y.js
+TOTAL 0 FAIL
+=== features/notes/test/parity.js
+TOTAL 112 checks, 0 FAIL at 390
+=== build
+build exit 1
+| notes (peek) | notes | 0.8 | 0.0 | 3.4 | 4.1 | - |
+  FAIL water: 9.9 KB (heaviest modules: features/water/views-core.js (5.6 KB min); engines/water/drinks.js (2.1 KB min); features/water/peek.js (1.7 KB min); engines/water/read.js (1.6 KB min); engines/water/totals.js (1.0 KB min); engines/water/config.js (0.9 KB min))
+=== doors
+PASS  notes (today, phone)
+PASS  notes (today, laptop)
+=== ui M
+  warn overlap: clipped Notes widget, medium 358>358
+RESULT: PASS (1 warnings)
+=== ui L
+RESULT: PASS (0 warnings)
+
+
