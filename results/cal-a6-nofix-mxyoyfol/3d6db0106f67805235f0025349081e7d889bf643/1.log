@@ -1,0 +1,7 @@
+$ sed -i '/A6: a redraw replaces/,+1d' features/calendar/widget.js && ! grep -q 'fact && fw.isConnected' features/calendar/widget.js && node features/calendar/check/a11y.js > /tmp/o.txt 2>&1; s=$?; grep -E '^FAIL' /tmp/o.txt; exit $s
+FAIL 390: focus stays on the week arrow after Enter "<body>\n<div id=\"app-root\" class=\"wgrid-wrap\"><div class=\"wgrid\"><section class=\""
+FAIL 390: and again after a second Enter
+FAIL 1440: focus stays on the week arrow after Enter "<body>\n<div id=\"app-root\" class=\"wgrid-wrap\"><div class=\"wgrid\"><section class=\""
+FAIL 1440: and again after a second Enter
+
+
