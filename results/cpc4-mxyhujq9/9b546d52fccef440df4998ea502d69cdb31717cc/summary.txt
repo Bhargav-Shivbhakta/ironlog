@@ -1,0 +1,3 @@
+request: cpc4-mxyhujq9 by builder
+PASS 598s #1 node tools/test/clock-pledge-chores-launch.js focus view
+PASS 147s #2 node tools/release/build.js > /tmp/b.log 2>&1; tail -3 /tmp/b.log; DIST=dist node tools/test/clock-pledge-chores-launch.js offline

@@ -1,0 +1,78 @@
+$ node tools/test/clock-pledge-chores-launch.js focus view
+PASS clock 390: Enter on [role=tab]:has-text("Timers") keeps focus (Timers)
+PASS clock 390: Enter on [role=tab]:has-text("Focus") keeps focus (Focus)
+PASS clock 390: Enter on [role=tab]:has-text("Stopwatch") keeps focus (Stopwatch)
+PASS clock 390: no JS errors
+PASS pledge 390: Enter on [data-app-tab="pledges"] keeps focus (Pledges)
+PASS pledge 390: Enter on [data-app-tab="recap"] keeps focus (Recap)
+PASS pledge 390: Enter on [data-app-tab="partner"] keeps focus (Partner)
+PASS pledge 390: Enter on [data-app-tab="today"] keeps focus (Today)
+PASS pledge 390: Enter on [data-act="p.remind.recap"] keeps focus (Remind me at 8 pm)
+PASS pledge 390: Enter on [data-app-why] keeps focus (Why?)
+PASS pledge 390: no JS errors
+PASS chores 390: Enter on .widget[data-type="chores"] [data-act^="c.done"] keeps focus (Done: Laundry)
+PASS chores 390: no JS errors
+PASS clock 1440: Enter on .lp [data-lp="timers"] keeps focus (Timers)
+PASS clock 1440: Enter on .lp [data-lp="focus"] keeps focus (Focus)
+PASS clock 1440: Enter on .lp [data-act="ck.fo.start"] keeps focus (Pause)
+PASS clock 1440: Enter on .lp [data-lp="stopwatch"] keeps focus (Stopwatch)
+PASS clock 1440: no JS errors
+PASS pledge 1440: Enter on .lp [data-lp="pledges"] keeps focus (Pledges)
+PASS pledge 1440: Enter on .lp [data-lp="recap"] keeps focus (Recap)
+PASS pledge 1440: Enter on .lp [data-lp="partner"] keeps focus (Partner)
+PASS pledge 1440: Enter on .lp [data-lp="today"] keeps focus (Today)
+PASS pledge 1440: no JS errors
+PASS chores 1440: Enter on .lp [data-act^="c.done"] keeps focus (Undo: Clean the fridge)
+PASS chores 1440: Enter on .lp [data-lp="fair"] keeps focus (Fair share)
+PASS chores 1440: no JS errors
+PASS clock 390 view: their screen is drawn
+PASS clock 390 view: no change control offered (7 screens walked)
+PASS clock 390 view: no error shown
+PASS clock 390 view: no JS errors
+PASS clock 390 edit: their screen is drawn
+PASS clock 390 edit: reminders only
+PASS clock 390 edit: no error shown
+PASS clock 390 edit: no JS errors
+PASS clock 1440 view: their screen is drawn
+PASS clock 1440 view: no change control offered (3 screens walked)
+PASS clock 1440 view: no error shown
+PASS clock 1440 view: no JS errors
+PASS clock 1440 edit: their screen is drawn
+PASS clock 1440 edit: reminders only
+PASS clock 1440 edit: no error shown
+PASS clock 1440 edit: no JS errors
+PASS pledge 390 view: their screen is drawn
+PASS pledge 390 view: no change control offered (2 screens walked)
+PASS pledge 390 view: no error shown
+PASS pledge 390 view: no JS errors
+PASS pledge 390 edit: their screen is drawn
+PASS pledge 390 edit: a partner never adds or ticks their pledges
+PASS pledge 390 edit: no error shown
+PASS pledge 390 edit: no JS errors
+PASS pledge 1440 view: their screen is drawn
+PASS pledge 1440 view: no change control offered (1 screens walked)
+PASS pledge 1440 view: no error shown
+PASS pledge 1440 view: no JS errors
+PASS pledge 1440 edit: their screen is drawn
+PASS pledge 1440 edit: a partner never adds or ticks their pledges
+PASS pledge 1440 edit: no error shown
+PASS pledge 1440 edit: no JS errors
+PASS chores 390 view: their screen is drawn
+PASS chores 390 view: no change control offered (13 screens walked)
+PASS chores 390 view: no error shown
+PASS chores 390 view: no JS errors
+PASS chores 390 edit: their screen is drawn
+PASS chores 390 edit: edit access can tick
+PASS chores 390 edit: no error shown
+PASS chores 390 edit: no JS errors
+PASS chores 1440 view: their screen is drawn
+PASS chores 1440 view: no change control offered (14 screens walked)
+PASS chores 1440 view: no error shown
+PASS chores 1440 view: no JS errors
+PASS chores 1440 edit: their screen is drawn
+PASS chores 1440 edit: edit access can tick
+PASS chores 1440 edit: no error shown
+PASS chores 1440 edit: no JS errors
+ALL PASS
+
+
