@@ -1,0 +1,5 @@
+request: cpc20-mxyqdz85 by builder
+FAIL 334s #1 node tools/test/clock-pledge-chores-launch.js parity
+    FAIL parity chores: every phone action is on the laptop too | ["c.all.open","c.fit","c.filt","c.fair.open"]
+PASS 128s #2 node tools/test/clock-pledge-chores-launch.js focus
+PASS 506s #3 node tools/test/clock-pledge-chores-launch.js view

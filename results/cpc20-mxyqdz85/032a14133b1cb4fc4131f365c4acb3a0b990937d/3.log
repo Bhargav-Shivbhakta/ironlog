@@ -1,0 +1,52 @@
+$ node tools/test/clock-pledge-chores-launch.js view
+PASS clock 390 view: their screen is drawn
+PASS clock 390 view: no change control offered (7 screens walked)
+PASS clock 390 view: no error shown
+PASS clock 390 view: no JS errors
+PASS clock 390 edit: their screen is drawn
+PASS clock 390 edit: reminders only
+PASS clock 390 edit: no error shown
+PASS clock 390 edit: no JS errors
+PASS clock 1440 view: their screen is drawn
+PASS clock 1440 view: no change control offered (3 screens walked)
+PASS clock 1440 view: no error shown
+PASS clock 1440 view: no JS errors
+PASS clock 1440 edit: their screen is drawn
+PASS clock 1440 edit: reminders only
+PASS clock 1440 edit: no error shown
+PASS clock 1440 edit: no JS errors
+PASS pledge 390 view: their screen is drawn
+PASS pledge 390 view: no change control offered (2 screens walked)
+PASS pledge 390 view: no error shown
+PASS pledge 390 view: no JS errors
+PASS pledge 390 edit: their screen is drawn
+PASS pledge 390 edit: a partner never adds or ticks their pledges
+PASS pledge 390 edit: no error shown
+PASS pledge 390 edit: no JS errors
+PASS pledge 1440 view: their screen is drawn
+PASS pledge 1440 view: no change control offered (1 screens walked)
+PASS pledge 1440 view: no error shown
+PASS pledge 1440 view: no JS errors
+PASS pledge 1440 edit: their screen is drawn
+PASS pledge 1440 edit: a partner never adds or ticks their pledges
+PASS pledge 1440 edit: no error shown
+PASS pledge 1440 edit: no JS errors
+PASS chores 390 view: their screen is drawn
+PASS chores 390 view: no change control offered (13 screens walked)
+PASS chores 390 view: no error shown
+PASS chores 390 view: no JS errors
+PASS chores 390 edit: their screen is drawn
+PASS chores 390 edit: edit access can tick
+PASS chores 390 edit: no error shown
+PASS chores 390 edit: no JS errors
+PASS chores 1440 view: their screen is drawn
+PASS chores 1440 view: no change control offered (14 screens walked)
+PASS chores 1440 view: no error shown
+PASS chores 1440 view: no JS errors
+PASS chores 1440 edit: their screen is drawn
+PASS chores 1440 edit: edit access can tick
+PASS chores 1440 edit: no error shown
+PASS chores 1440 edit: no JS errors
+ALL PASS
+
+

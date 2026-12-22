@@ -1,0 +1,10 @@
+$ node tools/test/clock-pledge-chores-launch.js parity
+parity clock: phone 24 actions, laptop 39; phone: ck.al.day ck.al.del ck.al.edit ck.al.label ck.al.mission ck.al.new ck.al.play ck.al.preset ck.al.save ck.al.skip ck.al.snz ck.al.time ck.al.tog ck.al.tone ck.fo.preset ck.fo.start ck.sheet ck.sheet.close ck.sw.reset ck.sw.start ck.tab ck.tm.go ck.tm.new ck.tm.quick
+PASS parity clock: every phone action is on the laptop too
+parity pledge: phone 18 actions, laptop 31; phone: p.card p.cfg.rest p.day p.del p.f.day p.f.kind p.f.len p.f.miss p.f.mode p.f.save p.f.src p.goal p.new p.newFrom p.remind.recap p.restart p.sheet p.use
+PASS parity pledge: every phone action is on the laptop too
+parity chores: phone 30 actions, laptop 63; phone: c.add.open c.all.open c.am.open c.back c.chat.add c.date c.del c.done c.edit.open c.fair.open c.filt c.fit c.hold.open c.ins.open c.issue c.later c.link.open c.lists.open c.mark c.menu c.merge.open c.open c.page c.pick c.rem.open c.setup.open c.step c.sup c.take c.when
+FAIL parity chores: every phone action is on the laptop too | ["c.all.open","c.fit","c.filt","c.fair.open"]
+1 FAILED
+
+
