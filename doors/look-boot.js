@@ -15,6 +15,8 @@
     if (css) { var s = document.createElement('style'); s.id = 'hub-look'; s.textContent = css.replace('__HUB_PHOTO__', function () { return get('photo') || ''; }); document.head.appendChild(s); }
     var dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches), m = document.querySelector('meta[name="theme-color"]');
     if (m && dark) m.setAttribute('content', '#000000');
+    var cs = document.querySelector('meta[name="color-scheme"]');   // form controls and scrollbars follow the chosen look, not only the system's
+    if (cs) cs.setAttribute('content', dark ? 'dark' : 'light');
   } catch (e) {}
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__installEvent = e; });
 })();
