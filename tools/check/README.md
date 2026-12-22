@@ -59,6 +59,21 @@ One line per check: `PASS`, `WARN` (allowlisted, known debt, or a review gate to
 
 `rc-config.json` holds the allowlists and gate paths. Plain-text private terms go in the git-ignored `private-terms.local.txt` or the `RULES_CHECK_TERMS` variable (a GitHub secret in CI). GitHub runs it from `.github/workflows/rules-check.yml`, with a second job that runs the rules tests in the Firebase emulator.
 
+## Scope and reviewed exceptions (2026-12-22)
+
+Every exception is listed by name; a new one needs a reason next to it.
+
+| Rule | Not checked | Where it is listed |
+|---|---|---|
+| K-2 | Three made-up passwords that tests type into the fake sign-in service (exact value in an exact `*.test.js` file) | `config.json` `K-2.testFixtures` |
+| K-5 | Test code and the static design mockups (no user's text reaches them) | `config.json` `K-5.exclude` |
+| K-5 | Reviewed HTML writes built from escaped or fixed parts; a changed statement is flagged again | `k5-reviewed.json` |
+| K-6 | Test code, `vendor/`, and Plaid Link (no version to pin) | `config.json` `K-6.exclude`, `K-6.unpinnable` |
+| D-2 | Tests, `functions/` (admin SDK), `src/migration/`, `vendor/`, and four files where `doc(` is not Firestore | `config.json` `D-2.allowed`, `D-2.localReaders` |
+
+K-5 limits: it looks only at the write itself, not inside the view builders that return the HTML, and a statement that
+starts with `esc(` passes even if a later part is raw. Reviewers still read the builders.
+
 ## Configuration
 
 Everything that names a path is in [`config.json`](config.json): the `folders` of the new structure (`core/`,

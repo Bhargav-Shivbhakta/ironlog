@@ -14,6 +14,12 @@
    "why": "fixed page names from PAGE_LINKS and route titles"
   },
   {
+   "file": "doors/signin.js",
+   "code": ".innerHTML = `<main class=\"signin\" style=\"max-width:400px;margin:0 auto;min-height:100dvh;",
+   "sha": "98268776674e2d0e",
+   "why": "fixed styles and brand constants"
+  },
+  {
    "file": "features/app.js",
    "code": ".innerHTML = html;",
    "sha": "36a8bda33b541fe7",
@@ -46,7 +52,7 @@
   {
    "file": "features/diet/pages.js",
    "code": ".innerHTML = `<header class=\"d-page-head\"><button type=\"button\" class=\"icon-btn\" data-act=",
-   "sha": "6256a137ca7b5319",
+   "sha": "574edbc5923dfcd0",
    "why": "icon plus esc(title)"
   },
   {
@@ -92,10 +98,28 @@
    "why": "icon plus esc(title)"
   },
   {
+   "file": "features/nav-menu.js",
+   "code": ".innerHTML = `<div class=\"nm-scrim\" data-nm-close></div><div class=\"nm-pop\" role=\"menu\" ar",
+   "sha": "2bb1f8afb9f85bad",
+   "why": "fixed menu; name, email and labels through esc()"
+  },
+  {
+   "file": "features/notes/acts3.js",
+   "code": ".innerHTML = l.map((x) => `<button type=\"button\" class=\"chip\" data-act=\"nt.sugpick|${esc(v",
+   "sha": "7e0a67c5b1dee626",
+   "why": "suggestion chips: both values through esc()"
+  },
+  {
    "file": "features/notes/live.js",
    "code": ".innerHTML = notesMenuHTML(V(), menu); const m = root.querySelector('.menu'); const h = m.",
    "sha": "fa6d689428e1857c",
    "why": "menu HTML from menus.js: person names escaped, other labels fixed"
+  },
+  {
+   "file": "features/notes/live.js",
+   "code": ".insertAdjacentHTML('beforeend', rest.slice(i, i + 20).map((f) => f()).join('')); }",
+   "sha": "5ac446ce516f2f18",
+   "why": "row builders from the notes views (same escaping as the first rows)"
   },
   {
    "file": "features/notes/widget.js",
@@ -116,16 +140,28 @@
    "why": "icon plus esc(warning)"
   },
   {
+   "file": "features/search-view.js",
+   "code": ".innerHTML = `<div class=\"ns-scrim\" data-ns-close></div><div class=\"ns-spot\" role=\"dialog\"",
+   "sha": "4b8e7b203158f1f6",
+   "why": "fixed frame; the typed query goes through esc()"
+  },
+  {
+   "file": "features/shell.js",
+   "code": ".innerHTML = `${w.time}<small>${w.ap}</small>`; c.querySelector('.hn-d').textContent = w.d",
+   "sha": "f8728f63bbfbbd6b",
+   "why": "clock text made by the browser from the current time"
+  },
+  {
+   "file": "features/skin/extra.js",
+   "code": ".innerHTML = `<h1>Skin summary</h1><p>${esc(longDate(r.generatedOn))} · ${esc(r.note)}</p>",
+   "sha": "4251fb32836e65f4",
+   "why": "every plan value goes through esc()"
+  },
+  {
    "file": "features/skin/pages-lap.js",
    "code": ".innerHTML = ic('flame', 'icon--s') + m.S.stats.streakShown + '-day streak'; right.append(",
    "sha": "8f878f0a8904ba84",
    "why": "icon plus a computed streak number"
-  },
-  {
-   "file": "features/skin/widget.js",
-   "code": ".innerHTML = c.f;",
-   "sha": "935cd32c9de14721",
-   "why": "sheet footer built by this app's sheet builders; user text in them goes through esc()"
   },
   {
    "file": "features/today/paginate.js",
@@ -177,9 +213,9 @@
   },
   {
    "file": "features/view-only.js",
-   "code": ".insertAdjacentHTML('afterbegin', `<p class=\"wsub\" data-view-only role=\"note\">${notice(saf",
-   "sha": "057e26ad7bbbf65a",
-   "why": "name is escaped on the line above; the rest is fixed text"
+   "code": ".insertAdjacentHTML('afterbegin', `<p class=\"wsub\" data-view-only role=\"note\">${app === 'c",
+   "sha": "9b4cf986428f4e46",
+   "why": "name escaped with esc() a few lines above"
   },
   {
    "file": "features/water/widget.js",

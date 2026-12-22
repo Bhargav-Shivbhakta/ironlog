@@ -11,6 +11,17 @@ Last updated: 2026-12-17. Live version: `fit-hub-v125`.
 - Personal plan moved to private Firestore (release 1 live). Panchang retired.
 - Native iOS personal app code written (JS tests pass; Swift not built).
 
+## Checks on main: plan to green (written 2026-12-22)
+
+K-2, K-5 and K-6 are back within the baseline. Four checks stay red on purpose; the baseline is not raised.
+
+| Check | Now / baseline | Why it is red | Fix | Target |
+|---|---|---|---|---|
+| D-2 | 745 / 721 | `app/old-writes*.js` (16 calls, the old Hub writing into new apps) and the two seed loaders in `assets/` (8) | Move the bridge behind `data/`; remove the seed loaders with Release 2 (LEG-003) | 2026-12-29, after Release 2 |
+| A-2 | 53 / 21 files | Design mockups and mockup sources; `vendor/`; `design/tokens.css`, `features/today/today.css`, `test/migration/release-migrate.test.js` | Split the last three; lead decides whether mockups and `vendor/` are out of scope | 2026-12-29 |
+| U-2 | 7077 / 6670 | Colour palettes and font sizes in `features/today` and other new code, some in tests | Palettes to a token file, font sizes to type tokens | 2027-01-05 |
+| C-1 | 1941 / 502 | The script counts any repeated function name (`row`, `load`, `run`), not only shared helpers | Lead decides: count the helper families C-1 names; then replace the remaining copies | 2027-01-05 |
+
 ## Do these first
 
 1. Finish the B1 visual parity re-check, then B3 Training widget and B5 Diet engine (B6 to B8 follow).
