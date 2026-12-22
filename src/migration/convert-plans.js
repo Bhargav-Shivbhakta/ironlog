@@ -116,7 +116,12 @@ function convertDietPlan(docs, ctx, s) {
   }
   const plan = parseJson(docs[PLAN_DOC]); if (!plan || !Array.isArray(plan.phases)) return;
   const phases = plan.phases.filter((p) => typeof p.cal === 'number' && typeof p.protein === 'number').map(dietPhase); if (!phases.length) return;
-  const pid = (plan.diet || {}).profileId, uid = ctx.uidOf(pid) || ctx.pivot, bg = ((st.bMenuBackup || {}).goals) || null, using = st.bPhaseApplied != null;
+  const pid = (plan.diet || {}).profileId, uid = ctx.uidOf(pid) || ctx.pivot;
+  // the old plan line's phase weight ranges (a from-to weight written as text) become checkpoints on the weight goal (the Insights weight chart)
+  const checkpoints = plan.phases.map((p) => { const m = /([\d.]+)\s*[–-]\s*([\d.]+)/.exec(p.weight || ''); return m && p.end ? { date: p.end, lo: +m[1], hi: +m[2] } : null; }).filter(Boolean);
+  const goal = s.out['users/' + uid + '/goals/targets'];
+  if (goal && goal.goalWeightKg && checkpoints.length) goal.checkpoints = checkpoints;
+  const bg = ((st.bMenuBackup || {}).goals) || null, using = st.bPhaseApplied != null;
   s.put('users/' + uid + '/goals/menus', uid, uid, {
     programmes: [{ id: DIET_PROG, name: 'Training programme', link: { app: 'training', id: 'plan' }, phases }],
     backup: using && bg && typeof bg.calories === 'number' ? { kcal: bg.calories, protein: bg.protein, carbs: bg.carbs, fat: bg.fat } : null,

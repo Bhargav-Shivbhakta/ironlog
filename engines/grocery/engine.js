@@ -77,6 +77,7 @@ export function createGrocery({ store, bus, today, now = Date.now, rand = Math.r
   // ---- the pantry (one record per product) ----
   // A stock change: the increment and its move record go in together. delta is clamped so stock never goes below zero.
   E.move = async ({ productId, delta, reason = 'manual', sourceKind = 'manual', sourceId = null, t = null }) => {
+    if (store.householdWritable && !store.householdWritable('pantry', productId)) return null;      // view only: my own meal does not move the household's stock
     const own = !t; t = t || journal.tx('stock'); const p = await E.product(productId), cur = await store.get({ kind: 'pantry', id: productId }), inv = cur && !cur.deleted ? strip(cur) : null;
     const d = round(P.clampMove(inv, delta), 3); if (!d) return null;
     const sid = sourceId || 'm' + now().toString(36) + Math.floor(rand() * 1e5).toString(36);

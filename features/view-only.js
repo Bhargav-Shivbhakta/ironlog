@@ -81,7 +81,7 @@ function appOf(el) {
 }
 
 // controls that put something new into a household space, by the share key they need
-const ADDS = [['transactions', /^b\.d\|shared\|1($|\|)/], ['events', /^cal\.f\.set\|scope\|home($|\|)/], ['lists', /^nt\.[^|]*space[^|]*\|household($|\|)/]];
+const ADDS = [['transactions', /^b\.(settle|d\|shared\|1)($|\|)/], ['events', /^cal\.f\.set\|scope\|home($|\|)/], ['lists', /^nt\.[^|]*space[^|]*\|household($|\|)/]];
 const CARRIES = '[data-act],[data-in],[data-chg],[data-tid],[data-drag],[data-swipe]';
 const valueOf = (x) => x.dataset.act || x.dataset.in || x.dataset.chg || x.dataset.tid || x.dataset.drag || x.dataset.swipe || '';
 // Household records that are view only for me, one by one: an app's screen mixes them with my own. A control that names one and would change it goes; a sheet
