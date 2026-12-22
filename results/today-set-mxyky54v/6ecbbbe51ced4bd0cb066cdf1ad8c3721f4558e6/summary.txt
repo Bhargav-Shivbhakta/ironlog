@@ -1,0 +1,25 @@
+request: today-set-mxyky54v by builder
+FAIL 98s #1 all node tests
+    not ok 2118 - the real reference/ files have no schema problem today
+    error: |-
+    not ok 2164 - brand: no user-facing "Home Hub" in the new app or the server (comments about the old Hub are fine)
+    error: |-
+PASS 2s #2 functions tests
+PASS 6s #3 release build + budget
+PASS 197s #4 node tools/test/today-settings.js --widths 390,1440
+FAIL 78s #5 node tools/test/ui-check.js 'app/index.html?widgets=photos:L,insights:M' --widths 390,1440 --larger
+    FAIL contrast: 2.28:1 15px "Tuesday, 22 December"
+    FAIL contrast: 2.78:1 34px "Good morning"
+    FAIL contrast: 2.68:1 15px "Set your place"
+    FAIL contrast: 2.28:1 16px "Tuesday, 22 December"
+    FAIL contrast: 2.82:1 36px "Good morning"
+    FAIL contrast: 2.79:1 16px "Set your place"
+    FAIL contrast: 2.63:1 34px "Good morning"
+    FAIL contrast: 2.70:1 36px "Good morning"
+FAIL 387s #6 node tools/test/buttons.js 'app/index.html?widgets=photos:L,insights:M'
+    FAIL app/index.html?widgets=photos:L,insights:M 390 daylight light rest default · button.wxline "Weather: set your place. Open weather" · label #14161C on #195FA1 2.75 · icon #14161C on #135C9F 2.63
+    FAIL app/index.html?widgets=photos:L,insights:M 390 daylight light rest hover · button.wxline "Weather: set your place. Open weather" · label #14161C on #195FA1 2.75 · icon #14161C on #135C9F 2.63
+    FAIL app/index.html?widgets=photos:L,insights:M 390 daylight light rest pressed · button.wxline "Weather: set your place. Open weather" · label #14161C on #195FA1 2.75 · icon #14161C on #135C9F 2.63
+    FAIL app/index.html?widgets=photos:L,insights:M 390 daylight light rest disabled · button.wxline "Weather: set your place. Open weather" · label #14161C on #195FA1 2.75 · icon #14161C on #135C9F 2.63
+    FAIL app/index.html?widgets=photos:L,insights:M 1440 daylight light rest hover · button.tick "Set 1 done" · icon #B3B7BD on #D5D7DB 1.4
+    FAIL app/index.html?widgets=photos:L,insights:M 1440 daylight light rest disabled · button.tick "Set 1 done" · icon #FFFFFF on #B7BBC1 1.93

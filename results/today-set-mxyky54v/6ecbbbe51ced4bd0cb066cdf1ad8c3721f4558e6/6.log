@@ -1,0 +1,64 @@
+$ node tools/test/buttons.js 'app/index.html?widgets=photos:L,insights:M'
+buttons.js: 938 control-state measurements (780 labels, 539 icons) over app/index.html?widgets=photos:L,insights:M · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 6 (6 distinct)
+  FAIL app/index.html?widgets=photos:L,insights:M 390 daylight light rest default · button.wxline "Weather: set your place. Open weather" · label #14161C on #195FA1 2.75 · icon #14161C on #135C9F 2.63
+  FAIL app/index.html?widgets=photos:L,insights:M 390 daylight light rest hover · button.wxline "Weather: set your place. Open weather" · label #14161C on #195FA1 2.75 · icon #14161C on #135C9F 2.63
+  FAIL app/index.html?widgets=photos:L,insights:M 390 daylight light rest pressed · button.wxline "Weather: set your place. Open weather" · label #14161C on #195FA1 2.75 · icon #14161C on #135C9F 2.63
+  FAIL app/index.html?widgets=photos:L,insights:M 390 daylight light rest disabled · button.wxline "Weather: set your place. Open weather" · label #14161C on #195FA1 2.75 · icon #14161C on #135C9F 2.63
+  FAIL app/index.html?widgets=photos:L,insights:M 1440 daylight light rest hover · button.tick "Set 1 done" · icon #B3B7BD on #D5D7DB 1.4
+  FAIL app/index.html?widgets=photos:L,insights:M 1440 daylight light rest disabled · button.tick "Set 1 done" · icon #FFFFFF on #B7BBC1 1.93
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 108
+behind an open sheet (measured in the rest scene instead): 44
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+app/index.html?widgets=photos:L,insights:M 390 precision light  rest 0s 0
+app/index.html?widgets=photos:L,insights:M 390 precision light  quick 12s 46
+app/index.html?widgets=photos:L,insights:M 390 precision light  banner 7s 46
+app/index.html?widgets=photos:L,insights:M 390 precision light  edit 7s 46
+app/index.html?widgets=photos:L,insights:M 390 precision light  wset 7s 46
+app/index.html?widgets=photos:L,insights:M 390 precision light  gallery 7s 46
+app/index.html?widgets=photos:L,insights:M 390 precision light  gallery2 7s 46
+app/index.html?widgets=photos:L,insights:M 390 precision light  paywall 4s 46
+app/index.html?widgets=photos:L,insights:M 390 almanac light  rest 6s 54
+app/index.html?widgets=photos:L,insights:M 390 almanac light  quick 12s 105
+app/index.html?widgets=photos:L,insights:M 390 almanac light  banner 7s 105
+app/index.html?widgets=photos:L,insights:M 390 almanac light  edit 7s 105
+app/index.html?widgets=photos:L,insights:M 390 almanac light  wset 7s 105
+app/index.html?widgets=photos:L,insights:M 390 almanac light  gallery 7s 105
+app/index.html?widgets=photos:L,insights:M 390 almanac light  gallery2 7s 105
+app/index.html?widgets=photos:L,insights:M 390 almanac light  paywall 4s 105
+app/index.html?widgets=photos:L,insights:M 390 daylight light  rest 6s 113
+app/index.html?widgets=photos:L,insights:M 390 daylight light  quick 15s 160
+app/index.html?widgets=photos:L,insights:M 390 daylight light  banner 7s 160
+app/index.html?widgets=photos:L,insights:M 390 daylight light  edit 7s 160
+app/index.html?widgets=photos:L,insights:M 390 daylight light  wset 7s 160
+app/index.html?widgets=photos:L,insights:M 390 daylight light  gallery 7s 160
+app/index.html?widgets=photos:L,insights:M 390 daylight light  gallery2 7s 160
+app/index.html?widgets=photos:L,insights:M 390 daylight light  paywall 4s 160
+app/index.html?widgets=photos:L,insights:M 1440 precision light  rest 6s 168
+app/index.html?widgets=photos:L,insights:M 1440 precision light  quick 23s 431
+app/index.html?widgets=photos:L,insights:M 1440 precision light  banner 7s 431
+app/index.html?widgets=photos:L,insights:M 1440 precision light  edit 7s 431
+app/index.html?widgets=photos:L,insights:M 1440 precision light  wset 7s 431
+app/index.html?widgets=photos:L,insights:M 1440 precision light  gallery 7s 431
+app/index.html?widgets=photos:L,insights:M 1440 precision light  gallery2 7s 431
+app/index.html?widgets=photos:L,insights:M 1440 precision light  paywall 7s 431
+app/index.html?widgets=photos:L,insights:M 1440 almanac light  rest 4s 431
+app/index.html?widgets=photos:L,insights:M 1440 almanac light  quick 23s 704
+app/index.html?widgets=photos:L,insights:M 1440 almanac light  banner 7s 704
+app/index.html?widgets=photos:L,insights:M 1440 almanac light  edit 7s 704
+app/index.html?widgets=photos:L,insights:M 1440 almanac light  wset 7s 704
+app/index.html?widgets=photos:L,insights:M 1440 almanac light  gallery 7s 704
+app/index.html?widgets=photos:L,insights:M 1440 almanac light  gallery2 7s 704
+app/index.html?widgets=photos:L,insights:M 1440 almanac light  paywall 7s 704
+app/index.html?widgets=photos:L,insights:M 1440 daylight light  rest 4s 704
+app/index.html?widgets=photos:L,insights:M 1440 daylight light  quick 29s 960
+app/index.html?widgets=photos:L,insights:M 1440 daylight light  banner 7s 960
+app/index.html?widgets=photos:L,insights:M 1440 daylight light  edit 7s 960
+app/index.html?widgets=photos:L,insights:M 1440 daylight light  wset 7s 960
+app/index.html?widgets=photos:L,insights:M 1440 daylight light  gallery 7s 960
+app/index.html?widgets=photos:L,insights:M 1440 daylight light  gallery2 7s 960
+app/index.html?widgets=photos:L,insights:M 1440 daylight light  paywall 7s 960
+
+
