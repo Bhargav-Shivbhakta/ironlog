@@ -1,0 +1,303 @@
+$ node tools/perf/profile.js --root dist --only grocery --runs 3 --reqs --loaf
+requests before ready (1291 ms):
+      7    3.9 KB gz  app/grocery/index.html?seed=0
+    206   24.2 KB gz  design/kit/index-DJZF3IHQ.css
+    207    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    207    6.7 KB gz  features/today/today-RYEIP7TO.css
+    208    1.9 KB gz  app/config.js
+    544    1.0 KB gz  assets/chunk-PL5PIEOW.js
+    545    0.2 KB gz  assets/chunk-ZA6GIDFP.js
+    545    0.8 KB gz  assets/chunk-QH5OKMD4.js
+    545    1.1 KB gz  assets/chunk-H43G2MVY.js
+    546    0.5 KB gz  assets/chunk-FAV2F5L3.js
+    546    1.5 KB gz  assets/chunk-AJHJQAG3.js
+    546    0.3 KB gz  assets/chunk-ZGHWIQO3.js
+    546    0.1 KB gz  assets/chunk-NWE2JV4Q.js
+    546    2.2 KB gz  assets/chunk-QIKZSNEC.js
+    546    0.5 KB gz  assets/chunk-ONEQOGH6.js
+    546    0.2 KB gz  assets/chunk-ZSVJVATF.js
+    547    1.0 KB gz  assets/chunk-RSVR6PJA.js
+    547    0.2 KB gz  assets/chunk-WXMUEWYW.js
+    547    3.6 KB gz  assets/chunk-75XA6L2A.js
+    548    0.2 KB gz  assets/chunk-OME7QTB5.js
+    548    0.6 KB gz  assets/chunk-2PSFXECP.js
+    549    0.7 KB gz  assets/chunk-CJJMIZLN.js
+    549    0.3 KB gz  assets/chunk-QGX25WTN.js
+    549    0.3 KB gz  assets/chunk-TMXYNRAN.js
+    549    2.8 KB gz  assets/chunk-QR5DYHHD.js
+    549    1.3 KB gz  assets/chunk-DGAOFHFA.js
+    549    0.2 KB gz  assets/chunk-CSHSRXO6.js
+    550    5.8 KB gz  assets/chunk-JXR2M3VK.js
+    550    0.3 KB gz  assets/chunk-3BOJM434.js
+    550    2.3 KB gz  assets/chunk-M32ZX3PH.js
+    550    0.1 KB gz  assets/chunk-QVDV2CLE.js
+    550    1.0 KB gz  assets/chunk-U7G3U2VX.js
+    550    1.2 KB gz  assets/chunk-IWKZK7RU.js
+    550    0.9 KB gz  assets/chunk-6HWZXUTI.js
+    551    3.7 KB gz  assets/chunk-EBGYLWFD.js
+    551    7.4 KB gz  assets/chunk-SEI35KFO.js
+    551    0.8 KB gz  assets/chunk-I6KRSBEM.js
+    552    2.0 KB gz  assets/chunk-LZPLU4NP.js
+    552    2.6 KB gz  assets/chunk-NGVP3ZGB.js
+    552    9.7 KB gz  assets/boot-PA7J2UX4.js
+   1056    0.9 KB gz  features/today/today-settings-QM5NDMNO.css
+   1057    2.8 KB gz  assets/chunk-3FEBUZRS.js
+   1057    1.8 KB gz  assets/chunk-4RVMWQJV.js
+requests before ready (201 ms):
+
+requests before ready (1269 ms):
+      3    3.9 KB gz  app/grocery/index.html?seed=0
+    203   24.2 KB gz  design/kit/index-DJZF3IHQ.css
+    203    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    204    6.7 KB gz  features/today/today-RYEIP7TO.css
+    204    1.9 KB gz  app/config.js
+    540    1.0 KB gz  assets/chunk-PL5PIEOW.js
+    540    0.2 KB gz  assets/chunk-ZA6GIDFP.js
+    541    0.8 KB gz  assets/chunk-QH5OKMD4.js
+    541    1.1 KB gz  assets/chunk-H43G2MVY.js
+    541    0.5 KB gz  assets/chunk-FAV2F5L3.js
+    541    1.5 KB gz  assets/chunk-AJHJQAG3.js
+    541    0.3 KB gz  assets/chunk-ZGHWIQO3.js
+    541    0.1 KB gz  assets/chunk-NWE2JV4Q.js
+    541    2.2 KB gz  assets/chunk-QIKZSNEC.js
+    541    0.5 KB gz  assets/chunk-ONEQOGH6.js
+    542    0.2 KB gz  assets/chunk-ZSVJVATF.js
+    542    1.0 KB gz  assets/chunk-RSVR6PJA.js
+    542    0.2 KB gz  assets/chunk-WXMUEWYW.js
+    543    3.6 KB gz  assets/chunk-75XA6L2A.js
+    543    0.2 KB gz  assets/chunk-OME7QTB5.js
+    543    0.6 KB gz  assets/chunk-2PSFXECP.js
+    543    0.7 KB gz  assets/chunk-CJJMIZLN.js
+    543    0.3 KB gz  assets/chunk-QGX25WTN.js
+    543    0.3 KB gz  assets/chunk-TMXYNRAN.js
+    543    2.8 KB gz  assets/chunk-QR5DYHHD.js
+    543    1.3 KB gz  assets/chunk-DGAOFHFA.js
+    544    0.2 KB gz  assets/chunk-CSHSRXO6.js
+    544    5.8 KB gz  assets/chunk-JXR2M3VK.js
+    544    0.3 KB gz  assets/chunk-3BOJM434.js
+    544    2.3 KB gz  assets/chunk-M32ZX3PH.js
+    544    0.1 KB gz  assets/chunk-QVDV2CLE.js
+    544    1.0 KB gz  assets/chunk-U7G3U2VX.js
+    544    1.2 KB gz  assets/chunk-IWKZK7RU.js
+    544    0.9 KB gz  assets/chunk-6HWZXUTI.js
+    545    3.7 KB gz  assets/chunk-EBGYLWFD.js
+    545    7.4 KB gz  assets/chunk-SEI35KFO.js
+    545    0.8 KB gz  assets/chunk-I6KRSBEM.js
+    545    2.0 KB gz  assets/chunk-LZPLU4NP.js
+    545    2.6 KB gz  assets/chunk-NGVP3ZGB.js
+    546    9.7 KB gz  assets/boot-PA7J2UX4.js
+   1052    0.9 KB gz  features/today/today-settings-QM5NDMNO.css
+   1053    2.8 KB gz  assets/chunk-3FEBUZRS.js
+   1053    1.8 KB gz  assets/chunk-4RVMWQJV.js
+requests before ready (199 ms):
+
+requests before ready (1265 ms):
+      2    3.9 KB gz  app/grocery/index.html?seed=0
+    196   24.2 KB gz  design/kit/index-DJZF3IHQ.css
+    196    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    197    6.7 KB gz  features/today/today-RYEIP7TO.css
+    197    1.9 KB gz  app/config.js
+    534    1.0 KB gz  assets/chunk-PL5PIEOW.js
+    535    0.2 KB gz  assets/chunk-ZA6GIDFP.js
+    535    0.8 KB gz  assets/chunk-QH5OKMD4.js
+    535    1.1 KB gz  assets/chunk-H43G2MVY.js
+    535    0.5 KB gz  assets/chunk-FAV2F5L3.js
+    535    1.5 KB gz  assets/chunk-AJHJQAG3.js
+    535    0.3 KB gz  assets/chunk-ZGHWIQO3.js
+    535    0.1 KB gz  assets/chunk-NWE2JV4Q.js
+    535    2.2 KB gz  assets/chunk-QIKZSNEC.js
+    535    0.5 KB gz  assets/chunk-ONEQOGH6.js
+    535    0.2 KB gz  assets/chunk-ZSVJVATF.js
+    536    1.0 KB gz  assets/chunk-RSVR6PJA.js
+    536    0.2 KB gz  assets/chunk-WXMUEWYW.js
+    536    3.6 KB gz  assets/chunk-75XA6L2A.js
+    537    0.2 KB gz  assets/chunk-OME7QTB5.js
+    537    0.6 KB gz  assets/chunk-2PSFXECP.js
+    537    0.7 KB gz  assets/chunk-CJJMIZLN.js
+    537    0.3 KB gz  assets/chunk-QGX25WTN.js
+    537    0.3 KB gz  assets/chunk-TMXYNRAN.js
+    537    2.8 KB gz  assets/chunk-QR5DYHHD.js
+    537    1.3 KB gz  assets/chunk-DGAOFHFA.js
+    537    0.2 KB gz  assets/chunk-CSHSRXO6.js
+    537    5.8 KB gz  assets/chunk-JXR2M3VK.js
+    538    0.3 KB gz  assets/chunk-3BOJM434.js
+    538    2.3 KB gz  assets/chunk-M32ZX3PH.js
+    538    0.1 KB gz  assets/chunk-QVDV2CLE.js
+    538    1.0 KB gz  assets/chunk-U7G3U2VX.js
+    538    1.2 KB gz  assets/chunk-IWKZK7RU.js
+    538    0.9 KB gz  assets/chunk-6HWZXUTI.js
+    538    3.7 KB gz  assets/chunk-EBGYLWFD.js
+    539    7.4 KB gz  assets/chunk-SEI35KFO.js
+    539    0.8 KB gz  assets/chunk-I6KRSBEM.js
+    539    2.0 KB gz  assets/chunk-LZPLU4NP.js
+    539    2.6 KB gz  assets/chunk-NGVP3ZGB.js
+    540    9.7 KB gz  assets/boot-PA7J2UX4.js
+   1049    0.9 KB gz  features/today/today-settings-QM5NDMNO.css
+   1049    2.8 KB gz  assets/chunk-3FEBUZRS.js
+   1050    1.8 KB gz  assets/chunk-4RVMWQJV.js
+requests before ready (196 ms):
+
+requests before ready (1270 ms):
+      2    3.9 KB gz  app/grocery/index.html?seed=0
+    194   24.2 KB gz  design/kit/index-DJZF3IHQ.css
+    195    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    195    6.7 KB gz  features/today/today-RYEIP7TO.css
+    195    1.9 KB gz  app/config.js
+    532    1.0 KB gz  assets/chunk-PL5PIEOW.js
+    532    0.2 KB gz  assets/chunk-ZA6GIDFP.js
+    532    0.8 KB gz  assets/chunk-QH5OKMD4.js
+    533    1.1 KB gz  assets/chunk-H43G2MVY.js
+    533    0.5 KB gz  assets/chunk-FAV2F5L3.js
+    533    1.5 KB gz  assets/chunk-AJHJQAG3.js
+    533    0.3 KB gz  assets/chunk-ZGHWIQO3.js
+    533    0.1 KB gz  assets/chunk-NWE2JV4Q.js
+    533    2.2 KB gz  assets/chunk-QIKZSNEC.js
+    533    0.5 KB gz  assets/chunk-ONEQOGH6.js
+    533    0.2 KB gz  assets/chunk-ZSVJVATF.js
+    533    1.0 KB gz  assets/chunk-RSVR6PJA.js
+    533    0.2 KB gz  assets/chunk-WXMUEWYW.js
+    534    3.6 KB gz  assets/chunk-75XA6L2A.js
+    534    0.2 KB gz  assets/chunk-OME7QTB5.js
+    534    0.6 KB gz  assets/chunk-2PSFXECP.js
+    535    0.7 KB gz  assets/chunk-CJJMIZLN.js
+    535    0.3 KB gz  assets/chunk-QGX25WTN.js
+    535    0.3 KB gz  assets/chunk-TMXYNRAN.js
+    535    2.8 KB gz  assets/chunk-QR5DYHHD.js
+    535    1.3 KB gz  assets/chunk-DGAOFHFA.js
+    535    0.2 KB gz  assets/chunk-CSHSRXO6.js
+    535    5.8 KB gz  assets/chunk-JXR2M3VK.js
+    535    0.3 KB gz  assets/chunk-3BOJM434.js
+    535    2.3 KB gz  assets/chunk-M32ZX3PH.js
+    536    0.1 KB gz  assets/chunk-QVDV2CLE.js
+    536    1.0 KB gz  assets/chunk-U7G3U2VX.js
+    536    1.2 KB gz  assets/chunk-IWKZK7RU.js
+    536    0.9 KB gz  assets/chunk-6HWZXUTI.js
+    536    3.7 KB gz  assets/chunk-EBGYLWFD.js
+    536    7.4 KB gz  assets/chunk-SEI35KFO.js
+    536    0.8 KB gz  assets/chunk-I6KRSBEM.js
+    536    2.0 KB gz  assets/chunk-LZPLU4NP.js
+    536    2.6 KB gz  assets/chunk-NGVP3ZGB.js
+    537    9.7 KB gz  assets/boot-PA7J2UX4.js
+   1071    0.9 KB gz  features/today/today-settings-QM5NDMNO.css
+   1071    2.8 KB gz  assets/chunk-3FEBUZRS.js
+   1072    1.8 KB gz  assets/chunk-4RVMWQJV.js
+requests before ready (211 ms):
+
+requests before ready (1258 ms):
+      3    3.9 KB gz  app/grocery/index.html?seed=0
+    196   24.2 KB gz  design/kit/index-DJZF3IHQ.css
+    196    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    196    6.7 KB gz  features/today/today-RYEIP7TO.css
+    197    1.9 KB gz  app/config.js
+    533    1.0 KB gz  assets/chunk-PL5PIEOW.js
+    533    0.2 KB gz  assets/chunk-ZA6GIDFP.js
+    533    0.8 KB gz  assets/chunk-QH5OKMD4.js
+    533    1.1 KB gz  assets/chunk-H43G2MVY.js
+    533    0.5 KB gz  assets/chunk-FAV2F5L3.js
+    534    1.5 KB gz  assets/chunk-AJHJQAG3.js
+    534    0.3 KB gz  assets/chunk-ZGHWIQO3.js
+    534    0.1 KB gz  assets/chunk-NWE2JV4Q.js
+    534    2.2 KB gz  assets/chunk-QIKZSNEC.js
+    534    0.5 KB gz  assets/chunk-ONEQOGH6.js
+    534    0.2 KB gz  assets/chunk-ZSVJVATF.js
+    534    1.0 KB gz  assets/chunk-RSVR6PJA.js
+    534    0.2 KB gz  assets/chunk-WXMUEWYW.js
+    535    3.6 KB gz  assets/chunk-75XA6L2A.js
+    535    0.2 KB gz  assets/chunk-OME7QTB5.js
+    535    0.6 KB gz  assets/chunk-2PSFXECP.js
+    535    0.7 KB gz  assets/chunk-CJJMIZLN.js
+    535    0.3 KB gz  assets/chunk-QGX25WTN.js
+    535    0.3 KB gz  assets/chunk-TMXYNRAN.js
+    536    2.8 KB gz  assets/chunk-QR5DYHHD.js
+    536    1.3 KB gz  assets/chunk-DGAOFHFA.js
+    536    0.2 KB gz  assets/chunk-CSHSRXO6.js
+    536    5.8 KB gz  assets/chunk-JXR2M3VK.js
+    536    0.3 KB gz  assets/chunk-3BOJM434.js
+    536    2.3 KB gz  assets/chunk-M32ZX3PH.js
+    536    0.1 KB gz  assets/chunk-QVDV2CLE.js
+    536    1.0 KB gz  assets/chunk-U7G3U2VX.js
+    536    1.2 KB gz  assets/chunk-IWKZK7RU.js
+    536    0.9 KB gz  assets/chunk-6HWZXUTI.js
+    537    3.7 KB gz  assets/chunk-EBGYLWFD.js
+    537    7.4 KB gz  assets/chunk-SEI35KFO.js
+    537    0.8 KB gz  assets/chunk-I6KRSBEM.js
+    537    2.0 KB gz  assets/chunk-LZPLU4NP.js
+    537    2.6 KB gz  assets/chunk-NGVP3ZGB.js
+    538    9.7 KB gz  assets/boot-PA7J2UX4.js
+   1056    0.9 KB gz  features/today/today-settings-QM5NDMNO.css
+   1057    2.8 KB gz  assets/chunk-3FEBUZRS.js
+   1057    1.8 KB gz  assets/chunk-4RVMWQJV.js
+requests before ready (183 ms):
+
+requests before ready (1240 ms):
+      2    3.9 KB gz  app/grocery/index.html?seed=0
+    191   24.2 KB gz  design/kit/index-DJZF3IHQ.css
+    191    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    192    6.7 KB gz  features/today/today-RYEIP7TO.css
+    192    1.9 KB gz  app/config.js
+    527    1.0 KB gz  assets/chunk-PL5PIEOW.js
+    528    0.2 KB gz  assets/chunk-ZA6GIDFP.js
+    528    0.8 KB gz  assets/chunk-QH5OKMD4.js
+    528    1.1 KB gz  assets/chunk-H43G2MVY.js
+    528    0.5 KB gz  assets/chunk-FAV2F5L3.js
+    528    1.5 KB gz  assets/chunk-AJHJQAG3.js
+    529    0.3 KB gz  assets/chunk-ZGHWIQO3.js
+    529    0.1 KB gz  assets/chunk-NWE2JV4Q.js
+    529    2.2 KB gz  assets/chunk-QIKZSNEC.js
+    529    0.5 KB gz  assets/chunk-ONEQOGH6.js
+    529    0.2 KB gz  assets/chunk-ZSVJVATF.js
+    529    1.0 KB gz  assets/chunk-RSVR6PJA.js
+    529    0.2 KB gz  assets/chunk-WXMUEWYW.js
+    529    3.6 KB gz  assets/chunk-75XA6L2A.js
+    529    0.2 KB gz  assets/chunk-OME7QTB5.js
+    529    0.6 KB gz  assets/chunk-2PSFXECP.js
+    530    0.7 KB gz  assets/chunk-CJJMIZLN.js
+    530    0.3 KB gz  assets/chunk-QGX25WTN.js
+    530    0.3 KB gz  assets/chunk-TMXYNRAN.js
+    530    2.8 KB gz  assets/chunk-QR5DYHHD.js
+    530    1.3 KB gz  assets/chunk-DGAOFHFA.js
+    530    0.2 KB gz  assets/chunk-CSHSRXO6.js
+    531    5.8 KB gz  assets/chunk-JXR2M3VK.js
+    531    0.3 KB gz  assets/chunk-3BOJM434.js
+    531    2.3 KB gz  assets/chunk-M32ZX3PH.js
+    531    0.1 KB gz  assets/chunk-QVDV2CLE.js
+    531    1.0 KB gz  assets/chunk-U7G3U2VX.js
+    531    1.2 KB gz  assets/chunk-IWKZK7RU.js
+    531    0.9 KB gz  assets/chunk-6HWZXUTI.js
+    532    3.7 KB gz  assets/chunk-EBGYLWFD.js
+    532    7.4 KB gz  assets/chunk-SEI35KFO.js
+    532    0.8 KB gz  assets/chunk-I6KRSBEM.js
+    532    2.0 KB gz  assets/chunk-LZPLU4NP.js
+    532    2.6 KB gz  assets/chunk-NGVP3ZGB.js
+    533    9.7 KB gz  assets/boot-PA7J2UX4.js
+   1042    0.9 KB gz  features/today/today-settings-QM5NDMNO.css
+   1043    2.8 KB gz  assets/chunk-3FEBUZRS.js
+   1043    1.8 KB gz  assets/chunk-4RVMWQJV.js
+requests before ready (186 ms):
+
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| grocery | 493 | 203 | 101 | 66 | 1.27 | 0.20 | 0.30 | - | - | 1.30 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| grocery | 599 | 248 | 101 | 95 | 1.26 | 0.19 | 0.39 | 2.04 | 248 | 1.33 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+Worst frames, grocery phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  181 349ms  
+  1235 87ms  56 import.then  boot-PA7J2UX4.js -1
+
+Worst frames, grocery laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  173 344ms  
+  1249 81ms  20 import.then  boot-PA7J2UX4.js -1
+grocery phone cold ready 1.27 warm 0.20
+grocery laptop cold ready 1.26 warm 0.19
+
+

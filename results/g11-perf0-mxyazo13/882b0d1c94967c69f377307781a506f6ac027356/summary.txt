@@ -1,0 +1,4 @@
+request: g11-perf0-mxyazo13 by builder
+FAIL 4s #1 node tools/release/build.js
+    FAIL water: 9.7 KB (heaviest modules: features/water/views-core.js (5.1 KB min); engines/water/drinks.js (2.1 KB min); features/water/peek.js (1.7 KB min); engines/water/read.js (1.5 KB min); engines/water/totals.js (1.0 KB min); engines/water/config.js (0.9 KB min))
+PASS 20s #2 node tools/perf/profile.js --root dist --only grocery --runs 3 --reqs --loaf
