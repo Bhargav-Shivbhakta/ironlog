@@ -1,0 +1,6 @@
+request: cpc8-mxylppsr by builder
+FAIL 510s #1 node tools/test/clock-pledge-chores-launch.js parity
+    FAIL parity clock: every phone action is on the laptop too | ["ck.tab"]
+    FAIL parity pledge: every phone action is on the laptop too | ["p.f.kind","p.f.src","p.f.mode","p.f.day","p.f.len","p.f.miss","p.f.save"]
+    FAIL parity chores: every phone action is on the laptop too | ["c.all.open","c.fit","c.lists.open","c.filt","c.fair.open"]
+FAIL 8s #2 node tools/release/build.js > /tmp/b.log 2>&1; r=$?; grep -iE "budget|over|clock|pledge|chores" /tmp/b.log | tail -15; [ $r = 0 ] && DIST=dist node tools/test/clock-pledge-chores-launch.js offline
