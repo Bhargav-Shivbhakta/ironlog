@@ -1,0 +1,6 @@
+$ node tools/release/build.js --out dist-nm --no-budget >/dev/null && node tools/perf/_exp.js
+Cannot find module './shell-chunk.js'
+Require stack:
+- /home/runner/work/ironlog/ironlog/tools/release/build.js
+
+
