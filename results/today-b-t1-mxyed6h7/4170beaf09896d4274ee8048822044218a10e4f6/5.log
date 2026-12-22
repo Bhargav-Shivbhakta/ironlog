@@ -1,0 +1,4 @@
+$ node tools/release/build.js --out /tmp/d && node tools/perf/profile.js --root /tmp/d --only today --runs 5 | grep '^|' && node tools/perf/taps.js --root /tmp/d --runs 3
+two feature CSS files named laptop.css (the flat copy in dist/assets/ would clash)
+
+
