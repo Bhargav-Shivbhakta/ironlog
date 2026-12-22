@@ -1,0 +1,12 @@
+request: bs-round3-mxyo479w by builder
+FAIL 153s #1 node features/budget/laptop-check.js
+    FAIL budget: view-only pages offer no change: tax: b.lptaxfile
+    FAIL 1
+PASS 193s #2 node features/budget/new-screens-check.js
+PASS 118s #3 node features/budget/subs-check.js
+PASS 296s #4 node features/budget/view-only-check.js
+FAIL 296s #5 node features/schedule/view-only-check.js
+    FAIL
+PASS 242s #6 node features/budget/dark-contrast-check.js
+PASS 3s #7 node features/budget/zz-probe.js
+PASS 11s #8 node --test engines/budget/test/*.test.js engines/schedule/test/*.test.js features/budget/*.test.js features/schedule/*.test.js

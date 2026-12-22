@@ -1,0 +1,10 @@
+$ node features/schedule/view-only-check.js
+schedule 390 view: 8 openers walked, 5 change controls
+schedule 390 edit: 23 openers walked, 23 change controls
+schedule 700 view: 8 openers walked, 5 change controls
+schedule 700 edit: 23 openers walked, 23 change controls
+FAIL
+  390 view-only offers: s.add.open (open|schedule); s.rp.open (open|schedule); s.b.tick|2026-12-22~sam-b1 (open|schedule); s.b.tick|2026-12-22~sam-b2 (open|schedule); s.b.tick|2026-12-22~sam-b3 (open|schedule)
+  700 view-only offers: s.add.open (open|schedule); s.rp.open (open|schedule); s.b.tick|2026-12-22~sam-b1 (open|schedule); s.b.tick|2026-12-22~sam-b2 (open|schedule); s.b.tick|2026-12-22~sam-b3 (open|schedule)
+
+

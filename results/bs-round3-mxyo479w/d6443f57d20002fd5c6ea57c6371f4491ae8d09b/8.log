@@ -1,0 +1,1299 @@
+$ node --test engines/budget/test/*.test.js engines/schedule/test/*.test.js features/budget/*.test.js features/schedule/*.test.js
+TAP version 13
+# Subtest: add, edit, delete, add again: each is one record, each has an Undo
+ok 1 - add, edit, delete, add again: each is one record, each has an Undo
+  ---
+  duration_ms: 29.674579
+  type: 'test'
+  ...
+# Subtest: Mine is in your space, Shared in the household; settle and undo
+ok 2 - Mine is in your space, Shared in the household; settle and undo
+  ---
+  duration_ms: 2.077666
+  type: 'test'
+  ...
+# Subtest: pay a bill: expense logged, marked paid, Undo puts both back; Unpay; shared bill splits half
+ok 3 - pay a bill: expense logged, marked paid, Undo puts both back; Unpay; shared bill splits half
+  ---
+  duration_ms: 6.768236
+  type: 'test'
+  ...
+# Subtest: repeat: a series logs what is due, once, and Undo removes it; auto-pay bills log themselves
+ok 4 - repeat: a series logs what is due, once, and Undo removes it; auto-pay bills log themselves
+  ---
+  duration_ms: 8.665469
+  type: 'test'
+  ...
+# Subtest: derived widget numbers and the read budget
+ok 5 - derived widget numbers and the read budget
+  ---
+  duration_ms: 15.17192
+  type: 'test'
+  ...
+# Subtest: search: words, category, dates, amount, who, settled; newest first; paged; month headers
+ok 6 - search: words, category, dates, amount, who, settled; newest first; paged; month headers
+  ---
+  duration_ms: 18.07422
+  type: 'test'
+  ...
+# Subtest: search stays fast on 5 years (5,000+ rows): median keystroke under 20 ms here, 80 on a phone
+ok 7 - search stays fast on 5 years (5,000+ rows): median keystroke under 20 ms here, 80 on a phone
+  ---
+  duration_ms: 66.715718
+  type: 'test'
+  ...
+# Subtest: what-if: changes move the plan month by month; one-off, limited and for-good changes; plain advice; debt and goals
+ok 8 - what-if: changes move the plan month by month; one-off, limited and for-good changes; plain advice; debt and goals
+  ---
+  duration_ms: 3.995641
+  type: 'test'
+  ...
+# Subtest: settle-up: only your payments; links only for handles that exist; never https-less; handles are cleaned
+ok 9 - settle-up: only your payments; links only for handles that exist; never https-less; handles are cleaned
+  ---
+  duration_ms: 0.597732
+  type: 'test'
+  ...
+# Subtest: net worth: monthly snapshot overwritten within the month, gaps stay gaps, change and table
+ok 10 - net worth: monthly snapshot overwritten within the month, gaps stay gaps, change and table
+  ---
+  duration_ms: 0.617432
+  type: 'test'
+  ...
+# Subtest: reviews: plain advice first (no percent signs), numbers behind why, comparison table for this and the month before
+ok 11 - reviews: plain advice first (no percent signs), numbers behind why, comparison table for this and the month before
+  ---
+  duration_ms: 3.060359
+  type: 'test'
+  ...
+# Subtest: advisor link: only chosen categories, no notes or balances, 7 days, revoke, escaped page
+ok 12 - advisor link: only chosen categories, no notes or balances, 7 days, revoke, escaped page
+  ---
+  duration_ms: 14.020191
+  type: 'test'
+  ...
+# Subtest: assistant connector: only granted scopes, read-only, expiry, revoke, sync copy; manifest has no write tool
+ok 13 - assistant connector: only granted scopes, read-only, expiry, revoke, sync copy; manifest has no write tool
+  ---
+  duration_ms: 2.950103
+  type: 'test'
+  ...
+# Subtest: links client: every failure has a plain message; the token only joins the link on this device; the connector toggle needs the AI switch
+ok 14 - links client: every failure has a plain message; the token only joins the link on this device; the connector toggle needs the AI switch
+  ---
+  duration_ms: 1.765455
+  type: 'test'
+  ...
+# Subtest: incremental book: after the first read a write patches ONE record and reads one row; the window book is small; remote changes arrive through the bus
+ok 15 - incremental book: after the first read a write patches ONE record and reads one row; the window book is small; remote changes arrive through the bus
+  ---
+  duration_ms: 46.056696
+  type: 'test'
+  ...
+# Subtest: settle-up pairs: only expenses between you and that person; whole = nothing else owed with them
+ok 16 - settle-up pairs: only expenses between you and that person; whole = nothing else owed with them
+  ---
+  duration_ms: 0.541537
+  type: 'test'
+  ...
+# Subtest: net worth is saved once a month from the engine, not again when the number has not moved, with one Undo
+ok 17 - net worth is saved once a month from the engine, not again when the number has not moved, with one Undo
+  ---
+  duration_ms: 2.237227
+  type: 'test'
+  ...
+# Subtest: the pure SHA-256 equals the browser one (so links work on any page)
+ok 18 - the pure SHA-256 equals the browser one (so links work on any page)
+  ---
+  duration_ms: 3.69045
+  type: 'test'
+  ...
+# Subtest: golden recurDate / recurNext / billStepDate / ordinal / summary: month ends, leap years, every frequency
+ok 19 - golden recurDate / recurNext / billStepDate / ordinal / summary: month ends, leap years, every frequency
+  ---
+  duration_ms: 22.575364
+  type: 'test'
+  ...
+# Subtest: golden bill status, label, due date, days away, occurrences: 12 calendar days x 3 zones x random bills
+ok 20 - golden bill status, label, due date, days away, occurrences: 12 calendar days x 3 zones x random bills
+  ---
+  duration_ms: 2158.427121
+  type: 'test'
+  ...
+# Subtest: golden due-day dates, income dates, end of month
+ok 21 - golden due-day dates, income dates, end of month
+  ---
+  duration_ms: 117.243053
+  type: 'test'
+  ...
+# Subtest: golden upcoming list, money snapshot ("left to spend"), forecast 30 and 90 days
+ok 22 - golden upcoming list, money snapshot ("left to spend"), forecast 30 and 90 days
+  ---
+  duration_ms: 2372.596354
+  type: 'test'
+  ...
+# Subtest: golden debts due soon, accounts maturing soon, shared balance, month sums
+ok 23 - golden debts due soon, accounts maturing soon, shared balance, month sums
+  ---
+  duration_ms: 5804.77554
+  type: 'test'
+  ...
+# \# golden comparisons (calendar): 36312
+# Subtest: golden constants and defaults: colours, default categories, income categories, repeat labels, bill months
+ok 24 - golden constants and defaults: colours, default categories, income categories, repeat labels, bill months
+  ---
+  duration_ms: 21.261276
+  type: 'test'
+  ...
+# Subtest: golden money text: fmtMoney on many numbers
+ok 25 - golden money text: fmtMoney on many numbers
+  ---
+  duration_ms: 51.720755
+  type: 'test'
+  ...
+# Subtest: golden tax estimate: 4 filing statuses x many incomes (brackets, gains, self-employment, child credit)
+ok 26 - golden tax estimate: 4 filing statuses x many incomes (brackets, gains, self-employment, child credit)
+  ---
+  duration_ms: 38.820254
+  type: 'test'
+  ...
+# Subtest: golden Overview stats, charts, accounts, investments, debts: the same numbers and order the live screens draw
+ok 27 - golden Overview stats, charts, accounts, investments, debts: the same numbers and order the live screens draw
+  ---
+  duration_ms: 432.849878
+  type: 'test'
+  ...
+# Subtest: golden "Needs you" list: titles, notes, actions
+ok 28 - golden "Needs you" list: titles, notes, actions
+  ---
+  duration_ms: 1468.563056
+  type: 'test'
+  ...
+# Subtest: golden the transaction the Add form makes (single, shared split, repeat series, validation messages)
+ok 29 - golden the transaction the Add form makes (single, shared split, repeat series, validation messages)
+  ---
+  duration_ms: 1438.020646
+  type: 'test'
+  ...
+# Subtest: golden (2) the Add form results
+ok 30 - golden (2) the Add form results
+  ---
+  duration_ms: 54.344146
+  type: 'test'
+  ...
+# Subtest: golden repeating items and auto-pay bills: what gets logged, which dates move on, how many
+ok 31 - golden repeating items and auto-pay bills: what gets logged, which dates move on, how many
+  ---
+  duration_ms: 1300.157569
+  type: 'test'
+  ...
+# Subtest: golden list filter and order for the Transactions tab
+ok 32 - golden list filter and order for the Transactions tab
+  ---
+  duration_ms: 829.839185
+  type: 'test'
+  ...
+# Subtest: golden settle one / settle all / unsettle on shared expenses
+ok 33 - golden settle one / settle all / unsettle on shared expenses
+  ---
+  duration_ms: 34.699288
+  type: 'test'
+  ...
+# \# golden comparisons (screens): 6385
+# Subtest: groups: unequal three-way split in two currencies ends even, with the fewest payments
+ok 34 - groups: unequal three-way split in two currencies ends even, with the fewest payments
+  ---
+  duration_ms: 2.228253
+  type: 'test'
+  ...
+# Subtest: bank gateway: names map to the server callables; sync reads feed rows newer than the cursor
+ok 35 - bank gateway: names map to the server callables; sync reads feed rows newer than the cursor
+  ---
+  duration_ms: 0.738985
+  type: 'test'
+  ...
+# Subtest: bank import: rows wait for review once; a deleted row never comes back; undo removes them; the quiet sync needs the switch
+ok 36 - bank import: rows wait for review once; a deleted row never comes back; undo removes them; the quiet sync needs the switch
+  ---
+  duration_ms: 0.763954
+  type: 'test'
+  ...
+# Subtest: format detection: OFX (SGML and XML), QIF, CSV
+ok 37 - format detection: OFX (SGML and XML), QIF, CSV
+  ---
+  duration_ms: 1.034972
+  type: 'test'
+  ...
+# Subtest: OFX v1 (SGML): money out is spending, money in is income, bad rows are counted, memo joins the name, currency is read
+ok 38 - OFX v1 (SGML): money out is spending, money in is income, bad rows are counted, memo joins the name, currency is read
+  ---
+  duration_ms: 2.984454
+  type: 'test'
+  ...
+# Subtest: OFX v2 (XML): entities decoded, credit-card statements read the same
+ok 39 - OFX v2 (XML): entities decoded, credit-card statements read the same
+  ---
+  duration_ms: 0.262226
+  type: 'test'
+  ...
+# Subtest: OFX date keeps the written day (no time zone shift)
+ok 40 - OFX date keeps the written day (no time zone shift)
+  ---
+  duration_ms: 0.187934
+  type: 'test'
+  ...
+# Subtest: QIF: dates in 12/05'26 form, mdy and dmy, category kept, bad rows counted
+ok 41 - QIF: dates in 12/05'26 form, mdy and dmy, category kept, bad rows counted
+  ---
+  duration_ms: 0.734128
+  type: 'test'
+  ...
+# Subtest: the same duplicate check as CSV: importing the same OFX twice adds nothing; a CSV of the same row is also a duplicate
+ok 42 - the same duplicate check as CSV: importing the same OFX twice adds nothing; a CSV of the same row is also a duplicate
+  ---
+  duration_ms: 0.461337
+  type: 'test'
+  ...
+# Subtest: garbage never throws
+ok 43 - garbage never throws
+  ---
+  duration_ms: 0.123046
+  type: 'test'
+  ...
+# Subtest: equal shares always add up (cents), exact shares are checked
+ok 44 - equal shares always add up (cents), exact shares are checked
+  ---
+  duration_ms: 1.132389
+  type: 'test'
+  ...
+# Subtest: three people: who owes whom, my own share, settled ones drop out
+ok 45 - three people: who owes whom, my own share, settled ones drop out
+  ---
+  duration_ms: 0.83486
+  type: 'test'
+  ...
+# Subtest: two people, old records without shares: same answer as the live rule
+ok 46 - two people, old records without shares: same answer as the live rule
+  ---
+  duration_ms: 0.241524
+  type: 'test'
+  ...
+# Subtest: rules: your rule, then past choices, then keywords; a correction teaches
+ok 47 - rules: your rule, then past choices, then keywords; a correction teaches
+  ---
+  duration_ms: 1.565082
+  type: 'test'
+  ...
+# Subtest: rules: 300 labelled shops reach 95 percent after learning from 30 corrections
+ok 48 - rules: 300 labelled shops reach 95 percent after learning from 30 corrections
+  ---
+  duration_ms: 11.579712
+  type: 'test'
+  ...
+# Subtest: csv: quotes, delimiters, dates, amounts in many shapes
+ok 49 - csv: quotes, delimiters, dates, amounts in many shapes
+  ---
+  duration_ms: 1.693406
+  type: 'test'
+  ...
+# Subtest: csv: import twice adds nothing; two identical coffees the same day are both kept; 200 rows lose none
+ok 50 - csv: import twice adds nothing; two identical coffees the same day are both kept; 200 rows lose none
+  ---
+  duration_ms: 3.081901
+  type: 'test'
+  ...
+# Subtest: csv export: columns, escaping, no formula injection
+ok 51 - csv export: columns, escaping, no formula injection
+  ---
+  duration_ms: 0.395356
+  type: 'test'
+  ...
+# Subtest: split: parts always add up, any people, percent, currencies with 0 or 3 decimals
+ok 52 - split: parts always add up, any people, percent, currencies with 0 or 3 decimals
+  ---
+  duration_ms: 11.810597
+  type: 'test'
+  ...
+# Subtest: food limit: daily allowance, tight and over, slider to monthly limit
+ok 53 - food limit: daily allowance, tight and over, slider to monthly limit
+  ---
+  duration_ms: 0.550021
+  type: 'test'
+  ...
+# Subtest: goals: Done, Ahead, On track, At risk, Just started, date passed
+ok 54 - goals: Done, Ahead, On track, At risk, Just started, date passed
+  ---
+  duration_ms: 0.990445
+  type: 'test'
+  ...
+# Subtest: repeats: finds monthly / weekly / yearly, ignores known and noisy ones, under 5 percent false alarms
+ok 55 - repeats: finds monthly / weekly / yearly, ignores known and noisy ones, under 5 percent false alarms
+  ---
+  duration_ms: 2.819967
+  type: 'test'
+  ...
+# Subtest: pace and pace alert
+ok 56 - pace and pace alert
+  ---
+  duration_ms: 0.68911
+  type: 'test'
+  ...
+# Subtest: shortcut endpoint (stub handler): token, parsing, duplicates, rate limit, wrong token, wrong method
+ok 57 - shortcut endpoint (stub handler): token, parsing, duplicates, rate limit, wrong token, wrong method
+  ---
+  duration_ms: 11.769664
+  type: 'test'
+  ...
+# Subtest: review queue: sure ones flagged, a changed category teaches a rule
+ok 58 - review queue: sure ones flagged, a changed category teaches a rule
+  ---
+  duration_ms: 8.365647
+  type: 'test'
+  ...
+# Subtest: payoff plan: avalanche pays less interest than snowball; extra shortens it; never-ending is reported
+ok 59 - payoff plan: avalanche pays less interest than snowball; extra shortens it; never-ending is reported
+  ---
+  duration_ms: 1.513294
+  type: 'test'
+  ...
+# Subtest: automations: modes, owner vs new-user defaults, Ask then accept, Off, Undo, never twice after an undo
+ok 60 - automations: modes, owner vs new-user defaults, Ask then accept, Off, Undo, never twice after an undo
+  ---
+  duration_ms: 8.170752
+  type: 'test'
+  ...
+# Subtest: insights B1 to B4 come from the Insights engine: Budget only builds their data from its book; never shown to a partner
+ok 61 - insights B1 to B4 come from the Insights engine: Budget only builds their data from its book; never shown to a partner
+  ---
+  duration_ms: 2.711833
+  type: 'test'
+  ...
+# Subtest: every error code has a plain message, no codes or jargon on screen
+ok 62 - every error code has a plain message, no codes or jargon on screen
+  ---
+  duration_ms: 1.135564
+  type: 'test'
+  ...
+# Subtest: safeCall: server errors, thrown network errors and junk all come back as {ok:false} with a plain message
+ok 63 - safeCall: server errors, thrown network errors and junk all come back as {ok:false} with a plain message
+  ---
+  duration_ms: 0.429168
+  type: 'test'
+  ...
+# Subtest: bank: regions pick the provider; connect runs link token, provider window, exchange; consent text says we cannot move money
+ok 64 - bank: regions pick the provider; connect runs link token, provider window, exchange; consent text says we cannot move money
+  ---
+  duration_ms: 1.093781
+  type: 'test'
+  ...
+# Subtest: bank: closing the window, a broken link, no accounts shared, server down, off: each says what happened
+ok 65 - bank: closing the window, a broken link, no accounts shared, server down, off: each says what happened
+  ---
+  duration_ms: 0.568819
+  type: 'test'
+  ...
+# Subtest: bank: account picker needs one account; sync turns bank rows into review items, posted replaces pending, removed, nothing doubled
+ok 66 - bank: account picker needs one account; sync turns bank rows into review items, posted replaces pending, removed, nothing doubled
+  ---
+  duration_ms: 0.823923
+  type: 'test'
+  ...
+# Subtest: bank: status lines for ok, expiring, needs sign-in, consent over; reconnect and disconnect
+ok 67 - bank: status lines for ok, expiring, needs sign-in, consent over; reconnect and disconnect
+  ---
+  duration_ms: 0.617352
+  type: 'test'
+  ...
+# Subtest: toggles stay off and disabled until the server has a key
+ok 68 - toggles stay off and disabled until the server has a key
+  ---
+  duration_ms: 0.775831
+  type: 'test'
+  ...
+# Subtest: receipts: photo checks, a good read becomes one review expense with lines, bad reads say so, totals that disagree warn
+ok 69 - receipts: photo checks, a good read becomes one review expense with lines, bad reads say so, totals that disagree warn
+  ---
+  duration_ms: 0.560617
+  type: 'test'
+  ...
+# Subtest: AI: words are used only if every number is ours; otherwise the plain template; ask answers carry "not advice"
+ok 70 - AI: words are used only if every number is ours; otherwise the plain template; ask answers carry "not advice"
+  ---
+  duration_ms: 14.900741
+  type: 'test'
+  ...
+# Subtest: the guide list: 100 or more, unique, every one has steps and a secure link
+ok 71 - the guide list: 100 or more, unique, every one has steps and a secure link
+  ---
+  duration_ms: 2.005628
+  type: 'test'
+  ...
+# Subtest: a monthly subscription from bank rows: merchant, amount, cadence, next date, sure
+ok 72 - a monthly subscription from bank rows: merchant, amount, cadence, next date, sure
+  ---
+  duration_ms: 9.120016
+  type: 'test'
+  ...
+# Subtest: a price rise is kept, and the series is not lost because of it
+ok 73 - a price rise is kept, and the series is not lost because of it
+  ---
+  duration_ms: 0.678334
+  type: 'test'
+  ...
+# Subtest: annual plans: two charges a year apart, with and without a higher price
+ok 74 - annual plans: two charges a year apart, with and without a higher price
+  ---
+  duration_ms: 1.461306
+  type: 'test'
+  ...
+# Subtest: a free trial then full price is one series, not a price rise
+ok 75 - a free trial then full price is one series, not a price rise
+  ---
+  duration_ms: 0.883954
+  type: 'test'
+  ...
+# Subtest: ordinary shopping is not a subscription
+ok 76 - ordinary shopping is not a subscription
+  ---
+  duration_ms: 4.503788
+  type: 'test'
+  ...
+# Subtest: weekly, quarterly, a missed month, two plans at one shop, stopped series, one lone charge
+ok 77 - weekly, quarterly, a missed month, two plans at one shop, stopped series, one lone charge
+  ---
+  duration_ms: 4.348574
+  type: 'test'
+  ...
+# Subtest: repeats count when they are a known service or filed as a subscription; rent does not
+ok 78 - repeats count when they are a known service or filed as a subscription; rent does not
+  ---
+  duration_ms: 0.518823
+  type: 'test'
+  ...
+# Subtest: a month step keeps the day: 31 Jan, 28 Feb, 31 Mar
+ok 79 - a month step keeps the day: 31 Jan, 28 Feb, 31 Mar
+  ---
+  duration_ms: 0.27162
+  type: 'test'
+  ...
+# Subtest: totals, shares and sorting
+ok 80 - totals, shares and sorting
+  ---
+  duration_ms: 0.736572
+  type: 'test'
+  ...
+# Subtest: alerts: renewal in 3 days, trial ending, price up, two music services, charged after cancelling; unused after 60 days
+ok 81 - alerts: renewal in 3 days, trial ending, price up, two music services, charged after cancelling; unused after 60 days
+  ---
+  duration_ms: 1.862391
+  type: 'test'
+  ...
+# Subtest: did the cancellation work: wait, then ask; a charge before access ends is fine
+ok 82 - did the cancellation work: wait, then ask; a charge before access ends is fine
+  ---
+  duration_ms: 0.341525
+  type: 'test'
+  ...
+# Subtest: old repeats are copied once and left as they were
+ok 83 - old repeats are copied once and left as they were
+  ---
+  duration_ms: 0.416058
+  type: 'test'
+  ...
+# Subtest: letters and scripts promise nothing
+ok 84 - letters and scripts promise nothing
+  ---
+  duration_ms: 0.318381
+  type: 'test'
+  ...
+# Subtest: reference/tax-rules.json matches the code
+ok 85 - reference/tax-rules.json matches the code
+  ---
+  duration_ms: 1.38469
+  type: 'test'
+  ...
+# Subtest: tablesFor: US 2025 yes, anything else says so
+ok 86 - tablesFor: US 2025 yes, anything else says so
+  ---
+  duration_ms: 0.232711
+  type: 'test'
+  ...
+# Subtest: AUT-001: a workout ticks the Training block, once, with Undo; a block you unticked is left alone
+ok 87 - AUT-001: a workout ticks the Training block, once, with Undo; a block you unticked is left alone
+  ---
+  duration_ms: 57.372155
+  type: 'test'
+  ...
+# Subtest: every rule has a mode and a default; Off does nothing; Ask leaves a proposal
+ok 88 - every rule has a mode and a default; Off does nothing; Ask leaves a proposal
+  ---
+  duration_ms: 10.360868
+  type: 'test'
+  ...
+# Subtest: AUT-002/004: a block is ticked only when EVERY linked item is done; undoing a chore removes only the rule’s tick
+ok 89 - AUT-002/004: a block is ticked only when EVERY linked item is done; undoing a chore removes only the rule’s tick
+  ---
+  duration_ms: 58.863987
+  type: 'test'
+  ...
+# Subtest: AUT-007: ticking a block ticks what is linked, one toast line, one Undo; no ping-pong
+ok 90 - AUT-007: ticking a block ticks what is linked, one toast line, one Undo; no ping-pong
+  ---
+  duration_ms: 25.993349
+  type: 'test'
+  ...
+# Subtest: AUT-006: focus minutes tick the focus block; AUT-041: wake and sleep ask once, then follow
+ok 91 - AUT-006: focus minutes tick the focus block; AUT-041: wake and sleep ask once, then follow
+  ---
+  duration_ms: 28.461449
+  type: 'test'
+  ...
+# Subtest: the port other apps call: tick, untick, move, free slots, blocks, wake and sleep
+ok 92 - the port other apps call: tick, untick, move, free slots, blocks, wake and sleep
+  ---
+  duration_ms: 10.87897
+  type: 'test'
+  ...
+# Subtest: shown sources (AUT-018..023) can be switched off
+ok 93 - shown sources (AUT-018..023) can be switched off
+  ---
+  duration_ms: 3.987729
+  type: 'test'
+  ...
+# Subtest: three devices, 1000 random edits, 10 runs: no block is lost and every device ends the same
+ok 94 - three devices, 1000 random edits, 10 runs: no block is lost and every device ends the same
+  ---
+  duration_ms: 1468.922678
+  type: 'test'
+  ...
+# Subtest: auto plan: urgent first, inside free time, before the due day, timed and done tasks left alone
+ok 95 - auto plan: urgent first, inside free time, before the due day, timed and done tasks left alone
+  ---
+  duration_ms: 10.316151
+  type: 'test'
+  ...
+# Subtest: auto plan: a higher To-Do priority goes first (0 is none)
+ok 96 - auto plan: a higher To-Do priority goes first (0 is none)
+  ---
+  duration_ms: 1.105458
+  type: 'test'
+  ...
+# Subtest: calendar events: only the Calendar shape, timed, not deleted elsewhere; repeats expanded
+ok 97 - calendar events: only the Calendar shape, timed, not deleted elsewhere; repeats expanded
+  ---
+  duration_ms: 6.550697
+  type: 'test'
+  ...
+# Subtest: parser: 200 phrases (title, day, time) at least 98 percent
+ok 98 - parser: 200 phrases (title, day, time) at least 98 percent
+  ---
+  duration_ms: 29.878518
+  type: 'test'
+  ...
+# Subtest: parser: places, lengths, ranges and repeats
+ok 99 - parser: places, lengths, ranges and repeats
+  ---
+  duration_ms: 4.288393
+  type: 'test'
+  ...
+# Subtest: parser: travel is wanted only with a place and a time
+ok 100 - parser: travel is wanted only with a place and a time
+  ---
+  duration_ms: 0.314735
+  type: 'test'
+  ...
+# Subtest: link guess: 200 block names, at least 95 percent right
+ok 101 - link guess: 200 block names, at least 95 percent right
+  ---
+  duration_ms: 2.205649
+  type: 'test'
+  ...
+# Subtest: the person’s own link wins over a guess, and "No link" turns it off
+ok 102 - the person’s own link wins over a guess, and "No link" turns it off
+  ---
+  duration_ms: 0.23896
+  type: 'test'
+  ...
+# Subtest: routine, day view and the block you are in
+ok 103 - routine, day view and the block you are in
+  ---
+  duration_ms: 17.918686
+  type: 'test'
+  ...
+# Subtest: tick and untick one record per block and date, with Undo and a bus event
+ok 104 - tick and untick one record per block and date, with Undo and a bus event
+  ---
+  duration_ms: 23.586441
+  type: 'test'
+  ...
+# Subtest: drag: move one block on that day only, snap to 5, overlap warning, Undo
+ok 105 - drag: move one block on that day only, snap to 5, overlap warning, Undo
+  ---
+  duration_ms: 7.573541
+  type: 'test'
+  ...
+# Subtest: events: add, repeat, edit, delete and restore; bad input is refused with a plain message
+ok 106 - events: add, repeat, edit, delete and restore; bad input is refused with a plain message
+  ---
+  duration_ms: 15.328091
+  type: 'test'
+  ...
+# Subtest: free time, free slots and the next free time
+ok 107 - free time, free slots and the next free time
+  ---
+  duration_ms: 8.66555
+  type: 'test'
+  ...
+# Subtest: the day follows the routine day: before 04:30 it is still yesterday
+ok 108 - the day follows the routine day: before 04:30 it is still yesterday
+  ---
+  duration_ms: 3.144597
+  type: 'test'
+  ...
+# Subtest: focus: starts from a block through the Clock, shows the time left, pauses, resumes, ends; no Clock or a second start gives a plain message
+ok 109 - focus: starts from a block through the Clock, shows the time left, pauses, resumes, ends; no Clock or a second start gives a plain message
+  ---
+  duration_ms: 19.913287
+  type: 'test'
+  ...
+# Subtest: any day: a real day within two years; a bad or far one says why
+ok 110 - any day: a real day within two years; a bad or far one says why
+  ---
+  duration_ms: 24.606009
+  type: 'test'
+  ...
+# Subtest: category editor: add, edit, duplicate name, colour check, limit, remove, reset a built-in, pin; each has an Undo
+ok 111 - category editor: add, edit, duplicate name, colour check, limit, remove, reset a built-in, pin; each has an Undo
+  ---
+  duration_ms: 13.348497
+  type: 'test'
+  ...
+# Subtest: a link on a block: https only; scripts and spaces are refused
+ok 112 - a link on a block: https only; scripts and spaces are refused
+  ---
+  duration_ms: 0.604883
+  type: 'test'
+  ...
+# Subtest: banner: the notification engine gets the coming blocks, the banner shows the newest one, Done ticks it, Snooze brings it back, a tick elsewhere clears it
+ok 113 - banner: the notification engine gets the coming blocks, the banner shows the newest one, Done ticks it, Snooze brings it back, a tick elsewhere clears it
+  ---
+  duration_ms: 22.373684
+  type: 'test'
+  ...
+# Subtest: banner stays until it is dismissed or the block ends (no 90-minute limit)
+ok 114 - banner stays until it is dismissed or the block ends (no 90-minute limit)
+  ---
+  duration_ms: 7.576025
+  type: 'test'
+  ...
+# Subtest: categorize equals the live SchedCats on default and custom lists
+ok 115 - categorize equals the live SchedCats on default and custom lists
+  ---
+  duration_ms: 230.956467
+  type: 'test'
+  ...
+# Subtest: the built-in list of the engine is general: no person, shop or course names
+ok 116 - the built-in list of the engine is general: no person, shop or course names
+  ---
+  duration_ms: 1.155784
+  type: 'test'
+  ...
+# Subtest: chip click: isolate, toggle, and never a blank screen
+ok 117 - chip click: isolate, toggle, and never a blank screen
+  ---
+  duration_ms: 0.300103
+  type: 'test'
+  ...
+# Subtest: the live Gym link is a subset of the guessed links
+ok 118 - the live Gym link is a subset of the guessed links
+  ---
+  duration_ms: 4.079087
+  type: 'test'
+  ...
+# Subtest: clock helpers equal the live ones
+ok 119 - clock helpers equal the live ones
+  ---
+  duration_ms: 18.452522
+  type: 'test'
+  ...
+# Subtest: editor helpers sortKey, dayMinutes, durLabel, overlapWithPrev equal the live ones
+ok 120 - editor helpers sortKey, dayMinutes, durLabel, overlapWithPrev equal the live ones
+  ---
+  duration_ms: 31.611002
+  type: 'test'
+  ...
+# Subtest: week parity equals the live one on every date of five years, in three zones
+ok 121 - week parity equals the live one on every date of five years, in three zones
+  ---
+  duration_ms: 51.496243
+  type: 'test'
+  ...
+# Subtest: old saved format is migrated the same way
+ok 122 - old saved format is migrated the same way
+  ---
+  duration_ms: 2.635288
+  type: 'test'
+  ...
+# Subtest: alternating-week day: the live Saturday swap and the general variants give the same blocks
+ok 123 - alternating-week day: the live Saturday swap and the general variants give the same blocks
+  ---
+  duration_ms: 71.272296
+  type: 'test'
+  ...
+# Subtest: the block you are in, and the routine day turning over at 04:30, equal the live ones in three zones
+ok 124 - the block you are in, and the routine day turning over at 04:30, equal the live ones in three zones
+  ---
+  duration_ms: 1254.925989
+  type: 'test'
+  ...
+# Subtest: events on a date (repeats, month ends, automatic blocks) equal the live ones in three zones
+ok 125 - events on a date (repeats, month ends, automatic blocks) equal the live ones in three zones
+  ---
+  duration_ms: 400.761017
+  type: 'test'
+  ...
+# Subtest: clashes, free windows, task ranking equal the live ones in three zones
+ok 126 - clashes, free windows, task ranking equal the live ones in three zones
+  ---
+  duration_ms: 1487.157051
+  type: 'test'
+  ...
+# Subtest: mergeIntervals equals the live one on random lists
+ok 127 - mergeIntervals equals the live one on random lists
+  ---
+  duration_ms: 9.834835
+  type: 'test'
+  ...
+# Subtest: week day names and weekday numbers agree with the live ones
+ok 128 - week day names and weekday numbers agree with the live ones
+  ---
+  duration_ms: 1.8745
+  type: 'test'
+  ...
+# Subtest: A and B: the proposal is the oracle slot
+ok 129 - A and B: the proposal is the oracle slot
+  ---
+  duration_ms: 1.750402
+  type: 'test'
+  ...
+# Subtest: C: when only a movable block is in the way it slides later and nothing fixed moves
+ok 130 - C: when only a movable block is in the way it slides later and nothing fixed moves
+  ---
+  duration_ms: 0.678875
+  type: 'test'
+  ...
+# Subtest: replan D1 moved twice already
+ok 131 - replan D1 moved twice already
+  ---
+  duration_ms: 0.113431
+  type: 'test'
+  ...
+# Subtest: replan D2 moved once is still offered
+ok 132 - replan D2 moved once is still offered
+  ---
+  duration_ms: 0.069255
+  type: 'test'
+  ...
+# Subtest: replan D3 moved twice among others
+ok 133 - replan D3 moved twice among others
+  ---
+  duration_ms: 0.486765
+  type: 'test'
+  ...
+# Subtest: replan E1 an event is never moved
+ok 134 - replan E1 an event is never moved
+  ---
+  duration_ms: 0.079349
+  type: 'test'
+  ...
+# Subtest: replan E2 a block that may not move
+ok 135 - replan E2 a block that may not move
+  ---
+  duration_ms: 0.054312
+  type: 'test'
+  ...
+# Subtest: replan E3 fixed flag
+ok 136 - replan E3 fixed flag
+  ---
+  duration_ms: 0.050226
+  type: 'test'
+  ...
+# Subtest: replan E4 sleep-like fixed block
+ok 137 - replan E4 sleep-like fixed block
+  ---
+  duration_ms: 0.164428
+  type: 'test'
+  ...
+# Subtest: replan F1 a done block
+ok 138 - replan F1 a done block
+  ---
+  duration_ms: 0.236607
+  type: 'test'
+  ...
+# Subtest: replan F2 not ended yet
+ok 139 - replan F2 not ended yet
+  ---
+  duration_ms: 0.109636
+  type: 'test'
+  ...
+# Subtest: replan F3 ends exactly now
+ok 140 - replan F3 ends exactly now
+  ---
+  duration_ms: 0.05961
+  type: 'test'
+  ...
+# Subtest: replan F4 now not on the grid
+ok 141 - replan F4 now not on the grid
+  ---
+  duration_ms: 0.620647
+  type: 'test'
+  ...
+# Subtest: replan G1 22:50 and a 30-minute block goes to tomorrow
+ok 142 - replan G1 22:50 and a 30-minute block goes to tomorrow
+  ---
+  duration_ms: 0.054111
+  type: 'test'
+  ...
+# Subtest: replan G2 dayEnd cuts off today
+ok 143 - replan G2 dayEnd cuts off today
+  ---
+  duration_ms: 0.06568
+  type: 'test'
+  ...
+# Subtest: replan G3 nothing free anywhere
+ok 144 - replan G3 nothing free anywhere
+  ---
+  duration_ms: 0.054813
+  type: 'test'
+  ...
+# Subtest: replan H1 two missed blocks get two different slots
+ok 145 - replan H1 two missed blocks get two different slots
+  ---
+  duration_ms: 0.077206
+  type: 'test'
+  ...
+# Subtest: replan H2 order by start time
+ok 146 - replan H2 order by start time
+  ---
+  duration_ms: 0.041723
+  type: 'test'
+  ...
+# Subtest: replan H3 one done one missed
+ok 147 - replan H3 one done one missed
+  ---
+  duration_ms: 0.030726
+  type: 'test'
+  ...
+# Subtest: replan H4 longer block needs a longer window
+ok 148 - replan H4 longer block needs a longer window
+  ---
+  duration_ms: 0.027202
+  type: 'test'
+  ...
+# Subtest: replan H5 exactly fits
+ok 149 - replan H5 exactly fits
+  ---
+  duration_ms: 0.024176
+  type: 'test'
+  ...
+# Subtest: replan H6 one minute short
+ok 150 - replan H6 one minute short
+  ---
+  duration_ms: 0.026179
+  type: 'test'
+  ...
+# Subtest: replan I1 same time tomorrow when free
+ok 151 - replan I1 same time tomorrow when free
+  ---
+  duration_ms: 0.044367
+  type: 'test'
+  ...
+# Subtest: replan I2 tomorrow first window when the old time is taken
+ok 152 - replan I2 tomorrow first window when the old time is taken
+  ---
+  duration_ms: 0.101493
+  type: 'test'
+  ...
+# Subtest: replan I3 tomorrow starts after what is taken
+ok 153 - replan I3 tomorrow starts after what is taken
+  ---
+  duration_ms: 0.054122
+  type: 'test'
+  ...
+# Subtest: replan I4 a half-passed block is not missed
+ok 154 - replan I4 a half-passed block is not missed
+  ---
+  duration_ms: 0.047822
+  type: 'test'
+  ...
+# Subtest: replan I5 no proposals on an empty day
+ok 155 - replan I5 no proposals on an empty day
+  ---
+  duration_ms: 0.050937
+  type: 'test'
+  ...
+# Subtest: the card says it in a few words
+ok 156 - the card says it in a few words
+  ---
+  duration_ms: 0.199892
+  type: 'test'
+  ...
+# Subtest: NEVER moves without a tap: the rule on Ask me only makes a proposal, and Undo puts the block back
+ok 157 - NEVER moves without a tap: the rule on Ask me only makes a proposal, and Undo puts the block back
+  ---
+  duration_ms: 18.546996
+  type: 'test'
+  ...
+# Subtest: on Do it a missed block moves at once, once, with one Undo; on Off nothing happens
+ok 158 - on Do it a missed block moves at once, once, with one Undo; on Off nothing happens
+  ---
+  duration_ms: 13.069539
+  type: 'test'
+  ...
+# Subtest: repeat end date is inclusive: the day equal to `until` still has the event, the next day does not
+ok 159 - repeat end date is inclusive: the day equal to `until` still has the event, the next day does not
+  ---
+  duration_ms: 0.750272
+  type: 'test'
+  ...
+# Subtest: repeat end date is inclusive through the engine: an event "until" a day shows on that day
+ok 160 - repeat end date is inclusive through the engine: an event "until" a day shows on that day
+  ---
+  duration_ms: 13.988024
+  type: 'test'
+  ...
+# Subtest: blocksRange (Insights, one read) gives the same blocks and ticks as reading each day
+ok 161 - blocksRange (Insights, one read) gives the same blocks and ticks as reading each day
+  ---
+  duration_ms: 23.612152
+  type: 'test'
+  ...
+# Subtest: SCH-066: a routine block whose end equals its start is flagged by validateWeek; an overnight block is fine
+ok 162 - SCH-066: a routine block whose end equals its start is flagged by validateWeek; an overnight block is fine
+  ---
+  duration_ms: 0.681919
+  type: 'test'
+  ...
+# Subtest: blocks that only touch are not an overlap (a break turning `<` into `<=` in timeline.overlapping fails here)
+ok 163 - blocks that only touch are not an overlap (a break turning `<` into `<=` in timeline.overlapping fails here)
+  ---
+  duration_ms: 0.497121
+  type: 'test'
+  ...
+# Subtest: a missed meal is never offered as a move by the replan, through the real categories (AUT-050)
+ok 164 - a missed meal is never offered as a move by the replan, through the real categories (AUT-050)
+  ---
+  duration_ms: 6.907477
+  type: 'test'
+  ...
+# Subtest: SCH-063: a category chosen on a routine block is saved and used instead of the words
+ok 165 - SCH-063: a category chosen on a routine block is saved and used instead of the words
+  ---
+  duration_ms: 2.748319
+  type: 'test'
+  ...
+# Subtest: travel: the service can be seen as on while the person's own switch is off (so the switch can be turned back on)
+ok 166 - travel: the service can be seen as on while the person's own switch is off (so the switch can be turned back on)
+  ---
+  duration_ms: 0.539645
+  type: 'test'
+  ...
+# Subtest: travel: a good answer is used and cached
+ok 167 - travel: a good answer is used and cached
+  ---
+  duration_ms: 9.993946
+  type: 'test'
+  ...
+# Subtest: travel: every server error code has a plain message and a fallback
+ok 168 - travel: every server error code has a plain message and a fallback
+  ---
+  duration_ms: 1.269086
+  type: 'test'
+  ...
+# Subtest: travel: off until the key exists, off by the person, cap per day, bad points
+ok 169 - travel: off until the key exists, off by the person, cap per day, bad points
+  ---
+  duration_ms: 0.832046
+  type: 'test'
+  ...
+# Subtest: travel: places, the estimate, and the travel block
+ok 170 - travel: places, the estimate, and the travel block
+  ---
+  duration_ms: 0.338792
+  type: 'test'
+  ...
+# Subtest: find a time for both: three slots, both free, reasons
+ok 171 - find a time for both: three slots, both free, reasons
+  ---
+  duration_ms: 4.278238
+  type: 'test'
+  ...
+# Subtest: busy only: no titles, merged, private items hidden, higher level wins, pause
+ok 172 - busy only: no titles, merged, private items hidden, higher level wins, pause
+  ---
+  duration_ms: 0.486394
+  type: 'test'
+  ...
+# Subtest: morning, evening and weekly cards say it in plain words
+ok 173 - morning, evening and weekly cards say it in plain words
+  ---
+  duration_ms: 0.740557
+  type: 'test'
+  ...
+# Subtest: drag maths: snap to 5, clamp, resize, overlap warning, nearest free, chips, hold to lift
+ok 174 - drag maths: snap to 5, clamp, resize, overlap warning, nearest free, chips, hold to lift
+  ---
+  duration_ms: 0.862962
+  type: 'test'
+  ...
+# Subtest: reminders, countdown, timed steps and plan my week
+ok 175 - reminders, countdown, timed steps and plan my week
+  ---
+  duration_ms: 0.859507
+  type: 'test'
+  ...
+# Subtest: ics and the backup file
+ok 176 - ics and the backup file
+  ---
+  duration_ms: 0.705285
+  type: 'test'
+  ...
+# Subtest: DST and time zones: spring and autumn in two zones, and a flight across zones
+ok 177 - DST and time zones: spring and autumn in two zones, and a flight across zones
+  ---
+  duration_ms: 1.248875
+  type: 'test'
+  ...
+# Subtest: routines: starters are valid and general, suggestions need 3 of 4 weeks, copy, day shape
+ok 178 - routines: starters are valid and general, suggestions need 3 of 4 weeks, copy, day shape
+  ---
+  duration_ms: 1.507415
+  type: 'test'
+  ...
+# Subtest: blocks: validation, normalising, ids, legacy ticks
+ok 179 - blocks: validation, normalising, ids, legacy ticks
+  ---
+  duration_ms: 0.488999
+  type: 'test'
+  ...
+# (node:6323) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/budget/automations-wire.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Do it: repeating items are logged, one Undo puts them back
+ok 180 - Do it: repeating items are logged, one Undo puts them back
+  ---
+  duration_ms: 30.921736
+  type: 'test'
+  ...
+# Subtest: Ask me: nothing changes until "Do it"; Off: nothing at all
+ok 181 - Ask me: nothing changes until "Do it"; Off: nothing at all
+  ---
+  duration_ms: 33.603143
+  type: 'test'
+  ...
+# Subtest: money rules ask first for a new user, do it for the owners (Q-3)
+ok 182 - money rules ask first for a new user, do it for the owners (Q-3)
+  ---
+  duration_ms: 17.186825
+  type: 'test'
+  ...
+# Subtest: a grocery trip is logged once; an Undo is remembered for the day
+ok 183 - a grocery trip is logged once; an Undo is remembered for the day
+  ---
+  duration_ms: 7.238337
+  type: 'test'
+  ...
+# (node:6330) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/budget/model.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every size draws, three looks for S, no "undefined" or NaN
+ok 184 - every size draws, three looks for S, no "undefined" or NaN
+  ---
+  duration_ms: 43.548726
+  type: 'test'
+  ...
+# Subtest: quick add: amount and category; Undo removes it; no amount is a plain message
+ok 185 - quick add: amount and category; Undo removes it; no amount is a plain message
+  ---
+  duration_ms: 21.735539
+  type: 'test'
+  ...
+# Subtest: full form with three members: exact shares are checked, edit keeps the record, delete and Undo; income
+ok 186 - full form with three members: exact shares are checked, edit keeps the record, delete and Undo; income
+  ---
+  duration_ms: 20.531322
+  type: 'test'
+  ...
+# Subtest: quick add shared splits equally among every member
+ok 187 - quick add shared splits equally among every member
+  ---
+  duration_ms: 10.118164
+  type: 'test'
+  ...
+# Subtest: pay a bill, unpay it, settle all, each with Undo
+ok 188 - pay a bill, unpay it, settle all, each with Undo
+  ---
+  duration_ms: 11.227358
+  type: 'test'
+  ...
+# Subtest: empty book: widget says so instead of NaN
+ok 189 - empty book: widget says so instead of NaN
+  ---
+  duration_ms: 3.055652
+  type: 'test'
+  ...
+# (node:6337) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/budget/musts.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: (1) a repeat can be edited and deleted, each with Undo; what it already logged stays
+ok 190 - (1) a repeat can be edited and deleted, each with Undo; what it already logged stays
+  ---
+  duration_ms: 31.507751
+  type: 'test'
+  ...
+# Subtest: (2) insight cards say true things on the sample book: no "Needs" where the data exists, never a record id
+ok 191 - (2) insight cards say true things on the sample book: no "Needs" where the data exists, never a record id
+  ---
+  duration_ms: 30.315731
+  type: 'test'
+  ...
+# Subtest: (3) currency: one per household, shown everywhere; Undo; nothing converted
+ok 192 - (3) currency: one per household, shown everywhere; Undo; nothing converted
+  ---
+  duration_ms: 19.336669
+  type: 'test'
+  ...
+# Subtest: (3) split by percent: whole cents that add up, two people and three, plain errors; the usual split kept per category
+ok 193 - (3) split by percent: whole cents that add up, two people and three, plain errors; the usual split kept per category
+  ---
+  duration_ms: 12.090881
+  type: 'test'
+  ...
+# Subtest: (3) split by percent with two people: you type yours, the other covers the rest
+ok 194 - (3) split by percent with two people: you type yours, the other covers the rest
+  ---
+  duration_ms: 2.064677
+  type: 'test'
+  ...
+# Subtest: (3) envelope categories: what is left (or over) carries into next month from the month it was switched on; the plan shows what is left to give a job
+ok 195 - (3) envelope categories: what is left (or over) carries into next month from the month it was switched on; the plan shows what is left to give a job
+  ---
+  duration_ms: 7.664149
+  type: 'test'
+  ...
+# Subtest: (3) receipt on a transaction: behind the file store, off until it exists; the record keeps only where the file is
+ok 196 - (3) receipt on a transaction: behind the file store, off until it exists; the record keeps only where the file is
+  ---
+  duration_ms: 6.613893
+  type: 'test'
+  ...
+# Subtest: (6) one "Spent" for a month: History headers count your part, as the month sheet and the widget do
+ok 197 - (6) one "Spent" for a month: History headers count your part, as the month sheet and the widget do
+  ---
+  duration_ms: 9.899193
+  type: 'test'
+  ...
+# Subtest: (7) S and M follow the approved mockup: budget left of the budget with its bar; M keeps the category line
+ok 198 - (7) S and M follow the approved mockup: budget left of the budget with its bar; M keeps the category line
+  ---
+  duration_ms: 7.934007
+  type: 'test'
+  ...
+# Subtest: (5) words: friendly dates, singular form titles, unique screen titles, hub without hint lines
+ok 199 - (5) words: friendly dates, singular form titles, unique screen titles, hub without hint lines
+  ---
+  duration_ms: 40.936894
+  type: 'test'
+  ...
+# Subtest: (P1) a kept split becomes the default for the next shared entry in that category; a chosen split is not overridden
+ok 200 - (P1) a kept split becomes the default for the next shared entry in that category; a chosen split is not overridden
+  ---
+  duration_ms: 4.867368
+  type: 'test'
+  ...
+# Subtest: (P2) the percent total is live text, and a percent error sits next to the percent fields, not under Amount
+ok 201 - (P2) the percent total is live text, and a percent error sits next to the percent fields, not under Amount
+  ---
+  duration_ms: 5.442806
+  type: 'test'
+  ...
+# Subtest: (P3) words: import result names the real screen and is silent when nothing is new; money signs in Why?; the amount label follows the currency; short envelope help
+ok 202 - (P3) words: import result names the real screen and is silent when nothing is new; money signs in Why?; the amount label follows the currency; short envelope help
+  ---
+  duration_ms: 9.925102
+  type: 'test'
+  ...
+# Subtest: (P4) the month rows add up to Spent: your part of shared spending is named, shared rows say "(shared)", category list keeps its order
+ok 203 - (P4) the month rows add up to Spent: your part of shared spending is named, shared rows say "(shared)", category list keeps its order
+  ---
+  duration_ms: 13.45512
+  type: 'test'
+  ...
+# Subtest: (T) the widget has one-tap ways in: Search, All of Budget, repeats and Add a bill on the Bills tab, category meters in the month sheet
+ok 204 - (T) the widget has one-tap ways in: Search, All of Budget, repeats and Add a bill on the Bills tab, category meters in the month sheet
+  ---
+  duration_ms: 14.465355
+  type: 'test'
+  ...
+# Subtest: (T) History: category and month are one tap each (no Filters step); the import shows its result without a Check step
+ok 205 - (T) History: category and month are one tap each (no Filters step); the import shows its result without a Check step
+  ---
+  duration_ms: 12.098873
+  type: 'test'
+  ...
+# Subtest: (V3) Bills tab: 5 repeats are all one tap away, with See all; month meters show they open; a bad paste is called text
+ok 206 - (V3) Bills tab: 5 repeats are all one tap away, with See all; month meters show they open; a bad paste is called text
+  ---
+  duration_ms: 11.949908
+  type: 'test'
+  ...
+# (node:6344) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/budget/open-link.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Plaid: success, exit with error = failed, plain exit = cancelled
+ok 207 - Plaid: success, exit with error = failed, plain exit = cancelled
+  ---
+  duration_ms: 1.450139
+  type: 'test'
+  ...
+# Subtest: popup providers: code comes back by message; closing the popup = cancelled; blocked popup = failed
+ok 208 - popup providers: code comes back by message; closing the popup = cancelled; blocked popup = failed
+  ---
+  duration_ms: 506.618957
+  type: 'test'
+  ...
+# (node:6351) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/budget/peek.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: peek: Budget is private (CEO 2026-12-18): a plain line only, never a kept body, for any person
+ok 209 - peek: Budget is private (CEO 2026-12-18): a plain line only, never a kept body, for any person
+  ---
+  duration_ms: 0.582019
+  type: 'test'
+  ...
+# (node:6358) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/schedule/peek.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the peek draws the saved first screen for today and a quiet placeholder otherwise
+ok 210 - the peek draws the saved first screen for today and a quiet placeholder otherwise
+  ---
+  duration_ms: 0.983734
+  type: 'test'
+  ...
+1..210
+# tests 210
+# suites 0
+# pass 210
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10548.579121
+
+
