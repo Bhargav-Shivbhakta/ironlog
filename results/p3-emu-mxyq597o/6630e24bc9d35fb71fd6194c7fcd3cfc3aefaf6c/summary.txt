@@ -1,0 +1,10 @@
+request: p3-emu-mxyq597o by builder
+PASS 438s #1 export NODE_PATH=$(npm root -g); npm ci --prefix tools/release >/dev/null 2>&1; echo '== fixed'; timeout 500 firebase emulators:exec --only auth,firestore --project demo-hub-e2e 'node tools/release/reload-probe.js'; echo "exit $?"; sed -i 's/me: () => (user ? { uid/me: () => (profile \&\& user ? { uid/' core/identity/identity.js; echo '== without the fix (must fail)'; timeout 500 firebase emulators:exec --only auth,firestore --project demo-hub-e2e 'node tools/release/reload-probe.js'; echo "exit $?"
+    FAIL no profile, sign in, today: opens {"ready":false,"crash":true,"signIn":false} Cannot read properties of null (reading 'uid')
+    FAIL no profile, sign in, today: reload opens {"ready":false,"crash":false,"signIn":true} Cannot read properties of null (reading 'uid')
+    FAIL no profile, sign in, notes: opens {"ready":false,"crash":true,"signIn":false} Cannot read properties of null (reading 'uid')
+    FAIL no profile, sign in, notes: reload opens {"ready":false,"crash":false,"signIn":true} Cannot read properties of null (reading 'uid')
+    FAIL no profile, sign in, training: opens {"ready":false,"crash":true,"signIn":false} Cannot read properties of null (reading 'uid')
+    FAIL no profile, sign in, training: reload opens {"ready":false,"crash":false,"signIn":true} Cannot read properties of null (reading 'uid')
+    FAIL no profile, create account, today: opens {"ready":false,"crash":true,"signIn":false} Cannot read properties of null (reading 'uid')
+    FAIL no profile, create account, today: reload opens {"ready":false,"crash":false,"signIn":true} Cannot read properties of null (reading 'uid')
