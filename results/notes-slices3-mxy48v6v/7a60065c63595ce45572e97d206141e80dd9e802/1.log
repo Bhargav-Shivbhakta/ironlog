@@ -1,0 +1,19 @@
+$ node features/notes/test/slices.js
+PASS the first screenful is there while the rest arrives 24 of 500
+PASS the add field is there too
+PASS the scroll position holds while rows arrive 232.3760223388672 → 232.375
+PASS every row ends up in the page 500 of 500
+SKIP find in page finds the last row (below the fold) (window.find does not work in this browser)
+SKIP find in page finds an arrived row during the fill (window.find does not work in this browser)
+PASS the arrived rows are searchable text in the page (not hidden)
+PASS a tick keeps every row and the place scrollTop 6000 → 6000
+PASS the ticked row sinks to the end
+long tasks around that tick [134,59]
+PASS an item far down can be edited
+PASS and shows
+PASS a tick during the fill: saved, and the sheet is complete 500 of 500
+PASS closing during the fill is clean
+PASS no JS errors []
+TOTAL 0 FAIL
+
+
