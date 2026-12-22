@@ -1,0 +1,54 @@
+request: r12-mxydkyh5 by builder
+FAIL 75s #1 firestore + storage rules (emulator)
+    not ok 75 - grocery (household): view = the one who joined reads and cannot add, tick or delete; edit = can; the starter always can
+    error: |-
+    not ok 77 - chores (household): view = the one who joined reads and cannot add, tick or delete; edit = can; the starter always can
+    error: |-
+PASS 50s #2 journeys
+PASS 310s #3 SHOTS=shots node tools/test/view-only.js; cp /tmp/sharing-*.png . 2>/dev/null; true
+    FAIL nothing written after 14 taps (diet, view) | ["batch shopWeeks"]
+    FAIL nothing written after 4 taps (training, view) | ["batch shopWeeks"]
+    FAIL with edit the controls stay (pledge, edit) | ["open|pledge","p.sheet|more"]
+    FAIL nothing written after 13 taps (chores, own) | ["batch shopWeeks","create automations","create proposals"]
+    FAIL no field left to type a change into (chores, own) | 8
+    FAIL nothing written after 11 taps (schedule, view) | ["create reminders","batch shopWeeks"]
+    FAIL nothing written after 34 taps (grocery, view) | ["batch shopWeeks","create automations"]
+    FAIL nothing written after 60 taps (grocery, own) | ["batch shopWeeks","create automations","create proposals"]
+    FAIL with edit the controls stay (clock, edit) | ["open|clock","ck.sheet|world","ck.tab|L:alarms","ck.tab|L:timers","ck.tab|L:focus","ck.tab|L:sw","ck.al.new","ck.sheet|clock:alarms:L"]
+    FAIL view only is the default (sharing, 390)
+FAIL 311s #4 node tools/test/view-only.js
+    FAIL nothing written after 14 taps (diet, view) | ["batch shopWeeks"]
+    FAIL nothing written after 4 taps (training, view) | ["batch shopWeeks"]
+    FAIL with edit the controls stay (pledge, edit) | ["open|pledge","p.sheet|more"]
+    FAIL nothing written after 13 taps (chores, own) | ["batch shopWeeks","create automations","create proposals"]
+    FAIL no field left to type a change into (chores, own) | 8
+    FAIL nothing written after 11 taps (schedule, view) | ["create reminders","batch shopWeeks"]
+    FAIL nothing written after 34 taps (grocery, view) | ["batch shopWeeks","create automations"]
+    FAIL nothing written after 60 taps (grocery, own) | ["batch shopWeeks","create automations","create proposals"]
+    FAIL with edit the controls stay (clock, edit) | ["open|clock","ck.sheet|world","ck.tab|L:alarms","ck.tab|L:timers","ck.tab|L:focus","ck.tab|L:sw","ck.al.new","ck.sheet|clock:alarms:L"]
+    FAIL view only is the default (sharing, 390)
+PASS 538s #5 for f in today-shell today-taps today-settings today-pages; do echo == $f; node tools/test/$f.js || echo FAILED $f; done
+    FAIL normal text with long content: every page fits
+    FAIL Larger text with long content: every page fits
+    FAIL 390 light: Sign out shows sign-in with Create account
+    FAIL 390 dark: Sign out shows sign-in with Create account
+    FAIL 1440 light: Sign out shows sign-in with Create account
+    FAIL 1440 dark: Sign out shows sign-in with Create account
+FAIL 188s #6 node tools/test/doors-open.js
+    FAIL  todo (todo, laptop) widget not filled (ready, 0);
+    FAIL  skin (skin, phone) app screen not drawn;
+    FAIL  skin (skin, laptop) app screen not drawn;
+    FAIL  chores (chores, laptop) widget not filled (undefined, 0); not full width (0%); no page links;
+    FAIL  pledge (pledge, phone) app screen not drawn;
+    FAIL  pledge (pledge, laptop) app screen not drawn; not full width (0%);
+    FAIL  clock (today, laptop) widget not filled (undefined, 0); not full width (0%);
+    FAIL  notes (today, laptop) widget not filled (ready, 0);
+    FAIL  deep link #skin-shelf (phone) page did not open;
+    FAIL  deep link #skin-shelf (laptop) page did not open;
+    FAIL  deep link #pledge-recap (phone) page did not open;
+    FAIL  deep link #pledge-recap (laptop) page did not open;
+FAIL 5s #7 node --test tools/release/build.test.js data/store/indexes.test.js
+    not ok 1 - every range filter and orderBy in the source is declared, and its index exists
+    error: |-
+    not ok 2 - tools/release/build.test.js
+    error: 'test failed'
