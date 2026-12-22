@@ -1,12 +1,16 @@
-// Every app door opens its full app: Skin and Pledge their app screens, Grocery its laptop pages, the others the filled widget (and page links on a laptop).
+// Every app door opens its full app. Phone: Skin and Pledge their app screens, the others the filled widget. Laptop: each app's own laptop page (LAPTOP below),
+// which must be drawn, on top, and use the full width beside the side nav.
 // No stand-in text, no JS errors, the app open (not locked), no missing file. Phone and laptop. Also one deep link (#<app>-<page>) per app that has pages.
 //   NODE_PATH=$(npm root -g) node tools/test/doors-open.js [--root dist]        exit code 1 on any failure
 const srv = require('./srv'), path = require('path');
 const i = process.argv.indexOf('--root'), root = i < 0 ? null : path.resolve(process.argv[i + 1]);
 const shots = process.env.CI_SHOTS && !root ? process.env.CI_SHOTS : null;
 const DOORS = [['training', 'training'], ['diet', 'diet'], ['todo', 'todo'], ['schedule', 'schedule'], ['grocery', 'grocery'], ['budget', 'budget'], ['skin', 'skin'], ['chores', 'chores'], ['pledge', 'pledge'], ['today', 'calendar'], ['today', 'clock'], ['today', 'water'], ['today', 'notes']];
-const SCREEN = { skin: '.door-screen .scr, .door-screen .lp', pledge: '.door-screen .pc-shell' };
-const DEEP = [['training', 'progress', '.tr-page'], ['diet', 'progress', '.d-page'], ['todo', 'board', '.t-page'], ['chores', 'history', '.c-page'], ['skin', 'shelf', '.door-screen :is(.d-ptab,.lp-tabs a)[aria-current][href="#skin-shelf"]'], ['pledge', 'recap', '.door-screen [data-app-tab="recap"][aria-current]']];
+const SCREEN = { skin: '.door-screen .scr, .door-screen .lp', pledge: '.door-screen .pc-shell' };   // phone
+const LAPTOP = { training: '.door-screen .lp[data-app="training"]', diet: '.d-page[data-app="diet"]', todo: '.td-lap', schedule: '.door-screen .pa[data-app="schedule"]',
+  grocery: '.g-lap', budget: '.door-screen .pa[data-app="budget"]', skin: '.door-screen .lp', chores: '.door-screen .lp[data-app="chores"]', pledge: '.door-screen .lp[data-app="pledge"]',
+  calendar: '.door-screen.cl', clock: '.door-screen .lp[data-app="clock"]', water: '.door-screen .lp', notes: '.nt-lap' };
+const DEEP = [['training', 'progress', '.tr-page'], ['diet', 'progress', '.d-page'], ['todo', 'board', '.t-page'], ['chores', 'history', '.c-page'], ['skin', 'shelf', '.door-screen :is(.d-ptab,.lp-tabs a)[aria-current][href="#skin-shelf"]'], ['pledge', 'recap', '.door-screen :is([data-app-tab="recap"],[data-lp="recap"])[aria-current]']];
 (async () => {
   let bad = 0;
   const open = async (door, app, vp, viewport, hash) => {
@@ -21,15 +25,16 @@ const DEEP = [['training', 'progress', '.tr-page'], ['diet', 'progress', '.d-pag
     let r, note = '';
     try {
       r = await open(door, app, vp, viewport);
-      const own = app === 'water' && vp === 'laptop' ? '.door-screen .lp' : SCREEN[app];   // Water's laptop pages are its own screen
-      const t = await r.p.evaluate(([a, screen, lap]) => { const w = document.querySelector(`.widget[data-type="${a}"]`), m = document.querySelector('#main'), el = screen && document.querySelector(screen), g = lap && document.querySelector('.g-lap .lbody');
-        return { text: document.body.innerText, widget: ((w || {}).innerText || '').length, state: ((w || {}).dataset || {}).state, screen: (el || {}).innerText || '', lap: ((g || {}).innerText || '').length, links: document.querySelectorAll('.door-pages a').length, over: document.documentElement.scrollWidth - window.innerWidth, width: el || w ? (el || w).getBoundingClientRect().width / m.getBoundingClientRect().width : 0, locked: !!document.querySelector('.widget-locked,[data-locked]') }; }, [app, own, app === 'grocery' && vp === 'laptop']);
+      const lap = vp === 'laptop', sel = lap ? LAPTOP[app] : SCREEN[app];
+      const t = await r.p.evaluate(([a, sel, lap]) => { const w = document.querySelector(`.widget[data-type="${a}"]`), el = sel && document.querySelector(sel), side = lap && document.querySelector('.hn-side');
+        const box = el && el.getBoundingClientRect(), top = box && box.width && document.elementFromPoint(box.left + box.width / 2, Math.min(box.top + 120, innerHeight - 1));
+        return { text: document.body.innerText, widget: ((w || {}).innerText || '').length, state: ((w || {}).dataset || {}).state, page: ((el || {}).innerText || '').length, onTop: !!(top && el.contains(top)),
+          over: document.documentElement.scrollWidth - window.innerWidth, width: box ? box.width / (window.innerWidth - (side ? side.getBoundingClientRect().width : 0)) : 0, locked: !!document.querySelector('.widget-locked,[data-locked]') }; }, [app, sel, lap]);
       if (/built in a later stage|placeholder|Sample row/i.test(t.text)) note += ' stand-in text;';
-      if (own) { if (!(t.screen.length > 20)) note += ' app screen not drawn;'; }
-      else if (!(app === 'grocery' && vp === 'laptop') && (!(t.widget > 20) || t.state !== 'ready')) note += ` widget not filled (${t.state}, ${t.widget});`;
-      if (app === 'grocery' && vp === 'laptop' && !(t.lap > 20)) note += ' laptop page not drawn;';
-      if (vp === 'laptop' && !(t.width > 0.85)) note += ` not full width (${Math.round(t.width * 100)}%);`;
-      if (vp === 'laptop' && ['training', 'diet', 'todo', 'chores'].includes(app) && !t.links) note += ' no page links;';
+      if (sel) {
+        if (!(t.page > 20)) note += ` ${lap ? 'laptop page' : 'app screen'} not drawn;`; else if (!t.onTop) note += ' page hidden behind something;';
+        if (lap && !(t.width > 0.85)) note += ` not full width (${Math.round(t.width * 100)}%);`;
+      } else if (!(t.widget > 20) || t.state !== 'ready') note += ` widget not filled (${t.state}, ${t.widget});`;
       if (t.over > 1) note += ' sideways scroll;';
       const nav = await r.p.evaluate((lap) => (lap ? document.querySelector('.hn-side .hn-row[aria-current]')?.dataset.app : document.querySelector('.hn-bar')?.dataset.app) || '', vp === 'laptop');
       if (nav !== app) note += ` navigation not on ${app} (${nav || 'none'});`;          // the approved nav: the open app is the selected row / takes the tab bar

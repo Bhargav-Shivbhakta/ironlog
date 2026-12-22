@@ -31,6 +31,18 @@ export function makeLive(ctx) {
     const t0 = performance.now(), wait = () => (document.querySelector('.sheet.is-leaving') && performance.now() - t0 < 700 ? requestAnimationFrame(wait) : go()); wait();
   };
   ctx.say = say;
+  // Delete forever and Empty now: gone from Deleted at once, really deleted 7 s later unless Undo. Closing the app first keeps them in Deleted.
+  let going = [], gt = 0, note = null;
+  ctx.forever = (ids) => {
+    clearTimeout(gt); engine.hold(ids, true); going = [...going, ...ids];
+    const done = async () => {
+      if (document.querySelector('.toast[data-nt-forever]:is(:hover, :focus-within)')) { gt = setTimeout(done, 1000); return; }   // Undo stays while it is pointed at or focused
+      const batch = going; going = []; note.dismiss(); for (const id of batch) await engine.purge(id); engine.hold(batch, false); await refresh();
+    };
+    note = toast({ message: going.length > 1 ? going.length + ' deleted for good' : 'Deleted for good', duration: 7000, action: { label: 'Undo', run: async () => { clearTimeout(gt); engine.hold(going, false); going = []; await refresh(); toast({ message: 'Undone' }); placeToast(); } } });
+    const el = [...document.querySelectorAll('.toast')].pop(); if (el) el.dataset.ntForever = ''; placeToast(); gt = setTimeout(done, 7000);
+    return refresh();
+  };
   ctx.run = async (p, o = {}) => { await ctx.ensure(); let r; const rf = () => refresh(o.noSheet ? { sheet: false } : {});
     try { r = await p; } catch (e) { console.error(e); await rf(); say(e && e.code === 'locked' ? 'Unlock your locked notes first.' : 'Something went wrong. Nothing was changed.', null, { kind: 'error' }); return null; }
     await pause(); await rf(); if (!r) { const w = engine.lastWhy(); if (w && !o.quiet) say(w, null, { kind: 'error' }); return null; } if (r.msg && !o.silent) say(r.msg, r.undo); for (const x of engine.takeAutoResults()) if (x && x.msg) say(x.msg, x.undo); return r; };

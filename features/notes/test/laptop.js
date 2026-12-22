@@ -79,6 +79,10 @@ srv.listen(0, async () => {
       await p.click(`${lap} .nl-row:has-text("Picnic Sunday") [data-act^="nt.pick|"]`); await p.waitForSelector(`${lap} .ned .nfoot [data-act^="nt.unarchive|"]`); ok(tag + ' open from the archive', true);
       await p.click(`${lap} .ned .nfoot [data-act^="nt.del|"]`); await tab('deleted'); await p.waitForSelector(`${lap} .nl-row:has-text("Picnic Sunday")`); ok(tag + ' delete', true);
       await p.click(`${lap} [data-act^="nt.lapforever|"]`); await p.click(`${lap} [data-act^="nt.lapforever|"]`); await p.waitForTimeout(500); ok(tag + ' delete forever after two taps', (await p.locator(`${lap} .nl-row`).count()) === 0);
+      const back = `${lap} .nl-row:has-text("Picnic Sunday")`;
+      await p.click('.toast button:has-text("Undo")'); await p.waitForSelector(back); ok(tag + ' Undo brings it back', true);
+      await p.click(`${lap} [data-act="nt.lapempty"]`); await p.click(`${lap} [data-act="nt.lapempty"]`); await p.waitForTimeout(6000); ok(tag + ' Empty now: Undo is still there at 6 s', (await p.locator('.toast button:has-text("Undo")').count()) === 1 && (await p.locator(back).count()) === 0);
+      await p.mouse.move(2, 2); await p.waitForTimeout(2000); await tab('all'); await tab('deleted'); ok(tag + ' Empty now: gone after 7 s', (await p.locator('.toast button:has-text("Undo")').count()) === 0 && (await p.locator(`${lap} .nl-row`).count()) === 0);
       await tab('templates'); await p.click(`${lap} [data-act="nt.tpl|s|0"]`); await p.waitForSelector(`${lap} .ned .nt-items li`); ok(tag + ' use a starter', true);
       await menuItem('Save as a template'); await tab('templates'); await p.click(`${lap} [data-act^="nt.laptpldel|"] >> nth=0`); await p.waitForTimeout(400); ok(tag + ' delete a template', true);
       await p.keyboard.press('Control+Comma'); await p.waitForSelector(sheet); ok(tag + ' Ctrl and comma opens settings', /Notes settings/.test(await p.textContent(`${sheet} h3`))); await close();

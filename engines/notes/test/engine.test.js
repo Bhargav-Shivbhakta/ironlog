@@ -16,7 +16,8 @@ test('deleting goes to the Bin for 30 days; Restore brings back the items too; D
   const { notes: n, clock } = await device(); const r = await n.newList({ title: 'Old', items: ['a', 'b', 'c'] }), id = idOf(r, n);
   await n.remove(id); assert.equal(n.heads().length, 0); assert.equal(n.bin().length, 1); assert.equal(n.bin()[0].items, 3); assert.ok(n.bin()[0].left <= 30);
   assert.equal(n.search('a b c').length, 0, 'not searchable while deleted'); assert.ok(await n.restore(id)); assert.equal(n.itemsOf(id).length, 3); assert.equal(n.heads().length, 1);
-  await n.remove(id); assert.ok(await n.purge(id)); assert.equal(n.bin().length, 0); void clock;
+  await n.remove(id); n.hold([id], true); assert.equal(n.bin().length, 0); assert.equal(n.counts().bin, 0); n.hold([id], false); assert.equal(n.bin().length, 1);
+  assert.ok(await n.purge(id)); assert.equal(n.bin().length, 0); void clock;
 });
 test('a note keeps its text; two lines become two items when it turns into a list and back', async () => {
   const { notes: n } = await device(); const r = await n.newList({ title: 'Ideas', type: 'note', html: '<div>one</div><div>two</div>' }), id = idOf(r, n);

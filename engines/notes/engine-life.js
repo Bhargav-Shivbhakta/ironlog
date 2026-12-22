@@ -60,7 +60,9 @@ export function createLife(c, api) {
     remove: (id) => change(async () => { const h = guard(id); if (!h) return false; const its = itemsOf(id); await delMany([h, ...its]); c.idxRemoveIf(h, true); return '"' + h.title + '" deleted'; }),
     restore: (id) => change(async () => { const h = S.recs.get(id); if (!h || !h.deleted) return false; const its = [...S.recs.values()].filter((r) => r.type === 'item' && r.listId === id && r.deleted && msOf(r.updatedAt || 0) >= msOf(h.updatedAt || 0) - 5000); await undelMany([h, ...its]); return '"' + h.title + '" is back'; }),
     purge: (id) => change(async () => { const h = S.recs.get(id); if (!h || !h.deleted) return false; const its = [...S.recs.values()].filter((r) => r.type === 'item' && r.listId === id); await c.io.run([h, ...its].map((rec) => ({ op: 'hardDelete', rec }))); for (const r of [h, ...its]) S.recs.delete(r.id); c.reindex(); return 'Deleted for good'; }),
-    bin: () => binRows([...S.recs.values()], nowMs()).map((h) => ({ ...h, left: binDaysLeft(h, nowMs()), items: [...S.recs.values()].filter((r) => r.type === 'item' && r.listId === h.id).length })),
+    // held: on the way out (the 7 s Undo after Delete forever), so no list or count shows it
+    hold: (ids, on) => { for (const id of ids) if (on) S.held.add(id); else S.held.delete(id); },
+    bin: () => binRows([...S.recs.values()], nowMs()).filter((h) => !S.held.has(h.id)).map((h) => ({ ...h, left: binDaysLeft(h, nowMs()), items: [...S.recs.values()].filter((r) => r.type === 'item' && r.listId === h.id).length })),
     archived: () => liveHeads().filter((h) => h.archived && !h.template),
     // weekly reset and its catch-up: every list with a repeat whose time has passed is unticked (once), and gets its next due date
     applyResets: () => change(async () => {

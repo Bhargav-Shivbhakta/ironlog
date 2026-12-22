@@ -25,7 +25,7 @@ export function createNotes(deps) {
   if (!d.circleClient && d.call) { let p = null; d.circleClient = new Proxy({}, { get: (_, k) => (a) => (p || (p = import('./adapters.js').then((m) => m.createCircleClient({ call: d.call })))).then((cl) => cl[k](a)) }); }
   const { store, bus } = d, today = d.today, nowMin = d.nowMin || (() => 0), nowMs = d.nowMs || Date.now, me = () => (typeof d.me === 'function' ? d.me() : d.me);
   const emit = (t, x) => { try { return bus && bus.emit(t, x); } catch { return null; } };
-  const S = { recs: new Map(), items: new Map(), settings: { ...DEFAULTS }, loaded: false, why: '', plain: new Map(), vault: null, dek: null, dekRaw: null, lockedAt: 0, circles: [] };
+  const S = { recs: new Map(), items: new Map(), settings: { ...DEFAULTS }, loaded: false, why: '', plain: new Map(), vault: null, dek: null, dekRaw: null, lockedAt: 0, circles: [], held: new Set() };
   const io = createIO({ store, circles: d.circles }), idx = createIndex(), c = { S, store, bus, d, io, idx, today, nowMin, nowMs, me, emit, KIND };
   const ids = d.ids || ((p) => M.newId(p, nowMs())), people = () => (d.people ? d.people() : []);
   Object.assign(c, { ids, people });

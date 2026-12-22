@@ -73,7 +73,7 @@ export function makeActs(ctx) {
     'nt.duedate.chg': (v, t) => ctx.run(E.setDue(v, t.value || null)), 'nt.rem': (v) => { const [l, r] = P(v); return ctx.run(E.setRemind(l, r)); },
     'nt.pin': (v, t) => ctx.run(E.setPin(v, t.checked)),
     'nt.del': async (v) => { const r = await ctx.run(E.remove(v)); if (r && sh() && sh().type === 'note') ctx.closeSheet(); },
-    'nt.restore': (v) => ctx.run(E.restore(v)), 'nt.forever': async (v) => { const S = sh(); if (S.confirm !== v) return show('all', { ...S, confirm: v }); await ctx.run(E.purge(v)); await show('all', { ...S, confirm: null }); },
+    'nt.restore': (v) => ctx.run(E.restore(v)), 'nt.forever': async (v) => { const S = sh(); if (S.confirm !== v) return show('all', { ...S, confirm: v }); await show('all', { ...S, confirm: null }); await ctx.forever([v]); },
     'nt.unconfirm': () => show('all', { ...sh(), confirm: null }),
     'nt.tag': async (v, t) => { const q = t.querySelector('[name="q"]'), x = q.value; q.value = ''; if (x.trim()) await ctx.run(E.addTag(v, x)); },
     'nt.untag': (v) => { const [l, g] = P(v); return ctx.run(E.removeTag(l, g)); }, 'nt.tagsug': (v) => { const [l, g] = P(v); return ctx.run(E.addTag(l, g)); },
