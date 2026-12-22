@@ -1,0 +1,61 @@
+$ node tools/test/launch/a17-tokens.js today --verbose
+info today: 446 kit tokens; 59 files scanned
+info today: var(--x) names not in design/tokens.css (app-local or kit-component vars; check they map to a token): td-side r glass-bar glass-pill glass-pill-ring glass-pill-2 tp-pad tp-bottom row-min side-label
+  36	features/today/today.css
+  7	features/today/today-settings.css
+  2	features/today/settings-look.js
+  2	features/today/today-overlays.css
+  1	features/today/settings-account.js
+  1	features/today/settings.js
+  features/today/settings-account.js:110 colour: color: #fff
+  features/today/settings-look.js:57 colour: color: color-mix(in srgb,var(--color-accent-ink),$
+  features/today/settings-look.js:66 easing: animation: hub-drift 36s ease-in-out infinite
+  features/today/settings.js:43 colour: background: hsl($
+  features/today/today-overlays.css:11 shadow: box-shadow: var(--shadow-2),0 0 0 1px var(--color-line)
+  features/today/today-overlays.css:55 shadow: box-shadow: 0 0 0 2px var(--color-accent-ink)
+  features/today/today-settings.css:15 shadow: box-shadow: inset 0 0 0 2px var(--color-accent-ink)
+  features/today/today-settings.css:33 shadow: box-shadow: inset 0 0 0 2px var(--color-accent-ink)
+  features/today/today-settings.css:46 colour: background: color-mix(in srgb,var(--color-accent) 25%,var(--color-fill
+  features/today/today-settings.css:47 colour: background: color-mix(in srgb,var(--color-accent) 50%,var(--color-fill
+  features/today/today-settings.css:48 colour: background: color-mix(in srgb,var(--color-accent) 75%,var(--color-fill
+  features/today/today-settings.css:73 colour: fill: color-mix(in srgb,var(--color-accent) 16%,transparent)
+  features/today/today-settings.css:79 colour: fill: color-mix(in srgb,var(--color-accent) 30%,transparent)
+  features/today/today.css:106 radius: border-radius: 22px
+  features/today/today.css:122 shadow: box-shadow: inset 0 0 0 2px var(--c)
+  features/today/today.css:128 shadow: box-shadow: inset 0 0 0 5px var(--c)
+  features/today/today.css:129 easing: animation: halo 2.6s ease-out infinite
+  features/today/today.css:135 radius: border-radius: 3px
+  features/today/today.css:136 radius: border-radius: 3px
+  features/today/today.css:139 radius: border-radius: 30px
+  features/today/today.css:156 radius: border-radius: 2px
+  features/today/today.css:157 radius: border-radius: 2px
+  features/today/today.css:191 radius: border-radius: 3px
+  features/today/today.css:192 radius: border-radius: 3px
+  features/today/today.css:194 shadow: box-shadow: 0 1px 0 var(--color-sky-shade-soft)
+  features/today/today.css:194 duration: transition: opacity .25s,transform .25s
+  features/today/today.css:206 radius: border-radius: 28px
+  features/today/today.css:221 radius: border-radius: 22px
+  features/today/today.css:248 radius: border-radius: 28px 28px 0 0
+  features/today/today.css:266 radius: border-radius: 16px
+  features/today/today.css:267 shadow: box-shadow: inset 0 0 0 2px var(--color-accent-ink)
+  features/today/today.css:273 radius: border-radius: 3px
+  features/today/today.css:293 radius: border-radius: 22px
+  features/today/today.css:293 duration: transition: background .2s
+  features/today/today.css:294 colour: background: color-mix(in srgb,var(--color-ink) 9%,transparent)
+  features/today/today.css:297 duration: transition: opacity .2s,width .2s
+  features/today/today.css:299 shadow: box-shadow: 0 0 0 1px var(--color-sky-shade)
+  features/today/today.css:300 radius: border-radius: 24px
+  features/today/today.css:303 duration: transition: opacity .2s
+  features/today/today.css:315 colour: background: linear-gradient(180deg,color-mix(in srgb,var(--color-accen
+  features/today/today.css:315 radius: border-radius: 8px
+  features/today/today.css:320 radius: border-radius: 14px
+  features/today/today.css:328 shadow: box-shadow: var(--shadow-1),0 0 0 1px var(--color-line-strong)
+  features/today/today.css:342 shadow: box-shadow: var(--look-card-shadow),0 0 0 1px var(--color-line-strong)
+  features/today/today.css:356 radius: border-radius: 28px
+  features/today/today.css:358 radius: border-radius: 22px
+  features/today/today.css:417 radius: border-radius: 4px
+  features/today/today.css:419 radius: border-radius: 999px
+  features/today/today.css:439 radius: border-radius: 16px
+FAIL today: hand-written design values 49 {"colour":10,"easing":2,"shadow":11,"radius":22,"duration":4}
+
+
