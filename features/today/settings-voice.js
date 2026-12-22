@@ -126,7 +126,7 @@ export function openVoiceSheet(ctx) {
     `<label class="set-field"><span>Or type a command</span><input class="input" data-cmd data-enter="v.typed" autocomplete="off" placeholder="Open Diet"></label>` + button('v.typed', 'Run') +
     head('Things you can say') + list(EXAMPLES.map((e) => info(e)).join('')) + note('Your browser turns speech into text.');
   }, async (k, v, el, s) => {
-    if (k === 'v.free') { const hub = await ctx.hub(); await hub.ai.set(el.checked); return true; }
+    if (k === 'v.free') { const hub = await ctx.hub(), ai = await import('./settings-ai.js'); if (el.checked) { await s.close(true); await ai.consentScreen(ctx); return false; } await ai.setAi(ctx.identity, hub, false); return true; }
     if (k === 'v.wake') { P.set('voice', el.checked ? '1' : '0'); syncVoice(ctx); }
     else if (k === 'v.talk') { await s.close(true); talk(ctx); return false; }
     else if (k === 'v.typed') { const q = s.el.querySelector('[data-cmd]').value.trim(); if (!q) return false; await s.close(true); await run(q, ctx); return false; }

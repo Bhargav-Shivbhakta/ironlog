@@ -3,26 +3,40 @@ import { ic, esc, say, formSheet, head, list, sw, button, note, info } from './s
 import { isPaused, pauseSharing } from './pause.js';
 import { NAMED, avatarColour, readColours, writeColour, keepColours } from './settings-colours.js';
 import { BRAND } from '../../core/brand.js';
+import { accountBlock, accountAct } from '../../doors/account.js';
+import { createDataRights } from './data-rights.js';
 
 const COLOURS = NAMED;
 const HOUSEHOLD_MAX = 2;       // functions/config/sharing.js LIMITS.household
 const WHY = { 'not-found': 'That code was not found.', 'permission-denied': 'That is not allowed.', 'resource-exhausted': 'Too many tries. Wait a while.', unavailable: 'No connection. Try again when you are online.', 'deadline-exceeded': 'No answer. Try again.', 'failed-precondition': 'That cannot be done right now.', 'invalid-argument': 'Check what you typed.' };
 const why = (e) => new Error(WHY[String(e?.code || '').replace('functions/', '')] || 'That did not work. Try again.');
 
+// only the person can cancel a plan bought in Apple's or Google's store (functions/data-rights/deletion.js storeSubscription)
+const STORE_PLAN = 'A plan bought in the App Store or Google Play is not cancelled by deleting. Cancel it in your store account under Subscriptions.';
+
 function account(ctx) {
   const me = () => ctx.identity.me() || {};
-  let sure = false, mine = null, deleting = false, runAt = null;
+  let sure = false, everywhere = false, mine = null, deleting = false, runAt = null, storeSub = false;
+  const rights = createDataRights(ctx);
   const load = async () => { const hub = await ctx.hub(), c = await readColours(hub.store, ctx.identity); mine = c.mine;
     if (runAt === null) { const r = await hub.store.system?.getDoc(`users/${me().uid}/account/deletion`).catch(() => null); runAt = r && r.status === 'pending' ? r.runAt : 0; }
+    await rights.load(hub);
     return hub; };
   return formSheet('Account', async () => (await load(), '') + `<label class="set-field"><span>Your name</span><input class="input" data-name data-enter="a.name" maxlength="40" value="${esc(me().displayName || '')}" autocomplete="name"></label>` +
     button('a.name', 'Save name') + head('Your colour') +
     `<div class="chips" role="radiogroup" aria-label="Your colour">${COLOURS.map(([n, c]) => `<button type="button" class="chip" role="radio" aria-checked="${mine === c}" data-act="a.colour|${n}"><span aria-hidden="true" style="width:14px;height:14px;border-radius:50%;background:${c};display:inline-block"></span>${n[0].toUpperCase() + n.slice(1)}</button>`).join('')}</div>` +
     (sure ? note(`Sign out of ${BRAND.name} on this device?`) + button('a.signout', 'Yes, sign out', 'btn--danger') + button('a.no', 'Stay signed in', 'btn--neutral') : button('a.ask', 'Sign out', 'btn--danger')) +
-    head('Delete account') + (runAt ? note(`Your account and its data are deleted on ${new Date(runAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}.`) + button('a.undelete', 'Keep my account', 'btn--primary')
-      : deleting ? note('Everything of yours is deleted after 14 days. You can stop it until then.') + button('a.delete', 'Yes, delete my account', 'btn--danger') + button('a.keepaccount', 'Keep it', 'btn--neutral') : button('a.askdelete', 'Delete account', 'btn--neutral')),
+    accountBlock({ identity: ctx.identity, sure: everywhere }) + rights.exportBlock() +
+    head('Delete account') + (runAt ? (storeSub ? note(STORE_PLAN) : '') + note(`Your account and its data are deleted on ${new Date(runAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}.`) + button('a.undelete', 'Keep my account', 'btn--primary')
+      : deleting ? note('Everything of yours is deleted after 14 days. You can stop it until then.') + note(STORE_PLAN) + button('a.delete', 'Yes, delete my account', 'btn--danger') + button('a.keepaccount', 'Keep it', 'btn--neutral') : button('a.askdelete', 'Delete account', 'btn--neutral')),
   async (k, v, el, s) => {
-    if (k === 'a.name') { const n = s.el.querySelector('[data-name]').value.trim(); if (!n) { say('Type a name first.', null, 'error'); return false; } const was = me().displayName; await ctx.setProfile({ displayName: n }); say('Name saved', was && was !== n ? async () => { await ctx.setProfile({ displayName: was }); s.draw(); } : null); }
+    if (k.startsWith('acc.')) {
+      const r = await accountAct(k, { identity: ctx.identity, signOut: async () => { await s.close(true); await ctx.signOut(); } });
+      if (r?.signedOut) return false;
+      everywhere = !!r?.sure; if (r?.said) say(r.said);
+    }
+    else if (k === 'a.export') await rights.requestExport();
+    else if (k === 'a.name') { const n = s.el.querySelector('[data-name]').value.trim(); if (!n) { say('Type a name first.', null, 'error'); return false; } const was = me().displayName; await ctx.setProfile({ displayName: n }); say('Name saved', was && was !== n ? async () => { await ctx.setProfile({ displayName: was }); s.draw(); } : null); }
     else if (k === 'a.colour') { const hub = await load(), was = mine, wasName = me().color;
       const put = async (hex, name) => { await writeColour(hub.store, me().uid, hex); await ctx.setProfile({ color: name }); keepColours(await readColours(hub.store, ctx.identity), !!ctx.people?.viewing); };
       await put(NAMED.find((x) => x[0] === v)[1], v); say('Colour saved', async () => { await put(was, wasName || NAMED.find((x) => x[1] === was)?.[0] || 'blue'); s.draw(); }); }
@@ -30,7 +44,7 @@ function account(ctx) {
     else if (k === 'a.askdelete') deleting = true; else if (k === 'a.keepaccount') deleting = false;
     else if (k === 'a.delete' || k === 'a.undelete') {
       try {
-        if (k === 'a.delete') { const r = await ctx.identity.requestDeletion(); runAt = r?.runAt || 0; say(r?.activeSubscription ? 'Cancel your store plan too' : 'Account set to delete'); }
+        if (k === 'a.delete') { const r = await ctx.identity.requestDeletion(); runAt = r?.runAt || 0; storeSub = !!r?.storeSubscription; say(storeSub ? 'Cancel your store plan too' : 'Account set to delete'); }
         else { await ctx.identity.cancelDeletion(); runAt = 0; say('Your account stays'); }
       } catch (e) { throw /oldHubInUse/.test(String(e?.code || e?.message)) ? new Error('This sign-in still holds your old Hub. It cannot be deleted until the old Hub is retired.') : why(e); }
       deleting = false;

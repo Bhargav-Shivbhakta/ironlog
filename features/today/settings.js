@@ -4,6 +4,10 @@ import { ic, esc, say, formSheet, head, list, seg, sw, button, note, info } from
 import * as P from './settings-prefs.js';
 import { TINTS, PALETTES, WALLPAPERS, tintName, tintMode, glassOf, GLASS_DEFAULT } from './settings-look.js';
 import { BRAND } from '../../core/brand.js';
+import { legalUrl } from '../../doors/signin.js';
+
+export const LEGAL = [['privacy', 'Privacy policy'], ['terms', 'Terms'], ['health-disclaimer', 'Health disclaimer'], ['cookies', 'Cookies and storage'], ['refunds', 'Refunds'], ['accessibility', 'Accessibility']];
+const legalRows = () => LEGAL.map(([f, t]) => `<li><a class="row" href="${esc(legalUrl(f))}" target="_blank" rel="noopener"><span class="row-text"><span class="row-title">${t}</span></span>${ic('chevron-right', 'icon--s chev')}</a></li>`).join('');
 
 export function settingsView({ name, partnerName, switchOn = false, showing = name }) {
   const row = (icon, title, sub, app, act) => `<li><button type="button" class="row" data-app="${app}" data-act="${act}"><span class="row-lead">${ic(icon, 'icon--s')}</span><span class="row-text"><span class="row-title">${esc(title)}</span>${sub ? `<span class="row-sub">${esc(sub)}</span>` : ''}</span>${ic('chevron-right', 'icon--s chev')}</button></li>`;
@@ -16,7 +20,7 @@ export function settingsView({ name, partnerName, switchOn = false, showing = na
     `<p class="list-head">Today</p>` + list(row('image', 'Banner', '', 'diet', 'banner.menu') + row('cloud-sun', 'Weather', '', 'today', 'weather.open') + row('layout-grid', 'Edit Today', '', 'grocery', 'you.edit') +
       `<li><label class="row" data-app="schedule"><span class="row-lead">${ic('calendar-clock', 'icon--s')}</span><span class="row-text"><span class="row-title">Scroll Schedule to now</span></span><input type="checkbox" class="toggle" role="switch" data-act="set.autoscroll" aria-label="Scroll Schedule to now"${P.get('autoscroll') === '1' ? ' checked' : ''}></label></li>`) +
     `<p class="list-head">General</p>` + list(row('palette', 'Display and text', theme, 'chores', 'set.display') + row('droplet', 'Colours', '', 'chores', 'set.colours') + row('image', 'Wallpaper', paper, 'schedule', 'set.wallpaper') + row('zap', 'Automations', '', 'training', 'set.automations') + row('bell', 'Notifications', '', 'todo', 'set.notify') +
-      row('mic', 'Voice', '', 'skin', 'set.voice') + row('layout-grid', 'App icons', '', 'pledge', 'set.icons') + row('download', 'Install app', '', 'budget', 'set.install') + row('info', 'About and licences', '', 'calendar', 'set.about'));
+      row('mic', 'Voice', '', 'skin', 'set.voice') + row('sparkles', 'AI help', '', 'skin', 'set.ai') + row('chart-column', 'Insights', '', 'training', 'set.insights') + row('layout-grid', 'App icons', '', 'pledge', 'set.icons') + row('download', 'Install app', '', 'budget', 'set.install') + row('info', 'About and licences', '', 'calendar', 'set.about'));
 }
 
 // Undo for the choices that throw something away: puts the named device settings back as they were
@@ -67,7 +71,7 @@ function displaySheet(ctx) {
 }
 
 // ----- wallpaper (behind Today, Apps, Search and Settings; each app keeps its own look) -----
-function photo(file, max = 1600, limit = 850000) {
+export function photo(file, max = 1600, limit = 850000) {
   return new Promise((ok, no) => {
     const url = URL.createObjectURL(file), img = new Image();
     img.onload = () => {
@@ -141,7 +145,7 @@ function installSheet() {
 }
 
 function aboutSheet() {
-  return formSheet('About and licences', () => list(info(BRAND.name, 'Daily apps for your household.') + info('Inter', 'Font. SIL Open Font License 1.1.') + info('Newsreader', 'Font. SIL Open Font License 1.1.') + info('Lucide', 'Icons. ISC License.') + info('Tabler Icons', 'Icons. MIT License, Copyright (c) 2020-2026 Paweł Kuna.') + info('Firebase SDK', 'Apache License 2.0.')), () => false);
+  return formSheet('About and licences', () => list(info(BRAND.name, 'Daily apps for your household.') + info('Inter', 'Font. SIL Open Font License 1.1.') + info('Newsreader', 'Font. SIL Open Font License 1.1.') + info('Lucide', 'Icons. ISC License.') + info('Tabler Icons', 'Icons. MIT License, Copyright (c) 2020-2026 Paweł Kuna.') + info('Firebase SDK', 'Apache License 2.0.')) + head('Legal') + list(legalRows()), () => false);
 }
 
 export async function openSetting(name, ctx) {
@@ -154,6 +158,9 @@ export async function openSetting(name, ctx) {
   if (ctx.people?.viewing && (name === 'automations' || name === 'notify')) return say('Go back to your own day to change this.');     // these are the other person's own
   if (name === 'account' || name === 'sharing' || name === 'person') return (await import('./settings-account.js')).open(name, ctx);
   if (name === 'automations') return (await import('./settings-automations.js')).open(ctx);
+  if (name === 'ai') return (await import('./settings-ai.js')).openAiSheet(ctx);
+  if (name === 'ai-consent') return (await import('./settings-ai.js')).consentScreen(ctx);
+  if (name === 'insights') return ctx.open('insights');
   if (name === 'voice') return (await import('./settings-voice.js')).openVoiceSheet(ctx);
   if (name === 'notify') {
     const hub = await ctx.hub(), [engine, ui] = await Promise.all([hub.notify(), import('../notify/sheet.js')]);

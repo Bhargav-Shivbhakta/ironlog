@@ -60,6 +60,8 @@ export function buildCss(look = {}) {
     const g = glassOf(look.glass), panel = mix(g.base, '#ffffff', 0.08);
     out.push(`${R}{${surfaces({ bg: g.base, surface: panel, soft: mix(g.base, '#ffffff', 0.09), line: mix(g.base, '#ffffff', 0.2), ink: '#ffffff', ink2: '#e2e2ea', ink3: '#c6c6d2' })}}`);
     out.push(`${R}{--app-today-accent:${g.gold};--app-today-graphic:${g.gold};--app-today-ink:${g.gold};--app-today-button:${g.gold};--app-today-on-button:#000000;--app-today-on-accent:#000000;--app-today-hover:${mix(g.gold, '#ffffff', 0.1)};--app-today-pressed:${mix(g.gold, '#ffffff', 0.2)};--app-today-soft:${mix(g.base, g.gold, 0.18)}}`);
+    // the tab bar sits over whatever scrolls under it: its labels need a solid ground (LAUNCH A5: "Apps" 4.37 and "Profile" 3.99 to 1 on glass)
+    out.push(`${R} .shell .hn-bar{--color-surface:${panel};background:${panel}}`);
     out.push(`${R} .shell :is(.btn--plain,.btn--secondary){color:color-mix(in srgb,var(--color-accent-ink),#fff 30%)}`);     // an app's own accent is too dim as small text on glass
     if (!wp) out.push(`${HUB} body{background:radial-gradient(900px 600px at 12% 8%,${g.c1} 0%,transparent 62%),radial-gradient(1100px 760px at 95% 100%,${g.c2} 0%,transparent 62%),${g.base};background-attachment:fixed}${HUB} .shell{background:transparent}`);
     if (!look.solid) out.push(`${R} .shell{--color-surface:rgba(255,255,255,${g.op / 100});--color-raised:rgba(255,255,255,${(g.op + 5) / 100})}${R} .shell :is(.widget,.card,.list){-webkit-backdrop-filter:blur(${g.blur}px);backdrop-filter:blur(${g.blur}px)}`);

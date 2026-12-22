@@ -9,6 +9,15 @@ export function shuffle(b, rnd = Math.random) {
   const pool = b.pool.length ? b.pool : LIGHTS.map((l) => l[0]), others = pool.filter((k) => k !== b.pick), list = others.length ? others : pool;
   return list[Math.floor(rnd() * list.length)];
 }
+// the person's own banner pictures (kind `photos`, album `banner`) sit in the same pool as the skies, as `own:<id>`
+export const isOwn = (k) => String(k || '').startsWith('own:');
+export async function paintSky(root, light, getHub) {
+  const skies = [...root.querySelectorAll('.shell > .sky')];
+  if (!isOwn(light)) { for (const el of skies) el.querySelectorAll('canvas[data-sky]').forEach((c) => { if (light) c.dataset.sky = light; }); return; }
+  const hub = await getHub(), r = await hub.store.get({ kind: 'photos', id: light.slice(4) }).catch(() => null);
+  if (!r || r.deleted || !/^data:image\//.test(r.src || '')) return;
+  for (const el of skies) { el.style.background = `url("${r.src}") center/cover`; el.querySelectorAll('canvas').forEach((c) => { c.hidden = true; }); }
+}
 let opened = false;
 // which light to draw now, or null to follow the time of day
 export function skyFor({ date, now = Date.now() }) {

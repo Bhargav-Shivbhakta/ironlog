@@ -11,7 +11,7 @@ test('23 kinds, each registered with title, app and icon, and all three sizes', 
 });
 test('every kind has a settings list, and the lists are well formed', () => {
   assert.deepEqual(Object.keys(WIDGET_SETTINGS).sort(), Object.keys(KINDS).sort());
-  for (const [k, l] of Object.entries(WIDGET_SETTINGS)) for (const s of l) assert.ok(Array.isArray(s) && typeof s[0] === 'string' && s.length <= 2, k);
+  for (const [k, l] of Object.entries(WIDGET_SETTINGS)) for (const s of l) assert.ok(Array.isArray(s) && typeof s[0] === 'string' && (s.length <= 2 || typeof s[2] === 'boolean'), k);                 // a third item: a switch that starts off
 });
 test('layouts and presets only name known kinds; suggestions too', () => {
   for (const P of PRESETS) for (const k of P.order) assert.ok(KINDS[k], k);

@@ -17,8 +17,9 @@ const VPS = arg('vp', 'phone,laptop').split(','), LINK = { slow4g: { bps: 1.6e6,
 const STUB = fs.readFileSync(path.join(REPO, 'tools/test/fbstub.js'), 'utf8');
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 const gz = (b) => zlib.gzipSync(b, { level: 6 }).length, med = (a) => { a = a.filter((x) => x != null).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : null; };
-const DOORS = ['today', 'training', 'diet', 'todo', 'schedule', 'grocery', 'budget', 'skin', 'chores', 'pledge', 'water', 'clock'];
-const QUERY = arg('query', 'seed=0'), pageOf = (d) => (d === 'today' ? 'app/index.html' : `app/${d}/index.html`) + (QUERY ? '?' + QUERY : '');   // default seed=0: no sample data written (what a shipped door does); --query '' seeds it, which measures the seeding
+const DOORS = ['today', 'training', 'diet', 'todo', 'schedule', 'grocery', 'budget', 'skin', 'chores', 'pledge', 'water', 'clock', 'notes', 'calendar'];
+const ROUTE = ['notes', 'calendar'];     // screens of the Today door, not folders of their own
+const QUERY = arg('query', 'seed=0'), pageOf = (d) => (d === 'today' || ROUTE.includes(d) ? 'app/index.html' : `app/${d}/index.html`) + (QUERY ? '?' + QUERY : '') + (ROUTE.includes(d) ? '#' + d : '');   // default seed=0: no sample data written (what a shipped door does); --query '' seeds it, which measures the seeding
 // Outside scripts (ESTIMATED bytes): Google Fonts stylesheet only, the doors load no other outside code.
 const INIT = `(()=>{window.__lt=[];window.__ev=[];window.__loaf=[];window.__snap=0;window.__ready=0;window.__content=0;window.__paint={};
  try{const mo=new MutationObserver(()=>{if(!__content&&document.querySelector('.widget[data-state="ready"]')){__content=Math.round(performance.now());mo.disconnect()}});document.addEventListener('DOMContentLoaded',()=>mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-state']}))}catch(e){}
@@ -112,7 +113,7 @@ async function jobs(_b, vp) {
 const sec = (n) => (n == null ? '-' : (n / 1000).toFixed(2)), kb = (n) => (n / 1024).toFixed(0);
 (async () => {
   const b = await chromium.launch(), res = [], tap = [];
-  for (const vp of VPS) for (const d of DOORS) { if (ONLY && !ONLY.includes(d)) continue; if (!fs.existsSync(path.join(ROOT, pageOf(d).split('?')[0]))) continue;
+  for (const vp of VPS) for (const d of DOORS) { if (ONLY && !ONLY.includes(d)) continue; if (!fs.existsSync(path.join(ROOT, pageOf(d).split(/[?#]/)[0]))) continue;
     const r = await door(b, d, vp); res.push(r); process.stderr.write(`${d} ${vp} cold ready ${sec(r.cold.readyMs)} warm ${sec(r.warm.readyMs)}\n`); }
   if (JOBS) for (const vp of ['phone']) tap.push(...(await jobs(b, vp)));
   await b.close();

@@ -1,0 +1,68 @@
+// The settings round: one dedupe (A16), AI consent reaches the server, the date of birth prompt's call, Insights and Photos numbers,
+// and what may ring. Made-up data only.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { without, unique, titleKey } from './dedupe.js';
+import { model, cardsHTML } from './day-cards.js';
+import { setAi, aiAllowed } from './settings-ai.js';
+import { view, mods } from './insights-model.js';
+import * as Ph from './photos-model.js';
+import { mayRing } from './alarm-watch.js';
+import { createIdentity } from '../../core/identity/identity.js';
+
+test('a chore and the block linked to it are listed once, never twice and never in two cards', () => {
+  const d = { today: '2026-03-04', me: 'a', hour: 8, nowMin: 480, tasks: [], bills: [], chores: [{ id: 'c1', title: 'Clean the fridge', late: 2, who: 'a' }],
+    blocks: [{ id: 'b1', title: 'Clean the fridge', link: {}, startHM: '18:00', done: false }], free: [], workouts: [], history: [], samples: [], state: { onboarded: true }, partner: null, partnerName: '' };
+  const html = cardsHTML(model(d)).join('');
+  assert.equal(html.split('<b>Clean the fridge</b>').length - 1, 1);
+  assert.equal(titleKey('Pay  Rent'), titleKey('rent'));
+  assert.deepEqual(without([{ kind: 'chore', id: 'c1', title: 'X' }], [{ kind: 'block', id: 'b1', title: 'x ' }]), []);
+  assert.equal(unique([{ kind: 'a', id: 1, title: 'Y' }, { kind: 'b', id: 2, title: 'y' }]).length, 1);
+  assert.doesNotMatch(cardsHTML(model({ ...d, state: {} })).join(''), /Skip any of them/);
+});
+
+test('turning AI on writes the consent on the server first; a refusal leaves the device off', async () => {
+  const calls = []; let device = false;
+  const hub = { ai: { set: async (v) => { device = v; }, load: async () => device }, store: { system: { getDoc: async () => ({ ai: calls.at(-1)?.[1].ai === true }) } } };
+  const identity = createIdentity({ auth: { onChange: () => () => {}, refresh: async () => {} }, functions: { call: async (n, p) => { calls.push([n, p]); return {}; } }, store: {}, bus: { emit() {} } });
+  identity.me = () => ({ uid: 'u1' });
+  await setAi(identity, hub, true); assert.deepEqual(calls, [['setConsent', { ai: true }]]); assert.equal(device, true); assert.equal(await aiAllowed(identity, hub), true);
+  await setAi(identity, hub, false); assert.deepEqual(calls[1], ['setConsent', { ai: false }]); assert.equal(await aiAllowed(identity, hub), false);
+  await assert.rejects(setAi({ setAiConsent: async () => { throw Object.assign(new Error('x'), { code: 'functions/unavailable' }); } }, hub, true), /No connection/);
+  assert.equal(device, false);
+});
+
+test('an account without an age band needs one; confirming sends the date and the four agreements to completeSignup', async () => {
+  const calls = []; let profile = { displayName: 'A' }, tell;
+  const identity = createIdentity({ auth: { onChange: (cb) => { queueMicrotask(() => cb({ uid: 'u1' })); return () => {}; }, refresh: async () => {} },
+    functions: { call: async (n, p) => { calls.push([n, p]); tell({ ...profile, ageBand: '30-44' }); return {}; } }, store: { system: { watchDoc: (p, cb) => { tell = cb; queueMicrotask(() => cb(profile)); return () => {}; }, watchMembers: () => () => {} } }, bus: { emit() {} } });
+  await identity.ready; assert.equal(identity.needsAge(), true);
+  await assert.rejects(identity.confirmAge({ birthDate: '1990-01-02', accept: {} }), /consent/); assert.equal(calls.length, 0);
+  const accept = { terms: true, privacy: true, notMedical: true, healthData: true };
+  await identity.confirmAge({ birthDate: '1990-01-02', accept }); assert.deepEqual(calls, [['completeSignup', { birthDate: '1990-01-02', accept }]]); assert.equal(identity.needsAge(), false);
+});
+
+test('Insights: ticks out of what was due, per app; switching an app off leaves it out; no records, no score', () => {
+  const rec = { tasks: [{ due: '2026-03-02', done: true, completedOn: '2026-03-02' }, { due: '2026-03-03', done: false }], water: [{ date: '2026-03-03', sips: [{ ml: 1000 }] }],
+    chores: [{ id: 'c', freq: { type: 'daily' } }], choreLog: [{ choreId: 'c', date: '2026-03-02' }] };
+  const v = view(rec, { today: '2026-03-04', me: 'a', waterGoal: () => 2000 });
+  assert.deepEqual(v.apps.map((a) => [a.id, a.rate]), [['chores', 0.5], ['todo', 0.5], ['water', 0.5]]);
+  assert.equal(v.overall, 0.5); assert.equal(v.map.length, 84); assert.equal(v.weeks[0].score != null, true);
+  assert.deepEqual(view(rec, { today: '2026-03-04', me: 'a', off: ['water', 'chores'] }).apps.map((a) => a.id), ['todo']);
+  assert.equal(view({}, { today: '2026-03-04' }).overall, null);
+  assert.deepEqual(mods({ pledges: [{ start: '2026-03-01', days: [3], log: { '2026-03-04': true } }] }, {}).pledge.get('2026-03-04'), { done: 1, total: 1 });
+});
+
+test('Photos: a widget shows its own pictures; favourites, order and position follow its settings', () => {
+  const all = [{ id: '1', src: 's', at: 2 }, { id: '2', src: 's', at: 1, album: 'photos-1', fav: true }, { id: '3', src: 's', album: 'photos-2' }, { id: '4', src: 's', deleted: true }];
+  assert.deepEqual(Ph.albumOf(all, 'photos-1').map((p) => p.id), ['2', '1']);
+  assert.deepEqual(Ph.sequence(all.slice(0, 2), Ph.options({ Show: 'Favourites' })).map((p) => p.id), ['2']);
+  assert.equal(Ph.sequence([all[0]], Ph.options({ Show: 'Favourites' })).length, 1);
+  assert.equal(Ph.position({}, Ph.options({ 'When filling keep the': 'Top' })), '50% 0%');
+  assert.equal(Ph.step(0, -1, 3), 2);
+});
+
+test('the Clock is loaded for ringing only when something could ring', () => {
+  assert.equal(mayRing([], null), false); assert.equal(mayRing([{ on: false }], { timers: [{ run: false }] }), false);
+  assert.equal(mayRing([{ on: true }]), true); assert.equal(mayRing([], { timers: [{ run: true }] }), true); assert.equal(mayRing([], { focusLive: { phase: 'work' } }), true);
+});

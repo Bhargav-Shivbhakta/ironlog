@@ -17,7 +17,7 @@ export const WIDGET_SETTINGS={
  budget:[['Pace line'],['Top three categories'],['Who owes whom and Settle all'],['Add, Recent and Bills panel'],['Panel that opens first','Add|Recent|Bills'],['"Open Budget" link']],
  pledge:[['Which pledge','No sugar after 8 pm|Read 20 min'],['Week stamps'],['Prize line']],
  notes:[['Show','All|Notes|Lists'],['Order','Recent|A to Z|Created'],['Pinned first'],['Text size','Regular|Large'],['Columns','1|2'],['Formatting toolbar']],
- photos:[['Seconds per photo','5|10|30'],['Start playing on its own'],['Shuffle'],['Show','All|Favourites'],['Layout','Single|Grid'],['Photo fit','Fill|Fit'],['When filling keep the','Top|Centre|Bottom'],['Buttons','Always|On tap|Never'],['Show captions'],['Tap a photo to enlarge']],
+ photos:[['Seconds per photo','5|3|8|15'],['Start playing on its own',null,false],['Shuffle',null,false],['Show','All|Favourites'],['Layout','Single|Grid'],['Photo fit','Fill|Fit|Stretch'],['When filling keep the','Centre|Top|Bottom'],['Buttons','Always|On tap|Never'],['Show captions'],['Tap a photo to enlarge']],
  clock:[['Alarms shown','2|3|All'],['Focus minutes','15|25|50']],
  insights:[['Diet'],['Training'],['Water'],['To-Do'],['Chores'],['Schedule'],['Week score']],
  ticks:[['Show','Both of us|Just mine'],['Show untick events']],
