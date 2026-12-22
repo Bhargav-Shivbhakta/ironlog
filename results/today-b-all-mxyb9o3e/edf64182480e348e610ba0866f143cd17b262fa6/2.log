@@ -1,0 +1,41 @@
+$ node tools/test/today-new-persist.js && node tools/test/today-new-toast.js
+  ok   IndexedDB store meets the kv contract
+  ok   the door uses IndexedDB, not the memory fallback
+  ok   nothing is saved until the person changes the layout
+  ok   remove: Diet is gone (17 -> 16)
+  ok   remove shows a toast with Undo
+  ok   gallery: pick Photos shows a live preview
+  ok   add: a second Photos widget (photos-2) joins, first in order
+  ok   the layout and the added page are in IndexedDB (17 widgets, 1 extra page)
+  ok   after a reload the same widgets, order and pages come back (17 widgets, 7 pages)
+  ok   edit mode is not restored after a reload (it is a moment, not a setting)
+  ok   Undo starts empty after a reload
+  ok   tablet has its own (default) layout: Diet is there, the phone Photos copy is not
+  ok   back on the phone size: the saved phone layout again
+  ok   switching look keeps the layout
+  ok   a corrupt saved record falls back to the default layout
+  ok   JS errors: none
+all passed
+390 px
+  ok   toast "Widget removed" with Undo
+  ok   toast clear of tp-ind, tabbar-wrap (toast bottom 708, bars start 716)
+  ok   still there at 6 s (7 s with Undo)
+  ok   hovered: stays past 7 s
+  ok   after the pointer leaves it stays at least 1.5 s more
+  ok   then it goes
+  ok   the edit bar Undo brings the widget back
+  ok   the toast Undo brings it back and closes the toast
+  ok   JS errors: none
+1440 px
+  ok   toast "Widget removed" with Undo
+  ok   toast clear of  (toast bottom 876, bars start Infinity)
+  ok   still there at 6 s (7 s with Undo)
+  ok   hovered: stays past 7 s
+  ok   after the pointer leaves it stays at least 1.5 s more
+  ok   then it goes
+  ok   the edit bar Undo brings the widget back
+  ok   the toast Undo brings it back and closes the toast
+  ok   JS errors: none
+all passed
+
+

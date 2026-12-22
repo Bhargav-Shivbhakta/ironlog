@@ -1,0 +1,323 @@
+$ node tools/test/ui-check.js app/index.html --jobs tools/test/jobs/today-new.json --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(34) toast:PASS jobs:FAIL(5/13) js:PASS
+  warn overlap: clipped Today pages 1950>390
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: search finds what is inside an app (milk): locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: search finds an app by name: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(24) toast:PASS jobs:FAIL(5/13) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: search finds what is inside an app (milk): locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: search finds an app by name: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+precision 820 | overlap:WARN(7) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS jobs:FAIL(6/13) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Today pages 3720>744
+  warn overlap: clipped Diet widget, size M 340>340
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  ... 10 more targets
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: Apps: open Training, back to Today: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: search finds what is inside an app (milk): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: search finds an app by name: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+precision 820 +Larger | overlap:WARN(7) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS jobs:FAIL(6/13) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+  warn overlap: clipped Today pages 3720>744
+  warn overlap: clipped Diet widget, size M 340>340
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  ... 10 more targets
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: Apps: open Training, back to Today: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: search finds what is inside an app (milk): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: search finds an app by name: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+precision 1440 | overlap:PASS text13:PASS targets:FAIL(19) scroll:PASS tabbar:n/a contrast:PASS(78) toast:PASS jobs:FAIL(6/13) js:PASS
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  ... 9 more targets
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: Apps: open Training, back to Today: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: search finds what is inside an app (milk): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: search finds an app by name: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+precision 1440 +Larger | overlap:PASS text13:PASS targets:FAIL(19) scroll:PASS tabbar:n/a contrast:PASS(78) toast:PASS jobs:FAIL(6/13) js:PASS
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  ... 9 more targets
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: Apps: open Training, back to Today: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: search finds what is inside an app (milk): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: search finds an app by name: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(20) toast:PASS jobs:FAIL(5/13) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: search finds what is inside an app (milk): locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: search finds an app by name: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(20) toast:PASS jobs:FAIL(5/13) js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: search finds what is inside an app (milk): locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: search finds an app by name: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+almanac 820 | overlap:WARN(7) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(23) toast:PASS jobs:FAIL(6/13) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Today pages 3720>744
+  warn overlap: clipped Diet widget, size M 340>340
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  ... 10 more targets
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: Apps: open Training, back to Today: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: search finds what is inside an app (milk): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: search finds an app by name: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+almanac 820 +Larger | overlap:WARN(6) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(16) toast:PASS jobs:FAIL(6/13) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+  warn overlap: clipped Today pages 3720>744
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  ... 10 more targets
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: Apps: open Training, back to Today: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: search finds what is inside an app (milk): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: search finds an app by name: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+almanac 1440 | overlap:PASS text13:PASS targets:FAIL(19) scroll:PASS tabbar:n/a contrast:PASS(73) toast:PASS jobs:FAIL(6/13) js:PASS
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  ... 9 more targets
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: Apps: open Training, back to Today: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: search finds what is inside an app (milk): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: search finds an app by name: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:FAIL(19) scroll:PASS tabbar:n/a contrast:PASS(73) toast:PASS jobs:FAIL(6/13) js:PASS
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  ... 9 more targets
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: Apps: open Training, back to Today: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: search finds what is inside an app (milk): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: search finds an app by name: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(28) toast:PASS jobs:FAIL(5/13) js:PASS
+  warn overlap: clipped Today pages 1950>390
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: search finds what is inside an app (milk): locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: search finds an app by name: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(28) toast:PASS jobs:FAIL(5/13) js:PASS
+  warn overlap: clipped Today pages 1950>390
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: search finds what is inside an app (milk): locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: search finds an app by name: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+daylight 820 | overlap:WARN(7) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(26) toast:PASS jobs:FAIL(6/13) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Today pages 2976>744
+  warn overlap: clipped Diet widget, size M 342>342
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  ... 10 more targets
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: Apps: open Training, back to Today: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: search finds what is inside an app (milk): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: search finds an app by name: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+daylight 820 +Larger | overlap:WARN(7) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(26) toast:PASS jobs:FAIL(6/13) js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+  warn overlap: clipped Today pages 2976>744
+  warn overlap: clipped Diet widget, size M 342>342
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  ... 10 more targets
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: Apps: open Training, back to Today: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: search finds what is inside an app (milk): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: search finds an app by name: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+daylight 1440 | overlap:WARN(1) text13:PASS targets:FAIL(19) scroll:PASS tabbar:n/a contrast:PASS(82) toast:PASS jobs:FAIL(6/13) js:PASS
+  warn overlap: clipped Diet widget, size L 360>360
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  ... 9 more targets
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: Apps: open Training, back to Today: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: search finds what is inside an app (milk): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: search finds an app by name: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:FAIL(19) scroll:PASS tabbar:n/a contrast:PASS(82) toast:PASS jobs:FAIL(6/13) js:PASS
+  warn overlap: clipped Diet widget, size L 360>360
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  ... 9 more targets
+  FAIL jobs: quick add a shopping line: Add, type, Add: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: quick add a task: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  FAIL jobs: Apps: open Training, back to Today: Timeout 3000ms exceeded.  [real taps 0, declared 3]
+  FAIL jobs: search finds what is inside an app (milk): Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: search finds an app by name: Timeout 3000ms exceeded.  [real taps 0, declared 1]
+  FAIL jobs: settings: Banner row opens the banner options: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+  taps: real max daily 0 (limit 2), weekly 5 (limit 3), 13 jobs
+RESULT: FAIL (30 failing checks, 14 warnings)
+
+

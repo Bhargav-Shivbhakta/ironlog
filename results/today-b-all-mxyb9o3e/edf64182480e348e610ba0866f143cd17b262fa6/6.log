@@ -1,0 +1,106 @@
+$ LOOK=precision,almanac,daylight THEME=light,dark WIDTHS=390,1440 STATES=default SETTLE=6000 node tools/test/buttons.js 'app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M'
+buttons.js: 345 control-state measurements (291 labels, 209 icons) over app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M · looks precision/almanac/daylight · light/dark · default
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 204
+behind an open sheet (measured in the rest scene instead): 89
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 precision light  rest 0s 0
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 precision light  quick 15s 15
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 precision light  banner 12s 15
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 precision light  edit 12s 15
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 precision light  wset 12s 15
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 precision light  gallery 12s 15
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 precision light  gallery2 12s 15
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 precision light  paywall 8s 15
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 precision dark  rest 9s 17
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 precision dark  quick 15s 30
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 precision dark  banner 12s 30
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 precision dark  edit 12s 30
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 precision dark  wset 12s 30
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 precision dark  gallery 12s 30
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 precision dark  gallery2 12s 30
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 precision dark  paywall 8s 30
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 almanac light  rest 9s 32
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 almanac light  quick 15s 47
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 almanac light  banner 12s 47
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 almanac light  edit 12s 47
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 almanac light  wset 12s 47
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 almanac light  gallery 12s 47
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 almanac light  gallery2 12s 47
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 almanac light  paywall 8s 47
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 almanac dark  rest 9s 49
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 almanac dark  quick 15s 66
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 almanac dark  banner 12s 66
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 almanac dark  edit 12s 66
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 almanac dark  wset 12s 66
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 almanac dark  gallery 12s 66
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 almanac dark  gallery2 12s 66
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 almanac dark  paywall 8s 66
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 daylight light  rest 9s 68
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 daylight light  quick 15s 82
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 daylight light  banner 12s 82
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 daylight light  edit 12s 82
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 daylight light  wset 12s 82
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 daylight light  gallery 12s 82
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 daylight light  gallery2 12s 82
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 daylight light  paywall 8s 82
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 daylight dark  rest 9s 84
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 daylight dark  quick 15s 98
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 daylight dark  banner 12s 98
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 daylight dark  edit 12s 98
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 daylight dark  wset 12s 98
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 daylight dark  gallery 12s 98
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 daylight dark  gallery2 12s 98
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 390 daylight dark  paywall 8s 98
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 precision light  rest 9s 100
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 precision light  quick 16s 144
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 precision light  banner 12s 144
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 precision light  edit 12s 144
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 precision light  wset 12s 144
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 precision light  gallery 12s 144
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 precision light  gallery2 12s 144
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 precision light  paywall 12s 144
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 precision dark  rest 8s 144
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 precision dark  quick 16s 189
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 precision dark  banner 12s 189
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 precision dark  edit 12s 189
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 precision dark  wset 12s 189
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 precision dark  gallery 12s 189
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 precision dark  gallery2 12s 189
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 precision dark  paywall 12s 189
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 almanac light  rest 8s 189
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 almanac light  quick 17s 242
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 almanac light  banner 12s 242
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 almanac light  edit 12s 242
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 almanac light  wset 12s 242
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 almanac light  gallery 12s 242
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 almanac light  gallery2 12s 242
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 almanac light  paywall 12s 242
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 almanac dark  rest 8s 242
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 almanac dark  quick 16s 294
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 almanac dark  banner 12s 294
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 almanac dark  edit 12s 294
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 almanac dark  wset 12s 294
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 almanac dark  gallery 12s 294
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 almanac dark  gallery2 12s 294
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 almanac dark  paywall 12s 294
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 daylight light  rest 8s 294
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 daylight light  quick 23s 342
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 daylight light  banner 12s 342
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 daylight light  edit 12s 342
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 daylight light  wset 12s 342
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 daylight light  gallery 12s 342
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 daylight light  gallery2 12s 342
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 daylight light  paywall 12s 342
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 daylight dark  rest 8s 342
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 daylight dark  quick 23s 390
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 daylight dark  banner 12s 390
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 daylight dark  edit 12s 390
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 daylight dark  wset 12s 390
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 daylight dark  gallery 12s 390
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 daylight dark  gallery2 12s 390
+app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M 1440 daylight dark  paywall 12s 390
+
+
