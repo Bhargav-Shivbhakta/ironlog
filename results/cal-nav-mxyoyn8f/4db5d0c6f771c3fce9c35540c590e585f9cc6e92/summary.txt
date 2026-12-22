@@ -1,0 +1,4 @@
+request: cal-nav-mxyoyn8f by builder
+PASS 127s #1 node tools/test/nav-check.js > /tmp/o.txt 2>&1; s=$?; grep -iE '^FAIL|calendar' /tmp/o.txt | head -30; tail -2 /tmp/o.txt | sed 's/^/FAIL tail: /'; exit $s
+    FAIL tail:   ok   sign-in shows the Wrenna icon and wordmark (the theme's cut), named for screen readers
+    FAIL tail: all passed
