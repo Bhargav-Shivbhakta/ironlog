@@ -1,0 +1,2 @@
+request: perf-after-mxyhlch3 by builder
+PASS 260s #1 node tools/release/build.js && node tools/perf/profile.js --root dist --runs 3 --loaf --json $CI_SHOTS/after.json
