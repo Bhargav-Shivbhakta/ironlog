@@ -107,7 +107,7 @@ function report(state) {
     const lines = Object.keys(LINES);
     table[app] = {};
     for (const line of lines) {
-      const runs = []; for (const j of mine) j.cmds.forEach((c, i) => { if (c.line === line) runs.push({ j, c, i: i + 1 }); });
+      const runs = []; for (const j of mine) j.cmds.forEach((c, i) => { if (c.line === line && !(app === 'today' && line === 'A9')) runs.push({ j, c, i: i + 1 }); });
       let status, why = [], ev = [];
       if (!auto.includes(line) || !runs.length) status = state.only && !state.only.includes(line) ? null : 'MANUAL';
       else {
