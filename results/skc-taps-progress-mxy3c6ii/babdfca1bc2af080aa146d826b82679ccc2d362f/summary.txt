@@ -1,0 +1,3 @@
+request: skc-taps-progress-mxy3c6ii by builder
+FAIL 85s #1 node tools/test/training-taps.js tools/test/jobs/skin-progress.json --page 'features/skin/dev.html?app=today' --widths 390,1440
+    FAIL precision 1440 | daily  0 taps | Today 5 Pattern row | locator.click: Timeout 3000ms exceeded.
