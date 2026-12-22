@@ -1,0 +1,5 @@
+request: skin-b4-mxy412ok by builder
+PASS 80s #1 node tools/test/training-taps.js tools/test/jobs/skin-progress.json --page 'features/skin/dev.html?app=today' --widths 390,1440
+PASS 5s #2 node --test engines/skin/test/*.test.js
+PASS 76s #3 node tools/test/skin-vault-flow.js
+PASS 27s #4 node tools/test/ui-check.js 'features/skin/dev.html?app=photos&vault=1' --widths 390,1440 --larger

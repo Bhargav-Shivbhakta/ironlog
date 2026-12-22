@@ -1,0 +1,61 @@
+$ node tools/test/skin-vault-flow.js
+ok   390: first key shown
+ok   390: Lock now closes the sheet
+ok   390: wrong key stays locked and says so
+ok   390: right key after wrong unlocks
+ok   390: unlocked: asks for the sign-in password, not the old key
+ok   390: failed sign-in makes no key
+ok   390: new key shown, different
+ok   390: Copy copies the new key
+ok   390: sheet closed
+ok   390: unsaved new key does not open
+ok   390: old key still opens
+ok   390: after confirm the old key does not open
+ok   390: the new key opens
+ok   390: locked screen says a lost key cannot be recovered
+ok   1440: first key shown
+ok   1440: Lock now closes the sheet
+ok   1440: wrong key stays locked and says so
+ok   1440: right key after wrong unlocks
+ok   1440: unlocked: asks for the sign-in password, not the old key
+ok   1440: failed sign-in makes no key
+ok   1440: new key shown, different
+ok   1440: Copy copies the new key
+ok   1440: sheet closed
+ok   1440: unsaved new key does not open
+ok   1440: old key still opens
+ok   1440: after confirm the old key does not open
+ok   1440: the new key opens
+ok   1440: locked screen says a lost key cannot be recovered
+ok   real key store: vault set up
+ok   real key store after a reload: open 7,8,9 false false skin.vault.key.ann locked
+ok   light 1440 today laptop=true panes=2 no side scroll
+ok   1440 player in two panes
+ok   Stop returns to Today
+ok   header tabs switch
+ok   light 1440 shelf laptop=true panes=2 no side scroll
+ok   light 1440 photos laptop=true panes=2 no side scroll
+ok   light 1440 insights laptop=true panes=0 no side scroll
+ok   light 900 today laptop=true panes=2 no side scroll
+ok   light 900 shelf laptop=true panes=2 no side scroll
+ok   light 900 photos laptop=true panes=2 no side scroll
+ok   light 900 insights laptop=true panes=0 no side scroll
+ok   light 390 today laptop=false panes=0 no side scroll
+ok   light 390 shelf laptop=false panes=0 no side scroll
+ok   light 390 photos laptop=false panes=0 no side scroll
+ok   light 390 insights laptop=false panes=0 no side scroll
+ok   dark 1440 today laptop=true panes=2 no side scroll
+ok   dark 1440 shelf laptop=true panes=2 no side scroll
+ok   dark 1440 photos laptop=true panes=2 no side scroll
+ok   dark 1440 insights laptop=true panes=0 no side scroll
+ok   dark 900 today laptop=true panes=2 no side scroll
+ok   dark 900 shelf laptop=true panes=2 no side scroll
+ok   dark 900 photos laptop=true panes=2 no side scroll
+ok   dark 900 insights laptop=true panes=0 no side scroll
+ok   dark 390 today laptop=false panes=0 no side scroll
+ok   dark 390 shelf laptop=false panes=0 no side scroll
+ok   dark 390 photos laptop=false panes=0 no side scroll
+ok   dark 390 insights laptop=false panes=0 no side scroll
+ok   no page errors 
+
+
