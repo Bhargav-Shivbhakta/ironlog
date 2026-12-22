@@ -1,0 +1,22 @@
+$ node tools/perf/zz-cards-shots.js
+dayplan L 390 FAIL locator.waitFor: Timeout 20000ms exceeded.
+roulette M 390 FAIL locator.waitFor: Timeout 20000ms exceeded.
+outcal M 390 FAIL locator.waitFor: Timeout 20000ms exceeded.
+brief M 390 FAIL locator.waitFor: Timeout 20000ms exceeded.
+dayplan S 390 1: {"cut":0,"over":0,"text":"Plan | my day · AI off | Plan","small":0}
+dayplan S 390 2: {"cut":0,"over":0,"text":"Plan | my day · AI off | Plan","small":0}
+roulette S 390 1: {"cut":0,"over":0,"text":"3 | open | Surprise me","small":0}
+roulette S 390 2: {"cut":0,"over":0,"text":"Laundry | Done","small":0}
+outcal S 390 FAIL locator.waitFor: Timeout 20000ms exceeded.
+brief S 390 1: {"cut":0,"over":0,"text":"Off | daily brief | Turn on","small":0}
+brief S 390 2: {"cut":0,"over":0,"text":"07:30 | daily brief | Turn off","small":0}
+dayplan L 1440 1: {"cut":0,"over":0,"text":"AI is off. Your tasks are placed on this phone. | Plan my day","small":0}
+dayplan L 1440 2: {"cut":0,"over":0,"text":"Nothing to place: no open task without a time fits today. | Plan my day","small":0}
+roulette M 1440 FAIL locator.waitFor: Timeout 20000ms exceeded.
+outcal M 1440 1: {"cut":0,"over":0,"text":"See your Google or other calendar in your day. | Connect","small":0}
+bad link: Use a link that starts with https:// or webcal://.
+good link: Google sign-in is not set up yet. You can add your calendar’s link below. / Turned off in Calendar settings.
+brief M 1440 1: {"cut":0,"over":0,"text":"11 events, 3 chores | Get this as a notification each morning. | Turn on","small":0}
+brief M 1440 2: {"cut":0,"over":0,"text":"11 events, 3 chores | Notifications are blocked for this site, so it shows here only. | Turn off","small":0}
+
+
