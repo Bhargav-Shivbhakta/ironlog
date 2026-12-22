@@ -30,7 +30,9 @@
     "click": ".toast-action",
     "undo": true
    }
-  ]
+  ],
+  "page": "app/training/index.html",
+  "minWidth": 701
  },
  {
   "name": "L2 Log a set on a laptop",
@@ -43,7 +45,9 @@
    {
     "expect": "text=logged"
    }
-  ]
+  ],
+  "page": "app/training/index.html",
+  "minWidth": 701
  },
  {
   "name": "L3 Check in on a laptop",
@@ -59,7 +63,9 @@
    {
     "expect": "text=Checked in"
    }
-  ]
+  ],
+  "page": "app/training/index.html",
+  "minWidth": 701
  },
  {
   "name": "L4 See this week's volume and records",
@@ -75,7 +81,9 @@
    {
     "expect": "text=Records"
    }
-  ]
+  ],
+  "page": "app/training/index.html",
+  "minWidth": 701
  },
  {
   "name": "L5 Start a ready programme",
@@ -93,12 +101,14 @@
     "click": ".lp [data-tl^=\"useready|\"]"
    },
    {
-    "click": "dialog button[value=\"ok\"]",
+    "click": "dialog>form button[value=\"ok\"]",
     "setup": true
    },
    {
     "expect": "text=is your programme"
    }
-  ]
+  ],
+  "page": "app/training/index.html",
+  "minWidth": 701
  }
 ]

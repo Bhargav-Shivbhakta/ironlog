@@ -79,3 +79,6 @@
 .setrow button.n{appearance:none;border:0;background:none;cursor:pointer;min-width:44px;min-height:44px;padding:0;text-align:start;color:var(--color-ink);font:600 var(--type-footnote-size)/1.38 var(--font-sans);border-radius:10px}
 .setrow.cur button.n{font-weight:700}
 .bicon{min-width:44px;padding:0;justify-content:center}
+/* a logged set's tick in Training's own button colours (kit tokens), so the check reads in every look and theme (buttons.js: it was 1.4:1) */
+[data-app="training"] .tick[aria-pressed="true"]{color:var(--app-training-on-button)}
+[data-app="training"] .tick[aria-pressed="true"]>span{background:var(--app-training-button);border-color:var(--app-training-button)}

@@ -35,7 +35,10 @@ async function ready(p, page) {
   for (const look of looks) for (const W of widths) {
     const r = await open({ page, look, W, larger: false }); const p = r.p; let n = 0;
     for (const j of jobs) {
-      if (!T.chained(j)) { await p.evaluate(async (hash) => { try { history.replaceState(null, '', location.pathname + location.search + hash); localStorage.clear(); sessionStorage.clear(); for (const d of (indexedDB.databases ? await indexedDB.databases() : [])) indexedDB.deleteDatabase(d.name); } catch (e) { /* none */ } }, j.keepHash && page.includes('#') ? page.slice(page.indexOf('#')) : '').catch(() => {}); await r.reload(); } await ready(p, page); let taps = 0, err = null;
+      // a job can name its own page ("page") and the widths it is for ("minWidth", "maxWidth"): the laptop jobs run on the Training door at 701 px and up
+      if ((j.minWidth && W < j.minWidth) || (j.maxWidth && W > j.maxWidth)) { rows.push(`SKIP ${look} ${W} | ${j.name} | not for this width`); if (V) console.log(rows[rows.length - 1]); continue; }
+      const pg = j.page || page;
+      if (!T.chained(j)) { await p.evaluate(async (hash) => { try { history.replaceState(null, '', location.pathname + location.search + hash); localStorage.clear(); sessionStorage.clear(); for (const d of (indexedDB.databases ? await indexedDB.databases() : [])) indexedDB.deleteDatabase(d.name); } catch (e) { /* none */ } }, j.keepHash && pg.includes('#') ? pg.slice(pg.indexOf('#')) : '').catch(() => {}); if (p.url().replace(/[?#].*$/, '') === 'http://hub.test/' + pg.replace(/[?#].*$/, '') && p.url().includes(pg.replace(/#.*$/, ''))) await r.reload(); else { await p.goto('http://hub.test/' + pg); await p.waitForTimeout(1200); await r.apply(); } } await ready(p, pg); let taps = 0, err = null;
       try {
         for (const s of j.steps) {
           if (s.click != null) { const l = loc(p, s.click); await l.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {}); await l.click({ timeout: 3000 }); await p.waitForTimeout(250); if (T.isTap(s)) taps++; }
@@ -57,7 +60,7 @@ async function ready(p, page) {
     if (r.errs.length) { fails++; console.log(`FAIL ${look} ${W} | JS errors: ${r.errs.join(' | ')}`); }
     await r.b.close();
   }
-  const total = rows.length, bad = rows.filter((x) => x.startsWith('FAIL')).length, daily = jobs.filter((j) => j.daily).length;
+  const ran = rows.filter((x) => !x.startsWith('SKIP')), total = ran.length, bad = ran.filter((x) => x.startsWith('FAIL')).length, daily = jobs.filter((j) => j.daily).length;
   console.log(`${path()}: ${total} job runs, ${total - bad} passed, ${bad} failed; ${jobs.length} jobs (${daily} daily, max ${Math.max(...jobs.filter((j) => j.daily).map((j) => j.taps))} taps; ${jobs.length - daily} weekly, max ${Math.max(...jobs.filter((j) => !j.daily && !j.once).map((j) => j.taps), 0)} taps)`);
   process.exit(fails ? 1 : 0);
   function path() { return file.replace(/^.*\//, ''); }

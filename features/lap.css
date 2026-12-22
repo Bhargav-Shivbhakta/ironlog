@@ -59,6 +59,7 @@ button.lp-tx{border:0;background:none;color:inherit;font:inherit;text-align:star
 .lp-stats .lp-hero b{font-size:var(--type-display-size)}
 .lp-heat{display:grid;grid-template-columns:auto repeat(16,minmax(0,1fr));gap:3px;align-items:center;font-size:var(--type-footnote-size);color:var(--color-ink-2)}
 .lp-heat i{height:18px;border-radius:4px;background:var(--color-graphic)}
+.lp-heat small{font-size:inherit}
 .lp-add{display:flex;flex-wrap:wrap;align-items:center}
 .lp-add .input{flex:0 1 110px;min-width:0}
 .lp-sw,.lp-kv{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin:0;min-height:44px}

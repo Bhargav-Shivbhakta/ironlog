@@ -23,7 +23,9 @@
    {
     "expect": "#tr-h"
    }
-  ]
+  ],
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "P2 See totals, medals, consistency and strength",
@@ -52,7 +54,9 @@
    {
     "expect": "#tr-sx"
    }
-  ]
+  ],
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "P3 See cardio totals and session length",
@@ -78,7 +82,9 @@
    {
     "expect": "text=Cardio"
    }
-  ]
+  ],
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "P4 See the energy card and 7-day food",
@@ -104,7 +110,9 @@
    {
     "expect": "text=Last 7 days"
    }
-  ]
+  ],
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "H1 Browse past workouts",
@@ -124,7 +132,9 @@
    {
     "expect": ".tr-open"
    }
-  ]
+  ],
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "H2 Open one workout",
@@ -148,7 +158,9 @@
    {
     "expect": ".tr-ex"
    }
-  ]
+  ],
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "H3 Fix a weight in a past workout, saved as you type, with Undo",
@@ -185,7 +197,9 @@
     "click": ".toast-action",
     "undo": true
    }
-  ]
+  ],
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "H4 Delete a past workout, with Undo",
@@ -212,7 +226,9 @@
     "click": ".toast-action",
     "undo": true
    }
-  ]
+  ],
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "H5 Delete several and restore one",
@@ -257,7 +273,9 @@
     "expect": "text=Restored"
    }
   ],
-  "once": true
+  "once": true,
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "H6 Delete a whole week, with Undo",
@@ -288,7 +306,9 @@
     "undo": true
    }
   ],
-  "once": true
+  "once": true,
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "H7 Search history",
@@ -314,7 +334,9 @@
    {
     "expect": "text=Nothing matches."
    }
-  ]
+  ],
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "H8 Jump to a date",
@@ -348,7 +370,9 @@
     "expect": ".tr-row.is-found"
    }
   ],
-  "once": true
+  "once": true,
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "H9 Check-ins and cardio tables",
@@ -379,7 +403,9 @@
     "expect": ".tr-open"
    }
   ],
-  "once": true
+  "once": true,
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "H10 Delete one for good",
@@ -412,7 +438,9 @@
     "expect": "text=Deleted for good"
    }
   ],
-  "once": true
+  "once": true,
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "B1 Save a full backup",
@@ -439,7 +467,9 @@
     "expect": "text=records saved"
    }
   ],
-  "once": true
+  "once": true,
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "B2 Open How this works",
@@ -462,7 +492,9 @@
    {
     "expect": "text=A rest timer starts"
    }
-  ]
+  ],
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "B3 Body details saved",
@@ -492,7 +524,9 @@
     "expect": "text=Body details saved"
    }
   ],
-  "once": true
+  "once": true,
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "Volume chart on Progress",
@@ -515,7 +549,9 @@
    {
     "expect": "[data-act=\"tp.volview|0\"]"
    }
-  ]
+  ],
+  "page": "app/training/index.html",
+  "maxWidth": 700
  },
  {
   "name": "P5 Go from Training to Diet",
@@ -545,6 +581,8 @@
     "expect": "html[data-door=\"diet\"]"
    }
   ],
-  "once": true
+  "once": true,
+  "page": "app/training/index.html",
+  "maxWidth": 700
  }
 ]
