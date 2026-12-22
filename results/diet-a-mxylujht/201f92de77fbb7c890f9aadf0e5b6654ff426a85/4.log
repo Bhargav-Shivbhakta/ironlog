@@ -1,0 +1,48 @@
+$ node tools/test/peek-compare.js diet
+FAIL  diet S 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet S 390px precision dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet S 390px almanac light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet S 390px almanac dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet S 390px daylight light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet S 390px daylight dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet M 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet M 390px precision dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet M 390px almanac light  HTML differs
+FAIL  diet M 390px almanac dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet M 390px daylight light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet M 390px daylight dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet L 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet L 390px precision dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet L 390px almanac light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet L 390px almanac dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet L 390px daylight light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet L 390px daylight dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet W 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet W 390px precision dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet W 390px almanac light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet W 390px almanac dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet W 390px daylight light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet W 390px daylight dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet T 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet T 390px precision dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet T 390px almanac light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet T 390px almanac dark  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet T 390px daylight light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  diet T 390px daylight dark  page.waitForFunction: Timeout 20000ms exceeded.
+PASS  diet S 1440px precision light
+PASS  diet S 1440px precision dark
+PASS  diet S 1440px almanac light
+PASS  diet S 1440px almanac dark
+PASS  diet S 1440px daylight light
+PASS  diet S 1440px daylight dark
+PASS  diet M 1440px precision light
+PASS  diet M 1440px precision dark
+PASS  diet M 1440px almanac light
+PASS  diet M 1440px almanac dark
+PASS  diet M 1440px daylight light
+PASS  diet M 1440px daylight dark
+PASS  diet L 1440px precision light
+PASS  diet L 1440px precision dark
+PASS  diet L 1440px almanac light
+
+ERROR spawnSync bash ETIMEDOUT
