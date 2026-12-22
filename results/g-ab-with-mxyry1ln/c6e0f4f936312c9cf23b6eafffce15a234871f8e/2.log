@@ -1,0 +1,59 @@
+$ node tools/release/build.js --no-budget --no-minify && node tools/perf/longtasks.js --root dist --doors grocery --runs 3 --min 50 --net
+site: 87 files at the root (the landing), 3 more it names from outside site/
+Widget first-paint budget: 8.0 KB gzip per widget (view code + read model; engines, sheets and automations load on first tap or idle)
+| App | Widgets | View KB | Engine KB | CSS KB | Total KB | Over by |
+|---|---|--:|--:|--:|--:|--:|
+| training (peek) | training | 12.2 | 0.0 | 1.9 | 14.2 | 6.2 |
+| diet (peek) | diet | 8.9 | 0.0 | 1.3 | 10.2 | 2.2 |
+| water (peek) | water | 7.9 | 0.0 | 1.6 | 9.5 | 1.5 |
+| chores (peek) | chores | 8.1 | 0.0 | 1.4 | 9.5 | 1.5 |
+| skin (peek) | skin | 7.6 | 0.0 | 1.3 | 8.9 | 0.9 |
+| grocery (peek) | grocery, cook | 0.9 | 0.0 | 5.2 | 6.0 | - |
+| calendar (peek) | calendar | 0.5 | 0.0 | 5.2 | 5.7 | - |
+| todo (peek) | todo, upnext | 1.4 | 0.0 | 3.9 | 5.3 | - |
+| schedule (peek) | schedule | 0.5 | 0.0 | 4.5 | 5.0 | - |
+| notes (peek) | notes | 1.0 | 0.0 | 3.6 | 4.6 | - |
+| pledge (peek) | pledge | 0.4 | 0.0 | 4.1 | 4.6 | - |
+| clock (peek) | clock | 1.2 | 0.0 | 3.1 | 4.3 | - |
+| budget (peek) | budget | 0.6 | 0.0 | 2.9 | 3.5 | - |
+5 of 13 apps are over the budget; 5 are over their recorded debt (the build fails for those).
+  FAIL training: 14.2 KB (heaviest modules: features/training/model-read.js (8.8 KB min); engines/training/progression-core.js (3.6 KB min); engines/training/read.js (3.5 KB min); engines/training/plan-core.js (3.5 KB min); features/training/peek.js (1.8 KB min); engines/training/checkin-core.js (1.7 KB min))
+  FAIL diet: 10.2 KB (heaviest modules: features/diet/widget-views-core.js (6.6 KB min); engines/diet/read.js (4.7 KB min); engines/diet/diary-day.js (2.2 KB min); engines/diet/recipes-core.js (1.9 KB min); features/diet/peek.js (1.7 KB min); engines/diet/nutrition-core.js (1.6 KB min))
+  FAIL water: 9.5 KB (heaviest modules: features/water/peek.js (2.5 KB min); engines/water/config.js (2.3 KB min); engines/water/read.js (2.3 KB min); engines/water/totals.js (2.1 KB min); features/water/views-core.js (2.1 KB min); engines/water/automations-read.js (1.1 KB min))
+  FAIL chores: 9.5 KB (heaviest modules: engines/chores/rules.js (5.4 KB min); features/chores/model-read.js (3.8 KB min); features/chores/peek.js (3.4 KB min); engines/chores/board.js (3.1 KB min); engines/chores/infer-lite.js (1.1 KB min); engines/chores/config.js (0.8 KB min))
+  FAIL skin: 8.9 KB (heaviest modules: engines/skin/routine-core.js (3.3 KB min); engines/skin/read.js (3.1 KB min); features/skin/html-core.js (2.1 KB min); features/skin/widget-views-core.js (1.8 KB min); features/skin/peek.js (1.4 KB min); features/skin/model-read.js (1.4 KB min))
+dist: 890 files, 11459 KB raw / 3891 KB gzip; version rc6045529
+shell (a door's JS 5 files + kit CSS + Today CSS + icons; Today's code, 12 files, loads on the Today door): 376 KB raw / 94 KB gzip, 9 files + the page
+## grocery phone: 1 task(s) over 50 ms
+  67 ms at 1340 ms
+    steps: layout 33 | html 4
+    self: draw chunk-O7FXSMCF.js:3465 43 | (program) 3 | boot chunk-O7FXSMCF.js:2530 2 | clockWords chunk-O7FXSMCF.js:2988 2\n    layouts: 33 ms, 5/6 boxes
+## grocery phone: 1 task(s) over 50 ms
+  56 ms at 1325 ms
+    steps: layout 26 | html 3
+    self: draw chunk-O7FXSMCF.js:3465 34 | enterApp chunk-O7FXSMCF.js:4560 3\n    layouts: 26 ms, 5/6 boxes
+## grocery phone: 1 task(s) over 50 ms
+  58 ms at 1324 ms
+    steps: layout 25 | html 4
+    self: draw chunk-O7FXSMCF.js:3465 35 | (program) 3 | boot chunk-O7FXSMCF.js:2530 3 | enterApp chunk-O7FXSMCF.js:4560 2\n    layouts: 25 ms, 5/6 boxes
+## grocery laptop: 2 task(s) over 50 ms
+  71 ms at 1365 ms
+    steps: layout 62
+    self: (program) 70\n    layouts: 62 ms, 5/6 boxes
+  51 ms at 4059 ms
+    steps: eval module 8 | layout 6 | style 5
+    self: place chunk-WQ2DVK5O.js:482 12 | (anon) chunk-2MR2KLG2.js:1 7 | installController chunk-XIRYELPI.js:2184 4 | show chunk-WQ2DVK5O.js:558 3 | (anon) chunk-QSZYPA2T.js:47 2\n    layouts: 6 ms, 4/338 boxes
+## grocery laptop: 1 task(s) over 50 ms
+  62 ms at 1358 ms
+    steps: layout 53 | paint 2
+    self: (program) 61\n    layouts: 53 ms, 5/6 boxes
+## grocery laptop: 1 task(s) over 50 ms
+  62 ms at 1366 ms
+    steps: layout 54 | paint 2
+    self: (program) 61\n    layouts: 54 ms, 5/6 boxes
+(node:3852) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
