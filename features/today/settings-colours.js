@@ -4,8 +4,9 @@
 import { ic, esc, say, formSheet, head, list, sw, button, note } from './settings-ui.js';
 import * as P from './settings-prefs.js';
 import { PAIRS, isHex, onLight } from './settings-look.js';
+import { NAMED } from '../../design/themes.js';
 
-export const NAMED = [['blue', '#2862d9'], ['green', '#1f7a44'], ['orange', '#a35605'], ['pink', '#c93b76'], ['purple', '#7b52c9'], ['teal', '#0b7474']];
+export { NAMED };
 const hexOf = (c, fallback = NAMED[0][1]) => (isHex(c) ? c.toLowerCase() : (NAMED.find((n) => n[0] === c) || [0, fallback])[1]);
 
 // -> {mine, theirs, me, partner} from the household records, else the profile's colour
@@ -54,7 +55,7 @@ export function coloursSheet(ctx) {
     else {
       const [who, chip] = v.split('|'), color = (chip || el.value || '').trim().toLowerCase();
       if (who === 'theirs' && !may) { say('You can’t change their colour.', null, 'error'); return true; }
-      if (!isHex(color)) { say('Type a colour like #2862d9.', null, 'error'); return true; }
+      if (!isHex(color)) { say(`Type a colour like ${NAMED[0][1]}.`, null, 'error'); return true; }
       await save(store, c, who, color); say('Colour saved');
     }
     keepColours(await readColours(store, ctx.identity), !!ctx.people?.viewing); ctx.render();

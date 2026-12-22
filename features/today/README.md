@@ -37,7 +37,7 @@ IDs are from [`docs/features/hub.md`](../../docs/features/hub.md); widget rows a
 | HUB-042 banner for apps in no category | "Not sorted" group | Built |
 | HUB-043 hide an app | Apps > Edit > Hide, with Undo; also leaves the sidebar | Built |
 | HUB-044 own icon per app | Settings > App icons | Built |
-| HUB-045..050 Insights page (missions, inspect, per-app switches, radar, alerts, weekly scores, refresh) | Insights page (Settings > Insights, #insights) and widget: switches, leaks, advice, each app, 12-week map with day inspector, week table, Refresh | Partly: no radar chart and no weight-against-plan chart |
+| HUB-045..050 Insights page (missions, inspect, per-app switches, radar, alerts, weekly scores, refresh) | Insights page (Settings > Insights, #insights) and widget: weight against the plan (from the Diet goal), balance radar, switches, leaks, advice, each app, 12-week map, week table, Refresh | Built. Not carried: the on-plan streak, per-app 14-day rings, Gym tonnage and Diet average lines |
 | HUB-051 New look or Classic | none | Dropped |
 | HUB-052/053 theme mode, theme gallery | Settings > Theme | Built |
 | HUB-054..056 glass colours, opacity, blur, reset | Settings > Theme | Built |
@@ -64,9 +64,21 @@ Widgets the Hub owned (`widgets.md`):
 | Shortcuts | Built (`own-widgets.js`), follows the Apps order. Its "Apps (up to 8)" choice is not read yet |
 | Recent ticks | Built for automatic ticks. "Just mine" and "Show untick events" are not read yet |
 | Photos | Photos widget: add, favourite, caption, move, zoom, enlarge, play, shuffle, remove with Undo; old photos are copied | Built. 40 per widget; not shareable |
-| Insights | see HUB-045..050 | Partly |
+| Insights | see HUB-045..050 | Built |
 
-Old settings copied by `src/migration/convert-today.js` (copy only): look, wallpaper, icons, weather, layout, colour, categories, photos and their settings, insight switches, and link rules that were off. Not copied: the banner shuffle list, character banners, rule settings, and switches with no new rule (reported as `linkRuleWithoutNewSwitch`).
+Old settings copied by `src/migration/convert-today.js` (copy only): look, wallpaper, icons, weather, layout, colour, categories, photos, insight switches, how often the banner changes, and link rules.
+
+| Old link switch or setting | New home |
+|---|---|
+| Workout, meals, skin, chores, tasks, focus tick their block | Schedule settings `autoModes` AUT-001..006 (copied with Schedule) |
+| Focus minutes | Schedule settings `focusMin` |
+| Skin reminder times | Skin settings `reminders` (copied with Skin) |
+| Bills, bill paid, grocery trip, birthdays, trip expense, restock, skin reminders, skin stock, nudges: off | `automations/rules` |
+| Meal reminders | Dropped: the new app has no meal reminder rule |
+| List reminders | Dropped: each list has its own Remind switch |
+| Block name words | Dropped: a block names its app |
+| Lead days and reminder times of the other rules | Dropped: the new rules have no setting for them |
+| Banner scenes; character banners | Dropped: new skies replace the scenes; character banners are private to the owner, who can upload them as pictures |
 Not copied: photo widget pictures, insight settings, link rules, app categories.
 
 ### Not proven

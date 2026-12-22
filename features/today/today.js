@@ -10,7 +10,7 @@ import { bindEdit } from './edit-drag.js';
 import { fillBodies } from './frames.js';
 import { bandOf, skyHTML, skyKeyOf, stackList } from './units.js';
 import { timeBand } from './catalog.js';
-import { yieldToMain, yieldFrame, idle } from '../../core/ui/yield.js';
+import { yieldToMain, yieldFrame } from '../../core/ui/yield.js';
 import { sizeClass, gridColumns } from '../../core/ui/size.js';
 import { estimateGridWidth } from './grid-cols.js';
 import { sizesFor } from '../../core/widgets/layout.js';
@@ -50,13 +50,18 @@ export function createToday(deps) {
   const hist = M.createHistory(50);
   let swipe = null, unbindEdit = null, sheet = null, saving = Promise.resolve(), redo = false, fillGen = 0;
   const defer = !deps.waitBodies;      // the app draws the frames and returns; bodies arrive one task each (frames.js). Tests pass waitBodies to wait for them.
+  // an idle period with at least 12 ms left (after 1 s of a busy page, the next one whatever is left)
+  const quiet = () => new Promise((ok) => {
+    const ask = () => (typeof requestIdleCallback === 'function' ? requestIdleCallback((d) => (d.didTimeout || d.timeRemaining() >= 12 ? ok() : ask()), { timeout: 1000 }) : setTimeout(ok, 50));
+    ask();
+  });
   // the Smart Stack's visible widget: shown from the last body if there is one, then refreshed
   // widgets outside the screen: one IntersectionObserver; each fills (alone, in its own task) when it is within a screen of the viewport
   let io = null;
   function watchRest(root, rest, opts, gen) {
     if (io) io.disconnect(); io = null; if (!rest.length) return;
     const byId = new Map(rest.map((it) => [it.id, it]));
-    const done = new Set(), go = (it) => { if (done.has(it.id)) return Promise.resolve(); done.add(it.id); io && io.unobserve(root.querySelector(`.widget[data-id="${CSS.escape(it.id)}"]`) || document.body); return fillBodies(root, [it], opts).then(() => dedupe(root)); };
+    const done = new Set(), go = (it) => { if (done.has(it.id)) return Promise.resolve(); done.add(it.id); io && io.unobserve(root.querySelector(`.widget[data-id="${CSS.escape(it.id)}"]`) || document.body); return fillBodies(root, [it], opts); };      // (watchDupes thins the day's cards in a task of its own)
     if (typeof IntersectionObserver !== 'function') { rest.forEach(go); return; }
     io = new IntersectionObserver((es) => { for (const e of es) { if (!e.isIntersecting) continue; const it = byId.get(e.target.dataset.id); io && io.unobserve(e.target); if (it && gen === fillGen) go(it); } }, { root: null, rootMargin: '100% 60% 100% 60%' });
     for (const it of rest) { const el = root.querySelector(`.widget[data-id="${CSS.escape(it.id)}"]`); if (el) io.observe(el); }
@@ -64,7 +69,14 @@ export function createToday(deps) {
     // (the observer above cannot see into the page scrollers, and the day's cards can put every widget below the first screens)
     const pageOf = (it) => { const pg = root.querySelector(`.widget[data-id="${CSS.escape(it.id)}"]`)?.closest('.tpage'); return pg ? +pg.dataset.pg : 0; };
     const order = rest.map((it) => [Math.abs(pageOf(it) - S.page), it]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
-    idle(async () => { for (const it of order) { if (gen !== fillGen) return; await Promise.race([go(it), new Promise((r) => setTimeout(r, 1500))]); await yieldToMain(); } }).catch(() => {});      // one slow app never holds the others back
+    // one widget per idle period with time left in it, then a frame: each fill is its own short task and a tap or a scroll goes first
+    (async () => {
+      for (const it of order) {
+        await quiet(); if (gen !== fillGen) return;
+        await Promise.race([go(it), new Promise((r) => setTimeout(r, 1500))]);      // one slow app never holds the others back
+        await Promise.race([yieldFrame(), new Promise((r) => setTimeout(r, 120))]);
+      }
+    })().catch(() => {});
   }
   async function fillStack(root, c, current) {
     const list = stackList(c.band, new Set(S.layout.map((w) => w.type))), type = list[((c.stackIdx % list.length) + list.length) % list.length];

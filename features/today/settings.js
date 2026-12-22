@@ -5,6 +5,7 @@ import * as P from './settings-prefs.js';
 import { TINTS, PALETTES, WALLPAPERS, tintName, tintMode, glassOf, GLASS_DEFAULT } from './settings-look.js';
 import { BRAND } from '../../core/brand.js';
 import { legalUrl } from '../../doors/signin.js';
+import { openAiSheet, consentScreen } from './settings-ai.js';      // with Settings, not on first use: the row must open offline (A11)
 
 export const LEGAL = [['privacy', 'Privacy policy'], ['terms', 'Terms'], ['health-disclaimer', 'Health disclaimer'], ['cookies', 'Cookies and storage'], ['refunds', 'Refunds'], ['accessibility', 'Accessibility']];
 const legalRows = () => LEGAL.map(([f, t]) => `<li><a class="row" href="${esc(legalUrl(f))}" target="_blank" rel="noopener"><span class="row-text"><span class="row-title">${t}</span></span>${ic('chevron-right', 'icon--s chev')}</a></li>`).join('');
@@ -169,8 +170,8 @@ export async function openSetting(name, ctx) {
   if (ctx.people?.viewing && (name === 'automations' || name === 'notify')) return say('Go back to your own day to change this.');     // these are the other person's own
   if (name === 'account' || name === 'sharing' || name === 'person') return (await import('./settings-account.js')).open(name, ctx);
   if (name === 'automations') return (await import('./settings-automations.js')).open(ctx);
-  if (name === 'ai') return (await import('./settings-ai.js')).openAiSheet(ctx);
-  if (name === 'ai-consent') return (await import('./settings-ai.js')).consentScreen(ctx);
+  if (name === 'ai') return openAiSheet(ctx);
+  if (name === 'ai-consent') return consentScreen(ctx);
   if (name === 'insights') return ctx.open('insights');
   if (name === 'voice') return (await import('./settings-voice.js')).openVoiceSheet(ctx);
   if (name === 'notify') {
