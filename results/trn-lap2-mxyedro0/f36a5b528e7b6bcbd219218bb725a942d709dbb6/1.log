@@ -1,0 +1,259 @@
+$ node tools/test/training-laptop-check.js --widths 1440,1024 --themes light
+light 1440 | FAIL
+  today: targets: 69x28 Today
+  today: targets: 88x28 Progress
+  today: targets: 76x28 History
+  today: targets: 104x28 Programme
+  today: targets: 32x32 More
+  today: targets: 151x32 Bench press
+  today more menu: overlap: "Swap today’s workout" over "Sleep, energy and sore"
+  today more menu: overlap: "Preview the whole work" over "Check in"
+  today more menu: targets: 69x28 Today
+  today more menu: targets: 88x28 Progress
+  today more menu: targets: 76x28 History
+  today more menu: targets: 104x28 Programme
+  today more menu: targets: 32x32 More
+  today more menu: targets: 268x30 Quick workout [t.sheet|quick]
+  today more menu: targets: 268x30 Log by voice [t.sheet|voice]
+  today more menu: targets: 268x30 Swap today’s workout [t.sheet|swap]
+  detail: targets: 69x28 Today
+  detail: targets: 88x28 Progress
+  detail: targets: 76x28 History
+  detail: targets: 104x28 Programme
+  progress training: targets: 69x28 Today
+  progress training: targets: 88x28 Progress
+  progress training: targets: 76x28 History
+  progress training: targets: 104x28 Programme
+  progress body: targets: 69x28 Today
+  progress body: targets: 88x28 Progress
+  progress body: targets: 76x28 History
+  progress body: targets: 104x28 Programme
+  progress food: targets: 69x28 Today
+  progress food: targets: 88x28 Progress
+  progress food: targets: 76x28 History
+  progress food: targets: 104x28 Programme
+  progress 1 year: targets: 69x28 Today
+  progress 1 year: targets: 88x28 Progress
+  progress 1 year: targets: 76x28 History
+  progress 1 year: targets: 104x28 Programme
+  history: targets: 69x28 Today
+  history: targets: 88x28 Progress
+  history: targets: 76x28 History
+  history: targets: 104x28 Programme
+  history second session: targets: 69x28 Today
+  history second session: targets: 88x28 Progress
+  history second session: targets: 76x28 History
+  history second session: targets: 104x28 Programme
+  programme: targets: 69x28 Today
+  programme: targets: 88x28 Progress
+  programme: targets: 76x28 History
+  programme: targets: 104x28 Programme
+  programme thursday: targets: 69x28 Today
+  programme thursday: targets: 88x28 Progress
+  programme thursday: targets: 76x28 History
+  programme thursday: targets: 104x28 Programme
+  ready programmes: targets: 69x28 Today
+  ready programmes: targets: 88x28 Progress
+  ready programmes: targets: 76x28 History
+  ready programmes: targets: 104x28 Programme
+  ready, no equipment, 3 days: targets: 69x28 Today
+  ready, no equipment, 3 days: targets: 88x28 Progress
+  ready, no equipment, 3 days: targets: 76x28 History
+  ready, no equipment, 3 days: targets: 104x28 Programme
+  sheet check-in: targets: 69x28 Today
+  sheet check-in: targets: 88x28 Progress
+  sheet check-in: targets: 76x28 History
+  sheet check-in: targets: 104x28 Programme
+  sheet check-in: targets: 32x32 More
+  sheet check-in: targets: 151x32 Bench press
+  sheet set options: targets: 69x28 Today
+  sheet set options: targets: 88x28 Progress
+  sheet set options: targets: 76x28 History
+  sheet set options: targets: 104x28 Programme
+  sheet set options: targets: 32x32 More
+  sheet set options: targets: 151x32 Bench press
+  sheet cardio: targets: 69x28 Today
+  sheet cardio: targets: 88x28 Progress
+  sheet cardio: targets: 76x28 History
+  sheet cardio: targets: 104x28 Programme
+  sheet cardio: targets: 32x32 More
+  sheet cardio: targets: 151x32 Bench press
+  sheet guided: targets: 69x28 Today
+  sheet guided: targets: 88x28 Progress
+  sheet guided: targets: 76x28 History
+  sheet guided: targets: 104x28 Programme
+  sheet guided: targets: 32x32 More
+  sheet guided: targets: 151x32 Bench press
+  sheet plates: targets: 69x28 Today
+  sheet plates: targets: 88x28 Progress
+  sheet plates: targets: 76x28 History
+  sheet plates: targets: 104x28 Programme
+  sheet plates: targets: 32x32 More
+  sheet plates: targets: 151x32 Bench press
+  sheet warm-up: targets: 69x28 Today
+  sheet warm-up: targets: 88x28 Progress
+  sheet warm-up: targets: 76x28 History
+  sheet warm-up: targets: 104x28 Programme
+  sheet warm-up: targets: 32x32 More
+  sheet warm-up: targets: 151x32 Bench press
+  sheet programme builder: targets: 69x28 Today
+  sheet programme builder: targets: 88x28 Progress
+  sheet programme builder: targets: 76x28 History
+  sheet programme builder: targets: 104x28 Programme
+  sheet programme builder: targets: 32x32 More
+  sheet programme builder: targets: 151x32 Bench press
+  sheet partner, buddies and coach: targets: 69x28 Today
+  sheet partner, buddies and coach: targets: 88x28 Progress
+  sheet partner, buddies and coach: targets: 76x28 History
+  sheet partner, buddies and coach: targets: 104x28 Programme
+  sheet partner, buddies and coach: targets: 32x32 More
+  sheet partner, buddies and coach: targets: 151x32 Bench press
+  sheet your data: targets: 69x28 Today
+  sheet your data: targets: 88x28 Progress
+  sheet your data: targets: 76x28 History
+  sheet your data: targets: 104x28 Programme
+  sheet your data: targets: 32x32 More
+  sheet your data: targets: 151x32 Bench press
+  sheet quick workout: targets: 69x28 Today
+  sheet quick workout: targets: 88x28 Progress
+  sheet quick workout: targets: 76x28 History
+  sheet quick workout: targets: 104x28 Programme
+  sheet quick workout: targets: 32x32 More
+  sheet quick workout: targets: 151x32 Bench press
+  sheet all tools: targets: 69x28 Today
+  sheet all tools: targets: 88x28 Progress
+  sheet all tools: targets: 76x28 History
+  sheet all tools: targets: 104x28 Programme
+  sheet all tools: targets: 32x32 More
+  sheet all tools: targets: 151x32 Bench press
+light 1024 | FAIL
+  today: targets: 69x28 Today
+  today: targets: 88x28 Progress
+  today: targets: 76x28 History
+  today: targets: 104x28 Programme
+  today: targets: 32x32 More
+  today: targets: 151x32 Bench press
+  today more menu: overlap: "Start guided session" over "Quick workout"
+  today more menu: overlap: "Partner, buddies and c" over "Effort"
+  today more menu: overlap: "Import, export and bac" over "Effort"
+  today more menu: targets: 69x28 Today
+  today more menu: targets: 88x28 Progress
+  today more menu: targets: 76x28 History
+  today more menu: targets: 104x28 Programme
+  today more menu: targets: 32x32 More
+  today more menu: targets: 268x30 Quick workout [t.sheet|quick]
+  today more menu: targets: 268x30 Log by voice [t.sheet|voice]
+  today more menu: targets: 268x30 Swap today’s workout [t.sheet|swap]
+  detail: targets: 69x28 Today
+  detail: targets: 88x28 Progress
+  detail: targets: 76x28 History
+  detail: targets: 104x28 Programme
+  progress training: targets: 69x28 Today
+  progress training: targets: 88x28 Progress
+  progress training: targets: 76x28 History
+  progress training: targets: 104x28 Programme
+  progress body: targets: 69x28 Today
+  progress body: targets: 88x28 Progress
+  progress body: targets: 76x28 History
+  progress body: targets: 104x28 Programme
+  progress food: targets: 69x28 Today
+  progress food: targets: 88x28 Progress
+  progress food: targets: 76x28 History
+  progress food: targets: 104x28 Programme
+  progress 1 year: targets: 69x28 Today
+  progress 1 year: targets: 88x28 Progress
+  progress 1 year: targets: 76x28 History
+  progress 1 year: targets: 104x28 Programme
+  history: targets: 69x28 Today
+  history: targets: 88x28 Progress
+  history: targets: 76x28 History
+  history: targets: 104x28 Programme
+  history second session: targets: 69x28 Today
+  history second session: targets: 88x28 Progress
+  history second session: targets: 76x28 History
+  history second session: targets: 104x28 Programme
+  programme: targets: 69x28 Today
+  programme: targets: 88x28 Progress
+  programme: targets: 76x28 History
+  programme: targets: 104x28 Programme
+  programme thursday: targets: 69x28 Today
+  programme thursday: targets: 88x28 Progress
+  programme thursday: targets: 76x28 History
+  programme thursday: targets: 104x28 Programme
+  ready programmes: targets: 69x28 Today
+  ready programmes: targets: 88x28 Progress
+  ready programmes: targets: 76x28 History
+  ready programmes: targets: 104x28 Programme
+  ready, no equipment, 3 days: targets: 69x28 Today
+  ready, no equipment, 3 days: targets: 88x28 Progress
+  ready, no equipment, 3 days: targets: 76x28 History
+  ready, no equipment, 3 days: targets: 104x28 Programme
+  sheet check-in: targets: 69x28 Today
+  sheet check-in: targets: 88x28 Progress
+  sheet check-in: targets: 76x28 History
+  sheet check-in: targets: 104x28 Programme
+  sheet check-in: targets: 32x32 More
+  sheet check-in: targets: 151x32 Bench press
+  sheet set options: targets: 69x28 Today
+  sheet set options: targets: 88x28 Progress
+  sheet set options: targets: 76x28 History
+  sheet set options: targets: 104x28 Programme
+  sheet set options: targets: 32x32 More
+  sheet set options: targets: 151x32 Bench press
+  sheet cardio: targets: 69x28 Today
+  sheet cardio: targets: 88x28 Progress
+  sheet cardio: targets: 76x28 History
+  sheet cardio: targets: 104x28 Programme
+  sheet cardio: targets: 32x32 More
+  sheet cardio: targets: 151x32 Bench press
+  sheet guided: targets: 69x28 Today
+  sheet guided: targets: 88x28 Progress
+  sheet guided: targets: 76x28 History
+  sheet guided: targets: 104x28 Programme
+  sheet guided: targets: 32x32 More
+  sheet guided: targets: 151x32 Bench press
+  sheet plates: targets: 69x28 Today
+  sheet plates: targets: 88x28 Progress
+  sheet plates: targets: 76x28 History
+  sheet plates: targets: 104x28 Programme
+  sheet plates: targets: 32x32 More
+  sheet plates: targets: 151x32 Bench press
+  sheet warm-up: targets: 69x28 Today
+  sheet warm-up: targets: 88x28 Progress
+  sheet warm-up: targets: 76x28 History
+  sheet warm-up: targets: 104x28 Programme
+  sheet warm-up: targets: 32x32 More
+  sheet warm-up: targets: 151x32 Bench press
+  sheet programme builder: targets: 69x28 Today
+  sheet programme builder: targets: 88x28 Progress
+  sheet programme builder: targets: 76x28 History
+  sheet programme builder: targets: 104x28 Programme
+  sheet programme builder: targets: 32x32 More
+  sheet programme builder: targets: 151x32 Bench press
+  sheet partner, buddies and coach: targets: 69x28 Today
+  sheet partner, buddies and coach: targets: 88x28 Progress
+  sheet partner, buddies and coach: targets: 76x28 History
+  sheet partner, buddies and coach: targets: 104x28 Programme
+  sheet partner, buddies and coach: targets: 32x32 More
+  sheet partner, buddies and coach: targets: 151x32 Bench press
+  sheet your data: targets: 69x28 Today
+  sheet your data: targets: 88x28 Progress
+  sheet your data: targets: 76x28 History
+  sheet your data: targets: 104x28 Programme
+  sheet your data: targets: 32x32 More
+  sheet your data: targets: 151x32 Bench press
+  sheet quick workout: targets: 69x28 Today
+  sheet quick workout: targets: 88x28 Progress
+  sheet quick workout: targets: 76x28 History
+  sheet quick workout: targets: 104x28 Programme
+  sheet quick workout: targets: 32x32 More
+  sheet quick workout: targets: 151x32 Bench press
+  sheet all tools: targets: 69x28 Today
+  sheet all tools: targets: 88x28 Progress
+  sheet all tools: targets: 76x28 History
+  sheet all tools: targets: 104x28 Programme
+  sheet all tools: targets: 32x32 More
+  sheet all tools: targets: 151x32 Bench press
+RESULT: FAIL (253) over 48 states
+
+
