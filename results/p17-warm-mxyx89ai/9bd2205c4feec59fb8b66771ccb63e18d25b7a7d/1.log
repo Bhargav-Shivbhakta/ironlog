@@ -1,0 +1,78 @@
+$ cp doors/look-boot.js /tmp/a1; cp doors/door.js /tmp/a2; cp tools/release/build.js /tmp/a3; cp tools/perf/_b_look-boot.js doors/look-boot.js; cp tools/perf/_b_door.js doors/door.js; cp tools/perf/_b_build.js tools/release/build.js; npm ci --prefix tools/release >/dev/null; export NODE_PATH=$(npm root -g); rm -rf /tmp/d && node tools/release/build.js --out /tmp/d --no-budget >/dev/null 2>&1 && node tools/perf/profile.js --root /tmp/d --runs 3 --vp phone,laptop --only today,todo,budget,water,calendar && node tools/perf/longtasks.js --root /tmp/d --doors today,todo,budget --vp phone,laptop --min 50 --runs 3 | grep -v steps | grep -E "^##|self: (et|\(program\))|ms at|layouts"
+Measuring ../../../../../tmp/d, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 777 | 324 | 119 | 91 | 1.19 | 0.17 | 0.53 | 1.96 | - | 1.25 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| todo | 493 | 207 | 84 | 51 | 1.16 | 0.15 | 0.28 | - | - | 1.20 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| budget | 559 | 231 | 84 | 53 | 1.18 | 0.18 | 0.28 | - | - | 1.19 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| water | 655 | 273 | 84 | 78 | 1.18 | 0.18 | 0.49 | - | - | 1.20 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| calendar | 561 | 229 | 95 | 62 | 1.26 | 0.20 | 0.32 | - | - | 1.27 | 1 / 51 | 0 / 0 | 0 | 0 | BYTES LONGTASK |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 810 | 341 | 119 | 113 | 1.18 | 0.16 | 0.51 | 1.86 | 338 | 1.25 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| todo | 516 | 216 | 84 | 55 | 1.18 | 0.18 | 0.39 | - | - | 1.24 | 1 / 52 | 1 / 57 | 0 | 0 | BYTES LONGTASK |
+| budget | 582 | 240 | 84 | 57 | 1.16 | 0.17 | 0.36 | 1.85 | 240 | 1.22 | 0 / 0 | 1 / 51 | 0 | 0 | BYTES |
+| water | 679 | 282 | 84 | 82 | 1.16 | 0.16 | 0.52 | - | - | 1.22 | 0 / 0 | 1 / 52 | 0 | 0 | BYTES |
+| calendar | 581 | 238 | 95 | 64 | 1.22 | 0.17 | 0.35 | - | - | 1.28 | 1 / 50 | 1 / 53 | 0 | 0 | BYTES |
+## today phone: 2 task(s) over 50 ms
+  74 ms at 3491 ms
+    self: (program) 9 | (garbage collector) 3 | vt chunk-CNKPFAQK.js:217 3 | M chunk-AQ7HF65L.js:1 3 | ie chunk-CNKPFAQK.js:102 2 | r.load chunk-ELB3DVXP.js:1 2
+  70 ms at 3580 ms
+    self: f chunk-N7VKQ2QH.js:1 46 | K chunk-TUBPZPGC.js:1 18 | (program) 3\n    layouts: 16 ms, 24/315 boxes; 46 ms, 13/447 boxes
+## today phone: 1 task(s) over 50 ms
+  79 ms at 3183 ms
+    self: (program) 7 | (garbage collector) 6 | ie chunk-CNKPFAQK.js:102 4 | M chunk-AQ7HF65L.js:1 4 | r.load chunk-ELB3DVXP.js:1 3 | W chunk-WQ66RGMH.js:3 2
+## today phone: 1 task(s) over 50 ms
+  76 ms at 3540 ms
+## todo phone: 0 task(s) over 50 ms
+## todo phone: 0 task(s) over 50 ms
+## todo phone: 0 task(s) over 50 ms
+## budget phone: 0 task(s) over 50 ms
+## budget phone: 0 task(s) over 50 ms
+## budget phone: 0 task(s) over 50 ms
+## today laptop: 2 task(s) over 50 ms
+  53 ms at 246 ms
+    self: (program) 52\n    layouts: 43 ms, 5/6 boxes
+  56 ms at 3081 ms
+    self: (program) 3 | M chunk-AQ7HF65L.js:1 3 | r.load chunk-ELB3DVXP.js:1 2
+## today laptop: 1 task(s) over 50 ms
+  64 ms at 3171 ms
+## today laptop: 1 task(s) over 50 ms
+  56 ms at 3045 ms
+## todo laptop: 1 task(s) over 50 ms
+  59 ms at 207 ms
+    self: (program) 59\n    layouts: 50 ms, 5/6 boxes
+## todo laptop: 1 task(s) over 50 ms
+  55 ms at 206 ms
+    self: (program) 57\n    layouts: 47 ms, 5/6 boxes
+## todo laptop: 1 task(s) over 50 ms
+  61 ms at 213 ms
+    self: (program) 61\n    layouts: 50 ms, 5/6 boxes
+## budget laptop: 1 task(s) over 50 ms
+  55 ms at 205 ms
+    self: (program) 56\n    layouts: 47 ms, 5/6 boxes
+## budget laptop: 1 task(s) over 50 ms
+  53 ms at 207 ms
+    self: (program) 53\n    layouts: 45 ms, 5/6 boxes
+## budget laptop: 1 task(s) over 50 ms
+  54 ms at 214 ms
+    self: (program) 54\n    layouts: 47 ms, 5/6 boxes
+today phone cold ready 1.19 warm 0.17
+todo phone cold ready 1.16 warm 0.15
+budget phone cold ready 1.18 warm 0.18
+water phone cold ready 1.18 warm 0.18
+calendar phone cold ready 1.26 warm 0.20
+today laptop cold ready 1.18 warm 0.16
+todo laptop cold ready 1.18 warm 0.18
+budget laptop cold ready 1.16 warm 0.17
+water laptop cold ready 1.16 warm 0.16
+calendar laptop cold ready 1.22 warm 0.17
+
+
