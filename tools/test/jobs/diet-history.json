@@ -40,24 +40,41 @@
   ]
  },
  {
-  "name": "H3 History: open a recent day",
-  "taps": 4,
-  "once": true,
+  "name": "H3 Look back at a recent day: tap the card's date, then the day",
+  "taps": 2,
   "steps": [
    {
-    "click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"
+    "wait": 1200
    },
    {
-    "click": "[data-act=\"d.sheet|library\"]"
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.sheet|week\"]"
    },
    {
-    "click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|history\"]"
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.wsel|-1\"]"
    },
    {
-    "click": "css=:is(.sheet, .d-page) [data-act^=\"d.a.hgo|\"]"
+    "expect": "text=Yesterday:"
    },
    {
-    "expect": "Protein"
+    "expect": "text=Honey"
+   }
+  ]
+ },
+ {
+  "name": "H4 Look back at a day last week",
+  "taps": 3,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"diet\"] [data-act=\"d.sheet|week\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.wk|-1\"]"
+   },
+   {
+    "click": "css=:is(.sheet, .d-page) [data-act=\"d.wsel|-8\"]"
+   },
+   {
+    "expect": "css=:is(.sheet, .d-page) [data-act=\"d.wsel|-8\"][aria-pressed=\"true\"]"
    }
   ]
  },

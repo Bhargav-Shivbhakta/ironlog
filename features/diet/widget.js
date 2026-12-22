@@ -84,20 +84,22 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     const r = await services.plan({ S: m.S, options: o, targets: t ? { kcal: t.kcal, protein: t.protein, carbs: t.carbs, fat: t.fat } : null, pantryNames: pn }); D.plan = r.plan && r.plan.blocked ? { blocked: true } : r; D.opts = o;
   }
   const setHead = (h3, c) => { h3.innerHTML = esc(c.t) + (c.sub ? `<span class="sub">${esc(c.sub)}</span>` : ''); };
+  // previous/next day or week, beside the sheet's title (the kit's sheet and page heads take a title only)
+  const setTools = (el, c) => { const old = el.querySelector('.d-tools'); if (old) old.remove(); if (c.tools) el.querySelector('h3').insertAdjacentHTML('afterend', c.tools); };
   const decorateBody = (c) => (c.allergyBanner ? `<button type="button" class="su-al su-al--amber su-bannerbtn" data-act="d.sheet|allergies"><span><b>Allergies are not set.</b> Tap to answer, so we can check your food.</span></button>` + c.b : c.b);
   async function show(n, arg) {
     await parts(); await prep(n, arg); name = n; const c = SHEETS[n](m, D), b = decorateBody(c);
     const asPage = PAGE_VIEWS.includes(n) && (forcePage || !!(handle && handle.isPage && handle.el.isConnected) || (typeof window !== 'undefined' && window.innerWidth > 700));
     if (handle && handle.el.isConnected && !!handle.isPage !== asPage) { const old = handle; handle = null; leaving = true; old.close(true); leaving = false; if (old.isPage && router && !routing) router.go('diet'); }
     if (handle && handle.el.isConnected) {
-      setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = b; let f = handle.el.querySelector('.sheet-foot');
+      setHead(handle.el.querySelector('h3'), c); setTools(handle.el, c); handle.body.innerHTML = b; let f = handle.el.querySelector('.sheet-foot');
       if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
       if (asPage && router && !routing) router.go(routeOf(n)); handle.body.scrollTop = 0; handle.el.dataset.sheetName = n; handle.el.dataset.detent = DETENT[n] || 'medium'; return;
     }
     dismissToast();                                    // a toast from the last action must not sit over the new sheet's buttons
     handle = asPage ? openPage({ title: c.t, onClose: () => { if (me === handle) { handle = null; name = null; } if (router && !leaving) router.go('diet'); } }) : openSheet({ title: c.t, body: b, footer: c.f || '', detent: DETENT[n] || 'medium', onClose: () => { if (me === handle) { handle = null; name = null; } } });
     if (asPage) { handle.body.innerHTML = b; if (c.f) { const f = document.createElement('div'); f.className = 'sheet-foot'; f.innerHTML = c.f; handle.el.append(f); } if (router && !routing) router.go(routeOf(n)); }
-    const me = handle; handle.el.dataset.app = 'diet'; handle.el.dataset.sheetName = n; setHead(handle.el.querySelector('h3'), c);
+    const me = handle; handle.el.dataset.app = 'diet'; handle.el.dataset.sheetName = n; setHead(handle.el.querySelector('h3'), c); setTools(handle.el, c);
     handle.el.addEventListener('input', onInput); handle.el.addEventListener('change', onChange); handle.el.addEventListener('submit', onSubmit);
   }
   async function redrawSheet() {
@@ -110,7 +112,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   function draw() {
     if (!handle || !handle.el.isConnected || !name) return;
     const c = SHEETS[name](m, D), body = handle.body, y = body.scrollTop, fa = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.act, inSheet = handle.el.contains(document.activeElement), q = inSheet && document.activeElement.matches('[data-lq]');
-    setHead(handle.el.querySelector('h3'), c); body.innerHTML = decorateBody(c); body.scrollTop = y; let f = handle.el.querySelector('.sheet-foot');
+    setHead(handle.el.querySelector('h3'), c); setTools(handle.el, c); body.innerHTML = decorateBody(c); body.scrollTop = y; let f = handle.el.querySelector('.sheet-foot');
     if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
     if (q) { const el = body.querySelector('[data-lq]'); if (el) { el.focus({ preventScroll: true }); el.setSelectionRange(el.value.length, el.value.length); } }
     else if (fa && inSheet) { const el = [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (el && !el.disabled) try { el.focus({ preventScroll: true }); } catch { /* gone */ } }
