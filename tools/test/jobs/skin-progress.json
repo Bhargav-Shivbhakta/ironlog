@@ -63,7 +63,7 @@
   "daily": true,
   "steps": [
    {
-    "click": ".d-lh ~ ul ~ ul [data-act=\"k.tab|insights\"], .scr-b > ul [data-act=\"k.tab|insights\"]"
+    "click": "button.row[data-act=\"k.tab|insights\"]"
    },
    {
     "expect": "Progress"

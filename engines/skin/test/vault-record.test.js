@@ -84,3 +84,10 @@ test('the spare is in memory only: gone after sign-out, after 15 minutes hidden,
   await again(); t.bus.emit('session.changed', { uid: null }); await t.bus.idle(); assert.equal(await t.engine.vaultCanRekey(), false, 'sign-out');
   await again(); assert.equal((await t.engine.vaultNewKeyHere('x')).ok, true); t.bus.emit('session.changed', { uid: null }); await t.bus.idle(); assert.equal((await t.engine.vaultNewKeyConfirm()).ok, false, 'a waiting new key goes too');
 });
+
+test('Lock clears the spare: the key coming back afterwards does not bring the spare with it', async () => {
+  const keystore = memoryKeystore(), t = setup({ reauth: async () => {} }, { keystore });
+  await t.engine.vaultCreate(); const key = await keystore.get(); assert.equal(await t.engine.vaultCanRekey(), true);
+  await t.engine.vaultLock(); await keystore.set(key);          // as when another tab unlocks: the stored key is back, shared by both
+  assert.equal(await t.engine.vaultState(), 'open'); assert.equal(await t.engine.vaultCanRekey(), false); assert.equal((await t.engine.vaultNewKeyHere('x')).ok, false);
+});
