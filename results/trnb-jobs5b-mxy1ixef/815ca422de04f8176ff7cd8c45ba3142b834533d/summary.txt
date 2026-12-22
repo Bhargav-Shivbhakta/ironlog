@@ -1,0 +1,14 @@
+request: trnb-jobs5b-mxy1ixef by builder
+FAIL 1222s #1 node tools/test/ui-check.js 'app/index.html?widgets=training:L' --widths 1440 --jobs tools/test/jobs/training-core.json --max 40
+    FAIL jobs: 11 Add a set, take it away: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: 12 Next exercise: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: 22 Guided session opens: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared 2]
+    FAIL jobs: 123 Guided: change unit, clear, add a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 3, declared 3]
+    FAIL jobs: 11 Add a set, take it away: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: 12 Next exercise: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: 22 Guided session opens: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared 2]
+    FAIL jobs: 123 Guided: change unit, clear, add a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 3, declared 3]
+    FAIL jobs: 11 Add a set, take it away: Timeout 3000ms exceeded.  [real taps 0, declared 2]
+    FAIL jobs: 12 Next exercise: locator.waitFor: Timeout 2500ms exceeded.  [real taps 1, declared 1]
+    FAIL jobs: 22 Guided session opens: locator.waitFor: Timeout 2500ms exceeded.  [real taps 2, declared 2]
+    FAIL jobs: 123 Guided: change unit, clear, add a set: locator.waitFor: Timeout 2500ms exceeded.  [real taps 3, declared 3]
