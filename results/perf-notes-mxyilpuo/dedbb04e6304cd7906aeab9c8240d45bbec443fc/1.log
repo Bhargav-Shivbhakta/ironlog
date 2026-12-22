@@ -1,0 +1,197 @@
+$ node tools/release/build.js --no-budget >/dev/null && node tools/perf/profile.js --root dist --runs 1 --only notes,calendar,today --reqs --json $CI_SHOTS/n.json
+requests before ready (1333 ms):
+      5    4.2 KB gz  app/index.html?seed=0
+    205   16.2 KB gz  design/kit/index-M5YA4MAG.css
+    450    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    451    7.2 KB gz  features/today/today-YNFWKT73.css
+    452    1.0 KB gz  app/config.js
+    675   49.2 KB gz  assets/chunk-ZHESTKEV.js
+    675    0.1 KB gz  assets/chunk-CXWFD67G.js
+    676    0.1 KB gz  assets/chunk-W5BHA7FQ.js
+    676    0.1 KB gz  assets/chunk-DP2DUUFI.js
+    677   13.2 KB gz  assets/chunk-Q5CQ6RVY.js
+    677    7.9 KB gz  assets/chunk-K2RR67OO.js
+    678    1.1 KB gz  assets/chunk-WKXXTLMV.js
+    678    0.6 KB gz  assets/chunk-ONGVYLO6.js
+    678    2.4 KB gz  assets/chunk-QX74VN7M.js
+    679    1.1 KB gz  assets/chunk-4OGUB2V4.js
+    679    0.2 KB gz  assets/chunk-C2EAQOK2.js
+    679    2.3 KB gz  assets/chunk-SRWORTKC.js
+    679    0.2 KB gz  assets/chunk-ZRKFD2EL.js
+    680    0.1 KB gz  assets/chunk-NCTAU2DX.js
+    680    0.5 KB gz  assets/chunk-74BEFT6W.js
+    680    2.0 KB gz  assets/chunk-BUGVHZF7.js
+    680    2.6 KB gz  assets/chunk-ZY6AV6W2.js
+    680    0.0 KB gz  assets/boot-MDSMJYOP.js
+   1329    1.0 KB gz  features/today/today-settings-ULT7LJ52.css
+requests before ready (177 ms):
+
+requests before ready (1508 ms):
+      2    4.2 KB gz  app/index.html?seed=0
+    201   16.2 KB gz  design/kit/index-M5YA4MAG.css
+    445    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    446    7.2 KB gz  features/today/today-YNFWKT73.css
+    446    1.0 KB gz  app/config.js
+    666   49.2 KB gz  assets/chunk-ZHESTKEV.js
+    667    0.1 KB gz  assets/chunk-CXWFD67G.js
+    667    0.1 KB gz  assets/chunk-W5BHA7FQ.js
+    667    0.1 KB gz  assets/chunk-DP2DUUFI.js
+    668   13.2 KB gz  assets/chunk-Q5CQ6RVY.js
+    668    7.9 KB gz  assets/chunk-K2RR67OO.js
+    668    1.1 KB gz  assets/chunk-WKXXTLMV.js
+    669    0.6 KB gz  assets/chunk-ONGVYLO6.js
+    669    2.4 KB gz  assets/chunk-QX74VN7M.js
+    669    1.1 KB gz  assets/chunk-4OGUB2V4.js
+    670    0.2 KB gz  assets/chunk-C2EAQOK2.js
+    670    2.3 KB gz  assets/chunk-SRWORTKC.js
+    670    0.2 KB gz  assets/chunk-ZRKFD2EL.js
+    670    0.1 KB gz  assets/chunk-NCTAU2DX.js
+    670    0.5 KB gz  assets/chunk-74BEFT6W.js
+    670    2.0 KB gz  assets/chunk-BUGVHZF7.js
+    670    2.6 KB gz  assets/chunk-ZY6AV6W2.js
+    670    0.0 KB gz  assets/boot-MDSMJYOP.js
+   1325    1.0 KB gz  features/today/today-settings-ULT7LJ52.css
+   1326    0.1 KB gz  assets/chunk-72OROMVR.js
+requests before ready (204 ms):
+
+requests before ready (1528 ms):
+      2    4.2 KB gz  app/index.html?seed=0
+    199   16.2 KB gz  design/kit/index-M5YA4MAG.css
+    447    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    448    7.2 KB gz  features/today/today-YNFWKT73.css
+    448    1.0 KB gz  app/config.js
+    665   49.2 KB gz  assets/chunk-ZHESTKEV.js
+    665    0.1 KB gz  assets/chunk-CXWFD67G.js
+    665    0.1 KB gz  assets/chunk-W5BHA7FQ.js
+    666    0.1 KB gz  assets/chunk-DP2DUUFI.js
+    666   13.2 KB gz  assets/chunk-Q5CQ6RVY.js
+    667    7.9 KB gz  assets/chunk-K2RR67OO.js
+    667    1.1 KB gz  assets/chunk-WKXXTLMV.js
+    667    0.6 KB gz  assets/chunk-ONGVYLO6.js
+    667    2.4 KB gz  assets/chunk-QX74VN7M.js
+    667    1.1 KB gz  assets/chunk-4OGUB2V4.js
+    668    0.2 KB gz  assets/chunk-C2EAQOK2.js
+    668    2.3 KB gz  assets/chunk-SRWORTKC.js
+    668    0.2 KB gz  assets/chunk-ZRKFD2EL.js
+    668    0.1 KB gz  assets/chunk-NCTAU2DX.js
+    668    0.5 KB gz  assets/chunk-74BEFT6W.js
+    668    2.0 KB gz  assets/chunk-BUGVHZF7.js
+    668    2.6 KB gz  assets/chunk-ZY6AV6W2.js
+    669    0.0 KB gz  assets/boot-MDSMJYOP.js
+   1322    1.0 KB gz  features/today/today-settings-ULT7LJ52.css
+   1323    0.1 KB gz  assets/chunk-72OROMVR.js
+requests before ready (227 ms):
+
+requests before ready (1322 ms):
+      2    4.2 KB gz  app/index.html?seed=0
+    196   16.2 KB gz  design/kit/index-M5YA4MAG.css
+    440    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    440    7.2 KB gz  features/today/today-YNFWKT73.css
+    441    1.0 KB gz  app/config.js
+    657   49.2 KB gz  assets/chunk-ZHESTKEV.js
+    657    0.1 KB gz  assets/chunk-CXWFD67G.js
+    657    0.1 KB gz  assets/chunk-W5BHA7FQ.js
+    658    0.1 KB gz  assets/chunk-DP2DUUFI.js
+    658   13.2 KB gz  assets/chunk-Q5CQ6RVY.js
+    659    7.9 KB gz  assets/chunk-K2RR67OO.js
+    659    1.1 KB gz  assets/chunk-WKXXTLMV.js
+    659    0.6 KB gz  assets/chunk-ONGVYLO6.js
+    659    2.4 KB gz  assets/chunk-QX74VN7M.js
+    659    1.1 KB gz  assets/chunk-4OGUB2V4.js
+    659    0.2 KB gz  assets/chunk-C2EAQOK2.js
+    659    2.3 KB gz  assets/chunk-SRWORTKC.js
+    659    0.2 KB gz  assets/chunk-ZRKFD2EL.js
+    660    0.1 KB gz  assets/chunk-NCTAU2DX.js
+    660    0.5 KB gz  assets/chunk-74BEFT6W.js
+    660    2.0 KB gz  assets/chunk-BUGVHZF7.js
+    660    2.6 KB gz  assets/chunk-ZY6AV6W2.js
+    660    0.0 KB gz  assets/boot-MDSMJYOP.js
+   1319    1.0 KB gz  features/today/today-settings-ULT7LJ52.css
+requests before ready (170 ms):
+
+requests before ready (1503 ms):
+      2    4.2 KB gz  app/index.html?seed=0
+    198   16.2 KB gz  design/kit/index-M5YA4MAG.css
+    442    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    442    7.2 KB gz  features/today/today-YNFWKT73.css
+    443    1.0 KB gz  app/config.js
+    661   49.2 KB gz  assets/chunk-ZHESTKEV.js
+    661    0.1 KB gz  assets/chunk-CXWFD67G.js
+    662    0.1 KB gz  assets/chunk-W5BHA7FQ.js
+    662    0.1 KB gz  assets/chunk-DP2DUUFI.js
+    663   13.2 KB gz  assets/chunk-Q5CQ6RVY.js
+    663    7.9 KB gz  assets/chunk-K2RR67OO.js
+    663    1.1 KB gz  assets/chunk-WKXXTLMV.js
+    664    0.6 KB gz  assets/chunk-ONGVYLO6.js
+    664    2.4 KB gz  assets/chunk-QX74VN7M.js
+    664    1.1 KB gz  assets/chunk-4OGUB2V4.js
+    664    0.2 KB gz  assets/chunk-C2EAQOK2.js
+    664    2.3 KB gz  assets/chunk-SRWORTKC.js
+    665    0.2 KB gz  assets/chunk-ZRKFD2EL.js
+    665    0.1 KB gz  assets/chunk-NCTAU2DX.js
+    665    0.5 KB gz  assets/chunk-74BEFT6W.js
+    665    2.0 KB gz  assets/chunk-BUGVHZF7.js
+    665    2.6 KB gz  assets/chunk-ZY6AV6W2.js
+    665    0.0 KB gz  assets/boot-MDSMJYOP.js
+   1321    1.0 KB gz  features/today/today-settings-ULT7LJ52.css
+   1322    0.1 KB gz  assets/chunk-72OROMVR.js
+requests before ready (203 ms):
+
+requests before ready (1508 ms):
+      2    4.2 KB gz  app/index.html?seed=0
+    200   16.2 KB gz  design/kit/index-M5YA4MAG.css
+    443    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    444    7.2 KB gz  features/today/today-YNFWKT73.css
+    444    1.0 KB gz  app/config.js
+    664   49.2 KB gz  assets/chunk-ZHESTKEV.js
+    664    0.1 KB gz  assets/chunk-CXWFD67G.js
+    664    0.1 KB gz  assets/chunk-W5BHA7FQ.js
+    664    0.1 KB gz  assets/chunk-DP2DUUFI.js
+    665   13.2 KB gz  assets/chunk-Q5CQ6RVY.js
+    665    7.9 KB gz  assets/chunk-K2RR67OO.js
+    665    1.1 KB gz  assets/chunk-WKXXTLMV.js
+    665    0.6 KB gz  assets/chunk-ONGVYLO6.js
+    666    2.4 KB gz  assets/chunk-QX74VN7M.js
+    666    1.1 KB gz  assets/chunk-4OGUB2V4.js
+    666    0.2 KB gz  assets/chunk-C2EAQOK2.js
+    666    2.3 KB gz  assets/chunk-SRWORTKC.js
+    666    0.2 KB gz  assets/chunk-ZRKFD2EL.js
+    666    0.1 KB gz  assets/chunk-NCTAU2DX.js
+    666    0.5 KB gz  assets/chunk-74BEFT6W.js
+    666    2.0 KB gz  assets/chunk-BUGVHZF7.js
+    666    2.6 KB gz  assets/chunk-ZY6AV6W2.js
+    667    0.0 KB gz  assets/boot-MDSMJYOP.js
+   1324    1.0 KB gz  features/today/today-settings-ULT7LJ52.css
+   1325    0.1 KB gz  assets/chunk-72OROMVR.js
+requests before ready (188 ms):
+
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 1. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 763 | 319 | 115 | 85 | 1.33 | 0.18 | 0.68 | 2.08 | 280 | 1.41 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| notes | 568 | 237 | 115 | 61 | 1.51 | 0.20 | 0.37 | - | - | 1.57 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES COLD>1.5s |
+| calendar | 604 | 248 | 115 | 63 | 1.53 | 0.23 | 0.37 | - | - | 1.56 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES COLD>1.5s |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 795 | 336 | 115 | 104 | 1.32 | 0.17 | 0.48 | 1.96 | 227 | 1.39 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| notes | 565 | 236 | 115 | 61 | 1.50 | 0.20 | 0.45 | - | - | 1.58 | 0 / 0 | 1 / 56 | 0 | 0 | BYTES COLD>1.5s |
+| calendar | 604 | 249 | 115 | 65 | 1.51 | 0.19 | 0.40 | 2.27 | 249 | 1.59 | 0 / 0 | 1 / 51 | 0 | 0 | BYTES COLD>1.5s |
+(node:3073) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+today phone cold ready 1.33 warm 0.18
+notes phone cold ready 1.51 warm 0.20
+calendar phone cold ready 1.53 warm 0.23
+today laptop cold ready 1.32 warm 0.17
+notes laptop cold ready 1.50 warm 0.20
+calendar laptop cold ready 1.51 warm 0.19
+
+

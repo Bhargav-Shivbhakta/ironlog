@@ -1,0 +1,3 @@
+request: perf-notes-mxyilpuo by builder
+PASS 26s #1 node tools/release/build.js --no-budget >/dev/null && node tools/perf/profile.js --root dist --runs 1 --only notes,calendar,today --reqs --json $CI_SHOTS/n.json
+PASS 6s #2 node tools/perf/profile.js --runs 1 --vp phone --only notes --reqs
