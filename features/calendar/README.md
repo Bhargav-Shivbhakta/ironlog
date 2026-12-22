@@ -155,15 +155,12 @@ UT = `node --test`; CLICK = `features/calendar/check/clicks.js`; JOBS = `tools/t
 1. [x] Parser corpus (UT).  2. [ ] Sync with real accounts: not tested.  3. [x] DST, flights, all-day (UT).  4. [x] Sync torture (UT).  5. [ ] Control parity: verifier.  6. [ ] Taps: see Results.  7. [ ] Throttled phone: not measured.  8. [ ] axe, VoiceOver, TalkBack.  9. [ ] Push on real phones.  10. [ ] Picture test.  11. [ ] Compare with the CEO's app.  12. [ ] Owner test.
 
 ## Results (last run)
-All on GitHub, 2026-12-21.
-- Unit tests: 55 pass (`engines/calendar/test` + `peek.test.js`; golden 9, the new `fixes.test.js` 7). With `features/integration`: 107 pass.
-- `check/clicks.js` (real clicks, every view, menu and new control; L at 390 and 390 Larger, Wide at 820 Larger and 1440, Tall at 820 and 1440 Larger): all PASS, no JS errors.
-- Tap counter (`training-taps.js`), 0 failed: S 2 jobs and M 4 at 390/1440; L 54 jobs at 390/1440 (108 runs); Wide 11 and Tall 5 at 1440/820. Daily jobs at most 2 taps, weekly at most 3. Wide and Tall are drawn as Large on a phone, so their jobs do not run at 390. The counter waits 30 s per job for a Training widget, so L runs in 6 parts.
-- `ui-check` (3 looks x 390/820/1440 x Larger): S, M, L, Wide, Tall; L, Wide, Tall with `?long=1`; L with `?many=1` and `?empty=1`; L, Wide, Tall dark: all PASS.
-- `buttons.js` L and Wide, light and dark: PASS. `contrast.js` L, Wide, Tall, light and dark, 390 and 1440: 0 low.
-- `tools/release/build.js`: Calendar passes (first paint 4.8 KB of 8). The build as a whole fails on Training's budget.
-- `rules-check.js`: the tree fails on other files; for Calendar it only lists made-up test emails for the reviewer to confirm.
-- `tools/test/kit.js`: one fail, "nothing in a widget is cut off", which also happens without the menu rules added to the kit. To-Do `ui-check` L passes.
+On GitHub, 2026-12-22 (builder; not yet checked by a fresh verifier).
+- `check/clicks.js`: all PASS. Tap counter: S, M, Wide, Tall and all 54 L jobs pass (two L jobs also fail on the committed tree before this round; fixed here).
+- `ui-check` (3 looks, Larger): widget L, Wide, Tall and the laptop Month, Week, Day: PASS. `buttons.js` on the laptop pages, light and dark: PASS.
+- A10 on the real Hub page at 4x CPU, three runs, 390 and 1440: no long task on open, view taps, add, save or scroll; tap feedback 80 ms or less. Not measured with five years of data or on a real phone.
+- Laptop pages compared side by side with the drawings at 1440, 1280 and 1024 with Larger, light and dark.
+- Three deliberate breaks (double-tap guard off, listener dedupe off, sign-in state reusable): each caught by a test.
 
 ## For the CEO (new layouts and choices, built without waiting)
 No mockup was approved for these; please look.
@@ -179,7 +176,11 @@ No mockup was approved for these; please look.
 `node engines/calendar/test/perf.js` (12,030 events over 5 years, 30 repeating; phone ms = node ms x 4, budget 100), run on GitHub: open 35, today 1, week 2, month 10, search 26, add 1. With the app's live listeners on, add is 121: the in-memory test store re-reads each listener's whole window on every write (Firestore applies only the change). The earlier figure of 3.3 s came from test listeners on every event, which the app does not have. Not measured on Firestore or a real phone.
 
 ## Not done (plain)
-Real-account sync, real phone push, the 40-screenshot picture test, speed on a real throttled phone, VoiceOver/TalkBack and the owner test (no devices or accounts here). Native-only: none for the web build; closed-app alerts need the push key and an installed app.
+- Never tried with real Google, Microsoft or iCloud accounts, or on real phones; the server functions are not deployed.
+- Closed-app alerts need a `push` handler in `sw.js`.
+- Against competitors, still open though the web allows them: other languages, groups of more than two people, an email forwarding address, photo attachments, a directory of sports and other calendars to subscribe to.
+- Screen reader, axe, the 40-screenshot picture test, speed with five years of data in the Hub: not run.
+- Native-only items are listed in `native/ios/README.md`.
 
 ## Kit changes
 The `.menu` rules moved into `design/kit/overlays.css`. (`[hidden]{display:none!important}` is still repeated in `calendar.css` because the kit does not hold it for widgets.)
