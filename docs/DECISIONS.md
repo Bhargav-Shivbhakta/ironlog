@@ -234,3 +234,4 @@ A helper without an account ticks through a signed, rate-limited callable (`chor
 - 2026-12-22 (CEO): FOCUS = the apps first; landing, admin and other platform work wait until the apps are done.
 - Notes app colour = brown; each note/list is colour-coded by the person like Post-it notes (choose any colour per note). Water app colour = teal.
 - Minimum age 18. Skin community features: build them. Small laptops (≈ 768–1100 px) are treated as tablets with their own layout. Exercise animations: make our own (no licence budget). Ready programmes get a coach review (CEO to arrange).
+- 2026-12-22 (CEO): tablet layout APPROVED (design/tablet-mockup.html: icon rail upright, docked sidebar sideways, Post-it note colours, 44 px rows on small laptops). Each app builds its tablet layout per design/tablet.md.
