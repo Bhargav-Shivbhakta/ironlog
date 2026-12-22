@@ -1,0 +1,3 @@
+request: skc-taps-inline-mxy3bzzr by builder
+PASS 14s #1 node tools/test/training-taps.js tools/test/jobs/skin-wide-inline.json --page 'features/skin/dev.html?widgets=skin:W' --widths 820,1440
+PASS 13s #2 node tools/test/training-taps.js tools/test/jobs/skin-tall-inline.json --page 'features/skin/dev.html?widgets=skin:T' --widths 820,1440
