@@ -1,0 +1,22 @@
+$ node tools/test/buttons.js 'features/skin/dev.html?widgets=skin:L' 'features/skin/dev.html?app=today'
+buttons.js: 531 control-state measurements (420 labels, 270 icons) over features/skin/dev.html?widgets=skin:L, features/skin/dev.html?app=today · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/skin/dev.html?widgets=skin:L 390 precision light  rest 0s 0
+features/skin/dev.html?widgets=skin:L 390 almanac light  rest 4s 38
+features/skin/dev.html?widgets=skin:L 390 daylight light  rest 4s 76
+features/skin/dev.html?widgets=skin:L 1440 precision light  rest 4s 114
+features/skin/dev.html?widgets=skin:L 1440 almanac light  rest 4s 157
+features/skin/dev.html?widgets=skin:L 1440 daylight light  rest 4s 200
+features/skin/dev.html?app=today 390 precision light  rest 4s 243
+features/skin/dev.html?app=today 390 almanac light  rest 6s 294
+features/skin/dev.html?app=today 390 daylight light  rest 6s 345
+features/skin/dev.html?app=today 1440 precision light  rest 6s 396
+features/skin/dev.html?app=today 1440 almanac light  rest 7s 460
+features/skin/dev.html?app=today 1440 daylight light  rest 7s 524
+
+

@@ -1,0 +1,53 @@
+request: ws-com-mxykn1sf by builder
+FAIL 106s #1 firestore + storage rules (emulator)
+    not ok 24 - deny: personal data, contact details, claims, someone else’s name, extra fields; allow my own first name
+    error: 'Expected request to fail, but it succeeded.'
+    not ok 115 - notes: copied by the owners under the real rules, verified, second run copies nothing, old tree untouched
+    error: |-
+    not ok 118 - every app in one go, in release order, then all verify again (records of one app never disturb another)
+    error: |-
+FAIL 129s #2 all node tests
+    not ok 1987 - notes: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+    error: |-
+    not ok 2065 - verify bites a converter bug: notes with a wrong note text FAILS
+    error: |-
+    not ok 2066 - verify bites a converter bug: notes with a wrong note pin FAILS
+    error: |-
+    not ok 2067 - verify bites a converter bug: notes with a wrong note source FAILS
+    error: |-
+    not ok 2068 - verify bites a converter bug: notes with a wrong binned note brought back FAILS
+    error: |-
+    not ok 2069 - verify bites a converter bug: notes with a wrong list title FAILS
+    error: |-
+    not ok 2070 - verify bites a converter bug: notes with a wrong list due day FAILS
+    error: |-
+    not ok 2071 - verify bites a converter bug: notes with a wrong list colour FAILS
+    error: |-
+    not ok 2072 - verify bites a converter bug: notes with a wrong template items FAILS
+    error: |-
+    not ok 2073 - verify bites a converter bug: notes with a wrong item tick FAILS
+    error: |-
+    not ok 2074 - verify bites a converter bug: notes with a wrong sub-item parent FAILS
+    error: |-
+    not ok 2075 - verify bites a converter bug: notes with a wrong item assignee FAILS
+    error: |-
+    not ok 2076 - verify bites a converter bug: notes with a wrong item order FAILS
+    error: |-
+    not ok 2077 - verify bites a converter bug: notes with a wrong item words FAILS
+    error: |-
+    not ok 2095 - copy -> each Release 1 app's own engine loads it (no row empty, none failing)
+    error: |-
+    not ok 2118 - the real reference/ files have no schema problem today
+    error: |-
+    not ok 2164 - brand: no user-facing "Home Hub" in the new app or the server (comments about the old Hub are fine)
+    error: |-
+    not ok 2185 - notes --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+    error: |-
+    not ok 324 - tools/release/release-ops.test.js
+    error: 'test failed'
+PASS 3s #3 functions tests
+PASS 7s #4 release build + budget
+PASS 70s #5 node tools/test/skin-community.js
+PASS 96s #6 node tools/test/water-skin-new.js skin
+PASS 29s #7 node tools/test/view-only.js skin water
+PASS 60s #8 node tools/test/buttons.js 'features/skin/dev.html?widgets=skin:L' 'features/skin/dev.html?app=today'
