@@ -1,0 +1,2 @@
+request: notes-final-mxyq9b9c by builder
+PASS 273s #1 export NODE_PATH=$(npm root -g); node --test $(find engines/notes features/notes features/integration -name "*.test.*js") 2>&1 | grep -E "^# (tests|pass|fail)|^not ok"; for t in test/parity test/a11y test/flows test/more; do echo "== $t"; CI_SHOTS=$CI_SHOTS timeout 420 node features/notes/$t.js 2>&1 | grep -E "FAIL|TOTAL|ALL|passed|checks" | tail -12; done
