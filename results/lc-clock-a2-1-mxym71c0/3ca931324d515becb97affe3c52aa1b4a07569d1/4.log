@@ -1,0 +1,6 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/clock-ring.json --page "features/clock/dev.html?widgets=clock:L" --widths 390
+FAIL precision 390 | daily  0 taps | Ringing reminder: Stop | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | daily  0 taps | Ringing reminder: Snooze (one tap, remembers the length) | locator.waitFor: Timeout 2500ms exceeded.
+clock-ring.json: 2 job runs, 0 passed, 2 failed; 2 jobs (2 daily, max 1 taps; 0 weekly, max 0 taps)
+
+

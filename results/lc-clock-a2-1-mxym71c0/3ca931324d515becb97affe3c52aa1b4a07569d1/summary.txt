@@ -1,0 +1,13 @@
+request: lc-clock-a2-1-mxym71c0 by builder
+PASS 49s #1 V=1 node tools/test/training-taps.js tools/test/jobs/clock-l.json --page "features/clock/dev.html?widgets=clock:L" --widths 390
+FAIL 61s #2 V=1 node tools/test/training-taps.js tools/test/jobs/clock-m-running.json --page "features/clock/dev.html?widgets=clock:L" --widths 390
+    FAIL precision 390 | daily  0 taps | Start a focus session from M | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Pause the running timer, then delete it (M; the x shows while paused) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | New timer with the + beside the running one (M) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Turn a reminder off with a timer and a focus running (M) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Open the running focus when two things run (M) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Pause the focus when a timer also runs: tap it, Pause (M) | locator.click: Timeout 3000ms exceeded.
+PASS 18s #3 V=1 node tools/test/training-taps.js tools/test/jobs/clock-m.json --page "features/clock/dev.html?widgets=clock:M" --widths 390
+FAIL 12s #4 V=1 node tools/test/training-taps.js tools/test/jobs/clock-ring.json --page "features/clock/dev.html?widgets=clock:L" --widths 390
+    FAIL precision 390 | daily  0 taps | Ringing reminder: Stop | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | Ringing reminder: Snooze (one tap, remembers the length) | locator.waitFor: Timeout 2500ms exceeded.

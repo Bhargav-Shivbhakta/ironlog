@@ -1,0 +1,13 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/clock-m-running.json --page "features/clock/dev.html?widgets=clock:L" --widths 390
+PASS precision 390 | daily  1 tap  | Turn a reminder off and Undo (M)
+PASS precision 390 | weekly 2 taps | Edit a reminder from M: tap it, Save
+PASS precision 390 | weekly 2 taps | Delete a reminder and Undo (M)
+FAIL precision 390 | daily  0 taps | Start a focus session from M | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Pause the running timer, then delete it (M; the x shows while paused) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | New timer with the + beside the running one (M) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Turn a reminder off with a timer and a focus running (M) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Open the running focus when two things run (M) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Pause the focus when a timer also runs: tap it, Pause (M) | locator.click: Timeout 3000ms exceeded.
+clock-m-running.json: 9 job runs, 3 passed, 6 failed; 9 jobs (7 daily, max 2 taps; 2 weekly, max 2 taps)
+
+
