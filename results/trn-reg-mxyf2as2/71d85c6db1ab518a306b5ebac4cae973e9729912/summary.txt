@@ -1,0 +1,4 @@
+request: trn-reg-mxyf2as2 by builder
+FAIL 842s #1 node tools/test/training-taps.js tools/test/jobs/training-core.json --page 'app/index.html?widgets=training:L' --widths 390,1440
+    FAIL precision 390 | daily  1 tap  | 7 See own and partner's streak | locator.waitFor: Timeout 2500ms exceeded.
+PASS 170s #2 node tools/test/training-taps.js tools/test/jobs/training-pages.json --page app/training/index.html --widths 390,1440
