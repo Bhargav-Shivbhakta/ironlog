@@ -1,0 +1,26 @@
+$ LOOK=almanac node tools/test/buttons.js app/index.html
+buttons.js: 341 control-state measurements (279 labels, 188 icons) over app/index.html · looks almanac · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 32
+behind an open sheet (measured in the rest scene instead): 15
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+app/index.html 390 almanac light  rest 0s 0
+app/index.html 390 almanac light  quick 14s 55
+app/index.html 390 almanac light  banner 7s 55
+app/index.html 390 almanac light  edit 7s 55
+app/index.html 390 almanac light  wset 7s 55
+app/index.html 390 almanac light  gallery 8s 55
+app/index.html 390 almanac light  gallery2 7s 55
+app/index.html 390 almanac light  paywall 5s 55
+app/index.html 1440 almanac light  rest 8s 63
+app/index.html 1440 almanac light  quick 28s 354
+app/index.html 1440 almanac light  banner 7s 354
+app/index.html 1440 almanac light  edit 7s 354
+app/index.html 1440 almanac light  wset 7s 354
+app/index.html 1440 almanac light  gallery 7s 354
+app/index.html 1440 almanac light  gallery2 7s 354
+app/index.html 1440 almanac light  paywall 7s 354
+
+
