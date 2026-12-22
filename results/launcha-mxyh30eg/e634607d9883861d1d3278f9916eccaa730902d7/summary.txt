@@ -1,0 +1,4 @@
+request: launcha-mxyh30eg by builder
+PASS 79s #1 firestore + storage rules (emulator)
+FAIL 2s #2 node tools/test/launch-platform.js
+    FAIL page.evaluate: TypeError: Cannot read properties of null (reading 'textContent')
