@@ -19,6 +19,8 @@ An app ships when a fresh checker ticks **every line in A and B** for that app, 
 13. **Old data**: copy-only migration of the owner's old data for this app, tested with made-up data.
 14. **Automated**: unit tests and golden tests pass, with 3 deliberate breaks caught; no JS errors.
 15. **10 out of 10, best in class**: every Must and Should feature in the app's 10-plan (`docs/product/<app>-ten.md`) is built, plus every gap from its competitor research. A fresh rater scores the app 10 on every measure in `docs/ratings/METRICS.md`. It is compared, side by side, against **every** competing app in its category, not only the top 3. That means every app in the market research (`docs/ratings/market/`, and the reports in `/home/claude/work/reports/`), plus any notable newer app the checker finds. It must match or beat each one on features, ease (taps) and design. Any place where a competitor still wins is a FAIL until it is fixed.
+16. **No double information** (CEO 2026-12-22): the same fact, person, control or number appears once per screen. The profile lives in the nav, so it's never repeated in a header, and a banner never repeats what a widget below it already shows.
+17. **One design system** (CEO 2026-12-22): every colour, size, radius, shadow, font and motion comes from the shared kit tokens and components (design/tokens.css, design/kit, design/motion.md), so changing the kit changes every app. No hand-written colours, font sizes or easings in app CSS (rules-check U-2 for the app's files).
 
 ## B. The whole product, once
 1. **main always builds**: before every commit, `bash tools/release/head-check.sh` (it builds the staged tree in a clean worktree). The release build passes WITH budgets.
@@ -31,4 +33,4 @@ An app ships when a fresh checker ticks **every line in A and B** for that app, 
 8. **CEO test**: the CEO tries the release candidate on his iPhone and laptop. Everything he finds gets fixed before launch.
 
 ## Status board
-The lead keeps the per-app status in docs/BOARD.md: each app × A1–A15, PASS / FAIL / not checked, with the review file as evidence.
+The lead keeps the per-app status in docs/BOARD.md: each app × A1–A17, PASS / FAIL / not checked, with the review file as evidence.

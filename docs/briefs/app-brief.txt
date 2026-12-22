@@ -26,6 +26,8 @@ If an engine can't import a helper, say so in your report; don't copy it.
 
 LEAD COMMITS (2026-12-22): before every commit run `bash tools/release/head-check.sh` (it builds the staged tree in a clean worktree). Builders: when you report, list EVERY new file your code imports.
 
-LAUNCH DEFINITION (2026-12-22): docs/LAUNCH.md is the one list of goals. Before you report, check your app against EVERY line A1-A15 and say PASS/FAIL per line with evidence. Report everything at once.
+LAUNCH DEFINITION (2026-12-22): docs/LAUNCH.md is the one list of goals. Before you report, check your app against EVERY line A1-A17 and say PASS/FAIL per line with evidence. Report everything at once.
 
 A15 (CEO 2026-12-22): compare against ALL competing apps in the category, not only the top 3.
+
+A16 no double information on a screen; A17 everything from the shared kit tokens/components/motion (CEO 2026-12-22).
