@@ -1,0 +1,17 @@
+$ node tools/check/rules-check.js --only=K-1 --emulator
+rules-check  base=HEAD~1  74 changed files
+
+FAIL  K-1   Firestore rules tests (emulator): 263 pass, 1 fail (116s)
+        output                                                                                                                  
+        ------------------------------------------------------------------------------------------------------------------------
+        [36m[1mi  emulators:[22m[39m Shutting down emulators.                                                               
+        [36m[1mi  firestore:[22m[39m Stopping Firestore Emulator                                                            
+        [36m[1mi  storage:[22m[39m Stopping Storage Emulator                                                                
+        [36m[1mi  hub:[22m[39m Stopping emulator hub                                                                        
+        [36m[1mi  logging:[22m[39m Stopping Logging Emulator                                                                
+        [1m[31mError:[39m[22m Script "[1mnode --test --test-concurrency=1 admin.test.js circles.test.js colours.test.js com
+
+0 PASS, 0 WARN, 0 SKIP, 1 FAIL in 117s
+RESULT: FAIL (do not push: Q-1)
+
+

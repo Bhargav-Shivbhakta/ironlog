@@ -1,0 +1,8 @@
+request: main-checks-replica-mxyx0wut by builder
+PASS 11s #1 node tools/check/all.js --static --baseline=tools/check/baseline.json
+PASS 56s #2 node tools/check/all.js --quick --only=Q-3 --baseline=tools/check/baseline.json
+PASS 0s #3 node --test tools/check/rc-scanners.test.js
+FAIL 111s #4 node tools/check/rules-check.js --base=HEAD~1
+    FAIL  Q-1   Unit tests (core, data, engines, features): 1947 of 1948 tests pass, 1 fail, in 315 files (95s)
+FAIL 117s #5 node tools/check/rules-check.js --only=K-1 --emulator
+    FAIL  K-1   Firestore rules tests (emulator): 263 pass, 1 fail (116s)
