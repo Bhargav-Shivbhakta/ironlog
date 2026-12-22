@@ -1,0 +1,4 @@
+request: l3-probes-mxy9nk8z by builder
+PASS 171s #1 node tools/release/build.js --out /tmp/l3dist --no-budget > /tmp/b.log 2>&1; tail -2 /tmp/b.log; for a in chores pledge clock; do for w in 390 1440; do echo "== $a $w"; node tools/test/l3/offline.js $a $w; done; done
+PASS 86s #2 for a in chores pledge clock; do for w in 390 1440; do echo "== $a $w"; node tools/test/l3/a11y.js $a $w; done; done
+PASS 44s #3 for a in chores clock pledge; do echo "== $a 390"; node tools/test/l3/vo2.js $a 390; done; echo "== chores 1440"; node tools/test/l3/vo2.js chores 1440

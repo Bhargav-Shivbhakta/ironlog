@@ -1,0 +1,61 @@
+$ for a in chores clock pledge; do echo "== $a 390"; node tools/test/l3/vo2.js $a 390; done; echo "== chores 1440"; node tools/test/l3/vo2.js chores 1440
+== chores 390
+{"text":"Chores","bar":"Showing Sam’s day. You can only view it.\nBack to me"}
+editable fields left: [] errors: []
+== clock 390
+{"text":"Clock","bar":"Showing Sam’s day. You can only view it.\nBack to me"}
+editable fields left: [] errors: []
+== pledge 390
+{"text":"Pledge","bar":"Showing Sam’s day. You can only view it.\nBack to me"}
+editable fields left: [] errors: []
+== chores 1440
+{"text":"Chores\n\n2 due today · 2 done\n\nI have\n15 min\n30 min\n1 h\n2 h\nTake out recycling\nHall · 5 min · by 8:00 PM\nMop the kitchen floor\nKitchen · 15 min\nClean the fridge\nKitchen · 15 min · 2 days late\nA\nLaundry\nUtility · 20 min · by 6:00 PM\nA\nVacuum the living room\nLiving room · 25 min\nA\n2 done today · you: Water the plants · 1 moved","bar":"Showing Sam’s day. You can only view it.\nBack to me"}
+ok    c.all.open¦Find any chore
+ok    c.menu|more¦More Chores options
+ok    c.fit|15¦15 min
+ok    c.fit|30¦30 min
+ok    c.fit|60¦1 h
+ok    c.fit|120¦2 h
+ok    c.fit|120¦Clear
+WRITE c.done|c4¦Done: Take out recycling  -> batch choreLog+chores
+WRITE c.done|c5¦Done: Mop the kitchen floor  -> batch choreLog+chores
+WRITE c.done|c1¦Done: Clean the fridge  -> batch choreLog+chores
+WRITE c.done|c2¦Done: Laundry  -> batch choreLog+chores
+WRITE c.done|c3¦Done: Vacuum the living room  -> batch choreLog+chores
+ok    c.lists.open¦7 done today · you: Clean the 
+WRITE c.done|c1¦Undo  -> batch choreLog+chores
+ok    c.open|c1¦Clean the fridge. Open chore
+ok    c.menu|later~c1¦Later: move Clean the fridge
+ok    c.lists.open¦6 done today · you: Laundry · 
+WRITE c.done|c2¦Undo  -> batch choreLog+chores
+ok    c.open|c2¦Laundry. Open chore
+ok    c.menu|later~c2¦Later: move Laundry
+ok    c.lists.open¦5 done today · you: Vacuum the
+WRITE c.done|c3¦Undo  -> batch choreLog+chores
+ok    c.open|c3¦Vacuum the living room. Open c
+ok    c.menu|later~c3¦Later: move Vacuum the living 
+ok    c.lists.open¦4 done today · you: Take out r
+WRITE c.done|c4¦Undo  -> batch choreLog+chores
+ok    c.open|c4¦Take out recycling. Open chore
+ok    c.menu|later~c4¦Later: move Take out recycling
+ok    c.lists.open¦3 done today · you: Mop the ki
+WRITE c.done|c5¦Undo  -> batch choreLog+chores
+ok    c.open|c5¦Mop the kitchen floor. Open ch
+ok    c.menu|later~c5¦Later: move Mop the kitchen fl
+ok    c.lists.open¦2 done today · you: Water the 
+WRITE c.done|c6¦Undo  -> batch choreLog+chores
+WRITE c.done|c6¦Done: Water the plants  -> batch choreLog+chores
+WRITE c.done|c7¦Undo  -> batch choreLog+chores
+ok    c.lists.open¦1 done today · you: Water the 
+WRITE c.back|c8¦Bring back  -> batch chores
+WRITE c.done|c8¦Done: Change the bed sheets  -> batch choreLog+chores
+WRITE c.done|c8¦Undo  -> batch choreLog+chores
+ok    c.open|c8¦Change the bed sheets. Open ch
+ok    c.menu|later~c8¦Later: move Change the bed she
+ok    c.when|now¦Just now
+ok    c.when|earlier¦Earlier today
+ok    c.when|yesterday¦Yesterday
+WRITE c.mark|c8¦Mark done  -> batch choreLog+chores
+editable fields left: [] errors: []
+
+

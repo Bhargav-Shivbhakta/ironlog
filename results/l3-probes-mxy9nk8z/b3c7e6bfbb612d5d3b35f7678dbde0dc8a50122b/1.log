@@ -1,0 +1,35 @@
+$ node tools/release/build.js --out /tmp/l3dist --no-budget > /tmp/b.log 2>&1; tail -2 /tmp/b.log; for a in chores pledge clock; do for w in 390 1440; do echo "== $a $w"; node tools/test/l3/offline.js $a $w; done; done
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+== chores 390
+online {"reg":true,"active":true,"controlled":true,"caches":2} {"controlled":true}
+offline reload {"onLine":false,"title":"Chores · Home Hub","widget":["chores:ready"],"text":"Chores 1 late · 2 due today · 2 done I have 15 min 30 min 1 h 2 h Clean the fridge Kitchen · 15 min · 2 days late Laundry Utility · 20 min · by 6:00 PM Vacuum t"} server hits while offline 3
+offline change: ticked first chore | toast: Clean the fridge done Undo | sync status: undefined
+back online sync status: null | errors: []
+== chores 1440
+online {"reg":true,"active":true,"controlled":true,"caches":2} {"controlled":true}
+offline reload {"onLine":false,"title":"Chores · Home Hub","widget":["chores:ready"],"text":"Chores for the home 1 late · 2 due today · 2 done I have 15 min 30 min 1 h 2 h A You 3 left · 1 this week Clean the fridge Kitchen · 15 min · 2 days late Laundr"} server hits while offline 3
+offline change: ticked first chore | toast: Clean the fridge done Undo | sync status: undefined
+back online sync status: null | errors: []
+== pledge 390
+online {"reg":true,"active":true,"controlled":true,"caches":2} {"controlled":true}
+offline reload {"onLine":false,"title":"Pledge · Home Hub","widget":[],"text":"Pledge Pledge 0 of 0 Today 0-day streak 0 of 0 kept today No pledges yet. New pledge Last week Your week No pledges due last week. Remind me at 8 pm Open this w"} server hits while offline 3
+offline change:  FAILED locator.click: Timeout 5000ms exceeded. | toast: null | sync status: undefined
+back online sync status: null | errors: []
+== pledge 1440
+online {"reg":true,"active":true,"controlled":true,"caches":2} {"controlled":true}
+offline reload {"onLine":false,"title":"Pledge · Home Hub","widget":[],"text":"Home Hub Add Today Apps Search Settings Your apps Training Diet To-Do Schedule Grocery Budget Skin Chores Pledge Calendar Clock Weather · set your place 5:34:11"} server hits while offline 3
+offline change:  FAILED locator.click: Timeout 5000ms exceeded. | toast: null | sync status: undefined
+back online sync status: null | errors: []
+== clock 390
+online {"reg":true,"active":true,"controlled":true,"caches":2} {"controlled":true}
+offline reload {"onLine":false,"title":"Clock · Home Hub","widget":["clock:ready"],"text":"Clock 5:34 Tue 22 Dec Reminders Timers Focus Stopwatch No reminders yet. Reminder All reminders"} server hits while offline 3
+offline change: stopwatch start + quick timer | toast: 5 min timer started Undo | sync status: undefined
+back online sync status: null | errors: []
+== clock 1440
+online {"reg":true,"active":true,"controlled":true,"caches":2} {"controlled":true}
+offline reload {"onLine":false,"title":"Clock · Home Hub","widget":["clock:ready"],"text":"Clock 5:35 Tuesday 22 December World Add a city in World time. Focus today 0 of 180 min Reminders Timers Focus Stopwatch No reminders yet. Reminder All reminder"} server hits while offline 3
+offline change:  FAILED locator.click: Timeout 5000ms exceeded. | toast: null | sync status: undefined
+back online sync status: null | errors: []
+
+

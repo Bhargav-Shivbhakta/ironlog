@@ -1,0 +1,57 @@
+$ for a in chores pledge clock; do for w in 390 1440; do echo "== $a $w"; node tools/test/l3/a11y.js $a $w; done; done
+== chores 390
+title Chores · Home Hub
+AX controls 28, unnamed 0 []
+headings ["Chores","Chores"] landmarks ["main","navigation:Main","banner","region:Chores widget, size L"]
+tab stops 28; hidden 0 []; no visible focus ring 19 ["Chores","15 min","30 min","1 h","2 h","Done: Clean the fridge"]
+order Chores@97 > Find any chore@97 > More Chores options@97 > 15 min@163 > 30 min@163 > 1 h@163 > 2 h@163 > Done: Clean the fridge@211 > Clean the fridge. Open chore@211 > Later: move Clean the fridge@211 > Done: Laundry@259 > Laundry. Open chore@259 > Later: move Laundry@259 > Done: Vacuum the living room@307 > Vacuum the living room. Open chore@307 > Later: move Vacuum the living room@307 > Done: Take out recycling@355 > Take out recycling. Open chore@355 > Later: move Take out recycling@355 > Done: Mop the kitchen floor@403 > Mop the kitchen floor. Open chore@403 > Later: move Mop the kitchen floor@403 > 2 done today · Sam: Water the plants · 1@709
+sheets opened by Enter 2: focus inside 2, Tab trapped 2, Escape closes 2, focus back 1
+problems ["focus not returned: Find any chore -> body"]
+infinite animations with reduce on: [] errors []
+== chores 1440
+title Chores · Home Hub
+AX controls 56, unnamed 0 []
+headings ["Chores","Chores"] landmarks ["navigation:Home Hub","main","banner","navigation:Chores pages","region:Chores widget, size W"]
+tab stops 56; hidden 0 []; no visible focus ring 38 ["Home Hub: collapse or expand the sidebar","Today","Apps","Search","Settings","Training"]
+order Chores tools@126 > History and performance@126 > People and you@126 > Points and rewards@126 > Seasons and projects@126 > Weather@126 > Link to Schedule@178 > Helper links@178 > Connections@178 > Backup and restore@178 > Chores for the home@237 > Find any chore@237 > More Chores options@237 > 15 min@281 > 30 min@281 > 1 h@281 > 2 h@281 > Done: Clean the fridge@365 > Clean the fridge. Open chore@365 > Later: move Clean the fridge@365 > Done: Laundry@409 > Laundry. Open chore@409 > Later: move Laundry@409 > Done: Vacuum the living room@453 > Vacuum the living room. Open chore@453 > Later: move Vacuum the living room@453 > Undo Wipe the kitchen counters@497 > Wipe the kitchen counters. Open chore@497 > Done: Take out recycling@365 > Take out recycling. Open chore@365 > Done: Mop the kitchen floor@409 > Mop the kitchen floor. Open chore@409 > Undo Water the plants@453 > Water the plants. Open chore@453 > 2 done today · Sam: Water the plants · 1@856
+sheets opened by Enter 1: focus inside 1, Tab trapped 1, Escape closes 1, focus back 1
+problems []
+infinite animations with reduce on: [] errors []
+== pledge 390
+title Pledge · Home Hub
+AX controls 14, unnamed 0 []
+headings ["Pledge","Today","No pledges due last week."] landmarks ["main","navigation:Main","banner","main:Today","navigation:App sections"]
+tab stops 14; hidden 0 []; no visible focus ring 7 ["Today","Pledges","Recap","Partner","Today","Apps"]
+order Pledge settings@80 > New pledge@286 > Remind me at 8 pm@505 > Open this week’s recap@549 > Why?@593 > Today@680 > Pledges@680 > Recap@680 > Partner@680
+sheets opened by Enter 3: focus inside 3, Tab trapped 3, Escape closes 3, focus back 3
+problems []
+infinite animations with reduce on: [] errors []
+== pledge 1440
+title Pledge · Home Hub
+AX controls 30, unnamed 0 []
+headings ["Pledge","Pledge","Today","No pledges due last week."] landmarks ["navigation:Home Hub","main","banner","navigation:Pledge sections","main:Today"]
+tab stops 30; hidden 0 []; no visible focus ring 22 ["Home Hub: collapse or expand the sidebar","Today","Apps","Search","Settings","Training"]
+order Today@207 > Pledges@255 > Recap@303 > Partner@351 > Pledge settings@142 > New pledge@346 > Remind me at 8 pm@335 > Open this week’s recap@379 > Why?@383
+sheets opened by Enter 3: focus inside 3, Tab trapped 3, Escape closes 3, focus back 3
+problems []
+infinite animations with reduce on: [] errors []
+== clock 390
+title Clock · Home Hub
+AX controls 14, unnamed 0 []
+headings ["Clock","Clock"] landmarks ["main","navigation:Main","banner","region:Clock widget, size L"]
+tab stops 14; hidden 0 []; no visible focus ring 9 ["Clock","World time","Reminders","Timers","Focus","Stopwatch"]
+order Clock@97 > World time@143 > Reminders@205 > Timers@205 > Focus@205 > Stopwatch@205 > Reminder@315 > All reminders@315 > Back to Today@726
+sheets opened by Enter 1: focus inside 1, Tab trapped 1, Escape closes 1, focus back 1
+problems []
+infinite animations with reduce on: [] errors []
+== clock 1440
+title Clock · Home Hub
+AX controls 30, unnamed 0 []
+headings ["Clock","Clock"] landmarks ["navigation:Home Hub","main","banner","region:Clock widget, size W"]
+tab stops 30; hidden 0 []; no visible focus ring 24 ["Home Hub: collapse or expand the sidebar","Today","Apps","Search","Settings","Training"]
+order Clock@129 > World time@173 > Reminders@253 > Timers@253 > Focus@253 > Stopwatch@253 > Reminder@363 > All reminders@363 > Back to Today@758
+sheets opened by Enter 1: focus inside 1, Tab trapped 1, Escape closes 1, focus back 1
+problems []
+infinite animations with reduce on: [] errors []
+
+
