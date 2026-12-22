@@ -1,0 +1,38 @@
+$ mkdir -p /tmp/old && git fetch -q --depth 1 origin main && git archive FETCH_HEAD | tar -x -C /tmp/old && node features/todo/door-check.js /tmp/old; true
+FAIL app/todo/index.html 390: New task closes with Escape and stays closed (1 -> 1)
+FAIL app/todo/index.html 390: New task, Escape: focus is back on the opener (H3)
+FAIL app/todo/index.html 390: New task closes with × and stays closed (1 -> 1)
+FAIL app/todo/index.html 390: New task, ×: focus is back on the opener (H3)
+FAIL app/todo/index.html 390: New task closes with a tap outside and stays closed (1 -> 1)
+FAIL app/todo/index.html 390: New task, a tap outside: focus is back on the opener (H3)
+FAIL app/todo/index.html 390: New task closes with Cancel and stays closed (1 -> 8)
+FAIL app/todo/index.html 390: New task, Cancel: focus is back on the opener (H3)
+FAIL app/todo/index.html 390: Search closes with Escape and stays closed (1 -> 1)
+FAIL app/todo/index.html 390: Search, Escape: focus is back on the opener (BODY)
+FAIL app/todo/index.html 390: Search closes with × and stays closed (1 -> 1)
+FAIL app/todo/index.html 390: Search, ×: focus is back on the opener (BODY)
+FAIL app/todo/index.html 390: Search closes with a tap outside and stays closed (1 -> 1)
+FAIL app/todo/index.html 390: Search, a tap outside: focus is back on the opener (BODY)
+FAIL app/todo/index.html 390: the menu has a name and only menu roles
+FAIL app/todo/index.html 390: the menu closes with Escape and stays closed
+FAIL app/todo/index.html 390: menu, Escape: focus is back on its button (td.select|L)
+FAIL app/todo/index.html 390: locator.click: Timeout 4000ms exceeded.
+PASS app/todo/index.html 390: no JS errors 
+FAIL app/todo/index.html 1440: New task closes with Escape and stays closed (1 -> 1)
+FAIL app/todo/index.html 1440: New task, Escape: focus is back on the opener (H3)
+FAIL app/todo/index.html 1440: New task closes with × and stays closed (1 -> 1)
+FAIL app/todo/index.html 1440: New task, ×: focus is back on the opener (H3)
+FAIL app/todo/index.html 1440: New task closes with a tap outside and stays closed (1 -> 1)
+FAIL app/todo/index.html 1440: New task, a tap outside: focus is back on the opener (H3)
+FAIL app/todo/index.html 1440: New task closes with Cancel and stays closed (1 -> 9)
+FAIL app/todo/index.html 1440: New task, Cancel: focus is back on the opener (H3)
+PASS app/todo/index.html 1440: Search opens as a page
+FAIL app/todo/index.html 1440: locator.click: Timeout 4000ms exceeded.
+PASS app/todo/index.html 1440: no JS errors 
+FAIL app/index.html?widgets=todo:L 390: page.waitForSelector: Timeout 20000ms exceeded.
+PASS app/index.html?widgets=todo:L 390: no JS errors 
+FAIL app/index.html?widgets=todo:L 1440: page.waitForSelector: Timeout 20000ms exceeded.
+PASS app/index.html?widgets=todo:L 1440: no JS errors 
+29 FAILED
+
+

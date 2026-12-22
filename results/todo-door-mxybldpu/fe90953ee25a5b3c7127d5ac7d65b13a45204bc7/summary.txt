@@ -1,0 +1,72 @@
+request: todo-door-mxybldpu by builder
+FAIL 107s #1 node features/todo/door-check.js
+    FAIL app/todo/index.html 390: locator.click: Timeout 4000ms exceeded.
+    FAIL app/todo/index.html 1440: locator.click: Timeout 4000ms exceeded.
+    FAIL app/index.html?widgets=todo:L 390: page.waitForSelector: Timeout 20000ms exceeded.
+    FAIL app/index.html?widgets=todo:L 1440: page.waitForSelector: Timeout 20000ms exceeded.
+PASS 105s #2 mkdir -p /tmp/old && git fetch -q --depth 1 origin main && git archive FETCH_HEAD | tar -x -C /tmp/old && node features/todo/door-check.js /tmp/old; true
+    FAIL app/todo/index.html 390: New task closes with Escape and stays closed (1 -> 1)
+    FAIL app/todo/index.html 390: New task, Escape: focus is back on the opener (H3)
+    FAIL app/todo/index.html 390: New task closes with × and stays closed (1 -> 1)
+    FAIL app/todo/index.html 390: New task, ×: focus is back on the opener (H3)
+    FAIL app/todo/index.html 390: New task closes with a tap outside and stays closed (1 -> 1)
+    FAIL app/todo/index.html 390: New task, a tap outside: focus is back on the opener (H3)
+    FAIL app/todo/index.html 390: New task closes with Cancel and stays closed (1 -> 8)
+    FAIL app/todo/index.html 390: New task, Cancel: focus is back on the opener (H3)
+    FAIL app/todo/index.html 390: Search closes with Escape and stays closed (1 -> 1)
+    FAIL app/todo/index.html 390: Search, Escape: focus is back on the opener (BODY)
+    FAIL app/todo/index.html 390: Search closes with × and stays closed (1 -> 1)
+    FAIL app/todo/index.html 390: Search, ×: focus is back on the opener (BODY)
+    FAIL app/todo/index.html 390: Search closes with a tap outside and stays closed (1 -> 1)
+    FAIL app/todo/index.html 390: Search, a tap outside: focus is back on the opener (BODY)
+    FAIL app/todo/index.html 390: the menu has a name and only menu roles
+    FAIL app/todo/index.html 390: the menu closes with Escape and stays closed
+    FAIL app/todo/index.html 390: menu, Escape: focus is back on its button (td.select|L)
+    FAIL app/todo/index.html 390: locator.click: Timeout 4000ms exceeded.
+    FAIL app/todo/index.html 1440: New task closes with Escape and stays closed (1 -> 1)
+    FAIL app/todo/index.html 1440: New task, Escape: focus is back on the opener (H3)
+    FAIL app/todo/index.html 1440: New task closes with × and stays closed (1 -> 1)
+    FAIL app/todo/index.html 1440: New task, ×: focus is back on the opener (H3)
+    FAIL app/todo/index.html 1440: New task closes with a tap outside and stays closed (1 -> 1)
+    FAIL app/todo/index.html 1440: New task, a tap outside: focus is back on the opener (H3)
+    FAIL app/todo/index.html 1440: New task closes with Cancel and stays closed (1 -> 9)
+    FAIL app/todo/index.html 1440: New task, Cancel: focus is back on the opener (H3)
+    FAIL app/todo/index.html 1440: locator.click: Timeout 4000ms exceeded.
+    FAIL app/index.html?widgets=todo:L 390: page.waitForSelector: Timeout 20000ms exceeded.
+    FAIL app/index.html?widgets=todo:L 1440: page.waitForSelector: Timeout 20000ms exceeded.
+FAIL 128s #3 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page app/todo/index.html --widths 390,1440
+    FAIL precision 390 | daily  0 taps | Door: add a task (type, Return) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: tick a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: move a task to tomorrow | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: delete a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: give a task to the partner | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: add a task (type, Return) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: tick a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: move a task to tomorrow | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: delete a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: give a task to the partner | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | Door: open Search and close it | locator.click: Timeout 3000ms exceeded.
+FAIL 724s #4 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page 'app/index.html?widgets=todo:L' --widths 390,1440
+    FAIL precision 390 | daily  0 taps | Door: add a task (type, Return) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: tick a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: move a task to tomorrow | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: delete a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Door: give a task to the partner | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Door: open New task and cancel it | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Door: open Search and close it | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Door: add a task with all details (More details, name, Add task) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Door: turn reminders on (More, Settings, switch) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: add a task (type, Return) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: tick a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: move a task to tomorrow | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: delete a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Door: give a task to the partner | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Door: open New task and cancel it | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Door: open Search and close it | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Door: add a task with all details (More details, name, Add task) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Door: turn reminders on (More, Settings, switch) | locator.click: Timeout 3000ms exceeded.
+PASS 6s #5 node --test engines/todo/test/*.test.js features/todo/*.test.js features/integration/*.test.js
