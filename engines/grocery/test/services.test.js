@@ -1,3 +1,4 @@
+import { recipeItems } from '../shop-capture.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServices, validBarcode, productFromOff } from '../services.js';
@@ -64,4 +65,17 @@ test('receipt: matched to products, total checked, nothing changes until Confirm
   assert.equal((await g.linesOf(1)).find((x) => x.productId === 'p-milk').actualPrice, 1.8); assert.ok((await g.linesOf(1)).some((x) => x.name === 'CANDLES' && x.purchasedQty === 1));
   await r.undo(); assert.equal(((await g.pantryMap())['p-milk'] || {}).onHand || 0, 0); assert.equal((await g.linesOf(1)).some((x) => x.name === 'CANDLES'), false);
   const bad = planReceipt({ total: 20, lines: [{ text: 'OAT MILK', qty: 1, unitPrice: 2 }] }, products, lines); assert.equal(bad.checkTotal, true);
+});
+
+test('barcode: a code the food database does not know is looked for in the household and care ones', async () => {
+  const asked = [], s = createServices({ kv: memKv(), online: () => true, fetchJson: async (u) => { asked.push(new URL(u).host); return u.includes('openbeautyfacts') ? { status: 1, product: { product_name: 'Hand soap' } } : { status: 0 }; } });
+  const r = await s.barcode('4006381333931'); assert.ok(r.ok); assert.equal(r.source, 'Open Beauty Facts'); assert.equal(r.product.category, 'skin');
+  assert.deepEqual(asked, ['world.openfoodfacts.org', 'world.openproductsfacts.org', 'world.openbeautyfacts.org']);
+});
+test('a recipe by link goes through the server; a measure from the assistant is one thing to buy', async () => {
+  const calls = [], s = createServices({ call: async (n, p) => { calls.push([n, p]); return n === 'grocery.status' ? { ai: true } : n === 'recipe.fetch' ? { title: 'Dal', ingredients: ['200 g lentils (split)', '2 onions, chopped'], text: '' } : { proposal: { lines: [{ name: 'Lentils', qty: 200, unit: 'g' }, { name: 'Onions', qty: 2 }] } }; }, kv: memKv(), online: () => true });
+  const r = await s.recipeLink('https://example.com/dal'); assert.deepEqual(r.ingredients, ['200 g lentils (split)', '2 onions, chopped']);
+  assert.deepEqual(recipeItems(r.ingredients).map((i) => [i.name, i.qty, i.note]), [['Lentils', 1, '200 g'], ['Onions', 2, '']]);
+  await s.setToggle('ai', true); await s.refresh();
+  const a = await s.listFromText('dal for four', { useAi: true }); assert.deepEqual(a.lines.map((l) => [l.name, l.qty, l.note]), [['Lentils', 1, '200 g'], ['Onions', 2, '']]);
 });

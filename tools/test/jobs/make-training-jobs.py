@@ -25,7 +25,7 @@ L = [
  job('Back to the plan after a swap', [MORE(), c('.sheet [data-act="t.sheet|swap"]', True), c('.sheet [data-act="t.restday"]', True), e('rest day'), c(W + ' [data-act="t.plan"]'), e('Back to the plan')], daily=False, no=4),
  job('Daily check-in, filled in from yesterday, then Save', [c(W + ' .cichip'), e('#ck-w'), c('.sheet [data-act="t.ck.save"]'), e('Checked in'), T], no=5),
  job('See today\'s goals', CK + [c(W + ' .rchip'), e('Today\'s goals'), e('Protein')], no=6),
- job('See own and partner\'s streak', CK + [c(W + ' .rchip'), e('Streaks'), e('Sam')], no=7),
+ job('See own and partner\'s streak', CK + [c(W + ' .rchip'), e('.sheet >> text=Streaks'), e('.sheet >> text=Sam')], no=7),
  job('Log a set', [c(W + ' .setrow.cur .tick'), e('set 1 logged'), T], no=8),
  job('Log effort for the set', [c(W + ' .setrow.cur .tick'), c(W + ' [data-act="t.eff|Good"]'), e('good'), T], no=9),
  job('See last time and set dots', [e(W + ' .dots'), e(W + ' .exname small')], no=10),

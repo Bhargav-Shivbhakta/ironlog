@@ -8,7 +8,7 @@ import { pace } from './pace.js';
 import * as P from './plan-read.js';
 import { eveningNudge } from './automations-read.js';
 
-export const SETTING_KEYS = ['goal', 'unit', 'ncup', 'cup', 'nbottle', 'bottle', 'nthird', 'third', 'start', 'end', 'rem', 'match', 'notif', 'snooze', 'every', 'repeat', 'pace', 'showPlan', 'showChart', 'showPattern', 'showStreak', 'anim', 'weatherGoal', 'healthImport', 'auto', 'pantryProduct'];
+export const SETTING_KEYS = ['goal', 'unit', 'ncup', 'cup', 'nbottle', 'bottle', 'nthird', 'third', 'start', 'end', 'rem', 'match', 'notif', 'snooze', 'every', 'repeat', 'pace', 'showPlan', 'showChart', 'showPattern', 'showStreak', 'anim', 'weatherGoal', 'healthImport', 'auto', 'pantryProduct', 'drinks', 'cafLimit', 'challengeDays'];
 // the first day one query reads (the engine and the peek read the same window)
 export const windowFrom = (today) => addDays(today, -RULES.windowDays);
 // day records -> the state's maps
@@ -20,7 +20,7 @@ export function stateFrom({ set, tpl, days, today: t, personalGoal = () => null 
     const s = set || {}, next = { ...DEFAULTS };
     for (const k of SETTING_KEYS) if (s[k] !== undefined && s[k] !== null) next[k] = s[k];
     const pg = personalGoal(); next.goal = Number(s.goal) > 0 ? Number(s.goal) : (Number(pg) > 0 ? Number(pg) : NEUTRAL_GOAL);
-    next.unit = next.unit === 'oz' ? 'oz' : 'ml'; next.bonus = 0; next.bonusDate = null; next.sips = {}; next.log = {}; next.plans = {}; next.goals = {}; next.sync = {};
+    next.unit = next.unit === 'oz' ? 'oz' : 'ml'; next.drinks = Array.isArray(next.drinks) ? next.drinks : []; next.bonus = 0; next.bonusDate = null; next.sips = {}; next.log = {}; next.plans = {}; next.goals = {}; next.sync = {};
     next.template = tpl && Array.isArray(tpl.items) ? tpl.items : [];
     next.from = windowFrom(t); addRecords(next, days, t);
   return next;

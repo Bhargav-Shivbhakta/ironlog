@@ -2,18 +2,22 @@
 // sharing, insights and settings. A task that is being made (id "new") is edited in a draft; one that exists is saved field by field.
 import { dateOf, offOf } from './model.js';
 import { ruleFor } from '../../engines/todo/repeat.js';
-import { preview as capPreview, previewFromAi } from '../../engines/todo/capture.js';
+import { preview as capPreview, previewFromAi, pastedEmail, fromEmail } from '../../engines/todo/capture.js';
 import { parseChips } from './views.js';
 import { insightCards } from './insights.js';
+import { makePlace } from '../../engines/todo/places.js';
+import { here } from './place.js';
 
 export function makeActs2(ctx) {
   const { engine, UI, say, run, refresh, services } = ctx, V = () => ctx.V(), sh = () => ctx.sheet(), isNew = () => sh() && sh().id === 'new', draft = () => sh().draft;
   const toastErr = (m) => say(m, null, { kind: 'error' }), dayOf = (o) => (o == null ? null : dateOf(V().today, o));
   ctx.chips = (p) => parseChips(V(), p);
-  ctx.previewOf = (text) => capPreview(text, { ...engine.ctx() });
+  // a pasted email is one task (subject, sender, body, first link); anything else is a list
+  ctx.previewOf = (text) => { const c = engine.ctx(), mail = pastedEmail(text); if (!mail) return capPreview(text, { ...c }); const task = fromEmail(mail, c); return [{ i: 0, raw: mail.subject, chips: engine.parse(task.title).chips, task }]; };
   ctx.loadInsights = async (s) => { const r = await insightCards({ store: engine.store || null, tasks: engine.tasks(), today: V().today, me: V().me }); s.cards = r.cards; s.needs = r.needs; s.open = s.open || new Set(); };
   // set a field: on the draft, or on the saved task (typed text saves on blur and does not redraw the sheet)
   const put = async (patchRow, patchTask, o = {}) => { if (isNew()) { Object.assign(draft(), patchRow); if (!o.typed) ctx.redraw(); return; } return run(engine.update(sh().id, patchTask), { silent: true, quiet: true, noSheet: !!o.typed }); };
+  const setPlace = async (place) => { await put({ place }, { place }); if (!isNew()) { await refresh(); ctx.placesSoon(); } };
   const toggle = (arr, x) => (arr.includes(x) ? arr.filter((y) => y !== x) : [...arr, x]);
   const row = () => (isNew() ? draft() : V().byId(sh().id));
   const A = {
@@ -22,6 +26,9 @@ export function makeActs2(ctx) {
     'td.ts.time.chg': (_, i) => { const m = /^(\d{1,2})(?::?(\d{2}))?$/.exec(i.value.trim()); if (i.value.trim() && !m) { toastErr('Type a time like 18:00'); return ctx.redraw(); } const v = m ? String(+m[1]).padStart(2, '0') + ':' + (m[2] || '00') : ''; if (m && (+m[1] > 23 || +(m[2] || 0) > 59)) { toastErr('Type a time like 18:00'); return ctx.redraw(); } return put({ time: v }, { dueTime: v || null }, { typed: true }); },
     'td.ts.link.in': (_, i) => { if (isNew()) draft().link = i.value; }, 'td.ts.link.chg': (_, i) => put({ link: i.value.trim() }, { link: i.value.trim() }, { typed: true }),
     'td.ts.notes.in': (_, i) => { if (isNew()) draft().notes = i.value; }, 'td.ts.notes.chg': (_, i) => put({ notes: i.value }, { notes: i.value }, { typed: true }),
+    // Cancel on the laptop panel puts the fields back as they were when it opened (steps, files and sharing are saved as they are made)
+    'td.ts.cancel': async () => { const s = sh(), t = V().byId(s.id), back = {}; if (t && s.snap) for (const [k, was] of Object.entries(s.snap)) if (JSON.stringify(t.raw[k] === undefined ? null : t.raw[k]) !== was) back[k] = JSON.parse(was); const id = s.id; ctx.closeSheet(); if (Object.keys(back).length) return run(engine.update(id, back)); },
+    'td.ts.tagadd': async (_, f) => { const i = f.querySelector('input'), v = i.value.trim().replace(/^[@#]/, '').replace(/\s+/g, '-'); if (!v) return; i.value = ''; const tags = row().tags; if (!tags.includes(v)) await put({ tags: [...tags, v] }, { tags: [...tags, v] }); },
     'td.ts.due': (v) => { const o = v === 'null' ? null : +v; return put({ due: o }, { due: dayOf(o) }); },
     'td.ts.date': () => { const s = sh(); return ctx.show('date', { ids: [s.id], cur: row() ? row().due : 0, time: row() ? row().time : '', back: s }); },
     'td.ts.done': async () => { const t = row(); if (!t || isNew()) return; const b = V().blockedBy(t); if (b && !t.done) return toastErr(`Waiting on “${b.n}”. Finish it first, or unlink it below.`); if (!t.done) ctx.closeSheet(); return run(engine.tick(t.id)); },
@@ -38,12 +45,20 @@ export function makeActs2(ctx) {
     'td.ts.list': (id) => put({ listId: id || null, list: id ? engine.listName(id) : '' }, { listId: id || null }),
     'td.ts.tag': (g) => put({ tags: toggle(row().tags, g) }, { tags: toggle(row().tags, g) }),
     'td.ts.remind': (v) => put({ remind: v === '' ? null : +v }, { remindMinutes: v === '' ? null : +v }),
+    'td.ts.cal': async () => { const { addToCalendar } = await import('../../engines/todo/calendar-link.js'); const r = await addToCalendar({ engine, store: ctx.deps.store, id: sh().id }); if (r.error) return toastErr(r.error); say(r.msg, r.undo); },
+    'td.ts.place': (v) => { const p = v === 'none' ? null : (engine.settings().places || [])[+v]; return setPlace(p ? makePlace(p.name, p.lat, p.lon, (row().place || {}).when) : null); },
+    'td.ts.placewhen': (v) => { const p = row().place; return p && setPlace({ ...p, when: v }); },
+    'td.ts.placeadd': async (_, f) => {                                 // "where I am now", saved under a name for next time
+      const name = f.querySelector('input').value.trim(); if (!name) return toastErr('Give the place a name first.');
+      let at; try { at = await (ctx.deps.here || here)(); } catch (e) { return toastErr(e.message); }
+      const p = makePlace(name, at.lat, at.lon); await engine.setSettings({ places: [...(engine.settings().places || []).filter((x) => x.name !== p.name), { name: p.name, lat: p.lat, lon: p.lon }].slice(-12) });
+      await setPlace(p); },
     'td.ts.comment': async (_, f) => { const i = f.querySelector('input'), v = i.value.trim(); if (!v) return; i.value = ''; await run(engine.comment(sh().id, v), { silent: true }); },
     'td.ts.file.chg': async (_, i) => { const f = i.files && i.files[0]; if (!f) return; const r = await engine.attach(sh().id, f, services.clients.storage); await refresh(); if (!r) toastErr(engine.lastWhy() || 'That file could not be added.'); else say(r.msg, r.undo); },
     'td.ts.detach': (p) => run(engine.detach(sh().id, p), { silent: true }),
     'td.ts.breakdown': async () => { const t = row(), r = await services.clients.ai.breakDown(t.n); if (!r.ok) return toastErr(r.message + (r.fallback ? ' ' + r.fallback : '')); const s = sh(); s.aiSteps = r.steps;
       return ctx.show('capture', { text: r.steps.join('\n'), preview: ctx.previewOf(r.steps.join('\n')), stepsFor: s.id, msg: 'These are suggestions. Check them, then add them as steps.' }); },
-    'td.ts.add': async () => { const d = draft(); if (!d.n.trim()) return toastErr('Give the task a name first.'); const f = { title: d.n.trim(), due: dayOf(d.due), dueTime: d.time || null, priority: d.pri, repeat: d.repRule, listId: d.listId, tags: d.tags, est: d.est || null, link: d.link, notes: d.notes, subtasks: d.subs.map((s) => ({ id: s.id, title: s.n, done: false })), blockRefs: d.blocks.map((label) => ({ label })) };
+    'td.ts.add': async () => { const d = draft(); if (!d.n.trim()) return toastErr('Give the task a name first.'); const f = { title: d.n.trim(), due: dayOf(d.due), dueTime: d.time || null, priority: d.pri, repeat: d.repRule, listId: d.listId, tags: d.tags, est: d.est || null, link: d.link, ...(d.place ? { place: d.place } : {}), notes: d.notes, subtasks: d.subs.map((s) => ({ id: s.id, title: s.n, done: false })), blockRefs: d.blocks.map((label) => ({ label })) };
       ctx.closeSheet(); return run(engine.addFull(f)); },
     // the date sheet
     'td.dt.time': (v) => { sh().time = v; ctx.redraw(); },
@@ -79,6 +94,10 @@ export function makeActs2(ctx) {
     // settings
     'td.set.chg': async (a, t) => { const [k, k2, k3] = a.split('.'); const st = engine.settings(); let patch;
       if (k === 'remind') { const r = { ...(st.remind || {}) }; if (k3) r[k2] = { ...(r[k2] || {}), [k3]: t.checked }; else r[k2] = t.checked; patch = { remind: r }; } else patch = { [k]: t.checked };
+      if (k === 'pushOn' && t.checked) {                          // alerts with the app closed need this device's permission and address first
+        const r = await services.turnOnPhone(); if (!r.ok) { t.checked = false; toastErr(r.message); return refresh(); }
+        patch.remind = { ...(st.remind || {}), on: true };
+      }
       await engine.setSettings(patch); if (k === 'remind' || k === 'pushOn') await syncReminders(); await refresh(); },
     'td.share.pause.chg': async (id, t) => { const r = await engine.setListShare(id, { sharePaused: t.checked }); if (r) ctx.say(r.msg, r.undo); await refresh(); },
     'td.restore.saved': async () => { const s = sh(); const r = await engine.restoreSaved(); await refresh(); s.msg = r ? r.msg : engine.lastWhy() || 'Nothing was restored.'; ctx.redraw(); },
@@ -87,7 +106,7 @@ export function makeActs2(ctx) {
     'td.auto': async (a) => { const [id, m] = a.split('|'); await engine.setAutoMode(id, m); await refresh(); },
     'td.auto.yes': async (key) => { const r = await engine.accept(key); await refresh(); if (r) say(r.msg || 'Done', r.undo); }, 'td.auto.no': async (key) => { engine.dismiss(key); await refresh(); },
   };
-  async function syncReminders() { if (engine.settings().pushOn) { const r = await engine.syncReminders(services.clients.push); if (r && r.ok === false) toastErr(r.message + (r.fallback ? ' ' + r.fallback : '')); } }
+  async function syncReminders() { try { await engine.syncReminders(); } catch { toastErr('Reminders could not be saved. Try again when you are online.'); } }
   ctx.syncReminders = syncReminders;
   return A;
 }

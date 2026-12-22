@@ -3,7 +3,7 @@
 // that is closed. `deps` of each engine are the consumer shims of needs.js, built from the other apps' adapters.
 import { adaptersFor } from './adapters/index.js';
 import { shimsFor } from './needs.js';
-import { circlesFor, createPlacePort, createAiPort, createStoragePort, trainingPorts, pledgePorts, skinIo, notesPorts } from './ports.js';
+import { createPlacePort, createAiPort, createStoragePort } from './ports.js';
 import { createNotifyHost } from './notify-host.js';
 import { accountKv } from '../../core/kv/snapshot.js';
 
@@ -19,13 +19,14 @@ export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex'
   const h = { bus, store, kv, reauth, today, nowMin, hhmm, now, tz, uid: () => me, storage, me: () => me, people: () => people.slice(), nameOf: (id) => names[id] || id, owns };
   // may I change that person's records of this kind? (R-9: the partner's share level; view unless they gave edit)
   h.mayEdit = (uid, kind) => uid === me || (!!uid && levelOf(uid, kind) === 'edit');
-  h.engine = (app) => { if (!made.has(app)) made.set(app, build(app)); return made.get(app); };
+  h.engine = (app) => { if (!made.has(app)) made.set(app, ['training', 'water', 'skin', 'pledge', 'notes'].includes(app) ? h.loadPorts().then(() => build(app)) : build(app)); return made.get(app); };
   h.adapter = async (app) => { if (!adapters.has(app)) adapters.set(app, adaptersFor(app, h)); return adapters.get(app); };
   // outside the apps: the server callables, the one circle port, the person's place, the one Notifications engine (every app's notices go there)
-  h.call = call; h.circles = circlesFor(h, { roleOf: circleRole }); h.place = createPlacePort(store); h.ai = createAiPort(store, bus);
+  h.call = call; h.circles = () => null; h.place = createPlacePort(store); h.ai = createAiPort(store, bus);
   Object.assign(h, createNotifyHost(h, { channels: notifyChannels }));
   h.membersOf = async (cid) => (store._backend ? (await store._backend.query(`circles/${cid}/members`, {}, {})).map((d) => ({ uid: d.id, name: d.data.displayName || 'Someone', role: d.data.role })) : []);
-  h.ports = { training: trainingPorts(h, { circleMembers, storage }), pledge: pledgePorts(h), skin: skinIo(h), notes: notesPorts(h) };
+  // the ports of single apps and the circle port arrive with the first app that uses one (h.circles() and h.ports are there from then on)
+  let ports = null; h.loadPorts = () => (ports || (ports = import('./app-ports.js').then((m) => { h.circles = m.circlesFor(h, { roleOf: circleRole }); h.ports = { training: m.trainingPorts(h, { circleMembers, storage }), pledge: m.pledgePorts(h), skin: m.skinIo(h), notes: m.notesPorts(h) }; return h.ports; })));
   h.shims = shimsFor(h);
   h.engines = () => [...made.keys()];
 
@@ -42,10 +43,10 @@ export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex'
     async budget() { const { createBudget } = await import('../../engines/budget/engine.js'); return createBudget({ store, bus, today, now, me, partner: people.find((x) => x !== me) || null, members: () => people.slice() }); },
     async chores() { const { createChores } = await import('../../engines/chores/index.js'); return createChores({ store, bus, today, hhmm, now, me: () => me, people: () => people.slice(), nameOf: h.nameOf, kv, deps: h.shims.chores() }); },
     async todo() { const { createTodo } = await import('../../engines/todo/index.js'); const t = createTodo({ store, bus, today, nowMin, nowMs: now, me, people: () => people.map((id) => ({ id, name: h.nameOf(id) })), partnerId: () => people.find((x) => x !== me) || null, tz, kv, ports: h.shims.todo() }); await t.load(); return t; },
-    async calendar() { const { createCalendarApp } = await import('../../engines/calendar/index.js'); return createCalendarApp({ store, bus, today, nowMin, me, people: people.map((id) => ({ id, name: names[id] || id })), partnerId: people.find((x) => x !== me) || null, hasHousehold: people.length > 1, mayEditPartner: () => h.mayEdit(people.find((x) => x !== me), 'events'), ports: h.shims.calendar(), kv, tz }); },
+    async calendar() { const { createCalendarApp } = await import('../../engines/calendar/index.js'); return createCalendarApp({ store, bus, today, nowMin, me, people: people.map((id) => ({ id, name: names[id] || id })), partnerId: people.find((x) => x !== me) || null, hasHousehold: people.length > 1, mayEditPartner: () => h.mayEdit(people.find((x) => x !== me), 'events'), ports: h.shims.calendar(), kv, call, tz }); },
     async skin() {
       const [{ createSkin, tableFrom }, ref] = await Promise.all([import('../../engines/skin/engine.js'), (skinRef || defaultSkinRef)()]);
-      return createSkin({ store, bus, today, now, kv, uid: () => me, table: tableFrom(ref), io: h.ports.skin, storage });
+      return createSkin({ store, bus, today, now, kv, uid: () => me, table: tableFrom(ref), io: { ...h.ports.skin, partner: () => { const u = people.find((p) => p !== me); return u ? { uid: u, name: names[u] || 'Partner' } : null; } }, storage, crop: async (b) => (await import('../skin/camera.js')).cropFace(b) });
     },
     async pledge() {
       const { createPledge } = await import('../../engines/pledge/index.js');

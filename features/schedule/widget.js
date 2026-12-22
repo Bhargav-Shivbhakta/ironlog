@@ -18,11 +18,12 @@ import { ic, esc, hmOf } from './html.js';
 import { longDate, DAY_SHORT } from './model.js';
 import { fit } from './fit.js';
 import * as X from './extras.js';
+import * as M from './more.js';
 import { urlOk } from '../../engines/schedule/extras.js';
 import { PEEK_KEY } from './peek.js';
 
-const SHEETS = { block: A.block, event: A.event, day: A.day, task: A.task, week: A.week, free: A.free, search: A.search, cats: A.cats, add: A.add, timeline: B.timeline, replan: B.replan, review: B.review, both: B.both, routine: B.routine, starters: B.starters, copyday: B.copyday, suggest: B.suggest, paste: B.paste, automations: B.automations, sharing: B.sharing, insights: B.insights, settings: B.settings };
-const DETENT = { block: 'medium', event: 'large', day: 'large', task: 'large', week: 'large', free: 'medium', search: 'large', cats: 'medium', add: 'large', timeline: 'large', replan: 'medium', review: 'medium', both: 'large', routine: 'large', starters: 'large', copyday: 'medium', suggest: 'large', paste: 'large', automations: 'large', sharing: 'large', insights: 'large', settings: 'large' };
+const SHEETS = { block: A.block, event: A.event, day: A.day, task: A.task, week: A.week, free: A.free, search: A.search, cats: A.cats, add: A.add, timeline: B.timeline, replan: B.replan, review: B.review, both: B.both, routine: B.routine, starters: B.starters, copyday: B.copyday, suggest: B.suggest, paste: B.paste, automations: B.automations, sharing: B.sharing, insights: B.insights, settings: B.settings, ...M.SHEETS };
+const DETENT = { block: 'medium', event: 'large', day: 'large', task: 'large', week: 'large', free: 'medium', search: 'large', cats: 'medium', add: 'large', timeline: 'large', replan: 'medium', review: 'medium', both: 'large', routine: 'large', starters: 'large', copyday: 'medium', suggest: 'large', paste: 'large', automations: 'large', sharing: 'large', insights: 'large', settings: 'large', calendars: 'large', plan: 'large', reminders: 'large' };
 Object.assign(SHEETS, X.SHEETS); Object.assign(DETENT, X.DETENT);
 const parseRef = (a) => ({ date: a.slice(0, 10), id: a.slice(11) });
 
@@ -59,7 +60,26 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
       if (t && row) { if (!tools) { tools = document.createElement('span'); tools.className = 'wtools'; row.append(tools); } tools.innerHTML = t; }
       if (fa) { const f = [...body.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (f) try { f.focus({ preventScroll: true }); } catch { /* gone */ } }
     }
-    decorate(); fit(); await redrawSheet();
+    decorate(); fit(); await drawPage(); await redrawSheet();
+  }
+  // ---------- the laptop pages (laptop.js): loaded only when the app's own page is opened on a wide screen ----------
+  const PG = { el: null, code: null, P: null, kit: null, n: 0 };
+  const pageCtx = () => ({ m, S, P: PG.P });
+  async function drawPage() {
+    if (!PG.el || !PG.el.isConnected || !PG.code || !m.b) return;
+    const turn = ++PG.n, html = await PG.code.schedulePage(pageCtx()); if (turn !== PG.n) return;
+    const back = PG.kit.keepFocus(PG.el), y = window.scrollY; PG.el.innerHTML = html; back(); window.scrollTo(0, y);
+  }
+  const goPage = (t) => { PG.P.tab = t; PG.P.menu = false; if (location.hash !== '#schedule-' + t) location.hash = '#schedule-' + t; return drawPage(); };
+  async function mountApp(el, tab) {
+    await ensure();
+    if (!PG.code) { const [code, shared, kit] = await Promise.all([import('./laptop.js'), import('../pages-a.js'), import('../keep-focus.js')]); PG.code = code; PG.kit = kit; PG.P = code.initPage(); shared.pagesCss(el.ownerDocument);
+      Object.assign(act, code.pageActs({ m, S, P: PG.P, draw: drawPage, go: goPage, act, show }));
+      // a page button closes the menu it came from
+      document.addEventListener('click', (e) => { if (!PG.el || !PG.P.menu || e.target.closest('[data-act="s.lpmore"]')) return; if (!e.target.closest('.pa .pop') || e.target.closest('[role="menuitem"]')) { PG.P.menu = false; setTimeout(drawPage, 0); } });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && PG.el && PG.P.menu) { PG.P.menu = false; drawPage(); } });
+    }
+    PG.el = el; PG.P.tab = tab || 'today'; PG.P.menu = false; await drawPage();
   }
   window.addEventListener('resize', () => fit());
   // a bus event from another app (a tick, a saved event) refreshes what is on screen
@@ -80,6 +100,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
   async function prep(n, arg) {
     const b = m.b;
     if (X.SHEETS[n]) { D = await X.prep(n, { m, S, arg, D }); return; }
+    if (M.SHEETS[n]) { D = await M.prep(n, { m, S, deps, D }); return; }
     if (n === 'block') { const r = parseRef(arg); D = { id: r.id, date: r.date }; }
     if (n === 'event') { const r = parseRef(arg), x = m.find(r.id, r.date), raw = (x && x.raw) || {}; D = { id: r.id, date: r.date, dirty: false, d: x ? { title: x.title, date: raw.recurring ? raw.startDate || x.date : raw.date || x.date, start: x.startHM, end: x.endHM, repeat: x.repeat || 'once', location: x.where || '', notes: x.notes || '', url: (x.link && x.link.url) || raw.url || '' } : {}, travel: raw.travel && raw.travel.minutes ? raw.travel.minutes + ' min of travel is blocked before it.' : '' }; }
     if (n === 'week') D = { mode: D.mode || 'list' };
@@ -138,7 +159,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
   // ---------- menus ----------
   function closeMenu() { if (!menu) return; menu.scrim.remove(); menu.el.remove(); const o = menu.opener; menu = null; if (o && o.isConnected) try { o.focus({ preventScroll: true }); } catch { /* fine */ } }
   const mi = (a, l, i) => `<button type="button" role="menuitem" data-act="s.${a}">${l}${ic(i)}</button>`;
-  const MENUS = { more: () => `<p class="mh">Schedule</p>${mi('week.open', 'This week', 'calendar-days')}${mi('tl.open|0', 'Timeline', 'calendar-clock')}${mi('ft.open', 'Find free time', 'clock')}${mi('day.open', 'Your day: tasks and chores', 'list-checks')}${mi('bt.open', 'Find a time for both', 'users')}<hr>${mi('gt.open', 'Go to a day', 'calendar-search')}${mi('rt.open', 'Your routine', 'pencil')}${mi('cat.open', 'Categories', 'tag')}${mi('past.tog', m.ui.hidePast ? 'Show past blocks' : 'Hide past blocks', 'history')}<hr>${mi('am.open', 'Automations', 'zap')}${mi('sh.open', 'Sharing', 'lock')}${mi('ins.open', 'Insights', 'chart-column')}${mi('set.open', 'Settings', 'settings')}${m.deps_open ? '<hr>' + mi('open', 'Open Schedule', 'external-link') : ''}` };
+  const MENUS = { more: () => `<p class="mh">Schedule</p>${mi('week.open', 'This week', 'calendar-days')}${mi('tl.open|0', 'Timeline', 'calendar-clock')}${mi('ft.open', 'Find free time', 'clock')}${mi('plan.open', 'Plan my tasks', 'zap')}${mi('day.open', 'Your day: tasks and chores', 'list-checks')}${mi('bt.open', 'Find a time for both', 'users')}<hr>${mi('gt.open', 'Go to a day', 'calendar-search')}${mi('rt.open', 'Your routine', 'pencil')}${mi('cat.open', 'Categories', 'tag')}${mi('past.tog', m.ui.hidePast ? 'Show past blocks' : 'Hide past blocks', 'history')}<hr>${mi('am.open', 'Automations', 'zap')}${mi('sh.open', 'Sharing', 'lock')}${mi('rem.open', 'Reminders', 'bell')}${mi('cal.open', 'Calendars', 'calendar-days')}${mi('ins.open', 'Insights', 'chart-column')}${mi('set.open', 'Settings', 'settings')}${m.deps_open ? '<hr>' + mi('open', 'Open Schedule', 'external-link') : ''}` };
   function openMenu(k, arg, anchor) {
     closeMenu(); const scrim = document.createElement('div'); scrim.style.cssText = 'position:fixed;inset:0;z-index:42;background:transparent'; scrim.addEventListener('click', closeMenu);
     const el = document.createElement('div'); el.className = 'cm-menu'; el.setAttribute('role', 'menu'); el.dataset.app = 'schedule'; el.innerHTML = MENUS[k](arg);
@@ -333,6 +354,8 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     menu: (a, el) => { const [k, arg] = a.split('~'); openMenu(k, arg, el); }, 'menu.close': () => closeMenu(), 'sheet.close': () => closeSheet(),
   };
   const returnDraft = async () => { if (!draftReturn) return false; const saved = draftReturn; draftReturn = null; await show('routine'); D = saved; D.ret = false; D.cats = (await S.categories()).cats; await redrawSheet(); return true; };
+  const mc = { m, S, deps, say, show, refresh, redraw: () => redrawSheet(), D: () => D, setD: (x) => { D = x; }, close: () => closeSheet() };
+  Object.assign(act, M.acts(mc));
   Object.assign(act, X.acts({ m, S, deps, say, show, refresh, returnDraft, redraw: () => redrawSheet(), D: () => D, setD: (x) => { D = x; }, parseRef, run, close: () => closeSheet() }));
   async function saveRoutine(list, msg) { const dd = D.week[D.day], prev = JSON.parse(JSON.stringify(dd)); let variants = dd.variants, blocks = dd.blocks; if (D.alt && variants) { const alts = variants.alts.map((x, i) => (i === D.alt - 1 ? list : x)); variants = { ...variants, alts }; } else blocks = list;
     await S.saveDay(D.day, blocks, variants); D.week = await S.week(); D.edit = null; D.edit0 = null; await refresh(); say({ msg, undo: async () => { await S.saveDay(D.day, prev.blocks, prev.variants); D.week = await S.week(); } }); }
@@ -361,5 +384,5 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     else if (k.startsWith('rt.')) D.edit[k.slice(3)] = t.value; else if (k === 'bt.title') D.f.title = t.value; else if (k === 'pt.text') D.text = t.value; else if (k === 'pl.name') D.plName = t.value; });
   // the focus pill counts down on its own: only the number changes
   setInterval(() => { const f = S.focusState(); document.querySelectorAll('[data-focus-left]').forEach((e) => { if (f) e.textContent = X.focusLeftText(f); }); if (!f && m.b && m.b.fs) refresh(); }, 1000);
-  return { refresh, show, closeSheet, act, say };
+  return { refresh, show, mountApp, closeSheet, act, say };
 }

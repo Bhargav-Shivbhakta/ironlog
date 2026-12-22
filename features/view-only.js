@@ -3,88 +3,93 @@
 // listed. The store refuses a write anyway. Loaded by the shell only while the other person's day is showing (features/app.js).
 import { viewBar } from './today/settings-switch.js';
 import { escapeHTML as esc } from '../core/widgets/frame.js';
-import { PARTNER_APPS } from '../data/sharing-levels.js';
+import { PARTNER_APPS, APP_KINDS } from '../data/sharing-choice.js';
 
 // app -> the actions that only look. Opening a sheet or a page is looking: what it holds goes through this same rule.
 const READ = {
   todo: /^(td\.(view|filter\.clear|open|sheet\.close|sheet\.back|menu\.close)|un\.open)$/,
   notes: /^nt\.(close|menu\.close|search|bytag|folder|open|pick|sheet|gotask)$/,
   calendar: /^cal\.(view|today|day|lday|jump|item|browse|agenda|menu\.close|app|map|join|open\.mail|link\.copy|exp)$/,
-  diet: /^d\.(day|wk|wsel|close|sheet|menu|ins\.why|slot\.open)$/,
+  diet: /^d\.(day|wk|wsel|close|sheet|menu|ins\.why|slot\.open|x\.(nr|rf|rv|cmore))$/,
   training: /^(t\.(day\.open|day\.today|sheet|why|media|volview|lib\.mu|jump)|tp(\.(back|page|info|tv|week|help|help\.ok|filters|pick))?)$/,
-  water: /^wt\.(days|ins\.why|planopen)$/,
-  skin: /^k\.(tab|sheet|day|close|why|why\.adapt|metric|mrper)$/,
-  pledge: /^p\.(day|sheet|ins\.why)$/,
+  water: /^wt\.(tab|days|day|dayto|daytoday|dnav|pattern|insights|ins\.why|info|year|planopen)$/,
+  skin: /^k\.(tab|lstep|lprod|angle|sheet|day|close|why|why\.adapt|metric|mrper)$/,
+  pledge: /^p\.(sheet|sel|ins\.why|sheet\.close|hide)$/,
   chores: /^c\.(open|page|page\.close|lists\.open|all\.open|who\.view|why|ins\.open|fair\.open|menu)$/,
-  schedule: /^s\.(day\.open|week\.open|week\.mode|v|v\.day|wk\.day|srch\.go|why|b\.open|cat\.only|rv\.open|menu)$/,
-  budget: /^b\.(month|why|rwhy|wiwhy|rrow|hcat)$/,
-  grocery: /^g\.(wk|why|sheet|close|cat|card|more|pcat|pacat|pantry|lap|lapgo|lapsort|lapmore|lapmenuclose|lappickclose|lapitemclose)$/,
-  clock: /^ck\.map\.tap$/,
+  schedule: /^s\.(day\.open|week\.open|week\.mode|v|v\.day|wk\.day|srch\.go|why|b\.open|cat\.only|rv\.open|menu|lpd|lpw|lpsel|lpclose|lpopen|lpday|lpspan)$/,
+  budget: /^b\.(month|why|rwhy|wiwhy|rrow|hcat|lptab|lpm|lps|lpopen|lpclose|lpfc|lpclear)$/,
+  grocery: /^g\.(wk|why|sheet|close|cat|card|more|pcat|pacat|pantry|lap|lapgo|lapsort|lapmore|lapmenuclose|lappickclose|lapitemclose|lapback|lapplace|laponly|lapcat|lapwhy|list|products|prod|lastall|shopstore|shopwhy|near)$/,
+  clock: /^ck\.(tab|sheet|sheet\.close|openapp)$/,
   today: /^(a\.|c\.|w\.|i\.|gal\.back|wx\.|ban\.replay|person\.)/,
 };
-// the household's shopping list is mine as much as theirs
-const LIST = /^g\.(list|add|addc|addforce|addnew|tick|item|saveitem|rm)$/;
+const DIET_WRITES = /^d\.sheet\|(log|weekly|allergies|settings|plan|importer|meds|fasting)/;
+// Skin sheets that only add, change or send something of theirs
+const SKIN_WRITES = /^k\.sheet\|(start|tonight|weekly|add|settings|newkey|key|vault|share|face|guide|buddy|wish|scan)\b/;
+// buttons elsewhere that change a household list: Diet puts things on the Grocery list, Today's cards tick a chore
+const ELSEWHERE = [['grocery', /^d\.(buy|buyall|r\.add|p\.tolist|a\.cshop)($|\|)/], ['chores', /^day\.done\|chore:/]];
 const GLOBAL = /^(sheet\.close|view\.back|nav|open|stack\.go|paywall|quick\.open|weather\.open)$/;
 export const READ_FIELDS = /^(td\.search|nt\.q|cal\.search|s\.srch|srch|city\.q|lib\|q|hist\.q|all\.q)$/;       // typing that only filters
 
-// which records an app's controls change. Chores and Grocery are household records with no share of their own: open when the partner lets me change anything at all.
-const KINDS_OF = { ...PARTNER_APPS, upnext: PARTNER_APPS.todo, cook: PARTNER_APPS.diet };
-export function editable(app, may) {
-  if (app === 'chores' || app === 'grocery') return Object.values(PARTNER_APPS).flat().some(may);
-  return !KINDS_OF[app] || KINDS_OF[app].every(may);
-}
+// which records an app's controls change (Grocery and Chores are the household's, each with its own level)
+const KINDS_OF = { ...APP_KINDS, upnext: PARTNER_APPS.todo, cook: PARTNER_APPS.diet };
+// Pledge and Clock hold records only their owner writes (pledges; Clock's timers, stopwatch, cities and settings), so their screens are never fully editable on
+// someone else's day: Pledge offers nothing, Clock offers the reminders when those are shared for editing.
+const MINE_ONLY = new Set(['pledge', 'clock']);
+export const editable = (app, may) => !KINDS_OF[app] || KINDS_OF[app].every(may);
 const alias = (app) => (app === 'upnext' ? 'todo' : app === 'cook' ? 'diet' : app);
 // is this action still offered in that app, when the app may not be changed?
-export function allowed(app, act) {
+export function allowed(app, act, may) {
+  if (app === 'clock' && may && PARTNER_APPS.clock.every(may) && /^ck\.al\./.test(String(act))) return true;
   const name = String(act || '').split('|')[0];
-  return !name || GLOBAL.test(name) || !!READ[alias(app)]?.test(name) || (app === 'grocery' && LIST.test(name));
+  if (alias(app) === 'diet' && DIET_WRITES.test(String(act))) return false;          // sheets that only add or change
+  if (app === 'skin' && SKIN_WRITES.test(String(act))) return false;
+  return !name || GLOBAL.test(name) || !!READ[alias(app)]?.test(name);
 }
 const NAME = { todo: 'To-Do', upnext: 'To-Do', notes: 'Notes', calendar: 'Calendar', diet: 'Diet', cook: 'Diet', training: 'Training', water: 'Water', skin: 'Skin', pledge: 'Pledge', chores: 'Chores', schedule: 'Schedule', budget: 'Budget', grocery: 'Grocery', clock: 'Clock' };
-export const notice = (name, app) => (app === 'grocery' ? 'View only, except the household shopping list.' : app === 'chores' ? `Looking at ${name}’s day: Chores is view only.` : `You can only view ${name}’s ${NAME[app]}.`);
+const HOUSE = { grocery: 'the Grocery list', chores: 'Chores' };
+export const notice = (name, app) => (HOUSE[app] ? `You can only view ${HOUSE[app]}. ${name} can give you full edit in Sharing.` : `You can only view ${name}’s ${NAME[app]}.`);
 
 const CONTROL = '.btn,.icon-btn,.chip,.check,.toggle,[role="menuitem"],[role="radio"],[role="checkbox"],[role="switch"],input,select,textarea,label';
 // Takes every change out of one drawn part (a widget, a sheet or a page): controls go, rows stay readable but do nothing, fields are read only.
-export function strip(el, app) {
-  const list = app === 'grocery' && !!el.querySelector('[data-act^="g.saveitem"],[data-act^="g.addnew"],[data-form="g.addq"],[data-sheet-name="add"]');
-  el.querySelectorAll('form').forEach((f) => {
-    if (app === 'grocery' && f.dataset.form === 'g.addq') return;
-    if (![...f.querySelectorAll('[data-in]')].some((i) => READ_FIELDS.test(i.dataset.in))) f.remove();
-  });
+export function strip(el, app, may) {
+  el.querySelectorAll('form').forEach((f) => { if (![...f.querySelectorAll('[data-in]')].some((i) => READ_FIELDS.test(i.dataset.in))) f.remove(); });
   el.querySelectorAll('[data-drag],[data-swipe],[data-grip],[draggable="true"]').forEach((x) => { ['data-drag', 'data-swipe', 'data-grip', 'draggable'].forEach((a) => x.removeAttribute(a)); });
-  el.querySelectorAll('[data-act]').forEach((x) => {
-    if (allowed(app, x.dataset.act)) return;
-    if (x.matches(CONTROL) && !x.matches('.row,.wrow')) x.remove(); else { x.removeAttribute('data-act'); x.setAttribute('aria-disabled', 'true'); }
-  });
-  if (list) return;       // the shopping list's own fields stay usable
+  el.querySelectorAll('[data-act]').forEach((x) => { if (!allowed(app, x.dataset.act, may)) dead(x); });
+  if (app === 'clock' && may && PARTNER_APPS.clock.every(may) && el.dataset.sheetName === 'alarm') return;
   el.querySelectorAll('input,textarea,select,[contenteditable]').forEach((x) => {
-    if (READ_FIELDS.test(x.dataset.in || '') || x.type === 'search' || (app === 'grocery' && x.closest('[data-form="g.addq"]'))) return;
+    if (READ_FIELDS.test(x.dataset.in || '') || x.type === 'search') return;
+    if (x.matches('[type="file"]') && x.id) el.querySelectorAll(`label[for="${x.id}"]`).forEach((l) => l.remove());
     if (x.matches('[type="checkbox"],[type="radio"],[type="file"]')) { (x.closest('label') || x).remove(); return; }
     x.removeAttribute('data-in'); x.removeAttribute('data-chg'); x.removeAttribute('contenteditable'); x.readOnly = true; if (x.tagName === 'SELECT' || x.type === 'range') x.disabled = true;
   });
 }
+// a control goes; a row stays readable but does nothing
+function dead(x) { if (x.matches(CONTROL) && !x.matches('.row,.wrow')) x.remove(); else { x.removeAttribute('data-act'); x.setAttribute('aria-disabled', 'true'); } }
 
-const PARTS = '.widget[data-type],.sheet,.menu,.cm-menu,.c-page,.d-page,.g-lap,.g-page,.t-page,.tr-page';
+const PARTS = '.widget[data-type],.sheet,.menu,.cm-menu,.c-page,.d-page,.g-lap,.g-page,.t-page,.tr-page,.pc-shell,.lp,.scr[data-app="skin"],.d-pl,.pa';
 const BY_PREFIX = { td: 'todo', un: 'todo', nt: 'notes', cal: 'calendar', d: 'diet', t: 'training', tp: 'training', wt: 'water', k: 'skin', p: 'pledge', c: 'chores', s: 'schedule', b: 'budget', g: 'grocery', ck: 'clock' };
 const prefixApp = (el, only) => { for (const x of el.querySelectorAll('[data-act]')) { const p = x.dataset.act.split(/[.|]/)[0]; if (BY_PREFIX[p] && (!only || only.includes(p))) return BY_PREFIX[p]; } return null; };
 // whose app a drawn part belongs to; null = the shell's own (Settings, Add, the gallery), left alone
 function appOf(el) {
   if (el.matches('.widget')) return el.dataset.type;
   if (el.matches('.menu,.cm-menu')) return prefixApp(el);
+  if (el.matches('.pc-shell')) return 'pledge';
   const a = el.dataset.app;
   if (a === 'schedule' && /^u/.test(el.dataset.sheetName || '')) return 'todo';
   if (a && a !== 'today') return a;
   return prefixApp(el, ['wt']);       // Water's sheets are marked as Today's
 }
 
-// may(kind): may I change their records of this kind. Returns a stop function.
-export function guard(doc, { may, name }) {
+// may(kind): may I change the records of this kind. viewing: it is the other person's day. Returns a stop function.
+export function guard(doc, { may, name, viewing = true }) {
   const safe = esc(name);
   const pass = () => {
+    for (const [kind, re] of ELSEWHERE) if (!may(kind)) doc.querySelectorAll('[data-act^="d."],[data-act^="day."]').forEach((x) => { if (re.test(x.dataset.act)) dead(x); });
     for (const el of doc.querySelectorAll(PARTS)) {
-      const app = appOf(el); if (!app || editable(app, may)) continue;
-      strip(el, app);
-      const body = el.matches('.menu,.cm-menu') ? null : el.matches('.widget') ? el.querySelector('.widget-body') : el.querySelector('.sheet-body') || el;
-      if (body && NAME[app] && !el.querySelector('[data-view-only]') && !(el.matches('.widget') && el.dataset.state !== 'ready')) body.insertAdjacentHTML('afterbegin', `<p class="wsub" data-view-only role="note">${notice(safe, app)}</p>`);
+      const app = appOf(el); if (!app || (editable(app, may) && !(viewing && MINE_ONLY.has(app)))) continue;
+      strip(el, app, may);
+      const body = el.matches('.menu,.cm-menu') ? null : el.matches('.widget') ? el.querySelector('.widget-body') : el.querySelector('.sheet-body') || el.querySelector('.scr-b') || el;
+      if (body && NAME[app] && !el.querySelector('[data-view-only]') && !(el.matches('.widget') && el.dataset.state !== 'ready')) body.insertAdjacentHTML('afterbegin', `<p class="wsub" data-view-only role="note">${app === 'clock' && PARTNER_APPS.clock.every(may) ? `You can change ${safe}’s reminders only.` : notice(safe, app)}</p>`);
     }
     // Today's edit mode is a change to their day
     if (!editable('today', may)) doc.querySelectorAll('[data-act="lay.edit"],[data-act="you.edit"]').forEach((x) => x.remove());
@@ -95,9 +100,9 @@ export function guard(doc, { may, name }) {
   return () => mo.disconnect();
 }
 
-// The bar over their screen and the guard (started once). -> the guard's stop function
+// The bar over their screen and the guard (started once). On my own day the guard runs when the household's lists are view only for me. -> the guard's stop function
 export function viewScreen(root, people, name, stop) {
-  const any = !people.canEdit || Object.values(PARTNER_APPS).flat().some((k) => people.canEdit(k));
-  viewBar(root, name, any ? '' : ' View only, except the shopping list.');
-  return stop || (people.canEdit ? guard(root.ownerDocument, { may: people.canEdit, name }) : null);
+  const viewing = people.viewing !== false;
+  if (viewing) viewBar(root, name, !people.canEdit || Object.values(APP_KINDS).flat().some((k) => people.canEdit(k)) ? '' : ' View only.');
+  return stop || (people.canEdit ? guard(root.ownerDocument, { may: people.canEdit, name: viewing ? name : people.partner?.()?.displayName || 'They', viewing }) : null);
 }

@@ -15,6 +15,15 @@ const any = (p, s) => (css(s) ? p.locator(s).first() : p.getByText(s).first());
 // Ready = what the job needs is there, checked, never a fixed wait: the widget is on screen, the full Training app is asked for (the first screen is drawn from the peek,
 // which does not set window.__training) and has its day, and the widget body says ready.
 async function ready(p, page) {
+  if (/^app\/.*(todo)/.test(page)) {                          // a real door: the widget draws from its peek first, then the full app comes in
+    await p.locator('.widget[data-type="todo"]').first().scrollIntoViewIfNeeded({ timeout: 10000 }).catch(() => {});       // Today draws a widget when it is on screen
+    await p.locator('.widget[data-type="todo"][data-state="ready"]').first().waitFor({ state: 'attached', timeout: 15000 }).catch(() => {});
+    for (let i = 0; i < 30; i++) {                                     // the shell may redraw and drop the scroll: ask again until the add box is there
+      if (await p.evaluate(() => !!document.querySelector(innerWidth > 700 && /app\/todo\//.test(location.pathname) ? '.td-lap [data-act^="td.new|"]' : '.widget[data-type="todo"] [data-act^="td.new|"]'))) return;
+      await p.locator('.widget[data-type="todo"]').first().scrollIntoViewIfNeeded({ timeout: 1000 }).catch(() => {}); await p.waitForTimeout(500);
+    }
+    return;
+  }
   if (!/training/i.test(page)) return p.waitForTimeout(300);   // only a Training page has these to wait for; elsewhere every wait ran out (about a minute a job)
   const w = p.locator('.widget[data-type="training"]').first();
   await w.waitFor({ state: 'attached', timeout: 15000 }).catch(() => {}); await w.scrollIntoViewIfNeeded().catch(() => {});

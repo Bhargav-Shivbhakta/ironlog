@@ -1,12 +1,17 @@
 // More sheets: tag folders, links and backlinks, the AI helpers (summarise, tidy into a checklist) and Report/Block for a list from a group. Plain words; no sheet here shows a locked note's text.
 import { ic, esc, btn, row, seg, why } from './html2.js';
 
+import { dueBlock, lookBlock } from './sheets.js';
+
 const list = (h) => `<ul class="list" role="list">${h}</ul>`;
 const note = (t) => `<p class="nt-foot">${esc(t)}</p>`;
 const kindIcon = (h) => (h.type === 'note' ? 'notebook-pen' : 'list-checks');
 export const REASONS = [['Spam or ads', 'Spam or ads'], ['Rude or hurtful', 'Rude or hurtful'], ['Something that should not be here', 'Something that should not be here']];
 
 export const SHEETS3 = {
+  // due date and reminder, colour and tags: on their own where the list's own page does not show them (the laptop editor)
+  due(V, S) { const L = V.by.get(S.id); if (!L) return { t: 'Due', b: '' }; return { t: 'Due and reminder', b: `<div class="sheet-body">${dueBlock(V, L)}</div>` }; },
+  look(V, S) { const L = V.by.get(S.id); if (!L) return { t: 'Colour and tags', b: '' }; return { t: 'Colour and tags', b: `<div class="sheet-body">${lookBlock(L, S, L.kind === 'check')}</div>` }; },
   // every note and list, grouped by tag; "No tag" last; pinned first inside a group
   folders(V, S) {
     const fs = V.engine.folders(), open = S.open || (fs[0] ? fs[0].tag : null);

@@ -6,6 +6,7 @@
 const REGION = 'us-central1';
 const ENC = ['ENC_KEY_1', 'ENC_KEY_2', 'ENC_CURRENT_KID'];
 const SECRETS = {
+  pledge: ['STRIPE_SECRET_KEY', 'STRAVA_CLIENT_ID', 'STRAVA_CLIENT_SECRET', 'STRAVA_REDIRECT_URI', ...ENC],     // money stakes (off until approved) and Strava
   core: [],
   ai: ['ANTHROPIC_API_KEY', 'AI_TOOL_CHOICE', ...ENC],
   billing: ['PADDLE_WEBHOOK_SECRET', 'PADDLE_API_KEY', 'PADDLE_ENV', 'PADDLE_PRICE_MAP', 'PADDLE_TOLERANCE_SEC',
@@ -17,9 +18,12 @@ const SECRETS = {
   lookups: ['FS_CLIENT_ID', 'FS_CLIENT_SECRET', 'FS_SCOPE', 'FS_SEARCH_PATH', 'OFF_CONTACT', 'MAPBOX_TOKEN', 'OPEN_METEO_API_KEY', 'OPEN_METEO_BASE'],
   rights: ['RESEND_API_KEY', 'MAIL_FROM'],
   files: ['VOICE_API_KEY', 'HELPER_SIGNING_KEY'],
-  grocery: ['KROGER_CLIENT_ID', 'KROGER_CLIENT_SECRET', 'KROGER_REDIRECT_URI', 'KROGER_BASE', ...ENC],
+  grocery: ['KROGER_CLIENT_ID', 'KROGER_CLIENT_SECRET', 'KROGER_REDIRECT_URI', 'KROGER_BASE', 'ANTHROPIC_API_KEY', ...ENC],
+  // calendar: the outside accounts; it also reads (never uses) the other services' keys to tell the app what is switched on
+  calendar: ['GOOGLE_CAL_CLIENT_ID', 'GOOGLE_CAL_CLIENT_SECRET', 'MS_CAL_CLIENT_ID', 'MS_CAL_CLIENT_SECRET', 'CALENDAR_REDIRECT_URI', 'ANTHROPIC_API_KEY', 'MAPBOX_TOKEN', 'VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY', 'RESEND_API_KEY', 'MAIL_FROM', ...ENC],
 };
 const OPTIONS = {   // per group: runtime options (instance caps stop a runaway bill: a bug cannot scale without limit)
+  pledge: { memory: '256MiB', timeoutSeconds: 60, concurrency: 20, maxInstances: 5 },
   core: { memory: '256MiB', timeoutSeconds: 30, concurrency: 80, maxInstances: 20 },
   ai: { memory: '512MiB', timeoutSeconds: 60, concurrency: 40, maxInstances: 20 },
   billing: { memory: '256MiB', timeoutSeconds: 30, concurrency: 80, maxInstances: 10 },
@@ -30,6 +34,7 @@ const OPTIONS = {   // per group: runtime options (instance caps stop a runaway 
   rights: { memory: '1GiB', timeoutSeconds: 540, concurrency: 1, maxInstances: 5 },
   files: { memory: '512MiB', timeoutSeconds: 60, concurrency: 20, maxInstances: 10 },
   grocery: { memory: '256MiB', timeoutSeconds: 60, concurrency: 40, maxInstances: 10 },
+  calendar: { memory: '256MiB', timeoutSeconds: 60, concurrency: 40, maxInstances: 10 },
 };
 SECRETS.admin = [...new Set(Object.values(SECRETS).flat())];   // adapterSelfTest may touch every provider
 OPTIONS.admin = { memory: '256MiB', timeoutSeconds: 60, concurrency: 5, maxInstances: 2 };

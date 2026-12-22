@@ -5,7 +5,7 @@ import { createNotes } from '../../engines/notes/index.js';
 import { addDays } from '../../engines/notes/dates.js';
 import { PEOPLE, LISTS, longen, manyItems } from './sample.js';
 
-export async function createDevNotes({ bus, today, nowMin, long = false, many = false, empty = false, keys = null, partnerEdit = false }) {
+export async function createDevNotes({ bus, today, nowMin, long = false, many = false, empty = false, keys = null, partnerEdit = false, years = 0 }) {
   const server = createMemoryServer({}), backend = createMemoryBackend({ server }); let n = 0;
   const store = createStore({ backend, bus, ids: () => 'dev' + ++n + Math.random().toString(36).slice(2, 5) });
   // Alex sees Sam's lists (view; edit with ?partneredit=1), as a household partner does
@@ -19,8 +19,9 @@ export async function createDevNotes({ bus, today, nowMin, long = false, many = 
   const people = [{ uid: 'alex', name: 'Alex', role: 'owner' }, { uid: 'sam', name: 'Sam', role: 'editor' }], ok = async (x = {}) => ({ ok: true, ...x });
   const circleClient = k.circles ? { mine: () => ok({ circles: [{ cid: 'c1', app: 'notes', name: 'Flat mates', role: 'owner' }] }), invite: () => ok({ code: 'ABCDE12345' }), preview: () => ok({ name: 'Flat mates', inviter: 'Sam', role: 'editor' }), accept: () => ok(), role: ({ uid, role }) => { people.find((p) => p.uid === uid).role = role; return ok(); }, remove: ({ uid }) => { people.splice(people.findIndex((p) => p.uid === uid), 1); return ok(); }, create: () => ok(), leave: () => ok() } : null;
   const engine = createNotes({ store, bus, today, nowMin, nowMs: (() => { let n = 0; return () => Date.parse(today() + 'T09:40:00Z') + ++n; })(), me: 'alex', people: () => PEOPLE, ports, call, tz: 'UTC', iter: 1000, enabled: {}, circleClient, circleMembers: async () => people.map((p) => ({ ...p })), partnerCanEdit: () => partnerEdit });
+  if (years) await seedYears(store, years);
   await engine.load(); engine.store = store;
-  if (!empty) {
+  if (!empty && !years) {
     for (const [i, [title0, kind, o]] of LISTS.entries()) {
       const title = long ? longen(title0, i) : title0, items = many && i === 0 ? manyItems(many > 1 ? many : 120).map(([t]) => ({ t })) : (o.items || []).map(([t, d, p, a]) => ({ t: long ? longen(t, i) : t, done: !!d, parent: p != null ? p : null, a }));
       const r = await engine.newList({ title, type: kind === 'note' ? 'note' : 'list', html: o.html, space: o.space, shopping: o.shopping, items: items.map((x) => ({ t: x.t })), due: o.due != null ? addDays(today(), o.due) : null, remind: o.remind, color: o.color, tags: o.tags, reset: o.reset }), id = r.ids.find((x) => engine.headOf(x));
@@ -30,9 +31,18 @@ export async function createDevNotes({ bus, today, nowMin, long = false, many = 
     }
     const first = engine.ordered('edit')[0]; if (first && !long) void first;
   }
-  if (!empty) { // one private list of Sam's, for Switch person
+  if (!empty && !years) { // one private list of Sam's, for Switch person
     const theirs = createStore({ backend: createMemoryBackend({ server }), ids: () => 'sam' + ++n }); theirs.plug({ session: () => ({ uid: 'sam', hid: 'home' }), permit: () => false });
     const sam = createNotes({ store: theirs, today, nowMin, me: 'sam', people: () => PEOPLE, tz: 'UTC', iter: 1000, enabled: {} }); await sam.load(); await sam.newList({ title: 'Sam’s errands', items: ['Post the parcel', 'Call the dentist'], space: 'me' });
   }
   return { engine, store, call, server };
+}
+// Speed test data (?years=5): per year 60 lists of 25 items and 60 notes, written straight to the store (all made up)
+async function seedYears(store, years) {
+  const words = ['milk', 'rice', 'ticket', 'garden', 'paint', 'battery', 'charger', 'soap', 'lentils', 'oranges', 'parcel', 'ladder'], w = (i) => words[i % words.length];
+  for (let n = 0; n < years * 120; n++) {
+    const note = n % 2 === 1, id = 'y' + n;
+    await store.create('lists', note ? { type: 'note', title: 'Note ' + n + ' about ' + w(n), html: Array.from({ length: 12 }, (_, i) => '<div>Line ' + i + ': ' + w(n + i) + ' and ' + w(n + i + 3) + '</div>').join(''), order: n, tags: [w(n)] } : { type: 'list', title: 'List ' + n + ' ' + w(n), order: n }, { id });
+    if (!note) for (let i = 0; i < 25; i++) await store.create('listItems', { type: 'item', listId: id, t: w(n + i) + ' ' + i, done: i % 3 === 0, order: i * 1000 }, { id: id + 'i' + i });
+  }
 }

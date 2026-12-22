@@ -75,14 +75,14 @@ export function refresh(force = false) {
 const lineText = () => {
   const s = slots[0];
   if (!state) return { icon: 'cloud-sun', html: '<b>Weather</b>', label: 'Weather' };
-  if (!s) return { icon: 'map-pin', html: '<b>Weather</b> · set your place', label: 'Weather: set your place' };
+  if (!s) return { icon: 'map-pin', html: '<u>Set your place</u>', label: 'Weather: set your place' };
   if (s.error) return { icon: 'cloud', html: '<b>Weather</b> unavailable', label: s.error };
   const c = s.data.current, t = temp(c.tempC, state.unit), words = codeOf(c.code)[1];
   return { icon: codeOf(c.code)[0], html: `<b>${t}</b> ${esc(words)} · ${esc(s.place.label)}`, label: `Weather: ${t} ${words}, ${s.place.label}` };
 };
-const lineInner = (mood = '') => { const l = lineText(); return { l, html: `${ic(l.icon)}<span>${l.html}${mood ? ' · ' + esc(mood) : ''}</span>` }; };
+const lineInner = () => { const l = lineText(); return { l, html: `${ic(l.icon)}<span>${l.html}</span>` }; };
 // '' while weather is off; the same height before and after the forecast arrives, so pages are dealt once
-export function lineHTML(mood = '') { if (state && !state.on) return ''; const { l, html } = lineInner(mood); return `<button type="button" class="wxline" data-act="weather.open" data-mood="${esc(mood)}" aria-label="${esc(l.label)}. Open weather">${html}</button>`; }
+export function lineHTML() { if (state && !state.on) return ''; const { l, html } = lineInner(); return `<button type="button" class="wxline" data-act="weather.open" aria-label="${esc(l.label)}. Open weather">${html}</button>`; }
 export const cardHTML = () => { const l = lineText(); return state && !state.on ? `${ic('cloud')}<span>Weather is off</span>` : `${ic(l.icon)}<span>${l.html}</span>`; };
 function paint(root) {
   if (!state) return;
@@ -91,7 +91,7 @@ function paint(root) {
   }
   for (const el of root.querySelectorAll('.wxline')) {
     if (!state.on) { el.remove(); continue; }
-    const { l, html } = lineInner(el.dataset.mood); if (el.innerHTML !== html) el.innerHTML = html; el.setAttribute('aria-label', l.label + '. Open weather');
+    const { l, html } = lineInner(); if (el.innerHTML !== html) el.innerHTML = html; el.setAttribute('aria-label', l.label + '. Open weather');
   }
   for (const el of root.querySelectorAll('.side-wx')) { const h = cardHTML(); if (el.innerHTML !== h) el.innerHTML = h; }
 }

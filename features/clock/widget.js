@@ -10,23 +10,24 @@ import { createActions } from './actions.js';
 import { dur } from '../../engines/clock/time.js';
 import { PEEK_KEY } from './peek.js';
 import { escapeHTML as esc } from '../../core/widgets/frame.js';
+import { installKeepFocus } from '../keep-focus-apps.js';
 
 // sheets load when first opened (first paint needs only the widget): name -> [file, export]
-const SRC = { clock: ['sheets', 'clock'], world: ['sheets', 'world'], alarm: ['sheets', 'alarm'], timer: ['sheets', 'timer'], ring: ['sheets', 'ring'], settings: ['sheets2', 'settings'], more: ['sheets2', 'more'], sleep: ['sheets2', 'sleep'], link: ['sheets2', 'link'], goal: ['sheets2', 'goal'], history: ['sheets2', 'history'], insights: ['sheets2', 'insights'], together: ['sheets2', 'together'], map: ['map', 'mapSheet'] };
+const SRC = { clock: ['sheets', 'clock'], world: ['sheets', 'world'], alarm: ['sheets', 'alarm'], convert: ['sheets2', 'convertSheet'], timer: ['sheets', 'timer'], ring: ['sheets', 'ring'], settings: ['sheets2', 'settings'], more: ['sheets2', 'more'], sleep: ['sheets2', 'sleep'], link: ['sheets2', 'link'], goal: ['sheets2', 'goal'], history: ['sheets2', 'history'], insights: ['sheets2', 'insights'], together: ['sheets2', 'together'], map: ['map', 'mapSheet'] };
 const loaded = {};
 const SHEETS = new Proxy({}, { get: (_, n) => loaded[n] });                  // SHEETS[name] is the function once its file has loaded
 async function loadSheet(n) { if (!loaded[n]) { const [f, fn] = SRC[n]; const m = await import('./' + f + '.js'); loaded[n] = m[fn]; if (f === 'map') { loaded.mapMod = m; } } return loaded[n]; }
-const DETENT = { clock: 'large', world: 'large', alarm: 'large', timer: 'large', ring: 'medium', settings: 'large', more: 'medium', sleep: 'large', link: 'large', goal: 'large', history: 'large', insights: 'large', together: 'medium', map: 'large' };
+const DETENT = { clock: 'large', world: 'large', alarm: 'large', timer: 'large', ring: 'medium', settings: 'large', more: 'medium', sleep: 'large', link: 'large', goal: 'large', history: 'large', insights: 'large', together: 'medium', map: 'large', convert: 'large' };
 // deps: {engine, auto, registry, kv?, audio?, openApp?}
 // sound and automations load on first use (they are not needed to draw the widget)
 function lazyAudio(make) {
   let a = null, p = null; const get = () => a ? Promise.resolve(a) : (p = p || (make ? Promise.resolve(make()) : import('./audio.js').then((m) => m.createAudio())).then((x) => (a = x)));
   const call = (n, ...x) => { if (a) return a[n](...x); get().then(() => a[n](...x)).catch(() => {}); return true; };
-  return { preview: (...x) => call('preview', ...x), ring: (...x) => call('ring', ...x), ambient: (...x) => call('ambient', ...x), unlock: () => call('unlock'), stop: () => (a ? a.stop() : undefined), stopAmbient: () => (a ? a.stopAmbient() : undefined) };
+  return { setOwn: (...x) => call('setOwn', ...x), preview: (...x) => call('preview', ...x), ring: (...x) => call('ring', ...x), ambient: (...x) => call('ambient', ...x), unlock: () => call('unlock'), stop: () => (a ? a.stop() : undefined), stopAmbient: () => (a ? a.stopAmbient() : undefined) };
 }
 export function installClock({ engine: E, auto: autoArg = null, autoLoader = null, registry, audio: audioArg = null, openApp = () => {}, tickMs = 1000 }) {
-  const audio = audioArg || lazyAudio(); let auto = autoArg; const getAuto = async () => auto || (auto = autoLoader ? await autoLoader() : null);
-  const UI = { tab: {}, coords: null }, D = {}; let handle = null, name = null, ready = null;
+  installKeepFocus(); const audio = audioArg || lazyAudio(); let auto = autoArg; const getAuto = async () => auto || (auto = autoLoader ? await autoLoader() : null);
+  const UI = { tab: {}, coords: null }, D = {}; let handle = null, name = null, ready = null, host = null;
   if (typeof document !== 'undefined' && !document.querySelector('link[data-clock-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./clock.css', import.meta.url).href; l.dataset.clockCss = ''; document.head.append(l); }
   const ensure = () => (ready = ready || E.load().then(() => { setTimeout(() => getAuto().then((a) => { if (a && a.wire && E.C.bus) a.wire(E.C.bus); }).catch(() => {}), 400); }));
   const V = () => viewOf(E, UI);
@@ -47,7 +48,7 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
   async function refresh() {
     await ensure(); const v = V();
     for (const el of document.querySelectorAll('.widget[data-type="clock"]')) { const b = el.querySelector('.widget-body'), size = el.dataset.size; if (b && el.dataset.state !== 'loading') { const html = body(v, size, size); b.innerHTML = html; remember(size, html, v); } }
-    fit(); watchSizes(); redraw(false, null, v); showRing(); syncAmbient(v);
+    fit(); watchSizes(); redraw(false, null, v); showRing(); syncAmbient(v); if (host) host.refresh();
   }
   let amb = ''; const FC_ON = () => E.focus().phase !== 'idle';
   function syncAmbient(v) {                                                // a quiet sound while a focus work phase runs; stops with it
@@ -55,9 +56,13 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
     if (want === amb) return; amb = want; if (want) { if (!audio.ambient(want)) amb = ''; } else audio.stopAmbient();
   }
   function updateLive() {                                                  // text only, every second: no flicker, no lost focus
+    if (host) host.live((root) => liveText(root.querySelectorAll('[data-live]')));
     if (!document.querySelector('[data-live]') && !amb && !FC_ON()) return;
+    liveText(document.querySelectorAll('.widget[data-type="clock"] [data-live], .wsheet [data-live], .sheet [data-live]'));
+  }
+  function liveText(els) {
     const v = V(); syncAmbient(v); const set = (el, t) => { if (el.textContent !== t) el.textContent = t; };
-    for (const el of document.querySelectorAll('.widget[data-type="clock"] [data-live], .wsheet [data-live], .sheet [data-live]')) {
+    for (const el of els) {
       const k = el.dataset.live;
       if (k === 'clock') set(el, v.clock); else if (k === 'focus') set(el, dur(v.fLeft)); else if (k === 'sw') set(el, v.swFmt(v.swMs));
       else if (k === 'fbar') el.style.width = v.fProg + '%';
@@ -84,6 +89,8 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
     if (n === 'link') D.links = await E.focusLinks().catch(() => ({ blocks: [], tasks: [] }));
     if (n === 'insights') D.ins = await E.insightCards().catch(() => []);
     if (n === 'map') D.map = await loaded.mapMod.loadMap().catch(() => null);
+    if (n === 'alarm') D.own = await E.C.kv.get('clock.ownSound').catch(() => null);
+    if (n === 'convert') { D.cv = D.cv || { date: E.C.today(), time: V().clock }; D.convert = (await import('../../engines/clock/convert.js')).convert; }
     if (n === 'world' && !UI.coords) { try { UI.coords = (await import('../../engines/clock/geo-data.js')).TZ_COORDS; } catch { UI.coords = null; } }
   }
   async function show(n, opener) {
@@ -109,7 +116,10 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
   // ---------- ringing: the sheet slides up over whatever is open ----------
   function showRing() {
     const r = E.ringing(); if (!r || name === 'ring') { if (name === 'ring') redraw(); return; }
-    closeSheet(); show('ring'); const v = V(); audio.ring(r.sound || 'chime', { ramp: !!(v.E.C.alarmById(r.id) || {}).ramp });
+    const a = r.kind === 'alarm' ? V().E.C.alarmById(r.id) || {} : {};
+    if (a.mission && a.mission !== 'none' && (!D.mission || D.mission.ring !== r.key)) D.mission = null;
+    closeSheet(); (a.mission && a.mission !== 'none' && !D.mission ? import('../../engines/clock/missions.js').then((M) => { D.mission = { ...M.makeMission(a.mission), ring: r.key }; D.answer = ''; }) : Promise.resolve()).then(() => show('ring'));
+    const own = r.sound === 'own' ? E.C.kv.get('clock.ownSound') : null; Promise.resolve(own).then((f) => { if (f) audio.setOwn(f.data); if (E.ringing()) audio.ring(r.sound || 'chime', { ramp: !!a.ramp }); });
   }
   const nextRing = () => { if (E.ringing()) showRing(); };
 
@@ -124,6 +134,7 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
     e.stopPropagation(); if (t.tagName === 'A') e.preventDefault();
     Promise.resolve(f(v, t)).catch((x) => { console.error(x); say('Something went wrong. Try again.', null, 'error'); });
   }, true);
+  document.addEventListener('change', (e) => { const t = e.target.closest && e.target.closest('[data-chg="ck.al.file"]'); if (t) act['al.file']('', t); });
   function onInput(e) { const t = e.target, k = t.dataset && t.dataset.in; if (k && inputs[k]) inputs[k](t.value, t); }
   document.addEventListener('input', (e) => { const t = e.target.closest && e.target.closest('.widget[data-type="clock"] [data-in]'); if (t && inputs[t.dataset.in]) inputs[t.dataset.in](t.value, t); });
   document.addEventListener('keydown', (e) => { const t = e.target.closest && e.target.closest('[data-enter]'); if (t && e.key === 'Enter') { e.preventDefault(); const f = act[t.dataset.enter.replace(/^fo\./, 'fo.')]; if (f) f(t.value, t); } });
@@ -131,7 +142,8 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
   // ---------- the clock: every second the watcher looks for what is due ----------
   const timer = setInterval(async () => {
     if (typeof document !== 'undefined' && document.hidden && !E.ringing()) return;
-    try { await ensure(); const did = await E.tick(); if (did || E.ringing()) await refresh(); else updateLive(); } catch { /* next tick */ }
+    try { await ensure(); if (document.querySelector('.has-view')) return updateLive();                  // someone else's day: watch only, never ring or write
+      const did = await E.tick(); if (did || E.ringing()) await refresh(); else updateLive(); } catch { /* next tick */ }
   }, tickMs);
   // another app asks for a focus session (Calendar: onOpen('clock', {focus}); bus event focus.requested). focus: {label|title, blockId?, eventId?, taskId?, minutes?}
   async function focusFrom(f = {}) {
@@ -143,5 +155,5 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
     return r;
   }
   if (E.C.bus && E.C.bus.on) E.C.bus.on('focus.requested', (e) => { focusFrom((e && e.data) || {}).catch(() => {}); });
-  return { refresh, show, open: show, focusFrom, acts: Object.keys(act), engine: E, audio, dispose() { clearInterval(timer); audio.stop(); } };
+  return { refresh, ensure, setHost: (h) => { host = h; }, show, open: show, focusFrom, acts: Object.keys(act), engine: E, audio, dispose() { clearInterval(timer); audio.stop(); } };
 }

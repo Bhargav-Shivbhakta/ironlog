@@ -6,6 +6,7 @@ import { addDays, weekday } from '../time/civil.js';
 import { toMin, hm, routineNow, span, isoOf } from './clock.js';
 import { WEEK_ORDER, dayName, resolveDay, withIds, sorted, progress } from './blocks.js';
 import { eventsForDate, freeWindows, freeSlots as freeSlotsOf, isFlexible, nextFree } from './agenda.js';
+import { calendarEvents } from './external-events.js';
 import { allOf, categorize, CAN_MOVE, metaOf } from './categories.js';
 import { linkOf } from './links.js';
 import { dayShape, dayBounds } from './routines.js';
@@ -51,6 +52,7 @@ export function createSchedule(d) {
   const bothEvents = async (where) => { const [mine, shared] = await Promise.all([store.query('events', where), store.query('events', where, { owner: null }).catch((e) => { if (e.code === 'failed-precondition') return []; throw e; })]); return mine.concat(shared); };
   S.eventsAll = async () => (await bothEvents([])).filter((e) => !e.deleted);
   // one day reads only that day's events and the repeating ones (a few), never every event ever (tools/perf/REPORT.md §4 item 8)
+  const calendar = calendarEvents(S);
   S.eventsFor = async (date) => { const [a, b] = await Promise.all([bothEvents([['date', '==', date]]), bothEvents([['recurring', '==', true]])]); const seen = new Set(); return [...a, ...b].filter((e) => !e.deleted && !seen.has(e.id) && seen.add(e.id)); };
   async function dayData(date) {
     const [st, week, ticks, events, cc, moved] = await Promise.all([S.settings(), S.week(), S.ticks(date), S.eventsFor(date), S.categories(), S.movedIn(date)]);
@@ -81,7 +83,7 @@ export function createSchedule(d) {
   S.day = async (date) => {
     const X = await dayData(date), { items, allDay } = build(date, X);
     const srcs = X.st.sources || {};
-    for (const src of ext.sources || []) { if (srcs[src.id] === false) continue; try { for (const it of (await src.items(date)) || []) { const s = toMin(it.start), e = it.end ? toMin(it.end) : s + 30; items.push({ id: src.id + ':' + it.id, type: 'source', source: src.id, app: src.app, date, start: s, end: e, startHM: it.start, endHM: hm(e), title: it.title, cat: it.cat || src.app, done: !!it.done, state: it.done ? 'done' : 'up', movable: false, fixed: true, link: { app: src.app, label: src.label }, ref: it.ref || it.id }); } } catch { /* a source that fails shows nothing */ } }
+    for (const src of [calendar, ...(ext.sources || [])]) { if (srcs[src.id] === false) continue; try { for (const it of (await src.items(date)) || []) { const s = toMin(it.start), e = it.end ? toMin(it.end) : s + 30; items.push({ id: src.id + ':' + it.id, type: 'source', source: src.id, app: src.app, date, start: s, end: e, startHM: it.start, endHM: hm(e), title: it.title, cat: it.cat || src.app, done: !!it.done, state: it.done ? 'done' : 'up', movable: false, fixed: true, link: { app: src.app, label: src.label }, ref: it.ref || it.id }); } } catch { /* a source that fails shows nothing */ } }
     items.sort((a, b) => a.start - b.start); const blocks = items.filter((i) => i.type === 'block');
     const week = X.week, shape = dayShape(blocksOf(week, date), X.st.shape), bounds = dayBounds(shape);
     return { date, items, allDay, blocks, progress: { done: blocks.filter((b) => b.done).length, total: blocks.length }, shape, bounds, now: rnow(), settings: X.st, cats: X.cats, hidden: new Set(X.st.hidden || []) };
@@ -102,7 +104,7 @@ export function createSchedule(d) {
     const X = await dayData(date), { items } = build(date, X), sh = dayShape(blocksOf(X.week, date), X.st.shape), b = dayBounds(sh), r = rnow();
     const tasks = apps.tasks && apps.tasks.timed ? await apps.tasks.timed(date) : [];
     const flexible = (a) => isFlexible(a, { studyOpen: X.st.studyOpen !== false, isStudy: (x) => categorize(x, X.cats, X.pins) === 'study' });
-    return { blocks: items.filter((i) => i.type === 'block' && !i.moved).map((i) => ({ start: hm(i.start % 1440), end: hm(i.end % 1440), activity: i.title })).concat(items.filter((i) => i.type === 'block' && false)), events: items.filter((i) => i.type === 'event' || i.type === 'travel').map((i) => ({ time: i.startHM, endTime: i.endHM, title: i.title, id: i.id })), tasks, dayStart: b.dayStart, dayEnd: b.dayEnd, flexible, nowMin: date === r.date ? r.minutes : null, ...o };
+    return { blocks: items.filter((i) => i.type === 'block' && !i.moved).map((i) => ({ start: hm(i.start % 1440), end: hm(i.end % 1440), activity: i.title })).concat(items.filter((i) => i.type === 'block' && false)), events: items.filter((i) => i.type === 'event' || i.type === 'travel').map((i) => ({ time: i.startHM, endTime: i.endHM, title: i.title, id: i.id })).concat((X.st.sources || {}).calendar === false ? [] : (await calendar.items(date).catch(() => [])).map((i) => ({ time: i.start, endTime: i.end, title: i.title, id: i.id }))), tasks, dayStart: b.dayStart, dayEnd: b.dayEnd, flexible, nowMin: date === r.date ? r.minutes : null, ...o };
   };
   S.freeCtx = freeCtx;
   S.freeWindows = async (date) => freeWindows(date, await freeCtx(date));

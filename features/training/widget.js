@@ -39,6 +39,7 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
   const more = installMore({ m, D, engine, say: (r) => say(r), done: (r) => done(r), show: (...a) => show(...a), redraw: () => redrawSheet(), closeSheet: () => closeSheet(), refresh: () => refresh(), sheetName: () => name, download: (...a) => download(...a) });
   // ---------- drawing ----------
   const live = createLive({ native: nativeLive() });     // lock screen / Dynamic Island rest timer, only inside the iPhone app
+  const hosts = new Set();
   async function refresh() {
     await ensure();      // a tap on the peek asks for a refresh before the first load: without this the held tap was lost
     live.sync(m.state);
@@ -49,6 +50,7 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
       if (t && row && !el.querySelector('.wbadge')) { if (!tools) { tools = document.createElement('span'); tools.className = 'wtools'; row.append(tools); } tools.innerHTML = t; }
     }
     fit(); redrawSheet();
+    for (const f of hosts) f();       // the laptop page (laptop.js) draws from the same model: it redraws with the widget
   }
   const say = (r) => { if (!r || !r.msg) return;
     const show = () => { toast({ message: r.msg, action: r.action || (!r.noUndo && m.canUndo() ? { label: 'Undo', run: () => m.undo().then(done) } : null) }); placeToast(); more.clearOfSheet(); };
@@ -221,5 +223,5 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     document.querySelectorAll('[data-el]').forEach((x) => { x.textContent = mmss(s.startedAt ? (Date.now() - s.startedAt) / 1000 : 0); });
   }
   startClock(); window.addEventListener('resize', () => fit());
-  return { refresh, show, open: show, acts: Object.keys(act), dispose() { if (tick) clearInterval(tick); } };
+  return { refresh, show, open: show, acts: Object.keys(act), addHost: (f) => { hosts.add(f); return () => hosts.delete(f); }, dispose() { if (tick) clearInterval(tick); } };
 }

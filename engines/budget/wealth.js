@@ -19,7 +19,7 @@ export function debtsDueSoon(book, within, today) {
 export function payoffPlan(debts, { strategy = 'avalanche', extra = 0, today } = {}) {
   let ds = debts.map((d) => ({ id: d.id, name: d.name, bal: n(d.balance), apr: n(d.apr), min: n(d.min) })).filter((d) => d.bal > 0);
   const pick = strategy === 'snowball' ? (a, b) => a.bal - b.bal : strategy === 'avalanche' ? (a, b) => b.apr - a.apr : (a, b) => 0;
-  const order = []; let months = 0, interest = 0;
+  const order = [], series = [round2(ds.reduce((s, d) => s + d.bal, 0))]; let months = 0, interest = 0;
   while (ds.length && months < 600) {
     months++;
     ds.forEach((d) => { const i = round2(d.bal * d.apr / 100 / 12); d.bal = round2(d.bal + i); interest += i; });
@@ -28,11 +28,11 @@ export function payoffPlan(debts, { strategy = 'avalanche', extra = 0, today } =
     for (const d of ds) { const p = Math.min(d.bal, d.min, pool); d.bal = round2(d.bal - p); pool -= p; }
     for (const d of ds) { if (pool <= 0) break; if (strategy === 'none') break; const p = Math.min(d.bal, pool); d.bal = round2(d.bal - p); pool -= p; }
     ds.filter((d) => d.bal <= 0.004).forEach((d) => order.push({ id: d.id, name: d.name, month: months }));
-    ds = ds.filter((d) => d.bal > 0.004);
+    ds = ds.filter((d) => d.bal > 0.004); series.push(round2(ds.reduce((s, d) => s + d.bal, 0)));
   }
-  if (ds.length) return { months: null, interest: round2(interest), date: null, order, paid: false };
+  if (ds.length) return { months: null, interest: round2(interest), date: null, order, paid: false, series };
   let date = null; if (today) { const y = +today.slice(0, 4), m = +today.slice(5, 7) - 1 + months; date = `${y + Math.floor(m / 12)}-${String((m % 12) + 1).padStart(2, '0')}`; }
-  return { months, interest: round2(interest), date, order, paid: true };
+  return { months, interest: round2(interest), date, order, paid: true, series };
 }
 // ---- accounts ----
 export const futureValue = (p, apy, comp, termMonths) => { const r = n(apy), t = n(termMonths) / 12, c = parseInt(comp, 10) || 1; return r > 0 && t > 0 ? p * Math.pow(1 + (r / 100) / c, c * t) : p; };

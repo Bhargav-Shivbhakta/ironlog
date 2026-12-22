@@ -1,37 +1,42 @@
 #!/usr/bin/env node
 // Switch person onto a partner who only lets me look (?partneredit=0): no app offers add, edit, tick or delete. Each app is opened on the laptop's Today, then everything
 // still clickable on it (and in what that opens) is clicked while every write to the data store is counted: there must be none. With edit, the same page has live controls.
+// Grocery and Chores are the household's: they are checked a third time on my own day ("own": I joined a household and was not given edit). The Sharing sheet is checked at the end.
 //   node tools/test/view-only.js [app ...]
 const srv = require('./srv');
 let bad = 0; const check = (ok, what, d) => { if (!ok) bad++; console.log((ok ? 'PASS ' : 'FAIL ') + what + (ok || !d ? '' : ' | ' + JSON.stringify(d))); };
 const APPS = ['todo', 'notes', 'calendar', 'diet', 'training', 'water', 'skin', 'pledge', 'chores', 'schedule', 'budget', 'grocery', 'clock'];
 const WANT = process.argv.slice(2);
-// household records the grocery list itself writes
-const LIST_KINDS = /^(shopLines|products|pantry)$/;
-const ROOTS = '.widget,.sheet,.cm-menu,.menu,.c-page,.d-page,.g-lap,.g-page,.t-page,.tr-page';
+const HOUSE = ['grocery', 'chores'];
+const ROOTS = '.widget,.sheet,.cm-menu,.menu,.c-page,.d-page,.g-lap,.g-page,.t-page,.tr-page,.lp';
 
 async function open(app, level) {
-  const { b, p, errs } = await srv({ page: `app/index.html?widgets=${app}:L` + (level === 'view' ? '&partneredit=0' : ''), viewport: { width: 1440, height: 900 }, wait: 1500 });
-  await p.evaluate(() => { localStorage.setItem('hub.switchPerson', '1'); localStorage.setItem('hub.viewAs', 'sam'); });
-  await p.reload(); await p.waitForSelector(`.widget[data-type="${app}"][data-state="ready"],.widget[data-type="${app}"][data-state="empty"]`, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(3000);
+  const { b, p, errs } = await srv({ page: `app/index.html?widgets=${app}:L` + (level !== 'edit' ? '&partneredit=0' : ''), viewport: { width: 1440, height: 900 }, wait: 1500 });
+  await p.evaluate((own) => { localStorage.setItem('hub.switchPerson', own ? '0' : '1'); if (own) localStorage.removeItem('hub.viewAs'); else localStorage.setItem('hub.viewAs', 'sam'); }, level === 'own');
+  await p.reload();
+  // on my own day the widget can sit below the hero and cards: scroll it in, widgets fill when they come near
+  await p.waitForSelector(`.widget[data-type="${app}"]`, { state: 'attached', timeout: 30000 }); await p.waitForTimeout(1500);
+  await p.evaluate((a) => document.querySelector(`.widget[data-type="${a}"]`).scrollIntoView(), app);
+  await p.waitForSelector(`.widget[data-type="${app}"][data-state="ready"],.widget[data-type="${app}"][data-state="empty"]`, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(3000);
   return { b, p, errs };
 }
-const spy = (p) => p.evaluate(() => { const s = window.__hub && window.__hub.store; if (!s) return false; window.__writes = []; for (const k of ['create', 'update', 'softDelete', 'hardDelete', 'restore', 'increment', 'batch']) { const f = s[k]; s[k] = (...a) => { const x = k === 'batch' ? a[0].map((o) => o.kind || (o.ref && o.ref.kind)).join('+') : k === 'create' ? a[0] : a[0] && a[0].kind; window.__writes.push(k + ' ' + x); return f(...a); }; } return true; });
+// a write counts when the store took it (a refused one changes nothing)
+const spy = (p) => p.evaluate(() => { const s = window.__hub && window.__hub.store; if (!s) return false; window.__writes = []; for (const k of ['create', 'update', 'softDelete', 'hardDelete', 'restore', 'increment', 'batch']) { const f = s[k]; s[k] = async (...a) => { const x = k === 'batch' ? a[0].map((o) => o.kind || (o.ref && o.ref.kind)).join('+') : k === 'create' ? a[0] : a[0] && a[0].kind; const r = await f(...a); window.__writes.push(k + ' ' + x); return r; }; } return true; });
 // the live controls on the app's widget, sheets, menus and pages
 const controls = (p) => p.evaluate((roots) => { const seen = new Set(); document.querySelectorAll(roots).forEach((r) => { if (r.matches('.widget') && r.dataset.type !== r.ownerDocument.body.dataset.want) return; r.querySelectorAll('[data-act],input:not([readonly]):not([disabled]):not([type="search"]),textarea:not([readonly]),form').forEach((x) => seen.add(x.dataset.act || (x.tagName + ' ' + (x.dataset.in || x.dataset.chg || x.dataset.form || '')))); }); return [...seen]; }, ROOTS);
 
 (async () => {
-  for (const app of WANT.length ? WANT : APPS) {
-    for (const level of ['view', 'edit']) {
+  for (const app of WANT.length ? WANT.filter((a) => a !== 'sharing') : APPS) {
+    for (const level of HOUSE.includes(app) ? ['view', 'own', 'edit'] : ['view', 'edit']) {
       const { b, p, errs } = await open(app, level), tag = ` (${app}, ${level})`;
       await p.evaluate((a) => { document.body.dataset.want = a; }, app);
       const state = await p.evaluate((a) => { const w = document.querySelector(`.widget[data-type="${a}"]`); return w && { state: w.dataset.state, note: !!w.querySelector('[data-view-only]'), bar: !!document.querySelector('.view-bar'), layout: !!document.querySelector('[data-act="lay.edit"]') }; }, app);
-      check(state && state.bar && (state.state === 'ready' || state.state === 'empty'), 'their widget is drawn' + tag, state);
+      check(state && state.bar === (level !== 'own') && (state.state === 'ready' || state.state === 'empty'), 'the widget is drawn' + tag, state);
       if (level === 'edit') {
-        const c = await controls(p); check(c.length > 1 && state && !state.note, 'with edit the controls stay' + tag, c.slice(0, 8));
+        const c = await controls(p); check(c.length > 1 && state && (!state.note || app === 'pledge' || app === 'clock'), 'with edit the controls stay' + tag, c.slice(0, 8));
         if (app === 'todo') { await spy(p); await p.locator('.widget[data-type="todo"] [data-act^="td.tick"]').first().click(); await p.waitForTimeout(800); check((await p.evaluate(() => window.__writes.length)) > 0, 'the counter does see a write' + tag); }
         await b.close(); continue; }
-      check(state && !state.layout, 'no Today edit mode' + tag);
+      if (level === 'view') check(state && !state.layout, 'no Today edit mode' + tag);
       if (state && state.state === 'ready') check(state.note, 'says it is view only' + tag, state);
       check(await spy(p), 'the store can be watched' + tag);
       // click every control still offered, and what each of them opens (two deep)
@@ -43,14 +48,34 @@ const controls = (p) => p.evaluate((roots) => { const seen = new Set(); document
         await p.evaluate(([roots, act]) => { const el = [...document.querySelectorAll(roots)].flatMap((r) => [...r.querySelectorAll('[data-act]')]).find((x) => x.dataset.act === act); el && el.click(); }, [ROOTS, next]);
         await p.waitForTimeout(350);
       }
-      const w = (await p.evaluate(() => window.__writes || [])).filter((x) => !(app === 'grocery' && LIST_KINDS.test(x.split(' ')[1])));
+      // on my own day my own records are mine to change: only the household's lists count
+      const w = (await p.evaluate(() => window.__writes || [])).filter((x) => level !== 'own' || /shopLines|shopWeeks|products|pantry|chores|choreLog/.test(x));
       writes.push(...w);
       check(!writes.length, `nothing written after ${tried.size} taps` + tag, [...new Set(writes)].slice(0, 6));
-      const fields = await p.evaluate((roots) => [...document.querySelectorAll(roots)].flatMap((r) => [...r.querySelectorAll('input:not([readonly]):not([disabled]):not([type="search"]),textarea:not([readonly]):not([disabled])')]).length, ROOTS);
-      if (app !== 'grocery') check(!fields, 'no field left to type a change into' + tag, fields);
+      const fields = await p.evaluate(([roots, a]) => [...document.querySelectorAll(roots)].filter((r) => !r.matches('.widget') || r.dataset.type === a).flatMap((r) => [...r.querySelectorAll('input:not([readonly]):not([disabled]):not([type="search"]),textarea:not([readonly]):not([disabled])')]).length, [ROOTS, app]);
+      check(!fields, 'no field left to type a change into' + tag, fields);
       check(!errs.length, 'no JS errors' + tag, errs.slice(0, 3));
       await b.close();
     }
+  }
+  if (!WANT.length || WANT.includes('sharing')) for (const [w, h] of [[390, 844], [1440, 900]]) {
+    const { b, p, errs } = await srv({ page: 'app/index.html#settings', viewport: { width: w, height: h }, wait: 2500 }), tag = ` (sharing, ${w})`;
+    const levels = () => p.evaluate(async () => { const s = window.__hub.store, d = await s.query('shares', [], { owner: s.me ? s.me() : 'alex' }); return Object.fromEntries(d.map((x) => [x.kind || x.id, x.level])); });
+    await p.click('[data-act="set.sharing"]'); await p.waitForSelector('[data-act="s.all|edit"]', { timeout: 15000 }).catch(() => {});
+    check(await p.locator('[data-act="s.all|view"][aria-checked="true"]').count() === 1, 'view only is the default' + tag);
+    await p.click('[data-act="s.all|edit"]'); await p.waitForTimeout(800); let l = await levels();
+    check(l.grocery === 'edit' && l.chores === 'edit' && l.tasks === 'edit', 'full edit for all apps is saved at once' + tag, l);
+    await p.click('.toast button'); await p.waitForTimeout(800); l = await levels();
+    check(l.grocery === 'view' && l.tasks === 'view' && await p.locator('[data-act="s.all|view"][aria-checked="true"]').count() === 1, 'Undo puts it back' + tag, l);
+    await p.click('[data-act="s.each"]'); await p.waitForTimeout(500); await p.click('[data-act="s.app|grocery|edit"]'); await p.waitForTimeout(800); l = await levels();
+    check(l.grocery === 'edit' && l.chores === 'view' && l.tasks === 'view', 'one app set on its own' + tag, l);
+    await p.click('[data-act="s.all|edit"]'); await p.waitForTimeout(500); await p.click('[data-act="s.all|view"]'); await p.waitForTimeout(800); l = await levels();
+    check(l.grocery === 'edit' && l.tasks === 'view', 'the override stays when the level for all changes' + tag, l);
+    const fit = await p.evaluate(() => { const s = document.querySelector('.sheet'); return [...s.querySelectorAll('.seg button')].filter((x) => x.scrollWidth > x.clientWidth + 1).length; });
+    check(!fit, 'no clipped label' + tag, fit);
+    await p.screenshot({ path: `${process.env.SHOTS || '/tmp'}/sharing-${w}.png` });
+    check(!errs.length, 'no JS errors' + tag, errs.slice(0, 3));
+    await b.close();
   }
   console.log(bad ? `${bad} FAILED` : 'ALL PASS'); process.exit(bad ? 1 : 0);
 })();

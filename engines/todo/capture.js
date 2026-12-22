@@ -44,6 +44,13 @@ export function fromEmail({ subject, body, from }, ctx) {
   const text = String(body || '').replace(/\r/g, '').trim(); t.notes = text.slice(0, 1500); t.link = (URL_RE.exec(text) || [''])[0].slice(0, 500); t.from = { app: 'email' };
   void from; return t;
 }
+// an email copied and pasted whole ("Subject: …" near the top): its parts, or null when it is an ordinary list
+export function pastedEmail(text) {
+  const lines = String(text || '').replace(/\r/g, '').split('\n'), head = lines.slice(0, 8), at = head.findIndex((l) => /^\s*subject\s*:/i.test(l)); if (at < 0) return null;
+  let end = at; head.forEach((l, i) => { if (/^\s*(from|to|date|sent|cc|subject)\s*:/i.test(l)) end = Math.max(end, i); });
+  const pick = (k) => ((head.find((l) => new RegExp('^\\s*' + k + '\\s*:', 'i').test(l)) || '').replace(/^[^:]*:\s*/, '')).trim();
+  return { subject: pick('subject'), from: pick('from'), body: [pick('from') ? 'From ' + pick('from') : '', ...lines.slice(end + 1)].join('\n').trim() };
+}
 // iOS Shortcut or Siri: /do?cmd=add%20buy%20milk%20tomorrow  ->  the text to put in the add field
 export function fromCommand(url) {
   let cmd = ''; try { cmd = new URL(url, 'https://x.invalid').searchParams.get('cmd') || ''; } catch { return null; }

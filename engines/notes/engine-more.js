@@ -2,6 +2,7 @@
 import { parsePrice, cleanPlace, cleanDrawing, totals, shared, SMART } from './smart.js';
 import { tripsToPack, newLines } from './automations.js';
 import { dumpToItems } from './capture.js';
+import { htmlToText } from './text.js';
 import { addDays } from './dates.js';
 
 const escH = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -52,6 +53,9 @@ export function createMore(c, api) {
     // ---- recipes (N-25) ----
     recipes: async () => { const p = ports().diet; if (!p || !p.recipes) return []; try { return await p.recipes(); } catch { return []; } },
     recipePreview: async (id, rid) => { const p = ports().diet; return p && p.recipeLines ? newLines(await p.recipeLines(rid), itemsOf(id)) : []; },
+    // notes that say this note's name without linking it
+    mentions: (id) => { const h = head(id), name = h && !h.locked ? String(h.title || '').trim().toLowerCase() : ''; if (name.length < 4) return [];
+      return liveHeads().filter((x) => x.id !== id && x.type === 'note' && !x.locked && !x.template && (() => { const s = htmlToText(x.html).toLowerCase(); return s.includes(name) && !s.includes('[[' + name + ']]'); })()).slice(0, 10); },
     // ---- group members (N-14) ----
     circleMembers: async (cid) => { if (!d.circleMembers) return []; try { return await d.circleMembers(cid); } catch { return []; } },
   };

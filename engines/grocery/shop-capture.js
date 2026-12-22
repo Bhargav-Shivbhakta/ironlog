@@ -32,6 +32,9 @@ export function parseList(text) {
   return out.slice(0, 100);
 }
 
+// a published recipe's ingredient lines, as things to buy: "(400 g) tomatoes, chopped" is tomatoes
+export const recipeItems = (lines) => parseList((lines || []).map((l) => '- ' + String(l).replace(/\([^)]*\)/g, ' ').split(',')[0].trim()).join('\n'));
+
 const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9\u00c0-\uffff ]+/g, ' ').replace(/\s+/g, ' ').trim();
 const single = (s) => s.replace(/(ies)\b/g, 'y').replace(/(oes)\b/g, 'o').replace(/([^s])s\b/g, '$1');
 export function candidates(name, products) {

@@ -12,7 +12,8 @@ export function createMore(c) {
   async function syncLinked({ dry = false } = {}) {
     if (syncing && !dry) return syncing; const run = (async () => {
       const ps = mine().filter((p) => p.kind === 'linked' && !p.claimed && p.auto !== 'manual' && p.src), out = []; if (!ps.length) return { changed: out };
-      const facts = await loadFacts({ store: deps.store, ports: { ...ports, me: deps.me && deps.me() }, today: T() }, needsOf(ps), earliest(ps)), goal = ports.weightGoal ? ports.weightGoal() : null;
+      const external = async (needs, from) => (await import('./external.js')).externalFacts(needs, (await deps.store.get({ kind: 'settings', id: 'pledge' }).catch(() => null)) || {}, { call: deps.call, fetchFn: deps.fetchFn, from });
+      const facts = await loadFacts({ store: deps.store, ports: { external, ...ports, me: deps.me && deps.me() }, today: T() }, needsOf(ps), earliest(ps)), goal = ports.weightGoal ? ports.weightGoal() : null;
       for (const p of ps) {
         const r = evaluate(p.src, facts, { start: p.start, today: T(), goal, dietGoal: ports.dietGoal }), log = {}; [...r.dates].sort().forEach((d) => { log[d] = 1; });
         const meta = r.meta || null, same = JSON.stringify(log) === JSON.stringify(p.log || {}) && JSON.stringify(meta) === JSON.stringify(p.meta || null); if (same) continue;

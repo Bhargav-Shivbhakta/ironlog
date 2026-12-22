@@ -1,0 +1,3 @@
+// A9 on screen for Schedule: the walk in features/budget/view-only-check.js with Schedule's change actions.   node features/schedule/view-only-check.js [widths=390,700; from 701px the app shows its laptop pages, checked by features/budget/laptop-check.js]
+const { check } = require('../budget/view-only-check.js');
+check({ app: 'schedule', widths: (process.argv[2] || '390,700').split(',').map(Number), change: /^s\.(b\.(tick|skip|focus)|add\.|add$|lk\.tick|tk\.|ev\.(save|del|edit)|shift|rt\.|cc\.|ce\.|am\.|sh\.|set\.|rv\.(yes|move|do|ok)|rp\.|bn\.|tl\.(shift|move)|ft\.fit|bt\.add|cp\.|sg\.|pst\.|st\.)/ }).then((c) => process.exit(c));

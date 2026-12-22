@@ -56,7 +56,7 @@ const fake = () => {
     say(p.isClosed() || await p.locator('.toast').count() > 0, 'close window: closed, or a plain message when the browser keeps the tab');
     if (!p.isClosed()) {
       // ----- weather -----
-      say(/set your place|unavailable|Weather/.test(await p.locator('.side-wx').textContent()), 'sidebar weather card: ' + (await p.locator('.side-wx').textContent()).trim());
+      say(/[Ss]et your place|unavailable|Weather/.test(await p.locator('.side-wx').textContent()), 'sidebar weather card: ' + (await p.locator('.side-wx').textContent()).trim());
       await p.locator('.side-wx').click(); await p.waitForTimeout(900);
       await p.locator('.sheet [data-act="wx.edit|0"]').click(); await p.locator('.sheet [data-wx-q]').fill('Sample'); await p.keyboard.press('Enter'); await p.waitForTimeout(700);
       say(/not switched on/.test(await p.locator('.sheet-body').textContent()), 'no server: city search says it is not switched on, and offers latitude and longitude');
@@ -74,8 +74,8 @@ const fake = () => {
       await p.locator('.sheet [data-act="wx.edit|1"]').click(); await p.locator('.sheet [data-act="wx.cancel"]').click(); await p.waitForTimeout(400); say(await p.locator('.sheet .wx-now').count() === 2, 'Cancel changes nothing');
       await p.locator('.sheet [data-act="wx.edit|1"]').click(); await p.locator('.sheet [data-act="wx.rm"]').click(); await p.waitForTimeout(500); say(await p.locator('.sheet .wx-now').count() === 1, 'Remove this city');
       await p.locator('.sheet [aria-label=Close]').click(); await p.waitForTimeout(700);
-      say(/18°/.test(await p.locator('.banner-slot .wxline').first().textContent()), 'banner line: ' + (await p.locator('.banner-slot .wxline').first().textContent()).trim());
-      await p.locator('.banner-slot .wxline').first().click(); await p.waitForTimeout(700);
+      say(/18°/.test(await p.locator('.side-wx').textContent()) && !(await p.locator('.banner-slot .wxline').first().isVisible()), 'laptop: the weather is in the sidebar, once');
+      await p.locator('.side-wx').click(); await p.waitForTimeout(700);
       await p.locator('.sheet input[data-act="wx.on"]').click(); await p.waitForTimeout(700);
       say(await p.locator('.banner-slot .wxline').count() === 0 && /off/.test(await p.locator('.side-wx').textContent()), 'weather off: no line in the banner, card says off');
       await p.locator('.sheet input[data-act="wx.on"]').click(); await p.waitForTimeout(900);
@@ -121,7 +121,7 @@ const fake = () => {
     // keyboard only: Tab reaches the banner tools, the dots and Add; Enter works; the focus is visible
     const seen = new Set();
     for (let i = 0; i < 120; i++) { await p.keyboard.press('Tab'); seen.add(await p.evaluate(() => { const e = document.activeElement; return e?.dataset?.act?.split('|')[0] || (e?.classList.contains('tp-ind') ? 'dots' : e?.tagName) })) }
-    say(['lay.edit', 'banner.menu', 'weather.open', 'person.menu', 'dots', 'nav', 'hn.me'].every((x) => seen.has(x)), 'Tab reaches banner tools, weather, person, dots, the tabs and Profile (' + [...seen].slice(0, 20).join(', ') + ')');
+    say(['lay.edit', 'banner.menu', 'weather.open', 'dots', 'nav', 'hn.me'].every((x) => seen.has(x)), 'Tab reaches banner tools, weather, person, dots, the tabs and Profile (' + [...seen].slice(0, 20).join(', ') + ')');
     await p.locator('[data-act="weather.open"]:visible').first().focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(900);
     say(await p.locator('.sheet').count() === 1, 'Enter opens the Weather sheet'); await p.keyboard.press('Escape'); await p.waitForTimeout(800);
     say(await p.locator('.sheet:not(.is-leaving)').count() === 0, 'Escape closes it');

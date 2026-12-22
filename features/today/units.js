@@ -5,7 +5,6 @@ import { icon as ic } from '../../core/ui/icon.js';
 import { escapeHTML as esc, frameHTML } from '../../core/widgets/frame.js';
 import { KINDS, SUGGESTED } from './catalog.js';
 
-export const MOOD = { dawn: 'Soft light, slow start', day: 'Clear and bright', rain: 'Rain on the windows', night: 'Quiet now, lights low' };
 const BANDS = [[300, 'dawn', 'Good morning'], [540, 'day', 'Good morning'], [720, 'day', 'Good afternoon'], [1080, 'rain', 'Good evening'], [1320, 'night', 'Good night']];
 // one time band gives the greeting and the light (05:00 morning, 12:00 afternoon, 18:00 evening, 22:00 night)
 export function bandOf(minutes) {
@@ -18,7 +17,8 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 export const dateWords = (key, weekday) => { const [, m, d] = key.split('-'); return { day: DAYS[weekday], dm: `${+d} ${MONTHS[+m - 1]}` }; };
 
 const head = (icon, title, extra = '') => `<div class="summary-head" style="display:flex;align-items:center;gap:var(--space-2);color:var(--color-accent-ink);font-weight:600;font-size:var(--type-subhead-size)">${ic(icon, 'icon--s')}<span style="flex:1">${title}</span>${extra}</div>`;
-const tools = ({ big, panelOn, name }) => `<span class="top-tools"><button type="button" class="bmenu2" aria-label="Showing ${esc(name)}. Switch person" aria-haspopup="menu" data-act="person.menu"><span class="avatar" aria-hidden="true">${esc(name[0] || '?')}</span></button><button type="button" class="bmenu2" data-act="lay.edit" aria-label="Edit Today">${ic('pencil', 'icon--s')}</button>${big ? `<button type="button" class="bmenu2" data-act="panel.toggle" aria-pressed="${panelOn}" aria-label="${panelOn ? 'Hide' : 'Show'} side panel">${ic('panel-right', 'icon--s')}</button>` : ''}<button type="button" class="bmenu2" data-act="banner.menu" aria-label="Banner options">${ic('ellipsis', 'icon--s')}</button></span>`;
+// no avatar here: the profile (and Switch person) lives in the nav (LAUNCH A16)
+const tools = ({ big, panelOn }) => `<span class="top-tools"><button type="button" class="bmenu2" data-act="lay.edit" aria-label="Edit Today">${ic('pencil', 'icon--s')}</button>${big ? `<button type="button" class="bmenu2" data-act="panel.toggle" aria-pressed="${panelOn}" aria-label="${panelOn ? 'Hide' : 'Show'} side panel">${ic('panel-right', 'icon--s')}</button>` : ''}<button type="button" class="bmenu2" data-act="banner.menu" aria-label="Banner options">${ic('ellipsis', 'icon--s')}</button></span>`;
 
 const SUNRISE = 478, SUNSET = 952;   // placeholder light times (7:58, 15:52) until the weather and place engine exists; the mockup's own
 export const isoWeek = (key) => { const [y, m, d] = key.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d)), n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); };
@@ -36,32 +36,40 @@ export function arcHTML(minutes) {
 }
 
 // Daylight: three small rings on the sky
-const cring = (b, l) => `<div class="rg"><svg viewBox="0 0 46 46" aria-hidden="true"><circle class="tr" cx="23" cy="23" r="19"/><circle class="vl" cx="23" cy="23" r="19" stroke-dasharray="119.4" stroke-dashoffset="119.4"/></svg><div><b>${b}</b><span>${l}</span></div></div>`;
+const cring = (b, l, k) => `<div class="rg" data-k="${k}"><svg viewBox="0 0 46 46" aria-hidden="true"><circle class="tr" cx="23" cy="23" r="19"/><circle class="vl" cx="23" cy="23" r="19" stroke-dasharray="119.4" stroke-dashoffset="119.4"/></svg><div><b>${b}</b><span>${l}</span></div></div>`;
 export const skyKeyOf = (scene) => ({ dawn: 'morning', day: 'day', rain: 'evening', night: 'night' }[scene]);
 export const skyHTML = (key) => `<div class="sky" aria-hidden="true"><canvas data-sky="${key}"></canvas><div class="noise"></div></div>`;
 
+function skyRings(shown) {
+  const r = [['todo', '0', 'to-dos'], ['diet', '0', 'kcal eaten'], ['water', '0 L', 'water']].filter(([k]) => !shown.has(k)).map(([k, v, l]) => cring(v, l, k)).join('');
+  return r ? `<div class="c-rings">${r}</div>` : '';
+}
+
 // the banner in the look's own type, as in the approved mockup
-export function bannerHTML({ look, name, minutes, date, weekday, big, panelOn, wx = () => '' }) {
-  const b = bandOf(minutes), w = dateWords(date, weekday), greet = `${b.greet}, ${esc(name)}`, sum = 'Nothing planned yet. Your widgets fill this in.';
-  const t = tools({ big, panelOn, name });
-  if (look === 'almanac') return `<div class="mast grain banner-slot"><div class="hi"><button type="button" class="who-btn" aria-haspopup="menu" aria-label="${greet}. Showing ${esc(name)}; switch person" data-act="person.menu">${greet}</button><span class="mood">${MOOD[b.scene]}</span></div><div class="day">${w.day}</div><div class="dmrow"><span class="dm">${w.dm}</span><span class="wk">Week ${isoWeek(date)}</span></div>${arcHTML(minutes)}<p class="sum">${sum}</p>${wx()}</div>`;
-  if (look === 'daylight') return `<div class="banner-slot"><div class="hero-c"><div class="date">${w.day}, ${w.dm}<span class="grow"></span>${t}</div><h1>${greet}</h1>${wx(MOOD[b.scene]) || `<p class="p-mood">${MOOD[b.scene]}</p>`}<div class="c-rings">${cring('0', 'to-dos')}${cring('0', 'kcal eaten')}${cring('0 L', 'water')}</div></div></div>`;
-  return `<div class="p-col banner-slot"><div class="p-top"><div class="p-date">${w.day}, ${w.dm}<span class="grow"></span>${t}</div><h1 class="p-greet"><span class="dial">${ic('house')}</span>${greet}</h1><p class="p-sum"><b>${sum}</b></p>${wx(MOOD[b.scene]) || `<p class="p-sum">${MOOD[b.scene]}</p>`}</div>${threadHTML()}</div>`;
+// shown: the widget types on the board. A banner never repeats what a widget below it shows (LAUNCH A16): no summary sentence (the day, the
+// tasks and the rest have their widgets), a ring only for what has no widget, and on the one-page board no day thread beside the Schedule widget.
+export function bannerHTML({ look, name, minutes, date, weekday, big, panelOn, wx = () => '', shown = new Set(), paged = true }) {
+  const b = bandOf(minutes), w = dateWords(date, weekday), greet = `${b.greet}, ${esc(name)}`;
+  const t = tools({ big, panelOn });
+  if (look === 'almanac') return `<div class="mast grain banner-slot"><div class="hi"><button type="button" class="who-btn" aria-haspopup="menu" aria-label="${greet}. Showing ${esc(name)}; switch person" data-act="person.menu">${greet}</button></div><div class="day">${w.day}</div><div class="dmrow"><span class="dm">${w.dm}</span><span class="wk">Week ${isoWeek(date)}</span></div>${arcHTML(minutes)}${wx()}</div>`;
+  if (look === 'daylight') return `<div class="banner-slot"><div class="hero-c"><div class="date">${w.day}, ${w.dm}<span class="grow"></span>${t}</div><h1>${greet}</h1>${wx()}${skyRings(shown)}</div></div>`;
+  return `<div class="p-col banner-slot"><div class="p-top"><div class="p-date">${w.day}, ${w.dm}<span class="grow"></span>${t}</div><h1 class="p-greet"><span class="dial">${ic('house')}</span>${greet}</h1>${wx()}</div>${!paged && shown.has('schedule') ? '' : threadHTML()}</div>`;
 }
 
 // Now: Precision keeps it inside the thread (no card); Daylight and Almanac have their own card
-export const nowHTML = ({ look, minutes }) => {
-  if (look === 'precision') return '';
+export const nowHTML = ({ look, minutes, shown = new Set(), paged = true }) => {
+  if (look === 'precision' || (!paged && shown.has('schedule'))) return '';
   const clock = fmtClock(minutes), act = `<button type="button" class="btn ${look === 'almanac' ? 'btn--accent' : 'btn--primary'}" data-act="open|schedule">Open Schedule</button>`;
   if (look === 'daylight') return `<section class="card now now-c" data-app="today" aria-label="Now"><div class="rw"><span class="mk">${ic('moon')}</span><div class="bd"><div class="lbl">Now · ${clock}</div><div class="t">Nothing scheduled</div><div class="s">The one thing that matters right now will show here, with one button.</div></div>${act}</div><div class="pb" role="img" aria-label="Current block 0 % through"><i style="width:0%"></i></div></section>`;
   return `<section class="card now now-b" data-app="today" aria-label="Now"><div class="lbl"><i></i>Now · ${clock}</div><div class="t">Nothing scheduled</div><div class="s">The one thing that matters right now will show here, with one button.</div><div class="ft"><div class="ln" role="img" aria-label="Current block 0 % through"><i style="width:0%"></i></div>${act}</div></section>`;
 };
 
-export function ringsHTML(size = 132) {
-  const d = [['diet', 'Eat', '0 / — kcal'], ['training', 'Move', '0 / — sets'], ['today', 'Water', '0 / — L'], ['todo', 'Tasks', '0 / —']];
-  const st = size > 110 ? 11 : 8;
-  const svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${d.map((x, i) => { const r = size / 2 - st / 2 - i * (st + 3); return `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="${st}" style="stroke:var(--app-${x[0]}-soft)"/>`; }).join('')}</svg>`;
-  return `<section class="card" aria-label="Day rings">${head('target', 'Day rings')}<div class="rings" role="img" aria-label="${d.map((x) => `${x[1]} ${x[2]}`).join(', ')}">${svg}<ul>${d.map((x) => `<li data-app="${x[0]}"><i></i><b>${x[1]}</b><span>${x[2]}</span></li>`).join('')}</ul></div></section>`;
+export function ringsHTML(size = 132, shown = new Set()) {
+  const d = [['diet', 'Eat', '0 / — kcal'], ['training', 'Move', '0 / — sets'], ['water', 'Water', '0 / — L'], ['todo', 'Tasks', '0 / —']].filter((x) => !shown.has(x[0]));
+  if (!d.length) return '';
+  const st = size > 110 ? 11 : 8, app = (k) => (k === 'water' ? 'today' : k);
+  const svg = `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${d.map((x, i) => { const r = size / 2 - st / 2 - i * (st + 3); return `<circle data-k="${x[0]}" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke-width="${st}" style="stroke:var(--app-${app(x[0])}-soft)"/>`; }).join('')}</svg>`;
+  return `<section class="card" aria-label="Day rings">${head('target', 'Day rings')}<div class="rings" role="img" aria-label="${d.map((x) => `${x[1]} ${x[2]}`).join(', ')}">${svg}<ul>${d.map((x) => `<li data-k="${x[0]}" data-app="${app(x[0])}"><i></i><b>${x[1]}</b><span>${x[2]}</span></li>`).join('')}</ul></div></section>`;
 }
 
 // Smart Stack: the three kinds suggested for this time of day, one at a time, dots under it

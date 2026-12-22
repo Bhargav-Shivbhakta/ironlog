@@ -11,7 +11,7 @@ const household = require('../sharing/household'); const circles = require('../s
 const { LEGACY_TOP } = require('../config/legacy');
 const WAIT_DAYS = 14; const DAY = 86400000; const FRESH_LOGIN_MS = 10 * 60 * 1000;
 // server-only collections that hold a `uid` field
-const BY_UID = ['bankItems', 'bankStates', 'healthTokens', 'healthLinks', 'healthAccounts', 'billingLinks', 'jobs', 'skinShares', 'choreHelpers'];
+const BY_UID = ['bankItems', 'bankStates', 'healthTokens', 'healthLinks', 'healthAccounts', 'billingLinks', 'jobs', 'skinShares', 'choreHelpers', 'calendarShares', 'calendarStates', 'stakes', 'stakeCustomers', 'stravaStates', 'stravaTokens'];
 const BY_DOC = ['userSecrets', 'limits', 'entitlements', 'blocks'];
 
 // Release review H2: while the old Home Hub still uses this login, its data lives in the same users/{uid} tree; erasing the account

@@ -4,6 +4,7 @@
 // (createTodo({store, bus, today, nowMin, me, people, partnerId, ports, kv, tz})), the other apps' Up next sources and `call` = the server adapters (README "Server contract").
 // The Today view (widget.js, views, model) is the only code loaded up front. The outside services, the pretend dev engine, the sheets, menus and controls load when first needed.
 import { installTodo } from './widget.js';
+import { hookLaptop } from './laptop-hook.js';
 import { setHour24 } from '../../engines/todo/dates.js';
 export { PAGE_ROUTES } from './pages.js';
 
@@ -15,8 +16,8 @@ export async function registerTodo({ registry, bus, today, nowMin, kv = null, en
   const services = createServices({ engine: eng, call: callFn, device });
   const own = { todo: taskSource(eng, { nameOf: (id) => id, me: eng.ctx().me }), ...(st ? { schedule: scheduleSource({ store: st }), calendar: calendarSource({ store: st }) } : {}) };
   const src = sources || (d && d.sources) || own;
-  const upnext = createUpNext({ sources: src, today, nowMin, bus, enabled: () => (eng.settings().upnext || {}).sources || null, tomorrowFrom: (eng.settings().upnext || {}).tomorrowFrom || 1080,
+  const upnext = createUpNext({ sources: src, today, nowMin, bus, kv, enabled: () => (eng.settings().upnext || {}).sources || null, tomorrowFrom: (eng.settings().upnext || {}).tomorrowFrom || 1080,
     partner: () => { const c = eng.ctx(); return (c.people || []).find((p) => p.id !== c.me) || null; } });
-  const widget = installTodo({ engine: eng, upnext, services, registry, today, kv, bus, onOpen, router, blocks: blocks || (() => eng.blockLabels()), look, here });
+  const widget = hookLaptop(installTodo({ engine: eng, store: st, upnext, services, registry, today, kv, bus, onOpen, router, blocks: blocks || (() => eng.blockLabels()), look, here }));
   return { widget, engine: eng, upnext, services, dev: d };
 }

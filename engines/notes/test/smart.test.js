@@ -40,3 +40,7 @@ test('engine: a trip makes one packing list, a recipe adds only what is missing,
   await E.saveShared({ title: 'A page', text: 'Read <b>this</b>', url: 'https://example.org' }, 'note'); const n = byTitle(E, 'A page'); assert.ok(n.html.includes('&lt;b') && !n.html.includes('<b>this'));
   await E.saveShared({ text: '1 lemon\n2 cups rice' }, 'into', id); assert.equal(E.itemsOf(id).length, 3);
 });
+test('suggestions come from your own past items, never what is already on the list', async () => {
+  const { engine: E } = await dev(); await E.newList({ title: 'Old', items: ['Zucchini', 'Zest'] }); const b = await E.newList({ title: 'New', items: ['Zest'] }), id = b.ids.find((x) => E.headOf(x));
+  assert.deepEqual(E.typeAhead('z', id), ['Zucchini']); assert.deepEqual(E.typeAhead('', id), []);
+});

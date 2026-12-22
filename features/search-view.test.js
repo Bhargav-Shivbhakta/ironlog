@@ -52,3 +52,16 @@ test('the shell: 13 apps in three groups, one tab bar of four, the open app colo
   assert.equal(initials('Alex Rivera'), 'AR'); assert.equal(initials(''), '?');
   assert.match(clockWords(new Date(2026, 11, 22, 9, 41)).time, /9:41/);
 });
+test('the Wrenna set: every file the pages use exists, the manifest and the door pages point at it', async () => {
+  const fs = await import('node:fs'), { BRAND_FILES, BRAND } = await import('../core/brand.js'), root = new URL('../', import.meta.url);
+  for (const f of BRAND_FILES) assert.ok(fs.existsSync(new URL(f, root)), f);
+  const man = JSON.parse(fs.readFileSync(new URL('app/home-hub.webmanifest', root), 'utf8')), manUrl = new URL('app/home-hub.webmanifest', root);
+  assert.equal(man.name, BRAND.name); assert.equal(man.short_name, BRAND.name);
+  for (const i of man.icons) assert.ok(fs.existsSync(new URL(i.src, manUrl)) && /wrenna/.test(i.src), i.src);
+  assert.ok(man.icons.some((i) => i.purpose === 'maskable'));
+  for (const d of ['app/index.html', 'app/budget/index.html', 'app/training/index.html']) {
+    const page = new URL(d, root), h = fs.readFileSync(page, 'utf8');
+    assert.match(h, new RegExp(`<title>[^<]* · ${BRAND.name}</title>`)); const icons = [...h.matchAll(/<link rel="(?:icon|apple-touch-icon)" href="([^"]+)"/g)].map((m) => m[1]);
+    assert.ok(icons.length === 4 && icons.every((x) => fs.existsSync(new URL(x, page))), d + ' ' + icons);
+  }
+});

@@ -240,10 +240,10 @@
     "click": ".widget[data-type=\"training\"] .rchip"
    },
    {
-    "expect": "Streaks"
+    "expect": ".sheet >> text=Streaks"
    },
    {
-    "expect": "Sam"
+    "expect": ".sheet >> text=Sam"
    }
   ]
  },

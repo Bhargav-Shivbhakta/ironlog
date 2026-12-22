@@ -4,7 +4,7 @@ html[data-app-door] .wgrid-wrap[data-app-page] .wgrid>.widget{width:100%;height:
 html[data-app-door][data-door="today"] .wgrid-wrap[data-app-page] .wgrid>.widget{height:calc(100dvh - 280px)}          /* room for Back to Today */
 html[data-app-door] .door-pages{display:flex;flex-wrap:wrap;gap:var(--space-2)}
 /* Skin and Pledge bring their own header */
-html[data-app-door="skin"] .content>.lt,html[data-app-door="pledge"] .content>.lt{display:none}
+html[data-app-door="skin"] .content>.lt,html[data-app-door="water"] .content>.lt:has(+[data-app-page] .door-screen),html[data-app-door="pledge"] .content>.lt,.content>.lt:has(+[data-app-page] .door-screen .pa){display:none}
 .door-screen{min-width:0}
 .door-screen .scr[data-app="skin"]{border:0;border-radius:0;box-shadow:none;overflow:visible}
 @media (max-width:700px){

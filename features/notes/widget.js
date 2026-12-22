@@ -10,7 +10,7 @@ export function installNotes(deps) {
   const { engine, registry, today, onOpen = () => {}, saveFile = saveDownload } = deps;
   const UI = { cur: null }, ctx = { deps, engine, UI, saveFile, onOpen };
   let ready = null, loadedFor = null, V = null, L = null, Lp = null;
-  const live = () => Lp || (Lp = import('./live.js').then((m) => (L = m.makeLive(ctx))));
+  const live = () => Lp || (Lp = import('./live.js').then((m) => (L = m.makeLive(ctx))).catch((e) => { Lp = null; throw e; }));   // a failed load (offline) is tried again on the next tap
   if (typeof document !== 'undefined' && !document.querySelector('link[data-notes-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./notes.css', import.meta.url).href; l.dataset.notesCss = ''; document.head.append(l); }
   if (typeof document !== 'undefined' && !document.querySelector('link[data-notes-media]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./media.css', import.meta.url).href; l.dataset.notesMedia = ''; document.head.append(l); }
   const ensure = async () => { if (ready && loadedFor === today()) return ready; loadedFor = today(); ready = (async () => { await engine.load(); if (!ctx.watching) { ctx.watching = true; engine.watch(() => refresh()); } await runAuto(); })(); return ready; };
@@ -34,7 +34,7 @@ export function installNotes(deps) {
       const c = el.querySelector('.widget-head .cnt'); if (c) c.textContent = metaFor(v); remember(size, { body: html, tools: toolsFor(size), meta: metaFor(v) });
     }
     await new Promise((r) => (typeof requestAnimationFrame === 'undefined' || (typeof document !== 'undefined' && document.hidden) ? r() : requestAnimationFrame(() => pause().then(r))));   // fit() reads layout: after the frame has laid the new HTML out, not forced by us
-    fit(); if (ctx.places) ctx.places.sync(); if (o.sheet !== false && L) { await pause(); L.redrawSheet(v); }
+    fit(); if (ctx.places) ctx.places.sync(); if (o.sheet === false && ctx.lap) ctx.lap.chrome(v); if (o.sheet !== false && L) { await pause(); L.redrawSheet(v); }
   }
   ctx.refresh = refresh; ctx.softRefresh = () => refresh({ sheet: false });
   document.addEventListener('click', (e) => { const t = e.target.closest('[data-act^="nt."]'); if (!t) return; e.stopPropagation(); if (t.tagName === 'A') e.preventDefault(); const go = () => live().then((l) => l.click(t, e));
@@ -43,8 +43,8 @@ export function installNotes(deps) {
   document.addEventListener('input', (e) => { const t = e.target; if (!t.matches || !t.matches('.widget [data-key^="jot-"]')) return; const id = t.dataset.key.slice(4); let dl = t.parentNode.querySelector('datalist'); if (!dl) { dl = document.createElement('datalist'); dl.id = 'nt-dl-' + id; t.parentNode.append(dl); t.setAttribute('list', dl.id); } dl.replaceChildren(...engine.typeAhead(t.value, id).map((x) => { const o = document.createElement('option'); o.value = x; return o; })); }, true);
   // a pasted list is one item per line (a one-line field would join the lines)
   document.addEventListener('paste', (e) => { const t = e.target; if (!t.matches || !t.matches('[data-key="add"],[data-key^="jot-"]')) return; const clip = (e.clipboardData && e.clipboardData.getData('text/plain')) || ''; if (!/\n/.test(clip.trim())) return; e.preventDefault(); const text = t.value.slice(0, t.selectionStart) + clip + t.value.slice(t.selectionEnd); live().then((l) => l.paste(t, text)); }, true);
-  document.addEventListener('submit', (e) => { const f = e.target.closest && e.target.closest('[data-form^="nt."]'); if (f && !f.closest('.sheet')) { e.preventDefault(); live().then((l) => l.form(e)); } }, true);
-  document.addEventListener('change', (e) => { const t = e.target; if (t.closest && !t.closest('.sheet') && t.dataset && t.dataset.chg && t.dataset.chg.startsWith('nt.')) live().then((l) => l.form(e)); }, true);
+  document.addEventListener('submit', (e) => { const f = e.target.closest && e.target.closest('[data-form^="nt."]'); if (f && !f.closest('.sheet,[data-nt-host]')) { e.preventDefault(); live().then((l) => l.form(e)); } }, true);
+  document.addEventListener('change', (e) => { const t = e.target; if (t.closest && !t.closest('.sheet,[data-nt-host]') && t.dataset && t.dataset.chg && t.dataset.chg.startsWith('nt.')) live().then((l) => l.form(e)); }, true);
   if (typeof window !== 'undefined') { let t = 0; const again = () => { cancelAnimationFrame(t); t = requestAnimationFrame(() => fit()); }; window.addEventListener('resize', again); if (document.fonts && document.fonts.ready) document.fonts.ready.then(again); if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(again), seen = new WeakSet(), watch = () => document.querySelectorAll('.widget[data-type="notes"] .widget-body').forEach((b) => { if (!seen.has(b)) { seen.add(b); ro.observe(b); } }); setInterval(watch, 2000); watch(); } if (typeof MutationObserver !== 'undefined') new MutationObserver(again).observe(document.documentElement, { attributes: true, attributeFilter: ['data-text-size', 'data-look', 'data-size'] }); }
   const timer = setInterval(async () => { if (typeof document !== 'undefined' && document.hidden) return; try { if (loadedFor !== today()) { await ensure(); await refresh(); } else engine.lockRelock && engine.lockRelock(); } catch { /* next tick */ } }, 30000);
   const show = (...a) => live().then((l) => l.show(...a));

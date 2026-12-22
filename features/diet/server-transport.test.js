@@ -13,7 +13,7 @@ function fake(over = {}) {
   const calls = [];
   const call = async (name, payload) => { calls.push([name, payload]); if (over[name]) return over[name](payload);
     if (name === 'foodSearch') return { source: 'openfoodfacts', items: [off] }; if (name === 'foodBarcode') return { source: 'openfoodfacts', item: off };
-    if (name === 'aiRun') { if (payload.task === 'diet.readLabel') return { ok: true, source: 'ai', proposal: { name: 'Granola bar', kcal: 190, proteinG: 4, carbG: 27, fatG: 7.5, confidence: 0.9 } }; if (payload.task === 'diet.estimateFood') return { ok: true, source: 'ai', proposal: { name: payload.input.description, kcal: 100, proteinG: 5, carbG: 10, fatG: 3, isEstimate: true, confidence: 0.6 } };
+    if (name === 'aiRun') { if (payload.task === 'diet.estimatePlate') return { ok: true, source: 'ai', proposal: { isFood: true, confidence: 0.6, items: [{ name: 'Wrap', grams: 180, kcal: 300, proteinG: 20, carbG: 30, fatG: 9, allergens: ['wheat'], mayContain: ['sesame'], confidence: 0.6 }, { name: 'Salad', grams: 80, kcal: 40, allergens: [], mayContain: [], confidence: 0.7 }] } }; if (payload.task === 'diet.readLabel') return { ok: true, source: 'ai', proposal: { name: 'Granola bar', kcal: 190, proteinG: 4, carbG: 27, fatG: 7.5, confidence: 0.9 } }; if (payload.task === 'diet.estimateFood') return { ok: true, source: 'ai', proposal: { name: payload.input.description, kcal: 100, proteinG: 5, carbG: 10, fatG: 3, isEstimate: true, confidence: 0.6 } };
       if (payload.task === 'diet.swap') return { ok: true, source: 'ai', proposal: { options: [{ name: 'Eggs on toast', kcal: 324, why: 'Similar energy' }, { name: 'Unknown dish', kcal: 300, why: 'x' }] } };
       if (payload.task === 'diet.mealPlan') return { ok: true, source: 'ai', proposal: { days: [{ day: 1, meals: [{ slot: 'breakfast', recipeId: 'r-eggs', name: 'Eggs on toast', kcal: 324 }] }] } }; }
     throw err('server.error'); };
@@ -31,10 +31,11 @@ test('search and barcode: per-100 g values become a food; allergens stay unknown
   const r = await s.search({ q: 'oat' }); assert.equal(r.via, 'openfoodfacts'); assert.equal(r.items[0].calories, 46); assert.equal(r.items[0].defaultQty, 250); assert.equal(r.items[0].allergens, undefined);
   const b = await s.barcode({ code: '5012345678900' }); assert.equal(b.ok, true); assert.equal(b.item.name, 'Oat drink, Acme'); assert.equal(b.item.barcode, '5012345678900');
 });
-test('label photo reads through diet.readLabel; a plate photo has no server task and says so', async () => {
+test('label photo reads through diet.readLabel; a plate photo through diet.estimatePlate warns but never clears an allergen', async () => {
   const { s, calls } = await svc(); await s.setFlag('photo', true);
   const l = await s.photo({ imageBase64: 'AAAA', mime: 'image/jpeg', hint: 'nutrition label' }); assert.equal(l.ok, true); assert.equal(l.items[0].calories, 190); assert.deepEqual(calls.find((c) => c[0] === 'aiRun')[1].input.image, { mediaType: 'image/jpeg', data: 'AAAA' });
-  const p = await s.photo({ imageBase64: 'AAAA', hint: 'meal' }); assert.equal(p.ok, false); assert.equal(p.code, 'not_configured');
+  const p = await s.photo({ imageBase64: 'AAAA', hint: 'meal' }); assert.equal(p.ok, true); assert.equal(p.items[0].source, 'photo'); assert.equal(p.items[0].basis, 180); assert.equal(p.items[0].calories, 300);
+  assert.equal(p.items[0].allergens, undefined, 'unknown, never "none"'); assert.deepEqual(p.items[0].mayContain, ['wheat', 'sesame']); assert.equal(p.items[1].mayContain, undefined);
   const low = await svc({ aiRun: async () => ({ ok: true, source: 'ai', proposal: { kcal: 0, confidence: 0 } }) }); await low.s.setFlag('photo', true); assert.equal((await low.s.photo({ imageBase64: 'AAAA', hint: 'label' })).code, 'bad_input');
 });
 test('voice: the text is split into at most four foods, each estimated; a dish stays one item', async () => {

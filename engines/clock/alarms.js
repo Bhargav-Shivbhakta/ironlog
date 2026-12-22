@@ -10,9 +10,9 @@ const clean = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().s
 export function normalise(f, old = {}) {
   const time = parseTime(f.time != null ? f.time : old.time); if (!time) return { error: 'time', message: 'Enter a time like 6:30 or 18:45' };
   const days = [...new Set((f.days != null ? f.days : old.days || []).map(Number).filter((d) => d >= 0 && d <= 6))].sort((a, b) => a - b);
-  const sound = SOUND_IDS.includes(f.sound != null ? f.sound : old.sound) ? (f.sound != null ? f.sound : old.sound) : 'chime';
+  const sound = ['own', ...SOUND_IDS].includes(f.sound != null ? f.sound : old.sound) ? (f.sound != null ? f.sound : old.sound) : 'chime';
   const a = { ...old, id: old.id || f.id, time, label: clean(f.label != null ? f.label : old.label, CFG.alarm.labelMax), days, sound, on: f.on != null ? !!f.on : old.on != null ? !!old.on : true };
-  for (const k of ['tz', 'ramp', 'link', 'snooze']) if (f[k] !== undefined) { if (f[k] == null || f[k] === false || f[k] === '') delete a[k]; else a[k] = f[k]; }
+  for (const k of ['tz', 'ramp', 'link', 'snooze', 'mission']) if (f[k] !== undefined) { if (f[k] == null || f[k] === false || f[k] === '') delete a[k]; else a[k] = f[k]; }
   if (a.tz && !/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)+$|^UTC$/.test(a.tz)) delete a.tz;
   return { alarm: a };
 }

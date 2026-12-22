@@ -48,3 +48,59 @@ Status: proposal, waiting for the CEO's OK.
 - Hover states are subtle: a 4–6% darker fill in light mode, 6–9% lighter in dark. There is no lift and no shadow on hover.
 - Keyboard focus is a 2 px ring in the system blue, inset on rows. It shows only for the keyboard (`:focus-visible`).
 - On touch screens, hover effects don't apply. Rows are 44 px on the phone; laptop rows are 28–32 px, for a pointer only.
+
+## Launch
+
+Reference: `design/signin.html` (Screen: Launch and Warm start). Status: proposal, waiting for the CEO's OK.
+
+The launch plays on the first open and on every cold start (the app was not in memory). A warm start (coming back from the background, or switching tabs back) shows the screen at once, with no animation. The ground is the icon's own ground (Sand in light, Night in dark), so the home-screen icon seems to open into the screen.
+
+| Time | What moves |
+|---|---|
+| 0 ms | The ground is already on screen (it matches the static launch screen, so there is no flash) |
+| 0–440 ms | The wren mark draws in: the outline of the body and the cocked tail is traced, ease-out |
+| 240–560 ms | The body and tail fill in (opacity), and the outline fades away from 440 ms |
+| 380–520 ms | The beak appears (opacity, scale from 0.5 across) |
+| 400–620 ms | The wing settles 14 px into place |
+| 460–600 ms | The eye opens (scale from 0) |
+| 560–920 ms | The wordmark is revealed left to right (clip), with a 6 px slide, ease-out |
+| 920–1100 ms | Hold |
+| 1100–1300 ms | The lockup leaves: opacity to 0 and scale to 0.96, ease-in |
+| 1140–1400 ms | Today (signed in) or Sign in (signed out) arrives: fades in from 6 px lower, 260 ms, as a page change |
+| 1160–1400 ms | The ground fades out, ease-in |
+
+- Total: 1.4 s. A tap anywhere skips it (120 ms fade).
+- If Today is not ready at 1.4 s, the lockup stays still until it is, with no spinner. After 4 s the loading screen takes over (see Loading).
+- Reduced motion: the lockup is shown whole at once and fades in over 160 ms, holds, then the ground fades out over 200 ms at 700 ms while the screen fades in. No drawing, no slide, no scale. Total 0.9 s.
+
+## Loading
+
+Reference: `design/states.html` (Screen: Loading). Status: proposal.
+
+| Moment | What happens |
+|---|---|
+| 0–400 ms | Nothing changes. Most pages are ready before this, so most people never see a loader |
+| After 400 ms | The loading screen fades in (220 ms): Wren idles in the middle, and a 3 px line runs along the top edge |
+| Progress line | One 34%-wide segment sweeps across in 1200 ms, ease-in-out, looping only while loading. When the real progress is known, the line fills from left to right instead (`transform: scaleX`) |
+| Tap Wren | A small hop and a tail wag, 600 ms; further taps are ignored until it ends |
+| Once shown | It stays at least 300 ms, so it never flashes |
+| After 4 s | One quiet line appears under Wren: "Taking a little longer than usual." |
+| Done | The page fades in from 6 px lower over 260 ms, like a page change |
+
+- Wren idles with the brand loop: a slow breath (3.6 s) and a blink now and then (5.5 s).
+- Reduced motion: Wren is still. The line does not sweep; it fades between 35% and 100% over 1.6 s. A tap swaps Wren's eyes to happy for 900 ms, without moving.
+
+## States and recovery
+
+Reference: `design/states.html`. One pattern everywhere: Wren, a head, one line, one action.
+
+| State | Wren | Timing |
+|---|---|---|
+| Offline | Idle | Listens for the connection to come back, and also checks every 15 s. When back: "Back online. Syncing your changes." with Wren's happy hop (600 ms), then the screen returns after 1.6 s |
+| Server can't be reached | Thinking | Tries again after 10 s, then 30 s, then every 60 s, with the countdown shown |
+| Crash, session expired, no access, 404 | Idle or thinking | No timers. The screen fades in over 220 ms |
+| AI busy | Thinking | "Try again" is the only retry; nothing retries by itself |
+| Update ready | Happy | The banner rises 24 px from the bottom edge over 460 ms (smooth). It stays until Reload or Later; Later hides it until the next start |
+| Empty state | Idle, or happy when a list is cleared | No motion beyond the idle loop |
+
+- Reduced motion: every screen and banner fades in over 160–220 ms with no slide; Wren is still and keeps its state's face.

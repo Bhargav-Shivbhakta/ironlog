@@ -106,7 +106,7 @@ test('R-9 (CEO 2026-12-18): joining gives the partner VIEW; edit is a per-app sw
   assert.equal(c._.db.read('users/a/shares/workouts').level, 'view'); assert.equal(c._.db.read('users/a/shares/body').level, 'none');
   for (const bad of [{ app: 'nope', on: true }, { app: 'training', on: 'yes' }, { app: '__proto__', on: true }, {}]) await assert.rejects(H.setPartnerEdit(c, req('a', bad)), (e) => e.code === 'input.invalid');
   const all = Object.values(cfg.PARTNER_APPS).flat(); assert.deepEqual([...all].sort(), [...cfg.SHAREABLE].sort()); assert.equal(new Set(all).size, all.length);
-  const client = await import('../../data/sharing-levels.js'); assert.deepEqual(JSON.parse(JSON.stringify(client.PARTNER_APPS)), cfg.PARTNER_APPS); assert.equal(client.PARTNER_DEFAULT, cfg.PARTNER_DEFAULT);
+  const client = await import('../../data/sharing-choice.js'); assert.deepEqual(JSON.parse(JSON.stringify(client.PARTNER_APPS)), cfg.PARTNER_APPS); assert.equal(client.PARTNER_DEFAULT, cfg.PARTNER_DEFAULT);
 });
 test('R-9 migration: two-member households keep every level (all-edit apps marked as per-app grants, mixed apps untouched); solo people\'s untouched edit docs go to view; dry run writes nothing; idempotent', async () => {
   const { migrate } = require('../sharing/migrate-r9'); const c = testCtx(); const t0 = 1000, t1 = 2000;

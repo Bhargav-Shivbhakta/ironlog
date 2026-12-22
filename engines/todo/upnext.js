@@ -31,8 +31,14 @@ export function why(x) {
 const stamp = (x, day, nowMin, today) => ({ ...x, day, now: day === today && x.min != null && x.until != null && x.min <= nowMin && nowMin < x.until && !x.done });
 
 // deps: {sources: {app: source}, today, nowMin, enabled: () => {app: bool} | null, bus, tomorrowFrom: minutes (18:00), partner: () => {id,name}|null}
-export function createUpNext({ sources, today, nowMin, enabled = () => null, bus = null, tomorrowFrom = 18 * 60, partner = () => null, undoSize = 20 }) {
+export function createUpNext({ sources, today, nowMin, enabled = () => null, bus = null, tomorrowFrom = 18 * 60, partner = () => null, undoSize = 20, kv = null }) {
   const cache = new Map(), listeners = new Set(), undos = [], hist = {}; let version = 0;
+  // "Not now": an item stays out of the list for the rest of its day, on this device
+  let hidden = null; const HIDE = 'upnext.hidden';
+  const hiddenNow = async () => { if (!hidden) hidden = new Set(((kv && await kv.get(HIDE)) || []).filter((x) => x.split('|')[0] >= today())); return hidden; };
+  const keepHidden = async () => { if (kv) await kv.set(HIDE, [...hidden]); bump(); };
+  const hide = async (k) => { (await hiddenNow()).add(today() + '|' + k); await keepHidden(); };
+  const unhide = async (k) => { (await hiddenNow()).delete(today() + '|' + k); await keepHidden(); };
   const on = () => { const e = enabled() || {}; return Object.keys(sources).filter((a) => e[a] !== false && (sources[a].available ? sources[a].available() : true)); };
   const bump = () => { cache.clear(); version++; for (const f of [...listeners]) f(version); };
   if (bus && bus.on) for (const ev of EVENTS) { try { bus.on(ev, bump); } catch { /* an event the bus does not list yet */ } }
@@ -46,7 +52,8 @@ export function createUpNext({ sources, today, nowMin, enabled = () => null, bus
   }
   async function list(day = today()) {
     const t = today(), n = nowMin(), out = [], stale = [];
-    for (const app of on()) { const r = await pull(app, day); if (r.stale) stale.push(app); for (const x of r.items) if (!x.done) out.push(stamp(x, day, n, t)); }
+    const no = await hiddenNow();
+    for (const app of on()) { const r = await pull(app, day); if (r.stale) stale.push(app); for (const x of r.items) if (!x.done && !no.has(day + '|' + x.k)) out.push(stamp(x, day, n, t)); }
     out.sort((a, b) => sortKey(a) - sortKey(b) || (a.title < b.title ? -1 : 1));
     return { items: out, stale, day };
   }
@@ -79,7 +86,7 @@ export function createUpNext({ sources, today, nowMin, enabled = () => null, bus
     for (const app of on()) { const s = sources[app]; if (!s.partnerItems) continue; try { for (const x of (await s.partnerItems({ day: today(), today: today(), nowMin: nowMin(), partner: p })) || []) out.push({ ...x, app, k: x.k || 'p:' + app + ':' + x.ref }); } catch { /* not shared or offline */ } }
     out.sort((a, b) => sortKey(a) - sortKey(b)); return out[0] ? { person: p, item: out[0] } : null;
   }
-  return { list, view, act, later, open, find, partnerNext, why, label, onChange: (f) => { listeners.add(f); return () => listeners.delete(f); }, refresh: bump, sourcesOn: on, history: () => undos.slice(), sources: () => Object.fromEntries(Object.keys(sources).map((a) => [a, { app: a, label: sources[a].label || APPS[a] || a, icon: sources[a].icon || ICONS[a] || 'circle', on: on().includes(a), available: sources[a].available ? !!sources[a].available() : true }])) };
+  return { list, view, act, later, hide, unhide, open, find, partnerNext, why, label, onChange: (f) => { listeners.add(f); return () => listeners.delete(f); }, refresh: bump, sourcesOn: on, history: () => undos.slice(), sources: () => Object.fromEntries(Object.keys(sources).map((a) => [a, { app: a, label: sources[a].label || APPS[a] || a, icon: sources[a].icon || ICONS[a] || 'circle', on: on().includes(a), available: sources[a].available ? !!sources[a].available() : true }])) };
 }
 // the apps in use when the person has not chosen: every source that is available (the Up next settings sheet lets them switch each one off)
 export const defaultEnabled = (sources) => Object.fromEntries(Object.keys(sources).map((a) => [a, true]));

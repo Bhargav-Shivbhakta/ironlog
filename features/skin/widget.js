@@ -4,11 +4,12 @@ import { openSheet } from '../../core/ui/sheet.js';
 import { toast } from '../../core/ui/toast.js';
 import { confirmDialog } from '../../core/ui/dialog.js';
 import { placeToast } from '../toast-place.js';
+import { keepFocus, focusOn } from '../keep-focus.js';
 import { widgetBody, headTools } from './widget-views.js';
 import { fit } from './fit.js';
 import { ic, esc, mmss } from './html.js';
 
-const DETENT = { milestones: 'large', month: 'large', routine: 'large', weekly: 'large', tonight: 'large', products: 'large', add: 'large', compare: 'large', vault: 'medium', newkey: 'medium', key: 'medium', start: 'large', settings: 'large', step: 'medium', photo: 'medium', product: 'medium' };
+const DETENT = { milestones: 'large', month: 'large', routine: 'large', weekly: 'large', tonight: 'large', products: 'large', add: 'large', compare: 'large', scan: 'large', share: 'large', face: 'large', guide: 'large', wish: 'medium', buddy: 'medium', vault: 'medium', newkey: 'medium', key: 'medium', start: 'large', settings: 'large', step: 'medium', photo: 'medium', product: 'medium' };
 
 // deps: {model, app, registry, look?, services?, kv?}
 export function installSkin({ model: m, app, registry, look = () => document.documentElement.dataset.look || 'precision', services = null }) {
@@ -17,13 +18,17 @@ export function installSkin({ model: m, app, registry, look = () => document.doc
   if (typeof document !== 'undefined' && !document.querySelector('link[data-skin-css]')) for (const f of ['skin-widget.css', 'skin-wide.css', 'skin.css', 'skin-app.css', 'skin-progress.css', 'skin-lap.css']) { if ([...document.querySelectorAll('link[rel="stylesheet"]')].some((x) => new RegExp('/' + f.slice(0, -4) + '(-[A-Z0-9]{8})?\\.css').test(x.href))) continue; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./' + f, import.meta.url).href; l.dataset.skinCss = f; document.head.append(l); }
   // the widget needs only the model. The app's state loads with the first app screen or app sheet; sheets, screens and the laptop layout are their own files, fetched when first drawn.
   const ensure = () => (m.S.ready ? Promise.resolve() : (loading = loading || m.load()));
-  let A = null, B = null, PV = null, screens = null;
-  const sheetCode = async () => { if (!screens) { screens = await import('./ui.js'); ({ A, B, PV } = screens); } };
+  let A = null, B = null, C = null, PV = null, screens = null, X = null;
+  const sheetCode = async () => { if (!screens) { screens = await import('./ui.js'); ({ A, B, C, PV } = screens); X = screens.createExtra({ m, app, services, show: (n) => show(n), redraw: () => redrawSheet(true) }); Object.assign(CHG, X.chg); } };
   const screenCode = sheetCode;
-  const SHEETS = { milestones: (a, b) => PV.milestones(a, b, app), month: (a, b) => PV.month(a, b, app), step: (a, b) => A.step(a, b), routine: (a, b) => A.routine(a, b), tonight: (a, b) => A.tonight(a, b), weekly: (a, b) => A.weekly(a, b), products: (a, b) => A.products(a, b), start: (a, b) => A.start(a, b), add: (a, b) => B.add(a, b, app), product: (a, b) => B.product(a, b), compare: (a, b) => B.compare(a, b, app), vault: (a, b) => B.vault(a, b, app), key: (a, b) => B.key(a, b, app), newkey: (a, b) => B.newkey(a, b, app), photo: (a, b) => B.photo(a, b, app), settings: (a, b) => B.settings(a, b, app) };
+  const SHEETS = { milestones: (a, b) => PV.milestones(a, b, app), month: (a, b) => PV.month(a, b, app), step: (a, b) => A.step(a, b), routine: (a, b) => A.routine(a, b), tonight: (a, b) => A.tonight(a, b), weekly: (a, b) => A.weekly(a, b), products: (a, b) => A.products(a, b), start: (a, b) => A.start(a, b), add: (a, b) => B.add(a, b, app), product: (a, b) => B.product(a, b, app), scan: (a, b) => C.scan(a, b, app), share: (a, b) => C.share(a, b, app), face: (a, b) => C.face(a, b, app), guide: (a, b) => C.guide(a, b, app), wish: (a, b) => C.wish(a, b, app), buddy: (a, b) => C.buddy(a, b, app), compare: (a, b) => B.compare(a, b, app), vault: (a, b) => B.vault(a, b, app), key: (a, b) => B.key(a, b, app), newkey: (a, b) => B.newkey(a, b, app), photo: (a, b) => B.photo(a, b, app), settings: (a, b) => B.settings(a, b, app) };
 
   registry.register({ type: 'skin', app: 'skin', title: 'Skin', icon: 'sparkles', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); return { body: widgetBody(m, size, look()), tools: headTools(m, size) }; } });
   registry.register({ type: 'skin-streak', app: 'skin', title: 'Skin streak', icon: 'flame', sizes: ['S'], async load(size) { await ensure(); return { body: widgetBody(m, 'S', look(), 'streak'), tools: '' }; } });
+
+  let opener = null;
+  const scope = () => (appEl && appEl.isConnected ? appEl : document.querySelector('.widget[data-type="skin"]'));
+  const settle = (want = opener) => { const t0 = performance.now(), go = () => { if (document.querySelector('.sheet.is-leaving') && performance.now() - t0 < 900) return requestAnimationFrame(go); if (!(handle && handle.el.isConnected)) focusOn(scope(), want); }; requestAnimationFrame(go); };
 
   async function refresh() {
     for (const el of document.querySelectorAll('.widget[data-type="skin"],.widget[data-type="skin-streak"]')) {
@@ -36,21 +41,29 @@ export function installSkin({ model: m, app, registry, look = () => document.doc
     }
     fit(); redrawSheet(); drawApp();
   }
-  function drawApp() { if (!appEl || !appEl.isConnected || !screens) return; const y = appEl.scrollTop, fa = document.activeElement && appEl.contains(document.activeElement) ? document.activeElement.dataset.act : null; appEl.innerHTML = screens.screen(m, app.A); if (lap && lap.matches) screens.arrange(appEl.firstElementChild, m, app.A); appEl.scrollTop = y; if (fa) { const f = [...appEl.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (f) try { f.focus({ preventScroll: true }); } catch { /* gone */ } } }
+  function drawApp() { if (!appEl || !appEl.isConnected || !screens) return; const y = appEl.scrollTop, fa = document.activeElement && appEl.contains(document.activeElement) ? document.activeElement.dataset.act : null; const back = keepFocus(appEl); appEl.innerHTML = lap && lap.matches ? screens.lapScreen(m, app.A) : screens.screen(m, app.A); appEl.scrollTop = y; if (fa) { const f = [...appEl.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (f) try { f.focus({ preventScroll: true }); } catch { /* gone */ } } back(); }
   if (lap && lap.addEventListener) lap.addEventListener('change', drawApp);
-  function mountApp(el) { appEl = el; return ensure().then(() => Promise.all([app.load(), screenCode()])).then(drawApp); }
+  function mountApp(el) {
+    if (el !== appEl) wired = false; appEl = el;
+    return ensure().then(() => Promise.all([app.load(), screenCode()])).then(() => {
+      screens.lapCss(el.ownerDocument);
+      if (!wired) { wired = true; screens.wireReorder(el, async (r, id, to) => done(await X.acts.lmove(r, id, to))); el.addEventListener('change', (e) => { const t = e.target; if (t.dataset && t.dataset.chg && !t.closest('.sheet') && t.type !== 'file') { e.stopPropagation(); onChange(e); } }); }
+      drawApp();
+    });
+  }
+  let wired = false;
   window.addEventListener('resize', () => fit());
 
   const say = (r) => { if (!r || !r.msg) return;
     const show = () => { toast({ message: r.msg, action: r.undo && !r.noUndo ? { label: 'Undo', run: async () => { await r.undo(); await refresh(); toast({ message: 'Undone' }); placeToast(); } } : null }); placeToast(); };
     const t0 = performance.now(), wait = () => (document.querySelector('.sheet.is-leaving') && performance.now() - t0 < 700 ? requestAnimationFrame(wait) : show()); wait(); };
-  async function done(r) { if (r && r.close) closeSheet(); await refresh(); say(r); }
+  async function done(r, act) { if (r && r.close) closeSheet(); await refresh(); say(r); if (!(handle && handle.el.isConnected)) settle(act); }
 
   // ---------- sheets ----------
   const setHead = (h3, c) => { h3.innerHTML = esc(c.t) + (c.sub ? `<span class="sub">${c.sub}</span>` : ''); };
   async function prep(n, arg) {
     if (n === 'step') D.step = arg; if (n === 'product') D.product = arg; if (n === 'photo') D.photo = arg;
-    await sheetCode();
+    await sheetCode(); X.stop(); await X.prep(n);
     if (['add', 'product', 'compare', 'vault', 'key', 'newkey', 'photo', 'settings'].includes(n) && !app.A.settings) await app.load();
     if (n === 'routine') { await m.loadDay(m.S.off); }
     if (n === 'milestones' || n === 'month') { await app.load(); app.A.pg.editStart = false; }
@@ -59,18 +72,20 @@ export function installSkin({ model: m, app, registry, look = () => document.doc
     if (n === 'weekly' || n === 'tonight') { m.S.wtext = n === 'weekly' ? m.S.wtext : null; }
   }
   async function show(n, arg) {
+    if (!(handle && handle.el.isConnected)) { const a = document.activeElement; opener = a && a.dataset && a.dataset.act ? a.dataset.act : opener; }
     await prep(n, arg); name = n; const c = SHEETS[n](m, D);
-    if (handle && handle.el.isConnected) { setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; let f = handle.el.querySelector('.sheet-foot'); if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove(); handle.body.scrollTop = 0; handle.el.dataset.sheetName = n; handle.el.dataset.detent = DETENT[n] || 'medium'; return; }
-    handle = openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n] || 'medium', onClose: () => { if (me === handle) { if (name === 'newkey') app.act.nkcancel(); handle = null; name = null; } } }); const me = handle;
+    if (handle && handle.el.isConnected) { setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; let f = handle.el.querySelector('.sheet-foot'); if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove(); handle.body.scrollTop = 0; X.opened(n); handle.el.dataset.sheetName = n; handle.el.dataset.detent = DETENT[n] || 'medium'; return; }
+    handle = openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n] || 'medium', onClose: () => { if (me === handle) { if (name === 'newkey') app.act.nkcancel(); if (X) X.stop(); handle = null; name = null; settle(); } } }); const me = handle;
     handle.el.dataset.app = 'skin'; handle.el.dataset.sheetName = n; setHead(handle.el.querySelector('h3'), c);
     handle.el.addEventListener('change', onChange); handle.el.addEventListener('input', onInput);
+    X.opened(n);
   }
   function redrawSheet(force) {
-    if (!handle || !handle.el.isConnected || !name) return; const c = SHEETS[name](m, D), body = handle.body, y = body.scrollTop, fa = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.act, inSheet = handle.el.contains(document.activeElement), typing = inSheet && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
-    if (typing && !force) return; const caret = typing ? [document.activeElement.id, document.activeElement.selectionStart] : null; setHead(handle.el.querySelector('h3'), c); body.innerHTML = c.b; body.scrollTop = y; const f = handle.el.querySelector('.sheet-foot'); if (f && c.f) f.innerHTML = c.f;
-    if (caret) { const el = handle.el.querySelector('#' + caret[0]); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(caret[1], caret[1]); } catch { /* not text */ } } } else if (fa && inSheet) { const el = [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (el && !el.disabled) try { el.focus({ preventScroll: true }); } catch { /* gone */ } }
+    if (!handle || !handle.el.isConnected || !name) return; if (!force && X && (name === 'guide' || X.live)) return; const c = SHEETS[name](m, D), body = handle.body, y = body.scrollTop, fa = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.act, inSheet = handle.el.contains(document.activeElement), typing = inSheet && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (typing && !force) return; const caret = typing ? [document.activeElement.id, document.activeElement.selectionStart] : null; setHead(handle.el.querySelector('h3'), c); body.innerHTML = c.b; body.scrollTop = y; let f = handle.el.querySelector('.sheet-foot'); if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
+    if (caret && caret[0]) { const el = handle.el.querySelector('#' + caret[0]); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(caret[1], caret[1]); } catch { /* not text */ } } } else if (fa && inSheet) { const el = [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (el && !el.disabled) try { el.focus({ preventScroll: true }); } catch { /* gone */ } }
   }
-  const closeSheet = () => { if (!handle) return; if (name === 'newkey') app.act.nkcancel(); const h = handle; handle = null; name = null; h.close(true); };
+  const closeSheet = () => { if (!handle) return; if (name === 'newkey') app.act.nkcancel(); if (X) X.stop(); const h = handle; handle = null; name = null; h.close(true); };
 
   // ---------- the menu (the L widget's ellipsis) ----------
   function openMenu(btn) {
@@ -90,19 +105,19 @@ export function installSkin({ model: m, app, registry, look = () => document.doc
     vcreate: async () => { const r = await app.act.vcreate(); if (app.A.key) await show('key'); return r; },
     draft: async () => { await app.act.draft(); await show('add'); return null; },
     dset: (a) => { const i = a.indexOf('|'); return app.act.dset(a.slice(0, i), a.slice(i + 1)); },
-    cardact: () => null, scan: async () => { const r = services ? await services.settings() : []; const on = r.find((f) => f.key === 'barcode' && f.on); return { msg: on ? 'Point the camera at the barcode' : 'Barcode scanning is off. Type the name instead.', noUndo: true }; },
+    cardact: () => null,
     kcopy: async () => { try { await navigator.clipboard.writeText(app.A.key.text); return { msg: 'Key copied', noUndo: true }; } catch { return { msg: 'Copy did not work. Select the key and copy it.', noUndo: true }; } },
     kprint: () => { window.print(); return null; },
     nkmake: () => app.act.nkmake((document.getElementById('sk-oldkey') || {}).value || app.A.nkText || ''),
     export: async () => { const j = await m.E.exportBackup(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(j)], { type: 'application/json' })); a.download = 'skin-backup.json'; a.click(); return { msg: 'Backup saved to your downloads', noUndo: true }; },
   };
-  const all = () => ({ ...m.act, ...app.act, ...U });
+  const all = () => ({ ...m.act, ...app.act, ...U, ...(X ? X.acts : {}) });
   const NEEDS_OK = new Set(['pdelall', 'remove']);
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-act^="k."]'); if (!t) return; const a = t.dataset.act.slice(2), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
     if (t.tagName === 'A') e.preventDefault(); const f = all()[k]; if (!f) return; e.stopPropagation(); if (k !== 'pop') closeMenu();
     t.classList.add('is-press');
-    setTimeout(() => { t.classList.remove('is-press'); (async () => { if (NEEDS_OK.has(k) && t.dataset.confirm && !(await confirmDialog({ title: t.dataset.confirm === '1' ? 'Remove this?' : t.dataset.confirm, confirm: 'Yes, do it' }))) return; const r = await f(v, t); if (k === 'sheet' || k === 'close' || k === 'pop' || k === 'cardact') return k === 'close' ? refresh() : undefined; await done(r); })().catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); }); }, 0);
+    setTimeout(() => { t.classList.remove('is-press'); (async () => { if (NEEDS_OK.has(k) && t.dataset.confirm && !(await confirmDialog({ title: t.dataset.confirm === '1' ? 'Remove this?' : t.dataset.confirm, confirm: 'Yes, do it' }))) return; const r = await f(v, t); if (k === 'sheet' || k === 'close' || k === 'pop' || k === 'cardact') return k === 'close' ? refresh() : undefined; await done(r, { begin: 'k.play', play: 'k.pause', stop: 'k.play' }[k]); })().catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); }); }, 0);
   }, true);
   document.addEventListener('pointerdown', (e) => { if (menu && !e.target.closest('.sk-menu') && !e.target.closest('[data-act="k.pop|skin"]')) closeMenu(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
@@ -118,9 +133,9 @@ export function installSkin({ model: m, app, registry, look = () => document.doc
     goto: async (a, v) => { await m.act.goto(v); redrawSheet(true); return null; }, mrscore: (a, v) => app.act.mrscore(v), mrnote: (a, v) => app.act.mrnote(v),
   };
   function onInput(e) { const t = e.target; if (!t.dataset || !t.dataset.chg) return; const { k, a } = chgOf(t); if (k === 'cslide') { const c = t.closest('.cmp2'); if (c) c.style.setProperty('--p', t.value + '%'); } if (k === 'wtext') m.act.wtext(a, t.value); if (k === 'vkey') app.A.keyText = t.value; if (k === 'nkold') app.A.nkText = t.value; if (k === 'mrnote') app.act.mrnote(t.value); if (k === 'mrscore') { app.act.mrscore(t.value); const o = document.getElementById('sk-mrs-out'); if (o) o.textContent = t.value; } if (k === 'dset' && a === 'name') { clearTimeout(onInput.t); onInput.t = setTimeout(() => app.act.dset('name', t.value).then(redrawAll), 250); } }
-  async function onChange(e) { const t = e.target, { k, a } = chgOf(t); const h = CHG[k]; if (!h) return; const r = await h(a, val(t)); if (r == null) return; await done(r); }
+  async function onChange(e) { const t = e.target, { k, a } = chgOf(t); if (t.type === 'file' && X && fileOf(t)) { const r = await X.file(k, fileOf(t)); if (r) return done(r); if (k !== 'import') return; } const h = CHG[k]; if (!h) return; const r = await h(a, val(t)); if (r == null) return; await done(r); }
   const redrawAll = () => redrawSheet(true);
-  document.addEventListener('change', async (e) => { const t = e.target; if (!t.dataset || !t.dataset.chg || t.closest('.sheet')) { return; } const { k } = chgOf(t); if (k === 'pfile' && fileOf(t)) await done(await app.act.padd(fileOf(t))); if (k === 'import' && fileOf(t)) { const r = await m.E.importBackup(await fileOf(t).text()); await m.load(); await done({ msg: r.ok ? 'Backup restored' : r.say, noUndo: true }); } if (k === 'vkey') app.A.keyText = t.value; });
+  document.addEventListener('change', async (e) => { const t = e.target; if (!t.dataset || !t.dataset.chg || t.closest('.sheet')) { return; } const { k } = chgOf(t); if (k === 'import' && fileOf(t)) { const r = await m.E.importBackup(await fileOf(t).text()); await m.load(); await done({ msg: r.ok ? 'Backup restored' : r.say, noUndo: true }); } if (k === 'vkey') app.A.keyText = t.value; });
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-act="k.vunlock"]'); if (b) { const v = document.getElementById('sk-key'); if (v) app.A.keyText = v.value; } }, true);
   U.vunlock = async () => app.act.vunlock(app.A.keyText || '');
 

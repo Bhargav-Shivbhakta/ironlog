@@ -16,6 +16,8 @@ export const sel = (chg, opts, cur, label) => `<div class="selwrap"><select clas
 export const fmtDate = (v) => { if (!v) return ''; const d = new Date(v + 'T12:00:00Z'); return d.getUTCDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]; };
 export const pill = (t, cls) => `<span class="pill${cls ? ' pill--' + cls : ''}">${esc(t)}</span>`;
 export const note = (t) => `<p class="note">${t}</p>`;
+// privacy and "what they see" words: one short line behind an info button (keyboard: Tab to it, Enter opens)
+export const info = (label, text) => `<details class="g-info"><summary>${ic('info', 'icon--s')}<span>${label}</span></summary><p class="note">${text}</p></details>`;
 export const list = (rows) => `<ul class="list" role="list">${rows.map((r) => `<li>${r}</li>`).join('')}</ul>`;
 export const sec = (h, body, right) => `<div class="sec"><p class="sec-h">${h}${right ? `<span>${right}</span>` : ''}</p>${body}</div>`;
 export const foot = (b) => `<div class="sheet-foot">${b}</div>`;

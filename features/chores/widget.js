@@ -7,12 +7,13 @@ import { placeToast } from '../toast-place.js';
 import { widgetBody, headTools, headMeta, allListHTML } from './widget-views.js';
 import { fit } from './fit.js';
 import { decorate as decorateFor } from './decorate.js';
+import { installKeepFocus } from '../keep-focus-apps.js';
 
 
 // deps: {model, registry, today, look?, kv?, router?}
 export function installChores({ model: m, registry, today, look = () => document.documentElement.dataset.look || 'precision', router = null }) {
-  let loading = null, host = null, hostP = null;
-  const eng = m.engine;
+  let loading = null, host = null, hostP = null, page = null;
+  const eng = m.engine; installKeepFocus();
   if (typeof document !== 'undefined' && !document.querySelector('link[data-chores-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./chores.css', import.meta.url).href; l.dataset.choresCss = '1'; document.head.append(l); }
   const ensure = () => (m.b ? Promise.resolve() : (loading = loading || m.load()));
   const metaText = (size) => headMeta(m, size), decorate = () => decorateFor(m);
@@ -29,7 +30,7 @@ export function installChores({ model: m, registry, today, look = () => document
       if (t && row) { if (!tools) { tools = document.createElement('span'); tools.className = 'wtools'; row.append(tools); } tools.innerHTML = t; }
       if (fa) { const f = [...body.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (f) try { f.focus({ preventScroll: true }); } catch { /* gone */ } }
     }
-    decorate(); fit(); if (host) host.redrawSheet();
+    decorate(); fit(); if (host) host.redrawSheet(); if (page) page.refresh();
   }
   window.addEventListener('resize', () => fit());
 
@@ -71,5 +72,5 @@ export function installChores({ model: m, registry, today, look = () => document
   // the two search boxes of the widget redraw only their list
   document.addEventListener('input', (e) => { const t = e.target, k = t.dataset && t.dataset.in; if (k !== 'all.q' && k !== 'tall.q') return;
     m.ui.q = t.value; const r = document.getElementById(k === 'all.q' ? 'all-res' : 'tall-res'); if (r) r.innerHTML = allListHTML(m, t.value, m.ui.filt); });
-  return { refresh, show: (n, a) => loadHost().then((h) => h.show(n, a)), open: (n, a) => loadHost().then((h) => h.show(n, a)), route: (r) => loadHost().then((h) => h.route(r)), get host() { return host; }, loadHost };
+  return { refresh, ensure, setHost: (h) => { page = h; }, show: (n, a) => loadHost().then((h) => h.show(n, a)), open: (n, a) => loadHost().then((h) => h.show(n, a)), route: (r) => loadHost().then((h) => h.route(r)), get host() { return host; }, loadHost };
 }

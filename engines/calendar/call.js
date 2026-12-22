@@ -2,7 +2,7 @@ import { t } from './strings.js';
 // The one place a server call is made and judged: timeout, one retry on a server hiccup, every failure turned into a plain message and a fallback.
 // `call(name, payload)` is injected (a Firebase callable). Contract: features/calendar/README.md "Server contract".
 export const MESSAGES = {
-  off: 'Turned off in Calendar settings.', 'no-key': 'Not switched on yet. It needs a key on the server.', offline: 'You are offline. This works again when you are back online.', timeout: 'It took too long. Try again later.',
+  off: 'Turned off in Calendar settings.', 'no-key': 'Not available yet.', offline: 'You are offline. This works again when you are back online.', timeout: 'It took too long. Try again later.',
   'rate-limit': 'Too many requests. Try again in a few minutes.', upstream: 'The service is not answering. Try again later.', 'bad-response': 'The answer did not make sense, so it was ignored.', unauthenticated: 'Sign in again to use this.',
   permission: 'This needs permission. Allow it, then try again.', unavailable: 'Not available on this device.', 'too-big': 'That file is too large. The limit is 5 MB.', 'not-paid': 'This is part of the paid plan.', 'ai-cap': 'The daily limit for suggestions is used up. It resets tomorrow.',
   invalid: 'That was not accepted. Check it and try again.', 'auth-expired': 'The connection to that calendar ran out. Connect it again.', 'not-found': 'That was not found. It may have been removed.', conflict: 'It changed somewhere else. Reload and try again.', unknown: 'Something went wrong. Try again later.',

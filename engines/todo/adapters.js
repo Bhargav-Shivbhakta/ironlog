@@ -39,6 +39,8 @@ async function ask(call, name, payload, { timeoutMs = RULES.adapterTimeoutMs, re
   }
   return fail(last);
 }
+// The AI door (callable `aiRun`) answers {source: 'ai', result} or, when it cannot, {source: 'rules', reason}: take the result out, and say why when there is none.
+const aiData = (d) => (d && d.source === 'rules' ? { code: d.reason === 'ai.capped' ? 'ai-cap' : d.reason === 'feature.off' ? 'no-key' : 'upstream' } : { data: (d && (d.result || d.proposal)) || d || {} });
 const strip = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
 const date = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(s || '') ? s : null), time = (s) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(s || '') ? s : null);
 
@@ -78,12 +80,12 @@ export function createAiClient({ call, enabled = () => true, opts = {} } = {}) {
     async breakDown(title) {
       const g = gate(); if (g) return g; const t = strip(title); if (!t) return fail('invalid');
       const r = await ask(call, 'adapters.ai.breakDown', { title: t.slice(0, 200) }, opts); if (!r.ok) return { ...r, fallback: FALLBACKS.ai };
-      const steps = ((r.data && r.data.steps) || []).map(strip).filter(Boolean).slice(0, RULES.maxSteps); return steps.length ? { ok: true, steps } : { ...fail('bad-response'), fallback: FALLBACKS.ai };
+      const a = aiData(r.data); if (a.code) return fail(a.code, FALLBACKS.ai); const steps = (a.data.steps || []).map(strip).filter(Boolean).slice(0, RULES.maxSteps); return steps.length ? { ok: true, steps } : { ...fail('bad-response'), fallback: FALLBACKS.ai };
     },
     async splitDump(text, { today } = {}) {
       const g = gate(); if (g) return g; const t = String(text || '').slice(0, RULES.maxDump); if (!strip(t)) return fail('invalid');
       const r = await ask(call, 'adapters.ai.splitDump', { text: t, today }, opts); if (!r.ok) return { ...r, fallback: FALLBACKS.ai };
-      const tasks = ((r.data && r.data.tasks) || []).map((x) => ({ title: strip(x && x.title).slice(0, 200), due: date(x && x.due), time: time(x && x.time), priority: Math.max(0, Math.min(3, Math.floor(Number(x && x.priority)) || 0)) })).filter((x) => x.title).slice(0, RULES.maxTasks);
+      const a = aiData(r.data); if (a.code) return fail(a.code, FALLBACKS.ai); const tasks = (a.data.tasks || []).map((x) => ({ title: strip(x && x.title).slice(0, 200), due: date(x && x.due), time: time(x && x.time), priority: Math.max(0, Math.min(3, Math.floor(Number(x && x.priority)) || 0)) })).filter((x) => x.title).slice(0, RULES.maxTasks);
       return tasks.length ? { ok: true, tasks } : { ...fail('bad-response'), fallback: FALLBACKS.ai };
     },
     async parseRepeat(text) {

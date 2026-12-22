@@ -11,6 +11,7 @@ import * as A from './actions.js';
 import { stats as statsOf } from './stats.js';
 import { createMore } from './engine-more.js';
 import { createAuto } from './engine-auto.js';
+import { deviceZone } from '../time/civil.js';
 
 const STAMPS = new Set(['id', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'v', 'owner', 'deleted', 'lastChangeId', 'before']);
 const clean = (o) => { const r = {}; for (const [k, v] of Object.entries(o)) if (!STAMPS.has(k) && k[0] !== '_') r[k] = v === undefined ? null : v; return r; };
@@ -28,7 +29,7 @@ export function createTodo(d) {
   Object.defineProperty(S, 'tasks', { get: () => allC || (allC = [...M.values()]), set: (a) => { M.clear(); for (const t of a) M.set(t.id, t); bump(); }, enumerable: true });
   const c = { S, store, bus, d, today, nowMin, nowMs, me, people, partnerId, emit };
   const nowIso = () => isoOf(nowMs());
-  const ctx = () => ({ today: today(), nowMin: nowMin(), me: me(), people: people(), lists: S.lists.map((l) => ({ id: l.id, name: l.name })), tasks: live().filter((t) => !t.done) });
+  const ctx = () => ({ today: today(), nowMin: nowMin(), me: me(), tz: d.tz || deviceZone(), people: people(), lists: S.lists.map((l) => ({ id: l.id, name: l.name })), tasks: live().filter((t) => !t.done) });
   const live = () => liveC || (liveC = S.tasks.filter((t) => !t.deleted));
   const ref = (t) => ({ kind: 'tasks', id: t.id, owner: t.owner === undefined ? undefined : t.owner });
   const byId = (id) => M.get(id) || null;

@@ -23,6 +23,17 @@ Do not edit `features/today/catalog.js`: the Today door calls `registerTodo`.
 | `todo.css` | lifted from the mockups by `extract_css.py` (kit tokens only), plus the few rules the mockups do not draw |
 | `make_jobs.py` | writes `tools/test/jobs/todo*.json` (real clicks, tap counts) |
 
+## Reminders, places, calendar, email, AI (2026-12-22)
+
+- **App closed:** `engines/todo/push.js` writes the Notifications engine's push records (`users/{uid}/reminders/todo-…`, the shape `functions/push/reminders.js` sends). The switch in settings runs the Notifications app's "Turn on for this phone" (`features/notify/device.js`). Titles stay off the lock screen unless asked. `push.schedule` / `push.cancel` in the table below are no longer used.
+- **Places:** task field `place {name, lat, lon, radius, when}`; saved names in `settings.places`. Rings only while Home Hub is open (`places.js`, `place.js`); with push on, a record due at once also alerts the devices.
+- **Calendar:** "Add to calendar" makes a Calendar event with Calendar's model, marked `pushTo` when a connected account has sending on, so Calendar's external sync sends it (`calendar-link.js`).
+- **Email:** a whole pasted email becomes one task. Mail sent to a private address still needs an inbound worker and an `adapters.emailin.address` callable on the server.
+- **AI:** `aiRun` answers (`{source, result}`) are read; a rules answer says why; with AI off the paste sheet shows "AI is off".
+- **Server status:** there is no `adapters.status` callable, so the switches learn their keys from `calendar.status`.
+- **Phone-only features:** `native/ios/docs/TODO-NATIVE.md`.
+- **Door checks:** `node features/todo/door-check.js` (sheets and menus close, focus returns), `node features/todo/new-check.js` (the screens above), `tools/test/jobs/todo-door.json` (tap counts on the real doors).
+
 ## Server contract (for the server builder: `functions/`)
 
 There was no `functions/README.md`, so this is the contract. The client (`engines/todo/adapters.js`) is complete: it validates every answer, times out after 12 s, retries once on `upstream` or `timeout`, and turns every failure into a plain message with a fallback.
@@ -93,7 +104,7 @@ Events sent on the bus (ids only): `task.added {ref}`, `task.done {ref}`, `task.
 
 ## Needs native or paid (built on the client, listed only)
 
-Location reminders (T-27), OS and lock-screen widgets and watch (T-28), Siri and the full iOS share sheet (a Shortcut to `/do?cmd=` works), an alarm that rings reliably with the app closed, Live Activity. Paid or outside, complete on the client behind switches that stay off until the server has the key: push, AI (break down, split a list, odd repeats), voice on the server, maps "leave at", file storage, email-in, circles. Not written (no `native/ios` stubs added).
+Location reminders with the app closed (T-27), OS and lock-screen widgets and watch (T-28), Siri and the full iOS share sheet (a Shortcut to `/do?cmd=` works), an alarm that rings reliably with the app closed, Live Activity. Paid or outside, complete on the client behind switches that stay off until the server has the key: push, AI (break down, split a list, odd repeats), voice on the server, maps "leave at", file storage, email-in, circles. Not written (no `native/ios` stubs added).
 
 ## Kit changes needed
 
@@ -167,3 +178,8 @@ Settings explanations: each automation and outside service has an info button; o
 ## TODO-052 (hand order, Move to list) and TODO-073 (bulk Move to a list)
 Built, not dropped. Rows in Today, Pending, All and the Tall groups have a 44 px drag handle (`.dhandle`, `drag.js`, pointer events: finger and mouse). The rows of one group move among themselves; `engine.reorder(ids)` saves `hand` (1, 2, 3 ...) on the tasks that changed, with one Undo ("Order saved"). In a list, hand-ordered tasks come first, then the rest in the usual order. The keyboard way: row menu › Move up / Move down (the handle button also opens the row menu). Row menu › "Move to list…" (`engine.toList`). Bulk Move has a "To a list" group (`td.bulk.list`) and a direct "Tomorrow" button (selection bar and select sheet). `drag-check.js` drags for real (touch at 390, mouse at 1440).
 One time format everywhere: `showTime` / `timeShort` in `engines/todo/dates.js` follow `hour24` (handed to `registerTodo`).
+
+## The laptop page (701 px and wider, design/laptop-pages-a.html, todo-*)
+`laptop-hook.js` (first load) claims the `#todo` route on a wide screen; `laptop.js` + `todo-laptop.css` load then. Tabs have their own address (`#todo?tab=upcoming|week|someday|all|done|board`), so Back works. The page is drawn beside the sidebar; the routed pages (`#todo-search` …) open over it, also beside the sidebar. It reads the widget's view model and uses the widget's `td.*` / `un.*` actions, so both layouts change the same records; `data-lap` marks what only the page does. A new task sheet and "Details…" open as a 460 px side panel. Narrower than 701 px the widget is used again.
+Differences from the mockup, on purpose: the panel also holds every other field of a task (nothing lost); the row menu also has "Today" when the task is not due today; the Board tab's More menu also has "Board by list"; "Spread over the week" moves overdue tasks (the engine's spread); quick add stays when nothing has been done yet today.
+Checks: `node features/todo/lap-check.js` (GitHub), `door-check.js`, the door tap jobs.

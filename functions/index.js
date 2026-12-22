@@ -72,6 +72,7 @@ for (let i = 0; i < SHARDS; i++) exports[`reminders${String(i).padStart(2, '0')}
 
 // -- bank ----------------------------------------------------------------------------------------------------------------------
 const bank = { bundle: 'h', rate: 'bank' }; const bankLink = { ...bank, mfa: 'bank' };   // linking a bank needs a second factor in this sign-in
+exports.bankStatus = withUid('bank', 'bankStatus', bank, (c, uid) => require('./adapters/bank-status').status(c, uid));
 exports.bankLinkToken = withUid('bank', 'bankLinkToken', bankLink, (c, uid, d) => plaid.createLinkToken(c, uid, d));
 exports.bankExchange = withUid('bank', 'bankExchange', bankLink, (c, uid, d) => plaid.exchange(c, uid, d.publicToken, d.institution));
 exports.bankSyncNow = withUid('bank', 'bankSyncNow', bank, (c, uid, d) => registry.bankSync(c, uid, d.itemKey));
@@ -121,13 +122,33 @@ exports.purgeOld = onSchedule({ ...opts('rights'), schedule: 'every day 04:07' }
 
 // -- grocery: Kroger cart (grocery-kroger.js) ------------------------------------------------------------------------------------
 const kroger = lazy('./grocery-kroger');
-for (const [n, f] of [['krogerStatus', 'status'], ['krogerConnect', 'connect'], ['krogerDisconnect', 'disconnect'], ['krogerStores', 'stores'], ['krogerMatch', 'match'], ['krogerAdd', 'add']]) exports[n] = call('grocery', n, (c, r) => kroger[f](c, r));
+for (const [n, f] of [['krogerStatus', 'status'], ['krogerConnect', 'connect'], ['krogerDisconnect', 'disconnect'], ['krogerStores', 'stores'], ['krogerMatch', 'match'], ['krogerAdd', 'add'], ['krogerOffers', 'offers']]) exports[n] = call('grocery', n, (c, r) => kroger[f](c, r));
+const recipe = lazy('./grocery-recipe'); const groceryStatus = lazy('./grocery-status');
+exports.groceryStatus = call('grocery', 'groceryStatus', (c, r) => groceryStatus.status(c, r));
+exports.groceryRecipe = call('lookups', 'groceryRecipe', (c, r) => recipe.read(c, r));
 // Kroger sends the person's browser back here (GET, no App Check possible): the one-use state is the proof
 const krogerCtx = bound('grocery');
 exports.groceryKrogerCallback = onRequest(opts('grocery'), async (req, res) => {
   res.set('cache-control', 'no-store'); res.set('referrer-policy', 'no-referrer');
   const out = await kroger.callback(krogerCtx(), req.query || {}).catch(() => ({ status: 500, text: 'Something went wrong. Go back to the app.' }));
   if (out.redirect) res.redirect(303, out.redirect); else res.status(out.status).type('text/plain').send(out.text);
+});
+
+// -- calendar: other calendars (Google, Microsoft, iCloud), holidays and links, and sharing free times (calendar/*.js) -------------------
+const calSync = lazy('./calendar/sync'); const calShare = lazy('./calendar/share');
+exports.calendarSync = call('calendar', 'calendarSync', (c, r) => calSync.run(c, r));
+exports.calendarShare = call('calendar', 'calendarShare', (c, r) => calShare.run(c, r));
+// Google and Microsoft send the browser back here (GET, no App Check possible): the one-use state is the proof
+const calendarCtx = bound('calendar');
+exports.calendarOauthCallback = onRequest(opts('calendar'), async (req, res) => {
+  res.set('cache-control', 'no-store'); res.set('referrer-policy', 'no-referrer');
+  const out = await calSync.callback(calendarCtx(), req.query || {}).catch(() => ({ status: 500, text: 'Something went wrong. Go back to the app.' }));
+  if (out.redirect) res.redirect(303, out.redirect); else res.status(out.status).type('text/plain').send(out.text);
+});
+// the booking and poll pages and the private .ics link, for people without the app: the 192-bit token in the address is the proof
+exports.calendarPublic = onRequest(opts('calendar'), async (req, res) => {
+  const out = await calShare.serve(calendarCtx(), { method: req.method, query: req.query || {}, body: req.body }).catch(() => ({ status: 500, type: 'text/plain', body: 'Something went wrong.', headers: {} }));
+  res.set(out.headers); res.status(out.status).type(out.type).send(out.body);
 });
 
 // -- admin: the one-click live test ------------------------------------------------------------------------------------------------
@@ -161,3 +182,13 @@ exports.choreHelperPage = hook('files', 'choreHelperPage', (c, r) => helper.page
 exports.choreHelperTick = hook('files', 'choreHelperTick', (c, r) => helper.tick(c, { body: r.body }), { cors: true });
 exports.helperTickSweep = onSchedule({ ...opts('files'), schedule: 'every 60 minutes', timeoutSeconds: 120 }, async () => { await helper.sweep(bound('files')()); });
 exports.skinShareData = hook('files', 'skinShareData', (c, r) => skinShare.data(c, { body: r.body }), { cors: true });
+
+// -- Pledge: money stakes (server holds the card; nothing is charged unless every lock in pledge/stakes.js is open) and Strava days ----
+const stakes = lazy('./pledge/stakes'); const strava = lazy('./adapters/strava');
+exports.stakeStatus = withUid('pledge', 'stakeStatus', {}, (c, uid, d) => stakes.status(c, uid, d));
+exports.stakeArm = withUid('pledge', 'stakeArm', {}, (c, uid, d) => stakes.arm(c, uid, d));
+exports.stakeCancel = withUid('pledge', 'stakeCancel', {}, (c, uid, d) => stakes.cancel(c, uid, d));
+exports.stakeSweep = onSchedule({ ...opts('pledge'), schedule: 'every day 04:23', timeoutSeconds: 300 }, async () => { const c = bound('pledge')(); const q = await c.db.collection('stakes').where('status', '==', 'armed').limit(500).get(); await stakes.sweep(c, q.docs.map((d) => d.data())); });
+exports.stravaConnect = withUid('pledge', 'stravaConnect', {}, (c, uid) => strava.connect(c, uid));
+exports.stravaExchange = withUid('pledge', 'stravaExchange', {}, (c, uid, d) => strava.exchange(c, uid, d));
+exports.stravaDays = withUid('pledge', 'stravaDays', {}, (c, uid, d) => strava.days(c, uid, d));

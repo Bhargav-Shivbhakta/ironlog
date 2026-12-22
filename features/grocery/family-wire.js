@@ -1,3 +1,4 @@
+import { cents } from '../../engines/grocery/family.js';
 // Budget for "Split in Budget's Shared": each person's part of the trip becomes one shared expense split equally, so Budget's own settle-up evens it out.
 // The trip total that AUT-036 had already logged (note "Grocery trip", same day and amount) is taken out first so money is never counted twice. One Undo.
 export function budgetSplitFor(engine) {
@@ -10,7 +11,7 @@ export function budgetSplitFor(engine) {
     }
     const categoryId = await cat('shared'), ids = info.people.map((p) => p.id);
     for (const p of info.people.filter((x) => x.paid > 0)) {
-      const each = Math.floor((p.paid * 100) / ids.length), shares = Object.fromEntries(ids.map((id, i) => [id, (each + (i < Math.round(p.paid * 100) - each * ids.length ? 1 : 0)) / 100]));
+      const set = info.people.every((x) => x.pct != null), parts = cents(Math.round(p.paid * 100), info.people.map((x) => (set ? x.pct : 1))), shares = Object.fromEntries(ids.map((id, i) => [id, parts[i] / 100]));
       const r = await e.addTxn({ amount: p.paid, type: 'expense', scope: 'shared', categoryId, who: p.id, date, note: 'Grocery trip, split', shares });
       if (!r.ok) throw new Error(r.error || 'Not saved'); undo.push(r.undo);
     }

@@ -17,7 +17,7 @@
 <div id="overlay-root"></div>
 <script type="module">
 // Dev page: ?widgets=calendar:L (S, M, L, W, T), ?look=precision|daylight|almanac, ?keys=1 (the pretend server has its keys), ?long=1 (long words, big numbers),
-// ?many=1 (a long list), ?empty=1 (no tasks), ?now=1130 (minutes after midnight, default 580 = 9:40), ?offline=1 (no server at all)
+// ?page=month|week|day|list (the laptop page), ?theme=dark, ?many=1 (a long list), ?empty=1 (no tasks), ?now=1130 (minutes after midnight, default 580 = 9:40), ?offline=1 (no server at all)
 import { createRegistry } from '../../core/widgets/registry.js';
 import { mountGrid } from '../../core/widgets/grid.js';
 import { createBus } from '../../core/bus/bus.js';
@@ -32,7 +32,11 @@ const bus = createBus({ strict: false }), registry = createRegistry(), kv = memo
 const keys = q.get('keys') === '1' ? { ai: true, sync: true, maps: true, weather: true, push: true, invites: true, booking: true } : null;
 const d = await registerCalendar({ registry, bus, today: () => day, nowMin: () => now, kv, dev: { long: q.get('long') === '1', many: q.get('many') === '1', empty: q.get('empty') === '1', keys, offline: q.get('offline') === '1' } });
 window.__calendar = d;
-mountGrid(document.getElementById('app-root'), { layout: [{ id: type + '-1', type, size }], registry });
+if (q.get('theme')) document.documentElement.dataset.theme = q.get('theme');
+if (q.get('page')) {
+  const el = Object.assign(document.createElement('div'), { className: 'door-screen' }); el.dataset.app = 'calendar'; document.getElementById('app-root').append(el);
+  await d.widget.mountApp(el, q.get('page'));
+} else mountGrid(document.getElementById('app-root'), { layout: [{ id: type + '-1', type, size }], registry });
 window.__training = { model: { state: d } };   // tools/test/training-taps.js waits for this name before each job (else 30 s per job)
 </script>
 </body>

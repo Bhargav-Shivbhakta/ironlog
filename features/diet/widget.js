@@ -4,22 +4,24 @@ import { openSheet } from '../../core/ui/sheet.js';
 import { toast, dismissToast } from '../../core/ui/toast.js';
 import { placeToast } from '../toast-place.js';
 import { addDays } from '../../engines/time/civil.js';
-import { planWeek, sliderRange, groceryLines, setAllergy, setNone, createAutomations, MODES } from '../../engines/diet/index.js';
+import { planWeek, sliderRange, groceryLines, setAllergy, setNone, createAutomations, MODES, netCarbs, cleanKeto, fasting, meds, recipeImport } from '../../engines/diet/index.js';
 import { widgetBody, headTools } from './widget-views.js';
 import { REF, TAGS } from './ref.js';
-import { esc } from './html.js';
-import { openPage, PAGE_VIEWS, routeOf, viewOf } from './pages.js';
+import { esc, ic, meter } from './html.js';
+import { openPage, pageStyles, PAGE_VIEWS, routeOf, viewOf } from './pages.js';
 
 // The sheet views, actions, setup and insights load the first time they are needed (the widget on Today stays small).
 const buildSheets = (P) => ({ day: P.SD.day, meal: P.SD.meal, week: P.SD.week, habits: P.SD.habits, menu: P.SD.menu, log: P.SL.log, check: P.SL.check, pantry: P.SP.pantry, low: P.SP.low, plan: P.SP.plan, weekly: P.SP.weekly, settings: P.SP.settings, insights: P.INS.insightsSheet,
   allergies: (m, D) => P.W.allergySheet(D.al),
+  dayp: () => ({ t: 'Day', b: '' }), mealsp: () => ({ t: 'Meals', b: '' }), rview: () => ({ t: 'Recipe', b: '' }),
+  fasting: P.MO.moreViews.fasting, meds: P.MO.moreViews.meds, nutrients: P.MO.moreViews.nutrients, importer: P.MO.moreViews.importer, report: P.MO.moreViews.report,
   library: P.SA.library, recipes: P.SA.recipes, recipe: P.SA.recipe, foods: P.SA.foods, food: P.SA.food, slots: P.MS.slots, yield: P.MS.yieldView, history: P.SA.history, progress: P.SA.progress, goals: P.SA.goals, cook: P.CK.cook, programme: P.SA.programme, backup: P.SA.backup });
-const DETENT = { recipes: 'large', foods: 'large', history: 'large', cook: 'large', day: 'large', yield: 'large', log: 'large', plan: 'large', insights: 'large', week: 'large', allergies: 'large' };
+const DETENT = { nutrients: 'large', importer: 'large', report: 'large', meds: 'large', recipes: 'large', foods: 'large', history: 'large', cook: 'large', day: 'large', yield: 'large', log: 'large', plan: 'large', insights: 'large', week: 'large', allergies: 'large' };
 const uniq = (a) => [...new Set(a)];
 
 // deps: {model, registry, engine, today, look?, services, kv, onOpen?: () => void, prefill?: {heightCm, weightKg}, ports?: {grocery, schedule, ai}}
 export function installDiet({ model: m, registry, engine, today, look = () => document.documentElement.dataset.look || 'precision', services, kv, onOpen, prefill, ports = {}, router = null }) {
-  let forcePage = false, leaving = false, routing = false, handle = null, name = null, D = { log: { tab: 'recent', mode: 'log', slot: 'Extra' }, plate: [], port: 1, tags: [], noteText: '', app: {} }, loading = null, setupH = null, SHEETS = {}, P = null, LG = null, AP = null, loadingParts = null;
+  let forcePage = false, leaving = false, routing = false, handle = null, name = null, D = { log: { tab: 'recent', mode: 'log', slot: 'Extra' }, plate: [], port: 1, tags: [], noteText: '', app: {} }, loading = null, setupH = null, SHEETS = {}, P = null, LG = null, AP = null, MOA = null, loadingParts = null;
   const autos = createAutomations({ kv, today, ports: { grocery: ports.grocery, schedule: ports.schedule, ai: ports.ai } });
   const ensure = () => (m.v ? Promise.resolve() : (loading = loading || reload()));
   async function decorate() {
@@ -28,6 +30,16 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     v.trainProposal = ''; if (v.isToday && v.hasTargets && !v.trainNote && !v.trainOff) { const en = await engine.energy.forDate(v.date).catch(() => null);
       if (en && en.workouts > 0) { const a = await autos.run('AUT-040', { targets: v.targets, trainingDay: true, goal: v.targets.goal }).catch(() => null); if (a && a.applied) await trainSet(a.result); else if (a && a.proposal) v.trainProposal = a.proposal.label; } }
     v.openProposal = v.hasTargets ? await engine.weekly.open().catch(() => null) : null;
+    mine((await engine.prefs.get().catch(() => null)) || {});
+  }
+  // the lines the person switched on themselves: net carbs (keto view), a running fast, today's medicines
+  function mine(p) {
+    const v = m.v, k = cleanKeto(p.keto), f = fasting.status(p.fasting, Date.now()), md = meds.dayMeds(p.meds, today());
+    const line = (view, icon, text) => `<button type="button" class="dw-link" data-act="d.sheet|${view}">${ic(icon)}<span>${text}</span>${ic('chevron-right', 'chev')}</button>`;
+    v.keto = k.on ? k : null;
+    v.lines = (v.isToday && f.on ? line('fasting', 'clock', f.done ? 'Fast done' : 'Fasting until ' + new Date(f.endsAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })) : '') +
+      (v.isToday && md.length ? line('meds', 'heart', 'Medicines: ' + md.filter((x) => x.taken).length + ' of ' + md.length + ' taken') : '');
+    v.more = (k.on ? meter('Net carbs', Math.round(netCarbs(v.t)) + ' / ' + k.limit + ' g', netCarbs(v.t) / k.limit) : '') + v.lines;
   }
   async function trainSet(r) { if (kv && r) { await kv.set('diet.trainday.' + m.v.date, { protein: r.protein, kcal: r.kcal, note: r.note }); m.v.trainNote = r.note; m.v.goals = { ...m.v.goals, protein: r.protein, calories: r.kcal }; } }
   async function reload() { await m.load(); await decorate(); }
@@ -55,7 +67,13 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   // ---------- sheets ----------
   const parseNote = (id) => { const e = m.entryOf(id), raw = (e && e.note) || '', [a, ...b] = raw.split(' · '); const tags = a.split(', ').filter((t) => TAGS.includes(t)); return { tags, free: tags.length ? b.join(' · ') : raw }; };
   async function prep(n, arg) {
-    if (n === 'day') D.energy = await engine.energy.forDate(m.v.date);
+    if (n === 'day' || n === 'dayp') D.energy = await engine.energy.forDate(m.v.date);
+    if (n === 'rview') {
+      const ids = engine.household ? engine.household() : [], names = ports.people ? await Promise.resolve(ports.people()).catch(() => []) : [];
+      D.rview = { id: arg || (D.rview && D.rview.id), pantry: await m.pantryMap().catch(() => null), house: [{ uid: m.me, name: 'You' }, ...ids.filter((x) => x !== m.me).map((x) => ({ uid: x, name: ((names || []).find((y) => y.id === x) || {}).name || 'Household member' }))] };
+    }
+    if (n === 'progress') { const data = await P.INS.insightData(engine, today(), m.v); D.cards = P.INS.buildCards(data, today(), { water: false }); }
+    D.ports = ports;
     if (n === 'meal') { D.swaps = null; D.meal = typeof arg === 'string' ? { id: arg } : arg || D.meal; D.port = 1; const p = parseNote(D.meal.id); D.tags = p.tags; D.noteText = p.free; D.saved = await engine.diary.saved(); D.savedChips = D.saved.slice(0, 4); }
     if (n === 'log') { D.saved = await engine.diary.saved(); D.recent = await engine.diary.recents(8); D.planMissing = planMissing(); if (arg) D.log = { tab: 'recent', mode: 'log', slot: 'Extra', ...arg }; else if (name !== 'log') D.log = { tab: 'recent', mode: 'log', slot: 'Extra' }; }
     if (n === 'pantry') D.pantryOpen = null;
@@ -63,11 +81,12 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     if (n === 'check') D.check = arg || D.check;
     if (n === 'plan') await planPrep(arg);
     if (n === 'weekly') { D.proposal = await engine.weekly.open(); }
-    if (n === 'settings') { D.settings = await services.settings(); D.autos = await autos.list(); }
+    if (n === 'settings') { D.settings = await services.settings(); D.autos = await autos.list(); D.keto = cleanKeto(((await engine.prefs.get()) || {}).keto); D.fdcKey = (kv && (await kv.get('diet.fdcKey').catch(() => ''))) || ''; }
+    await MOA.prep(n);
     if (n === 'allergies') D.al = JSON.parse(JSON.stringify(m.allergies));
     if (n === 'insights') { const data = await P.INS.insightData(engine, today(), m.v); D.cards = P.INS.buildCards(data, today(), { water: !!ports.water }); D.needs = P.INS.needsOf(data, today()); D.open = D.open || new Set(); }
     await AP.prep(n); D.pinned = await m.pinned();
-    D.svc = { photo: await services.flag('photo'), voice: await services.flag('voice'), plan: await services.flag('plan'), search: await services.flag('search'), barcode: await services.flag('barcode') };
+    D.svc = { photo: await services.flag('photo'), voice: await services.flag('voice'), plan: await services.flag('plan'), search: await services.flag('search'), barcode: await services.flag('barcode'), fooddb: await services.flag('fooddb'), link: await services.flag('link') };
     D.aiOn = D.svc.plan; D.canSpeak = typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   }
   function planMissing() {
@@ -87,59 +106,81 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   // previous/next day or week, beside the sheet's title (the kit's sheet and page heads take a title only)
   const setTools = (el, c) => { const old = el.querySelector('.d-tools'); if (old) old.remove(); if (c.tools) el.querySelector('h3').insertAdjacentHTML('afterend', c.tools); };
   const decorateBody = (c) => (c.allergyBanner ? `<button type="button" class="su-al su-al--amber su-bannerbtn" data-act="d.sheet|allergies"><span><b>Allergies are not set.</b> Tap to answer, so we can check your food.</span></button>` + c.b : c.b);
+  // a laptop page: tabs, the side pane, the week plan on Meals
+  const desk = (n, c) => {
+    const el = handle.el; if (!handle.isPage) return;
+    const s = screen(n, true); el.dataset.view = n; if (s) el.dataset.desk = ''; else delete el.dataset.desk;
+    el.querySelector('.d-tabs').innerHTML = P.DK.tabs(n); el.querySelector('.d-top').innerHTML = s ? s.r : P.DK.topButtons(); el.querySelector('.d-aside').innerHTML = s ? '' : P.DK.aside(n, m, D);
+    const back = el.querySelector('.d-back'); if (back) back.remove(); if (s && s.back) el.querySelector('.d-brand').insertAdjacentHTML('afterend', `<button type="button" class="btn btn--plain btn--s d-back" data-act="d.sheet|recipes">${ic('chevron-left')}Recipes</button>`);
+  };
+  const screen = (n, asPage) => (asPage && window.innerWidth > 700 && P.DV.DESK[n] ? P.DV.DESK[n](m, D) : null);
+  const bodyOf = (n, c, asPage) => { const s = screen(n, asPage); return s ? s.b : decorateBody(c); };
+  const setFoot = (c) => {
+    let f = handle.el.querySelector('.sheet-foot');
+    if (handle.isPage) f.innerHTML = c.f || '';
+    else if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
+  };
+  // on a laptop a sheet opens over the page and the page stays; closing the sheet returns to it
+  let under = null;
+  const restore = () => { handle = under ? under.h : null; name = under ? under.name : null; under = null; };
   async function show(n, arg) {
-    await parts(); await prep(n, arg); name = n; const c = SHEETS[n](m, D), b = decorateBody(c);
-    const asPage = PAGE_VIEWS.includes(n) && (forcePage || !!(handle && handle.isPage && handle.el.isConnected) || (typeof window !== 'undefined' && window.innerWidth > 700));
+    await parts(); await prep(n, arg); const c = SHEETS[n](m, D), wide = typeof window !== 'undefined' && window.innerWidth > 700;
+    const asPage = PAGE_VIEWS.includes(n) && !(wide && n === 'history' && !forcePage) && (forcePage || wide || !!(handle && handle.isPage && handle.el.isConnected));
+    if (under && asPage) { const top = handle; restore(); leaving = true; if (top) top.close(true); leaving = false; }
+    if (wide && !asPage && handle && handle.isPage && handle.el.isConnected) { under = { h: handle, name }; handle = null; }
+    name = n;
     if (handle && handle.el.isConnected && !!handle.isPage !== asPage) { const old = handle; handle = null; leaving = true; old.close(true); leaving = false; if (old.isPage && router && !routing) router.go('diet'); }
+    const b = bodyOf(n, c, asPage), go = () => { if (asPage && router && !routing && routeOf(n)) router.go(routeOf(n)); };
     if (handle && handle.el.isConnected) {
-      setHead(handle.el.querySelector('h3'), c); setTools(handle.el, c); handle.body.innerHTML = b; let f = handle.el.querySelector('.sheet-foot');
-      if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
-      if (asPage && router && !routing) router.go(routeOf(n)); handle.body.scrollTop = 0; handle.el.dataset.sheetName = n; handle.el.dataset.detent = DETENT[n] || 'medium'; return;
+      setHead(handle.el.querySelector('h3'), c); setTools(handle.el, c); handle.body.innerHTML = b; setFoot(c); desk(n, c);
+      go(); handle.body.scrollTop = 0; if (handle.isPage) handle.el.querySelector('.d-main').scrollTop = 0; handle.el.dataset.sheetName = n; handle.el.dataset.detent = DETENT[n] || 'medium'; return;
     }
     dismissToast();                                    // a toast from the last action must not sit over the new sheet's buttons
-    handle = asPage ? openPage({ title: c.t, onClose: () => { if (me === handle) { handle = null; name = null; } if (router && !leaving) router.go('diet'); } }) : openSheet({ title: c.t, body: b, footer: c.f || '', detent: DETENT[n] || 'medium', onClose: () => { if (me === handle) { handle = null; name = null; } } });
-    if (asPage) { handle.body.innerHTML = b; if (c.f) { const f = document.createElement('div'); f.className = 'sheet-foot'; f.innerHTML = c.f; handle.el.append(f); } if (router && !routing) router.go(routeOf(n)); }
+    handle = asPage ? openPage({ title: c.t, onClose: () => { if (me === handle) { handle = null; name = null; } if (router && !leaving) router.go('diet'); } }) : openSheet({ title: c.t, body: b, footer: c.f || '', detent: DETENT[n] || 'medium', onClose: () => { if (me === handle) restore(); } });
+    if (asPage) { handle.body.innerHTML = b; setFoot(c); desk(n, c); go(); }
     const me = handle; handle.el.dataset.app = 'diet'; handle.el.dataset.sheetName = n; setHead(handle.el.querySelector('h3'), c); setTools(handle.el, c);
     handle.el.addEventListener('input', onInput); handle.el.addEventListener('change', onChange); handle.el.addEventListener('submit', onSubmit);
   }
   async function redrawSheet() {
     if (!handle || !handle.el.isConnected || !name) return;
     if (name === 'meal' && !m.v.rows.some((r) => r.id === D.meal.id)) { closeSheet(); return; }
-    if (name === 'day') D.energy = await engine.energy.forDate(m.v.date);
+    if (under) { const top = handle, n2 = name; handle = under.h; name = under.name; if (name === 'dayp') D.energy = await engine.energy.forDate(m.v.date); draw(); handle = top; name = n2; }
+    if (name === 'day' || name === 'dayp') D.energy = await engine.energy.forDate(m.v.date);
     if (name === 'log') { D.saved = await engine.diary.saved(); D.recent = await engine.diary.recents(8); D.planMissing = planMissing(); }
     draw();
   }
   function draw() {
     if (!handle || !handle.el.isConnected || !name) return;
     const c = SHEETS[name](m, D), body = handle.body, y = body.scrollTop, fa = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.act, inSheet = handle.el.contains(document.activeElement), q = inSheet && document.activeElement.matches('[data-lq]');
-    setHead(handle.el.querySelector('h3'), c); setTools(handle.el, c); body.innerHTML = decorateBody(c); body.scrollTop = y; let f = handle.el.querySelector('.sheet-foot');
-    if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
+    setHead(handle.el.querySelector('h3'), c); setTools(handle.el, c); body.innerHTML = bodyOf(name, c, handle.isPage); body.scrollTop = y; setFoot(c); desk(name, c);
     if (q) { const el = body.querySelector('[data-lq]'); if (el) { el.focus({ preventScroll: true }); el.setSelectionRange(el.value.length, el.value.length); } }
     else if (fa && inSheet) { const el = [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (el && !el.disabled) try { el.focus({ preventScroll: true }); } catch { /* gone */ } }
   }
   const region = () => { const r = handle && handle.el.querySelector('[data-lregion]'); if (r && name === 'log') r.innerHTML = P.SL.logList(m, D); else draw(); };
   let closedAt = -1e9;
-  const closeSheet = () => { if (!handle) return; closedAt = performance.now(); const h = handle; handle = null; name = null; h.close(true); };
+  // closing after an action takes away the sheet on top, never the laptop page under it (`page` true: Back, Escape and route changes)
+  const closeSheet = (page) => { if (!handle || (handle.isPage && page !== true && window.innerWidth > 700)) return; closedAt = performance.now(); const h = handle; restore(); h.close(true); };
   const ctx = { m, D, services, engine, done: (r) => done(r), reload: () => refresh(), redraw: () => draw(), region, close: closeSheet, say };
   // the first time a sheet, page, setup or the insights are needed: load their files, build the views and add their actions
   const parts = () => (P ? Promise.resolve() : (loadingParts = loadingParts || (async () => {
     // one file at a time, with a breath between them, so no single task parses more than one module (no task over 50 ms on a phone)
-    const got = []; for (const f of ['sheets-day', 'sheets-log', 'sheets-plan', 'sheets-app', 'why', 'insights', 'actions-log', 'cook-app', 'meals-app', 'actions-app']) { got.push(await import('./' + f + '.js')); await new Promise((r) => setTimeout(r, 0)); }
-    const [SD, SL, SP, SA, W, INS, AL, CK, MS, AA] = got;
-    P = { SD, SL, SP, SA, W, INS, CK, MS }; SHEETS = buildSheets(P); LG = AL.logActions(ctx);
-  AP = AA.appActions({ m, D, engine, services, kv, ports, today, show: (n, a) => show(n, a), reload: () => refresh(), done: (r) => done(r), redraw: () => draw(), say, root: () => (handle && handle.body) || null, name: () => name, render: () => SHEETS[name](m, D).b });
-    Object.assign(act, LG.A, AP.A); P.LG = LG; P.AP = AP;
+    const got = []; for (const f of ['sheets-day', 'sheets-log', 'sheets-plan', 'sheets-app', 'why', 'insights', 'actions-log', 'cook-app', 'meals-app', 'actions-app', 'more', 'desktop', 'desk-views']) { got.push(await import('./' + f + '.js')); await new Promise((r) => setTimeout(r, 0)); }
+    const [SD, SL, SP, SA, W, INS, AL, CK, MS, AA, MO, DK, DV] = got;
+    P = { SD, SL, SP, SA, W, INS, CK, MS, MO, DK, DV }; pageStyles(); SHEETS = buildSheets(P); LG = AL.logActions(ctx);
+  AP = AA.appActions({ m, D, engine, services, kv, ports, today, show: (n, a) => show(n, a), reload: () => refresh(), done: (r) => done(r), redraw: () => draw(), say, root: () => (handle && handle.body) || null, name: () => name, render: () => bodyOf(name, SHEETS[name](m, D), !!(handle && handle.isPage)) });
+    MOA = P.MO.moreActions({ m, D, engine, services, ports, today, show: (n, a) => show(n, a), reload: () => refresh(), redraw: () => draw(), say, root: () => (handle && handle.body) || null, name: () => name });
+    Object.assign(act, LG.A, AP.A, MOA.A, DV.deskActions({ m, D, ports, act, show: (n, a) => show(n, a), done: (r) => done(r), redraw: () => draw(), refresh: () => refresh(), say })); P.LG = LG; P.AP = AP;
   })()));
 
   // ---------- actions ----------
   const nextQ = (it, d) => P.SL.stepFood(it.f, it.qty, +d);
   const act = {
     sheet: (a) => { const p = a.split('|'); return show(p[0], p[0] === 'meal' ? p[1] : p[0] === 'log' && p[1] ? JSON.parse(p[1]) : undefined); },
-    'sheet.close': closeSheet, close: closeSheet,
+    'sheet.close': () => closeSheet(), close: () => closeSheet(true),
     'day.del': async () => { const date = m.v.date; closeSheet(); const r = await engine.library.removeDay(date); await refresh(); say({ msg: 'Deleted ' + r.count + (r.count === 1 ? ' item' : ' items'), action: r.undo ? { label: 'Undo', run: async () => { await r.undo(); await refresh(); } } : null }); },
     'slot.open': async (id) => { await show('slots'); await act['a.slot'](id); },
     day: async (d) => { m.go(+d); await refresh(); }, wsel: async (o) => { m.goTo(+o); await refresh(); }, wk: async (d) => { m.goWeek(+d); await refresh(); },
-    menu: () => show('menu'), open: () => { closeSheet(); if (onOpen) onOpen(); }, setup: () => { closeSheet(); startSetup(); },
+    menu: () => show('menu'), open: () => { closeSheet(true); if (onOpen) onOpen(); }, setup: () => { closeSheet(true); startSetup(); },
     eat: async (id) => done(await m.act.eat(id)), skip: async (id) => done(await m.act.skip(id)), unrow: async (id) => done(await m.act.unrow(id)),
     whey: async () => done(await m.act.whey()), logall: async () => { closeSheet(); return done(await m.act.logAll()); }, wcopy: async () => done(await m.act.copyDay()), wplan: async () => done(await m.act.planDay()),
     'l.pin': async (key) => { const i = key && P.SL.keyInfo(m, D, key); if (!i || !i.f) return; const r = D.pinned && D.pinned.id === i.f.id ? await m.act.unpin() : await m.act.pin(i.f.id); await refresh(); say(r); },
@@ -202,13 +243,13 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-act^="d."]'); if (!t || setupH) return; if (t.type === 'checkbox' && t.closest('.sheet')) { /* the switch itself is handled below */ }
     const a = t.dataset.act.slice(2), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1); let f = act[k]; if (!f && !P) { e.stopPropagation(); parts().then(() => { const g = act[k]; if (g) Promise.resolve(g(v, t)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); }); }); return; } if (!f) return;
-    e.stopPropagation(); if (t.tagName === 'A' || (t.type === 'checkbox' && k !== 's.svc' && k !== 'l.psave')) e.preventDefault();
+    e.stopPropagation(); if (t.tagName === 'A' || (t.type === 'checkbox' && !['s.svc', 'l.psave', 'x.keto'].includes(k))) e.preventDefault();
     if (t.getAttribute('aria-disabled') === 'true' || t.disabled) return;
     Promise.resolve(f(v, t)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); });
   }, true);
   // a row that is a div with role=button also opens on Enter and Space
   document.addEventListener('keydown', (e) => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('div.row[data-act^="d."]')) { e.preventDefault(); t.click(); } });
-  function onInput(e) { const t = e.target; if (t.matches('[data-ap="rq"],[data-ap="fq"]')) AP.input(t); else if (t.matches('[data-ap^="yl."]')) AP.yieldInput(t); else if (t.matches('[data-lq]')) LG.input.lq(t); else if (t.matches('[data-code]')) LG.input.code(t); else if (t.matches('[data-aiq]')) LG.input.aiq(t); else if (t.matches('[data-voice]')) LG.input.voice(t); else if (t.matches('[data-hname]')) D.hname = t.value; else if (t.matches('[data-pname]')) LG.input.pname(t); else if (t.matches('[data-note]')) { LG.input.note(t); clearTimeout(onInput.t); onInput.t = setTimeout(() => m.act.note(D.meal.id, D.tags, D.noteText), 400); } else if (t.matches('[data-pbudget]')) { const R = D.range, val = +t.value; D.budget = val >= R.max ? null : val; const out = handle.el.querySelector('[data-out="bud"]'); if (out) out.textContent = D.budget == null ? 'No limit' : '$' + D.budget; clearTimeout(onInput.p); onInput.p = setTimeout(async () => { await planPrep({ keep: true, budget: D.budget }); draw(); }, 200); } }
+  function onInput(e) { const t = e.target; if (t.matches('[data-mo]')) MOA.input(t); else if (t.matches('[data-fdc]')) { if (kv) kv.set('diet.fdcKey', t.value.trim().slice(0, 80)); } else if (t.matches('[data-ap="rq"],[data-ap="fq"]')) AP.input(t); else if (t.matches('[data-ap^="yl."]')) AP.yieldInput(t); else if (t.matches('[data-lq]')) LG.input.lq(t); else if (t.matches('[data-code]')) LG.input.code(t); else if (t.matches('[data-aiq]')) LG.input.aiq(t); else if (t.matches('[data-voice]')) LG.input.voice(t); else if (t.matches('[data-hname]')) D.hname = t.value; else if (t.matches('[data-pname]')) LG.input.pname(t); else if (t.matches('[data-note]')) { LG.input.note(t); clearTimeout(onInput.t); onInput.t = setTimeout(() => m.act.note(D.meal.id, D.tags, D.noteText), 400); } else if (t.matches('[data-pbudget]')) { const R = D.range, val = +t.value; D.budget = val >= R.max ? null : val; const out = handle.el.querySelector('[data-out="bud"]'); if (out) out.textContent = D.budget == null ? 'No limit' : '$' + D.budget; clearTimeout(onInput.p); onInput.p = setTimeout(async () => { await planPrep({ keep: true, budget: D.budget }); draw(); }, 200); } }
   // Enter in a field runs its lookup (no extra tap); photo and label open the camera or file chooser straight away
   document.addEventListener('keydown', (e) => { const t = e.target; if (e.key !== 'Enter' || !handle || !t.matches || !handle.el.contains(t)) return;
     const a = t.matches('[data-code]') ? 'l.lookup' : t.matches('[data-aiq]') ? 'l.dish' : t.matches('[data-voice]') ? 'l.say' : null; if (a) { e.preventDefault(); act[a](''); } });
@@ -219,8 +260,10 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
 
   // the shell router calls this for every route: #diet-recipes and the other app pages open as pages; any other route closes an open page
   async function route(r) {
-    const v = viewOf(r && r.name); routing = true;
-    try { if (v) { if (handle && handle.isPage && name === v) return; forcePage = true; await ensure(); await show(v); forcePage = false; } else if (handle && handle.isPage) { leaving = true; closeSheet(); leaving = false; } } finally { routing = false; forcePage = false; }
+    const door = typeof window !== 'undefined' && window.innerWidth > 700 && r && r.name === 'diet' && !!document.querySelector('.shell[data-app="diet"]');
+    const v = door ? 'dayp' : viewOf(r && r.name), hash = typeof location !== 'undefined' ? location.hash : ''; routing = true;
+    if (v === 'recipes' && hash.includes(recipeImport.LINK_MARK)) { try { history.replaceState(null, '', location.pathname + location.search + '#diet-recipes'); await ensure(); D.imp = { text: hash }; forcePage = true; await show('importer'); await act['x.iread'](); } finally { routing = false; forcePage = false; } return; }
+    try { if (v) { if (handle && handle.isPage && name === v) return; forcePage = true; await ensure(); await show(v); forcePage = false; } else if (handle && handle.isPage) { leaving = true; closeSheet(true); leaving = false; } } finally { routing = false; forcePage = false; }
   }
   // once the widget is drawn and the phone is idle, load the sheets so the first tap does not pay for them
   if (typeof requestIdleCallback === 'function') requestIdleCallback(() => parts().catch(() => {}), { timeout: 5000 });

@@ -284,3 +284,25 @@ Photo/scan reading (needs the `notes.readImage` AI task and a key); file storage
 
 ## Not done (short list)
 Swipe-to-delete; a tick far down a long list can still make a task over 50 ms; NOTES-TAG "Do it" is tested in the UI only for Ask me; the peek is built and tested alone but the shell does not map it yet; Firestore emulator tests; screen-reader pass; `rules-check` full run; blind test set for shelf sorting; `native/ios` items.
+
+## Launch round (2026-12-22): what was added
+| Plan | Feature | Where | Files | Limits |
+|---|---|---|---|---|
+| N-10 | Mic on the widget jot, the New sheet and the add box | mic button | `device.js`, `acts3.js` | Browser speech; else record and `voiceTranscribe` when that helper is on. Words land in the box; the person adds them |
+| N-12 | Voice note | sheet "Voice note" | `sheets4.js`, `device.js` | Sound stays in IndexedDB on the phone that made it (server `storagePut` takes no audio types) |
+| N-21 | Shared text, link, recipe | sheet "Shared to Notes" (`?noteshare=1&title&text&url`) | `register.js`, `share-sw.js` | **Not wired**: the manifest's one share target is Grocery's; patch in the review folder needs the CEO |
+| N-22 | Remind me at a place | sheet | `places.js`, `engines/notes/smart.js` | Only while the app is open; in-app toast |
+| N-23 | Draw and handwrite with Undo/Redo | sheet | `sheets4.js`, `acts3.js` | Strokes saved on the record (capped), no handwriting-to-text without AI |
+| N-26 | Suggestions while typing | add box chips; browser list on the widget | `engine-extras.js` (was broken: returned nothing) | Own history only |
+| N-06 / N-25 | Pack for a trip; add from a recipe | New sheet; note sheet | `engine-more.js`, `features/integration/ports.js` | |
+| N-09 / N-24 | Ticked to Grocery stock; assigned items in Up next | note sheet; To-Do Up next | `ports.js`, `needs.js` | |
+| N-14 | Group members, roles, remove, look-only invite, preview before joining | Sharing sheet | `sheets2.js`, `hub-core.js`, `engine.js` | |
+| — | Item photo (small, on the record), price, running total | item tools | `smart.js`, `sheets4.js` | |
+| — | Text read from attached photos and scans (searchable) | attach | `acts.js`, `search.js` | Needs the AI key; typed (not scanned) PDFs are not read |
+| — | "Linked from" and "Mentioned in" inside a note | note sheet | `engine-more.js` | |
+AI tools (N-11, N-13 attachments, N-16) stay off without keys and say so ("AI off").
+
+## Laptop page (701 px and wider, design/laptop-pages-a.html, notes-*)
+`laptop-hook.js` claims the `#notes` route; `laptop.js` + `notes-lap.css` load when it opens. The open list or note is a "pane" drawn by `live.js`
+(same ticking, editing, dragging and Undo as the sheet); other sheets sit on the right. Test: `node features/notes/test/laptop.js` (SHOTS=folder).
+Release build with emulators (A10, A11, and the page beside the sidebar): `features/notes/test/offline.js`.

@@ -22,7 +22,11 @@ test('the banner is set per look, shows the greeting with the name, and escapes 
   assert.ok(!bannerHTML({ ...o, look: 'almanac' }).includes('top-tools'));                                    // tools live in the top bar, not the masthead
   const evil = bannerHTML({ ...o, look: 'precision', name: '<img onerror=x>' }); assert.ok(!evil.includes('<img'));
   assert.match(bannerHTML({ ...o, look: 'precision', big: true }), /panel\.toggle/); assert.ok(!bannerHTML({ ...o, look: 'precision' }).includes('panel.toggle'));
-  for (const a of ['lay.edit', 'banner.menu', 'person.menu']) assert.ok(bannerHTML({ ...o, look: 'precision' }).includes(a), a);
+  for (const a of ['lay.edit', 'banner.menu']) assert.ok(bannerHTML({ ...o, look: 'precision' }).includes(a), a);
+  for (const look of ['precision', 'almanac', 'daylight']) assert.ok(!/class="avatar|p-sum|class="sum"|class="mood|p-mood/.test(bannerHTML({ ...o, look })), look);      // no double information
+  const all = new Set(['schedule', 'todo', 'diet', 'water', 'training']);
+  assert.ok(!bannerHTML({ ...o, look: 'daylight', shown: all }).includes('c-rings')); assert.ok(!bannerHTML({ ...o, look: 'precision', shown: all, paged: false }).includes('thr-w'));
+  assert.equal(ringsHTML(132, all), ''); assert.equal((ringsHTML(132, new Set(['diet'])).match(/<circle/g) || []).length, 3);
 });
 test('Now and day rings: no invented personal data', () => {
   assert.match(nowHTML({ minutes: 460 }), /Now · 7:40/); assert.equal((ringsHTML().match(/<circle/g) || []).length, 4);

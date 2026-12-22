@@ -26,7 +26,7 @@ export function createMore(c) {
   c.shareMilestone = async (rec, was) => {
     const p = circlesPort(), now = MS.milestoneOf(rec), prev = MS.milestoneOf({ milestone: was });
     try { if (prev && (!now || now.circleId !== prev.circleId) && p && p.unshare) await p.unshare(prev.circleId, { kind: 'events', id: rec.id }); } catch { /* the circle layer will catch up */ }
-    if (!now) return null; if (!p || !p.share) return { note: tr('Circles are not set up yet, so it is saved for you only'), kept: 'me' };
+    if (!now) return null; if (!p || !p.share) return { note: tr('Circles are not set up yet, so only you see it'), kept: 'me' };
     let r; try { r = await p.share(now.circleId, { kind: 'events', id: rec.id }); } catch { r = { error: 'down' }; }
     if (r && r.error) return { note: MS.failText(r), kept: 'me', error: r.error };
     emit('milestone.shared', { ref: rec.id, circle: now.circleId }); return { note: tr('Shared with {name}', { name: now.name || tr('the circle') }), kept: 'circle' };
@@ -55,12 +55,14 @@ export function createMore(c) {
   async function range(from, to, o = {}) {
     to = cap(from, to); if (from < S.since) await loadBack(from); const tz = c.tz(), out = [], mine = me(), pid = partnerId();
     const lo = addDays(from, -1), hi = addDays(to, 1), near = (e) => e.repeat || (e.start.date <= hi && ((e.end && e.end.date) || e.start.date) >= lo);     // a cheap test first: most of 5 years of events are nowhere near the window (a zone can shift a day, hence the day either side)
-    for (const e of S.events) if (!e.deleted && near(e)) out.push(...expandItems(e, from, to, { me: mine, partner: pid, tz }));
-    if (!o.own && pid) for (const e of S.partner) if (!e.deleted && near(e)) out.push(...expandItems(e, from, to, { me: mine, partner: pid, tz }));
+    // Gathering years of events and weeks of routines is handed back to the screen every few milliseconds, so a tap is never stuck behind it.
+    let since = performance.now(); const pace = async () => { if (performance.now() - since < 8) return; await new Promise((r) => setTimeout(r, 0)); since = performance.now(); };
+    const all = S.events.slice().concat(!o.own && pid ? S.partner : []);
+    for (let n = 0; n < all.length; n++) { const e = all[n]; if (!e.deleted && near(e)) out.push(...expandItems(e, from, to, { me: mine, partner: pid, tz })); if (n % 64 === 63) await pace(); }
     out.push(...occItems(from, to)); if (!o.own) out.push(...await circleItems(from, to));
-    const tasks = ports.tasks && ports.tasks.list ? await ports.tasks.list() : []; out.push(...SRC.taskItems(tasks, 'me').filter((i) => i.date >= from && i.date <= to));
-    if (!o.own && ports.chores && ports.chores.list) out.push(...SRC.choreItems(await ports.chores.list(), today()).filter((i) => i.date >= from && i.date <= to));
-    if (ports.routine && ports.routine.blocks) for (let k = from; k <= to; k = addDays(k, 1)) out.push(...SRC.linkTasks(SRC.routineItems(await ports.routine.blocks(k), k, 'me'), tasks));
+    const tasks = !o.lite && ports.tasks && ports.tasks.list ? await ports.tasks.list() : []; out.push(...SRC.taskItems(tasks, 'me').filter((i) => i.date >= from && i.date <= to));
+    if (!o.lite && !o.own && ports.chores && ports.chores.list) out.push(...SRC.choreItems(await ports.chores.list(), today()).filter((i) => i.date >= from && i.date <= to));
+    if (!o.lite && ports.routine && ports.routine.blocks) for (let k = from; k <= to; k = addDays(k, 1)) { out.push(...SRC.linkTasks(SRC.routineItems(await ports.routine.blocks(k), k, 'me'), tasks)); await pace(); }
     if (!o.own && ports.deadlines && ports.deadlines.list) out.push(...SRC.deadlineItems(await ports.deadlines.list(from, to)));
     for (const cal of S.settings.calendars) { if (cal.on === false) continue; if (cal.kind === 'holiday') out.push(...SRC.holidayItems((await holidays(cal.country, +from.slice(0, 4))).concat(+to.slice(0, 4) !== +from.slice(0, 4) ? await holidays(cal.country, +to.slice(0, 4)) : []).filter((h) => h.date >= from && h.date <= to), cal.id)); else if (cal.kind === 'feed') out.push(...feedItems(cal, await kvGet('cal.feed.' + cal.id, null), from, to, { tz })); }
     for (const b of S.settings.filters.show.busy ? await busyRange(from, to) : []) out.push(b);

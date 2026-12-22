@@ -27,7 +27,7 @@ export function rowOf(t, ctx) {
   return { id: t.id, n: t.title, due: offOf(today, t.due), time: t.dueTime || '', list: listName(t.listId), listId: t.listId, tags: t.tags || [], pri: t.priority || 0, rep: t.repeat ? describeRepeat(t.repeat) : '', repRule: t.repeat || null,
     link: t.link || '', notes: t.notes || '', subs: (t.subtasks || []).map((s) => ({ id: s.id, n: s.title, d: !!s.done })), deps: (t.dependsOn || []).filter((id) => byId(id)), blocks: (t.blockRefs || []).map((b) => b.label || String(b)),
     who, whoName: who === 'to' ? nameOf(other) : who === 'from' ? nameOf(t.givenBy) : '', done: !!t.done, by, at: t.done && t.doneAt ? hhmm(t.doneAt) : '', est: t.est || 0, comments: t.comments || [], attachments: t.attachments || [], focusMin: t.focusMin || 0,
-    snoozed: !!(t.snoozedUntil && t.snoozedUntil.date >= today), shared: t.owner === null, remind: t.remindMinutes, raw: t };
+    snoozed: !!(t.snoozedUntil && t.snoozedUntil.date >= today), shared: t.owner === null, remind: t.remindMinutes, place: t.place || null, raw: t };
 }
 export function viewOf(engine, ui, extra = {}) {
   const today = engine.ctx().today, nowMin = engine.ctx().nowMin, me = engine.ctx().me, people = engine.ctx().people || [], partner = extra.partner !== undefined ? extra.partner : (people.find((p) => p.id !== me) || null);

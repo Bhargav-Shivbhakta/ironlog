@@ -1,6 +1,8 @@
 // Browser stand-ins for sign-in, the household and purchases, so a door runs offline before Firebase is wired (the real adapters are
 // core/identity/firebase-adapters.js). Same shapes as core/identity/fakes.js (which needs node:crypto and so is node-only).
 // Made-up people only: Alex and Sam. PLACEHOLDER: replaced by Firebase Auth + the household functions.
+// ?partneredit=0: the other person started the household and only lets this one look (what the screens then offer)
+const looks = () => /[?&]partneredit=0/.test(globalThis.location?.search || '');
 export function devIdentityBackends({ me = { displayName: 'Alex', color: 'blue' }, partner = { displayName: 'Sam', color: 'green' } } = {}) {
   const user = { uid: 'dev-me', claims: {} };
   let hid = 'dev-home', name = 'Home', code = '', profile = { ...me }, members = [{ uid: 'dev-me', ...me }, { uid: 'dev-partner', ...partner }];
@@ -20,7 +22,7 @@ export function devIdentityBackends({ me = { displayName: 'Alex', color: 'blue' 
     return {};
   } };
   const store = { system: {
-    getDoc: async (p) => (p.startsWith('households/') ? { name } : null),
+    getDoc: async (p) => (p.startsWith('households/') ? { name, createdBy: looks() ? 'dev-partner' : 'dev-me' } : null),
     watchDoc(p, cb) { watchers.profile.add(cb); queueMicrotask(() => cb({ ...profile, householdId: hid })); return () => watchers.profile.delete(cb); },
     watchMembers(h, cb) { watchers.members.add(cb); queueMicrotask(() => cb(members.map((m) => ({ ...m })))); return () => watchers.members.delete(cb); },
     setProfile: async (f) => { profile = { ...profile, ...f }; members = members.map((m) => (m.uid === 'dev-me' ? { ...m, ...f } : m)); tell(); },
@@ -29,6 +31,7 @@ export function devIdentityBackends({ me = { displayName: 'Alex', color: 'blue' 
 }
 import { layoutKey } from '../features/today/layout-model.js';
 import { createDevStore } from '../features/integration/dev-store.js';
+import { householdShareKey } from '../data/sharing-levels.js';
 
 // development only: a few made-up records for Sam, so Switch person shows a different day
 export async function seedPartner(store, today, createHubCore, core) {
@@ -36,25 +39,27 @@ export async function seedPartner(store, today, createHubCore, core) {
   const [{ viewStore }, { createBus }] = await Promise.all([import('../features/today/settings-switch.js'), import('../core/bus/bus.js')]);
   for (const [id, title, dueTime] of [['sam-1', 'Return the library books', '17:30'], ['sam-2', 'Book the dentist', null]]) await store.create('tasks', { title, due: today, dueTime, done: false, priority: 0 }, { id, ...o });
   const day = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(today + 'T12:00:00Z').getUTCDay()];
-  await (await createHubCore({ ...core, me: 'sam', store: viewStore(store, 'sam'), bus: createBus({ strict: false }) }).engine('schedule')).saveWeek({ [day]: { blocks: [['sam-b1', 'Morning run', '06:30', '07:15'], ['sam-b2', 'Work', '09:00', '17:00'], ['sam-b3', 'Dinner', '19:00', '20:00']].map(([id, name, start, end]) => ({ id, name, title: name, start, end })) } });
+  await (await createHubCore({ ...core, me: 'sam', store: viewStore(store, 'sam'), bus: createBus({ strict: false }) }).engine('schedule')).saveWeek({ [day]: { blocks: [['sam-b1', 'Morning run', '06:30', '07:15'], ['sam-b2', 'Work', '09:00', '17:00'], ['sam-b3', 'Dinner', '19:00', '20:00']].map(([id, activity, start, end]) => ({ id, activity, start, end })) } });
 }
 
 // The whole development backend (doors/backends.js, mode 'dev').
 export function devBackends({ bus }) {
   // the dev people may see and change each other's records (the made-up household granted edit), so Switch person can be tried
-  const { store, backend } = createDevStore({ bus, permit: () => true, historyEntry: (e) => ({ ...e }) }), parts = devIdentityBackends();
-  // ?partneredit=0: the partner only lets the other one look (what the screens then offer)
-  const levelOf = () => (/[?&]partneredit=0/.test(globalThis.location?.search || '') ? 'view' : 'edit');
-  return { mode: 'dev', identityParts: parts, dataStore: store, call: undefined, plug: () => {}, levelOf, devSeed: true };
+  let seeding = false;       // the made-up records go in whatever the sharing says
+  const { store, backend } = createDevStore({ bus, permit: () => true, historyEntry: (e) => ({ ...e }), household: (kind, id) => seeding || !looks() || !householdShareKey(kind, id) }), parts = devIdentityBackends();
+  const levelOf = () => (looks() ? 'view' : 'edit');
+  return { mode: 'dev', identityParts: parts, dataStore: store, call: undefined, plug: () => {}, levelOf, devSeed: true, seeding: (v) => { seeding = v; } };
 }
 
 // development only: the made-up household's records
 export async function seedDev({ bk, bus, viewing, createHubCore, createBus, core, today, win }) {
   const s = await import('../features/integration/seed.js');
+  bk.seeding(true);
   await s.seedHub(createHubCore({ ...core, store: bk.dataStore, bus: viewing ? createBus({ strict: false }) : bus }), { training: true });
   await seedPartner(bk.dataStore, today, createHubCore, core);
   // the made-up partner switched on "Let Alex change my colour"
   if (!/[?&]partneredit=0/.test(win.location.search)) await bk.dataStore.create('settings', { color: '#1f7a44', partnerMay: true }, { id: 'colour-dev-partner', owner: null });
+  bk.seeding(false);
 }
 
 // Development and test hook (not a feature): ?widgets=training:L,water:S puts those widgets first on every size class of this device.

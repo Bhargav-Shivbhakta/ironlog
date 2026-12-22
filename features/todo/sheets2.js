@@ -25,9 +25,9 @@ export function cantdo(V, S) {
 }
 export function capture(V, S) {
   const P = S.preview || [], ai = V.status.ai;
-  return { t: 'Paste or say a list', b: note('One task per line. You check them first.')
+  return { t: 'Paste or say a list', b: note('One task per line, or a whole email. You check them first.')
     + `<textarea class="input" data-in="td.cap.text" rows="5" placeholder="Call the plumber Thursday, buy rice, ask Sam about the parcel" aria-label="A list of tasks" maxlength="4000">${esc(S.text || '')}</textarea>`
-    + `<div class="chips">${btn('td.cap.go', 'Check them', 'btn--primary btn--s', 'list-checks')}${V.status.voice ? btn('td.cap.say', 'Say it', 'btn--secondary btn--s', 'mic') : ''}${ai ? btn('td.cap.ai', 'Split better', 'btn--secondary btn--s', 'sparkles') : ''}</div>`
+    + `<div class="chips">${btn('td.cap.go', 'Check them', 'btn--primary btn--s', 'list-checks')}${V.status.voice ? btn('td.cap.say', 'Say it', 'btn--secondary btn--s', 'mic') : ''}${ai ? btn('td.cap.ai', 'Split better', 'btn--secondary btn--s', 'sparkles') : btn('td.sheet|settings', 'AI is off', 'btn--plain btn--s', 'sparkles')}</div>`
     + (S.msg ? `<div class="notice">${ic('info')}<div class="notice-text"><p>${esc(S.msg)}</p></div></div>` : '')
     + (P.length ? sg('Tasks', `<div class="inlist">${P.map((p, i) => `<div class="wl"><span class="t"><span class="tt">${esc(p.task.title)}</span><small style="display:block;color:var(--color-ink-2);font-size:13px">${p.chips.map((c) => esc(c.label)).join(' · ') || 'No day'}</small></span><button type="button" class="icon-btn" data-act="td.cap.rm|${i}" aria-label="Remove ${esc(p.task.title)}">${ic('x')}</button></div>`).join('')}</div>`, String(P.length)) : ''),
     f: P.length ? `<button type="button" class="btn btn--neutral" data-act="td.sheet.close">Cancel</button><button type="button" class="btn btn--primary" data-act="td.cap.add">${ic('plus')}Add ${P.length === 1 ? 'task' : 'all ' + P.length}</button>` : '' };

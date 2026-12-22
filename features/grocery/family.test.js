@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { readIncoming } from './family-url.js';
 import { fields, obj, createRestLinks } from './family-rest.js';
 import { budgetSplitFor } from './family-wire.js';
+import { cents } from '../../engines/grocery/family.js';
 import { ROUTES } from '../../core/router/routes.js';
 import { parseHash } from '../../core/router/router.js';
 
@@ -41,4 +42,14 @@ test('split: the logged trip is taken out, each payer’s money is shared equall
   const r = await budgetSplitFor(async () => engine)({ total: 10.01, people: [{ id: 'a', paid: 10.01 }, { id: 'b', paid: 0 }] }, { date: '2026-12-17' });
   assert.deepEqual(gone, ['old']); assert.equal(added.length, 1); assert.equal(added[0].who, 'a'); assert.equal(Math.round((added[0].shares.a + added[0].shares.b) * 100), 1001);
   await r.undo(); assert.equal(added.length, 0); assert.equal(gone.length, 0);
+});
+
+test('five people, uneven percentages: the parts add up to the cent and Budget gets all five', async () => {
+  assert.deepEqual(cents(1001, [1, 1, 1, 1, 1]), [201, 200, 200, 200, 200]);
+  assert.deepEqual(cents(10000, [40, 25, 15, 10, 10]), [4000, 2500, 1500, 1000, 1000]);
+  const added = [], engine = { book: async () => ({ personal: {}, shared: { categories: [{ id: 'c', name: 'Groceries' }] } }), put: async () => {}, addTxn: async (t) => { added.push(t); return { ok: true, undo: async () => {} }; } };
+  const people = ['a', 'b', 'c', 'd', 'e'].map((id, i) => ({ id, paid: i === 0 ? 99.99 : 0, pct: [40, 25, 15, 10, 10][i] }));
+  await budgetSplitFor(async () => engine)({ total: 99.99, people }, { date: '2026-12-17' });
+  assert.equal(added.length, 1); assert.deepEqual(Object.keys(added[0].shares), ['a', 'b', 'c', 'd', 'e']);
+  assert.equal(Math.round(Object.values(added[0].shares).reduce((s, v) => s + v * 100, 0)), 9999); assert.ok(Math.abs(added[0].shares.a - 40) <= 0.01);
 });

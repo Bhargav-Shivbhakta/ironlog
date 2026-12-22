@@ -29,3 +29,16 @@ Not verified from their own pages in this pass. They also write to Apple Health 
 ## Duplicates
 
 If Apple Watch and Garmin both record the same night or walk, Health keeps both. Sleep: we merge by time so it is counted once. Steps: HealthKit's statistics already pick one source per time slice. Workouts: two apps recording the same session gives two workouts (different UUIDs); not de-duplicated by overlap in v1. Keep one device as the recorder, or accept two entries.
+
+## Diet and wearables: notes, nothing built (LAUNCH A15, 2026-12-22)
+
+A web page cannot read Apple Health or talk to a watch, so all of this belongs to the iPhone shell.
+
+| Direction | What | Apple Health types | Notes |
+|---|---|---|---|
+| Write | Each eaten meal | `dietaryEnergyConsumed`, `dietaryProtein`, `dietaryCarbohydrates`, `dietaryFatTotal`, `dietaryFiber`, saved together as one `HKCorrelation` of type food | Tag with the diary entry id so an edit or Undo replaces or removes the same sample. A nutrient a food does not list is left out, never written as 0 |
+| Write | Vitamins and minerals | `dietaryVitaminA`, `dietaryCalcium`, `dietaryIron` and the rest of the list in `engines/diet/micros.js` | Same rule: only listed values |
+| Read | Weight, active energy | `bodyMass`, `activeEnergyBurned` | For the weekly check; check `bridge/health-core.js` for what is already mapped before adding |
+| Both | Fasting, medicines | none planned | Stay in the app's owner-only `goals/prefs` |
+
+Garmin: there is no direct Garmin link. Garmin Connect writes to Apple Health (table above), so weight and active energy arrive that way. A direct Garmin Health API needs a business agreement with Garmin and a server; not planned. A watch app (quick log, fasting timer on the wrist) would be a separate watchOS target.

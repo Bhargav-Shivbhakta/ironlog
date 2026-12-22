@@ -97,3 +97,23 @@
 [data-app="skin"] .d-cur{background:var(--color-accent-soft);box-shadow:inset 4px 0 0 var(--color-graphic)}
 [data-app="skin"] .d-now{font-size:var(--type-footnote-size);font-weight:700;color:var(--color-accent-ink);margin-right:var(--space-1)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* camera, face guide, AI crop preview, and the printed clinician summary */
+.sk-video{width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--color-surface-2,#111);border-radius:var(--radius-l,16px)}
+.sk-guide{position:relative;width:100%;max-width:360px;justify-self:center}
+.sk-guide .sk-video{transform:scaleX(-1);display:block}
+.sk-guide svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sk-guide ellipse{fill:none;stroke:#fff;stroke-width:3;vector-effect:non-scaling-stroke;stroke-dasharray:8 6;filter:drop-shadow(0 0 3px rgba(0,0,0,.8))}
+.sk-crop{margin:0;display:grid;gap:var(--space-2);justify-items:center}
+.sk-crop img{max-width:min(240px,100%);border-radius:var(--radius-l,16px);border:1px solid var(--color-line-strong)}
+.sk-crop figcaption{color:var(--color-ink-2);font-size:var(--type-footnote-size)}
+.sk-print{display:none}
+@media print{
+  body.sk-printing>*:not(.sk-print){display:none!important}
+  body.sk-printing{background:#fff}
+  body.sk-printing .sk-print{display:block;color:#000;font:12pt/1.4 system-ui,sans-serif}
+  .sk-print figure{display:inline-block;margin:0 8pt 8pt 0;break-inside:avoid}
+  .sk-print img{width:220px}
+}
+[data-app="skin"] .chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+.sheet .sk-namerow{flex-wrap:wrap}
+.sheet .sk-namerow .input{min-width:min(100%,14em)}

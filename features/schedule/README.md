@@ -137,3 +137,8 @@ Week view
 | Share with partner (in the edit form) | "Lists and sharing in To-Do" (owned by To-Do) |
 | Move to the next day | "Move to tomorrow", or pick any of the 7 days |
 | Delete | Delete (Undo) |
+
+## Launch round 2026-12-22
+- **Laptop pages** (design/laptop-pages-a.html): `laptop.js` + `features/pages-a.{js,css}`; routes `#schedule-today|week|routine|insights`; the phone keeps the widget. Not built: the Mine / partner switch in the header (switching person is the sidebar's). Check: `node features/budget/laptop-check.js`.
+- **More** menu: Calendars (Google and Outlook sync through the Calendar engine; needs the server keys), Plan my tasks (`engines/schedule/autoplan.js`, one Undo), Reminders (queued for today and tomorrow when Schedule is opened; quiet hours 22:30 to 07:00).
+- Synced all-day events are not shown in Schedule. Live Activities and widgets: see `native/ios/README.md`.

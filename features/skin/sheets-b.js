@@ -2,6 +2,7 @@
 // one photo, settings (outside services, which are off until a key exists). Each returns {t, sub, b, f}.
 import { ic, esc, btn, seg, plural } from './html.js';
 import { prodLine } from './widget-views.js';
+import { addMore, productMore, dbConsent } from './sheets-c.js';
 import { NOTICE } from '../../engines/skin/notice.js';
 import { addMonths, endDate } from '../../engines/skin/expiry.js';
 import { SHARING } from '../../engines/skin/photos.js';
@@ -13,20 +14,20 @@ const nice = (k) => { if (!k) return '—'; const [y, m, d] = k.split('-').map(N
 export function add(m, D, app) {
   const d = app.A.draft, c = app.A.clash, end = endDate({ opened: d.opened, paoMonths: d.pao });
   const slots = m.secs().map((s) => [s.slot, s.name]);
-  const clash = c && c.warnings.length ? c.warnings.slice(0, 3).map((w) => w.level === 'fine' ? `<p class="d-line">${ic('check', 'icon--s')}<span>${esc(w.say)}</span></p>` :
+  const clash = c && c.warnings.length ? c.warnings.slice(0, 3).map((w) => w.level === 'reacted' ? `<div class="notice d-warn" role="status">${ic('triangle-alert')}<div class="notice-text"><p class="notice-title">${esc(w.say)}</p><p>${esc(w.why)}</p></div></div>` : w.level === 'fine' ? `<p class="d-line">${ic('check', 'icon--s')}<span>${esc(w.say)}</span></p>` :
     `<div class="notice d-warn" role="status">${ic('triangle-alert')}<div class="notice-text"><p class="notice-title">${esc(w.level === 'rx' ? w.say : (w.name ? (w.level === 'separate' ? 'Not the same night as ' + w.name : 'Go slowly with ' + w.name) : w.say))}</p>${w.level === 'rx' ? '' : `<p>${esc(w.why)}</p>`}<p class="basis">${ic('info', 'icon--s')}<span>Draft. ${esc(NOTICE.general)}</span></p>` +
     (c.freeDay && w.level === 'separate' ? `<p>Try ${esc(c.freeDay.weekday)}. It is free.</p><div class="d-act"><button type="button" class="btn btn--secondary btn--s" data-act="k.dfreq">${ic('calendar-days', 'icon--s')}<span>Use ${esc(c.freeDay.weekday)}</span></button></div>` : '') + '</div></div>').join('') : '';
   return { t: 'Add a product', sub: 'Name, size and when it ends',
-    b: `<div class="sgroup"><h4><label for="sk-pn">Name</label></h4><div class="wrow"><input class="input grow" id="sk-pn" data-chg="dset|name" value="${esc(d.name)}" autocomplete="off" placeholder="For example: Barrier moisturiser"><button type="button" class="btn btn--secondary btn--s" data-act="k.scan">${ic('scan-barcode', 'icon--s')}<span>Scan the barcode</span></button></div></div>` +
-    clash + `<div class="sgroup"><h4>Used in</h4>${seg('dset|mySlot', slots, d.mySlot, 'Used in', 'seg--fill')}</div>` +
+    b: `<div class="sgroup"><h4><label for="sk-pn">Name</label></h4><div class="wrow sk-namerow"><input class="input grow" id="sk-pn" data-chg="dset|name" value="${esc(d.name)}" autocomplete="off" placeholder="For example: Barrier moisturiser"><button type="button" class="btn btn--secondary btn--s" data-act="k.scanopen|one">${ic('scan-barcode', 'icon--s')}<span>Scan the barcode</span></button></div></div>` +
+    addMore(m, D, app) + clash + `<div class="sgroup"><h4>Used in</h4>${seg('dset|mySlot', slots, d.mySlot, 'Used in', 'seg--fill')}</div>` +
     `<div class="sgroup"><h4><label for="sk-ps">Size</label></h4><input class="input" id="sk-ps" data-chg="dset|size" value="${esc(d.size)}" placeholder="50 ml"></div>` +
     `<div class="sgroup"><h4>Expiry</h4><div class="kv" style="--n:3"><div><small>Opened</small><b class="kv-t">${esc(nice(d.opened))}</b></div><div><small>Good for</small><b class="kv-t">${d.pao} months</b></div><div><small>Ends</small><b class="kv-t">${esc(nice(end))}</b></div></div><div class="wrow"><span class="grow prose-2">Months after opening (on the jar)</span><div class="stepper" role="group" aria-label="Months after opening"><button type="button" data-act="k.dset|pao|${Math.max(1, d.pao - 1)}" aria-label="One month fewer">${ic('minus', 'icon--s')}</button><output>${d.pao}</output><button type="button" data-act="k.dset|pao|${d.pao + 1}" aria-label="One month more">${ic('plus', 'icon--s')}</button></div></div><label class="toggle-row"><span>Remind me 30 days before</span><input type="checkbox" class="toggle" role="switch" data-chg="dset|remind"${d.remind ? ' checked' : ''}></label></div>` +
     `<p class="prose-2">${esc(NOTICE.patch)}</p><p class="prose-2">${esc(NOTICE.notDoctor)}</p>`,
     f: `<button type="button" class="btn btn--primary btn--block" data-act="k.dsave">${ic('plus', 'icon--s')}<span>Add product</span></button>` };
 }
-export function product(m, D) {
+export function product(m, D, app) {
   const p = m.prodOf(D.product); if (!p) return { t: 'Product', b: '<p class="prose">This product is gone.</p>' };
-  return { t: esc(p.name), sub: esc(p.expiry.label || ''), b: `<div class="sbox" style="padding:12px 14px">${prodLine(m, p)}</div><div class="kv" style="--n:3"><div><small>Opened</small><b class="kv-t">${esc(nice(p.opened))}</b></div><div><small>Ends</small><b class="kv-t">${esc(nice(p.expiry.end))}</b></div><div><small>Refills</small><b class="kv-t">${p.refills || 0}</b></div></div>` + (p.costPerUse != null ? `<p class="prose-2">About ${p.costPerUse} per use.</p>` : '') + stockForm(p),
+  return { t: esc(p.name), sub: esc(p.expiry.label || ''), b: `<div class="sbox" style="padding:12px 14px">${prodLine(m, p)}</div><div class="kv" style="--n:3"><div><small>Opened</small><b class="kv-t">${esc(nice(p.opened))}</b></div><div><small>Ends</small><b class="kv-t">${esc(nice(p.expiry.end))}</b></div><div><small>Refills</small><b class="kv-t">${p.refills || 0}</b></div></div>` + (p.costPerUse != null ? `<p class="prose-2">About ${p.costPerUse} per use.</p>` : '') + stockForm(p) + productMore(m, D, app),
     f: `<div class="btnrow">${btn('refill|' + p.id, 'Refilled', 'btn--neutral', 'refresh-cw')}${btn('remove|' + p.id, 'Remove', 'btn--neutral', 'trash-2', ' data-confirm="1"')}</div>` };
 }
 // the live app's "Edit size" and "amount left": counted in uses, one Save, one Undo
@@ -77,5 +78,7 @@ export function settings(m, D, app) {
     b: `<div class="sgroup"><h4>Outside services</h4><ul class="list">${(svc.length ? svc : FEATURES.map((f) => ({ ...f, on: false, available: false }))).map((f) => `<li><label class="row d-togrow"><span class="row-text"><span class="row-title">${esc(f.title)}</span><span class="row-sub">${esc(f.available ? f.line : 'Needs a key on the server first. ' + f.line)}</span></span><input type="checkbox" class="toggle" role="switch" data-chg="svc|${esc(f.key)}"${f.on ? ' checked' : ''}${f.available ? '' : ' disabled'} aria-label="${esc(f.title)}"></label></li>`).join('')}</ul></div>` +
     `<div class="sgroup"><h4>Privacy</h4><label class="toggle-row"><span>Cycle link<small class="wsub" style="display:block">${esc(CONSENT_TEXT)}</small></span><input type="checkbox" class="toggle" role="switch" data-chg="cycle"${app.A.settings && app.A.settings.cycle ? ' checked' : ''}></label><h4>Partner sees</h4>${seg('plevel', [['none', 'Nothing'], ['streak', 'Streak'], ['routine', 'Routine']], (app.A.settings && app.A.settings.partnerLevel) || 'none', 'What your partner sees', 'seg--fill')}<p class="prose-2">Photos, check-ins and notes are never shared.</p></div>` +
     `<div class="sgroup"><h4>Programme</h4><button type="button" class="btn btn--secondary btn--block" data-act="k.sheet|milestones">${ic('calendar-days', 'icon--s')}<span>Start date and milestones</span></button></div>` +
+    `<div class="sgroup"><h4>Product search</h4>${dbConsent(!!(app.A.settings && app.A.settings.productDb))}</div>` +
+    `<div class="sgroup"><h4>More</h4><div class="d-two">${btn('sheet|buddy', 'Routine buddy', 'btn--secondary', 'users')}${btn('sheet|share', 'Share with a clinician', 'btn--secondary', 'link')}${btn('sheet|wish', 'Wishlist', 'btn--secondary', 'star')}${btn('scanopen|shelf', 'Scan my shelf', 'btn--secondary', 'scan-barcode')}</div></div>` +
     `<div class="sgroup"><h4>Your data</h4><div class="d-two"><button type="button" class="btn btn--secondary" data-act="k.export">${ic('download', 'icon--s')}<span>Export backup</span></button><label class="btn btn--secondary" for="sk-imp-f">${ic('upload', 'icon--s')}<span>Import backup</span></label><input id="sk-imp-f" class="sr-only" type="file" accept="application/json" data-chg="import"></div></div><p class="prose-2">${esc(NOTICE.notDoctor)} ${esc(NOTICE.general)}</p>` };
 }

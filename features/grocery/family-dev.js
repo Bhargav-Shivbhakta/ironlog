@@ -15,7 +15,7 @@ const html = document.documentElement; watchSize(html, window);
 const q = new URLSearchParams(location.search), mode = q.get('mode'); if (q.get('theme') === 'dark') html.dataset.theme = 'dark';
 const today = () => q.get('today') || new Date().toLocaleDateString('en-CA');
 const registry = createRegistry(), host = document.getElementById('app-root');
-const w = await registerGrocery({ registry, today, router: { go: (n) => { window.__route = n; } }, dev: { hour: () => 18 } });
+const w = await registerGrocery({ registry, today, router: { go: (n) => { window.__route = n; } }, dev: { hour: () => 18, ...(q.get('fake') ? { call: (await import('./dev.js')).devCall } : {}) } });
 const g = w.dev.engine, long = (s) => (mode === 'long' ? 'Extraordinarily-unreasonably-long ' + s + ' with a much longer description' : s);
 const people = () => [{ id: 'alex', name: long('Alex') }, { id: 'sam', name: long('Sam') }, { id: 'mia', name: 'Mia', child: true }];
 const links = memoryLinks(), tasks = [], spend = [], reminders = [];

@@ -1,6 +1,7 @@
 // The app shell for one door: draws the chrome and the current route, routes every [data-act] click, owns toast and the
 // quick-add / paywall sheets. Today's own behaviour is in features/today/today.js; other screens are in views.js.
-import { shellHTML, APPS } from './chrome.js';
+import { shellHTML, APPS, GROUPS } from './chrome.js';
+import { titled } from '../core/brand.js';
 import { paintSkies } from './today/sky.js';
 import { landingView } from './views.js';
 import * as prefs from './today/prefs-store.js';
@@ -33,6 +34,13 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     wait();
   };
   const nameOf = () => identity.me()?.displayName || 'there';
+  // the sidebar's groups are the Apps screen's own categories (HUB-040…043), hidden apps left out; the profile row names the household
+  const groups = () => { const c = prefs.getJSON('apps', null) || {}, hid = c.hidden || [], seen = new Set(), keep = (l) => (Array.isArray(l) ? l : []).filter((k) => APPS[k] && !hid.includes(k) && !seen.has(k) && seen.add(k));
+    return [...(Array.isArray(c.cats) ? c.cats : GROUPS.map(([name, apps]) => ({ name, apps }))), { name: 'Not sorted', apps: Object.keys(APPS) }].map((g) => ({ name: String((g && g.name) || '').slice(0, 24), apps: keep(g && g.apps) })).filter((g) => g.name && g.apps.length); };
+  const meRow = () => { const m = account.me() || {}, p = account.partner()?.displayName; return { name: m.displayName || 'You', sub: p ? 'Home with ' + p : m.email || '' }; };
+  // the navigation's own controls (folding, Search, the profile menu): features/shell.js, loaded after the first screen or with the first use
+  let shellP = null;
+  const nav = () => shellP || (shellP = import('./shell.js').then((m) => { m.connect(navCtx); return m; }));
 
   // ----- the banner, Now and the day rings read what the widgets read -----
   let day = null, dayTimer = 0;
@@ -65,14 +73,14 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   async function draw() {
     const route = router.current() || { name: door.landing }, name = route.name;
     const keep = document.activeElement?.dataset?.act, content = root.querySelector('.content'), scroll = content ? +content.dataset.last || 0 : 0;      // the place kept by the scroll listener below: reading scrollTop would force the whole layout inside this task
-    const base = { route: name, app: name === 'today' || ['apps', 'search', 'settings'].includes(name) ? 'today' : name, title: router.current()?.title || 'Today', owned, name: nameOf(), big: false, panelOn: true };
+    const base = { route: name, app: name === 'today' || ['apps', 'search', 'settings'].includes(name) ? 'today' : name, title: router.current()?.title || 'Today', owned, name: nameOf(), big: false, panelOn: true, groups: groups(), folded: prefs.getJSON('navFold', []), me: meRow() };
     let v = null, html;
     if (name === 'today') {
-      v = await (await ensureToday()).view();
-      html = shellHTML({ ...base, ...v.tools, main: v.main, sky: v.sky, panel: v.panel, paged: v.paged, phoneEditBar: v.phoneEditBar, edit: v.tools.edit });
+      const [t, tb] = await Promise.all([ensureToday(), import('./chrome-tools.js')]); v = await t.view();
+      html = shellHTML({ ...base, ...v.tools, toolsHTML: tb.toolbarHTML({ ...base, ...v.tools }), main: v.main, sky: v.sky, panel: v.panel, paged: v.paged, phoneEditBar: v.phoneEditBar, edit: v.tools.edit });
     } else {
       const partner = identity.partner()?.displayName || '';
-      const main = name === 'apps' ? (await import('./apps-edit.js')).appsView({ owned, saved: prefs.getJSON('apps', null) }) : name === 'search' ? (await import('./search-view.js')).searchView({ q: search }) : name === 'settings' ? (await import('./today/settings.js')).settingsView({ name: account.me()?.displayName || nameOf(), partnerName: account.partner()?.displayName || '', switchOn: !!people?.on, showing: nameOf() })
+      const main = name === 'apps' ? (await import('./apps-edit.js')).appsView({ owned, saved: prefs.getJSON('apps', null) }) : name === 'search' ? (await import('./search-view.js')).pageHTML(search) : name === 'settings' ? (await import('./today/settings.js')).settingsView({ name: account.me()?.displayName || nameOf(), partnerName: account.partner()?.displayName || '', switchOn: !!people?.on, showing: nameOf() })
         : landingView({ app: name, title: base.title, inToday: door.id === 'today', widget: widgetHTML({ id: 'landing-' + name, type: kindOf(name), size: pageSize(kindOf(name)) }, { registry, owned, edit: false, size: pageSize(kindOf(name)) }) });
       const band = (document.documentElement.dataset.look === 'daylight') ? '<div class="sky sky--band" aria-hidden="true"><canvas data-sky="app:today"></canvas><div class="noise"></div></div>' : '';
       html = shellHTML({ ...base, main: band + main });
@@ -81,12 +89,15 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     const kept = root.dataset.snapshot ? new Map([...root.querySelectorAll('.widget[data-id][data-state="ready"]')].map((w) => [w.dataset.id + '|' + w.dataset.size, w.outerHTML])) : null;      // the snapshot's filled widgets
     root.innerHTML = html;
     if (kept) for (const w of root.querySelectorAll('.widget[data-id][data-state="loading"]')) { const old = kept.get(w.dataset.id + '|' + w.dataset.size); if (old) { const t = document.createElement('template'); t.innerHTML = old; w.replaceWith(t.content.firstElementChild); } }     // shown until the fresh body arrives: no flash back to a skeleton
-    document.title = (name === 'today' ? 'Today' : base.title) + ' · Home Hub';
+    document.title = titled(name === 'today' ? 'Today' : base.title);
     if (/data:image/.test(prefs.get('icons', ''))) (await import('./today/settings-prefs.js')).paintIcons(root);       // uploaded pictures as app icons
     document.documentElement.toggleAttribute('data-inapp', !['today', 'apps', 'search', 'settings'].includes(name));      // an app's own screen keeps its own background
     if (!people?.on) root.querySelectorAll('[data-act="person.menu"]').forEach((b) => { b.removeAttribute('aria-haspopup'); if (b.hasAttribute('aria-label')) b.setAttribute('aria-label', 'Account'); });
     root.classList.toggle('has-view', !!people?.viewing);
-    if (people?.viewing) stopGuard = (await import('./view-only.js')).viewScreen(root, people, nameOf(), stopGuard);
+    if (people?.viewing || (people?.canEdit && !(people.canEdit('grocery') && people.canEdit('chores')))) stopGuard = (await import('./view-only.js')).viewScreen(root, people, nameOf(), stopGuard);
+    else if (stopGuard) { stopGuard(); stopGuard = null; }
+    if (name === 'apps') nav().then((m) => m.navCss()).catch(() => {});
+    if (name === 'search') nav().then((m) => m.searchPage(root.querySelector('[data-search-page]'))).catch(() => {});
     if (name === 'apps' && hub) import('./apps-edit.js').then((m) => m.badges(root, hub, owned)).catch(() => {});
     if (name === 'today') {
       fillDay();
@@ -118,6 +129,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     else if (k === 'paywall') withSheets((x) => x.paywall(v));
     else if (k === 'apps.edit') import('./apps-edit.js').then((m) => m.editApps({ owned, redraw: () => render() })).catch(() => notify('That did not open. Try again.'));
     else if (k === 'quick.open') withSheets((x) => x.add());
+    else if (k.startsWith('hn.')) nav().then((m) => m.act(k, v, a)).catch((e) => notify(e?.message || 'That did not open. Try again.'));
     else if (k === 'search.try') { search = v; render().then(() => { const i = root.querySelector('#search-q'); i?.focus(); i?.setSelectionRange(v.length, v.length); }); }
     else if (k === 'retry' || k === 'get') { if (k === 'get') withSheets((x) => x.paywall(v)); }
     else if (k.startsWith('set.')) { if (k === 'set.autoscroll') { prefs.set('autoscroll', a.checked ? '1' : '0'); feed?.follow(); } else if (k === 'set.private') import('./today/privacy.js').then((m) => m.toggle(a.checked, { render, notify }));
@@ -129,15 +141,14 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     else if (today) { if (today.acts[k]) today.acts[k](v, a); }
     else if (!link) ensureToday().then((t) => t.acts[k] && t.acts[k](v, a));       // an action of Today's (sheets, edit, gallery) clicked before Today's code was needed: load it, then run it
   }
-  root.addEventListener('input', (e) => { if (e.target.id === 'search-q') { search = e.target.value; const pos = e.target.selectionStart; render().then(() => { const i = root.querySelector('#search-q'); i?.focus(); i?.setSelectionRange(pos, pos); }); } });
+  root.addEventListener('input', (e) => { if (e.target.id === 'search-q') search = e.target.value; });        // the Search page redraws only its results (features/search-view.js); the words are kept for the next draw
 
-  // the top bar takes the title and the tools once the page has scrolled (long scroll, laptop board, Apps, Settings); the bottom tabs lose their labels while scrolling down
+  // the top bar takes the title and the tools once the page has scrolled (long scroll, laptop board, Apps, Settings)
   root.addEventListener('scroll', (e) => {
     const c = e.target; if (!c.classList || !c.classList.contains('content') || c.classList.contains('content--paged')) return;
-    const sh = c.closest('.shell'), tb = sh.querySelector('.topbar'), y = c.scrollTop, lastY = +(c.dataset.last || 0);
+    const sh = c.closest('.shell'), tb = sh.querySelector('.topbar'), y = c.scrollTop;
     tb.classList.toggle('is-scrolled', y > 60 || sh.classList.contains('edit'));
     sh.classList.toggle('c-scrolled', y > (sh.classList.contains('on-sky') ? 160 : 60) || sh.classList.contains('edit'));
-    if (y > lastY + 4 && y > 120) sh.classList.add('tabs-min'); else if (y < lastY - 4) sh.classList.remove('tabs-min');
     c.dataset.last = y;
   }, true);
   document.addEventListener('keydown', (e) => {                                         // Ctrl / Cmd + Z undoes a layout change in edit mode
@@ -149,6 +160,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   let w = window.innerWidth; window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - w) > 0) { w = window.innerWidth; rerender(); } });
   if (prefs.get('hidePrivate') === '1') import('./today/privacy.js').then((m) => m.setHidden(doc, true)).catch(() => {});
   voice();
-  import('./shell.js').catch(() => {});       // the laptop sidebar's tools and shortcuts, after the first screen
+  const navCtx = { root, router, owned, hub, people, account, identity, notify, act: (k, v, el) => act(k, v, el), sheets: withSheets, signOut, render: () => render(), refresh, nameOf, today: todayKey, search: (q) => { search = q; } };
+  nav().catch(() => {});       // the sidebar's tools and shortcuts, after the first screen
   return { render, get today() { return today; }, ensureToday, notify, destroy() { stopGuard?.(); mo.disconnect(); clearInterval(minute); clearTimeout(dayTimer); today && today.destroy(); } };
 }

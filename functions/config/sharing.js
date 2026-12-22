@@ -28,7 +28,7 @@ const PLAN_KINDS = ['trainingPlan', 'routines', 'events'];          // what a co
 // Shape A: your data stays yours (grants). Shape B: a shared space the circle owns (members + records).
 const APPS = {
   training: { shape: 'A', label: 'Training' }, diet: { shape: 'A', label: 'Diet' }, schedule: { shape: 'A', label: 'Schedule' }, pledge: { shape: 'A', label: 'Pledge' }, clock: { shape: 'A', label: 'Clock' },
-  todo: { shape: 'B', label: 'To-Do' }, notes: { shape: 'B', label: 'Notes' }, calendar: { shape: 'B', label: 'Calendar' }, chores: { shape: 'B', label: 'Chores' }, grocery: { shape: 'B', label: 'Grocery' },
+  todo: { shape: 'B', label: 'To-Do' }, notes: { shape: 'B', label: 'Notes' }, calendar: { shape: 'B', label: 'Calendar' }, chores: { shape: 'B', label: 'Chores' }, grocery: { shape: 'B', label: 'Grocery' }, water: { shape: 'B', label: 'Water' },     // water friends: percent of goal and pokes only
 };   // skin and budget: no circles at launch (very private / household only)
 // role -> { kind: 'view'|'edit' }  (Shape A only; weight, check-ins, photos, money are never in a template: the owner adds them by name)
 const TEMPLATES = {

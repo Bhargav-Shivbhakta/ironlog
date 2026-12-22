@@ -19,10 +19,16 @@ export function createServices({ engine, call = null, device = {}, opts = {}, on
     if (!force && keys && Date.now() - at < 300000) return keys; at = Date.now();
     if (!call) return (keys = { ai: false, voice: false, maps: false, storage: false, emailin: false, push: false, ok: false, message: MESSAGES.unavailable });
     try { const r = await call('adapters.status', {}); keys = { ai: !!r.ai, voice: !!r.voice, maps: !!r.maps, storage: !!r.storage, emailin: !!r.emailin, push: !!r.push, ok: true }; }
-    catch { keys = { ai: false, voice: false, maps: false, storage: false, emailin: false, push: false, ok: false, message: MESSAGES.offline }; }
+    catch {
+      // the real server has no `adapters.status`: its calendar status says which keys are set (push, AI, maps)
+      try { const r = await call('calendar.status', {}); keys = { ai: !!r.ai, voice: !!r.voice, maps: !!r.maps, storage: !!r.storage, emailin: !!r.emailin, push: !!(r.push || r.vapidPublicKey), ok: true }; }
+      catch { keys = { ai: false, voice: false, maps: false, storage: false, emailin: false, push: false, ok: false, message: MESSAGES.offline }; }
+    }
     return keys;
   }
   // what the views may offer right now: the person's switch AND the server's key
   const status = () => { const k = keys || {}, st = s(); return { ai: !!(st.aiOn && k.ai), voice: !!(device.listen || (st.voiceServer && k.voice)), maps: !!(st.mapsOn && k.maps), storage: !!(st.storageOn && k.storage), push: !!(st.pushOn && k.push), emailin: !!(st.emailIn && k.emailin), keys: k }; };
-  return { clients, refreshKeys, status, keys: () => keys };
+  // "Turn on for this phone" is the Notifications app's own step (permission, then this browser's push address saved on the server)
+  const turnOnPhone = async () => (await import('../notify/device.js')).turnOnPhone(call, 'todo');
+  return { clients, refreshKeys, status, keys: () => keys, turnOnPhone };
 }

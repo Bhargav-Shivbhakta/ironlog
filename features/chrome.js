@@ -4,7 +4,7 @@
 // <div id="app-root"></div>.
 import { icon as ic } from '../core/ui/icon.js';
 import { escapeHTML as esc } from '../core/widgets/frame.js';
-import { BRAND } from '../core/brand.js';
+import { BRAND, pair } from '../core/brand.js';
 
 let fmt = null;
 // '9:41' + 'AM' and 'Tue 22 Dec' in the person's own locale (ticked by shell.js)
@@ -35,7 +35,7 @@ export function shellHTML(o) {
   const apps = (o.groups || []).map((g, i) => `<div class="hn-grp${(o.folded || []).includes(g.name) ? ' is-fold' : ''}"><button type="button" class="hn-gh" data-act="hn.fold|${esc(g.name)}" aria-expanded="${!(o.folded || []).includes(g.name)}" aria-controls="hn-g${i}"><span class="hn-lbl">${esc(g.name)}</span>${ic('chevron-right', 'hn-dis')}</button>` +
     `<div class="hn-gb" id="hn-g${i}"><nav class="hn-nav" aria-label="${esc(g.name)}">${g.apps.map((k) => (o.owned(k) ? row(k, APPS[k][0], APPS[k][1], 'open|' + k, cur === k) + '</a>' : row(k, APPS[k][0] + ', not in your apps', APPS[k][1], 'paywall|' + k, false) + '<span class="hn-get hn-lbl" aria-hidden="true">Get</span></a>')).join('')}</nav></div></div>`).join('');
   const side = `<aside class="hn-side" aria-label="Sidebar"><div class="hn-hl" aria-hidden="true"></div>` +
-    `<div class="hn-brand">${BRAND.mark ? `<img class="hn-logo" src="${new URL('../' + BRAND.mark, import.meta.url).href}" alt="${BRAND.name} logo">` : `<span class="hn-logo" role="img" aria-label="${BRAND.name} logo"></span>`}<b class="hn-lbl">${BRAND.name}</b><button type="button" class="hn-ib hn-fold-btn" data-shell="brand" aria-label="Collapse sidebar" aria-expanded="${!rail}" aria-keyshortcuts="Control+Backslash" title="Collapse sidebar (${keyName('\\')}). Double click to reload">${ic('panel-left')}</button></div>` +
+    `<div class="hn-brand"><span class="hn-logo" role="img" aria-label="${BRAND.name} logo">${pair(BRAND.mark, 'alt="" width="28" height="28"')}</span><b class="hn-lbl">${BRAND.name}</b><button type="button" class="hn-ib hn-fold-btn" data-shell="brand" aria-label="Collapse sidebar" aria-expanded="${!rail}" aria-keyshortcuts="Control+Backslash" title="Collapse sidebar (${keyName('\\')}). Double click to reload">${ic('panel-left')}</button></div>` +
     `<div class="hn-clk"><a class="hn-clock" href="#clock" data-app="clock" data-act="open|clock" aria-label="${c.time} ${c.ap}, ${c.date}. Open Clock"><b class="hn-t">${c.time}<small>${c.ap}</small></b><span class="hn-d">${c.date}</span></a><button type="button" class="side-wx" data-act="weather.open" aria-label="Weather"></button></div>` +
     `<div class="hn-scroll"><nav class="hn-nav" aria-label="Main">${row('today', 'Today', 'house', 'nav|today', cur === 'today')}</a>${row('search', 'Search', 'search', 'hn.spot', cur === 'search', 'button', ' aria-keyshortcuts="Control+K" aria-haspopup="dialog"')}<kbd class="hn-kbd hn-lbl">${keyName('K')}</kbd></button></nav>${apps}</div>` +
     `<button type="button" class="hn-ib hn-railx" data-shell="brand" aria-label="Expand sidebar" aria-expanded="false" title="Expand sidebar (${keyName('\\')})">${ic('panel-left')}</button>` +

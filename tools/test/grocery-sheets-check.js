@@ -6,12 +6,12 @@ const { open } = require('./lib/open'), R = require('./lib/rules'), contrast = r
 const argv = process.argv.slice(2), val = (n, d) => { const i = argv.indexOf('--' + n); return i >= 0 ? argv[i + 1] : d; };
 const themes = val('themes', 'light,dark').split(','), looks = val('looks', 'precision,almanac,daylight').split(','), widths = val('widths', '390,820,1440').split(',').map(Number);
 const SHEETS = ['list', 'item', 'add', 'pantry', 'shop', 'finish', 'more', 'settings', 'history', 'insights', 'prices', 'products', 'product', 'starter', 'scan', 'receipt', 'ai', 'subs', 'offers', 'photo', 'cook', 'weight',
-  'family', 'onway', 'links', 'quickadd', 'automations', 'send', 'kroger', 'smart', 'staples', 'cycle', 'stores', 'useup', 'lunch', 'cappaste', 'capcheck', 'helper'];
+  'family', 'onway', 'links', 'quickadd', 'automations', 'send', 'kroger', 'smart', 'staples', 'cycle', 'stores', 'useup', 'lunch', 'cappaste', 'capcheck', 'helper', 'browse', 'near'];
 const PAGES = ['list', 'shop', 'meals', 'staples', 'pantry', 'cook', 'family', 'automations', 'add', 'send', 'finish', 'prices', 'history', 'insights', 'settings', 'products', 'stores'];
 // keyboard and screen reader (LAUNCH A6): every action sits on something Tab reaches, and every control has a name
 const access = (p) => p.evaluate(() => {
   const out = [], seen = (e) => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[inert],[aria-hidden="true"]');
-  for (const e of document.querySelectorAll('.sheet [data-act], .g-page [data-act], .g-lap [data-act]')) if (seen(e) && !e.matches('.lscrim,button,a[href],input,select,textarea,summary,[tabindex]') && !e.querySelector('button,a[href],input')) out.push('no keyboard: ' + e.dataset.act);
+  for (const e of document.querySelectorAll('.sheet [data-act], .g-page [data-act], .g-lap [data-act]')) if (seen(e) && !e.matches('.lscrim,.ldim,button,a[href],input,select,textarea,summary,[tabindex]') && !e.querySelector('button,a[href],input')) out.push('no keyboard: ' + e.dataset.act);
   for (const e of document.querySelectorAll(':is(.sheet,.g-page,.g-lap) :is(button,a[href],input:not([type="hidden"]),select,textarea)')) {
     const by = e.getAttribute('aria-labelledby'), name = e.getAttribute('aria-label') || (by && by.split(' ').map((i) => (document.getElementById(i) || {}).textContent || '').join('')) || (e.labels && [...e.labels].map((l) => l.textContent).join('')) || (e.matches('input,select,textarea') ? '' : e.textContent) || e.title;
     if (seen(e) && !String(name || '').trim()) out.push('no name: ' + (e.dataset.act || e.dataset.in || e.dataset.chg || e.id || e.className));

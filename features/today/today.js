@@ -3,7 +3,7 @@
 // deps: {store, registry, owned, time, identity, notify(msg, {undo}), render(), openers}  (all injected, so tests can fake them)
 import * as M from './layout-model.js';
 import { cleanLayout } from './store.js';
-import { boardHTML, panelHTML, drawnSize } from './board.js';
+import { boardHTML, panelHTML, panelTypes, drawnSize, STARTER } from './board.js';
 import { paginate } from './paginate.js';
 import { bindSwipe } from './swipe.js';
 import { bindEdit } from './edit-drag.js';
@@ -108,6 +108,7 @@ export function createToday(deps) {
     'lay.rm'(id) { api.remove(id); },
     'lay.set'(id) { sheet = settingsSheet(api, id); },
     'lay.add'() { sheet = gallerySheet(api); },
+    'lay.starter'() { commit([...STARTER].reverse().reduce((l, [type, size]) => M.add(l, type, size).layout, S.layout), { msg: 'Starter board added' }); },     // add() puts a widget first, so in reverse
     'lay.presets'() { sheet = presetsSheet(api); },
     'lay.addpage'() { commit(S.layout, { xpages: S.xpages + 1, page: 'new', msg: 'Page added' }); },
     'lay.rmpage'() { commit(S.layout, { xpages: Math.max(0, S.xpages - 1), page: Math.max(0, S.page - 1) }); },
@@ -120,9 +121,9 @@ export function createToday(deps) {
 
   function ctx() {
     const t = clock(), me = identity.me(), p = identity.partner(), band = timeBand(t.hour);
-    const cols = gridColumns(estimateGridWidth(window.innerWidth, { panelOn: S.panel }));
+    const cols = gridColumns(estimateGridWidth(window.innerWidth, { panelOn: S.panel && panelTypes(S.layout).length > 0 }));
     return { look: document.documentElement.dataset.look || 'precision', name: me?.displayName || 'there', partnerName: p?.displayName || '', minutes: t.minutes, date: t.date, weekday: t.weekday,
-      band, wx: weather.lineHTML, big: cls() === 'large' || cls() === 'expanded', panelOn: S.panel, edit: S.edit, paged: isPaged(), cols, layout: S.layout, registry, owned, stackIdx: S.stack, stackBodies: {}, dayCards: S.cards };
+      band, wx: weather.lineHTML, big: (cls() === 'large' || cls() === 'expanded') && panelTypes(S.layout).length > 0, panelOn: S.panel && panelTypes(S.layout).length > 0, edit: S.edit, paged: isPaged(), cols, layout: S.layout, registry, owned, stackIdx: S.stack, stackBodies: {}, dayCards: S.cards };
   }
 
   return {
@@ -132,7 +133,7 @@ export function createToday(deps) {
       const c = ctx(); c.stackBodies = { ...S.stackCache };            // the Smart Stack shows what it already has and fills the rest after the first paint (after())
       const big = c.big;
       return { main: boardHTML(c), sky: skyHTML(skyKeyOf(bandOf(c.minutes).scene)), paged: c.paged, panel: big && S.panel ? panelHTML(c) : '', ctx: c,
-        tools: { edit: S.edit, paged: c.paged, big, panelOn: S.panel, canUndo: hist.canUndo(), canRedo: hist.canRedo(), name: c.name }, phoneEditBar: phoneBar() };
+        tools: { edit: S.edit, paged: c.paged, big, panelOn: c.panelOn, canUndo: hist.canUndo(), canRedo: hist.canRedo(), name: c.name }, phoneEditBar: phoneBar() };
     },
     // after the shell is in the page: deal the pages, wire swipe and drag, load the widget bodies
     async after(root, c) {
@@ -159,7 +160,7 @@ export function createToday(deps) {
       if (cols !== c.cols && !redo) { redo = true; render(); return; }                // the estimate was wrong: draw once more with the real width
       redo = false;
       const items = S.layout.map((it) => ({ ...it, size: drawnSize(it, cols) }));
-      const extra = c.big && S.panel ? [{ id: 'panel-calendar', type: 'calendar', size: 'L' }, { id: 'panel-notes', type: 'notes', size: 'L' }] : [];
+      const extra = c.big && S.panel ? panelTypes(S.layout).map((type) => ({ id: 'panel-' + type, type, size: 'L' })) : [];
       const gen = ++fillGen, current = () => gen === fillGen, all = [...items, ...extra];
       // first screen first: widgets in view fill now (their app code loads now). The others fill when they come into view (a scroll or a swipe brings them within
       // one screen), not when the phone is idle: a first visit does not download every app's code.

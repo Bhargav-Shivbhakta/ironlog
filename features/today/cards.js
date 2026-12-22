@@ -65,7 +65,7 @@ async function dayplan(h, size) {
   if (plan && plan.date !== h.today()) plan = null;
   const on = await aiOn(h);
   if (plan && plan.rows.length) {
-    if (size === 'S') return big(String(plan.rows.length), 'planned · make the card larger');
+    if (size === 'S') return big(plan.rows[0].start, plan.rows[0].title) + foot(btn('plan.add', 'Set', 'btn--primary', 'Set these times: ' + plan.rows.length + ' tasks'));
     const n = size === 'M' ? 3 : 6;
     return lines(plan.rows.slice(0, n).map((r) => line(r.start, r.title)).join('')) + (size === 'L' && plan.reasons.length ? sub(plan.reasons.join(' ')) : '') +
       (size === 'L' && plan.failed ? sub('AI did not answer. This plan was made on your phone.') : '') + foot(btn('plan.add', 'Set these times', 'btn--primary') + btn('plan.drop', 'Not now', 'btn--plain'));

@@ -10,6 +10,8 @@ import { renderAdd, addTyped, prepMeals, renderMeals, prepStaples, renderStaples
 
 export const TABS = [['list', 'List'], ['shop', 'Shopping'], ['meals', 'Meals'], ['staples', 'Staples'], ['pantry', 'Pantry'], ['cook', 'Cook'], ['family', 'Family'], ['automations', 'Automations']];
 const TAB_OF = { add: 'list', send: 'list', finish: 'shop', stores: 'list' };
+// drawn over the page they belong to, as approved: Add as a side sheet, Send and Finish as dialogs
+const OVER = { add: ['list', 'side', 'Add to the list'], send: ['list', 'mid', 'Send to my store'], finish: ['shop', 'mid', 'Finish trip'] };
 const FRAMED = ['cook', 'prices', 'history', 'insights', 'settings', 'products', 'stores'];
 
 // page -> {render, prep: what this file reads before drawing (every time), load: the controller's own prep for the views shown (when the page is opened),
@@ -45,7 +47,10 @@ export function createLaptop(widget, { model: m, cook = null, today, router = nu
       if (opening) for (const n of [...(page.load || []), ...(opening.part ? [opening.part] : [])]) await api().prep(n, opening.arg);
       else if (page.redo) for (const n of page.load || []) await api().prep(n);
       if (page.prep) await page.prep(c);
+      const over = OVER[name];
+      if (over && PAGES[over[0]].prep) await PAGES[over[0]].prep(c);
       if (mine !== seq || !el) return; html = page.render(c);
+      if (over) html = `<div class="lbase" inert>${PAGES[over[0]].render(c)}</div><div class="ldim" data-act="g.lapgo|${over[0]}"></div><div class="lmodal lmodal--${over[1]}" role="dialog" aria-modal="true" aria-label="${over[2]}" tabindex="-1"><button type="button" class="icon-btn lmodal-x" data-act="g.lapgo|${over[0]}" aria-label="Close">${ic('x')}</button>${html}</div>`;
     } catch (e) { console.error(e); html = empty('This page did not open. Go back and try again.'); }
     const body = el.querySelector('.lbody'), active = document.activeElement, key = keyOf(active), dirty = key && active.value !== undefined && active.value !== active.defaultValue ? active.value : null,
       caret = key && active.selectionStart != null ? active.selectionStart : null, y = body.scrollTop, same = body.dataset.page === name;
@@ -53,11 +58,11 @@ export function createLaptop(widget, { model: m, cook = null, today, router = nu
     if (key) { const n = el.querySelector(key); if (n) { if (dirty != null) n.value = dirty; n.focus({ preventScroll: true }); if (caret != null && n.setSelectionRange) try { n.setSelectionRange(caret, caret); } catch { /* this type has no caret */ } } }
     const tab = TAB_OF[name] || name;
     el.querySelectorAll('.ltabs button').forEach((b) => { const on = b.dataset.act === 'g.lapgo|' + tab; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    el.dataset.page = name; place(); drawMenu();
+    el.dataset.page = name; place(); el.querySelector('.lbar').inert = false; drawMenu();
   }
   function drawMenu() {
     const host = el.querySelector('.lmenu');
-    el.querySelector('.lbar').inert = st.menu; el.querySelector('.lbody').inert = st.menu;
+    el.querySelector('.lbar').inert = st.menu || !!OVER[st.name]; el.querySelector('.lbody').inert = st.menu;
     el.querySelector('.lbar [data-act="g.lapmore"]').setAttribute('aria-expanded', String(st.menu));
     if (!st.menu) { host.innerHTML = ''; return; }
     if (host.firstElementChild) return;
@@ -68,7 +73,7 @@ export function createLaptop(widget, { model: m, cook = null, today, router = nu
 
   // beside the Hub sidebar (or its rail); without one the page takes the screen and shows Back
   function place() {
-    if (!el) return; const nav = document.querySelector('#app-root .nav-side'), r = nav && nav.getBoundingClientRect(), left = r && r.width ? Math.round(r.right) : 0;
+    if (!el) return; const nav = document.querySelector('#app-root .hn-side'), r = nav && nav.getBoundingClientRect(), left = r && r.width ? Math.round(r.right) : 0;
     el.style.insetInlineStart = left + 'px'; el.classList.toggle('g-lap--alone', !left);
     const sheetOpen = !!document.documentElement.dataset.sheet; if (el.inert !== sheetOpen) el.inert = sheetOpen;
   }
@@ -84,13 +89,13 @@ export function createLaptop(widget, { model: m, cook = null, today, router = nu
       if (t.id === 'cap-text') { api().X.text = t.value; return; }
       if (t.id === 'ga-q') { m.ui.q = t.value; if (addTyped(t, t.value)) return; }
       api().onInput(e); });
-    el.addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.menu) { e.preventDefault(); actions.onmenuclose(); } });
+    el.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (st.menu) { e.preventDefault(); actions.onmenuclose(); } else if (OVER[st.name] && !document.documentElement.dataset.sheet) { e.preventDefault(); show(OVER[st.name][0]); } });
     el.addEventListener('toggle', (e) => { if (e.target.classList && e.target.classList.contains('d-skip')) st.skipOpen = e.target.open; }, true);
     document.body.append(el); document.body.classList.add('g-lap-on');
     el.addEventListener('click', (e) => { if (e.target.closest('[data-act]')) later(); }, true);
     document.addEventListener('click', onDoc, true);
     const mo = new MutationObserver(place); const root = document.getElementById('app-root'); if (root) mo.observe(root, { childList: true }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-side', 'data-sheet', 'data-text-size'] });
-    const ro = new ResizeObserver(place); ro.observe(document.documentElement); const nav = document.querySelector('#app-root .nav-side'); if (nav) ro.observe(nav);
+    const ro = new ResizeObserver(place); ro.observe(document.documentElement); const nav = document.querySelector('#app-root .hn-side'); if (nav) ro.observe(nav);
     watchers = [mo, ro]; place();
   }
   const onDoc = (e) => { if (st.menu && el && e.target.closest('.lmenu .row')) { st.menu = false; drawMenu(); } };
@@ -104,7 +109,8 @@ export function createLaptop(widget, { model: m, cook = null, today, router = nu
     if (wantsMenu) await api().prep('more');
     await draw(again || wantsMenu && !changed ? null : { part, arg });
     if (part === 'cappaste') { const t = el.querySelector('#cap-text'); if (t) t.focus(); }
-    if (fresh && !wantsMenu) el.querySelector('h1').focus({ preventScroll: true });
+    const modal = el.querySelector('.lmodal');
+    if (modal && changed && !part) modal.focus({ preventScroll: true }); else if (fresh && !wantsMenu) el.querySelector('h1').focus({ preventScroll: true });
     if (!routed && router && router.go) { const cur = router.current && router.current(); if (!cur || cur.name !== 'grocery-' + name) router.go('grocery-' + name); }
   }
   function close({ routed = false } = {}) {

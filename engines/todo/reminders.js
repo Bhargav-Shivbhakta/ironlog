@@ -45,6 +45,7 @@ export function reconcile(existing, wanted) {
 export function message(r, task, settings, count = 0) {
   const s = cfg(settings), actions = [{ id: 'done', label: 'Done' }, { id: 'snooze', label: 'Snooze 1 hour' }];
   if (r.kind === 'digest') return { title: 'Today', body: count ? count + (count === 1 ? ' task today' : ' tasks today') : 'Your day is clear', tag: r.id, data: { kind: 'digest' }, actions: [] };
+  if (r.kind === 'nudge') return { title: 'Still open today', body: 'Some tasks for today are not done yet', tag: r.id, data: { kind: r.kind }, actions: [] };
   const shown = s.showTitle && task ? task.title : null;
   const body = r.kind === 'overdue' ? (shown ? shown + ' is overdue' : 'A task is overdue') : (shown ? shown : 'A task is due soon');
   return { title: r.kind === 'overdue' ? 'Overdue' : 'Due soon', body, tag: r.id, data: { kind: r.kind, ref: r.ref }, actions, urgent: (task && task.priority) >= 3 };

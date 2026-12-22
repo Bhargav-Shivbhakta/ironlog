@@ -4,7 +4,7 @@ import { tk, xr } from './controls.js';
 import { clock, fmt } from '../../engines/water/units.js';
 import { stats as statsOf } from '../../engines/water/totals.js';
 import { fit } from './fit.js';
-import { big, dlabel, dshort, needs, topRow, btnRow, paceLine, planRow, bell, bars7, footRow, amt, on } from './views-core.js';
+import { big, dlabel, dshort, needs, more, topRow, btnRow, paceLine, planRow, bell, bars7, footRow, amt, on } from './views-core.js';
 
 // ---- one planned drink as a row (the Tall list, the plan and past-day sheets) ----
 const statusWord = (v, p, isNext, past) => (p.s === 'done' ? (p.at == null ? 'Drank' : 'Drank at ' + clock(p.at)) : p.skipped ? 'Skipped' : p.s === 'missed' ? 'Missed' : p.s === 'due' ? 'Due now'
@@ -41,16 +41,16 @@ export function chart30(v, compact) {
     `<div class="axis" aria-hidden="true"><span>${dshort(W.all[W.st].date)}</span><span>${dshort(W.all[W.st + Math.floor(W.rows.length / 2)].date)}</span><span>${v.off ? dshort(W.all[W.end - 1].date) : 'Today'}</span></div>` +
     `<p class="t-subhead" aria-live="polite"><b>${W.sel === W.n - 1 ? 'Today' : dlabel(sv.date)}</b> · ${big(v, sv.ml)} · ${sv.pct} % of goal</p>` +
     (W.sel < W.n - 1 ? btn('wt.day|' + sv.date, 'Open ' + dlabel(sv.date), 'btn--secondary', 'calendar') : '') +
-    (compact ? `<p class="wsub">Average ${big(v, s.avgMl)} · at goal ${s.atGoal} of ${s.days} days · longest streak ${s.best} days</p>` : `<div class="stats3">${statsInner(v)}</div>`) + '</div>';
+    (compact ? `<p class="wsub">Average ${big(v, s.avgMl)} · at goal ${s.atGoal} of ${s.days} days · longest streak ${s.best} days</p><div class="wrow2">${on(v, 'showPattern') ? btn('wt.pattern', 'When you drink', 'btn--secondary', 'clock') : ''}${btn('wt.insights', 'Insights', 'btn--secondary', 'chart-column')}</div>` : `<div class="stats3">${statsInner(v)}</div>`) + '</div>';
 }
 // ---- the five sizes ----
 export function bodyW(v) {
-  const left = needs(v) + topRow(v) + btnRow(v) + paceLine(v) + planRow(v) + footRow(v) + (on(v, 'showPlan') ? upcoming(v) : '') + hhRow(v);
+  const left = needs(v) + topRow(v) + btnRow(v) + paceLine(v) + more.notes(v) + planRow(v) + footRow(v) + (on(v, 'showPlan') ? upcoming(v) : '') + hhRow(v);
   return on(v, 'showChart') ? `<div class="wsplit"><div>${left}</div><div>${chart30(v, true)}</div></div>` : left;
 }
 export function bodyT(v) {
   const n = v.next, plan = on(v, 'showPlan'), chart = on(v, 'showChart');
-  return needs(v) + topRow(v) + btnRow(v) + paceLine(v) + (plan ? '<p class="wsec">Today\'s plan</p>' + planList(v) +
+  return needs(v) + topRow(v) + btnRow(v) + paceLine(v) + more.notes(v) + (plan ? '<p class="wsec">Today\'s plan</p>' + planList(v) +
     `<div class="wl">${n ? ibtn('wt.later', 'clock', `Move the next drink ${v.w.snooze} minutes later`) + ibtn('wt.skip', 'x', 'Skip the next drink') : ''}${bell(v)}<span class="t"></span>${btn('wt.planopen', 'Plan a drink', 'btn--plain', 'plus')}</div>` : planRow(v)) +
     (chart ? '<p class="wsec">This week</p>' + bars7(v) : '') + footRow(v) + hhRow(v) + (chart ? xr(`<div class="stats3">${statsInner(v)}</div>`) : '');
 }

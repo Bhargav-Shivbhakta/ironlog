@@ -11,6 +11,9 @@ Words: every UI string goes through `t()`; `python3 features/calendar/make_strin
 First draw: `register.js`, `widget.js`, the views, and the core of the engine. `ui.js` (sheets, menu, actions, keys, dragging) follows right after the first draw, or on the first tap. The engine's links, plain-words reader and automations come with `engine.ready()`; `engine.load()` starts it in the background and every write waits for it.
 Calendar code loaded before the first draw: 371 KB (132 KB gzip) before, 155 KB (58 KB gzip) now.
 
+## Laptop page (701 px and up)
+`laptop.js` + `laptop.css` draw Month, Week, Day and List as in `design/laptop-pages-a.html`, inside the Hub sidebar (routes `#calendar`, `#calendar-week|day|list`; `doors/app-entry.js` mounts it with `widget.mountApp(el, tab)`). The phone keeps the widget. Differences from the drawing: "Details" in a popover opens the full item sheet (so no control is lost); More also has Ask which time works, Search, Year and quarters and Wall view; the form keeps All day, Kind, Rotation, Time zone and Countdown; How long is a list; "Add a picture" reads a picture into an event (pictures are not stored); the 1024 sidebar follows the shell.
+
 ## Provides to other apps
 - Widget type `calendar` (app `calendar`), registered by `registerCalendar({registry, bus, today, nowMin, kv, engine, call, onOpen, saveFile, openUrl})`.
 - Port `calendar.occasion(id) -> {id, name, date, circle: 'C'|'O', kind, ideas}`: To-Do's AUT-013 (gift task a week ahead) reads it.
@@ -62,6 +65,16 @@ All calls go through one injected `call(name, payload)`. Client: 12 s timeout, 1
 | `adapters.maps.route` | `{from, to, mode, depart}` | `{minutes, distance}` |
 | `adapters.weather.day` | `{place, lat?, lon?}` (rounded) | `{summary, high, low, rain}`; only for outdoor events |
 | `push.status` / `subscribe` / `schedule` / `cancel` | `{}` / `{endpoint, keys}` / `{reminders:[{id, at, title, body, ref}]}` / `{ids}` | `{enabled, vapidPublicKey}` / `{ok}`; the lock-screen text has no title unless the person turned it on |
+
+### Added: real calendar sync, pages for others
+| Callable | What it does |
+|---|---|
+| `calendarSync {op}` | status, accounts, connect, pull, busy, push, disconnect, holidays, feed (`functions/calendar/sync.js`) |
+| `calendarShare {op}` | booking page, polls, private `.ics` link (`functions/calendar/share.js`) |
+| `calendarOauthCallback`, `calendarPublic` | the sign-in return and the public pages (HTTPS) |
+
+To switch on: `firebase functions:secrets:set` for `GOOGLE_CAL_CLIENT_ID`, `GOOGLE_CAL_CLIENT_SECRET`, `MS_CAL_CLIENT_ID`, `MS_CAL_CLIENT_SECRET`, `CALENDAR_REDIRECT_URI`, `ENC_KEY_1` ("off" for a provider not set up); flags `config/flags.adapters.calendarGoogle|calendarMicrosoft|calendarICloud|calendarShare.enabled`, `publicBaseUrl`, `calendarPublicUrl`. Never deployed or tried with real accounts.
+**Closed-app alerts** go through the notify engine's push channel. `sw.js` has no `push` handler yet, so nothing is shown until its owner adds one.
 
 ## Server-side switches and automations
 `AUT-013` birthdays (Do it), `CAL-01` default alert by kind (Do it), `CAL-02` travel block (Ask me), `CAL-03` packing list for a trip (Ask me), `CAL-04` trip clears chores (Ask me), `CAL-05` dinner out tells Diet (Ask me), `CAL-06` merge duplicates (Do it), `CAL-07` suggest holidays (Ask me), `CAL-08` routines pause on holidays (Off), `CAL-09` suggested times before deadlines (Ask me), `CAL-10` ask once for a birthday (Ask me). Each has Do it / Ask me / Off and one Undo, in Settings.

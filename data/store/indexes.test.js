@@ -54,6 +54,7 @@ const DECLARED = {
   'engines/training/read-more.js': dated('checkins'),
   'engines/training/read.js': dated('workouts', 'cardio'),
   'engines/water/engine.js': dated('water'),
+  'engines/water/friends.js': dated('water'),
   'engines/water/older.js': dated('water'),
   'features/chores/peek.js': dated('choreLog'),
   'features/today/day-cards.js': [['healthInbox', 'start']],

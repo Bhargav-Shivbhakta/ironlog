@@ -2,6 +2,7 @@
 // (every live control keeps a home; these hold what the mockup left to "the Budget app"). Each returns {t, sub, b, f}.
 import { ic, esc, btn, seg, chips, bar, money, dayName, niceDate } from './html.js';
 import { catMeter, projLine, sharedHead, sharedRow, billRow } from './views.js';
+import { CURRENCIES } from '../../engines/budget/core.js';
 import { RULES, SHOW_RULES, MODE_LABEL, modeFor } from '../../engines/budget/automations.js';
 
 const fx = (m) => (v, o) => money(v, o, m.sym);
@@ -25,12 +26,19 @@ function receiptRow(m, D, d) {
   return `<div class="frow"><span class="lab">Receipt</span>` + (d.receipt ? `<div class="wl"><span class="t">Receipt attached<small>${esc(String(d.receipt.mime || '').replace('image/', '').replace('application/', '').toUpperCase())} · ${kb(d.receipt.size || 0)}</small></span>${btn('rview', 'View', 'btn--secondary', 'paperclip', 'View the receipt')}${btn(d.dropAsk ? 'rdrop|go' : 'rdrop', d.dropAsk ? 'Remove for good' : 'Remove', d.dropAsk ? 'btn--danger' : 'btn--plain', null, 'Remove the receipt')}</div>`
     : `<div class="field"><label class="field-label" for="tx-receipt">Photo or PDF of the receipt</label><input class="input" id="tx-receipt" type="file" accept="image/*,application/pdf" data-bind="rattach"></div>`) + '</div>';
 }
+// "Paid in": the household currency unless the person picks another; then the rate, remembered per currency
+function paidIn(m, D, d) {
+  const home = m.engine.currency, cur = d.cur || home, common = [...new Set([home, 'USD', 'EUR', 'GBP', cur, ...Object.keys((D.set || {}).rates || {})])];
+  return `<div class="frow"><span class="lab">Paid in</span>${d.other ? `<select class="input" id="tx-cur" aria-label="Currency" data-bind="cur">${CURRENCIES.map(([c, nm]) => `<option value="${c}"${c === cur ? ' selected' : ''}>${c} · ${esc(nm)}</option>`).join('')}</select>` : chips('Paid in', [...common.map((c) => [c]), ['more', 'Other']], cur, 'd|cur')}` +
+    (cur !== home ? `<div class="field"><label class="field-label" for="tx-rate">1 ${esc(cur)} in ${esc(home)}</label><div class="input-wrap"><input class="input" id="tx-rate" inputmode="decimal" autocomplete="off" data-bind="rate" value="${esc(d.rate)}"></div></div>` : '') + '</div>';
+}
 export function tx(m, D) {
   const d = D.tx, edit = !!d.id, inc = d.inc, v = m.state.v, ppl = m.people(), others = m.others(), two = ppl.length === 2;
   const amt = d.amt ? (String(d.amt).charAt(0) === m.sym ? d.amt : m.sym + d.amt) : '';
   const b = (edit ? '' : seg('Kind', [['0', 'Spending'], ['1', 'Income']], inc ? '1' : '0', 'd|inc', 'seg--block')) +
     `<label class="amt-wrap"><span class="lbl">${inc ? 'Amount received' : 'Amount spent'}</span><span class="amt-big"><input class="input" id="tx-amt" inputmode="decimal" autocomplete="off" aria-label="Amount" placeholder="${esc(m.sym)}0" data-bind="amt" value="${esc(amt)}"${edit ? '' : ' autofocus'}></span></label>` +
     (D.err && D.errField !== 'pct' ? `<p class="ferr" role="alert">${ic('info', 'icon--s')}${esc(D.err)}</p>` : '') +
+    paidIn(m, D, d) +
     `<div class="field"><label class="field-label" for="tx-n">${inc ? 'From' : 'What for'} <span class="ink-3">(optional)</span></label><input class="input" id="tx-n" autocomplete="off" placeholder="${inc ? 'Salary' : 'Lunch'}" data-bind="n" value="${esc(d.n)}"></div>` +
     (inc ? '' : `<div class="frow"><span class="lab">Category</span>${chips('Category', v.catNames.map((c) => [c]), d.cat, 'd|cat')}</div>` +
       `<div class="frow"><span class="lab">Whose</span>${seg('Whose', [['0', 'Mine'], ['1', 'Shared with ' + (two ? esc(others[0].name) : 'the group')]], d.shared ? '1' : '0', 'd|shared', 'seg--block')}</div>` +
@@ -48,7 +56,7 @@ const other = (m, f) => { const rest = Math.round((f.spent - f.cats.reduce((s, c
 export function month(m) {
   const v = m.state.v, f = v.month, $ = fx(m), p = f.pace, lab = new Date(m.today() + 'T00:00:00Z').toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
   return { t: lab, sub: `Day ${f.day} of ${f.days} · ${f.daysLeft} days to go`, b: (f.hasLimit ? `<div class="meter"><div class="meter-top"><b>${$(f.spent, { round: 1 })} of ${$(f.limit)}</b><span>${p.text} · ${$(p.amount, { round: 1 })} ${p.under ? 'under' : 'over'}</span></div>${bar(f.spent / f.limit, f.spent > f.limit)}</div>` : `<p class="t-subhead">${$(f.spent, { round: 1 })} spent so far. Set a category budget to see your pace.</p>`) +
-    `<p class="wsub">Income ${$(f.income, { round: 1 })} · Spent ${$(f.spent, { round: 1 })} · Saved ${$(f.income - f.spent, { round: 1 })}</p>` + (v.useSnap ? `<p class="wsub">Left to spend after bills and repeats: ${$(v.left, { round: 1 })}</p>` : '') + `<div class="frow"><span class="lab">Categories</span>${f.closest.length ? f.closest.map((c) => catMeter(m, c, true)).join('') : '<p class="wsub">No category budgets yet.</p>'}</div>${other(m, f)}<div class="frow"><span class="lab">Projected balance</span><div class="meter">${projLine(m, v)}</div></div>` +
+    `<p class="wsub">Income ${$(f.income, { round: 1 })} · Spent ${$(f.spent, { round: 1 })} · Saved ${$(f.income - f.spent, { round: 1 })}</p>` + (v.useSnap ? `<p class="wsub">Left to spend after bills and repeats: ${$(v.left, { round: 1 })}</p>` : '') + `<div class="frow"><span class="lab">Categories</span>${f.closest.length ? f.closest.map((c) => catMeter(m, c, true)).join('') : '<p class="wsub">No category budgets yet.</p>'}</div>${other(m, f)}<div class="frow"><span class="lab">Projected balance</span><div class="meter">${projLine(m, v)}</div><div class="act">${btn('forecast', '30 and 90 days', 'btn--plain', null, 'Forecast for 30 and 90 days')}</div></div>` +
     `<div class="wrow2">${btn('menu', 'More', 'btn--secondary', 'ellipsis')}</div>` };
 }
 export function needs(m) {

@@ -3,6 +3,9 @@
 import * as A from './sheets-a.js';
 import * as B from './sheets-b.js';
 import * as PV from './progress-views.js';
-export { A, B, PV };
+import * as C from './sheets-c.js';
+export { A, B, C, PV };
+export { createExtra, EXTRA_SHEETS } from './extra.js';
 export { screen } from './pages.js';
-export { arrange } from './pages-lap.js';
+export { lapScreen, wireReorder } from './pages-lap.js';
+export { lapCss } from '../lap.js';

@@ -83,7 +83,8 @@ export function createExtras(S) {
   // ---- the notification banner (engines/notify) ----
   const tzOf = () => deps.tz || 'UTC', epoch = (date, m) => zonedToEpoch(m >= 1440 ? addDays(date, 1) : date, hm(m % 1440), tzOf());
   // hand today's coming blocks and events to the notification engine: it decides if, when and how (quiet hours, cap, bundles)
-  E.noticeSync = async (date = S.wall().date) => {
+  E.noticeSync = async (date = null) => {
+    if (!date) { const t = S.wall().date, a = await E.noticeSync(t); if (!a.sent && !(deps.notify && deps.notify.submit)) return a; const b = await E.noticeSync(addDays(t, 1)); return { sent: a.sent + b.sent }; }
     const n = deps.notify; if (!n || !n.submit) return { sent: 0 };
     const day = await S.day(date), items = day.items.filter((i) => i.type === 'block' || i.type === 'event'), rn = S.rnow();
     const plan = remindPlan(date, items.map((i) => ({ id: i.id, title: i.title, start: i.start, cat: i.cat, done: i.done, type: i.type })), { now: date === rn.date ? rn.minutes : 0, off: (await S.settings()).remindOff || [] });

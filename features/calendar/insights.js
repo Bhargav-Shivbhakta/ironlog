@@ -14,7 +14,7 @@ export const CA1 = {
   inputs: [{ key: 'calBack', kinds: ['events'] }], privacy: { partner: 'never' }, min: { calItems: 6 },
   measure(data) { const c = data.calBack; if (!c || c.n < 6) return { needs: 'A few more events' }; return { c }; },
   outcomes: [
-    { id: 'tight', when: (f) => f.c.pairs >= 3, headline: (f) => t('{n} meetings follow another with no gap.', { n: f.c.pairs }), support: () => t('A short gap between them helps. You can add a break after the long ones.'), action: act('cal.open', 'Open Calendar') },
+    { id: 'tight', when: (f) => f.c.pairs >= 3, headline: (f) => t('{n} meetings follow another with no gap.', { n: f.c.pairs }), support: () => t('A short break between them helps.'), action: act('cal.open', 'Open Calendar') },
     { id: 'ok', when: () => true, headline: () => t('You have room between meetings.'), support: () => t('Most of them have a gap before the next.'), action: act('cal.open', 'Open Calendar') },
   ],
   why: (f) => ({ numbers: [{ label: t('Back to back'), value: String(f.c.pairs), app: 'calendar' }, { label: t('Events looked at'), value: String(f.c.n), app: 'calendar' }], tables: [], note: '' }),

@@ -45,7 +45,7 @@
   .hn-brand,.hn-clk{display:flex;align-items:center;gap:10px;margin-bottom:6px}
   .hn-brand{min-height:var(--hn-row);padding-inline-start:8px;white-space:nowrap}
   .hn-brand b{font-size:15px}
-  .hn-logo{width:28px;height:28px;border-radius:8px;flex:none;background:var(--color-fill)}
+  .hn-logo{width:28px;height:28px;border-radius:8px;flex:none;overflow:hidden;box-shadow:0 0 0 .5px var(--glass-edge)}.hn-logo img{display:block}
   .hn-ib:not(.hn-railx){display:grid}.hn-ib{place-items:center;width:var(--hn-row);height:var(--hn-row);flex:none;margin-inline-start:auto;border-radius:8px;border:0;background:none;color:var(--color-ink-2)}
   .hn-clk{align-items:flex-start;justify-content:space-between;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--glass-edge)}
   .hn-clock,#shell .side-wx{display:block;min-height:0;padding:2px 8px;border-radius:8px;color:var(--color-ink);text-decoration:none;font:inherit;background:none;border:0;min-width:0}
@@ -98,3 +98,6 @@
 @container shell (max-width:700px){html:not([data-size="compact"]) .tp-dots{bottom:84px}}
 /* the last screen painted from the device before the shell has booted (doors/snap.js) does not take taps until the live screen replaces it */
 #app-root[data-snapshot]{pointer-events:none}
+/* the brand's light and dark files (core/brand.js pair()): the one for the page's theme shows */
+img.wr-d,[data-theme="dark"] img.wr-l{display:none}[data-theme="dark"] img.wr-d{display:block}
+@media (prefers-color-scheme:dark){[data-theme="auto"] img.wr-l{display:none}[data-theme="auto"] img.wr-d{display:block}}

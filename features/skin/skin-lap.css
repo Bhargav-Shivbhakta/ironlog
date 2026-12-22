@@ -1,29 +1,28 @@
-/* Skin app on a laptop (design/skin-laptop.html), 701 px and wider: the released apps' desktop page. One header bar (app, tabs, streak, settings), then panes side by side
-   that follow the page's own width (container "sklap"), so it works with or without the Hub sidebar beside it. pages-lap.js puts the phone screen's blocks into the panes. */
-.scr.scr--lap[data-app="skin"]{border:0;border-radius:0;box-shadow:none;overflow:visible;grid-template-rows:auto auto;align-content:start;container:sklap / inline-size;min-height:100%}
-[data-app="skin"] .sk-lbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-5);padding:var(--space-4) var(--space-6) var(--space-3);border-bottom:1px solid var(--color-line)}
-[data-app="skin"] .sk-lbar h1{margin:0;display:flex;align-items:center;gap:var(--space-3);font-size:var(--type-title-1-size);line-height:var(--type-title-1-line);font-weight:var(--font-weight-bold)}
-.scr--lap[data-app="skin"] .d-ptabs{display:flex;flex-wrap:wrap;gap:4px;border:0;background:var(--color-fill);border-radius:var(--radius-md);padding:4px}
-.scr--lap[data-app="skin"] .d-ptab{display:flex;align-items:center;justify-content:center;gap:var(--space-2);min-height:var(--touch-min);padding:0 var(--space-4);border-radius:calc(var(--radius-md) - 4px);white-space:nowrap}
-.scr--lap[data-app="skin"] .d-ptab span{font-size:var(--type-subhead-size)}
-.scr--lap[data-app="skin"] .d-ptab[aria-current="page"]{background:var(--color-raised);box-shadow:var(--shadow-1)}
-[data-app="skin"] .sk-lbar-r{margin-inline-start:auto;display:inline-flex;align-items:center;gap:var(--space-4)}
-.scr--lap[data-app="skin"] .scr-b{display:block;padding:var(--space-5) var(--space-6) var(--space-8);width:100%;max-width:1320px;margin:0 auto;box-sizing:border-box}
-[data-app="skin"] .sk-lcols{display:grid;gap:var(--space-5);align-items:start;grid-template-columns:minmax(0,1fr)}
-[data-app="skin"] .sk-lcol{display:grid;gap:var(--space-4);align-content:start;min-width:0;grid-template-columns:minmax(0,1fr)}
-[data-app="skin"] .sk-pane{background:var(--color-surface);border:1px solid var(--color-line);border-radius:var(--radius-lg);padding:var(--space-4)}
-[data-app="skin"] .sk-pane>.d-hd{margin:0}
-.scr--lap[data-app="skin"] .d-hd h1{font-size:var(--type-title-2-size,var(--type-headline-size));line-height:1.25}
-.scr--lap[data-app="skin"] .d-grid3{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-[data-app="skin"] .sk-lcols--insights{grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr))}
-.scr--lap[data-app="skin"] .d-pl{display:grid;gap:var(--space-4);justify-items:center;align-content:start}
-.scr--lap[data-app="skin"] .d-pl>.d-two,.scr--lap[data-app="skin"] .d-pl>.d-pseg,.scr--lap[data-app="skin"] .d-pl>.d-line{justify-self:stretch}
-@container sklap (min-width:760px){
-  [data-app="skin"] .sk-lcols--today{grid-template-columns:repeat(2,minmax(0,1fr))}
-  [data-app="skin"] .sk-lcols--shelf{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
-  [data-app="skin"] .sk-lcols--photos{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
-  [data-app="skin"] .sk-lcols--player{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-}
-@container sklap (min-width:1080px){ [data-app="skin"] .sk-lcols--today{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)} }
-.scr--lap[data-app="skin"] .d-ctr{text-align:center;justify-self:center}
-[data-app="skin"] .sk-lcols--insights>:is(h2,h3,h4,.list-head){grid-column:1/-1;margin-bottom:0}
+/* What only the Skin laptop pages draw; the shared page frame is ../lap.css. */
+.lp[data-app="skin"] .lp-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:var(--space-4);align-items:start}
+.lp[data-app="skin"] .lp-three{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:var(--space-3)}
+.lp[data-app="skin"] .lp-big{margin:0;font-weight:600}
+.lp[data-app="skin"] .lp-list li.done .lp-tx b{color:var(--color-ink-2)}
+.lp[data-app="skin"] .lp-list .btn{white-space:normal}
+.lp[data-app="skin"] .lp-cols--wide{grid-template-columns:minmax(0,1fr) minmax(300px,380px)}
+@container (max-width:760px){.lp[data-app="skin"] .lp-cols--wide{grid-template-columns:minmax(0,1fr)}}
+.lp[data-app="skin"] .lp-map{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
+.lp[data-app="skin"] .lp-map i{aspect-ratio:1;border-radius:4px;background:var(--color-fill)}
+.lp[data-app="skin"] .lp-map i.l1,.lp[data-app="skin"] .lp-map i.l2{background:color-mix(in srgb,var(--color-graphic) 45%,var(--color-surface))}
+.lp[data-app="skin"] .lp-map i.l3,.lp[data-app="skin"] .lp-map i.l4{background:var(--color-graphic)}
+.lp[data-app="skin"] .lp-map i.today{outline:2px solid var(--color-ink);outline-offset:1px}
+.lp[data-app="skin"] .lp-table{overflow-x:auto}
+.lp[data-app="skin"] table{width:100%;border-collapse:collapse;font-size:var(--type-subhead-size)}
+.lp[data-app="skin"] th,.lp[data-app="skin"] td{text-align:start;padding:var(--space-1) var(--space-2);border-bottom:1px solid var(--color-line);vertical-align:middle}
+.lp[data-app="skin"] thead th{color:var(--color-ink-2);font-size:var(--type-footnote-size)}
+.lp[data-app="skin"] .lp-left{display:inline-flex;align-items:center;gap:var(--space-2)}
+.lp[data-app="skin"] .lp-left i{width:80px;height:6px;border-radius:3px;background:var(--color-fill);overflow:hidden}
+.lp[data-app="skin"] .lp-left b{display:block;height:100%;background:var(--color-graphic)}
+.lp[data-app="skin"] .lp-left--big i{width:min(420px,50cqw);height:10px}
+.lp[data-app="skin"] .lp-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:var(--space-3)}
+.lp[data-app="skin"] .lp-photos button{display:grid;justify-items:center;gap:2px;padding:0 0 var(--space-2);border:1px solid var(--color-line);border-radius:14px;background:var(--color-accent-soft);color:var(--color-ink);font:inherit;overflow:hidden;cursor:pointer}
+.lp[data-app="skin"] .lp-photos img,.lp[data-app="skin"] .lp-photos .icon{width:100%;aspect-ratio:3/4;object-fit:cover}
+.lp[data-app="skin"] .lp-photos .icon{padding:35%}
+.lp[data-app="skin"] .lp-narrow{display:grid;gap:var(--space-4);max-width:560px}
+.lp[data-app="skin"] .lp-player{width:min(560px,100%);justify-self:center;padding:var(--space-5);border-radius:var(--radius-xl);background:var(--color-surface);border:1px solid var(--color-line-strong);box-shadow:var(--shadow-3)}
+.lp[data-app="skin"] .chips{display:flex;flex-wrap:wrap;gap:var(--space-2)}

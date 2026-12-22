@@ -1,6 +1,8 @@
 import { t } from '../../engines/calendar/strings.js';
 // The mockup's fillAll(): rows marked data-fill show only while they fit the widget, with "n more" for the rest, so every size looks complete.
 const ovr = (b) => b.scrollHeight > b.clientHeight + 0.5, over = ovr;
+// Before the first layout of a redraw: the rows that fit() decides about start hidden, so a day with a hundred things is not laid out twice.
+export function collapse(body) { body.querySelectorAll('[data-fill] .ev:not(.ev-more), [data-fill-list] .ag-day .ev').forEach((r) => { r.hidden = true; }); body.querySelectorAll('[data-fillwk]').forEach((d) => d.querySelectorAll('.ev').forEach((r, i) => { r.hidden = i > 0; })); }
 export function fit(root = document) {
   root.querySelectorAll('.widget[data-type="calendar"][data-size="S"] .widget-body').forEach((b) => { const th = b.querySelector('.s-then'); if (th) { th.hidden = false; if (over(b)) th.hidden = true; } });
   root.querySelectorAll('.widget[data-type="calendar"] .widget-body').forEach((b) => {
@@ -30,10 +32,10 @@ export function fit(root = document) {
     days.forEach(show);
     let grew = true; while (grew) { grew = false; for (const d of days) { if (d.n >= d.rows.length) continue; d.n++; show(d); if (over(w)) { d.n--; show(d); } else grew = true; } }
   });
-  root.querySelectorAll('.widget[data-type="calendar"] [data-fillcol]').forEach((c) => {
-    const rows = [...c.querySelectorAll('.wc')], mr = c.querySelector('.wc-more'); rows.forEach((r) => { r.hidden = true; }); mr.hidden = true;
-    for (let i = 0; i < rows.length; i++) { rows[i].hidden = false; if (over(c)) { rows[i].hidden = true; break; } }
-    const vis = () => rows.filter((r) => !r.hidden).length, upd = () => { const n = rows.length - vis(); mr.hidden = !n; mr.textContent = t('{n} more', { n }); };
-    upd(); while (over(c) && vis() > 0) { const sh = rows.filter((r) => !r.hidden); sh[sh.length - 1].hidden = true; upd(); }
-  });
+  // Week columns: show everything, measure every column in one go, then hide what does not fit. One layout for the lot, not one for each row.
+  const cols = [...root.querySelectorAll('.widget[data-type="calendar"] [data-fillcol]')].map((c) => ({ c, rows: [...c.querySelectorAll('.wc')], mr: c.querySelector('.wc-more') }));
+  const more = (x, n) => { x.mr.hidden = !n; x.mr.textContent = t('{n} more', { n }); };
+  for (const x of cols) { x.rows.forEach((r) => { r.hidden = false; }); more(x, x.rows.length || 1); x.mr.hidden = false; }
+  for (const x of cols) { const css = getComputedStyle(x.c), top = x.c.getBoundingClientRect().top + x.c.clientTop; x.limit = top + x.c.clientHeight - (parseFloat(css.paddingBottom) || 0) + 0.5; x.ends = x.rows.map((r) => r.getBoundingClientRect().bottom); x.room = x.mr.getBoundingClientRect().height + (parseFloat(css.rowGap) || 0); }
+  for (const x of cols) { let k = x.rows.length; if (k && x.ends[k - 1] > x.limit) { k = 0; while (k < x.rows.length && x.ends[k] <= x.limit - x.room) k++; } x.rows.forEach((r, i) => { r.hidden = i >= k; }); more(x, x.rows.length - k); }
 }

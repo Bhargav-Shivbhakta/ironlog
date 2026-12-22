@@ -65,3 +65,15 @@ test('a refused refresh or a 401 forgets the sign-in; Kroger down says so', asyn
   assert.equal(await code(K.add(c, req('u1', { items: [{ upc: '0001111041700' }] }, { iat: c._.clock.t }))), 'kroger.down');
   assert.equal(await code(K.add(c, req('u2', { items: [{ upc: '0001111041700' }] }, { iat: c._.clock.t }))), 'kroger.reauth', 'another person has no sign-in');
 });
+
+test('offers: only real promotions on the names asked about; no saved store says so', async () => {
+  const c = mk();
+  assert.deepEqual(await K.offers(c, req('u1', { productNames: ['Milk'] })), { offers: [], needStore: true });
+  c._.queue.push(tok(), { json: { data: [{ items: [{ price: { regular: 4, promo: 3 } }] }] } }, { json: { data: [{ items: [{ price: { regular: 2, promo: 0 } }] }] } });
+  assert.deepEqual(await K.offers(c, req('u1', { locationId: '01400943', productNames: ['Milk', 'Eggs', 'x'] })), { offers: [{ store: 'Kroger', productName: 'Milk', price: 3, was: 4 }] });
+});
+test('grocery status: booleans only, off without keys', async () => {
+  const S = require('../grocery-status');
+  assert.deepEqual(await S.status(mk(), req('u1')), { ai: false, receipts: false, photo: false, offers: true });
+  assert.deepEqual(await S.status(testCtx({ secrets: { ANTHROPIC_API_KEY: 'k' } }), req('u1')), { ai: true, receipts: true, photo: true, offers: false });
+});

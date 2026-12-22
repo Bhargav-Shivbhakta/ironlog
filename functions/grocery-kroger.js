@@ -121,6 +121,19 @@ async function match(ctx, req) {
   }
   return { matches, missed };
 }
+// this week's promotions on the person's own product names at their saved store (the same product search, at most 25 names a time)
+async function offers(ctx, req) {
+  await guard(ctx, req);
+  const d = req.data || {}, names = [...new Set((Array.isArray(d.productNames) ? d.productNames : []).map((n) => String(n || '').slice(0, 80)))].filter((n) => searchTerm(n).length >= 3).slice(0, 25);
+  if (!/^[A-Za-z0-9]{3,20}$/.test(String(d.locationId || ''))) return { offers: [], needStore: true };
+  const access = await appToken(ctx), out = [];
+  for (let i = 0; i < names.length; i += 5) await Promise.all(names.slice(i, i + 5).map(async (name) => {
+    const p = (await getJson(ctx, access, '/products', { 'filter.term': searchTerm(name), 'filter.locationId': d.locationId, 'filter.limit': '1' }))[0];
+    const price = (p && p.items && p.items[0] && p.items[0].price) || {}, now = Number(price.promo), was = Number(price.regular);
+    if (now > 0 && now < was) out.push({ store: 'Kroger', productName: name, price: now, was });
+  }));
+  return { offers: out };
+}
 // only what the person ticked
 async function add(ctx, req) {
   const uid = await guard(ctx, req);
@@ -132,4 +145,4 @@ async function add(ctx, req) {
   base.check(ctx, 'kroger', 'kroger', r.status === 204 ? { ...r, json: {} } : r);
   return { added: items.length };
 }
-module.exports = { status, connect, callback, disconnect, stores, match, add, SECRETS };
+module.exports = { status, connect, callback, disconnect, stores, match, add, offers, SECRETS };

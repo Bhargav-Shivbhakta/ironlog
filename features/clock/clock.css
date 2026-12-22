@@ -183,3 +183,4 @@
 [data-app="clock"] .tpause .cd{flex:none;font-variant-numeric:tabular-nums}
 [data-app="clock"] .tpause .more{font-size:calc(.8125rem * var(--text-scale));font-weight:500;color:var(--color-ink-2);overflow:hidden;text-overflow:ellipsis}
 [data-app="clock"] .b-M .wfoot .icon-btn{flex:none}
+[data-app="clock"] .two-in>*{min-width:0} [data-app="clock"] .two-in .input{width:100%;min-width:0;box-sizing:border-box}

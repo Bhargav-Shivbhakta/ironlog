@@ -3,15 +3,18 @@
 // response checking, every error as a plain message with a fallback, and a per-feature switch that stays off until the server says its key exists.
 // The server side is another builder's job: the contract is written in README.md ("Server contract"). `transport(path, body)` does the HTTP call
 // (the app passes a fetch wrapper that adds the sign-in token and App Check); here it is injected so tests and the dev page can fake the server.
-import { planWeek } from '../../engines/diet/index.js';
+import { planWeek, recipeImport } from '../../engines/diet/index.js';
+import { createFoodDb } from './food-db.js';
 
-export const PATHS = Object.freeze({ capabilities: 'diet/capabilities', photo: 'ai/diet/photo', voice: 'ai/diet/voice', plan: 'ai/diet/plan', swap: 'ai/diet/swap', search: 'food/search', barcode: 'food/barcode' });
+export const PATHS = Object.freeze({ capabilities: 'diet/capabilities', photo: 'ai/diet/photo', voice: 'ai/diet/voice', plan: 'ai/diet/plan', swap: 'ai/diet/swap', search: 'food/search', barcode: 'food/barcode', recipe: 'ai/diet/recipe' });
 export const FEATURES = Object.freeze([
   { key: 'photo', title: 'Photo logging', needs: 'ai', line: 'Take a photo of your plate and confirm the items.' },
   { key: 'voice', title: 'Voice logging', needs: 'ai', line: 'Say what you ate and confirm the items.' },
   { key: 'plan', title: 'AI meal plan and swaps', needs: 'ai', line: 'A plan that uses your pantry and fits your budget. Without it, the rules plan runs.' },
   { key: 'search', title: 'Food database search', needs: 'food', line: 'Search packaged and restaurant foods.' },
   { key: 'barcode', title: 'Barcode lookup', needs: 'food', line: 'Scan a barcode and fill in the label.' },
+  { key: 'fooddb', title: 'Free food databases', needs: 'none', line: 'Open Food Facts and USDA FoodData Central. What you search is sent to them.' },
+  { key: 'link', title: 'Recipes from a web page', needs: 'ai', line: 'Paste a link and check the ingredients before saving.' },
 ]);
 // error code -> what we say, and what the screen does instead
 export const ERRORS = Object.freeze({
@@ -30,18 +33,22 @@ const num = (v) => (Number.isFinite(+v) && +v >= 0 ? +v : null);
 export function normalizeFood(x, via) {
   if (!x || typeof x.name !== 'string' || !x.name.trim() || num(x.calories) == null) return null;
   const arr = (a) => (Array.isArray(a) ? a.filter((s) => typeof s === 'string') : undefined);
+  const micros = x.micros && typeof x.micros === 'object' ? x.micros : null;
   const f = { name: x.name.trim().slice(0, 80), unit: ['g', 'ml', 'piece', 'serving', 'scoop'].includes(x.unit) ? x.unit : 'g', basis: num(x.basis) || 100, calories: num(x.calories), protein: num(x.protein) || 0, carbs: num(x.carbs) || 0, fat: num(x.fat) || 0,
     fiber: num(x.fiber) || 0, sugar: num(x.sugar) || 0, satFat: num(x.satFat) || 0, sodium: num(x.sodium) || 0, calcium: num(x.calcium) || 0, iron: num(x.iron) || 0, potassium: num(x.potassium) || 0, vitaminD: num(x.vitaminD) || 0,
     source: ['label', 'recipe', 'restaurant', 'photo', 'estimate', 'manual'].includes(x.source) ? x.source : 'estimate', defaultQty: num(x.defaultQty) || num(x.basis) || 100, via: via || x.via || '' };
   const al = arr(x.allergens), may = arr(x.mayContain); if (al) f.allergens = al; if (may) f.mayContain = may;
+  if (micros && Object.keys(micros).length) f.micros = { ...micros };
   if (x.barcode) f.barcode = String(x.barcode); if (num(x.price) != null) f.price = num(x.price);
   return f;
 }
 export const normalizeItems = (items) => (Array.isArray(items) ? items.map((x) => normalizeFood({ source: 'photo', ...x })).filter(Boolean) : []);
 
-export function createServices({ transport, kv = null, online = () => (typeof navigator === 'undefined' ? true : navigator.onLine !== false), timeoutMs = 15000, country = null }) {
+export function createServices({ transport, fetchFn, kv = null, online = () => (typeof navigator === 'undefined' ? true : navigator.onLine !== false), timeoutMs = 15000, country = null }) {
   const mem = {}; let caps = null, capsAt = 0;
   const KEY = (k) => 'diet.svc.' + k;
+  const db = createFoodDb({ ...(fetchFn ? { fetchFn } : {}), timeoutMs, key: async () => (kv ? (await kv.get('diet.fdcKey').catch(() => '')) || '' : '') });
+  const has = (c, f) => f.needs === 'none' || !!(c[f.needs] || (f.needs === 'food' && c.off));
   async function call(path, body) {
     if (!online()) return fail('offline');
     let timer, res;
@@ -61,10 +68,10 @@ export function createServices({ transport, kv = null, online = () => (typeof na
   // a switch can only be turned on when the server has the key
   async function setFlag(k, on) {
     const f = FEATURES.find((x) => x.key === k); if (!f) return { ok: false };
-    if (on) { const c = await capabilities(); if (!c[f.needs] && !(f.needs === 'food' && c.off)) return { ok: false, reason: 'no_key', say: 'Needs a key on the server first. Ask whoever runs this app.' }; }
+    if (on && f.needs !== 'none') { const c = await capabilities(); if (!has(c, f)) return { ok: false, reason: 'no_key', say: 'Needs a key on the server first. Ask whoever runs this app.' }; }
     mem[k] = !!on; if (kv) { try { await kv.set(KEY(k), !!on); } catch { /* memory */ } } return { ok: true };
   }
-  async function settings() { const c = await capabilities(); return Promise.all(FEATURES.map(async (f) => ({ ...f, available: !!(c[f.needs] || (f.needs === 'food' && c.off)), on: (await flag(f.key)) && !!(c[f.needs] || (f.needs === 'food' && c.off)) }))); }
+  async function settings() { const c = await capabilities(); return Promise.all(FEATURES.map(async (f) => ({ ...f, available: has(c, f), on: (await flag(f.key)) && has(c, f) }))); }
   const gate = async (k) => ((await flag(k)) ? null : fail('not_configured', { off: true }));
 
   return {
@@ -73,7 +80,8 @@ export function createServices({ transport, kv = null, online = () => (typeof na
     async photo({ imageBase64, mime = 'image/jpeg', hint = '' }) {
       const g = await gate('photo'); if (g) return g; if (!imageBase64 || imageBase64.length > 6e6) return fail('bad_input');
       const r = await call(PATHS.photo, { image: imageBase64, mime, hint, country }); if (!r.ok) return r;
-      const items = normalizeItems(r.data.items).map((f) => ({ ...f, source: 'photo', allergens: undefined, mayContain: undefined })); if (!items.length) return fail('bad_input');
+      // a photo can warn ("may contain") but can never clear a food: allergens stay unknown
+      const items = normalizeItems(r.data.items).map((f) => { const may = [...new Set([...(f.allergens || []), ...(f.mayContain || [])])]; delete f.allergens; delete f.mayContain; return { ...f, source: 'photo', ...(may.length ? { mayContain: may } : {}) }; }); if (!items.length) return fail('bad_input');
       return { ok: true, items, confidence: ['high', 'medium', 'low'].includes(r.data.confidence) ? r.data.confidence : 'low' };
     },
     // voice: the device turns speech into text (Web Speech where it exists, else the keyboard's dictation); the server parses the text into items
@@ -113,8 +121,21 @@ export function createServices({ transport, kv = null, online = () => (typeof na
       const items = (r.data.items || []).map((x) => normalizeFood(x, x.via || r.data.provider)).filter(Boolean).slice(0, 12);
       return { ok: true, via: r.data.provider || 'food', items: items.concat(own.filter((o) => !items.some((i) => i.name === o.name))), };
     },
+    // the free databases, on a tap: Open Food Facts and USDA FoodData Central
+    async dbSearch({ q }) {
+      const g = await gate('fooddb'); if (g) return g; if (!online()) return fail('offline');
+      try { const r = await db.search(q); return { ok: true, items: r.items.map((x) => normalizeFood(x, x.via)).filter(Boolean), partial: r.partial }; } catch (e) { return fail(e.code); }
+    },
+    // a recipe from a web address: the server reads the page (the browser cannot); nothing is saved until the person confirms
+    async recipeFromLink({ url }) {
+      const g = await gate('link'); if (g) return g; if (!/^https?:\/\/\S{4,500}$/i.test(String(url || ''))) return fail('bad_input');
+      const r = await call(PATHS.recipe, { url }); if (!r.ok) return r; const x = r.data.recipe || {};
+      const lines = (Array.isArray(x.ingredients) ? x.ingredients : []).map((l) => recipeImport.parseLine(String(l))).filter(Boolean).slice(0, 40); if (!lines.length) return fail('bad_input');
+      return { ok: true, name: String(x.name || 'Imported recipe').slice(0, 80), servings: num(x.servings) || 1, lines };
+    },
     async barcode({ code }) {
-      const g = await gate('barcode'); if (g) return g; const c = String(code || '').replace(/\s+/g, ''); if (!/^\d{8,14}$/.test(c)) return fail('bad_input', { say: 'A barcode has 8 to 14 digits. Check the number.' });
+      const c = String(code || '').replace(/\s+/g, ''), free = await flag('fooddb'); const g = await gate('barcode'); if (g && !free) return g; if (!/^\d{8,14}$/.test(c)) return fail('bad_input', { say: 'A barcode has 8 to 14 digits. Check the number.' });
+      if (g) { if (!online()) return fail('offline'); try { return { ok: true, item: normalizeFood({ ...(await db.barcode(c)), barcode: c }, 'Open Food Facts'), provider: 'openfoodfacts' }; } catch (e) { return fail(e.code); } }
       const r = await call(PATHS.barcode, { code: c, country }); if (!r.ok) return r;
       const f = normalizeFood({ ...r.data.item, barcode: c, source: 'label' }, r.data.provider); return f ? { ok: true, item: f, provider: r.data.provider || '' } : fail('not_found');
     },

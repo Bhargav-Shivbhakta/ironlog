@@ -1,0 +1,84 @@
+/* Water and Skin laptop pages (design/laptop-pages-b.html): a header with the app's tabs, a main column and a side column. Kit tokens only, so light and dark both work. */
+.lp{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:var(--space-4);min-width:0;color:var(--color-ink);padding:var(--space-2) var(--space-2) var(--space-6)}
+.lp-head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-5)}
+.lp-head h1{margin:0;font-size:calc(1.75rem*var(--text-scale,1));letter-spacing:-.015em}
+.lp-tabs{display:flex;flex-wrap:wrap;gap:2px;padding:2px;border-radius:10px;background:var(--color-fill)}
+.lp-tabs a{display:grid;place-items:center;min-height:44px;padding:0 var(--space-3);border-radius:8px;color:var(--color-ink-2);text-decoration:none;font-size:var(--type-subhead-size);font-weight:600}
+.lp-tabs a[aria-current]{background:var(--color-surface);color:var(--color-ink)}
+.lp-right{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);margin-inline-start:auto}
+.lp-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:var(--space-5);align-items:start}
+.lp-main,.lp-aside{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:var(--space-4);min-width:0}
+@container (max-width:760px){.lp-cols{grid-template-columns:minmax(0,1fr)}}
+.lp-card{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-3);padding:var(--space-4);border-radius:16px;background:var(--color-surface);border:1px solid var(--color-line);min-width:0}
+.lp-card h2,.lp-h{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-2);margin:0;font-size:var(--type-subhead-size)}
+.lp-h small{color:var(--color-ink-2);font-weight:400}
+.lp-row{display:flex;flex-wrap:wrap;gap:var(--space-2);align-items:center}
+.lp-row .input{flex:1 1 90px;min-width:0}
+.lp-note{margin:0;color:var(--color-ink-2);font-size:var(--type-subhead-size)}
+.lp-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:var(--space-3)}
+.lp-hero{margin:0;color:var(--color-ink-2)}
+.lp-hero b{font-size:calc(2.75rem*var(--text-scale,1));line-height:1.1;color:var(--color-ink);font-variant-numeric:tabular-nums}
+.lp-streak{display:flex;gap:6px;align-items:center;margin:0}
+.lp-date{margin:0;font-size:calc(1.875rem*var(--text-scale,1))}
+.lp-list{list-style:none;margin:0;padding:0;border-radius:12px;background:var(--color-surface);border:1px solid var(--color-line)}
+.lp-list>li{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3);min-height:52px;padding:var(--space-1) var(--space-3);border-top:1px solid var(--color-line)}
+.lp-list>li:first-child{border-top:0}
+.lp-list>li.on{background:var(--color-accent-soft)}
+.lp-list .lp-time{min-width:3.5em;color:var(--color-ink-2);font-variant-numeric:tabular-nums}
+.lp-list .lp-time b{color:var(--color-ink)}
+.lp-tx{flex:1 1 8em;min-width:0;overflow-wrap:anywhere}
+.lp-tx b{display:block;font-weight:600}
+.lp-tx span{display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size)}
+button.lp-tx{border:0;background:none;color:inherit;font:inherit;text-align:start;min-height:44px;cursor:pointer}
+.lp-banner{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-4);border-radius:14px;background:var(--color-accent-soft)}
+.lp-banner>div{flex:1 1 12em;min-width:0}
+.lp-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:var(--space-2)}
+.lp-quick button{display:grid;gap:2px;justify-items:start;padding:var(--space-3);border-radius:12px;border:1px solid var(--color-line);background:var(--color-surface);color:var(--color-ink);font:inherit;text-align:start;cursor:pointer;min-width:0;overflow-wrap:anywhere}
+.lp-quick span{color:var(--color-ink-2);font-size:var(--type-footnote-size)}
+.lp-quick .icon{color:var(--color-accent-ink)}
+.lp-line{position:relative;height:32px;margin-top:var(--space-2)}
+.lp-line i{position:absolute;top:13px;height:6px;border-radius:3px}
+.lp-track{left:0;right:0;background:var(--color-fill)}
+.lp-fill{left:0;background:var(--color-graphic)}
+.lp-line .lp-pin{top:8px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--color-surface);border:2px solid var(--color-graphic)}
+.lp-line .lp-pin.done{background:var(--color-graphic);box-shadow:inset 0 0 0 3px var(--color-surface)}
+.lp-line .lp-pin.skipped{border-style:dashed;border-color:var(--color-line-strong)}
+.lp-line .lp-now{top:2px;height:28px;width:2px;background:var(--color-ink)}
+.lp-ends{display:flex;justify-content:space-between;gap:var(--space-2);color:var(--color-ink-2);font-size:var(--type-footnote-size)}
+.lp-bars{position:relative;display:flex;gap:8px;height:110px;align-items:stretch}
+.lp-bars span{flex:1;display:flex;align-items:flex-end}
+.lp-bars span i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--color-graphic)}
+.lp-bars span i.now{opacity:.5}
+.lp-bars .lp-goal{position:absolute;left:0;right:0;border-top:2px dashed var(--color-line-strong)}
+.lp-axis{display:flex;gap:8px;color:var(--color-ink-2);font-size:var(--type-footnote-size)}
+.lp-axis span{flex:1;text-align:center;min-width:0}
+.lp-stats{display:flex;flex-wrap:wrap;gap:var(--space-3) var(--space-6);align-items:flex-end}
+.lp-stats p{margin:0}
+.lp-stats p>b+span{display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size)}
+.lp-stats p>b{font-size:calc(1.5rem*var(--text-scale,1))}
+.lp-stats .lp-hero b{font-size:calc(2.75rem*var(--text-scale,1))}
+.lp-heat{display:grid;grid-template-columns:auto repeat(16,minmax(0,1fr));gap:3px;align-items:center;font-size:var(--type-footnote-size);color:var(--color-ink-2)}
+.lp-heat i{height:18px;border-radius:4px;background:var(--color-graphic)}
+.lp-add{display:flex;flex-wrap:wrap;align-items:center}
+.lp-add .input{flex:0 1 110px;min-width:0}
+.lp-sw,.lp-kv{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);margin:0;min-height:44px}
+.lp-auto{display:grid;gap:var(--space-2)}
+.lp-set{columns:2 340px;column-gap:var(--space-5)}
+.lp-set>*{break-inside:avoid;margin-bottom:var(--space-4)}
+.lp-empty{display:grid;justify-items:center;gap:var(--space-3);text-align:center;padding:var(--space-6) 0}
+.lp-empty>.icon{width:48px;height:48px;color:var(--color-accent-ink)}
+.lp-empty h2,.lp-empty p{margin:0}
+.lp-empty .lp-row{justify-content:center}
+.lp-empty .lp-list{width:min(100%,520px);text-align:start}
+/* the drawing's dialogs sit in the middle; the rest stay side sheets */
+@media (min-width:701px){
+  :is(.sheet[data-sheet-name="custom"],.sheet[data-sheet-name="missed"],.sheet[data-sheet-name="compare"],.sheet[data-sheet-name="month"],.sheet[data-sheet-name="vault"],.sheet[data-sheet-name="key"],.sheet[data-sheet-name="newkey"]).sheet--side{inset:8vh 0 auto 0;margin-inline:auto;width:min(560px,calc(100vw - 32px));height:auto;max-height:84vh;border-radius:var(--radius-sheet)}
+}
+/* phone rows that put a choice under its name keep doing so here, or the name is squeezed to a letter a line */
+.lp .row.rowstack{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-2);align-items:stretch}
+/* Water's own colour on its laptop page (the drawing's teal); the other apps get theirs from design/tokens.css */
+.lp[data-app="water"]{--color-accent:#00788A;--color-on-accent:#fff;--color-accent-ink:#00707F;--color-accent-soft:#E2F4F7;--color-accent-hover:#006B7B;--color-accent-pressed:#005F6D;--color-button:#00788A;--color-on-button:#fff;--color-graphic:#128CA2}
+[data-theme="dark"] .lp[data-app="water"]{--color-accent:#40C8E0;--color-on-accent:#000;--color-accent-ink:#6ED6E8;--color-accent-soft:#173A40;--color-accent-hover:#57D0E5;--color-accent-pressed:#6ED6E8;--color-button:#40C8E0;--color-on-button:#000;--color-graphic:#40C8E0}
+@media (prefers-color-scheme:dark){[data-theme="auto"] .lp[data-app="water"]{--color-accent:#40C8E0;--color-on-accent:#000;--color-accent-ink:#6ED6E8;--color-accent-soft:#173A40;--color-accent-hover:#57D0E5;--color-accent-pressed:#6ED6E8;--color-button:#40C8E0;--color-on-button:#000;--color-graphic:#40C8E0}}
+.lp .lp-right>.input{width:auto;max-width:11.5em;min-height:44px}
+.lp-card h2 small,.lp-h small{font-size:var(--type-footnote-size);font-weight:400}

@@ -17,7 +17,7 @@ const VPS = arg('vp', 'phone,laptop').split(','), LINK = { slow4g: { bps: 1.6e6,
 const STUB = fs.readFileSync(path.join(REPO, 'tools/test/fbstub.js'), 'utf8');
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 const gz = (b) => zlib.gzipSync(b, { level: 6 }).length, med = (a) => { a = a.filter((x) => x != null).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : null; };
-const DOORS = ['today', 'training', 'diet', 'todo', 'schedule', 'grocery', 'budget', 'skin', 'chores', 'pledge'];
+const DOORS = ['today', 'training', 'diet', 'todo', 'schedule', 'grocery', 'budget', 'skin', 'chores', 'pledge', 'water', 'clock'];
 const QUERY = arg('query', 'seed=0'), pageOf = (d) => (d === 'today' ? 'app/index.html' : `app/${d}/index.html`) + (QUERY ? '?' + QUERY : '');   // default seed=0: no sample data written (what a shipped door does); --query '' seeds it, which measures the seeding
 // Outside scripts (ESTIMATED bytes): Google Fonts stylesheet only, the doors load no other outside code.
 const INIT = `(()=>{window.__lt=[];window.__ev=[];window.__loaf=[];window.__snap=0;window.__ready=0;window.__content=0;window.__paint={};
@@ -61,7 +61,7 @@ async function visit(ctx, url, reqs) {
   if (argv.includes('--reqs')) console.log('requests before ready (' + d.ready + ' ms):\n' + reqs.slice(n0).filter((r) => r.local && r.status === 200 && !r.cached && r.t - tNav <= d.ready).map((r) => `  ${String(r.t - tNav).padStart(5)} ${(r.gz / 1024).toFixed(1).padStart(6)} KB gz  ${r.url}`).join('\n'));
   const rs = reqs.slice(n0), own = rs.filter((r) => r.local && r.status === 200), out = rs.filter((r) => !r.local);
   const sum = (a, k) => a.reduce((s, r) => s + r[k], 0), lt = d.lt || [];
-  return { p, errs: errs.concat(navErr ? [navErr] : []), m: { readyMs: d.ready, contentMs: d.content, snapMs: d.snap, fcp: d.fcp, bytesRaw: sum(own, 'raw'), bytesGz: sum(own, 'gz'), bytesAtContent: d.content ? sum(own.filter((r) => r.t - tNav <= d.content), 'gz') : null, outGz: sum(out, 'gz'), files: own.length, req: rs.length, missing: rs.filter((r) => r.status === 404).map((r) => r.url),
+  return { p, errs: errs.concat(navErr ? [navErr] : []), m: { readyMs: d.ready, contentMs: d.content, snapMs: d.snap, fcp: d.fcp, bytesRaw: sum(own, 'raw'), bytesGz: sum(own, 'gz'), bytesAtReady: d.ready ? sum(own.filter((r) => r.t - tNav <= d.ready), 'gz') : null, bytesAtContent: d.content ? sum(own.filter((r) => r.t - tNav <= d.content), 'gz') : null, outGz: sum(out, 'gz'), files: own.length, req: rs.length, missing: rs.filter((r) => r.status === 404).map((r) => r.url),
     longTasks: lt.length, longMs: lt.reduce((s, x) => s + x[1], 0), longMax: lt.reduce((s, x) => Math.max(s, x[0] ? x[1] : 0), 0), loaf: d.loaf || [], reads: (d.fs || []).filter((x) => x[0] === 'R').length, nodes: d.nodes, errs: errs.length } };
 }
 async function door(b, d, vp) {
@@ -120,10 +120,10 @@ const sec = (n) => (n == null ? '-' : (n / 1000).toFixed(2)), kb = (n) => (n / 1
   console.log(`Measuring ${path.relative(REPO, ROOT) || 'the source tree (--root dist measures what ships)'}, ${QUERY ? '?' + QUERY : 'with sample data seeding'}.`);
   console.log(`Net ${NET} (${LINK.bps / 1e6} Mbps, ${RTT} ms RTT), CPU 4x, median of ${RUNS}. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.`);
   for (const vp of VPS) {
-    console.log(`\n### ${vp}\n\n| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |\n|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|`);
+    console.log(`\n### ${vp}\n\n| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |\n|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|`);
     for (const r of res.filter((x) => x.vp === vp)) { const c = r.cold, w = r.warm, flags = [];
       if (c.bytesGz / 1024 > (r.door === 'today' ? 150 : 80)) flags.push('BYTES'); if (c.readyMs > 1500) flags.push('COLD>1.5s'); if (w.readyMs > 500) flags.push('WARM>0.5s'); if (c.longMax > 50) flags.push('LONGTASK'); if (c.missing.length) flags.push('404:' + c.missing.length); if (c.readyMs == null || w.readyMs == null) { flags.length = 0; flags.push('NOT MEASURED: ' + (r.errs.find((e) => /never ready/.test(e)) || 'never ready')); process.exitCode = 1; }
-      console.log(`| ${r.door} | ${kb(c.bytesRaw)} | ${kb(c.bytesGz)} | ${c.files} | ${sec(c.readyMs)} | ${sec(w.readyMs)} | ${sec(w.snapMs || w.contentMs)} | ${sec(c.contentMs)} | ${c.bytesAtContent == null ? '-' : kb(c.bytesAtContent)} | ${sec(c.fcp)} | ${c.longTasks} / ${c.longMax} | ${w.longTasks} / ${w.longMax} | ${c.reads} | ${c.errs} | ${flags.join(' ')} |`); }
+      console.log(`| ${r.door} | ${kb(c.bytesRaw)} | ${kb(c.bytesGz)} | ${c.bytesAtReady == null ? '-' : kb(c.bytesAtReady)} | ${c.files} | ${sec(c.readyMs)} | ${sec(w.readyMs)} | ${sec(w.snapMs || w.contentMs)} | ${sec(c.contentMs)} | ${c.bytesAtContent == null ? '-' : kb(c.bytesAtContent)} | ${sec(c.fcp)} | ${c.longTasks} / ${c.longMax} | ${w.longTasks} / ${w.longMax} | ${c.reads} | ${c.errs} | ${flags.join(' ')} |`); }
   }
   if (argv.includes('--loaf')) for (const r of res) { console.log(`\nWorst frames, ${r.door} ${r.vp} cold (t ms, duration, scripts: ms invoker function file@pos):`); for (const x of r.cold.loaf || []) console.log(`  ${x.t} ${x.d}ms  ${x.s.slice(0, 3).join(' || ')}`); }
   if (tap.length) { console.log('\n### Tap to feedback (phone, 4x CPU; Event Timing = pointer down to next paint; budget <= 100 ms)\n\n| Jobs file | Jobs | Failed | Worst tap ms | Jobs over 100 ms |\n|---|--:|--:|--:|--:|');

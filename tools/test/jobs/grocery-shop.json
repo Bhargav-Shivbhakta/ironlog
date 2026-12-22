@@ -11,7 +11,7 @@
     "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.shop\"]"
    },
    {
-    "expect": "so far of"
+    "expect": "text=/so far,? of/"
    },
    {
     "expect": "store order"
@@ -35,7 +35,7 @@
     "setup": true
    },
    {
-    "expect": "so far of"
+    "expect": "text=/so far,? of/"
    },
    {
     "click": "css=:is(.sheet,.g-page) .gs-row [data-act^=\"g.tick|\"], .g-lap .lr.d-big [data-act^=\"g.tick|\"]"
@@ -62,7 +62,7 @@
     "setup": true
    },
    {
-    "expect": "so far of"
+    "expect": "text=/so far,? of/"
    },
    {
     "click": "css=:is(.sheet,.g-page) .gs-row [data-act^=\"g.tick|\"], .g-lap .lr.d-big [data-act^=\"g.tick|\"]"
@@ -89,7 +89,7 @@
     "setup": true
    },
    {
-    "expect": "so far of"
+    "expect": "text=/so far,? of/"
    },
    {
     "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.shopwhy\"]"
@@ -113,7 +113,7 @@
     "setup": true
    },
    {
-    "expect": "so far of"
+    "expect": "text=/so far,? of/"
    },
    {
     "click": "css=:is(.sheet,.g-page) .gs-row [data-act^=\"g.shopitem|\"], .g-lap [data-act^=\"g.shopitem|\"]"
@@ -128,7 +128,7 @@
     "click": "css=:is(.sheet,.g-page,.g-lap) [data-act^=\"g.saveitem|\"]"
    },
    {
-    "expect": "so far of"
+    "expect": "text=/so far,? of/"
    }
   ]
  },
@@ -287,7 +287,7 @@
   ]
  },
  {
-  "name": "capture: recipe link says what it cannot do",
+  "name": "capture: recipe link or caption opens",
   "taps": 2,
   "daily": false,
   "steps": [
@@ -298,7 +298,7 @@
     "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.caprecipe\"]"
    },
    {
-    "expect": "cannot read another site"
+    "expect": "Read the recipe"
    }
   ]
  },
@@ -494,10 +494,13 @@
     "noclip": ".sheet-body, body:not(:has(.sheet)) .g-lap .lbody"
    },
    {
-    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.krt|0\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.kradd\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.kradd\"]"
+    "expect": "cannot be undone here"
+   },
+   {
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.kraddyes\"]"
    },
    {
     "expect": "added"

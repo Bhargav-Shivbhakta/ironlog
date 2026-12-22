@@ -70,29 +70,27 @@ function fillNow(el, s) {
   el.querySelector('[role="img"]')?.setAttribute('aria-label', cur ? `Current block ${Math.round(fr(s.now - cur.start, cur.end - cur.start) * 100)} % through` : 'No block now');
 }
 function fillRings(box, rows) {
-  box.setAttribute('aria-label', rows.map((r) => `${r[1]} ${r[2]}`).join(', '));
-  box.querySelectorAll('ul li').forEach((li, i) => set(li.querySelector('span'), rows[i][2]));
+  const by = new Map(rows.map((r, n) => [['diet', 'training', 'water', 'todo'][n], r])), items = [...box.querySelectorAll('ul li')];
+  box.setAttribute('aria-label', items.map((li) => { const r = by.get(li.dataset.k); return `${r[1]} ${r[2]}`; }).join(', '));
+  items.forEach((li) => set(li.querySelector('span'), by.get(li.dataset.k)[2]));
   const svg = box.querySelector('svg'); if (!svg) return;
   svg.querySelectorAll('circle.ring-v').forEach((c) => c.remove());
-  [...svg.querySelectorAll('circle')].forEach((t, i) => {
-    if (!rows[i] || !rows[i][3]) return;
+  [...svg.querySelectorAll('circle')].forEach((t) => {
+    const row = by.get(t.dataset.k); if (!row || !row[3]) return;
     const v = t.cloneNode(), r = +t.getAttribute('r'), len = 2 * Math.PI * r;
-    v.setAttribute('class', 'ring-v'); v.setAttribute('style', `stroke:var(--app-${rows[i][0]}-graphic)`); v.setAttribute('stroke-linecap', 'round');
-    v.setAttribute('stroke-dasharray', `${(len * rows[i][3]).toFixed(1)} ${len.toFixed(1)}`); v.setAttribute('transform', `rotate(-90 ${t.getAttribute('cx')} ${t.getAttribute('cy')})`);
+    v.setAttribute('class', 'ring-v'); v.setAttribute('style', `stroke:var(--app-${row[0]}-graphic)`); v.setAttribute('stroke-linecap', 'round');
+    v.setAttribute('stroke-dasharray', `${(len * row[3]).toFixed(1)} ${len.toFixed(1)}`); v.setAttribute('transform', `rotate(-90 ${t.getAttribute('cx')} ${t.getAttribute('cy')})`);
     svg.append(v);
   });
 }
 function fillSkyRings(box, d) {
-  const rows = [d.tasks ? [String(d.tasks.open), d.tasks.open === 1 ? 'to-do' : 'to-dos', fr(d.tasks.done, d.tasks.total)] : ['—', 'to-dos', 0],
-    d.diet ? [String(d.diet.eaten), 'kcal eaten', fr(d.diet.eaten, d.diet.goal)] : ['—', 'kcal eaten', 0],
-    d.water ? [litres(d.water.ml) + ' L', 'water', fr(d.water.ml, d.water.goal)] : ['—', 'water', 0]];
-  box.querySelectorAll('.rg').forEach((g, i) => { if (!rows[i]) return; set(g.querySelector('b'), rows[i][0]); set(g.querySelector('span'), rows[i][1]); g.querySelector('.vl')?.setAttribute('stroke-dashoffset', (119.4 * (1 - rows[i][2])).toFixed(1)); });
+  const rows = { todo: d.tasks ? [String(d.tasks.open), d.tasks.open === 1 ? 'to-do' : 'to-dos', fr(d.tasks.done, d.tasks.total)] : ['—', 'to-dos', 0],
+    diet: d.diet ? [String(d.diet.eaten), 'kcal eaten', fr(d.diet.eaten, d.diet.goal)] : ['—', 'kcal eaten', 0],
+    water: d.water ? [litres(d.water.ml) + ' L', 'water', fr(d.water.ml, d.water.goal)] : ['—', 'water', 0] };
+  box.querySelectorAll('.rg').forEach((g) => { const r = rows[g.dataset.k]; if (!r) return; set(g.querySelector('b'), r[0]); set(g.querySelector('span'), r[1]); g.querySelector('.vl')?.setAttribute('stroke-dashoffset', (119.4 * (1 - r[2])).toFixed(1)); });
 }
 export function fillBanner(root, d) {
   if (!d) return;
-  const text = sentence(d);
-  set(root.querySelector('.banner-slot .p-sum b'), text);
-  set(root.querySelector('.mast .sum'), text);
   root.querySelectorAll('.thr-w').forEach((el) => fillThread(el, d.schedule));
   root.querySelectorAll('.card.now').forEach((el) => fillNow(el, d.schedule));
   root.querySelectorAll('.rings').forEach((el) => fillRings(el, ringRows(d)));

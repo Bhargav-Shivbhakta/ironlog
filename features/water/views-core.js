@@ -45,6 +45,8 @@ function planRow(v) {
 // one line at the top when an automation (Ask mode) has a proposal: "Hot day: +250 ml?"  [accept] [not today]
 const nudgeRow = (v) => `<div class="wl needs"><span class="t">${esc(v.nudge.text)}</span>${ibtn('wt.planopen', 'chevron-right', 'Open today\'s plan')}</div>`;
 const needs = (v) => { if (v.notice) return `<div class="wl needs"><span class="t">${esc(v.notice)}</span>${ibtn('wt.undoauto', 'undo-2', 'Undo: ' + v.notice)}${ibtn('wt.dismiss|notice', 'x', 'Dismiss')}</div>` + (v.nudge ? nudgeRow(v) : ''); const p = v.proposals && v.proposals[0]; if (!p && v.nudge) return `<div class="wl needs"><span class="t">${esc(v.nudge.text)}</span>${ibtn('wt.planopen', 'chevron-right', 'Open today\'s plan')}</div>`; return p ? `<div class="wl needs"><span class="t">${esc(p.text)}</span>${ibtn('wt.accept|' + p.id, 'check', 'Accept: ' + p.text)}${ibtn('wt.dismiss|' + p.id, 'x', 'Not today')}</div>` : ''; };
+// the extra one-line notes (notes-lines.js) come in with the full widget, not the first paint
+export const more = { notes: () => '' };
 const bell = (v) => ibtn('wt.bell', v.w.rem ? 'bell' : 'bell-off', v.w.rem ? 'Reminders on' : 'Reminders off', '', v.w.rem);
 function bars7(v) {
   if (!on(v, 'showChart')) return '';
@@ -52,7 +54,7 @@ function bars7(v) {
   return `<button type="button" class="bars7btn" data-act="wt.days" aria-label="Last 7 days, percent of goal: ${a.map((r) => r.pct).join(', ')}. Open the last 30 days"><span class="bars7" aria-hidden="true">${a.map((r) => `<span${r.pct < 100 ? ' class="off"' : ''} style="height:${Math.max(8, Math.min(100, r.pct))}%"></span>`).join('')}</span><span class="lbls" aria-hidden="true">${L.map((l) => `<span>${l}</span>`).join('')}</span></button>`;
 }
 // with the plan or the chart switched off, its sheets still need a way in (settings, When you drink)
-const footRow = (v) => `<div class="wrow2">${on(v, 'showPlan') ? btn('wt.auto', 'Auto-plan', 'btn--neutral', 'wand-sparkles', 'Auto-plan the rest of the day') : ''}${v.sips.length ? btn('wt.undo', 'Undo', 'btn--plain', null, 'Undo the last drink') : ''}` +
+const footRow = (v) => `<div class="wrow2">${on(v, 'showPlan') ? btn('wt.auto', 'Auto-plan', 'btn--neutral', 'wand-sparkles', 'Auto-plan the rest of the day') : ''}${v.sips.length ? btn('wt.undo', 'Undo', 'btn--plain', null, 'Undo the last drink') : ''}${ibtn('wt.friends', 'users', 'Friends')}` +
   `${!on(v, 'showChart') && on(v, 'showPattern') ? ibtn('wt.pattern', 'chart-column', 'When you drink') : ''}${on(v, 'showPlan') && on(v, 'showChart') ? '' : ibtn('wt.settings', 'settings', 'Water settings')}</div>`;
 export function bodyS(v, look) {
   const g = Math.round(v.total / v.w.cup), segs = `<div class="t-segs" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<i${i < g ? ' class="f"' : ''}></i>`).join('')}</div>`;
@@ -63,6 +65,6 @@ export function bodyS(v, look) {
     : tileNum(look, bigN(v, v.total), 'of ' + big(v, v.goal)) + segs + `<p class="wsub">${nx ? 'Next at ' + clock(nx.time) : (v.total >= v.goal ? 'Goal reached' : 'No plan yet')}</p>`) + `<div class="wfoot">${b}</div>`;
 }
 export const bodyM = (v) => needs(v) + topRow(v) + btnRow(v);
-export const bodyL = (v) => needs(v) + topRow(v) + btnRow(v) + paceLine(v) + planRow(v) + bars7(v) + footRow(v);
+export const bodyL = (v) => needs(v) + topRow(v) + btnRow(v) + paceLine(v) + more.notes(v) + planRow(v) + bars7(v) + footRow(v);
 export const BODIES_CORE = { S: bodyS, M: bodyM, L: bodyL };
 export { needs, topRow, btnRow, paceLine, planRow, bell, bars7, footRow, amt, on };

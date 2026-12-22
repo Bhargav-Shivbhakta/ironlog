@@ -6,6 +6,7 @@ import { repeatWords, parseEvent } from '../parse.js';
 import { dayFrom } from '../dates.js';
 import { ALERT_CHOICES, hexColor } from '../model.js';
 import { linkTasks, routineItems } from '../sources.js';
+import { createGuard } from '../../../features/calendar/html.js';
 
 const ISO = /\d{4}-\d{2}-\d{2}/;
 
@@ -67,4 +68,21 @@ test('a routine block knows the open tasks tied to it', () => {
   const items = routineItems([{ start: '07:00', end: '07:45', activity: 'Morning run' }], '2026-12-15');   // a Tuesday
   const [x] = linkTasks(items, [{ id: 't1', title: 'Plan the route', blockRefs: [{ label: 'Morning run', weekday: 'Tuesday' }] }, { id: 't2', title: 'Other day', blockRefs: [{ label: 'Morning run', weekday: 'Friday' }] }, { id: 't3', title: 'Finished', done: true, blockRefs: [{ label: 'Morning run' }] }]);
   assert.deepEqual(x.linked, [{ id: 't1', title: 'Plan the route' }]);
+});
+
+test('a double tap writes once: the same Add twice at the same moment, the same control twice, not two different ones', async () => {
+  const E = await setup();
+  const d = { title: 'Twice', date: '2026-12-15', startTime: '10:00', minutes: 30 };
+  const [a, b] = await Promise.all([E.add(d), E.add({ ...d })]);
+  assert.equal(a.id, b.id); assert.equal(E.events().filter((e) => e.title === 'Twice').length, 1);
+  await Promise.all([E.add({ ...d, title: 'One' }), E.add({ ...d, title: 'Other' })]);
+  assert.equal(E.events().length, 3);
+  const y = { name: 'Made-up day', month: 3, day: 4 }, before = E.state().occasions.length;
+  await Promise.all([E.addOccasion(y), E.addOccasion({ ...y })]); assert.equal(E.state().occasions.length, before + 1);
+  await E.ready(); const n = E.events().length, p = [{ title: 'Read from text', date: '2026-12-16', startTime: '09:00', minutes: 30 }];
+  await Promise.all([E.acceptProposals(p), E.acceptProposals(p)]); assert.equal(E.events().length, n + 1);
+  let clock = 1000; const once = createGuard(() => clock);
+  assert.equal(once('cal.f.save'), true); clock += 120; assert.equal(once('cal.f.save'), false); assert.equal(once('cal.auto.yes|a'), true);
+  assert.equal(once('cal.wk|1'), true); assert.equal(once('cal.wk|1'), true, 'week arrows stay quick');
+  clock += 600; assert.equal(once('cal.f.save'), true);
 });

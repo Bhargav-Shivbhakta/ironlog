@@ -24,6 +24,7 @@ export function serverTransport({ call, flags = async () => null }) {
       if (path === PATHS.barcode) { const r = await call('foodBarcode', { barcode: body.code, kind: 'beauty' }); return { item: r.item, source: r.source }; }
       if (path === PATHS.label) { const o = await ai('skin.readLabel', { image: { mediaType: body.mime, data: body.image } }); return { result: o }; }
       if (path === PATHS.compare) { const o = await ai('skin.compare', { images: body.images.map((i) => ({ role: i.role, date: i.date, mediaType: i.mime, data: i.image })), consent: body.consent === true }); return { result: o }; }
+      if (path === PATHS.face) { const o = await ai('skin.face', { image: { mediaType: body.mime, data: body.image }, consent: body.consent === true }); return { result: o }; }
       if (path === PATHS.shareCreate) return await call('skinShareCreate', body);
       if (path === PATHS.shareRevoke) return await call('skinShareRevoke', body);
       if (path === PATHS.shareOpens) return await call('skinShareOpens', body);

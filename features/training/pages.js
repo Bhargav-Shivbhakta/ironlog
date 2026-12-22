@@ -72,8 +72,10 @@ export function installPages(deps, widget) {
     const { helpSheet } = await import('./pages-help.js'); helpSheet();
   }
   // the shell router calls this for every route
+  let owns = () => false;          // the laptop page (laptop.js) owns some routes (#training-progress, -history): it draws them, so no page opens over it
   async function route(r) {
     const v = viewOf(r && r.name);
+    if (v && owns(v)) { if (host && host.page) close(); return; }
     if (v) { if (host && host.page && view === v) return; if (host && !host.page) close(); await open(v, { route: true }); }
     else if (host && host.page) close();
   }
@@ -98,5 +100,5 @@ export function installPages(deps, widget) {
     el.addEventListener('change', (e) => { const k = e.target.dataset.tpc; if (k && mod && mod.change) mod.change(ctx, k, e.target); });
     el.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; const k = e.target.dataset.tpe; if (k && mod && mod.acts[k]) { e.preventDefault(); mod.acts[k](ctx, '', e.target); } });
   }
-  return { route, open, close };
+  return { route, open, close, setOwner: (f) => { owns = f || (() => false); } };
 }

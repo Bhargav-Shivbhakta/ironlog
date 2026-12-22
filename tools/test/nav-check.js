@@ -27,6 +27,9 @@ const visible = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].
     const geo = await p.evaluate(() => { const s = document.querySelector('.hn-side'), r = s.getBoundingClientRect(), rows = [...s.querySelectorAll('.hn-row')], sc = s.querySelector('.hn-scroll');
       return { w: Math.round(r.width), rows: rows.length, fit: rows.every((x) => x.getBoundingClientRect().bottom <= sc.getBoundingClientRect().bottom + 0.5) && sc.scrollHeight <= sc.clientHeight + 1, me: s.querySelector('.hn-me').getBoundingClientRect().bottom <= r.bottom };
     });
+    await p.waitForFunction(() => [...document.querySelectorAll('.hn-logo img')].some((i) => i.getClientRects().length && i.complete && i.naturalWidth > 0), null, { timeout: 5000 }).catch(() => {});
+    { const m = await p.evaluate(() => [...document.querySelectorAll('.hn-logo img')].filter((i) => i.getClientRects().length).map((i) => [i.complete, i.naturalWidth, i.src.split('/').pop()]));
+      say(m.length === 1 && m[0][0] && m[0][1] > 0 && m[0][2] === 'icon-light-small.svg', 'the sidebar mark is the Wrenna icon, light cut (' + JSON.stringify(m) + ')'); }
     say(geo.w === 256 && geo.rows === 15, `sidebar 256 px with Today, Search and 13 apps (${geo.w} px, ${geo.rows} rows)`);
     say(geo.fit && geo.me, 'all 13 apps and the profile row fit at 900 px tall, no scrolling');
     say(!(await p.locator('[data-act="quick.open"]:visible, .side-add, .tab-add').count()), 'no New / Add button in the navigation');
@@ -100,6 +103,7 @@ const visible = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].
     await p.keyboard.type('How much did we spend eating out in November?', { delay: 5 }); await p.waitForTimeout(2500);
     const ans = await p.locator('.ns-o.ns-top').first().textContent();
     say(/Answers need AI|AI is off|Eating out|Spending/i.test(ans), 'a question gets the answer card (here: ' + ans.trim().slice(0, 80) + ')');
+    say(await p.evaluate(() => [...document.querySelectorAll('.ns-top .ns-wren img')].some((i) => i.getClientRects().length && i.complete && i.naturalWidth > 0 && /mascot-idle-light/.test(i.src))), 'Wren (the mascot) is on the answer card');
     await shot(p, 'L4A'); await mock(b, 'L4A');
     await p.keyboard.press('Escape'); await p.waitForTimeout(200); await p.keyboard.press('Escape'); await p.waitForTimeout(500);
     say(await p.evaluate(() => !document.querySelector('.ns-spot') && !document.getElementById('app-root').inert), 'Escape clears, then closes Search');
@@ -127,7 +131,7 @@ const visible = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].
   {
     for (const theme of ['light', 'dark']) {
       const { b, p, errs } = await srv({ page: 'app/index.html', viewport: { width: 1440, height: 900 }, wait: 1500, initArg: theme, init: (t) => localStorage.setItem('hub.theme', t) }); await ready(p);
-      if (theme === 'dark') { await shot(p, 'L1D'); await mock(b, 'L1D'); }
+      if (theme === 'dark') { await shot(p, 'L1D'); await mock(b, 'L1D'); say(await p.evaluate(() => [...document.querySelectorAll('.hn-logo img')].filter((i) => i.getClientRects().length).map((i) => i.src).join()).then((s) => /icon-dark-small/.test(s)), 'dark: the sidebar mark is the dark cut'); }
       await readable(p, theme + ' 1440 sidebar', false);
       await p.locator('.hn-me').click(); await p.waitForTimeout(500); await readable(p, theme + ' 1440 profile menu', false); await p.keyboard.press('Escape'); await p.waitForTimeout(300);
       await p.keyboard.press('Control+k'); await p.waitForTimeout(600); await p.keyboard.type('milk', { delay: 20 }); await p.waitForTimeout(2000); await readable(p, theme + ' 1440 Search', false);
@@ -179,7 +183,7 @@ const visible = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].
   {
     const { b, p } = await srv({ page: 'app/index.html?seed=0', viewport: { width: 390, height: 844 }, wait: 1500 });
     await p.evaluate(async () => { const { signInScreen } = await import('/doors/signin.js'); document.body.innerHTML = '<div id="si"></div>'; signInScreen({ root: document.getElementById('si'), identity: { signIn: async () => ({}) } }); });
-    await p.waitForTimeout(400); say(/Wrenna/.test(await p.locator('.signin').textContent()), 'sign-in shows the name'); await shot(p, 'P0'); await mock(b, 'P0', true); await b.close();
+    await p.waitForTimeout(400); say(await p.locator('.signin [aria-label="Wrenna"]').count() === 1 && await p.evaluate(() => [...document.querySelectorAll('.signin img')].filter((i) => i.getClientRects().length).every((i) => i.complete && i.naturalWidth > 0) && document.querySelectorAll('.signin img').length === 4 && [...document.querySelectorAll('.signin img')].filter((i) => i.getClientRects().length).length === 2), 'sign-in shows the Wrenna icon and wordmark (the theme\'s cut), named for screen readers'); await shot(p, 'P0'); await mock(b, 'P0', true); await b.close();
   }
   console.log(bad ? bad + ' failed' : 'all passed'); process.exitCode = bad ? 1 : 0;
 })().catch((e) => { console.log('FAIL harness: ' + e.message.split('\n')[0]); process.exit(1); });

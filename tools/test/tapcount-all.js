@@ -30,6 +30,10 @@ function plan() {
     else if (/diet-train/.test(f)) page = dev('diet', 'diet:L', '&train=1');
     else page = dev(app, `${app}:${L[sz] || 'L'}`);
     if (/-banner/.test(f)) page += '&banner=1'; else if (/-review/.test(f)) page += '&time=06:50';   // the page state these job files need
+    if (f === 'todo-door.json') {          // To-Do on the real doors too (its own door and Today): the dev page cannot show a door-only fault
+      for (const [pg, w] of [['app/todo/index.html', '390,1440'], ['app/index.html?widgets=todo:L', '390,1440']]) (out[app] = out[app] || []).push(`V=1 ${T}${J}${f} --page "${pg}" --widths ${w}`);
+      continue;
+    }
     (out[app] = out[app] || []).push(`V=1 ${T}${J}${f} --page "${page}" --widths ${lap}`);
   }
   return out;

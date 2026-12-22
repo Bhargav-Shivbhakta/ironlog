@@ -3,4 +3,6 @@ import b from './g10-b.js';
 import a from './g10-a.js';
 import laptop from './laptop-plugin.js';
 import family from './family-plugin.js';
-export default [b, a, laptop, family];
+import near from './near-plugin.js';
+import browse from './browse-plugin.js';
+export default [b, a, laptop, family, browse, near];

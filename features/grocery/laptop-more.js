@@ -16,8 +16,8 @@ export function viewPane(ctx, name, title, cls) {
 // ---- Add to the list (l4): find or type, paste, and what was read ----
 export function renderAdd(ctx) {
   const { m, X } = ctx;
-  return `<div class="lcols lcols--add"><div class="lcol">${viewPane(ctx, 'add', 'Add to the list')}</div><div class="lcol">${viewPane(ctx, 'cappaste', X.paste === 'recipe' ? 'From a recipe' : 'Paste a list')}</div>` +
-    `<div class="lcol">${X.cap ? viewPane(ctx, 'capcheck', 'Check what we read') : pane('What we read', head('What we read'), empty(m.D.cur.done ? 'This week’s trip is done. New items go on the next one.' : 'Paste a list or add a photo. What we read shows here before anything is added.'))}</div></div>`;
+  return (X.cap ? viewPane(ctx, 'capcheck', 'Check what we read') : '') + viewPane(ctx, 'add', 'Add to the list') + viewPane(ctx, 'cappaste', X.paste === 'recipe' ? 'From a recipe' : 'Paste a list') +
+    (X.cap || !m.D.cur.done ? '' : empty('This week’s trip is done. New items go on the next one.'));
 }
 export function addTyped(box, value) {      // the same as the phone sheet: a typed list of several items is checked first
   const items = parseList(value), many = items.length > 1 || (items[0] && items[0].qty > 1);
@@ -34,10 +34,12 @@ export async function prepMeals(ctx) {
 }
 export function renderMeals(ctx) {
   const { st, X } = ctx, today = ctx.today(), swaps = (X.smart && X.smart.swaps) || [];
-  const days = Array.from({ length: 7 }, (_, i) => addDays(today, i));
-  const strip = days.map((d) => { const meals = [...new Set((st.week || []).filter((x) => x.date === d).map((x) => x.name))], busy = swaps.find((s) => s.date === d);
-    return `<li class="wk${meals.length ? '' : ' wk--none'}${busy ? ' wk--busy' : ''}"><p class="wk-d">${dayName(d).slice(0, 3)} ${parseKey(d).d}</p>${meals.length ? meals.map((n) => `<p class="wk-m">${esc(n)}</p>`).join('') : '<p class="wk-t">Nothing planned</p>'}${busy ? '<p class="wk-n">Busy evening</p>' : ''}</li>`; }).join('');
-  return `${pane('This week', head('This week', 'Meals from Diet'), `<ul class="wkstrip" role="list">${strip}</ul>`)}<div class="lcols lcols--two"><div class="lcol">${viewPane(ctx, 'smart', 'The list it makes')}</div><div class="lcol">${viewPane(ctx, 'lunch', 'Lunchbox')}</div></div>`;
+  const rows = Array.from({ length: 7 }, (_, k) => { const d = addDays(today, k), meals = (st.week || []).filter((x) => x.date === d), names = [...new Set(meals.map((x) => x.name))], busy = swaps.find((s) => s.date === d);
+    const mins = Math.max(0, ...meals.map((x) => x.minutes || 0)), n = new Set(meals.flatMap((x) => (x.items || []).map((i) => i.name))).size;
+    return `<div class="row wk${busy ? ' wk--busy' : ''}"><span class="wk-d">${dayName(d).slice(0, 3)} ${parseKey(d).d}</span><span class="row-text"><span class="row-title">${names.length ? esc(names.join(', ')) : 'Nothing planned'}</span><span class="row-sub">${esc([mins ? mins + ' min' : '', busy ? 'Busy evening' : ''].filter(Boolean).join(', '))}</span></span><span class="wk-n">${n ? n + (n === 1 ? ' item' : ' items') : ''}</span></div>`; });
+  const c = ctx.has('smart') ? ctx.api.view('smart') : null, p = (c && c.parts) || {};
+  const list = c ? pane('The list it makes', head('Makes this list', c.sub), `<div class="lframe">${p.rows != null ? p.rows : c.b}</div>${c.f ? `<div class="lfoot">${c.f}</div>` : ''}`) : viewPane(ctx, 'smart', 'Makes this list');
+  return `<div class="lcols lcols--meals"><div class="lcol">${pane('This week', head('This week', 'Meals from Diet'), ul(rows))}</div><div class="lcol">${list}</div><div class="lcol lside">${p.swaps || ''}${p.skipped || ''}${viewPane(ctx, 'lunch', 'Lunchbox')}</div></div>`;
 }
 
 // ---- Staples (l5): cycles, the editor, the calendar ----
@@ -45,6 +47,7 @@ export async function prepStaples(ctx) {
   const { m, st } = ctx;
   const today = ctx.today(); st.calFrom = addDays(today, -((weekday(today) + 6) % 7));      // back to Monday
   st.cal = m.g.cycles && m.g.cycles.calendar ? await m.g.cycles.calendar(st.calFrom, 35) : [];
+  const first = (ctx.X.cycles || [])[0]; if (first && !(st.part === 'cycle' && ctx.X.cy)) { await ctx.api.prep('cycle', first.id); st.part = 'cycle'; }   // the editor beside the list opens on the first cycle
 }
 function calendar(ctx) {
   const { st } = ctx, today = ctx.today(), cells = [], names = new Map();
@@ -57,11 +60,17 @@ function calendar(ctx) {
 }
 export function renderStaples(ctx) {
   const editor = ctx.st.part === 'cycle' && ctx.X.cy ? viewPane(ctx, 'cycle', ctx.X.cy.id ? 'Change cycle' : 'New cycle') : pane('Cycle', head('Cycle'), empty('Pick a cycle to change it, or make a new one.'));
-  return `<div class="lcols lcols--add"><div class="lcol">${viewPane(ctx, 'staples', 'Staples')}</div><div class="lcol">${editor}</div><div class="lcol">${calendar(ctx)}</div></div>`;
+  return `<div class="lcols lcols--staples"><div class="lcol">${viewPane(ctx, 'staples', 'Staples')}</div><div class="lcol">${editor}</div><div class="lcol">${calendar(ctx)}</div></div>`;
 }
 
 // ---- Family (l8) ----
-export function renderFamily(ctx) { return `<div class="lcols lcols--two"><div class="lcol">${viewPane(ctx, 'family', 'Family')}</div><div class="lcol">${viewPane(ctx, 'onway', 'On my way')}</div></div>`; }
+export function renderFamily(ctx) {
+  const c = ctx.has('family') ? ctx.api.view('family') : null, p = c && c.parts;
+  const onway = viewPane(ctx, 'onway', 'On my way');
+  if (!p) return `<div class="lcols lcols--two"><div class="lcol">${viewPane(ctx, 'family', 'Family')}</div><div class="lcol">${onway}</div></div>`;
+  const col = (label, body) => `<section class="pane" aria-label="${label}"><div class="lframe">${body}</div></section>`;
+  return `<div class="lcols lcols--fam"><div class="lcol">${col('Asks and last trip', p.asks + p.last)}</div><div class="lcol">${col('Trips and family', p.trips + p.links + p.who)}</div><div class="lcol lside">${onway}</div></div>`;
+}
 
 // ---- Send to my store (l9) ----
 export function renderSend(ctx) {
@@ -74,10 +83,10 @@ export function renderSend(ctx) {
 const MODE = { do: 'Do it', ask: 'Ask me', off: 'Off', on: 'On' };
 export function renderAutomations(ctx) {
   const A = ctx.X.auto; if (!A) return empty('Automations did not load.');
-  const rules = A.rules.map((r) => `<li class="la-r"><span class="row-lead" aria-hidden="true">${ic('refresh-cw')}</span><span class="la-n">${esc(r.title)}${r.locked ? `<span class="row-sub">${esc(r.locked)}</span>` : r.ready === false ? '<span class="row-sub">Not connected yet.</span>' : ''}</span><span class="seg seg--block la-t" role="radiogroup" aria-label="${esc(r.title)}">${r.modes.map((v) => `<button type="button" role="radio" aria-checked="${r.mode === v}" data-act="g.automode|${esc(r.id)}|${v}">${MODE[v]}</button>`).join('')}</span></li>`).join('');
+  const rules = A.rules.map((r) => `<li class="la-r"><span class="la-n">${esc(r.title)}${r.locked ? `<span class="row-sub">${esc(r.locked)}</span>` : r.ready === false ? '<span class="row-sub">Not connected yet.</span>' : ''}</span><span class="seg seg--block la-t" role="radiogroup" aria-label="${esc(r.title)}">${r.modes.map((v) => `<button type="button" role="radio" aria-checked="${r.mode === v}" data-act="g.automode|${esc(r.id)}|${v}">${MODE[v]}</button>`).join('')}</span></li>`).join('');
   const waiting = A.proposals.map((p) => `<div class="row row--col"><span class="row-text"><span class="row-title">${esc(p.text)}</span></span><span class="inline-actions">${lbtn('g.autoyes|' + p.id, 'Do it', 'btn--secondary btn--s', 'check')}${lbtn('g.autono|' + p.id, 'Not now', 'btn--plain btn--s')}</span></div>`);
   const log = A.recent.map((e) => `<div class="row"><span class="row-text"><span class="row-title">${esc(e.text)}</span><span class="row-sub">${e.undone ? 'Undone · ' : ''}${esc(fmtDate(new Date(e.at).toLocaleDateString('en-CA')))}</span></span>${e.undone ? '' : lbtn('g.autoback|' + e.runId, 'Undo', 'btn--plain btn--s', 'undo-2')}</div>`);
-  return `<div class="lcols lcols--side"><div class="lcol">${pane('Automations', head('Automations'), `<ul class="list la" role="list">${rules}</ul>`)}</div><div class="lcol lside">${pane('Waiting for you', head('Waiting for you'), waiting.length ? ul(waiting) : empty('Nothing is waiting.'), 'lpane')}${pane('Recent', head('Recent'), log.length ? ul(log) : empty('Nothing has run yet.'), 'lpane')}</div></div>`;
+  return `<div class="lcols lcols--side"><div class="lcol">${pane('Automations', head('Rules', String(A.rules.length)), `<ul class="list la" role="list">${rules}</ul>`)}</div><div class="lcol lside">${pane('Waiting for you', head('Waiting for you'), waiting.length ? ul(waiting) : empty('Nothing is waiting.'), 'lpane')}${pane('Recent', head('Recent'), log.length ? ul(log) : empty('Nothing has run yet.'), 'lpane')}</div></div>`;
 }
 
 // ---- the other views: their blocks flow into columns ----

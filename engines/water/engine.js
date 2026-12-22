@@ -2,7 +2,7 @@
 // two fixed `waterPlan` records (`settings`, `template`). A change copies the state, runs a pure function from the sibling files, writes only
 // the records that differ, then emits water.logged. Reads of the partner's day go through the store (its permit decides what is shared).
 import { RULES, DEFAULTS, NEUTRAL_GOAL } from './config.js';
-import { addDays } from '../time/civil.js';
+import { addDays, instant } from '../time/civil.js';
 import { total, goalFor, streak, series, stats, hourPattern, sipsOf } from './totals.js';
 import { fmt } from './units.js';
 import { pace } from './pace.js';
@@ -18,6 +18,9 @@ import { createWeatherClient, createHealthClient, fail, codeOf } from './adapter
 
 import { SETTING_KEYS, stateFrom } from './read.js';
 import { loadOlder } from './older.js';
+import { drinkById, sipFields, countedMl, extrasOf, quickDrinks, cleanDrink, drinksOf, OWN_MAX } from './drinks.js';
+import { exportData, toCSV, parseBackup } from './backup.js';
+import { recap, lowRun } from './recap.js';
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
 // deps: {store, bus, today: () => 'YYYY-MM-DD', nowMin: () => minutes since midnight, personalGoal?: () => ml | null, partnerUid?, ids?, call?: (name, payload) => Promise (the server adapters), place?: () => {lat, lon, tz} | null}
@@ -78,8 +81,34 @@ export function createWater({ store, bus, today, nowMin, personalGoal = () => nu
     // writes
     async add(ml, o = {}) {
       const d = o.date || today(), t = ctx(); let r = null;
-      await change((n) => { const before = total(n, d); r = S.addSip(n, d, ml, o.at === undefined ? (d === t.today ? t.now : null) : o.at, o.plan, o.src, t); r.reached = S.reached(n, d, t, before); });
+      // o.drink: ml is the volume of that drink; what counts as water is stored as the sip's ml (drinks.js)
+      await change((n) => { const before = total(n, d), drink = drinkById(n, o.drink); r = S.addSip(n, d, countedMl(drink, ml), o.at === undefined ? (d === t.today ? t.now : null) : o.at, o.plan, o.src, t); Object.assign(r.s, sipFields(drink, ml)); r.reached = S.reached(n, d, t, before); });
       logged(d); return r;
+    },
+    // ---- drink types ----
+    drinks: () => drinksOf(mine()), extras: (d = today()) => extrasOf(sipsOf(mine(), d)), quickDrinks: (n) => quickDrinks(mine(), Array.from({ length: 30 }, (_, i) => addDays(today(), -i)), n),
+    low: () => lowRun(series(mine(), today(), 30)),
+    async addDrinkType(d) { let out = null; await change((n, t) => { const x = cleanDrink({ ...d, id: 'own-' + t.id() }); if (!x || (n.drinks || []).length >= OWN_MAX) return false; out = x; n.drinks = [...(n.drinks || []), x]; }); return out; },
+    async removeDrinkType(id) { let out = null; await change((n) => { out = (n.drinks || []).find((x) => x.id === id) || null; if (!out) return false; n.drinks = n.drinks.filter((x) => x.id !== id); }); return out; },
+    // ---- backup, export, the year ----
+    async exportAll() { return exportData({ settings: Object.fromEntries(SETTING_KEYS.map((k) => [k, mine()[k]])), template: mine().template, days: await store.query('water', []), now: instant(Date.now()) }); },
+    async exportCSV() { return toCSV(await api.exportAll()); },
+    // only adds: drinks already here (by id) are skipped. One Undo: the returned function
+    async importAll(text) {
+      const p = parseBackup(text); if (!p.ok) return p;
+      const have = new Map((await store.query('water', [])).map((r) => [r.date, r])), before = []; let drinks = 0;
+      const write = (rec) => store.create('water', { date: rec.date, sips: rec.sips || [], plan: rec.plan || null, goalMl: rec.goalMl || null, bonusMl: rec.bonusMl || 0, totalMl: (rec.sips || []).reduce((a, s) => a + s.ml, 0) }, { id: rec.date });
+      for (const d of p.days) {
+        const cur = have.get(d.date), ids = new Set(((cur && cur.sips) || []).map((s) => s.id)), add = d.sips.filter((s) => !ids.has(s.id)); if (!add.length) continue;
+        before.push(cur || { date: d.date, sips: [] }); drinks += add.length;
+        await write({ ...(cur || d), date: d.date, sips: [...((cur && cur.sips) || []), ...add] });
+      }
+      await load(); for (const r of before) emit('water.logged', { date: r.date, ml: 0, totalMl: total(w, r.date) });
+      return { ok: true, drinks, days: before.length, undo: async () => { for (const r of before) await write(r); await load(); } };
+    },
+    async year() {
+      const y = today().slice(0, 4), days = await store.query('water', [['date', '>=', y + '-01-01']]);
+      return { year: +y, ...recap(days.filter((d) => d.date <= today()), (d) => d.goalMl || mine().goal) };
     },
     // "Drank it": the rest of that planned drink. A missed one (or one on a past day) is logged at its planned time, else now; atPlanned overrides
     async drinkPlanned(id, o = {}) {
@@ -115,6 +144,8 @@ export function createWater({ store, bus, today, nowMin, personalGoal = () => nu
         for (const k of Object.keys(patch)) if (SETTING_KEYS.includes(k)) n[k] = patch[k];
         n.unit = n.unit === 'oz' ? 'oz' : 'ml'; n.goal = clamp(n.goal, RULES.goalMin, RULES.goalMax, NEUTRAL_GOAL);
         if ('snooze' in patch) n.snooze = clamp(n.snooze, 1, RULES.snoozeMax, DEFAULTS.snooze);
+        if ('cafLimit' in patch) n.cafLimit = Math.max(0, Math.min(2000, Math.round(Number(n.cafLimit)) || 0));
+        if ('challengeDays' in patch) n.challengeDays = clamp(n.challengeDays, 1, 7, DEFAULTS.challengeDays);
         if ('every' in patch) n.every = clamp(n.every, 1, RULES.everyMax, DEFAULTS.every);
         if (patch.repeat) P.remember(n, t);
       });

@@ -18,3 +18,8 @@ test('strings: slots are filled, a missing key shows itself, a slot left empty s
   assert.equal(t('{n} more', { n: 3 }), '3 more'); assert.equal(t('No such key'), 'No such key'); assert.equal(t('{n} left', {}), '{n} left');
   for (const [k, v] of Object.entries(ALL)) { assert.equal(typeof v, 'string', k); assert.ok(v.length < 200, k + ' is long'); }
 });
+test('strings: nothing on screen is over 12 words, and no developer words', () => {
+  const words = (s) => s.split(/\s+/).filter((w) => /[\p{L}\p{N}{]/u.test(w)).length;
+  assert.deepEqual(Object.values(ALL).filter((s) => words(s) > 12), []);
+  assert.deepEqual(Object.values(ALL).filter((s) => /\b(server|a key|OAuth|CalDAV|API)\b|\.ics\b|\.json\b/i.test(s)), []);
+});

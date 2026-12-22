@@ -23,3 +23,8 @@ export * from './automations.js';
 export { cookTogether, checkRecipe, portionsFor, shoppingFor } from './cook.js';
 export * as programme from './programme.js';
 export * from './meals.js';
+export * from './micros.js';
+export * as fasting from './fasting.js';
+export * as meds from './meds.js';
+export * as recipeImport from './recipe-import.js';
+export { buildReport } from './report.js';

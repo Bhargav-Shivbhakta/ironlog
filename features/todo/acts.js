@@ -25,6 +25,7 @@ export function makeActs(ctx) {
     'td.give': async (id) => { ctx.closeMenu(); const t = V().byId(id); if (!t) return; const r = await run(engine.give(id, t.who === 'to' ? null : undefined)); if (r && ctx.sheet() && ctx.sheet().type === 'task') ctx.closeSheet(); },
     'td.del': async (id) => { ctx.closeMenu(); if (ctx.sheet() && ctx.sheet().type === 'task') ctx.closeSheet(); return run(engine.remove(id)); },
     'td.snooze': (id) => { ctx.closeMenu(); return run(engine.snooze(id, (engine.settings().remind || {}).snooze || 60)); },
+    'td.snoozeto': (a) => { const [id, min] = a.split('|'); ctx.closeMenu(); return run(engine.snooze(id, Math.max(1, +min - V().nowMin))); },
     'td.cant': async (id) => { ctx.closeMenu(); return ctx.show('cantdo', { id, choices: await engine.cantDo(id) }); },
     'td.cant.pick': async (cid) => { const s = ctx.sheet(); ctx.closeSheet(); return run(engine.applyCantDo(s.id, cid)); },
     'td.open': (app) => { ctx.closeMenu(); ctx.onOpen(app); },
@@ -34,7 +35,9 @@ export function makeActs(ctx) {
     // adding: one tap on Return, the preview chips are under the field while typing
     'td.add': async (size, f) => { const input = f.querySelector('input[name="q"]'), text = (input.value || UI.draft[size] || '').trim(); if (!text) return;
       if (splitDump(text).length > 1 && /[\n;]/.test(text)) return ctx.show('capture', { text, preview: ctx.previewOf(text) });
-      const fl = UI.filter[size], r = await run(engine.add(text, fl && fl.list ? { listId: fl.list } : {}), { silent: true }); UI.draft[size] = ''; if (!r) return refresh();
+      // the field is emptied first: the list only redraws under the keyboard when nothing is waiting to be sent, and the new task must show at once
+      input.value = ''; UI.draft[size] = '';
+      const fl = UI.filter[size], r = await run(engine.add(text, fl && fl.list ? { listId: fl.list } : {}), { silent: true }); if (!r) { UI.draft[size] = text; return refresh(); }
       const t = engine.tasks().filter((x) => !x.done).sort((a, b) => (b.order || 0) - (a.order || 0))[0], sr = t && engine.suggestRepeat(t.title);
       say(r.msg, r.undo, sr ? { } : {}); if (sr) setTimeout(() => say(sr.text, null, { action: { label: 'Make it repeat', run: async () => { await run(engine.makeRepeat(t.id, sr.rule)); } } }), 400); await refresh(); },
     'td.add.in': (size, input) => { UI.draft[size] = input.value; const pp = document.getElementById('pp-' + size); if (!pp) return; const p = input.value.trim() ? engine.parse(input.value) : null;
@@ -58,7 +61,7 @@ export function makeActs(ctx) {
     'td.bulk.list': async (a) => { const [from, lid] = a.split('|'), ids = from === 'sheet' ? ctx.sheet().sel : UI.tsel || []; ctx.closeMenu(); UI.tsel = null; if (from === 'sheet') ctx.closeSheet(); return run(engine.bulk('list', ids, lid || null)); },
     'td.toList': async (a) => { const [id, lid] = a.split('|'); ctx.closeMenu(); return run(engine.toList(id, lid || null)); },
     // Move up / Move down (the keyboard way to reorder): swap with the neighbour in the list as drawn
-    'td.rowmove': async (a) => { const [id, dir] = a.split('|'); ctx.closeMenu(); const el = document.querySelector(`.widget[data-type="todo"] [data-tid="${CSS.escape(id)}"]`);
+    'td.rowmove': async (a) => { const [id, dir] = a.split('|'); ctx.closeMenu(); const el = document.querySelector(`.td-lap [data-tid="${CSS.escape(id)}"]`) || document.querySelector(`.widget[data-type="todo"] [data-tid="${CSS.escape(id)}"]`);
       const { groupOf, idsAfter } = await import('./drag.js'), rows = el ? groupOf(el) : [], ids = el ? rows.map((r) => r.dataset.tid) : engine.todayOpen().map((t) => t.id),
         shown = el ? rows.filter((r) => r.getBoundingClientRect().height > 0).map((r) => r.dataset.tid) : ids, i = shown.indexOf(id), nb = shown[dir === 'up' ? i - 1 : i + 1];
       if (i < 0 || !nb) return say(dir === 'up' ? 'It is already first.' : 'It is already last.');
@@ -87,6 +90,7 @@ export function makeActs(ctx) {
     'un.open': async (k) => { ctx.closeMenu(); const o = await upnext.open(k); if (!o) return; if (o.app === 'todo') return A['td.task'](o.ref); ctx.onOpen(o.app, o.ref); },
     'un.menu': (a, t) => { const i = a.indexOf('|'); return ctx.openMenu(a.slice(0, i), a.slice(i + 1), t); },
     'un.later': async (a) => { const [k, how] = a.split('|'); ctx.closeMenu(); const r = await upnext.later(k, how); if (!r) return; await refresh(); if (r.ok) say(r.msg, r.undo); else toastErr(r.message); },
+    'un.hide': async (k) => { ctx.closeMenu(); const x = await upnext.find(k); if (!x) return; await upnext.hide(k); await refresh(); say('Hidden until tomorrow: ' + x.title, () => upnext.unhide(k)); },
     'un.why': async (k) => { ctx.closeMenu(); const x = await upnext.find(k); if (x) say(upWhy(x), null); },
     'un.sheet': (n) => { ctx.closeMenu(); return ctx.show(n); },
     'un.src.chg': async (app, t) => { const up = engine.settings().upnext || {}; await engine.setSettings({ upnext: { ...up, sources: { ...(up.sources || {}), [app]: t.checked } } }); upnext.refresh(); },

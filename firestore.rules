@@ -107,6 +107,22 @@ service cloud.firestore {
     }
     function householdDayKind(k) { return k in ['pantry', 'shopWeeks', 'settings']; }
 
+    // ---------- household records that follow a level (CEO 2026-12-22): the Grocery list and household chores ----------
+    // Both members read them. Whoever started the household may always change them; anyone who joined only while the starter's share doc for that app
+    // (users/{starter}/shares/grocery|chores) says 'edit' (missing = view). If the starter has left, the members who stayed may. data/sharing-levels.js
+    // householdShareKey says the same. Other household records (tasks, events, budget, recipes) are open to both members.
+    function householdShareKey(kind, id) {
+      return kind in ['chores', 'choreLog'] ? 'chores'
+           : kind in ['products', 'pantry', 'pantryMoves', 'shopWeeks', 'shopLines'] ? 'grocery'
+           : kind == 'settings' && id in ['chores', 'grocery'] ? id : '';
+    }
+    function householdStarter(hid) { return get(/databases/$(database)/documents/households/$(hid)).data.get('createdBy', ''); }
+    function householdMay(hid, key) {
+      return key == '' || householdStarter(hid) in ['', me()]
+        || !exists(/databases/$(database)/documents/households/$(hid)/members/$(householdStarter(hid)))
+        || shareLevel(householdStarter(hid), key) == 'edit';
+    }
+
     // ---------- paid plans (docs/security/ENTITLEMENTS.md §4, §5.1; review M5) ----------
     // A write of a paid kind needs that bundle: your own from the `ent` claim (end time in seconds, set by the billing functions),
     // someone else's space from the DATA OWNER's entitlements/{uid}.effective, a household's from households/{hid}.ent.
@@ -148,6 +164,8 @@ service cloud.firestore {
     }
 
     // ---------- share levels ----------
+    // a share doc: one per shareable kind, and one for each household app that follows a level
+    function sharesDoc(k) { return shareableKind(k) || k in ['grocery', 'chores']; }
     // One lookup; a missing share doc is 'none' (explicit, so it never raises an error that could poison an `||`).
     function shareLevel(uid, kind) {
       return exists(/databases/$(database)/documents/users/$(uid)/shares/$(kind))
@@ -251,10 +269,10 @@ service cloud.firestore {
     // ---------- share settings ----------
     match /users/{uid}/shares/{kind} {
       allow read: if signedIn() && (me() == uid || isPartnerOf(uid));
-      allow create: if signedIn() && me() == uid && shareableKind(kind)
+      allow create: if signedIn() && me() == uid && sharesDoc(kind)
         && newOwner() == uid && request.resource.data.get('level', '') in ['none', 'view', 'edit']
         && stampedNew() && smallDoc();
-      allow update: if signedIn() && me() == uid && shareableKind(kind)
+      allow update: if signedIn() && me() == uid && sharesDoc(kind)
         && oldOwner() == uid && newOwner() == uid
         && request.resource.data.get('level', '') in ['none', 'view', 'edit']
         && stampedUpdate() && smallDoc();
@@ -386,13 +404,13 @@ service cloud.firestore {
         allow read: if isMember(hid) && householdKind(kind);
         allow create: if isMember(hid) && householdKind(kind)
           && newOwner() != 'MISSING' && householdOwnerOk(hid, newOwner())
-          && stampedNew() && smallDoc() && colourOwn(kind, id) && householdPaidOk(hid, kind);
+          && stampedNew() && smallDoc() && colourOwn(kind, id) && householdMay(hid, householdShareKey(kind, id)) && householdPaidOk(hid, kind);
         allow update: if isMember(hid) && householdKind(kind)
           && oldOwner() != 'MISSING' && newOwner() == oldOwner() && householdOwnerOk(hid, oldOwner())
           && (stampedUpdate() || (householdDayKind(kind) && stampedNew()))
-          && smallDoc() && (colourOwn(kind, id) || colourOnly()) && householdPaidOk(hid, kind);
+          && smallDoc() && (colourOwn(kind, id) || colourOnly()) && householdMay(hid, householdShareKey(kind, id)) && householdPaidOk(hid, kind);
         allow delete: if isMember(hid) && householdKind(kind)
-          && oldOwner() != 'MISSING' && householdOwnerOk(hid, oldOwner()) && colourOwn(kind, id);
+          && oldOwner() != 'MISSING' && householdOwnerOk(hid, oldOwner()) && colourOwn(kind, id) && householdMay(hid, householdShareKey(kind, id));
       }
     }
 
@@ -401,6 +419,7 @@ service cloud.firestore {
       allow read: if signedIn() && isMember(resource.data.get('hid', ''));
       allow create, delete: if false;
       allow update: if signedIn() && isMember(resource.data.get('hid', ''))
+        && householdMay(resource.data.get('hid', ''), 'chores')
         && ((resource.data.get('state', '') == 'pending'
              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state', 'decidedBy', 'decidedAt'])
              && request.resource.data.get('state', '') in ['confirmed', 'dismissed']

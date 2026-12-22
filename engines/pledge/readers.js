@@ -51,5 +51,6 @@ export async function loadFacts({ store, ports = {}, today }, needs, from) {
   if (needs.has('scores')) jobs.push(q('dailyScores').then((rows) => { f.scores = {}; rows.forEach((x) => { f.scores[x.date] = num(x.score); }); }));
   if (needs.has('focus')) jobs.push(q('focusSessions').then((rows) => { f.focus = {}; rows.forEach((x) => { f.focus[x.date] = (f.focus[x.date] || 0) + num(x.minutes != null ? x.minutes : x.min); }); }));
   if (needs.has('blocks') && ports.blocksOn) jobs.push((async () => { f.blocks = {}; const days = []; for (let d = from; d <= today; d = addDays(d, 1)) days.push(d); await Promise.all(days.map(async (d) => { f.blocks[d] = arr(await ports.blocksOn(d).catch(() => [])); })); })());
+  if (ports.external && (needs.has('github') || needs.has('strava'))) jobs.push(Promise.resolve(ports.external(needs, from)).then((x) => Object.assign(f, x), () => {}));
   await Promise.all(jobs); return f;
 }

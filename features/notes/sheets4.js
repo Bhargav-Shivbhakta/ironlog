@@ -36,6 +36,7 @@ export const SHEETS4 = {
     return { t: 'Shared to Notes', b: `<div class="sheet-body"><p class="row-title">${esc(p.title)}</p>${p.text ? `<p class="nt-foot nt-quote">${esc(p.text.slice(0, 600))}</p>` : ''}${p.url ? `<p class="nt-foot">${esc(p.url)}</p>` : ''}
       <div class="wrow2">${btn('shsave|note', 'Save as a note', 'btn--primary', 'notebook-pen')}${p.items.length || p.text ? btn('shsave|list', p.items.length ? p.items.length + ' ingredients to a new list' : 'Lines to a new list', 'btn--neutral', 'list-checks') : ''}</div>
       ${lists.length ? `<p class="sh-sub">Or add ${p.items.length ? 'the ingredients' : 'it'} to</p><div class="chips">${lists.map((L) => `<button type="button" class="chip" data-act="nt.shsave|into|${L.id}">${ic('plus', 'icon--s')}${esc(L.n)}</button>`).join('')}</div>` : ''}
+      <div class="wrow2">${btn('shgrocery', 'Add to the Grocery list instead', 'btn--plain', 'package')}</div>
       ${p.url && !p.text ? why('A page cannot be read from its address alone. Select the recipe text and share that to make a list from it.') : ''}</div>` }; },
   from(V, S) { const L = S.id && V.by.get(S.id), trips = S.trips || [], rs = S.recipes || [];
     let h = '';

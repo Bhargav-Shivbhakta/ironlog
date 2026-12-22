@@ -52,7 +52,7 @@ export async function familyData(X) {
   const f = family(), m = API.m; await sync();
   const [asks, shared, last, fair, live] = [await f.openAsks(), await f.shared(), await f.lastTrip(), await f.fairness(), await f.live()];
   const split = last && fair.weeks ? await f.splitOf(last.week) : null, links = cfg.links ? await cfg.links.list(cfg.hid).catch(() => []) : [];
-  X.fam = { asks, shared, last, fair, split, live, links, stores: [...new Set((await f.lines(await f.week())).filter((x) => !x.done).map((x) => x.store))].sort(), me: me(), name: f.nameOf, people: folk(), now: Date.now(), canSplit: !!cfg.budgetSplit && ((split || {}).people || []).length > 1, hasLinks: !!cfg.links };
+  X.fam = { shares: await f.shares(), asks, shared, last, fair, split, live, links, stores: [...new Set((await f.lines(await f.week())).filter((x) => !x.done).map((x) => x.store))].sort(), me: me(), name: f.nameOf, people: folk(), now: Date.now(), canSplit: !!cfg.budgetSplit && ((split || {}).people || []).length > 1, hasLinks: !!cfg.links };
   if (!m.D) await m.load();
   return X.fam;
 }
@@ -87,6 +87,7 @@ function actions(api) {
       try { r = await cfg.budgetSplit(info, { week: +w, date: String(last.date).slice(0, 10) }); } catch { say('Budget did not save it. Try again.'); return; }
       await f.markSplit(+w); await reload(); await api.refresh(); say('Split in Budget’s Shared', async () => { await r.undo(); await f.markSplit(+w, false); await reload(); await api.refresh(); say('Undone'); });
     },
+    'g.fameven': run(async () => { await family().evenShares(); return { msg: 'Split evenly', noUndo: true }; }),
     // helper links
     'g.famlink': async (kind) => {
       const f = family(), id = newLinkId(), w = await f.week();
@@ -118,7 +119,7 @@ const linkUrl = (id) => (cfg.helperUrl || new URL('./family-helper.html', import
 // once, when the controller is in: the Schedule of automations runs, guest asks come in, the existing Helper link sheet uses the rules-guarded links, and
 // whatever brought the person here from outside (Siri Shortcut, Share, home-screen shortcut) is opened.
 async function boot(api) {
-  await api.m.load(); watch();
+  await cfg.wired; await api.m.load(); watch();
   useStyle();   // shop mode, capture and send: fetched now, so the worker has it for a shop with no signal
   const css = new URL('./family.css', import.meta.url).href;
   if (!document.querySelector('link[data-family]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = css; l.dataset.family = ''; document.head.append(l); }
@@ -168,5 +169,5 @@ export default {
   large: ['family', 'onway', 'links', 'quickadd', 'automations', 'more'],
   prep: { family: async (m, X) => { await familyData(X); seen = stamp(X); }, onway: async (m, X) => { await familyData(X); seen = stamp(X); }, links: async (m, X) => { X.link = null; await familyData(X); }, automations: async (m, X) => { await autoData(X); }, more: async () => {} },
   actions,
-  changes: (api) => ({ 'g.famchild': async (id) => { const g = api.m.g, kids = new Set((await g.settings()).children || []); kids.has(id) ? kids.delete(id) : kids.add(id); await g.saveSettings({ children: [...kids] }); await api.m.load(); await familyData(api.X); seen = stamp(api.X); await api.refresh(); } }),
+  changes: (api) => ({ 'g.pct': async (id, value) => { if (!(parseFloat(String(value).replace(',', '.')) >= 0)) return api.refresh(); await family().setShare(id, String(value).replace(',', '.')); await familyData(api.X); seen = stamp(api.X); await api.refresh(); }, 'g.famchild': async (id) => { const g = api.m.g, kids = new Set((await g.settings()).children || []); kids.has(id) ? kids.delete(id) : kids.add(id); await g.saveSettings({ children: [...kids] }); await api.m.load(); await familyData(api.X); seen = stamp(api.X); await api.refresh(); } }),
 };

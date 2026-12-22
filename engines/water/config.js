@@ -4,7 +4,7 @@ export const DEFAULTS = {                                      // assets/app.js 
   unit: 'ml', ncup: 'Glass', cup: 250, nbottle: 'Bottle', bottle: 500, nthird: 'Mug', third: 300,
   start: '07:00', end: '22:00', rem: true, match: true, notif: false, snooze: 15, every: 2, repeat: true, pace: true,
   showPlan: true, showChart: true, showPattern: true, showStreak: true, anim: true,      // the live "What to show" switches
-  auto: {}, pantryProduct: null, weatherGoal: false, healthImport: false,                   // both off until the server adapter has its key (CEO 2026-12-17: only keys and toggles left)
+  auto: {}, pantryProduct: null, weatherGoal: false, healthImport: false, cafLimit: 0, challengeDays: 5,                   // both off until the server adapter has its key (CEO 2026-12-17: only keys and toggles left)
 };
 export const NEUTRAL_GOAL = 2000;                              // CEO 2026-12-17: the personal target lives in private Firestore; with none, a neutral default
 export const RULES = {

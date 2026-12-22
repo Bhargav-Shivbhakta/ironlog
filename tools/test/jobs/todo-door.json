@@ -1,0 +1,222 @@
+[
+ {
+  "name": "Door: add a task (type, Return)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "type": [
+     "css=:is(.widget[data-type=\"todo\"],.td-lap) [data-in^=\"td.add|\"]:visible",
+     "Buy rice today 11pm\n"
+    ]
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Door: tick a task",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "type": [
+     "css=:is(.widget[data-type=\"todo\"],.td-lap) [data-in^=\"td.add|\"]:visible",
+     "Buy rice today 11pm\n"
+    ]
+   },
+   {
+    "click": "css=:is(.widget[data-type=\"todo\"] .wl,.td-lap .trw):not(.done):has-text(\"Buy rice\"):visible [data-act^=\"td.tick|\"]"
+   },
+   {
+    "expect": ".toast:has-text(\"Done\")"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Door: undo a tick from the toast",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "type": [
+     "css=:is(.widget[data-type=\"todo\"],.td-lap) [data-in^=\"td.add|\"]:visible",
+     "Buy rice today 11pm\n"
+    ]
+   },
+   {
+    "click": "css=:is(.widget[data-type=\"todo\"] .wl,.td-lap .trw):not(.done):has-text(\"Buy rice\"):visible [data-act^=\"td.tick|\"]"
+   },
+   {
+    "click": ".toast:has-text(\"Done\") [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "Door: move a task to tomorrow",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "type": [
+     "css=:is(.widget[data-type=\"todo\"],.td-lap) [data-in^=\"td.add|\"]:visible",
+     "Buy rice today 11pm\n"
+    ]
+   },
+   {
+    "click": "css=:is(.widget[data-type=\"todo\"] .wl,.td-lap .trw):not(.done):has-text(\"Buy rice\"):visible :is([data-act^=\"td.rowmenu|\"],.dhandle)"
+   },
+   {
+    "click": ".menu [data-act^=\"td.move|\"][data-act$=\"|1\"]"
+   },
+   {
+    "expect": "Moved to tomorrow"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Door: delete a task",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "type": [
+     "css=:is(.widget[data-type=\"todo\"],.td-lap) [data-in^=\"td.add|\"]:visible",
+     "Buy rice today 11pm\n"
+    ]
+   },
+   {
+    "click": "css=:is(.widget[data-type=\"todo\"] .wl,.td-lap .trw):not(.done):has-text(\"Buy rice\"):visible :is([data-act^=\"td.rowmenu|\"],.dhandle)"
+   },
+   {
+    "click": ".menu [data-act^=\"td.del|\"]"
+   },
+   {
+    "expect": "Deleted"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Door: give a task to the partner",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "type": [
+     "css=:is(.widget[data-type=\"todo\"],.td-lap) [data-in^=\"td.add|\"]:visible",
+     "Buy rice today 11pm\n"
+    ]
+   },
+   {
+    "click": "css=:is(.widget[data-type=\"todo\"] .wl,.td-lap .trw):not(.done):has-text(\"Buy rice\"):visible :is([data-act^=\"td.rowmenu|\"],.dhandle)"
+   },
+   {
+    "click": ".menu [data-act^=\"td.give|\"]"
+   },
+   {
+    "expect": "Given to"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Door: open New task and cancel it",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": "css=:is(.widget[data-type=\"todo\"],.td-lap) [data-act^=\"td.new|\"]:visible"
+   },
+   {
+    "click": "css=:is(.sheet,.t-page) [data-act=\"td.sheet.close\"]"
+   },
+   {
+    "wait": 700
+   },
+   {
+    "expect": "css=body:not(:has(.sheet))"
+   }
+  ]
+ },
+ {
+  "name": "Door: open Search and close it",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": "css=:is(.widget[data-type=\"todo\"],.td-lap) [data-act=\"td.sheet|search\"]:visible"
+   },
+   {
+    "click": "css=:is(.sheet [data-act=\"sheet.close\"],.t-page-head [data-act=\"td.sheet.close\"])"
+   },
+   {
+    "wait": 700
+   },
+   {
+    "expect": "css=body:not(:has(.sheet, .t-page))"
+   }
+  ]
+ },
+ {
+  "name": "Door: add a task with all details (More details, name, Add task)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": "css=:is(.widget[data-type=\"todo\"],.td-lap) [data-act^=\"td.new|\"]:visible"
+   },
+   {
+    "type": [
+     "css=:is(.sheet,.t-page) [data-in=\"td.ts.n\"]",
+     "Order a cake"
+    ]
+   },
+   {
+    "click": "css=:is(.sheet,.t-page) [data-act=\"td.ts.add\"]"
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Door: turn reminders on (More, Settings, switch)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": "css=:is(.widget[data-type=\"todo\"],.td-lap) :is([data-act^=\"td.menu|tmore|\"],[data-act^=\"td.menu|lapmore|\"]):visible"
+   },
+   {
+    "click": ".menu [data-act=\"td.sheet|settings\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.t-page) [data-chg=\"td.set|remind.on\"]"
+   },
+   {
+    "expect": "Reminders show while the app is open"
+   }
+  ]
+ }
+]

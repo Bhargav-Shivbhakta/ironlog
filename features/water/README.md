@@ -199,3 +199,19 @@ Firestore rules tests; the Swift change is not compiled (Health permission text 
 - Diet/Training builders: call `water.add` / read `water.total()` instead of keeping their own water numbers (TRN-049, DIET-160).
 - Weather place: answered, it comes from a prefs record via data/ (settings); the settings row for it is Settings' to add.
 - Test page: `features/water/dev.html?widgets=water:L` (`?look`, `?text=large`, `?theme=dark`, `?time=HH:MM`).
+
+## Launch round, 22 Dec 2026 (docs/product/water-ten.md)
+
+New: drink types with caffeine and energy (25 built in, own drinks in settings), what a drink counts as water, a daily caffeine limit, "This year", JSON backup, CSV export and import (adds only), friends (household pokes; circle groups with invite, weekly days-at-goal challenge; a group sees percent of goal and pokes, never amounts or drinks). On the laptop, Insights and "When you drink" are buttons on the compact chart. Focus stays put after a log or a tick.
+
+Code: `engines/water/{drinks,backup,recap,friends}.js`, `sheets-more.js`, `../keep-focus.js`. Checks: `engines/water/test/{extras,friends}.test.js`, `test/rules/offline-water-skin.test.js`, `node tools/test/water-skin-new.js water`.
+
+Needs the server: water circles need the functions deploy (`functions/config/sharing.js`) before invites work. Watch, Lock Screen and Apple Health: `native/ios/README.md`.
+
+### Laptop pages (≥701px, design/laptop-pages-b.html)
+
+`laptop.js` draws Day, Plan, Insights, Settings and a past day beside the sidebar, from the same model and `wt.*` actions as the widget; `../lap.css` is the shared page style, and
+`widget.mountApp(el, tab)` puts it on screen (routes `#water-day|plan|insights|settings`). A phone keeps the widget. Differences from the drawing: a plan row has a delete button
+where the drawing has a "more" menu; only Day has the arrow to yesterday; advice cards are the Insights engine's. Check: `node tools/test/water-skin-lap.js water`.
+
+First paint: the poke, caffeine and low-days lines (`notes-lines.js`) arrive with the full widget, so the Today peek stays within its recorded size.

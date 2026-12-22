@@ -15,5 +15,6 @@ export async function makeHousehold({ today = '2026-12-17', hhmm = '10:00', seed
   if (seed) await seedHub(h, { training });
   h.clock = clock; h.stop = h.start();
   h.settle = async () => { for (let i = 0; i < 6; i++) { await new Promise((r) => setTimeout(r, 4)); await h.automations.idle(); } };
+  await h.loadPorts();       // the tests reach for h.ports and h.circles at once
   return h;
 }

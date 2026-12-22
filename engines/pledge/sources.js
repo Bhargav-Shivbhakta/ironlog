@@ -4,7 +4,7 @@
 // Words follow U-10: a name, and one short line.
 import { addDays, dow, between } from './core.js';
 
-export const SRC_GROUPS = ['Schedule', 'Training', 'Diet', 'Skin', 'Home', 'Health', 'Overall'];
+export const SRC_GROUPS = ['Schedule', 'Training', 'Diet', 'Skin', 'Home', 'Health', 'Outside', 'Overall'];
 // app: the app that ticks it (its colour and icon in the UI); needs: what the person must have
 export const SRC = {
   schedule: { g: 'Schedule', app: 'schedule', icon: 'calendar-clock', label: 'One block', sub: 'Ticks when you tick that block.' },
@@ -30,6 +30,8 @@ export const SRC = {
   watern: { g: 'Home', app: 'water', icon: 'droplet', label: 'Water amount', sub: 'Ticks when you drink enough litres.', p: 'litres' },
   sleep: { g: 'Health', app: 'clock', icon: 'moon', label: 'Sleep', sub: 'Ticks when you sleep long enough.', p: 'hours', isNew: true },
   focus: { g: 'Health', app: 'clock', icon: 'timer', label: 'Focus time', sub: 'Ticks when you focus long enough.', p: 'minutes', isNew: true },
+  github: { g: 'Outside', app: 'github', icon: 'link', label: 'GitHub activity', sub: 'Ticks when you push code or open a pull request.', isNew: true },
+  strava: { g: 'Outside', app: 'strava', icon: 'footprints', label: 'Strava activity', sub: 'Ticks when you record an activity.', isNew: true },
   overall: { g: 'Overall', app: 'today', icon: 'house', label: 'Overall score', sub: 'Ticks when your day score is high enough.', p: 'opct' },
 };
 export const TYPES = Object.keys(SRC);
@@ -56,7 +58,7 @@ export function sourceDefaults(t) {
   return s;
 }
 // a plain name for a new pledge made from this source (live `dflt`, widened)
-export const DEFAULT_TITLES = { daypct: 'Finish the day\'s blocks', morning: 'Own my mornings', cardio: 'Do my cardio', volume: 'Lift more than last time', pace: 'Stay on weight pace', protein: 'Hit my protein', calories: 'Stay in my calorie range', skinfull: 'Do my full skin routine', chores_all: 'Do every chore due', todon: 'Finish my tasks', watern: 'Drink enough water', overall: 'Keep my day on track', gym: 'Train as planned', weigh: 'Weigh in every day', water: 'Hit my water goal', diet: 'Eat every planned meal', steps: 'Hit my steps', todo: 'Finish my to-dos', skin: 'Do my skin routine', weightgoal: 'Reach my goal weight', sleep: 'Sleep enough', focus: 'Focus every day' };
+export const DEFAULT_TITLES = { daypct: 'Finish the day\'s blocks', morning: 'Own my mornings', cardio: 'Do my cardio', volume: 'Lift more than last time', pace: 'Stay on weight pace', protein: 'Hit my protein', calories: 'Stay in my calorie range', skinfull: 'Do my full skin routine', chores_all: 'Do every chore due', todon: 'Finish my tasks', watern: 'Drink enough water', overall: 'Keep my day on track', gym: 'Train as planned', weigh: 'Weigh in every day', water: 'Hit my water goal', diet: 'Eat every planned meal', steps: 'Hit my steps', todo: 'Finish my to-dos', skin: 'Do my skin routine', weightgoal: 'Reach my goal weight', sleep: 'Sleep enough', focus: 'Focus every day', github: 'Code every day', strava: 'Record an activity' };
 // the live submit checks (plain messages); returns null when fine
 export function checkSource(s) {
   if (!s || !s.type || !SRC[s.type]) return 'Choose what it tracks';
@@ -70,7 +72,7 @@ export function checkSource(s) {
 }
 // which facts a source needs (the reader loads only these)
 export const NEEDS = { schedule: ['blocks'], daypct: ['blocks'], morning: ['blocks'], gym: ['gym'], weigh: ['gym'], steps: ['gym'], weightgoal: ['gym'], pace: ['gym'], cardio: ['cardio'], volume: ['lifts'], water: ['water'], watern: ['water'],
-  diet: ['diet'], protein: ['diet'], calories: ['diet'], todo: ['tasks'], todon: ['tasks'], skin: ['skin'], skinfull: ['skin'], chore: ['chores'], chores_all: ['chores'], overall: ['scores'], sleep: ['sleep'], focus: ['focus'] };
+  diet: ['diet'], protein: ['diet'], calories: ['diet'], todo: ['tasks'], todon: ['tasks'], skin: ['skin'], skinfull: ['skin'], chore: ['chores'], chores_all: ['chores'], overall: ['scores'], sleep: ['sleep'], focus: ['focus'], github: ['github'], strava: ['strava'] };
 
 // weight plan line (live `planPath` / `planExpected`), made general: one straight line from the start weight to the target between two dates, with a band.
 // goal = {start, startDate, target, endDate, band}; the live code also read the first owner's own phase table, which is not ported (P-1, README).
@@ -144,6 +146,7 @@ export function evaluate(s, f, ctx) {
         if (total && done === total) out.add(d);
       } break; }
     case 'todon': each(f.doneOn, (d, n) => after(d) && n >= (Number(s.n) || 1) && out.add(d)); break;
+    case 'github': case 'strava': (f[s.type] || []).forEach((d) => after(d) && out.add(d)); break;
     case 'sleep': { const need = Number(s.hours) || 7; each(f.sleep, (d, h) => after(d) && h >= need && out.add(d)); break; }
     case 'focus': { const need = Number(s.minutes) || 60; each(f.focus, (d, m) => after(d) && m >= need && out.add(d)); break; }
     case 'overall': { const need = Number(s.pct) || 80; each(f.scores, (d, v) => after(d) && Number(v) >= need && out.add(d)); break; }
