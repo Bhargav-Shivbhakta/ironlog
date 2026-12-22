@@ -1,0 +1,8 @@
+request: bs-parity6-mxyx86ab by builder
+FAIL 1198s #1 node features/schedule/parity-check.js
+    FAIL phone s.ft.fit (never shown) rows SCH-120
+    FAIL 1
+PASS 154s #2 node features/budget/laptop-check.js
+PASS 289s #3 node features/schedule/view-only-check.js
+FAIL 0s #4 node tools/test/launch/a17-tokens.js schedule
+    FAIL schedule: hand-written design values 1 {"colour":1}
