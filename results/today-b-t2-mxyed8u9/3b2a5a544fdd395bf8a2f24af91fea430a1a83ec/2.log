@@ -1,0 +1,196 @@
+$ node tools/test/ui-check.js 'app/index.html?widgets=dayplan:L,roulette:M,outcal:M,brief:M' --widths 390,820,1440 --larger
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(24) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2730>390
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(25) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2730>390
+precision 820 | overlap:WARN(6) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(21) toast:PASS js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Today pages 4464>744
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  ... 10 more targets
+precision 820 +Larger | overlap:WARN(6) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(21) toast:PASS js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+  warn overlap: clipped Today pages 4464>744
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  ... 10 more targets
+precision 1440 | overlap:PASS text13:PASS targets:FAIL(19) scroll:PASS tabbar:n/a contrast:PASS(78) toast:PASS js:PASS
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  ... 9 more targets
+precision 1440 +Larger | overlap:PASS text13:PASS targets:FAIL(19) scroll:PASS tabbar:n/a contrast:PASS(78) toast:PASS js:PASS
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  ... 9 more targets
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(20) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2730>390
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(20) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2730>390
+almanac 820 | overlap:WARN(6) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(16) toast:PASS js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Today pages 4464>744
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  ... 10 more targets
+almanac 820 +Larger | overlap:WARN(6) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(16) toast:PASS js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+  warn overlap: clipped Today pages 4464>744
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  ... 10 more targets
+almanac 1440 | overlap:PASS text13:PASS targets:FAIL(19) scroll:PASS tabbar:n/a contrast:PASS(73) toast:PASS js:PASS
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  ... 9 more targets
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:FAIL(19) scroll:PASS tabbar:n/a contrast:PASS(73) toast:PASS js:PASS
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  ... 9 more targets
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(20) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2730>390
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(20) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2730>390
+daylight 820 | overlap:WARN(6) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(25) toast:PASS js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 129>40
+  warn overlap: clipped Plan 99>40
+  warn overlap: clipped Health 90>40
+  warn overlap: clipped Home 90>40
+  warn overlap: clipped Today pages 2976>744
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  ... 10 more targets
+daylight 820 +Larger | overlap:WARN(6) text13:PASS targets:FAIL(20) scroll:PASS tabbar:n/a contrast:PASS(25) toast:PASS js:PASS
+  warn overlap: clipped Sidebar 155>60
+  warn overlap: clipped TodaySearchCtrl KPlanTo-DoSc 132>40
+  warn overlap: clipped Plan 104>40
+  warn overlap: clipped Health 96>40
+  warn overlap: clipped Home 95>40
+  warn overlap: clipped Today pages 3720>744
+  FAIL targets: 40x32 Today [nav|today]
+  FAIL targets: 40x32 Search [hn.spot]
+  FAIL targets: 40x30 Plan [hn.fold|Plan]
+  FAIL targets: 40x32 To-Do [open|todo]
+  FAIL targets: 40x32 Schedule [open|schedule]
+  FAIL targets: 40x32 Calendar [open|calendar]
+  FAIL targets: 40x32 Clock [open|clock]
+  FAIL targets: 40x32 Notes [open|notes]
+  FAIL targets: 40x30 Health [hn.fold|Health]
+  FAIL targets: 40x32 Training [open|training]
+  ... 10 more targets
+daylight 1440 | overlap:PASS text13:PASS targets:FAIL(19) scroll:PASS tabbar:n/a contrast:PASS(78) toast:PASS js:PASS
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  ... 9 more targets
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:FAIL(19) scroll:PASS tabbar:n/a contrast:PASS(78) toast:PASS js:PASS
+  FAIL targets: 32x32 Collapse sidebar
+  FAIL targets: 236x32 Today [nav|today]
+  FAIL targets: 236x32 Search [hn.spot]
+  FAIL targets: 236x30 Plan [hn.fold|Plan]
+  FAIL targets: 236x32 To-Do [open|todo]
+  FAIL targets: 236x32 Schedule [open|schedule]
+  FAIL targets: 236x32 Calendar [open|calendar]
+  FAIL targets: 236x32 Clock [open|clock]
+  FAIL targets: 236x32 Notes [open|notes]
+  FAIL targets: 236x30 Health [hn.fold|Health]
+  ... 9 more targets
+RESULT: FAIL (12 failing checks, 12 warnings)
+
+
