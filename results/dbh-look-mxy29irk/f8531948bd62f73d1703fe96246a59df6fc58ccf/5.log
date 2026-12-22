@@ -1,0 +1,46 @@
+$ node features/diet/sheets-check.cjs --widths 390,1440 --looks precision,almanac,daylight --only app-progress,app-history,menu,day,settings
+precision 390
+  day: pass
+  settings: pass
+  app-history: pass
+  app-progress: pass
+precision 390 setup
+
+precision 1440
+  day: pass
+  settings: pass
+  app-history: pass
+  app-progress: pass
+precision 1440 setup
+
+almanac 390
+  day: pass
+  settings: pass
+  app-history: pass
+  app-progress: pass
+almanac 390 setup
+
+almanac 1440
+  day: pass
+  settings: pass
+  app-history: pass
+  app-progress: pass
+almanac 1440 setup
+
+daylight 390
+  day: pass
+  settings: pass
+  app-history: pass
+  app-progress: pass
+daylight 390 setup
+
+daylight 1440
+  day: pass
+  settings: pass
+  app-history: pass
+  app-progress: pass
+daylight 1440 setup
+
+RESULT: PASS
+
+

@@ -1,0 +1,37 @@
+$ node tools/test/ui-check.js 'features/diet/dev.html?widgets=diet:L&theme=dark' --widths 390,820,1440 --larger --no-toast
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: clipped Diet widget, large 356>356
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: clipped Diet widget, large 356>356
+precision 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) js:PASS
+  warn overlap: clipped Diet widget, large 386>386
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) js:PASS
+  warn overlap: clipped Diet widget, large 386>386
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) js:PASS
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) js:PASS
+  warn overlap: clipped Diet widget, large 459>459
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) js:PASS
+  warn overlap: clipped Diet widget, large 358>358
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) js:PASS
+  warn overlap: clipped Diet widget, large 358>358
+almanac 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) js:PASS
+  warn overlap: clipped Diet widget, large 388>388
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) js:PASS
+  warn overlap: clipped Diet widget, large 388>388
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) js:PASS
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(30) js:PASS
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) js:PASS
+  warn overlap: clipped Diet widget, large 358>358
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) js:PASS
+  warn overlap: clipped Diet widget, large 358>358
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(26) js:PASS
+  warn overlap: clipped Diet widget, large 388>388
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(25) js:PASS
+  warn overlap: clipped Diet widget, large 388>388
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) js:PASS
+  warn overlap: clipped Diet widget, large 461>461
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(29) js:PASS
+  warn overlap: clipped Diet widget, large 461>461
+RESULT: PASS (15 warnings)
+
+

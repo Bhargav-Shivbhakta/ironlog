@@ -1,0 +1,7 @@
+request: dbh-look-mxy29irk by builder
+PASS 43s #1 node tools/test/ui-check.js 'features/diet/dev.html?widgets=diet:L' --widths 390,820,1440 --larger --no-toast
+PASS 42s #2 node tools/test/ui-check.js 'features/diet/dev.html?widgets=diet:L&theme=dark' --widths 390,820,1440 --larger --no-toast
+PASS 28s #3 node tools/test/buttons.js 'features/diet/dev.html?widgets=diet:L'
+PASS 28s #4 THEME=dark node tools/test/buttons.js 'features/diet/dev.html?widgets=diet:L&theme=dark'
+PASS 100s #5 node features/diet/sheets-check.cjs --widths 390,1440 --looks precision,almanac,daylight --only app-progress,app-history,menu,day,settings
+PASS 100s #6 node features/diet/sheets-check.cjs --widths 390,1440 --looks precision,almanac,daylight --dark --only app-progress,app-history,menu,day,settings
