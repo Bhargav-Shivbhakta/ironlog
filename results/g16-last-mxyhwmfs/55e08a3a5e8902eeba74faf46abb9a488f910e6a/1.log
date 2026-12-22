@@ -1,0 +1,158 @@
+$ node tools/release/build.js && node tools/perf/profile.js --root dist --only grocery --runs 3 --loaf --reqs
+Widget first-paint budget: 8.0 KB gzip per widget (view code + read model; engines, sheets and automations load on first tap or idle)
+| App | Widgets | View KB | Engine KB | CSS KB | Total KB | Over by |
+|---|---|--:|--:|--:|--:|--:|
+| training (peek) | training | 9.7 | 0.0 | 1.7 | 11.4 | 3.4 |
+| water (peek) | water | 7.1 | 0.0 | 1.5 | 8.6 | 0.6 |
+| diet (peek) | diet | 7.5 | 0.0 | 1.1 | 8.6 | 0.6 |
+| skin (peek) | skin | 7.3 | 0.0 | 1.2 | 8.6 | 0.6 |
+| chores (peek) | chores | 6.4 | 0.0 | 1.3 | 7.7 | - |
+| grocery (peek) | grocery, cook | 0.7 | 0.0 | 4.8 | 5.5 | - |
+| calendar (peek) | calendar | 0.4 | 0.0 | 5.0 | 5.4 | - |
+| todo (peek) | todo, upnext | 1.1 | 0.0 | 3.8 | 4.9 | - |
+| schedule (peek) | schedule | 0.4 | 0.0 | 4.4 | 4.8 | - |
+| pledge (peek) | pledge | 0.4 | 0.0 | 4.0 | 4.3 | - |
+| notes (peek) | notes | 0.8 | 0.0 | 3.4 | 4.2 | - |
+| clock (peek) | clock | 1.0 | 0.0 | 3.0 | 4.0 | - |
+| budget (peek) | budget | 0.5 | 0.0 | 2.8 | 3.2 | - |
+4 of 13 apps are over the budget; 0 are over their recorded debt (the build fails for those).
+dist: 750 files, 7652 KB raw / 2823 KB gzip; version r9e351999
+shell (a door's JS 5 files + kit CSS + Today CSS + icons; Today's code, 11 files, loads on the Today door): 281 KB raw / 78 KB gzip, 9 files + the page
+requests before ready (1561 ms):
+      6    4.1 KB gz  app/grocery/index.html?seed=0
+    203   16.2 KB gz  design/kit/index-M5YA4MAG.css
+    447    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    448    7.2 KB gz  features/today/today-YNFWKT73.css
+    448    1.0 KB gz  app/config.js
+    664   48.9 KB gz  assets/chunk-NC22PZBS.js
+    664    0.1 KB gz  assets/chunk-KMN2SOLX.js
+    665    0.1 KB gz  assets/chunk-FZC3VI3M.js
+    666    0.1 KB gz  assets/chunk-BGVUR7AY.js
+    666    2.0 KB gz  assets/chunk-FEBTS4T7.js
+    666    2.6 KB gz  assets/chunk-BJJO6V3I.js
+    667    0.0 KB gz  assets/boot-K5YPHJRU.js
+   1170    0.9 KB gz  features/today/today-settings-QM5NDMNO.css
+   1171    0.1 KB gz  assets/chunk-A77RYPJU.js
+   1171    0.1 KB gz  assets/chunk-OOSWOW3L.js
+requests before ready (189 ms):
+
+requests before ready (1367 ms):
+      2    4.1 KB gz  app/grocery/index.html?seed=0
+    199   16.2 KB gz  design/kit/index-M5YA4MAG.css
+    442    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    442    7.2 KB gz  features/today/today-YNFWKT73.css
+    443    1.0 KB gz  app/config.js
+    658   48.9 KB gz  assets/chunk-NC22PZBS.js
+    658    0.1 KB gz  assets/chunk-KMN2SOLX.js
+    659    0.1 KB gz  assets/chunk-FZC3VI3M.js
+    659    0.1 KB gz  assets/chunk-BGVUR7AY.js
+    659    2.0 KB gz  assets/chunk-FEBTS4T7.js
+    659    2.6 KB gz  assets/chunk-BJJO6V3I.js
+    659    0.0 KB gz  assets/boot-K5YPHJRU.js
+   1162    0.9 KB gz  features/today/today-settings-QM5NDMNO.css
+   1162    0.1 KB gz  assets/chunk-A77RYPJU.js
+   1163    0.1 KB gz  assets/chunk-OOSWOW3L.js
+requests before ready (201 ms):
+
+requests before ready (1365 ms):
+      2    4.1 KB gz  app/grocery/index.html?seed=0
+    198   16.2 KB gz  design/kit/index-M5YA4MAG.css
+    441    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    442    7.2 KB gz  features/today/today-YNFWKT73.css
+    442    1.0 KB gz  app/config.js
+    659   48.9 KB gz  assets/chunk-NC22PZBS.js
+    659    0.1 KB gz  assets/chunk-KMN2SOLX.js
+    659    0.1 KB gz  assets/chunk-FZC3VI3M.js
+    659    0.1 KB gz  assets/chunk-BGVUR7AY.js
+    659    2.0 KB gz  assets/chunk-FEBTS4T7.js
+    659    2.6 KB gz  assets/chunk-BJJO6V3I.js
+    660    0.0 KB gz  assets/boot-K5YPHJRU.js
+   1161    0.9 KB gz  features/today/today-settings-QM5NDMNO.css
+   1162    0.1 KB gz  assets/chunk-A77RYPJU.js
+   1162    0.1 KB gz  assets/chunk-OOSWOW3L.js
+requests before ready (192 ms):
+
+requests before ready (1349 ms):
+      3    4.1 KB gz  app/grocery/index.html?seed=0
+    197   16.2 KB gz  design/kit/index-M5YA4MAG.css
+    440    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    441    7.2 KB gz  features/today/today-YNFWKT73.css
+    441    1.0 KB gz  app/config.js
+    656   48.9 KB gz  assets/chunk-NC22PZBS.js
+    656    0.1 KB gz  assets/chunk-KMN2SOLX.js
+    656    0.1 KB gz  assets/chunk-FZC3VI3M.js
+    656    0.1 KB gz  assets/chunk-BGVUR7AY.js
+    657    2.0 KB gz  assets/chunk-FEBTS4T7.js
+    657    2.6 KB gz  assets/chunk-BJJO6V3I.js
+    657    0.0 KB gz  assets/boot-K5YPHJRU.js
+   1163    0.9 KB gz  features/today/today-settings-QM5NDMNO.css
+   1164    0.1 KB gz  assets/chunk-A77RYPJU.js
+   1164    0.1 KB gz  assets/chunk-OOSWOW3L.js
+requests before ready (175 ms):
+
+requests before ready (1345 ms):
+      2    4.1 KB gz  app/grocery/index.html?seed=0
+    198   16.2 KB gz  design/kit/index-M5YA4MAG.css
+    441    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    442    7.2 KB gz  features/today/today-YNFWKT73.css
+    442    1.0 KB gz  app/config.js
+    658   48.9 KB gz  assets/chunk-NC22PZBS.js
+    659    0.1 KB gz  assets/chunk-KMN2SOLX.js
+    659    0.1 KB gz  assets/chunk-FZC3VI3M.js
+    659    0.1 KB gz  assets/chunk-BGVUR7AY.js
+    660    2.0 KB gz  assets/chunk-FEBTS4T7.js
+    660    2.6 KB gz  assets/chunk-BJJO6V3I.js
+    660    0.0 KB gz  assets/boot-K5YPHJRU.js
+   1162    0.9 KB gz  features/today/today-settings-QM5NDMNO.css
+   1162    0.1 KB gz  assets/chunk-A77RYPJU.js
+   1162    0.1 KB gz  assets/chunk-OOSWOW3L.js
+requests before ready (176 ms):
+
+requests before ready (1346 ms):
+      2    4.1 KB gz  app/grocery/index.html?seed=0
+    197   16.2 KB gz  design/kit/index-M5YA4MAG.css
+    440    1.1 KB gz  design/kit/look-precision-F0F1D553.css
+    441    7.2 KB gz  features/today/today-YNFWKT73.css
+    441    1.0 KB gz  app/config.js
+    658   48.9 KB gz  assets/chunk-NC22PZBS.js
+    658    0.1 KB gz  assets/chunk-KMN2SOLX.js
+    658    0.1 KB gz  assets/chunk-FZC3VI3M.js
+    658    0.1 KB gz  assets/chunk-BGVUR7AY.js
+    658    2.0 KB gz  assets/chunk-FEBTS4T7.js
+    659    2.6 KB gz  assets/chunk-BJJO6V3I.js
+    659    0.0 KB gz  assets/boot-K5YPHJRU.js
+   1162    0.9 KB gz  features/today/today-settings-QM5NDMNO.css
+   1162    0.1 KB gz  assets/chunk-A77RYPJU.js
+   1163    0.1 KB gz  assets/chunk-OOSWOW3L.js
+requests before ready (180 ms):
+
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| grocery | 448 | 190 | 85 | 42 | 1.37 | 0.19 | 0.31 | - | - | 1.40 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| grocery | 563 | 237 | 85 | 71 | 1.35 | 0.18 | 0.39 | 2.15 | 237 | 1.43 | 0 / 0 | 1 / 51 | 0 | 0 | BYTES |
+
+Worst frames, grocery phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  179 471ms  
+  1329 237ms  232 import.then  chunk-NC22PZBS.js -1
+
+Worst frames, grocery laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  176 467ms  
+  1324 97ms  25 import.then  chunk-NC22PZBS.js -1
+(node:3245) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+grocery phone cold ready 1.37 warm 0.19
+grocery laptop cold ready 1.35 warm 0.18
+
+

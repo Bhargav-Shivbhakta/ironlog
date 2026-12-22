@@ -1,0 +1,6 @@
+request: g16-last-mxyhwmfs by builder
+PASS 26s #1 node tools/release/build.js && node tools/perf/profile.js --root dist --only grocery --runs 3 --loaf --reqs
+PASS 72s #2 node tools/test/training-taps.js tools/test/jobs/grocery-m.json --page "features/grocery/dev.html?widgets=grocery:M" --widths 390,820,1440
+PASS 98s #3 node tools/test/training-taps.js tools/test/jobs/grocery-laptop.json --page "features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12#grocery-list" --widths 1440,820
+PASS 123s #4 node tools/test/grocery-sheets-check.js --larger --themes light,dark --looks precision,almanac,daylight --only list,shop
+PASS 16s #5 node --test --test-concurrency=2 features/integration/*.test.js engines/grocery/test/*.test.js features/grocery/*.test.js features/view-only.test.js doors/*.test.js app/*.test.js
