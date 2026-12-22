@@ -102,8 +102,8 @@ body.one .shot>h2{display:none}
 .nav a.on{background:var(--as);color:var(--ai);font-weight:600}
 .nav a.on .ic{color:var(--ai)}
 .scr:not(.dark) .nav a.on{color:color-mix(in srgb,var(--ai) 86%,#000)}
-.sh{font-size:13px;line-height:18px;font-weight:600;color:var(--ink3);padding:18px 10px 5px}
-.me{margin-top:auto;display:flex;align-items:center;gap:10px;height:48px;padding:0 8px;border-radius:10px;width:100%;text-align:left}
+.sh{font-size:13px;line-height:18px;font-weight:600;color:var(--ink3)}
+.me{display:flex;align-items:center;gap:10px;height:48px;padding:0 8px;border-radius:10px;width:100%;text-align:left}
 .me.open{background:var(--fill)}
 .me b{display:block;font-size:14px;line-height:18px;font-weight:600}
 .me div span{display:block;font-size:13px;line-height:17px;color:var(--ink3)}
@@ -263,16 +263,6 @@ body.one .shot>h2{display:none}
 .pli time{width:50px;font-size:15px;color:var(--ink3);font-variant-numeric:tabular-nums}
 .pli .chkw{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px}
 .pli .chk{width:24px;height:24px}
-.tabw{position:absolute;left:16px;right:16px;bottom:24px;display:flex;gap:10px;align-items:center;justify-content:space-between}
-.tabbar{width:220px;display:flex;height:64px;padding:4px;border-radius:32px;background:rgba(250,250,252,.82);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 0 0 .5px rgba(0,0,0,.1),0 8px 24px -8px rgba(0,0,0,.2)}
-.dark .tabbar,.dark .tsearch{background:rgba(44,44,47,.82);box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 8px 24px -8px rgba(0,0,0,.6)}
-.tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:28px;font-size:13px;line-height:16px;font-weight:600;color:var(--ink);text-decoration:none}
-.tabbar a .ic{width:24px;height:24px}
-.tabbar a.on{color:var(--ai);background:var(--as)}
-.scr:not(.dark) .tabbar a.on,.scr:not(.dark) .tsearch.on{color:color-mix(in srgb,var(--ai) 86%,#000)}
-.tsearch{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:rgba(250,250,252,.82);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 0 0 .5px rgba(0,0,0,.1),0 8px 24px -8px rgba(0,0,0,.2);color:var(--ink)}
-.tsearch.on{color:var(--ai);background:var(--as)}
-.tsearch .ic{width:24px;height:24px}
 .home{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:var(--ink)}
 .sheet{position:absolute;left:0;right:0;bottom:0;top:58px;border-radius:14px 14px 0 0;background:var(--win);box-shadow:0 -1px 0 var(--edge)}
 .dark .sheet{background:#1C1C1E}
@@ -320,6 +310,114 @@ body.one .shot>h2{display:none}
 .padd{display:flex;align-items:center;gap:10px;margin:0 16px 6px;height:48px;padding:0 14px;border-radius:14px;background:var(--card);font-size:17px;color:var(--ink3)}
 .padd .ic{color:var(--ai)}
 .gr .pli .r{font-size:15px;color:var(--ink3)}
+
+/* ---------- motion tokens (design/motion.md) */
+:root{--ease-smooth:linear(0, 0.049, 0.156, 0.283, 0.408, 0.522, 0.62, 0.702, 0.769, 0.822, 0.864, 0.897, 0.922, 0.941, 0.956, 0.967, 0.976, 0.982, 0.987, 0.99, 0.993, 0.995, 0.996, 0.997, 1);
+ --ease-snappy:linear(0, 0.044, 0.148, 0.278, 0.413, 0.54, 0.652, 0.745, 0.821, 0.88, 0.925, 0.957, 0.979, 0.994, 1.003, 1.008, 1.011, 1.011, 1.01, 1.009, 1.008, 1.006, 1.005, 1.004, 1);
+ --ease-out:cubic-bezier(.2,.8,.2,1);--ease-in:cubic-bezier(.4,0,1,1);
+ --t-hover:120ms;--t-press:90ms;--t-glide:240ms;--t-tip:150ms;--t-pop:240ms;--t-pop-out:160ms;--t-spot:300ms;--t-fold:300ms;--t-rail:380ms;--t-sheet:460ms;--t-sheet-out:300ms;--t-tab:220ms;--t-page:260ms;--rise:6px;--pop-scale:.96}
+@media (prefers-reduced-motion:reduce){:root{--t-glide:0ms;--t-fold:0ms;--t-rail:0ms;--t-sheet:160ms;--t-sheet-out:120ms;--t-spot:140ms;--t-pop:120ms;--t-page:120ms;--t-tab:0ms;--rise:0px;--pop-scale:1}}
+@keyframes popIn{from{opacity:0;transform:translateY(var(--dy,0)) scale(var(--pop-scale))}to{opacity:1;transform:none}}
+@keyframes popOut{to{opacity:0;transform:translateY(var(--dy,0)) scale(var(--pop-scale))}}
+@keyframes fadeIn{from{opacity:0}}@keyframes fadeOut{to{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(var(--rise))}}
+@keyframes sheetIn{from{transform:translateY(100%)}}@keyframes sheetOut{to{transform:translateY(100%)}}
+.pop.in{animation:popIn var(--t-pop) var(--ease-snappy) both}.pop.out{animation:popOut var(--t-pop-out) var(--ease-in) both}
+.spot.in{--dy:-8px;animation:popIn var(--t-spot) var(--ease-snappy) both}.spot.out{--dy:-8px;animation:popOut var(--t-pop-out) var(--ease-in) both}
+.scrim.in{animation:fadeIn var(--t-pop) var(--ease-out) both}.scrim.out{animation:fadeOut var(--t-pop-out) var(--ease-in) both}
+.sheet.in{animation:sheetIn var(--t-sheet) var(--ease-smooth) both}.sheet.out{animation:sheetOut var(--t-sheet-out) var(--ease-in) both}
+.enter{animation:rise var(--t-page) var(--ease-smooth) both}
+
+/* ---------- pointer feel: hover, press, focus */
+:focus-visible{outline:2px solid var(--sel,#1C65E0);outline-offset:2px;border-radius:8px}
+.nav a:focus-visible,.sh:focus-visible,.me:focus-visible,.mi:focus-visible,.rr:focus-visible{outline-offset:-2px}
+.btn,.ibtn,.act,.stop,.seg button,.pseg button{transition:background-color var(--t-hover) var(--ease-out),filter var(--t-hover) var(--ease-out),transform var(--t-press) var(--ease-out)}
+.btn:hover,.act:hover{filter:brightness(.95)}.dark .btn:hover,.dark .act:hover{filter:brightness(1.12)}
+.ibtn:hover,.stop:hover{background:rgba(0,0,0,.06)}.dark .ibtn:hover,.dark .stop:hover{background:rgba(255,255,255,.09)}
+.btn:active,.ibtn:active,.act:active,.stop:active,.tab:active{transform:scale(.96)}
+.nav a,.me,.sh{position:relative;z-index:1;transition:color var(--t-hover) var(--ease-out),transform var(--t-press) var(--ease-out)}
+.nav a:active,.me:active{transform:scale(.985)}
+.hl{position:absolute;left:0;top:0;width:0;height:0;border-radius:8px;pointer-events:none;opacity:0;z-index:0;
+ background:radial-gradient(200px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.5),rgba(255,255,255,0) 75%),rgba(0,0,0,.055);
+ transition:transform var(--t-glide) var(--ease-snappy),width var(--t-glide) var(--ease-snappy),height var(--t-glide) var(--ease-snappy),opacity var(--t-hover) var(--ease-out)}
+.dark .hl{background:radial-gradient(140px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.10),rgba(255,255,255,0) 70%),rgba(255,255,255,.06)}
+.hl.show{opacity:1}.hl.press{background-color:rgba(0,0,0,.09)}.dark .hl.press{background-color:rgba(255,255,255,.12)}
+.w .li:not([style*="border"]){margin:0 -10px;padding:0 10px;border-radius:10px;transition:background-color var(--t-hover) var(--ease-out)}
+.w .li:hover{background:rgba(0,0,0,.035)}.dark .w .li:hover{background:rgba(255,255,255,.05)}
+.rr{transition:background-color var(--t-hover) var(--ease-out)}
+.rr:not(.sel):hover{background:rgba(0,0,0,.045)}.dark .rr:not(.sel):hover{background:rgba(255,255,255,.07)}
+.mi{transition:background-color 60ms linear}.mi:hover{background:var(--sel);color:#fff}.mi:hover .ic,.mi:hover .kbd{color:#fff}
+
+/* ---------- brand slot (logo by the brand designer; neutral placeholder) */
+.brand{display:flex;align-items:center;gap:10px;height:36px;padding:0 4px 0 8px;margin-bottom:12px;white-space:nowrap}
+.logo{width:28px;height:28px;border-radius:8px;flex:none;background:var(--fill);box-shadow:inset 0 0 0 1px var(--line)}
+.logo.l{width:84px;height:84px;border-radius:22px}
+.brand b{font-size:15px;font-weight:600;letter-spacing:-.005em}
+.brand .ibtn{margin-left:auto}
+.flip{transform:scaleX(-1)}
+
+/* ---------- foldable groups */
+.sh{display:flex;align-items:center;width:100%;height:30px;padding:0 10px;margin-top:10px;border-radius:8px;text-align:left;white-space:nowrap}
+.sh .dis{margin-left:auto;width:14px;height:14px;opacity:0;transform:rotate(90deg);transition:opacity var(--t-hover) var(--ease-out),transform var(--t-fold) var(--ease-smooth)}
+.sh:hover .dis,.sh:focus-visible .dis{opacity:1}
+.grp.fold .sh .dis{transform:none}
+.gbody{display:grid;grid-template-rows:1fr;transition:grid-template-rows var(--t-fold) var(--ease-smooth),opacity var(--t-fold) var(--ease-out),visibility 0s}
+.gbody>nav{min-height:0;overflow:hidden}
+.grp.fold .gbody{grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows var(--t-fold) var(--ease-smooth),opacity calc(var(--t-fold)*.6) var(--ease-out),visibility 0s var(--t-fold)}
+
+/* ---------- icon rail */
+.side{overflow:hidden;transition:width var(--t-rail) var(--ease-smooth),box-shadow var(--t-rail) var(--ease-out)}
+.main{transition:left var(--t-rail) var(--ease-smooth)}
+.lbl{transition:opacity calc(var(--t-rail)*.6) var(--ease-out);white-space:nowrap}
+.clk{max-height:80px;transition:max-height var(--t-rail) var(--ease-smooth),opacity calc(var(--t-rail)*.5) var(--ease-out),padding var(--t-rail) var(--ease-smooth),margin var(--t-rail) var(--ease-smooth)}
+.railx{display:none}
+.rail .side{width:60px}
+.rail .main{left:76px}
+.rail .side .lbl,.rail .side .brand .ibtn,.rail .side .sh .dis{opacity:0;pointer-events:none;visibility:hidden;transition:opacity calc(var(--t-rail)*.6) var(--ease-out),visibility 0s calc(var(--t-rail)*.6)}
+.rail .side .clk{max-height:0;opacity:0;padding-top:0;padding-bottom:0;margin-bottom:0;border-bottom-color:transparent}
+.rail .side .sh{color:transparent}
+.rail .side .sh::after{content:"";position:absolute;left:12px;right:12px;top:50%;height:1px;background:var(--line)}
+.rail .side .railx{display:grid;margin:0 0 6px 4px}
+.rail .side .me{padding:0 5px}
+.rail.peek .side{width:256px;box-shadow:0 0 0 1px var(--edge),0 18px 50px -12px rgba(0,0,0,.28)}
+.rail.peek .side .lbl,.rail.peek .side .brand .ibtn{opacity:1;pointer-events:auto;visibility:visible;transition:opacity calc(var(--t-rail)*.6) var(--ease-out)}
+.rail.peek .side .clk{max-height:80px;opacity:1;padding:2px 10px 18px;margin-bottom:6px;border-bottom-color:var(--line)}
+.rail.peek .side .sh{color:var(--ink3)}.rail.peek .side .sh::after{display:none}.rail.peek .side .railx{display:none}
+.side{z-index:1}.rail .side{z-index:2}
+.scrim,.pop,.spot,.vc,.rc,.glow,.sheet{z-index:10}
+.tip{position:absolute;z-index:20;padding:5px 9px;border-radius:7px;background:var(--pop);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--popsh);font-size:13px;line-height:18px;font-weight:500;white-space:nowrap;pointer-events:none;opacity:0;transform:translateX(-4px) scale(.97);transform-origin:left center;transition:opacity var(--t-tip) var(--ease-out),transform var(--t-tip) var(--ease-out)}
+.tip.show{opacity:1;transform:none}
+
+/* ---------- phone: one full-width tab bar */
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:84px;padding:5px 6px 34px;display:flex;background:rgba(249,249,251,.82);backdrop-filter:blur(22px) saturate(1.8);-webkit-backdrop-filter:blur(22px) saturate(1.8);box-shadow:0 -.5px 0 rgba(0,0,0,.18);z-index:4}
+.dark .tabbar{background:rgba(22,22,24,.82);box-shadow:0 -.5px 0 rgba(255,255,255,.14)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:45px;border-radius:12px;font-size:13px;line-height:16px;font-weight:500;color:var(--ink3);text-decoration:none;transition:color var(--t-tab) var(--ease-out),transform var(--t-press) var(--ease-out)}
+.tab .ic{width:25px;height:25px}
+.tab .av{width:28px;height:28px;font-size:13px;letter-spacing:0;box-shadow:0 0 0 0 transparent;transition:box-shadow var(--t-tab) var(--ease-out)}
+.tab.on{color:var(--ai)}
+.scr:not(.dark) .tab.on{color:color-mix(in srgb,var(--ai) 86%,#000)}
+.tab.on .av{box-shadow:0 0 0 2px var(--win),0 0 0 4px var(--ai)}
+.tab.on .ic{animation:tabPop var(--t-tab) var(--ease-snappy)}
+@keyframes tabPop{from{transform:scale(.88)}}
+@media (prefers-reduced-motion:reduce){.tab.on .ic{animation:none}}
+.home{z-index:6}
+.signin{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:0 24px}
+.signin h1{margin:18px 0 0;font-size:28px;line-height:34px;font-weight:700;letter-spacing:-.01em}
+.fieldset{width:100%;margin-top:40px;background:var(--card);border-radius:14px;overflow:hidden}
+.fieldset label{display:flex;align-items:center;height:52px;padding:0 16px;font-size:17px;position:relative}
+.fieldset label+label::before{content:"";position:absolute;left:16px;right:0;top:0;height:1px;background:var(--line)}
+.fieldset label span{width:96px;color:var(--ink)}
+.fieldset label i{font-style:normal;color:var(--ink3)}
+.big-btn{width:100%;height:52px;margin-top:20px;border-radius:14px;background:var(--sel);color:#fff;font-size:17px;font-weight:600}
+.link{display:grid;place-items:center;min-height:44px;padding:0 12px;margin-top:6px;font-size:17px;color:var(--selink)}
+.slotnote{position:absolute;left:0;right:0}
+.pbody>*{flex-shrink:0}
+.ph .scrim,.ph .sheet{z-index:5}
+.link{text-decoration:none}
+.agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;padding:4px 16px 8px}
+.agrid a{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;padding:4px 0;border-radius:14px;color:var(--ink);text-decoration:none;font-size:13px;line-height:16px;font-weight:500;transition:transform var(--t-press) var(--ease-out)}
+.agrid a:active{transform:scale(.94)}
+.agrid .tile{width:60px;height:60px;border-radius:15px}.agrid .tile .ic{width:28px;height:28px;stroke-width:1.8}
 </style>
 </head>
 <body>
@@ -376,14 +474,17 @@ const GROUPS=[['Plan',[['todo','To-Do','circle-check-big'],['schedule','Schedule
  ['Home',[['grocery','Grocery','shopping-basket'],['chores','Chores','spray-can'],['budget','Budget','wallet']]]];
 
 function sidebar(o){
- const cur=o.cur||'today';
- const row=(k,l,i)=>`<a href="#" class="c-${k==='search'?'today':k} ${cur===k?'on':''}" ${cur===k?'aria-current="page"':''}>${ic(i)}${l}</a>`;
- return `<aside class="side" aria-label="Home Hub">
-  <div class="clk"><div><div class="t num">9:41<small>AM</small></div><div class="d">Tue 22 Dec</div></div>
-   <div class="wx"><b>${ic('cloud-sun')}61°</b><div class="d">San Diego</div></div></div>
+ const cur=o.cur||'today',fold=o.fold||[];
+ const row=(k,l,i)=>`<a href="#" data-k="${k}" class="c-${k==='search'?'today':k} ${cur===k?'on':''}" ${cur===k?'aria-current="page"':''} aria-label="${l}">${ic(i)}<span class="lbl">${l}</span></a>`;
+ return `<aside class="side" aria-label="Home Hub"><div class="hl" aria-hidden="true"></div>
+  <div class="brand"><span class="logo" role="img" aria-label="Logo placeholder"></span><b class="lbl">Home Hub</b><button class="ibtn" data-act="rail" aria-label="Collapse sidebar">${ic('panel-right','flip')}</button></div>
+  <div class="clk"><div class="lbl"><div class="t num">9:41<small>AM</small></div><div class="d">Tue 22 Dec</div></div>
+   <div class="wx lbl"><b>${ic('cloud-sun')}61°</b><div class="d">San Diego</div></div></div>
   <nav class="nav" aria-label="Main">${row('today','Today','house')}${row('search','Search','search')}</nav>
-  ${GROUPS.map(([g,apps])=>`<div class="sh">${g}</div><nav class="nav" aria-label="${g}">${apps.map(a=>row(...a)).join('')}</nav>`).join('')}
-  <button class="me ${o.profOpen?'open':''}" aria-haspopup="menu" aria-label="Account: Alex Rivera"><span class="av">AR</span><div><b>Alex Rivera</b><span>Home with Sam</span></div></button>
+  ${GROUPS.map(([g,apps])=>`<div class="grp ${fold.includes(g)?'fold':''}"><button class="sh" data-g="${g}" aria-expanded="${!fold.includes(g)}"><span class="lbl">${g}</span>${ic('chevron-right','dis')}</button><div class="gbody"><nav class="nav" aria-label="${g}">${apps.map(a=>row(...a)).join('')}</nav></div></div>`).join('')}
+  <div style="margin-top:auto"></div>
+  <button class="ibtn railx" data-act="rail" aria-label="Expand sidebar">${ic('panel-right','flip')}</button>
+  <button class="me ${o.profOpen?'open':''}" data-act="prof" aria-haspopup="menu" aria-label="Account: Alex Rivera"><span class="av">AR</span><div class="lbl"><b>Alex Rivera</b><span>Home with Sam</span></div></button>
  </aside>`}
 
 function todayMain(){
@@ -433,9 +534,9 @@ function budgetMain(){
 
 function laptop(o){
  const app=o.app||'today';
- return `<div class="scr lap c-${app} ${o.dark?'dark':''}">${sidebar({cur:o.cur||app,newOpen:o.newOpen,profOpen:o.profOpen})}${app==='budget'?budgetMain():todayMain()}${o.extra||''}</div>`}
+ return `<div class="scr lap c-${app} ${o.dark?'dark':''} ${o.rail?'rail':''}" data-kind="lap" data-app="${app}">${sidebar({cur:o.cur||app,profOpen:o.profOpen,fold:o.fold})}${app==='budget'?budgetMain():todayMain()}${o.extra||''}</div>`}
 
-const profilePop=()=>`<div class="scrim" style="background:transparent"></div><div class="pop" role="menu" aria-label="Account" style="left:16px;bottom:62px;width:264px">
+const profilePop=()=>`<div class="scrim" data-close style="background:transparent"></div><div class="pop" role="menu" aria-label="Account" style="left:16px;bottom:62px;width:264px">
  <div class="mh"><span class="av l">AR</span><div><b>Alex Rivera</b><span>alex@example.com</span></div></div>
  <div class="sep"></div>
  <button class="mi" role="menuitem">${ic('users')}Household</button>
@@ -448,7 +549,7 @@ const profilePop=()=>`<div class="scrim" style="background:transparent"></div><d
  <button class="mi" role="menuitem">${ic('log-out')}Sign out</button></div>`;
 
 function spot(v){
- if(v==='add') return `<div class="scrim"></div><div class="spot" role="dialog" aria-label="Search">
+ if(v==='add') return `<div class="scrim" data-close></div><div class="spot" role="dialog" aria-label="Search">
   <div class="sf">${ic('search')}<span class="q">milk<i></i></span></div>
   <div class="sb"><div class="res">
    <div class="gh">Top Hit</div>
@@ -467,7 +568,7 @@ function spot(v){
    <dl class="dl"><dt>Amount</dt><dd>2 L</dd><dt>Aisle</dt><dd>Dairy</dd><dt>List</dt><dd>This week, shared</dd><dt>Note</dt><dd class="ink3">None</dd></dl>
    <div class="note">Not on the list yet. Last bought 4 days ago.</div>
    <div class="pva"><button class="btn sec">Edit details</button><button class="btn pri">Add milk</button></div></div></div></div>`;
- if(v==='ask') return `<div class="scrim"></div><div class="spot" role="dialog" aria-label="Search">
+ if(v==='ask') return `<div class="scrim" data-close></div><div class="spot" role="dialog" aria-label="Search">
   <div class="sf">${ic('search')}<span class="q">How much did we spend eating out in November?<i></i></span></div>
   <div class="sb"><div class="res">
    <div class="gh">Answer</div>
@@ -484,7 +585,7 @@ function spot(v){
     ${[['AR','','Alex',140.1],['S','sam','Sam',72.3]].map(([i,c,n,a])=>`<div style="display:grid;grid-template-columns:30px 60px 1fr 80px;align-items:center;gap:12px;font-size:15px"><span class="av ${c}">${i}</span><span>${n}</span><div class="bar"><i style="width:${Math.round(a/212.4*100)}%;background:var(--${c?'p2':'p1'})"></i></div><span class="num" style="text-align:right">$${a.toFixed(2)}</span></div>`).join('')}
    </div>
    <div class="pva"><button class="btn sec">Open Budget</button><button class="btn pri">Show 9 expenses</button></div></div></div></div>`;
- return `<div class="scrim"></div><div class="spot" role="dialog" aria-label="Search">
+ return `<div class="scrim" data-close></div><div class="spot" role="dialog" aria-label="Search">
   <div class="sf">${ic('search')}<span class="tok">${ic('user')}Sam</span><span class="q">dinner<i></i></span></div>
   <div class="sb"><div class="res">
    <div class="gh">Top Hit</div>
@@ -505,6 +606,7 @@ function spot(v){
    <div class="note">Somewhere quiet, table for four. Ask Jordan which place they liked last time.</div>
    <div class="pva"><button class="btn sec">Change date</button><button class="btn sec">Open</button><button class="btn pri">Mark done</button></div></div></div></div>`}
 
+const spotScrim=1;
 const listen=(t,em)=>`<div class="glow"><div class="soft"><i></i></div><i class="ring"></i></div><div class="vc" role="status" aria-live="polite"><span class="orb" aria-hidden="true"></span><div class="vt"><span>Listening</span><p>${t} <em>${em}</em></p></div><button class="stop" aria-label="Stop listening">${ic('x')}</button></div>`;
 const resGrocery=()=>`<div class="glow faint"><div class="soft"><i></i></div><i class="ring"></i></div><div class="rc c-grocery" role="status"><div class="top"><span class="tile l">${ic('shopping-basket')}</span><div class="tx"><b>Added milk to Grocery</b><span>Dairy, 2 litres, on Sam’s list too</span></div><button class="btn sec">${ic('undo-2','s')}Undo</button><button class="ibtn" aria-label="Close">${ic('x')}</button></div></div>`;
 const resMulti=()=>`<div class="glow faint"><div class="soft"><i></i></div><i class="ring"></i></div><div class="rc" role="status">
@@ -520,13 +622,15 @@ const resConfirm=()=>`<div class="glow"><div class="soft"><i></i></div><i class=
 
 /* ---------- phone */
 const status=()=>`<div class="stb"><span class="num">9:41</span><span class="sig" aria-hidden="true"><i style="width:3px;height:5px"></i><i style="width:3px;height:7px;margin-left:-4px"></i><i style="width:3px;height:9px;margin-left:-4px"></i><i style="width:3px;height:11px;margin-left:-4px"></i><i style="width:24px;height:11px;border-radius:3px;margin-left:4px"></i></span></div>`;
-const tabbar=(cur,app)=>`<div class="tabw c-${app||'today'}"><nav class="tabbar" aria-label="Tabs">
-  <a href="#" class="${cur==='today'?'on':''}">${ic('house')}Today</a><a href="#" class="${cur==='apps'?'on':''}">${ic('layout-grid')}Apps</a></nav>
-  <a href="#" class="tsearch ${cur==='search'?'on':''}" aria-label="Search">${ic('search')}</a></div><div class="home"></div>`;
+const tabbar=(cur,app)=>`<nav class="tabbar c-${app||'today'}" aria-label="Tabs">
+  <a href="#" class="tab ${cur==='today'?'on':''}" data-tab="today" ${cur==='today'?'aria-current="page"':''}>${ic('house')}Today</a>
+  <a href="#" class="tab ${cur==='apps'?'on':''}" data-tab="apps" ${cur==='apps'?'aria-current="page"':''}>${ic('layout-grid')}Apps</a>
+  <a href="#" class="tab ${cur==='search'?'on':''}" data-tab="search" ${cur==='search'?'aria-current="page"':''}>${ic('search')}Search</a>
+  <a href="#" class="tab ${cur==='profile'?'on':''}" data-tab="profile" aria-haspopup="dialog"><span class="av">AR</span>Profile</a></nav><div class="home"></div>`;
 function phToday(o={}){
- return `<div class="scr ph c-today ${o.dark?'dark':''}"><div class="pbody">${status()}
+ return `<div class="scr ph c-today ${o.dark?'dark':''}" data-kind="ph" data-view="today"><div class="pbody">${status()}
   <div class="lt"><div class="dt">Tuesday 22 December<b>${ic('cloud-sun','s')}61°</b></div>
-   <div class="tt"><h1>Today</h1><button class="avb" aria-label="Account"><span class="av m">AR</span></button></div></div>
+   <div class="tt"><h1>Today</h1></div></div>
   <div style="height:14px"></div>
   <section class="pc c-schedule"><div class="wh">${ic('calendar-clock')}Up next<span class="m">3 of 9 done</span></div>
    ${[['09:00','Deep work','Now, until 12:30'],['12:30','Lunch','Salmon rice bowl'],['15:00','Gym','Upper body']].map(([t,a,s],i)=>`<div class="pli"><time style="${i?'':'color:var(--ai);font-weight:600'}">${t}</time><div class="tx"><b style="${i?'':'font-weight:600'}">${a}</b><span>${s}</span></div></div>`).join('')}</section>
@@ -535,14 +639,14 @@ function phToday(o={}){
   <section class="pc c-diet" style="padding-bottom:14px"><div style="display:flex;align-items:center;gap:16px"><svg width="56" height="56" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--fill)" stroke-width="16"/><circle cx="60" cy="60" r="48" fill="none" stroke="var(--g)" stroke-width="16" stroke-linecap="round" stroke-dasharray="302" stroke-dashoffset="188" transform="rotate(-90 60 60)"/></svg>
    <div style="flex:1"><div style="font-size:22px;font-weight:700" class="num">1,450 <span style="font-size:15px;font-weight:400;color:var(--ink3)">kcal left</span></div><div style="font-size:15px;color:var(--ink2)">Diet, protein 38 of 112 g</div></div></div></section>
   </div>${o.noTab?'':tabbar('today')}${o.extra||''}</div>`}
-const phProfile=()=>`<div class="scrim" style="background:rgba(0,0,0,.3)"></div><div class="sheet" role="dialog" aria-label="Account">
- <div class="sbar"><h2>Account</h2><button class="done-t">Done</button></div>
+const phProfile=()=>`<div class="scrim" data-close style="background:rgba(0,0,0,.3)"></div><div class="sheet" role="dialog" aria-label="Account">
+ <div class="sbar"><h2>Account</h2><button class="done-t" data-close>Done</button></div>
  <div class="ig" style="margin-top:6px"><div class="ir big2"><span class="av xl">AR</span><div><div style="font-size:20px;font-weight:600;line-height:26px">Alex Rivera</div><div style="font-size:15px;color:var(--ink3)">alex@example.com</div></div>${ic('chevron-right','cv')}</div></div>
  <div class="ig"><div class="ir">${ic('users')}Household<span class="v">Alex and Sam</span>${ic('chevron-right','cv')}</div><div class="ir">${ic('palette')}Appearance<span class="v">Automatic</span>${ic('chevron-right','cv')}</div><div class="ir">${ic('bell')}Notifications${ic('chevron-right','cv')}</div><div class="ir">${ic('mic')}Jarvis<span class="v">On</span>${ic('chevron-right','cv')}</div></div>
  <div class="ig"><div class="ir">${ic('settings')}Settings${ic('chevron-right','cv')}</div><div class="ir">${ic('circle-help')}Help${ic('chevron-right','cv')}</div></div>
  <div class="ig"><div class="ir center">Sign out</div></div></div>`;
 function phSearch(o={}){
- return `<div class="scr ph c-today ${o.dark?'dark':''}"><div class="pbody">${status()}
+ return `<div class="scr ph c-today ${o.dark?'dark':''}" data-kind="ph" data-view="search"><div class="pbody">${status()}
   <div class="psf"><div class="fld">${ic('search')}dinner<i></i></div><button class="done-t" style="font-weight:400">Cancel</button></div>
   <div class="pgh">Top Hit</div>
   <div class="th c-todo"><div class="tp"><span class="tile l">${ic('circle-check-big')}</span><div><b>Book dinner for Sam’s birthday</b><span>To-Do, due Friday</span></div></div>
@@ -556,7 +660,7 @@ function phSearch(o={}){
   <div class="ig" style="margin-bottom:0"><div class="prr c-budget"><span class="tile">${ic('receipt')}</span><div class="tx"><b><em>Dinner</em> at Luna Trattoria</b><span>21 Dec, Sam paid</span></div><span class="amt">$64.20</span></div></div>
   </div>${tabbar('search')}</div>`}
 function phAdd(o={}){
- return `<div class="scr ph c-today ${o.dark?'dark':''}"><div class="pbody">${status()}
+ return `<div class="scr ph c-today ${o.dark?'dark':''}" data-kind="ph" data-view="search"><div class="pbody">${status()}
   <div class="psf"><div class="fld">${ic('search')}milk<i></i></div><button class="done-t" style="font-weight:400">Cancel</button></div>
   <div class="pgh">Top Hit</div>
   <div class="th c-grocery"><div class="tp"><span class="tile l">${ic('plus')}</span><div><b>Add milk to Grocery</b><span>Dairy, 2 L as usual</span></div></div>
@@ -573,8 +677,8 @@ const phResult=o=>phToday({...o,noTab:true,extra:`<div class="glow faint"><div c
  <div class="ac" style="display:flex;gap:10px;margin-top:16px"><button class="btn ph sec" style="flex:1">${ic('undo-2')}Undo</button><button class="btn ph sec" style="flex:1">Open Grocery</button></div></div><div class="home"></div>`});
 function phGrocery(o={}){
  const sec=(h,rows)=>`<div class="pgh">${h}</div><div class="ig gr" style="margin-bottom:0;padding:0 16px">${rows.map(([t,q,s])=>`<div class="pli"><span class="chkw" role="checkbox" aria-checked="false" aria-label="${t}"><span class="chk"></span></span><div class="tx"><b>${t}</b>${s?`<span>${s}</span>`:''}</div><span class="r">${q}</span></div>`).join('')}</div>`;
- return `<div class="scr ph c-grocery ${o.dark?'dark':''}"><div class="pbody">${status()}
-  <div class="pnav"><a href="#">${ic('chevron-left')}Apps</a><button class="avb" aria-label="More">${ic('ellipsis','l')}</button></div>
+ return `<div class="scr ph c-grocery ${o.dark?'dark':''}" data-kind="ph" data-view="grocery"><div class="pbody">${status()}
+  <div class="pnav"><a href="#" data-tab="apps">${ic('chevron-left')}Apps</a><button class="avb" aria-label="More">${ic('ellipsis','l')}</button></div>
   <div class="lt"><div class="tt"><h1>Grocery</h1></div></div>
   <div class="pseg" role="radiogroup" aria-label="View"><button class="on" aria-checked="true">List</button><button aria-checked="false">Pantry</button><button aria-checked="false">Meals</button></div>
   <div class="padd">${ic('plus')}Add an item</div>
@@ -582,9 +686,24 @@ function phGrocery(o={}){
   ${sec('Dairy',[['Milk','2 L','Added by Jarvis'],['Eggs','12']])}
   </div>${tabbar('apps','grocery')}</div>`}
 
+function phApps(o={}){
+ return `<div class="scr ph c-today ${o.dark?'dark':''}" data-kind="ph" data-view="apps"><div class="pbody">${status()}
+  <div class="lt"><div class="tt" style="margin-top:6px"><h1>Apps</h1></div></div>
+  ${GROUPS.map(([g,apps])=>`<div class="pgh" style="padding-top:16px">${g}</div><div class="agrid">${apps.map(([k,l,i])=>`<a href="#" class="c-${k}" ${k==='grocery'?'data-tab="grocery"':''}><span class="tile">${ic(i)}</span>${l}</a>`).join('')}</div>`).join('')}
+  </div>${tabbar('apps')}</div>`}
+function phSignIn(o={}){
+ return `<div class="scr ph c-today ${o.dark?'dark':''}" data-kind="ph" data-view="signin"><div class="pbody">${status()}
+  <div class="signin" style="top:54px"><div style="height:96px"></div><span class="logo l" role="img" aria-label="Logo placeholder"></span><h1>Home Hub</h1>
+   <div class="fieldset"><label><span>Email</span><i>alex@example.com</i></label><label><span>Password</span><i>Required</i></label></div>
+   <button class="big-btn">Sign in</button><a href="#" class="link">Forgot password?</a>
+   <div style="margin-top:auto;margin-bottom:40px"><a href="#" class="link">Create an account</a></div></div>
+  </div></div>`}
 const SCREENS=[
- ['L1','L1 · Today with the quiet sidebar',()=>laptop({})],
+ ['L1','L1 · Today: brand slot at the top, the pointer resting on Grocery',()=>laptop({})],
  ['L1D','L1 · Today, dark',()=>laptop({dark:true})],
+ ['L1R','L1R · Sidebar folded to an icon rail: tooltip on hover, the rail peeks open when you rest on it',()=>laptop({rail:true})],
+ ['L1RD','L1R · Icon rail, dark',()=>laptop({rail:true,dark:true})],
+ ['L1G','L1G · Health folded; the chevron shows only on hover',()=>laptop({fold:['Health']})],
  ['L2','L2 · Profile menu',()=>laptop({profOpen:true,extra:profilePop()})],
  ['L4','L4 · Search: Top Hit with preview, grouped results, a person token in the field',()=>laptop({cur:'search',extra:spot()})],
  ['L4D','L4 · Search, dark',()=>laptop({cur:'search',dark:true,extra:spot()})],
@@ -597,21 +716,70 @@ const SCREENS=[
  ['L7','L7 · Result: one step, with Undo',()=>laptop({extra:resGrocery()})],
  ['L7M','L7 · Result: two steps in one sentence',()=>laptop({extra:resMulti()})],
  ['L7C','L7 · A risky action asks first',()=>laptop({extra:resConfirm()})],
- ['P1','P1 · Today',()=>phToday()],
+ ['P0','P0 · Sign in: logo and name slot',()=>phSignIn()],
+ ['P1','P1 · Today: one full-width bar, Profile is the avatar',()=>phToday()],
  ['P1D','P1 · Today, dark',()=>phToday({dark:true})],
- ['P2','P2 · Account sheet',()=>phToday({extra:phProfile()})],
+ ['P2','P2 · Account sheet, opened from the Profile tab',()=>phToday({extra:phProfile()})],
  ['P3','P3 · Search',()=>phSearch()],
  ['P3B','P3 · Add from Search: the first row adds it',()=>phAdd()],
  ['P3D','P3 · Search, dark',()=>phSearch({dark:true})],
  ['P4','P4 · Listening',()=>phListen({})],
  ['P4R','P4 · Result with Undo',()=>phResult({})],
  ['P5','P5 · Grocery open: the tab bar takes Grocery’s green',()=>phGrocery()],
+ ['P6','P6 · Apps',()=>phApps()],
 ];
 const only=new URLSearchParams(location.search).get('screen');
 const sec=s=>{const [t,...r]=s[1].split(': ');return `<section class="shot" data-screen="${s[0]}"><h2>${t}${r.length?`<span>: ${r.join(': ')}</span>`:''}</h2>${s[2]()}</section>`};
 const pageEl=document.getElementById('page');
 if(only){document.body.classList.add('one');pageEl.innerHTML=sec(SCREENS.find(x=>x[0]===only))}
-else pageEl.innerHTML='<h1>Home Hub navigation, mockup v2</h1>'+SCREENS.filter(s=>s[0][0]==='L').map(sec).join('')+'<div class="row">'+SCREENS.filter(s=>s[0][0]==='P').map(sec).join('')+'</div>';
+else pageEl.innerHTML='<h1>Home Hub navigation, mockup v2</h1><p style="margin:-40px 0 0;font-size:15px;color:#48484D">Every screen is live: click rows, fold groups, open Search (Ctrl K) and the profile, switch phone tabs.</p>'+SCREENS.filter(s=>s[0][0]==='L').map(sec).join('')+'<div class="row">'+SCREENS.filter(s=>s[0][0]==='P').map(sec).join('')+'</div>';
+
+/* ---------- live behaviour: glide highlight, tooltips, rail, folding, overlays, phone tabs (motion spec: design/motion.md) */
+const $=(r,q)=>r.querySelector(q);
+let lastScr=document.querySelector('.scr.lap')||document.querySelector('.scr');
+const html=h=>{const t=document.createElement('template');t.innerHTML=h.trim();return t.content};
+const finish=(el,fn)=>{let done=false;const f=()=>{if(!done){done=true;fn()}};el.addEventListener('animationend',f,{once:true});setTimeout(f,520)};
+function setApp(scr,k){scr.className=scr.className.replace(/\bc-[a-z]+\b/,'c-'+(k==='search'?'today':k))}
+/* glide highlight that follows the pointer between rows, with a soft light under the cursor */
+function place(side,t){const hl=$(side,'.hl');const a=t.getBoundingClientRect(),b=side.getBoundingClientRect();const fresh=!hl.classList.contains('show');
+ if(fresh)hl.style.transition='none';hl.style.transform=`translate(${a.left-b.left}px,${a.top-b.top}px)`;hl.style.width=a.width+'px';hl.style.height=a.height+'px';
+ if(fresh){hl.offsetWidth;hl.style.transition=''}hl.classList.add('show');hl._t=t}
+let tipTimer=0,peekTimer=0;
+function hideTip(scr){clearTimeout(tipTimer);const t=scr&&$(scr,'.tip');if(t){t.classList.remove('show');setTimeout(()=>t.remove(),160)}}
+function showTip(scr,el){hideTip(scr);tipTimer=setTimeout(()=>{const a=el.getBoundingClientRect(),b=scr.getBoundingClientRect();const t=document.createElement('div');t.className='tip';t.setAttribute('role','tooltip');
+ t.textContent=el.getAttribute('aria-label').replace('Account: ','');scr.appendChild(t);t.style.left=(a.right-b.left+10)+'px';t.style.top=(a.top-b.top+a.height/2-14)+'px';t.offsetWidth;t.classList.add('show')},350)}
+document.addEventListener('pointerover',e=>{const side=e.target.closest('.side');if(!side)return;const scr=side.closest('.scr');const t=e.target.closest('.nav a,.sh,.me,.ibtn');
+ if(t&&!t.classList.contains('ibtn'))place(side,t);else $(side,'.hl').classList.remove('show');
+ const railed=scr.classList.contains('rail')&&!scr.classList.contains('peek');
+ if(railed&&t&&t.matches('.nav a,.me'))showTip(scr,t);else hideTip(scr);
+ clearTimeout(peekTimer);if(railed&&!t)peekTimer=setTimeout(()=>{hideTip(scr);scr.classList.add('peek')},600)});
+document.addEventListener('pointermove',e=>{const side=e.target.closest('.side');if(!side)return;const hl=$(side,'.hl');if(!hl._t)return;const a=hl._t.getBoundingClientRect();hl.style.setProperty('--mx',(e.clientX-a.left)+'px');hl.style.setProperty('--my',(e.clientY-a.top)+'px')});
+document.addEventListener('pointerout',e=>{const side=e.target.closest('.side');if(!side||side.contains(e.relatedTarget))return;$(side,'.hl').classList.remove('show');const scr=side.closest('.scr');hideTip(scr);clearTimeout(peekTimer);scr.classList.remove('peek')});
+document.addEventListener('pointerdown',e=>{const s=e.target.closest('.scr');if(s)lastScr=s;const side=e.target.closest('.side');if(side&&e.target.closest('.nav a,.sh,.me'))$(side,'.hl').classList.add('press')});
+document.addEventListener('pointerup',()=>document.querySelectorAll('.hl.press').forEach(h=>h.classList.remove('press')));
+document.addEventListener('focusin',e=>{const s=e.target.closest('.scr');if(s)lastScr=s});
+/* overlays */
+function closeAll(scr){scr.querySelectorAll('.spot,.pop,.sheet,.scrim,.vc,.rc,.glow').forEach(el=>{el.classList.remove('in');el.classList.add('out');if(!el.matches('.spot,.pop,.sheet,.scrim'))el.style.animation='fadeOut var(--t-pop-out) var(--ease-in) both';finish(el,()=>el.remove())});
+ scr.querySelectorAll('.me.open').forEach(m=>m.classList.remove('open'))}
+function open(scr,h){closeAll(scr);const frag=html(h);const els=[...frag.children];scr.appendChild(frag);els.forEach(el=>el.classList.add('in'))}
+function openSpot(scr){if($(scr,'.spot:not(.out)'))return;open(scr,spot());setTimeout(()=>{const f=$(scr,'.sf');f&&f.setAttribute('tabindex','-1')},0)}
+function swapMain(scr,k){const m=$(scr,'.main');const n=html(k==='budget'?budgetMain():todayMain()).firstElementChild;n.classList.add('enter');m.replaceWith(n)}
+const PH={today:phToday,apps:phApps,search:phSearch,grocery:phGrocery};
+function phGo(scr,v){const n=html(PH[v]({dark:scr.classList.contains('dark')})).firstElementChild;$(n,'.pbody').classList.add('enter');scr.replaceWith(n);lastScr=n}
+document.addEventListener('click',e=>{const scr=e.target.closest('.scr');if(!scr)return;const a=e.target.closest('a,button,[data-close]');if(!a)return;e.preventDefault();
+ if(a.matches('[data-close]')){closeAll(scr);return}
+ if(a.dataset.act==='rail'){scr.classList.remove('peek');scr.classList.toggle('rail');hideTip(scr);return}
+ if(a.dataset.act==='prof'){if($(scr,'.pop:not(.out)')){closeAll(scr);return}open(scr,profilePop());a.classList.add('open');return}
+ if(a.classList.contains('sh')){const g=a.closest('.grp');const f=g.classList.toggle('fold');a.setAttribute('aria-expanded',String(!f));return}
+ if(a.matches('.nav a[data-k]')){const k=a.dataset.k;if(k==='search'){openSpot(scr);return}
+  closeAll(scr);scr.querySelectorAll('.nav a.on').forEach(x=>{x.classList.remove('on');x.removeAttribute('aria-current')});a.classList.add('on');a.setAttribute('aria-current','page');
+  const prev=scr.dataset.app;scr.dataset.app=k;setApp(scr,k);if((k==='budget')!==(prev==='budget')&&(k==='today'||k==='budget'))swapMain(scr,k);return}
+ if(a.classList.contains('mi')){closeAll(scr);return}
+ if(a.dataset.tab){const v=a.dataset.tab;if(v==='profile'){if(!$(scr,'.sheet:not(.out)'))open(scr,phProfile());return}phGo(scr,v);return}
+});
+document.addEventListener('keydown',e=>{const scr=lastScr;if(!scr)return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&scr.dataset.kind==='lap'){e.preventDefault();openSpot(scr)}
+ if(e.key==='Escape')closeAll(scr)});
 document.documentElement.dataset.ready='1';
 </script>
 </body>
