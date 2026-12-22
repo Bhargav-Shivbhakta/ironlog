@@ -1,0 +1,47 @@
+$ git checkout -q -- core/identity/identity.js; npm ci --prefix tools/release >/dev/null; export NODE_PATH=$(npm root -g); rm -rf /tmp/d && node tools/release/build.js --out /tmp/d --no-budget >/dev/null && node tools/perf/profile.js --root /tmp/d --runs 3 --vp phone,laptop --only today,todo,water,budget,clock,notes,calendar
+Measuring ../../../../../tmp/d, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 775 | 324 | 118 | 90 | 1.18 | 0.17 | 0.60 | 1.79 | 228 | 1.24 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| todo | 491 | 206 | 84 | 50 | 1.18 | 0.18 | 0.31 | 1.83 | 206 | 1.23 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| budget | 558 | 230 | 84 | 53 | 1.20 | 0.21 | 0.32 | 2.02 | 230 | 1.22 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| water | 654 | 272 | 84 | 78 | 1.21 | 0.21 | 0.54 | - | - | 1.23 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| clock | 547 | 229 | 84 | 64 | 1.20 | 0.21 | 0.52 | - | - | 1.22 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| notes | 515 | 214 | 94 | 58 | 1.23 | 0.19 | 0.35 | - | - | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| calendar | 559 | 229 | 94 | 62 | 1.26 | 0.22 | 0.36 | - | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 816 | 342 | 118 | 114 | 1.17 | 0.17 | 0.49 | 1.77 | 231 | 1.25 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| todo | 514 | 216 | 84 | 54 | 1.18 | 0.18 | 0.35 | 1.83 | 216 | 1.24 | 0 / 0 | 1 / 50 | 0 | 0 | BYTES |
+| budget | 581 | 240 | 84 | 57 | 1.16 | 0.15 | 0.30 | 1.85 | 240 | 1.21 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| water | 677 | 282 | 84 | 82 | 1.16 | 0.15 | 0.50 | - | - | 1.21 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| clock | 570 | 238 | 84 | 68 | 1.16 | 0.14 | 0.47 | - | - | 1.21 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| notes | 536 | 222 | 94 | 60 | 1.21 | 0.16 | 0.33 | - | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| calendar | 580 | 237 | 94 | 64 | 1.20 | 0.15 | 0.32 | - | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+(node:4704) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/doors/sdk-pins.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+today phone cold ready 1.18 warm 0.17
+todo phone cold ready 1.18 warm 0.18
+budget phone cold ready 1.20 warm 0.21
+water phone cold ready 1.21 warm 0.21
+clock phone cold ready 1.20 warm 0.21
+notes phone cold ready 1.23 warm 0.19
+calendar phone cold ready 1.26 warm 0.22
+today laptop cold ready 1.17 warm 0.17
+todo laptop cold ready 1.18 warm 0.18
+budget laptop cold ready 1.16 warm 0.15
+water laptop cold ready 1.16 warm 0.15
+clock laptop cold ready 1.16 warm 0.14
+notes laptop cold ready 1.21 warm 0.16
+calendar laptop cold ready 1.20 warm 0.15
+
+

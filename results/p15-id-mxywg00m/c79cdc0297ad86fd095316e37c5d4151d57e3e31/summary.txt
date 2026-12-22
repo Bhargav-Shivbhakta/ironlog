@@ -1,0 +1,3 @@
+request: p15-id-mxywg00m by builder
+PASS 177s #1 cp core/identity/identity.js /tmp/ni.js; cp tools/perf/_b_id.js core/identity/identity.js; npm ci --prefix tools/release >/dev/null; export NODE_PATH=$(npm root -g); rm -rf /tmp/d && node tools/release/build.js --out /tmp/d --no-budget >/dev/null && node tools/perf/profile.js --root /tmp/d --runs 3 --vp phone,laptop --only today,todo,water,budget,clock,notes,calendar
+PASS 143s #2 git checkout -q -- core/identity/identity.js; npm ci --prefix tools/release >/dev/null; export NODE_PATH=$(npm root -g); rm -rf /tmp/d && node tools/release/build.js --out /tmp/d --no-budget >/dev/null && node tools/perf/profile.js --root /tmp/d --runs 3 --vp phone,laptop --only today,todo,water,budget,clock,notes,calendar
