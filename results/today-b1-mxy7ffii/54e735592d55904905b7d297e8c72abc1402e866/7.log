@@ -1,0 +1,11 @@
+$ node tools/test/snapshot-privacy.js
+ ok  secrets written into 4 private widget bodies
+ ok  a snapshot was saved (39044 chars)
+ ok  no secret from a private widget is in the snapshot
+ ok  private widgets are marked in what was kept (or absent)
+ ok  an ordinary widget is kept (the snapshot works)
+ ok  a different account does not get the kept screen painted
+ ok  the other account's boot deleted the old snapshots (0 left, the new one at most)
+ ok  no CSP violation on either page
+
+

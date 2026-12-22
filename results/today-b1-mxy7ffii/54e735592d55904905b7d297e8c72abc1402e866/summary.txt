@@ -1,0 +1,9 @@
+request: today-b1-mxy7ffii by builder
+PASS 180s #1 node tools/test/today-new-pages.js
+PASS 14s #2 node tools/test/today-new-persist.js
+PASS 32s #3 node tools/test/today-new-toast.js
+PASS 164s #4 node tools/test/today-shell.js
+PASS 513s #5 node tools/test/today-looks.js --widths 390,820,1440 --shots ${CI_SHOTS:-/tmp/shots}
+PASS 298s #6 node tools/test/today-settings.js --widths 390,820,1440 --shots ${CI_SHOTS:-/tmp/shots}
+PASS 8s #7 node tools/test/snapshot-privacy.js
+PASS 2s #8 node tools/test/signin.js
