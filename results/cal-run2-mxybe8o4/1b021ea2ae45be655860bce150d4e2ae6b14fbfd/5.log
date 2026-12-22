@@ -1,0 +1,120 @@
+$ node tools/test/tmp-cal-confirm.js
+PASS #1 More menu is a styled panel on screen 390 | {"bg":"rgb(255, 255, 255)","radius":18,"shadow":true,"in":true,"scroll":"auto","n":23}
+PASS #1 last menu item reachable 390
+PASS #1 Escape closes the menu 390
+PASS #2 list: nothing cut at the bottom 390
+PASS #5 list: no cut text 390
+PASS #2 day: nothing cut at the bottom 390
+PASS #5 day: no cut text 390
+PASS #2 week: nothing cut at the bottom 390
+PASS #5 week: no cut text 390
+PASS #2 month: nothing cut at the bottom 390
+PASS #5 month: no cut text 390
+PASS #2 Month: tapping a day shows that day 390 | 2026-12-18 tg :: List Day Week Month Today M 14 , Monday 14 December, Today, 5 items T 15 , Tuesday 15 December, 4 items W 16 , Wednesday
+PASS #6h L: Today button after picking another day 390
+PASS #6h L: Today goes back 390
+PASS #3 L Week: a day that hides rows says how many 390 | [{"all":5,"hidden":4,"more":"+4"},{"all":4,"hidden":3,"more":"+3"},{"all":4,"hidden":3,"more":"+3"},{"all":3,"hidden":2,"more":"+2"},{"all":3,"hidden":2,"more":"+2"},{"all":3,"hidden":2,"more":"+2"},{"all":1,"hidden":0,"more":""}]
+PASS #3 the +n opens the hidden rows 390 | List List Day Week Month Deadlines The next 30 days · both of you Birthdays and yearly days Sat 1
+PASS #4 L Week as an hour grid draws 7 columns 390
+PASS #5 L hour grid: no cut text 390
+INFO #5 L hour grid ellipsis 390 | ellipsis Call the plumber 114>69, ellipsis Take out the recycling 149>69, ellipsis Book flights for March 151>69, ellipsis Water bill due 97>69, ellipsis Water the plants 113>69, ellipsis Write the team update 150>69, ellipsis Group exam day 114>69, ellipsis Jo's birthday 92>69
+PASS #4 back to rows 390
+PASS no JS errors (dev phone 390)
+PASS #1 More menu is a styled panel on screen 390 larger | {"bg":"rgb(255, 255, 255)","radius":18,"shadow":true,"in":true,"scroll":"auto","n":23}
+PASS #1 last menu item reachable 390 larger
+PASS #1 Escape closes the menu 390 larger
+PASS #2 list: nothing cut at the bottom 390 larger
+PASS #5 list: no cut text 390 larger
+PASS #2 day: nothing cut at the bottom 390 larger
+PASS #5 day: no cut text 390 larger
+PASS #2 week: nothing cut at the bottom 390 larger
+PASS #5 week: no cut text 390 larger
+PASS #2 month: nothing cut at the bottom 390 larger
+PASS #5 month: no cut text 390 larger
+PASS #2 Month: tapping a day shows that day 390 larger | 2026-12-18 tg :: List Day Week Month Today M 14 , Monday 14 December, Today, 5 items T 15 , Tuesday 15 December, 4 items W 16 , Wednesday
+PASS #6h L: Today button after picking another day 390 larger
+PASS #6h L: Today goes back 390 larger
+PASS #3 L Week: a day that hides rows says how many 390 larger | [{"all":5,"hidden":4,"more":"+4"},{"all":4,"hidden":3,"more":"+3"},{"all":4,"hidden":3,"more":"+3"},{"all":3,"hidden":2,"more":"+2"},{"all":3,"hidden":2,"more":"+2"},{"all":3,"hidden":2,"more":"+2"},{"all":1,"hidden":0,"more":""}]
+PASS #3 the +n opens the hidden rows 390 larger | List List Day Week Month Deadlines The next 30 days · both of you Birthdays and yearly days Sat 1
+PASS #4 L Week as an hour grid draws 7 columns 390 larger
+PASS #5 L hour grid: no cut text 390 larger
+INFO #5 L hour grid ellipsis 390 larger | ellipsis Call the plumber 117>69, ellipsis Take out the recycling 157>69, ellipsis Book flights for March 155>69, ellipsis Water bill due 100>69, ellipsis Water the plants 119>69, ellipsis Write the team update 158>69, ellipsis Group exam day 119>69, ellipsis Jo's birthday 96>69
+PASS #4 back to rows 390 larger
+PASS no JS errors (dev phone 390 larger)
+PASS #6h L list: Today button after next week
+PASS #6 form offers cal.f.set|alerts|5
+PASS #6 form offers cal.f.set|alerts|15
+PASS #6 form offers cal.f.set|color|#E0574E
+PASS #6 form offers cal.f.set|whose|partner
+PASS #6e an Ends field under Repeat
+PASS #8 the Add form shows no ISO dates
+PASS #8 save toast in words | Added Swim lesson · Mon 14 Dec, 10:00 Undo
+PASS #6c/e/f saved with end "1 February", colour, 15 min | {"r":{"freq":"weekly","every":1,"until":"2027-02-01"},"c":"#E0574E","a":[15]}
+PASS #6c the colour shows on the card
+PASS #6e an existing event’s end can be changed | {"freq":"weekly","every":1,"until":"2027-02-08"}
+PASS #6e/#8 plain words: "until 1 February" is read, preview in words | New event Event Birthday or yearly day Say it in plain words Mon 21 Dec · 19:00 for 1 h · Repeats This fills the form. Check it, then add. Title Day · Today, 14 December M 14 , Monday 14 December, Today, 6 items T 15 , Tuesday 15 December, 4 items W 16 , Wed
+PASS #6d an event on the partner’s calendar alone
+PASS #6g Show sheet has Clear all | Show Whose calendar Both Me Sam Show Clear all Events and meetings Birthdays and yearly days Tasks from To-Do Chores Routine blocks from Schedule Bills and renewals Public holidays Dim what has pa
+PASS #6g then Show all is offered
+PASS #6g Clear all turns them off
+PASS #6g Show all
+PASS #6a yearly sheet lists days by month, far ones too | Birthdays and yearly days Add a birthday or yearly day January 9 Jan Our anniversary Anniversary December 19 Dec Jo Birthday 29 Dec Robin Birthday Kinds Birthday 2 days Anniversary 1 day Add
+PASS #8 yearly day toast in words | Added Kim's birthday · 14 Mar Undo
+PASS #6a Kim (14 March) is listed
+PASS #6b a kind is added
+PASS #6b a kind is deleted after a confirm
+PASS #7 sample chores show as rows | rows 2
+PASS #6i a task sheet has Open in To-Do with its id | cal.app|todo|tk3 :: Send the weekly report Task · To-Do Friday 18 December 12:00–12:45 · 45 min You Only you Break into dated steps Prog
+INFO #8 Settings lines under options (1) | Greyed switches are not available yet.
+PASS #8 holidays line is plain | Calendars and holidays Public holidays Public holidays for your country Add Holiday calendars to add Ireland United States Canada Australia New Zealand Ger
+PASS #8 insights in words
+PASS #8 move toast in words | Moved Swim lesson to Mon 14 Dec, 11:00 Undo
+PASS A8 Undo button on move toast
+PASS A8 a double tap on Add saves one event | count 1
+PASS A8 delete toast has Undo | Deleted Double tap Undo
+PASS A8 Undo brings the event back
+PASS A6 Enter opens Add and Escape closes it | focus back on cal.add
+PASS A6 every visible control has a name (widget + Add sheet)
+PASS A6 Tab never lands on a hidden control | []
+INFO A6 tab order (top,left,label) | 23,281 Next week > 23,325 More Calenda > 71,35 List > 71,116 Day > 71,197 Week > 71,278 Month > 123,31 M 14, Monday > 123,78 T 15, Tuesda > 123,125 W 16, Wednes > 123,172 T 17, Thursd > 123,218 F 18, Friday > 123,265 S 19, Saturd > 123,312 S 20, Sunday > 203,31 10:00Double > 249,31 10:00Sam err > 297,31 38 more
+PASS no JS errors (dev controls)
+PASS A6 reduced motion: no transitions or animations over 50 ms
+PASS #5 no cut text W 820 larger
+PASS #6h Wide: Today button after next week W 820 larger
+PASS #6h Wide: Today goes back W 820 larger
+PASS no JS errors W 820 larger
+PASS #5 no cut text W 1440
+PASS #6h Wide: Today button after next week W 1440
+PASS #6h Wide: Today goes back W 1440
+PASS #1 More menu styled on Wide 1440 | {"bg":"rgb(255, 255, 255)","radius":18,"in":true}
+PASS no JS errors W 1440
+PASS #5 no cut text W 1440 larger
+PASS #6h Wide: Today button after next week W 1440 larger
+PASS #6h Wide: Today goes back W 1440 larger
+PASS no JS errors W 1440 larger
+PASS #5 no cut text T 820
+PASS no JS errors T 820
+PASS #5 no cut text T 1440 larger
+PASS no JS errors T 1440 larger
+PASS #5 no cut text L 1440
+PASS no JS errors L 1440
+FAIL crashed | locator.click: Timeout 30000ms exceeded. Call log:   - waiting for locator('.widget[data-type="calendar"] .widget-head, [data-act="open|calendar"]').first()
+INFO A3 Calendar page hub 1440 | {"hash":"#calendar","title":"Calendar · Wrenna","size":"W","w":1104,"h":620,"main":1168,"vw":1440,"vh":900} opened in 1708 ms (4x CPU)
+PASS A4 deep link #calendar hub 1440 | #calendar
+PASS A3 laptop page is full width, not a phone widget hub 1440 | {"hash":"#calendar","title":"Calendar · Wrenna","size":"W","w":1104,"h":620,"main":1168,"vw":1440,"vh":900}
+INFO A4 nav state hub 1440 | {"el":"Calendar","bg":"rgb(239, 238, 253)","color":"rgb(91, 80, 232)","app":null}
+INFO A3 views and menus on the page hub 1440 | cal.menu|more|W, cal.browse|list|2026-12-21, cal.browse|list|2026-12-22, cal.browse|list|2026-12-23, cal.browse|list|2026-12-24, cal.browse|list|2026-12-25
+INFO A9 rows that mention the partner hub 1440 | cal.item|routine:2026-12-21:5 12:30Lunch with Sam / cal.item|routine:2026-12-22:5 12:30Lunch with Sam / cal.item|routine:2026-12-23:5 12:30Lunch with Sam / cal.item|routine:2026-12-24:5 12:30Lunch with Sam / cal.item|routine:2026-12-25:5 12:30Lunch with Sam
+PASS A9 view-only: Add offers no "Whose calendar" hub 1440
+PASS A6 Escape closes the Add sheet hub 1440
+FAIL A10 no task over 50 ms on taps and scroll at 4x CPU hub 1440 | long tasks [[15733,76],[16232,70]]
+PASS A10 tap feedback <= 100 ms at 4x CPU hub 1440 | worst event 96 [["pointerout",16],["pointerleave",16],["pointerleave",16],["pointerleave",16],["pointerleave",16],["pointerleave",16],["pointerleave",16],["pointerover",16]]
+INFO A9 partner-row sheet hub 1440 | Lunch with Sam Routine · Schedule Yesterday, 21 December 12:30–13:15 · 45 min You Only you Open in Schedule
+PASS A4 browser Back leaves Calendar hub 1440 | hash 
+PASS A4 reload of #calendar opens Calendar hub 1440
+INFO A4 Back to Today control present
+INFO A4 after Back to Today | #today
+PASS no JS errors hub 1440
+2 FAIL
+
+ERROR spawnSync bash ETIMEDOUT

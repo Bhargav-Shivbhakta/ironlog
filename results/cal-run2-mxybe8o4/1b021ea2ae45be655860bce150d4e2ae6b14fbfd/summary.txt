@@ -1,0 +1,19 @@
+request: cal-run2-mxybe8o4 by builder
+PASS 47s #1 node tools/test/tmp-cal-hub2.js
+    FAIL A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 390 | worst 79 ms
+    FAIL A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 1440 | worst 91 ms
+    FAIL A3 the Calendar page itself has Add hub 1440
+    FAIL A3 the Calendar page offers Day / Week / Month / List hub 1440
+PASS 47s #2 node tools/test/tmp-cal-hub2.js
+    FAIL A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 1440 | worst 92 ms
+    FAIL A3 the Calendar page itself has Add hub 1440
+    FAIL A3 the Calendar page offers Day / Week / Month / List hub 1440
+PASS 47s #3 node tools/test/tmp-cal-hub2.js
+    FAIL A10 no task over 50 ms on open, taps and scroll (4x CPU) hub 1440 | worst 91 ms
+    FAIL A3 the Calendar page itself has Add hub 1440
+    FAIL A3 the Calendar page offers Day / Week / Month / List hub 1440
+PASS 55s #4 node tools/test/tmp-cal-new.js
+PASS 900s #5 node tools/test/tmp-cal-confirm.js
+    FAIL crashed | locator.click: Timeout 30000ms exceeded. Call log:   - waiting for locator('.widget[data-type="calendar"] .widget-head, [data-act="open|calendar"]').first()
+    FAIL A10 no task over 50 ms on taps and scroll at 4x CPU hub 1440 | long tasks [[15733,76],[16232,70]]
+PASS 13s #6 node tools/test/tmp-cal-prof.js 390

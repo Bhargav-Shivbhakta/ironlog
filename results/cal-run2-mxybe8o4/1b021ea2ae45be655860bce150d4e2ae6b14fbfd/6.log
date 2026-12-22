@@ -1,0 +1,51 @@
+$ node tools/test/tmp-cal-prof.js 390
+{ widgets: 'calendar:L', nodes: 1175, sheetsCss: 29 }
+long []
+trace ms TimerFire:73 FunctionCall:9 EventDispatch:9 UpdateLayoutTree:10 Layout:16 Paint:2
+UpdateLayoutTree 8ms n=123 
+Layout 16ms n=212 
+--- self .widget[data-type="calendar"] [data-act="cal.view|L|day"]
+723ms (program) :-1
+25ms restoreScroll calendar/grid.js:32
+5ms cloneNode :-1
+5ms closest :-1
+4ms addDays time/civil.js:19
+4ms transaction :-1
+4ms querySelectorAll :-1
+3ms refresh calendar/widget.js:50
+3ms boot grocery/family-plugin.js:119
+3ms installController grocery/controller.js:27
+3ms  grocery/tx.js:2
+2ms append :-1
+2ms saveSnapshot kv/snapshot.js:17
+2ms  grocery/widget.js:17
+2ms put :-1
+2ms  store/memory-backend.js:78
+2ms (garbage collector) :-1
+2ms visible calendar/views.js:10
+long [ 54 ]
+trace ms EventDispatch:2 TimerFire:22 ParseHTML:4 UpdateLayoutTree:23 Layout:30 PrePaint:7 FireAnimationFrame:19
+UpdateLayoutTree 17ms n=974 
+Layout 30ms n=1599 
+UpdateLayoutTree 6ms n=30 
+--- self .widget[data-type="calendar"] [data-act="cal.view|L|list"]
+225ms (program) :-1
+15ms ovr calendar/fit.js:2
+6ms addDays time/civil.js:19
+6ms refresh calendar/widget.js:50
+3ms closest :-1
+2ms (garbage collector) :-1
+2ms querySelectorAll :-1
+1ms visible calendar/views.js:10
+1ms viewOf calendar/model.js:35
+1ms  calendar/fit.js:5
+1ms  :0
+1ms setTimeout :-1
+1ms elementsFromPoint :-1
+1ms query :3442
+1ms toZone time/civil.js:54
+1ms  calendar/widget.js:49
+1ms previewNode :6354
+1ms colorStyle calendar/model.js:12
+
+
