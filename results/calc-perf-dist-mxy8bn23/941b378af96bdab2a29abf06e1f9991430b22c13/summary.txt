@@ -1,0 +1,3 @@
+request: calc-perf-dist-mxy8bn23 by builder
+PASS 31s #1 node tools/release/build.js; ls dist/app | head -3; node tools/perf/profile.js --root dist --only today --runs 3 --vp phone,laptop
+    FAIL training: 16.8 KB (heaviest modules: features/training/widget-views-core.js (8.9 KB min); features/training/model-read.js (5.5 KB min); engines/training/progression-core.js (3.2 KB min); engines/training/plan.js (3.0 KB min); engines/training/read.js (2.0 KB min); features/training/html-core.js (1.4 KB min))
