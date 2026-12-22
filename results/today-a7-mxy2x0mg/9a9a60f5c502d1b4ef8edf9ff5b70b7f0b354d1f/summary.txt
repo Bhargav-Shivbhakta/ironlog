@@ -1,0 +1,10 @@
+request: today-a7-mxy2x0mg by builder
+PASS 60s #1 firestore + storage rules (emulator)
+PASS 476s #2 node tools/test/today-looks.js --widths 390,820,1440 --shots ${CI_SHOTS:-/tmp/shots}
+PASS 291s #3 node tools/test/today-settings.js --widths 390,820,1440 --shots ${CI_SHOTS:-/tmp/shots}
+FAIL 83s #4 node tools/test/ui-check.js app/index.html --widths 390,820,1440 --larger
+    FAIL contrast: 1.00:1 15px "Ate it"
+    FAIL contrast: 1.00:1 15px "Ate it"
+PASS 3s #5 cd functions && npm ci --silent && npm test
+PASS 7s #6 node tools/test/snapshot-privacy.js
+PASS 2s #7 node tools/test/signin.js
