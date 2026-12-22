@@ -1,0 +1,13 @@
+$ node tools/test/training-laptop-check.js --widths 1024 --themes light --larger --reduced
+light 1024 | FAIL
+  about this exercise (demo): a demo moves with reduced motion on
+  detail: a demo moves with reduced motion on
+  sheet guided: a demo moves with reduced motion on
+light 1024 +Larger | FAIL
+  about this exercise (demo): a demo moves with reduced motion on
+  detail: a demo moves with reduced motion on
+  sheet guided: a demo moves with reduced motion on
+NOTE: the shell (.shell) is 372 px wider than the window: its .topbar, .statusbar and .appbar run past the right edge (shell, not Training)
+RESULT: FAIL (6) over 50 states
+
+
