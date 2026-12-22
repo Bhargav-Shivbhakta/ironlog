@@ -1,0 +1,6 @@
+$ node tools/test/training-taps.js tools/test/jobs/grocery-g10-cook.json --page "features/grocery/dev.html?widgets=cook:L&hour=12" --widths 390,820,1440
+FAIL precision 820 | weekly 1 tap  | Cook L: the recipes of each meal show in Cooking, remove one and Undo | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | Cook L: the recipes of each meal show in Cooking, remove one and Undo | locator.click: Timeout 3000ms exceeded.
+grocery-g10-cook.json: 3 job runs, 1 passed, 2 failed; 1 jobs (0 daily, max -Infinity taps; 1 weekly, max 2 taps)
+
+

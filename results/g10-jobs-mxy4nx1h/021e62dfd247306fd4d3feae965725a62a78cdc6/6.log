@@ -1,0 +1,16 @@
+$ node tools/test/training-taps.js tools/test/jobs/grocery-g10.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390,820,1440
+FAIL precision 820 | weekly 1 tap  | L: add the week's meals to the list (More, From your meals, Add) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | L: why a line is there, and the planned dinner instead of the quick one | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | L: make a cycle (More, Staples, New cycle, Save) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | L: add a store (More, Stores and aisles) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | L: see what to use up (More, Use it up) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | L: lunchbox (More, Lunchbox) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | L: add the week's meals to the list (More, From your meals, Add) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | L: why a line is there, and the planned dinner instead of the quick one | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | L: make a cycle (More, Staples, New cycle, Save) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | L: add a store (More, Stores and aisles) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | L: see what to use up (More, Use it up) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | L: lunchbox (More, Lunchbox) | locator.click: Timeout 3000ms exceeded.
+grocery-g10.json: 18 job runs, 6 passed, 12 failed; 6 jobs (0 daily, max -Infinity taps; 6 weekly, max 3 taps)
+
+

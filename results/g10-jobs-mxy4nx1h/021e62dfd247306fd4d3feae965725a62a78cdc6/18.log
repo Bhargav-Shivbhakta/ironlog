@@ -1,0 +1,44 @@
+$ node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page "features/grocery/send-dev.html" --widths 390,820,1440
+FAIL precision 820 | daily  1 tap  | shop: start shopping (list, Start shopping) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | daily  0 taps | shop: tick into the cart | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | daily  0 taps | shop: tick, then Undo | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | daily  0 taps | shop: why this total | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 0 taps | shop: item amount and price, back to shopping | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | finish trip from the widget, then Undo | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 0 taps | finish trip: Why, Drop all, Finish | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 0 taps | finish trip: Move all, Finish | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | capture: type several, Check, Add | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | capture: paste a list, Check, Add (pasting itself needs no Check tap) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | capture: recipe link says what it cannot do | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | capture: photo of a list opens | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | capture: screenshot opens | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | capture: barcode opens | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | capture: receipt opens | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | daily  1 tap  | capture: you often buy or running low, one tap | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | send: More, Send to my store, Copy | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | send: share as a picture | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | send: Kroger is off until switched on | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 0 taps | send: Kroger switch on, pick store, find, add | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  1 tap  | shop: start shopping (list, Start shopping) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | shop: tick into the cart | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | shop: tick, then Undo | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | shop: why this total | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | shop: item amount and price, back to shopping | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | finish trip from the widget, then Undo | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | finish trip: Why, Drop all, Finish | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | finish trip: Move all, Finish | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | capture: type several, Check, Add | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | capture: paste a list, Check, Add (pasting itself needs no Check tap) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | capture: recipe link says what it cannot do | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | capture: photo of a list opens | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | capture: screenshot opens | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | capture: barcode opens | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | capture: receipt opens | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  1 tap  | capture: you often buy or running low, one tap | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | send: More, Send to my store, Copy | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | send: share as a picture | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | send: Kroger is off until switched on | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | send: Kroger switch on, pick store, find, add | locator.click: Timeout 3000ms exceeded.
+grocery-shop.json: 60 job runs, 20 passed, 40 failed; 20 jobs (5 daily, max 2 taps; 15 weekly, max 3 taps)
+
+
