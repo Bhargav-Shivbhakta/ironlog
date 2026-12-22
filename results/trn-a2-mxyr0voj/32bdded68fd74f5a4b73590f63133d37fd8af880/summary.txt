@@ -1,0 +1,4 @@
+request: trn-a2-mxyr0voj by builder
+FAIL 942s #1 ONLY=training node tools/test/tapcount-all.js plan | grep -v '^#' > /tmp/plan.sh && bash -e /tmp/plan.sh
+    FAIL precision 390 | weekly 4 taps | P5 Go from Training to Diet | locator.waitFor: Timeout 2500ms exceeded.
+PASS 146s #2 node tools/test/peek-compare.js training --css training --widths 390
