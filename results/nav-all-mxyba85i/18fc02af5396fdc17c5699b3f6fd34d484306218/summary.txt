@@ -1,0 +1,74 @@
+request: nav-all-mxyba85i by builder
+PASS 125s #1 node tools/test/nav-check.js
+FAIL 39s #2 node tools/test/ui-check.js app/index.html --looks precision,almanac,daylight --widths 390,820,1440 --larger --no-toast
+    FAIL targets: 40x32 Today [nav|today]
+    FAIL targets: 40x32 Search [hn.spot]
+    FAIL targets: 40x30 Plan [hn.fold|Plan]
+    FAIL targets: 40x32 To-Do [open|todo]
+    FAIL targets: 40x32 Schedule [open|schedule]
+    FAIL targets: 40x32 Calendar [open|calendar]
+    FAIL targets: 40x32 Clock [open|clock]
+    FAIL targets: 40x32 Notes [open|notes]
+    FAIL targets: 40x30 Health [hn.fold|Health]
+    FAIL targets: 40x32 Training [open|training]
+    FAIL targets: 40x32 Today [nav|today]
+    FAIL targets: 40x32 Search [hn.spot]
+    FAIL targets: 40x30 Plan [hn.fold|Plan]
+    FAIL targets: 40x32 To-Do [open|todo]
+    FAIL targets: 40x32 Schedule [open|schedule]
+    FAIL targets: 40x32 Calendar [open|calendar]
+    FAIL targets: 40x32 Clock [open|clock]
+    FAIL targets: 40x32 Notes [open|notes]
+    FAIL targets: 40x30 Health [hn.fold|Health]
+    FAIL targets: 40x32 Training [open|training]
+    FAIL targets: 32x32 Collapse sidebar
+    FAIL targets: 236x32 Today [nav|today]
+    FAIL targets: 236x32 Search [hn.spot]
+    FAIL targets: 236x30 Plan [hn.fold|Plan]
+    FAIL targets: 236x32 To-Do [open|todo]
+    FAIL targets: 236x32 Schedule [open|schedule]
+    FAIL targets: 236x32 Calendar [open|calendar]
+    FAIL targets: 236x32 Clock [open|clock]
+    FAIL targets: 236x32 Notes [open|notes]
+    FAIL targets: 236x30 Health [hn.fold|Health]
+    FAIL targets: 32x32 Collapse sidebar
+    FAIL targets: 236x32 Today [nav|today]
+    FAIL targets: 236x32 Search [hn.spot]
+    FAIL targets: 236x30 Plan [hn.fold|Plan]
+    FAIL targets: 236x32 To-Do [open|todo]
+    FAIL targets: 236x32 Schedule [open|schedule]
+    FAIL targets: 236x32 Calendar [open|calendar]
+    FAIL targets: 236x32 Clock [open|clock]
+    FAIL targets: 236x32 Notes [open|notes]
+    FAIL targets: 236x30 Health [hn.fold|Health]
+FAIL 159s #3 node tools/test/today-shell.js
+    FAIL normal text with long content: every page fits
+    FAIL Larger text with long content: every page fits
+FAIL 176s #4 node tools/test/today-new-pages.js && node tools/test/today-new-persist.js && node tools/test/today-new-toast.js
+    FAIL normal text: every page fits its screen ( 6 pages)
+    FAIL Larger text: every page fits its screen ( 7 pages)
+    FAIL preset balanced: 6 pages at normal text (Larger text: 7), every page fits
+    FAIL preset big: 6 pages at normal text (Larger text: 8), every page fits
+    FAIL preset compact: 5 pages at normal text (Larger text: 7), every page fits
+    FAIL preset focus: 6 pages at normal text (Larger text: 7), every page fits
+    FAIL touch: a swipe starting on the Smart Stack turns the page (2 -> 2)
+    FAIL normal text: every page fits its screen ( 6 pages)
+    FAIL Larger text: every page fits its screen ( 7 pages)
+    FAIL preset balanced: 6 pages at normal text (Larger text: 7), every page fits
+    FAIL preset big: 6 pages at normal text (Larger text: 8), every page fits
+    FAIL preset compact: 5 pages at normal text (Larger text: 7), every page fits
+    FAIL preset focus: 6 pages at normal text (Larger text: 7), every page fits
+    FAIL touch: a swipe starting on the Smart Stack turns the page (2 -> 2)
+    FAIL normal text: every page fits its screen ( 5 pages)
+    FAIL Larger text: every page fits its screen ( 5 pages)
+    FAIL slow drag of 35 %: follows the finger (4.00 pages) then springs back to page 5
+    FAIL slow drag past half (60 %): next page (6)
+    FAIL preset balanced: 5 pages at normal text (Larger text: 5), every page fits
+    FAIL preset big: 5 pages at normal text (Larger text: 5), every page fits
+    FAIL preset compact: 5 pages at normal text (Larger text: 5), every page fits
+    FAIL preset focus: 5 pages at normal text (Larger text: 5), every page fits
+    FAIL touch: a swipe starting on the Smart Stack turns the page (2 -> 2)
+PASS 186s #5 node tools/test/doors-open.js
+PASS 1023s #6 SETTLE=4000 WIDTHS=390,1440 THEME=light node tools/test/buttons.js app/index.html && SETTLE=4000 WIDTHS=390,1440 THEME=dark node tools/test/buttons.js app/index.html
+FAIL 4s #7 node tools/release/build.js --out /tmp/rel && node --test tools/release/build.test.js
+    FAIL water: 9.9 KB (heaviest modules: features/water/views-core.js (5.6 KB min); engines/water/drinks.js (2.1 KB min); features/water/peek.js (1.7 KB min); engines/water/read.js (1.6 KB min); engines/water/totals.js (1.0 KB min); engines/water/config.js (0.9 KB min))

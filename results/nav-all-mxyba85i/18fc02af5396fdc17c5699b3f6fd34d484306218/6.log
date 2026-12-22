@@ -1,0 +1,113 @@
+$ SETTLE=4000 WIDTHS=390,1440 THEME=light node tools/test/buttons.js app/index.html && SETTLE=4000 WIDTHS=390,1440 THEME=dark node tools/test/buttons.js app/index.html
+buttons.js: 751 control-state measurements (630 labels, 420 icons) over app/index.html · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 99
+behind an open sheet (measured in the rest scene instead): 44
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+buttons.js: 747 control-state measurements (626 labels, 420 icons) over app/index.html · looks precision/almanac/daylight · dark · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 100
+behind an open sheet (measured in the rest scene instead): 45
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+app/index.html 390 precision light  rest 0s 0
+app/index.html 390 precision light  quick 16s 73
+app/index.html 390 precision light  banner 10s 73
+app/index.html 390 precision light  edit 10s 73
+app/index.html 390 precision light  wset 10s 73
+app/index.html 390 precision light  gallery 10s 73
+app/index.html 390 precision light  gallery2 10s 73
+app/index.html 390 precision light  paywall 6s 73
+app/index.html 390 almanac light  rest 8s 81
+app/index.html 390 almanac light  quick 17s 141
+app/index.html 390 almanac light  banner 10s 141
+app/index.html 390 almanac light  edit 10s 141
+app/index.html 390 almanac light  wset 10s 141
+app/index.html 390 almanac light  gallery 10s 141
+app/index.html 390 almanac light  gallery2 10s 141
+app/index.html 390 almanac light  paywall 6s 141
+app/index.html 390 daylight light  rest 8s 149
+app/index.html 390 daylight light  quick 19s 219
+app/index.html 390 daylight light  banner 10s 219
+app/index.html 390 daylight light  edit 10s 219
+app/index.html 390 daylight light  wset 10s 219
+app/index.html 390 daylight light  gallery 10s 219
+app/index.html 390 daylight light  gallery2 10s 219
+app/index.html 390 daylight light  paywall 6s 219
+app/index.html 1440 precision light  rest 8s 227
+app/index.html 1440 precision light  quick 20s 399
+app/index.html 1440 precision light  banner 10s 399
+app/index.html 1440 precision light  edit 10s 399
+app/index.html 1440 precision light  wset 10s 399
+app/index.html 1440 precision light  gallery 10s 399
+app/index.html 1440 precision light  gallery2 10s 399
+app/index.html 1440 precision light  paywall 10s 399
+app/index.html 1440 almanac light  rest 6s 399
+app/index.html 1440 almanac light  quick 22s 586
+app/index.html 1440 almanac light  banner 10s 586
+app/index.html 1440 almanac light  edit 10s 586
+app/index.html 1440 almanac light  wset 10s 586
+app/index.html 1440 almanac light  gallery 10s 586
+app/index.html 1440 almanac light  gallery2 10s 586
+app/index.html 1440 almanac light  paywall 10s 586
+app/index.html 1440 daylight light  rest 6s 586
+app/index.html 1440 daylight light  quick 39s 829
+app/index.html 1440 daylight light  banner 10s 829
+app/index.html 1440 daylight light  edit 10s 829
+app/index.html 1440 daylight light  wset 10s 829
+app/index.html 1440 daylight light  gallery 10s 829
+app/index.html 1440 daylight light  gallery2 10s 829
+app/index.html 1440 daylight light  paywall 10s 829
+app/index.html 390 precision dark  rest 0s 0
+app/index.html 390 precision dark  quick 16s 69
+app/index.html 390 precision dark  banner 10s 69
+app/index.html 390 precision dark  edit 10s 69
+app/index.html 390 precision dark  wset 10s 69
+app/index.html 390 precision dark  gallery 10s 69
+app/index.html 390 precision dark  gallery2 10s 69
+app/index.html 390 precision dark  paywall 6s 69
+app/index.html 390 almanac dark  rest 7s 77
+app/index.html 390 almanac dark  quick 17s 141
+app/index.html 390 almanac dark  banner 10s 141
+app/index.html 390 almanac dark  edit 10s 141
+app/index.html 390 almanac dark  wset 10s 141
+app/index.html 390 almanac dark  gallery 10s 141
+app/index.html 390 almanac dark  gallery2 10s 141
+app/index.html 390 almanac dark  paywall 6s 141
+app/index.html 390 daylight dark  rest 8s 149
+app/index.html 390 daylight dark  quick 18s 215
+app/index.html 390 daylight dark  banner 10s 215
+app/index.html 390 daylight dark  edit 10s 215
+app/index.html 390 daylight dark  wset 10s 215
+app/index.html 390 daylight dark  gallery 10s 215
+app/index.html 390 daylight dark  gallery2 10s 215
+app/index.html 390 daylight dark  paywall 6s 215
+app/index.html 1440 precision dark  rest 8s 223
+app/index.html 1440 precision dark  quick 20s 395
+app/index.html 1440 precision dark  banner 10s 395
+app/index.html 1440 precision dark  edit 10s 395
+app/index.html 1440 precision dark  wset 10s 395
+app/index.html 1440 precision dark  gallery 10s 395
+app/index.html 1440 precision dark  gallery2 10s 395
+app/index.html 1440 precision dark  paywall 10s 395
+app/index.html 1440 almanac dark  rest 7s 395
+app/index.html 1440 almanac dark  quick 22s 583
+app/index.html 1440 almanac dark  banner 10s 583
+app/index.html 1440 almanac dark  edit 10s 583
+app/index.html 1440 almanac dark  wset 10s 583
+app/index.html 1440 almanac dark  gallery 10s 583
+app/index.html 1440 almanac dark  gallery2 10s 583
+app/index.html 1440 almanac dark  paywall 10s 583
+app/index.html 1440 daylight dark  rest 6s 583
+app/index.html 1440 daylight dark  quick 36s 825
+app/index.html 1440 daylight dark  banner 10s 825
+app/index.html 1440 daylight dark  edit 10s 825
+app/index.html 1440 daylight dark  wset 10s 825
+app/index.html 1440 daylight dark  gallery 10s 825
+app/index.html 1440 daylight dark  gallery2 10s 825
+app/index.html 1440 daylight dark  paywall 10s 825
+
+
