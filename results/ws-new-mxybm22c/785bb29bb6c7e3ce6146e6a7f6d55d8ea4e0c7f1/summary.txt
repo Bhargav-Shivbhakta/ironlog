@@ -1,0 +1,5 @@
+request: ws-new-mxybm22c by builder
+FAIL 105s #1 node tools/test/water-skin-new.js
+    FAIL photos (390) | "locator.click: Timeout 6000ms exceeded."
+    FAIL photos (1440) | "locator.click: Timeout 6000ms exceeded."
+PASS 26s #2 node tools/test/view-only.js water skin
