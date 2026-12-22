@@ -1,0 +1,22 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/diet-history.json --page "features/diet/dev.html?widgets=diet:L" --widths 390,1440
+PASS precision 390 | weekly 3 taps | H1 History: open any date, months back
+PASS precision 390 | weekly 1 tap  | H2 Back to today from a far day
+PASS precision 390 | weekly 4 taps | H3 History: open a recent day
+PASS precision 390 | daily  2 taps | M1 A meal's name opens its slot
+PASS precision 390 | weekly 3 taps | P1 Progress: weight trend, goal and days at protein target
+PASS precision 390 | weekly 3 taps | R1 Restore original plans after changing a meal, with Undo
+PASS precision 390 | weekly 3 taps | P2 Progress opens at the range picked last
+PASS precision 390 | weekly 3 taps | P3 Progress: eaten and burned, last 14 days
+FAIL precision 390 | weekly 3 taps | D1 Delete a day's log from that day's menu, with Undo | locator.waitFor: Timeout 2500ms exceeded.
+PASS precision 1440 | weekly 3 taps | H1 History: open any date, months back
+PASS precision 1440 | weekly 1 tap  | H2 Back to today from a far day
+PASS precision 1440 | weekly 4 taps | H3 History: open a recent day
+PASS precision 1440 | daily  2 taps | M1 A meal's name opens its slot
+PASS precision 1440 | weekly 3 taps | P1 Progress: weight trend, goal and days at protein target
+PASS precision 1440 | weekly 3 taps | R1 Restore original plans after changing a meal, with Undo
+PASS precision 1440 | weekly 3 taps | P2 Progress opens at the range picked last
+PASS precision 1440 | weekly 3 taps | P3 Progress: eaten and burned, last 14 days
+FAIL precision 1440 | weekly 3 taps | D1 Delete a day's log from that day's menu, with Undo | locator.waitFor: Timeout 2500ms exceeded.
+diet-history.json: 18 job runs, 16 passed, 2 failed; 9 jobs (1 daily, max 2 taps; 8 weekly, max 3 taps)
+
+

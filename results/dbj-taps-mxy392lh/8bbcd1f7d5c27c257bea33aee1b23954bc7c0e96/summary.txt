@@ -1,0 +1,4 @@
+request: dbj-taps-mxy392lh by builder
+FAIL 78s #1 V=1 node tools/test/training-taps.js tools/test/jobs/diet-history.json --page "features/diet/dev.html?widgets=diet:L" --widths 390,1440
+    FAIL precision 390 | weekly 3 taps | D1 Delete a day's log from that day's menu, with Undo | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | weekly 3 taps | D1 Delete a day's log from that day's menu, with Undo | locator.waitFor: Timeout 2500ms exceeded.
