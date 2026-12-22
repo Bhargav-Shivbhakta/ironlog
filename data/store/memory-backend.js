@@ -10,7 +10,7 @@
 //   commit(ops)                     -> {accepted: Promise, acked: Promise}   ops: {op:'set'|'update'|'delete', path, data, merge}
 //   online() / setOnline(b) / onOnline(cb) / pendingCount() / stats() / fv
 import { applySet, applyUpdate, fv } from './fieldops.js';
-import { run } from './query.js';
+import { run, matches, sorter } from './query.js';
 
 const parent = (path) => path.slice(0, path.lastIndexOf('/'));
 const idOf = (path) => path.slice(path.lastIndexOf('/') + 1);
@@ -56,17 +56,32 @@ export function createMemoryBackend({ server, clock = Date.now, online = true } 
     }
     for (const [id, o] of prev) if (!docs.some((d) => d.id === id)) changes.push({ type: 'removed', ...o, origin });
     w.last = new Map(docs.map((d) => [d.id, d]));
-    if (changes.length || w.first || force) { w.first = false; w.cb({ docs: docs.map((d) => ({ ...d, pending: pending.has(d.path) })), changes, fromCache }); }
+    if (changes.length || w.first || force) deliver(w, docs, changes, fromCache);
   }
-  const notify = (colls, origin) => { for (const w of [...watchers]) if (colls.has(w.coll)) snapshotFor(w, origin, !isOnline); };
+  function deliver(w, docs, changes, fromCache) { w.first = false; w.cb({ docs: docs.map((d) => ({ ...d, pending: pending.has(d.path) })), changes, fromCache }); }
+  // A write is applied to each listener as Firestore does it: only the changed documents are matched, compared and copied (re-reading the whole window on
+  // every write made one new event take 121 ms). A listener with a limit or a cursor, or one still waiting for its first answer, reads its query again.
+  function apply(w, paths, origin, fromCache) {
+    if (w.first || w.q.limit || w.q.after) return snapshotFor(w, origin, fromCache);
+    const m = byColl.get(w.coll), changes = [];
+    for (const path of paths) {
+      const id = idOf(path), stored = m?.get(path), old = w.last.get(id);
+      if (stored !== undefined && matches(stored, w.q.where)) {
+        if (old && JSON.stringify(old.data) === JSON.stringify(stored)) continue;
+        const d = { id, path, data: clone(stored) }; w.last.set(id, d); changes.push({ type: old ? 'modified' : 'added', ...d, origin });
+      } else if (old) { w.last.delete(id); changes.push({ type: 'removed', ...old, origin }); }
+    }
+    if (changes.length) deliver(w, [...w.last.values()].sort(sorter(w.q.orderBy)), changes, fromCache);
+  }
+  const notify = (colls, origin) => { for (const w of [...watchers]) { const paths = colls.get(w.coll); if (paths && watchers.has(w)) apply(w, paths, origin, !isOnline); } };
 
   // one collection's documents, filtered and ordered on the stored data, and only the answer is copied (was: copy every document, then filter)
   function inColl(coll, q) { const m = byColl.get(coll); return m ? run([...m].map(([p, d]) => ({ id: idOf(p), path: p, data: d })), q).map((r) => ({ ...r, data: clone(r.data) })) : []; }
   function cset(p, d) { cache.set(p, d); const c = parent(p); let m = byColl.get(c); if (!m) byColl.set(c, (m = new Map())); m.set(p, d); }
   function cdel(p) { cache.delete(p); const m = byColl.get(parent(p)); if (m) m.delete(p); }
   function cachePut(entries, origin) {
-    const colls = new Set();
-    for (const [p, d] of entries) { if (d === null) cdel(p); else cset(p, d); colls.add(parent(p)); }
+    const colls = new Map();                      // coll -> the paths that changed in it
+    for (const [p, d] of entries) { if (d === null) cdel(p); else cset(p, d); const c = parent(p); (colls.get(c) || colls.set(c, new Set()).get(c)).add(p); }
     notify(colls, origin);
   }
 

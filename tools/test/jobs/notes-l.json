@@ -149,8 +149,8 @@
    },
    {
     "type": [
-     ".sheet [data-in^=\"nt.item|\"]",
-     " SPF50"
+     ".sheet [data-chg^=\"nt.item|\"]",
+     " SPF50\n"
     ]
    },
    {
@@ -390,12 +390,37 @@
   ]
  },
  {
-  "name": "L: make a task from the list (Make a task)",
+  "name": "L: jot a new note (plus, type, Return)",
   "taps": 1,
   "daily": true,
   "steps": [
    {
+    "click": ".widget[data-type=\"notes\"] .nw-new"
+   },
+   {
+    "type": [
+     ".sheet [data-key=\"quick\"]",
+     "Call the plumber\n"
+    ]
+   },
+   {
+    "expect": "New note"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: make a task from the list (Make a task, Add task)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
     "click": ".widget[data-type=\"notes\"] [data-act^=\"nt.task|\"]"
+   },
+   {
+    "click": ".sheet [data-form=\"nt.taskgo\"] button[type=\"submit\"]"
    },
    {
     "expect": "Made a task"

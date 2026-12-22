@@ -1,3 +1,4 @@
+import { htmlToText } from './text.js';
 // Automations (17-automations): each has a mode, Do it / Ask me / Off, and an Undo. "Ask me" parks a proposal the person accepts or dismisses. The activity list keeps every change with its inverse for 30 days.
 import { LIM } from './config.js';
 import { AUTOMATIONS, IDS, modeOf, stockPlan, tripsToPack, suggestAssignee, upNextItems, newLines } from './automations.js';
@@ -10,6 +11,10 @@ export function createAuto(c, api) {
   const mode = (id) => modeOf(S.settings, id);
   const note = (r) => { if (r) results.push(r); return r; };
   const lack = (n) => why('That needs ' + n + ', which is not connected here.');
+  const toTask = (id, itemId, o) => { let made = null; return change(async () => { const h = head(id), d = h && !h.locked && api.taskDraft(id, itemId); if (!d) return why('Unlock it first.'); if (!ports().todo || !ports().todo.add) return lack('To-Do');
+    const title = String(o.title != null ? o.title : d.title).trim(); if (!title) return why('Give the task a name.');
+    made = await ports().todo.add({ title, notes: o.notes != null ? o.notes : d.notes, due: o.due || null, priority: o.priority || 0, who: o.who || null, household: !!o.household, from: { app: 'notes', ref: itemId ? id + ':' + itemId : id } });
+    if (made && made.existed) return why('There is already a task for this in To-Do.'); return 'Made a task: ' + title; }).then((r) => { if (r && made && made.undo) r.undo = made.undo; return r; }); };
   // ---- activity ----
   c.logHist = async (listId, k, t, entries) => {
     const h = head(listId); if (!h || h.locked || h.template) return; const rec = { id: ids('h'), type: 'hist', listId, k, t: String(t).slice(0, 160), by: me(), at: nowMs(), s: Date.now() + (S.hseq = (S.hseq || 0) + 1) / 1e6, u: entries.slice(0, 400), space: h.space };
@@ -38,8 +43,10 @@ export function createAuto(c, api) {
     // a shopping list finished: its ticked items go to Grocery stock (once each)
     stockNow: (id) => change(async () => { const h = head(id), p = h && stockPlan(h, itemsOf(id)); if (!p) return why('Nothing to put away.'); if (!ports().grocery || !ports().grocery.stockIn) return lack('Grocery'); const r = await ports().grocery.stockIn(p.lines); const its = itemsOf(id).filter((i) => p.lines.some((l) => l.id === i.id)); await c.putMany(its.map((i) => [i, { stocked: true }])); S.lastStock = r; return p.text + ' in Grocery stock'; }, { log: { listId: id, k: 'stock' } }).then((r) => { if (r && S.lastStock && S.lastStock.undo) { const u = r.undo, g = S.lastStock.undo; r.undo = async () => { await u(); await g(); }; } return r; }),
     // note to task, list to Schedule block, recipe lines to a shopping list
-    makeTask: (id) => change(async () => { const h = head(id); if (!h || h.locked) return why('Unlock it first.'); if (!ports().todo || !ports().todo.add) return lack('To-Do'); const r = await ports().todo.add({ title: h.title, notes: h.type === 'note' ? '' : itemsOf(id).filter((i) => !i.done).map((i) => i.t).join('\n').slice(0, 2000), from: { app: 'notes', ref: id } }); S.lastTask = r; return 'Made a task from "' + h.title + '"'; }).then((r) => { if (r && S.lastTask && S.lastTask.undo) r.undo = S.lastTask.undo; return r; }),
-    makeTaskFrom: (id, itemId) => change(async () => { const h = head(id), it = itemsOf(id).find((i) => i.id === itemId); if (!h || !it || h.locked) return why('Unlock it first.'); if (!ports().todo || !ports().todo.add) return lack('To-Do'); S.lastTask = await ports().todo.add({ title: it.t, notes: 'From ' + h.title, from: { app: 'notes', ref: id } }); return 'Made a task: ' + it.t; }).then((r) => { if (r && S.lastTask && S.lastTask.undo) r.undo = S.lastTask.undo; return r; }),
+    // o: what the person chose {title, notes, due, priority 0-3, who uid, household}; without it the list's own name and open items are used
+    makeTask: (id, o = {}) => toTask(id, null, o), makeTaskFrom: (id, itemId, o = {}) => toTask(id, itemId, o),
+    taskDraft: (id, itemId) => { const h = head(id), it = itemId && itemsOf(id).find((i) => i.id === itemId); if (!h) return null; if (it) return { title: it.t, notes: 'From ' + h.title };
+      return { title: h.title, notes: (h.type === 'note' ? htmlToText(h.html) : itemsOf(id).filter((i) => !i.done).map((i) => i.t).join('\n')).slice(0, 2000) }; },
     makeBlock: (id, o = {}) => change(async () => { const h = head(id); if (!h || h.locked || h.type !== 'list') return why('Only a checklist can become a block.'); if (!ports().schedule || !ports().schedule.addBlock) return lack('Schedule'); const r = await ports().schedule.addBlock({ label: h.title, steps: itemsOf(id).map((i) => i.t), ...o }); S.lastBlock = r; return 'Added "' + h.title + '" to your Schedule'; }).then((r) => { if (r && S.lastBlock && S.lastBlock.undo) r.undo = S.lastBlock.undo; return r; }),
     addFromRecipe: (id, recipeId) => change(async () => { const h = head(id); if (!c.guard(h)) return false; if (!ports().diet || !ports().diet.recipeLines) return lack('Diet'); const lines = newLines(await ports().diet.recipeLines(recipeId), itemsOf(id)); if (!lines.length) return why('Everything is already on the list.'); const r = await api.addItems(id, lines.join('\n')); return r ? r.msg : false; }),
     suggestWho: (id, text) => { if (mode('NOTES-WHO') === 'off') return null; const ps = c.people().map((p) => p.id), all = liveHeads().flatMap((h) => itemsOf(h.id)); return suggestAssignee(text, all, { people: ps, me: me() }); },

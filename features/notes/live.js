@@ -4,7 +4,8 @@ import { openSheet } from '../../core/ui/sheet.js';
 import { toast } from '../../core/ui/toast.js';
 import { overlayRoot } from '../../core/ui/root.js';
 import { placeToast } from '../toast-place.js';
-import { noteSheet, allSheet, newSheet } from './sheets.js';
+import { noteSheet, allSheet, newSheet, taskSheet } from './sheets.js';
+import { itemKeys } from './keys.js';
 import { SHEETS2 } from './sheets2.js';
 import { SHEETS3 } from './sheets3.js';
 import { notesMenuHTML } from './menus.js';
@@ -13,8 +14,8 @@ import { makeActs2 } from './acts2.js';
 import { sanitize } from './dom.js';
 import { pause } from './widget.js';
 
-const ALL = { note: noteSheet, all: allSheet, new: newSheet, ...SHEETS2, ...SHEETS3 };
-const DETENT = { note: 'large', all: 'large', new: 'large', share: 'large', lock: 'large', settings: 'large', history: 'medium', io: 'medium', attach: 'large', more: 'medium', reset: 'medium', tags: 'medium', insights: 'medium', section: 'medium', folders: 'large', links: 'medium', ai: 'medium', report: 'large' };
+const ALL = { note: noteSheet, all: allSheet, new: newSheet, task: taskSheet, ...SHEETS2, ...SHEETS3 };
+const DETENT = { note: 'large', all: 'large', new: 'large', share: 'large', lock: 'large', settings: 'large', history: 'medium', io: 'medium', attach: 'large', more: 'medium', reset: 'medium', tags: 'medium', insights: 'medium', section: 'medium', task: 'large', help: 'large', folders: 'large', links: 'medium', ai: 'medium', report: 'large' };
 export function makeLive(ctx) {
   const { engine } = ctx; let handle = null, S = null, menu = null, ed = null;
   const V = () => ctx.V(), refresh = (o) => ctx.refresh(o);
@@ -36,12 +37,15 @@ export function makeLive(ctx) {
   const draw = (v) => ALL[S.type](v || V(), S);
   ctx.rows = (st) => { const x = allSheet(V(), st).b, d = document.createElement('div'); d.innerHTML = x; const r = d.querySelector('[data-res]'); return r ? r.innerHTML : ''; };
   ctx.show = async (type, state = {}) => {
-    await ctx.ensure(); if (type === 'insights' && ctx.deps.insights) ctx.ins = await ctx.deps.insights(engine).catch(() => []); await ctx.rebuild(); if (S && S.back) delete state.back; S = { type, ...state }; if (type === 'note' && S.id && state.sug === undefined) { S.sug = engine.autoMode('NOTES-TAG') === 'ask' ? engine.suggestTags(S.id) : []; ctx.autoTag(S.id); } const c = draw(); ctx.closeMenu();
+    await ctx.ensure(); if (type === 'insights' && ctx.deps.insights) ctx.ins = await ctx.deps.insights(engine).catch(() => []); await ctx.rebuild(); if (S && S.back) delete state.back; S = { type, ...state }; if (type === 'note' && S.id && state.sug === undefined) { S.sug = engine.autoMode('NOTES-TAG') === 'ask' ? engine.suggestTags(S.id) : []; } await pause(); if (!S) return;
+    const c = draw(); ctx.closeMenu(); await pause(); if (!S) return;
     if (handle && handle.el.isConnected) { handle.el.querySelector('h3').textContent = c.t; handle.body.innerHTML = c.b; handle.el.dataset.sheetName = type; handle.el.dataset.detent = DETENT[type] || 'medium'; return; }
     handle = openSheet({ title: c.t, body: c.b, footer: '', detent: DETENT[type] || 'medium', onClose: () => { if (me === handle) { handle = null; S = null; } } });
+    if (type === 'note' && S.id) requestAnimationFrame(() => setTimeout(() => ctx.autoTag(state.id), 0));
     const me = handle; handle.el.dataset.app = 'notes'; handle.el.dataset.sheetName = type; handle.el.classList.add('wsheet');
     for (const ev of ['input', 'change', 'submit']) handle.el.addEventListener(ev, onForm);
-    handle.el.addEventListener('click', onFmt);
+    handle.el.addEventListener('click', onFmt); handle.el.addEventListener('keydown', (e) => itemKeys(ctx, e));
+    handle.el.addEventListener('mousedown', (e) => { if (e.target.closest('[data-fmt]')) e.preventDefault(); }); // the text keeps the cursor (and the toolbar stays)
   };
   // change only what is different (a tick patches one row; the rest of the sheet is not rebuilt or laid out again)
   const same = (x, y) => (x.nodeType === 3 ? x.nodeType === y.nodeType && x.data === y.data : x.nodeType === y.nodeType && x.cloneNode(false).outerHTML === y.cloneNode(false).outerHTML);
@@ -66,6 +70,7 @@ export function makeLive(ctx) {
   return { say, show: ctx.show, acts, openMenu: ctx.openMenu, redrawSheet,
     click(t, e) { const a = t.dataset.act, i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
       if (k === 'nt.menu') { const [ty, ar] = v.split('|'); ctx.openMenu(ty, ar, t); return; } const f = acts[k]; if (!f) return; if (t.matches('input.toggle')) { setTimeout(() => call(f, v, t, e), 0); return; } call(f, v, t, e); },
-    form: onForm };
-  async function call(f, v, t, e) { try { await f(v, t, e); } catch (x) { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); placeToast(); } }
+    form: onForm,
+    paste(t, text) { return call(acts['nt.paste'], '', t, null, text); } };
+  async function call(f, v, t, e, x2) { try { await f(v, t, e, x2); } catch (x) { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); placeToast(); } }
 }

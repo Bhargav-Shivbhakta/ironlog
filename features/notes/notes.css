@@ -150,3 +150,30 @@
 .row-title,.row-sub{min-width:0}
 .sheet[data-app="notes"] .row{min-width:0}
 .sheet[data-app="notes"] .sheet-body{display:grid;gap:14px;align-content:start;padding:2px 20px 24px}
+/* Added 2026-12-21: long names end with an ellipsis, list colour, Why?, the settings that change how the widget looks */
+.nw-chips .chip{max-width:min(220px,75%)}
+.nw-chips .chip>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nw-chips .chip>.nw-dot{flex:none}
+.nw-jot .input{text-overflow:ellipsis}
+.nw-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-inline-end:6px;flex:none}
+.nw-chips .nw-dot{margin:0}
+.nt-why summary{min-height:44px;display:inline-flex;align-items:center;cursor:pointer;color:var(--color-accent-ink);font-size:var(--type-footnote-size);font-weight:600}
+.nt-why p{margin:0;color:var(--color-ink-2);font-size:var(--type-footnote-size);line-height:var(--type-footnote-line)}
+.nt-warn{margin:0;font-weight:600;font-size:var(--type-footnote-size);line-height:var(--type-footnote-line)}
+.nt-area{height:auto;min-height:88px;padding-block:10px;resize:vertical;font:inherit}
+.nt-draft{padding-inline-start:44px}
+.nt-shelf .nw-sec{margin:0;padding-inline:4px}
+.nt-hid{align-items:center;justify-content:space-between}
+.nt-edbox{display:contents}
+[data-nt-bar="edit"] .nt-edbox:not(:focus-within) .nt-fmtbar{display:none}
+.nt-fmtbar{display:grid;gap:var(--space-3)}
+[data-nt-text="s"] :is(.widget[data-type="notes"],.sheet[data-app="notes"]) :is(.wl .tt,.nw-note .ln,.nt-it .tt,.nt-ed){font-size:calc(.875rem * var(--text-scale))}
+[data-nt-text="l"] :is(.widget[data-type="notes"],.sheet[data-app="notes"]) :is(.wl .tt,.nw-note .ln,.nt-it .tt,.nt-ed){font-size:calc(1.125rem * var(--text-scale))}
+[data-nt-cols="2"] .nw-wide .nw-others,[data-nt-cols="3"] .nw-wide .nw-others{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;align-content:start}
+[data-nt-cols="3"] .nw-wide .nw-others{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nw-others>.nw-sec{grid-column:1/-1}
+.nt-theirs{margin:0;font:700 var(--type-headline-size)/var(--type-headline-line) var(--font-display)}
+.nw-chips .nw-person{gap:4px;padding-inline:10px}
+.nw-chips .nw-person .avatar{width:24px;height:24px}
+/* rows below the fold are not laid out or painted until scrolled to, so opening a long list holds the phone less */
+.sheet[data-app="notes"] .nt-items>li:not(.editing):not(:focus-within){content-visibility:auto;contain-intrinsic-size:auto 53px}

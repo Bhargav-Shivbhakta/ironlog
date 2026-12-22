@@ -24,9 +24,13 @@ export function sampleDiet() {
     { id: 'r-dal', name: 'Dal', servings: 6, batch: { on: true, days: 3, perDay: 1, cookedG: 0, potG: 820 }, method: 'Rinse the lentils until the water runs clear\nSimmer with water and salt for 25 minutes\nFry the onion and garlic, stir in\nWeigh the pot, then plate by weight', items: [{ foodId: 'lentil', qty: 300, unit: 'g' }, { foodId: 'spinach', qty: 120, unit: 'g' }] }],
     meals: [{ id: 'm1', profileId: 'me', slot: 'Lunch', time: '12:30', rule: 'Protein 45 g+', recipeIds: ['r-bowl'] }, { id: 'm2', profileId: 'you', slot: 'Lunch', time: '12:30', rule: 'Under 500 kcal', recipeIds: ['r-bowl'] },
       { id: 'm3', profileId: 'me', slot: 'Dinner', time: '19:30', rule: 'Protein 30 g+', recipeIds: ['r-dal'] }, { id: 'm4', profileId: 'you', slot: 'Dinner', time: '19:30', rule: 'Under 500 kcal', recipeIds: ['r-dal'] }] };
+  S.recipes.push({ id: 'r-stirfry', name: 'Stir-fry', servings: 1, method: 'Fry the chicken 6 minutes\nAdd the vegetables for 5 minutes', items: [{ foodId: 'chicken', qty: 120, unit: 'g' }, { foodId: 'broc', qty: 120, unit: 'g' }] });   // quick, in no meal yet
   const log = [];
   return { S, log, state: async () => S, logMine: async (d, id) => { log.push(['me', id]); }, logPartner: async (d, pid, id) => { log.push([pid, id]); }, askPartner: async (d, pid, id) => { log.push(['ask ' + pid, id]); }, undoMine: async () => { log.pop(); },
-    saveCookedWeight: async (rid, g) => { S.recipes.find((r) => r.id === rid).batch.cookedG = g; } };
+    saveCookedWeight: async (rid, g) => { S.recipes.find((r) => r.id === rid).batch.cookedG = g; },
+    mealCreate: async ({ person, slot, recipeIds = [] }) => { const id = 'm-' + person + '-' + slot; S.meals.push({ id, profileId: person, slot, time: '12:00 PM', recipeIds: [...recipeIds], rule: '' }); return { ok: true, id, undo: async () => { S.meals.splice(S.meals.findIndex((x) => x.id === id), 1); } }; },
+    addRecipe: async (pid, mid, rid) => { const m = S.meals.find((x) => x.id === mid); m.recipeIds = [...m.recipeIds, rid]; return { undo: async () => { m.recipeIds = m.recipeIds.filter((x) => x !== rid); } }; },
+    removeRecipe: async (pid, mid, rid) => { const m = S.meals.find((x) => x.id === mid), was = m.recipeIds; m.recipeIds = was.filter((x) => x !== rid); return { undo: async () => { m.recipeIds = was; } }; } };
 }
 // deps: {bus?, today: () => 'YYYY-MM-DD', hour?, kv?, shared?: bool, call?, fetchJson?, flags?}
 export async function createDevGrocery({ today, hour = () => new Date().getHours(), kv = memoryKv(), shared = true, call = null, fetchJson = null, flags = {}, people = null } = {}) {
@@ -36,7 +40,7 @@ export async function createDevGrocery({ today, hour = () => new Date().getHours
   for (const id of ['p-rice', 'p-milk', 'p-eggs', 'p-bread']) await G.g.assumeFull(id); await G.g.editPantry('p-bread', 'onHand', 0.1);   // made-up pantry: bread is low
   const automations = createAutomations({ grocery: G.g, bus: G.bus, store: G.store, today, newUser: true }); await automations.load();
   const ppl = people || [{ id: 'me', name: 'Alex', allergies: [] }, { id: 'you', name: 'Sam', allergies: [{ allergen: 'peanuts', strength: 'allergy' }] }];
-  const model = createModel({ engine: G.g, services, automations, people: () => ppl, today }); await services.refresh();
-  const diet = sampleDiet(), cook = createCook({ bus: G.bus, diet, kv, today, hour, me: 'me', canEditPartner: () => shared });
+  const diet = sampleDiet(), model = createModel({ engine: G.g, services, automations, people: () => ppl, today, ports: { diet, busy: async () => [{ date: today(), at: '18:00', title: 'swim class' }] } }); await services.refresh();
+  const cook = createCook({ bus: G.bus, diet, kv, today, hour, me: 'me', canEditPartner: () => shared });
   return { model, cook, engine: G.g, store: G.store, bus: G.bus, services, automations, diet };
 }

@@ -2,15 +2,26 @@
 // core/identity/firebase-adapters.js). Same shapes as core/identity/fakes.js (which needs node:crypto and so is node-only).
 // Made-up people only: Alex and Sam. PLACEHOLDER: replaced by Firebase Auth + the household functions.
 export function devIdentityBackends({ me = { displayName: 'Alex', color: 'blue' }, partner = { displayName: 'Sam', color: 'green' } } = {}) {
-  const user = { uid: 'dev-me', claims: {} }, hid = 'dev-home';
-  const members = [{ uid: 'dev-me', ...me }, { uid: 'dev-partner', ...partner }];
-  const auth = { onChange(cb) { queueMicrotask(() => cb(user)); return () => {}; }, async signIn() { return user; }, async signUp() { return user; }, async signOut() {}, async refresh() {} };
-  const functions = { async call() { return {}; } };
+  const user = { uid: 'dev-me', claims: {} };
+  let hid = 'dev-home', name = 'Home', code = '', profile = { ...me }, members = [{ uid: 'dev-me', ...me }, { uid: 'dev-partner', ...partner }];
+  const watchers = { profile: new Set(), members: new Set() };
+  const tell = () => { watchers.profile.forEach((cb) => cb({ ...profile, householdId: hid })); watchers.members.forEach((cb) => cb(members.map((m) => ({ ...m })))); };
+  const no = (c) => { throw Object.assign(new Error(c), { code: c }); };
+  const auth = { onChange(cb) { queueMicrotask(() => cb(user)); return () => {}; }, async signIn() { return user; }, async signUp() { return user; }, async reauth(password) { if (!password || password === 'wrong') no('auth/wrong-password'); }, async signOut() {}, async refresh() { tell(); } };
+  // the household functions (functions/sharing/household.js), kept in memory: enough to try create, invite, join, leave and remove
+  const functions = { async call(fn, data = {}) {
+    if (fn === 'createHousehold') { if (hid) no('already-exists'); hid = 'dev-home'; name = data.name || 'Home'; members = [{ uid: 'dev-me', ...profile }]; return { householdId: hid }; }
+    if (fn === 'createInvite') { if (!hid) no('failed-precondition'); if (members.length >= 2) no('resource-exhausted'); code = 'DEMO1234'; return { code }; }
+    if (fn === 'joinHousehold') { if (hid) no('already-exists'); if (String(data.code || '').toUpperCase() !== 'DEMO1234') no('not-found'); hid = 'dev-home'; members = [{ uid: 'dev-me', ...profile }, { uid: 'dev-partner', ...partner }]; return { householdId: hid }; }
+    if (fn === 'leaveHousehold') { if (!hid) no('failed-precondition'); hid = ''; members = []; return { left: true }; }
+    if (fn === 'removeMember') { if (!members.some((m) => m.uid === data.uid)) no('not-found'); members = members.filter((m) => m.uid !== data.uid); return { removed: true }; }
+    return {};
+  } };
   const store = { system: {
-    getDoc: async (p) => (p.startsWith('households/') ? { name: 'Home' } : null),
-    watchDoc(p, cb) { queueMicrotask(() => cb({ displayName: me.displayName, color: me.color, householdId: hid })); return () => {}; },
-    watchMembers(h, cb) { queueMicrotask(() => cb(members)); return () => {}; },
-    setProfile: async () => {},
+    getDoc: async (p) => (p.startsWith('households/') ? { name } : null),
+    watchDoc(p, cb) { watchers.profile.add(cb); queueMicrotask(() => cb({ ...profile, householdId: hid })); return () => watchers.profile.delete(cb); },
+    watchMembers(h, cb) { watchers.members.add(cb); queueMicrotask(() => cb(members.map((m) => ({ ...m })))); return () => watchers.members.delete(cb); },
+    setProfile: async (f) => { profile = { ...profile, ...f }; members = members.map((m) => (m.uid === 'dev-me' ? { ...m, ...f } : m)); tell(); },
   } };
   return { auth, functions, store };
 }

@@ -7,7 +7,7 @@ import { pantryView } from '../../engines/diet/read-pantry.js';
 import { choices, streak, recipesForMeal, recipeServingN, add, findFood, toBasisQty, sum, pantryCheck, pantryStock, allergenCheck, hasAnswered, isSafe, stockStatus, fullQty, hasChoice } from '../../engines/diet/index.js';
 
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
-const MIN = -7, MAX = 6;
+const MAX = 6;                                     // days ahead the arrows go; any day back can be opened (History)
 export const foodItem = (f) => ({ name: f.name, allergens: f.allergens, mayContain: f.mayContain, source: f.source || (f.allergens ? 'label' : 'manual') });
 const kcalOf = (n) => Math.round((n && n.calories) || 0);
 
@@ -20,7 +20,8 @@ export function createModel({ engine, today, kv, grocery, ports = {}, services =
   // the day: the plan is written first (the engine's seedPlan: the one write of a load), then everything is read by the pure read model (engines/diet/read.js dayView, the same
   // function the Today peek draws from) on one loaded state; Grocery's stock adds the pantry lines (read-pantry.js)
   async function load() {
-    const d = date(); if (d >= today()) await engine.diary.seedPlan(d);
+    const d = date(); engine.diary.viewDate(d); if (d >= today()) await engine.diary.seedPlan(d);
+    if (!told) told = new Set((kv && (await kv.get('diet.unlinkedTold').catch(() => null))) || []);
     const { me, S } = await engine.diary.state(); m.S = S; m.me = me;
     const [targets, allergies, groc, H, ov] = [await engine.targets(), await engine.allergies.get(), grocery ? await grocery.read() : null, await engine.habits.get(), kv && d === today() ? await kv.get('diet.trainday.' + d).catch(() => null) : null];
     m.allergies = allergies || { answered: false, none: false, items: [] };
@@ -34,7 +35,16 @@ export function createModel({ engine, today, kv, grocery, ports = {}, services =
   const checkFoods = (fs) => { if (!hasAnswered(m.allergies)) return { level: 'unanswered', lines: [], primary: 'Answer now', secondary: 'Log anyway', source: '', product: fs[0] ? fs[0].name : '' }; return allergenCheck(m.allergies, fs.map(foodItem)); };
   const lowNote = (res) => (res && res.stock && res.stock.low && res.stock.low[0] && m.off === 0 ? ' · ' + res.stock.low[0].name + ' is running low' : '');
   const undoer = (res) => (res && res.undo ? { label: 'Undo', run: async () => { await engine.diary.revert(res.undo); } } : null);
-  const out = (msg, res, extra) => ({ msg, action: undoer(res), res, ...extra });
+  // foods with no Grocery product use up no stock: said once per food on this device, after the first log that has one
+  let told = null;
+  const unlinkedNote = (res) => {
+    const s = res && res.stock; if (!told || !s || s.skipped) return '';
+    const fresh = (s.unlinked || []).filter((id) => !told.has(id)); if (!fresh.length) return '';
+    for (const id of fresh) told.add(id); if (kv) kv.set('diet.unlinkedTold', [...told]);
+    const names = fresh.map((id) => (food(id) || {}).name).filter(Boolean);
+    return ' · Not linked to Grocery, so stock stays the same: ' + names.slice(0, 2).join(', ') + (names.length > 2 ? ' and ' + (names.length - 2) + ' more' : '') + '. Link them under Ingredients.';
+  };
+  const out = (msg, res, extra) => ({ msg: msg ? msg + unlinkedNote(res) : msg, action: undoer(res), res, ...extra });
   const guard = async (fs, run, then) => { const c = checkFoods(fs); if (c.level !== 'none' && !(m.pending && m.pending.force)) { m.pending = { run: then || run }; return { sheet: 'check', arg: c }; } return run(); };
   const row = (key) => m.v.rows.find((r) => r.key === key || r.id === key);
 
@@ -105,7 +115,7 @@ export function createModel({ engine, today, kv, grocery, ports = {}, services =
   const api = {
     get v() { return m.v; }, get S() { return m.S; }, get me() { return m.me; }, get allergies() { return m.allergies; },
     load, act, pinned, food, entryOf, itemsOfEntry, nOfItems, checkFoods, date, services, ports, engine, grocery, kv,
-    go(d) { m.off = Math.max(MIN, Math.min(MAX, m.off + d)); }, goTo(o) { m.off = Math.max(MIN, Math.min(MAX, o)); }, goWeek(d) { m.off = Math.max(MIN, Math.min(MAX, m.off + 7 * d)); },
+    go(d) { m.off = Math.min(MAX, m.off + d); }, goTo(o) { m.off = Math.min(MAX, o); }, goWeek(d) { m.off = Math.min(MAX, m.off + 7 * d); },
     pending: () => m.pending, setPending: (p) => { m.pending = p; }, clearPending: () => { m.pending = null; },
     async setAllergies(a) { await engine.allergies.set(a); m.allergies = a; },
     isSafe: (recipe) => isSafe(m.allergies, { items: recipe.items.map((i) => ({ ...(food(i.foodId) || {}), id: i.foodId })) }),

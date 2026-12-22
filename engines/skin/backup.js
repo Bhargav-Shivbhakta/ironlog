@@ -2,8 +2,8 @@
 // the old app's backup file (backupSnapshot: stepLog, shoppingLog, milestoneLog, checkins, trackingLog, skinBlockLinks, productState, usageLedger, monthReviews, weeklyReviews, programStartDate).
 // The old file's ticks name steps by position in a fixed plan that no longer exists, so ticks are not carried over; products' stock, nightly tracking, check-ins and reviews are.
 export const FORMAT = 'home-hub-skin-backup', VERSION = 2;
-export function exportBackup({ plan, settings, products, ledger, tracking, checkins, reviews, done, photosIndex = null, now }) {
-  return { format: FORMAT, version: VERSION, at: now, plan, settings, products, ledger, tracking, checkins, reviews, done, photos: photosIndex };
+export function exportBackup({ plan, settings, products, ledger, tracking, checkins, reviews, monthly = {}, done, photosIndex = null, now }) {
+  return { format: FORMAT, version: VERSION, at: now, plan, settings, products, ledger, tracking, checkins, reviews, monthly, done, photos: photosIndex };
 }
 export function parseBackup(text) {
   let j; try { j = typeof text === 'string' ? JSON.parse(text) : text; } catch { return { ok: false, say: 'That file is not a backup.' }; }

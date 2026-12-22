@@ -12,15 +12,13 @@ import * as T from './tracking.js';
 import * as P from './programme.js';
 import * as C from './clash.js';
 import * as A from './adapt.js';
-import * as I from './insights.js';
 import * as Sh from './share.js';
 import * as B from './backup.js';
 import * as St from './starters.js';
-import { createPhotos } from './photos.js';
-import { setUpVault, openVault, rotateRecovery, kvKeystore, memoryKeystore, formatKey } from './vault.js';
 import { whatsMissing } from './missing.js';
 import * as Tips from './tips.js';
 import { createExtras } from './engine-more.js';
+import { createProgress } from './engine-progress.js';
 
 export const KEEP_DAYS = 62, LEDGER_DAYS = 62, OVER_DAYS = 60, UNDO_MAX = 30;
 const safeId = (s) => String(s).toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'x';
@@ -66,8 +64,6 @@ export function createSkin({ store, bus, today, now = Date.now, kv, uid = () => 
   E.moveStep = async (routineId, id, toIndex) => { await ensure(); const plan = JSON.parse(JSON.stringify(memo.plan)), r = plan.routines.find((x) => x.id === routineId); if (!r) return false; const i = r.steps.findIndex((s) => s.id === id); if (i < 0) return false; const [s] = r.steps.splice(i, 1); r.steps.splice(Math.max(0, Math.min(r.steps.length, toIndex)), 0, s); await E.savePlan(plan, 'Steps reordered'); return true; };
   E.addRoutine = async ({ name, slot = 'custom', time = '' }) => { await ensure(); const plan = JSON.parse(JSON.stringify(memo.plan)), id = stepId(name, plan.routines.map((r) => r.id)); plan.routines.push({ id, name, slot, time, steps: [] }); await E.savePlan(plan, 'Routine added'); return id; };
   E.removeRoutine = async (id) => { await ensure(); const plan = JSON.parse(JSON.stringify(memo.plan)); plan.routines = plan.routines.filter((r) => r.id !== id); return E.savePlan(plan, 'Routine removed'); };
-  // moving the start date shifts every anchored rule and listed date by the same days; ticks stay where they were (the live rule)
-  E.setStart = async (date) => { await ensure(); const plan = JSON.parse(JSON.stringify(memo.plan)); plan.templateStart = plan.templateStart || plan.start || date; plan.start = date; return E.savePlan(plan, 'Start moved'); };
   E.programme = async () => { await ensure(); const p = memo.plan; return p.start && p.programme ? P.layout(p.start, p.programme) : []; };
   E.setProgramme = async (phases) => { await ensure(); const plan = JSON.parse(JSON.stringify(memo.plan)); plan.programme = phases; plan.start = plan.start || today(); plan.templateStart = plan.templateStart || plan.start; plan.phases = P.layout(plan.start, phases).map((x) => ({ key: x.key, from: x.from, to: x.to })); return E.savePlan(plan, 'Programme saved'); };
 
@@ -93,7 +89,7 @@ export function createSkin({ store, bus, today, now = Date.now, kv, uid = () => 
     const range = laid.length ? G.scanRange(laid[0].from, laid[laid.length - 1].to, date) : [addDays(date, -90), date];
     const streak = G.streak(keysFor, log, date), cur = G.completion(keysFor, date, log);
     // the live app's streak is 0 until today is finished; the screens show the run through yesterday meanwhile (the approved mockup's rule), so a day in progress does not read as a broken streak
-    return { streak, streakShown: cur.total > 0 && cur.pct === 100 ? streak : G.streak(keysFor, log, addDays(date, -1)), best: G.bestStreak(keysFor, log, range), daysComplete: G.completeDays(keysFor, log, range), today: G.completion(keysFor, date, log), heat: G.heat(keysFor, log, date, 56), consistency: G.averagePct(keysFor, log, range), range };
+    return { streak, streakShown: cur.total > 0 && cur.pct === 100 ? streak : G.streak(keysFor, log, addDays(date, -1)), best: G.bestStreak(keysFor, log, range), daysComplete: G.completeDays(keysFor, log, range), days90: G.completeDays(keysFor, log, [addDays(date, -89), date]), today: G.completion(keysFor, date, log), heat: G.heat(keysFor, log, date, 56), consistency: G.averagePct(keysFor, log, range), range };
   };
   // tick or untick one step: the day's record, the product's stock and the ledger, the opening date; one Undo (the toast's)
   E.tick = async (date, sectionKey, id, on) => {
@@ -125,11 +121,12 @@ export function createSkin({ store, bus, today, now = Date.now, kv, uid = () => 
   E.proposals = async (date, { weather = null, training = null } = {}) => { await ensure(); const secs = R.sectionsFor(memo.plan, date, {}), o = overOf(date); return A.propose({ sections: secs, weather, training, table, classesOf: C.classesOf, declined: o.declined || [], accepted: o.accepted || [] }); };
   async function saveOver(date, o) { const before = memo.over.byDate[date]; memo.over.byDate[date] = o; for (const d of Object.keys(memo.over.byDate)) if (daysBetween(d, today()) > OVER_DAYS) delete memo.over.byDate[d]; await writeDoc('over', memo.over); return before; }
   E.accept = async (date, p) => { await ensure(); const before = await saveOver(date, A.apply(overOf(date), p)); pushUndo('Day changed', async () => { await saveOver(date, before || {}); }); return { undo: () => E.undo() }; };
-  E.decline = async (date, p) => { await ensure(); await saveOver(date, A.decline(overOf(date), p)); };
+  E.decline = async (date, p) => { await ensure(); const before = await saveOver(date, A.decline(overOf(date), p)); pushUndo('Day changed', async () => { await saveOver(date, before || {}); }); };
   E.undoProposal = async (date, p, all) => { await ensure(); await saveOver(date, A.undo(overOf(date), p, all)); };
 
-  E.table = () => table; E.A = A; E.R = R; E.G = G; E.S = S; E.X = X; E.T = T; E.P = P; E.C = C; E.I = I; E.Sh = Sh; E.B = B; E.St = St; E.Tips = Tips;
+  E.table = () => table; E.A = A; E.R = R; E.G = G; E.S = S; E.X = X; E.T = T; E.P = P; E.C = C; E.Sh = Sh; E.B = B; E.St = St; E.Tips = Tips;
   E.helpers = { prod, stateOf, keysFor, doneLog, readDoc, writeDoc, memo, ensure, pushUndo, emit, overOf, saveOver };
-  Object.assign(E, createExtras(E, { store, bus, today, now, kv, uid, keystore, storage, services, io, createPhotos, setUpVault, openVault, rotateRecovery, kvKeystore, memoryKeystore, formatKey, whatsMissing, kindInfo }));
+  Object.assign(E, createExtras(E, { store, bus, today, now, kv, uid, keystore, storage, services, io, whatsMissing, kindInfo }));
+  Object.assign(E, createProgress(E, { store, today }));
   return E;
 }

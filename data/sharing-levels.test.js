@@ -41,3 +41,15 @@ test('per-app edit switch (R-9): every shareable kind is in exactly one app; on 
   assert.equal(appEditOn('training', on), true); assert.equal(appEditOn('training', off), false); assert.equal(appEditOn('diet', on), false);
   assert.throws(() => appEditShares('alice', 'nope', true));
 });
+
+test('the partner levels are read from their share docs: view until known, then the docs; a missing doc or a refused read is none', async () => {
+  const { createShareLevels, createPermit } = await import('./sharing-levels.js');
+  let send, fail; const events = [];
+  const levelOf = createShareLevels({ watchShares: (uid, cb, onError) => { send = cb; fail = onError; }, bus: { emit: (t, d) => events.push([t, d.kind]) } });
+  const permit = createPermit({ me: () => 'me', partnerOf: () => 'sam', levelOf });
+  assert.equal(permit('read', 'events', 'sam'), true); assert.equal(permit('write', 'events', 'sam'), false);       // not known yet: the default, view
+  send([{ kind: 'events', level: 'edit' }, { kind: 'tasks', level: 'view' }]);
+  assert.equal(permit('write', 'events', 'sam'), true); assert.equal(permit('write', 'tasks', 'sam'), false); assert.equal(permit('read', 'notes', 'sam'), false);
+  send([{ kind: 'events', level: 'none' }]); assert.equal(permit('read', 'events', 'sam'), false); assert.deepEqual(events.map((e) => e[1]).sort(), ['events', 'tasks']);
+  fail(new Error('gone')); assert.equal(permit('read', 'events', 'sam'), false);
+});

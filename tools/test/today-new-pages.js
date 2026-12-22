@@ -13,6 +13,8 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
     console.log(look);
     const {b, p, errs} = await srv({root: process.env.ROOT, page: process.env.PAGE || 'app/index.html', look, wait: 1500, viewport: {width: 390, height: 844}, touch: false});
     const B = '#shell';
+    const ready = async () => { await p.waitForSelector('#app-root[data-ready]', {timeout: 30000}).catch(() => {}); await p.waitForTimeout(4000) };   // the apps' full widgets arrive on idle
+    await ready();
     // the dots are one 44 px control: tap where a dot is drawn (a real pointer click at its centre)
     const dot = async k => { await p.locator(B + ' .tp-ind').scrollIntoViewIfNeeded(); const bb = await p.locator(B + ' .tp-dot').nth(k).boundingBox(); await p.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2) };
     const pages = () => p.evaluate(B => [...document.querySelectorAll(B + ' .tpage')].map(pg => ({w: [...pg.querySelectorAll('.wgrid .widget')].map(w => w.getAttribute('aria-label').split(' widget')[0]), over: pg.scrollHeight > pg.clientHeight + 1})), B);
@@ -73,7 +75,9 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
     await p.evaluate(() => document.querySelector('#shell [data-act="banner.menu"]').click()); await p.click('.sheet [data-act="ban.pages|pages"]'); await p.click('.sheet [data-act="sheet.close"]'); await p.waitForTimeout(500);
     say(await p.locator(B + ' .tpages').count() === 1, 'Pages again');
     // edit by long press on a widget (not on a control)
-    await dot(1); await p.waitForTimeout(700);
+    const withW = (await pages()).findIndex((x, i) => i > 0 && x.w.length);      // not every page holds a grid widget (page 2 can be rings + Smart Stack)
+    say(withW > 0, 'a later page holds widgets (page ' + (withW + 1) + ')');
+    await dot(withW); await p.waitForTimeout(700);
     const s1 = await spot('.wgrid .widget'); await p.mouse.move(s1[0], s1[1]); await p.mouse.down(); await p.waitForTimeout(800); await p.mouse.up(); await p.waitForTimeout(400);
     say(await p.evaluate(B => document.querySelector(B).classList.contains('edit'), B), 'press and hold a widget: edit mode');
     const P2 = await pages(), k = P2.findIndex(x => x.w.length), moving = P2[k].w[0], to = k + 2;
@@ -114,7 +118,7 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
       const nl = await p.evaluate(() => document.querySelectorAll('#shell .tpage').length);
       await p.evaluate(() => document.documentElement.removeAttribute('data-text-size')); await p.waitForTimeout(400);
       const fits = (await pages()).every(x => !x.over);
-      counts[id] = n; const wantL = look === 'daylight' ? 6 : { big: 9 }[id] || 8;
+      counts[id] = n; const wantL = look === 'daylight' ? 6 : (look === 'almanac' ? { big: 8, compact: 7 } : { big: 9 })[id] || 8;      // Almanac: the shared strip and the week fit under the last widgets in Big picture and Compact
       say(n === 6 && nl === wantL && fits, 'preset ' + id + ': ' + n + ' pages at normal text (Larger text: ' + nl + '), every page fits');
     }
     await p.locator(B + ' [data-act="lay.undo"]').click(); await p.waitForTimeout(300);
@@ -150,6 +154,19 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
       await swipeT(300, 6, 0); say(await curT() === 1, 'touch: a swipe right goes back to page 2');
       await swipeT(-700, 4, 0); say(await curT() === 2, 'touch: a very long fling still turns exactly one page');
       await swipeT(-60, 6, 30); say(await curT() === 2, 'touch: a slow short drag springs back');
+      // a swipe that starts on a widget turns the page too (Skin and the Smart Stack used to swallow it)
+      await tp.waitForSelector('#app-root[data-ready]', {timeout: 30000}).catch(() => {}); await tp.waitForTimeout(4000);
+      for (const [what, sel] of [['the Smart Stack', '.sstack'], ['the Skin widget', '.wgrid .widget[data-type="skin"]']]) {
+        const k = await tp.evaluate(sel => { const e = document.querySelector('#shell .tpage ' + sel); return e ? +e.closest('.tpage').dataset.pg : -1 }, sel);
+        await tp.evaluate(k => { const t = document.querySelector('#shell .tpages'); t.querySelectorAll('.tpage').forEach(x => { x.inert = false }); t.scrollTo({left: k * t.clientWidth, behavior: 'instant'}) }, k); await tp.waitForTimeout(900);
+        const bb = await tp.locator('#shell .tpage ' + sel).first().boundingBox();
+        const last = await tp.evaluate(() => document.querySelectorAll('#shell .tpage').length - 1), dir = k >= last ? 1 : -1;
+        const x = dir < 0 ? Math.min(bb.x + bb.width - 20, 360) : bb.x + 20, y = bb.y + bb.height / 2;
+        await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: pt(x, y)});
+        for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: pt(x + dir * 260 * i / 6, y)});
+        await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []}); await tp.waitForTimeout(900);
+        say(k >= 0 && await curT() === k - dir, 'touch: a swipe starting on ' + what + ' turns the page (' + (k + 1) + ' -> ' + (await curT() + 1) + ')');
+      }
       await T.b.close();
     }
     say(!errs.length, 'JS errors: ' + (errs.length ? errs.join('; ') : 'none'));

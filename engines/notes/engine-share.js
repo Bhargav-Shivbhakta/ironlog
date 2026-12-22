@@ -1,3 +1,5 @@
+import { normalizeHead, normalizeItem } from './model.js';
+import { toggle } from './list.js';
 // Sharing (N-12, N-13): a list or note is private ('me'), shared with the household ('household'), or shared in a circle ('circle:<cid>') with a buddy or a group of up to five.
 // Moving between spaces keeps the same ids, so nothing is copied or lost. A locked note can never be shared. Words say plainly what each person will see.
 import { LIM } from './config.js';
@@ -29,6 +31,20 @@ export function createShare(c, api) {
       if (h.space === 'household') return 'Everyone in your household sees this ' + w + ' and can change it. Changes show up on their phones as they happen.';
       const k = circleOfSpace(h.space); return k ? 'People in "' + k.name + '" see this ' + w + '. ' + (k.role === 'viewer' ? 'You can look but not change it.' : 'Editors can change it; viewers can only look.') : 'Shared with a group.'; },
     share: (id, to) => { const h0 = head(id), from = h0 && h0.space; let r; return change(async () => { r = await moveTo(id, to); if (!r) return false; return r.to === 'me' ? 'Now only you can see "' + h0.title + '"' : 'Shared "' + h0.title + '" with ' + label(to); }).then((res) => { if (res && r) res.undo = async () => { const u = await change(() => moveTo(id, from)); if (!u) throw new Error(S.why); }; return res; }); },
+    // ---- Switch person (off until the household turns it on): look at what the other person lets you see. Their records never join this person's own copy, search or automations ----
+    setSwitchPerson: async (on) => { await c.store.create('settings', { switchPerson: !!on }, { id: 'notesHousehold', owner: null }); S.settings.switchPerson = !!on; },
+    theirLists: async (uid) => {
+      if (!S.settings.switchPerson || uid === c.me() || !c.people().some((p) => p.id === uid)) return [];
+      let recs, items; const q = async (kind) => { try { return await c.store.query(kind, [], { owner: uid, source: 'server' }); } catch (e) { if (e.code === 'permission-denied') throw e; return c.store.query(kind, [], { owner: uid }); } };
+      try { recs = await q('lists'); items = await q('listItems'); } catch (e) { if (['permission-denied', 'unavailable', 'failed-precondition'].includes(e.code)) return []; throw e; }
+      return recs.filter((r) => (r.type === 'list' || r.type === 'note') && !r.deleted && !r.archived && !r.template && !r.locked).map((r) => ({ ...normalizeHead(r), id: r.id, items: items.filter((i) => i.listId === r.id && !i.deleted).map((i) => ({ ...normalizeItem(i), id: i.id })).sort((a, b) => (a.order || 0) - (b.order || 0)), canEdit: !!(c.d.partnerCanEdit && c.d.partnerCanEdit(uid)) }));
+    },
+    theirTick: (uid, listId, itemId) => change(async () => {
+      const L = (await api.theirLists(uid)).find((x) => x.id === listId); if (!L || !L.canEdit) return why('You can look at this list but not change it.');
+      const r = toggle(L.items, itemId); if (!r) return false; const was = new Map(L.items.map((x) => [x.id, !!x.done])), changed = r.items.filter((x) => !!x.done !== was.get(x.id));
+      const put = (x, done) => c.store.update({ kind: 'listItems', id: x.id, owner: uid }, { done, doneAt: done ? c.nowMs() : null, doneBy: done ? c.me() : null });
+      for (const x of changed) await put(x, !!x.done); api.theirUndo = async () => { for (const x of changed) await put(x, !x.done); }; return (r.done ? 'Ticked "' : 'Unticked "') + L.items.find((x) => x.id === itemId).t + '"';
+    }).then((r) => { if (r) r.undo = api.theirUndo; return r; }),
     canWrite: (id) => c.canWrite(head(id)), roleOf: (id) => { const h = head(id); if (!h) return null; const k = circleOfSpace(h.space); return k ? k.role : 'owner'; },
     // ---- circles (server callables; plain messages and no side effects when off) ----
     circlesRefresh: async () => { const cl = cc(); if (!cl) return { ok: false, message: 'Sharing with others needs a connection.' }; const r = await cl.mine(); if (r.ok) S.circles = (r.circles || []).filter((x) => x.app === 'notes' || !x.app).map((x) => ({ cid: x.cid || x.id, name: x.name, role: x.role || 'viewer', members: x.members ? x.members.length || x.members : 0, owner: !!x.owner })); return r; },

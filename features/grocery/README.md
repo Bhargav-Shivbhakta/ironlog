@@ -157,3 +157,24 @@ Cook, from `apps/diet.html` (Cook together):
 | "Cooking for both, you need in total" | totals line |
 | × Take out of this meal (`cookRemove`), + Add recipe (`cookAdd`), Create the slot for a person (`cookMake`) | **Diet's own pages** (Meals of the day, Cook together): they change Diet's meals, which Cook only reads. Question below. |
 Added by Cook (not in the live app): Serve, Log, weigh the pot, cooked weight.
+
+## Grocery 10, builder A (engine and data), 2026-12-21
+API for the other builders: [G10-API.md](G10-API.md). Screens: `g10-a.js` (plugs into the controller through `g10-index.js`). Engine: `cycles.js`, `g10-cycles.js`, `smart.js`, `staples.js`, `stores.js`, `useup.js`, `places.js`; converter `src/migration/convert-grocery.js` (`convertCycles`, copy-only).
+
+### Control by control: every old control the change touches, and the new ones
+The table above still holds for every other control. Phone (below 701 px); the laptop pages are builder D's.
+| Old control | Now |
+|---|---|
+| Settings, Cycle length | stays; after the first cycle is saved it sets only the "Cycle · Week" label and the budget period |
+| Settings, First week starts | stays; saved cycles move with it |
+| The fixed week plan (no editor in the live app) | More, Staples and cycles: list, New cycle, name, every N weeks or months, next date, store, items and amounts, on/off, delete |
+| List grouped by store | same, each store's rows now in its aisle order |
+| Item sheet (all fields, Save, Swap, Remove, Move what is left) | same, plus Buy at (this trip) and Always buy at |
+| Pantry (chips, Running out, Add low, Use first, Past use-by, status chips, On hand, Location, Use by, I have it) | same, plus Use it up, Put in the freezer, Cupboard as a location |
+| More: Insights, Trips and budget, Prices, Products, Offers, Pantry photo, Set up my pantry, Settings | same, plus From your meals, Staples and cycles, Stores and aisles, Use it up, Lunchbox |
+| Swap sheet "Safe for everyone on your list" | "No allergen found for anyone on your list." and "Based on the labels we have. Check the packs." |
+| Cook: slot tabs, ticks, steps, plates, Serve, Log, weight | unchanged |
+| Cook (live): Create the slot for a person | Cooking sheet, Create … for …, through Diet's `mealCreate` port, with their edit right (R-9) |
+| Cook (live): Take out of this meal, + Add recipe | Cooking sheet, only when Diet offers `addRecipe` / `removeRecipe` (no such port yet: they are on Diet's pages) |
+| — new on the list | From meals, Staples, "Staples due or low · Add N", "Skipped N you have · Put back", source chips |
+| — new on Today (L) | "Staples due · Add N" when a cycle item of this week is missing |

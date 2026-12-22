@@ -51,12 +51,12 @@
    },
    {
     "fill": [
-     "css=:is(.sheet,.g-page) #gi-p",
+     "css=:is(.sheet,.g-page,.g-lap) #gi-p",
      "2.40"
     ]
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.saveitem|\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act^=\"g.saveitem|\"]"
    },
    {
     "expect": "bought"
@@ -75,7 +75,7 @@
     "click": ".widget[data-type=\"grocery\"] [data-act^=\"g.item|\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.rm|\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act^=\"g.rm|\"]"
    },
    {
     "expect": "Removed"
@@ -107,10 +107,10 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.list\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.add\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.add\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act^=\"g.addc|\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act^=\"g.addc|\"]"
    },
    {
     "expect": "Added"
@@ -129,10 +129,10 @@
     "click": ".widget[data-type=\"grocery\"] [data-act=\"g.list\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.finish\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.finish\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"g.complete\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.complete\"]"
    },
    {
     "expect": "completed"

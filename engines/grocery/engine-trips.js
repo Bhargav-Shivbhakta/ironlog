@@ -4,6 +4,7 @@ import * as Aisle from './aisle.js';
 import { priceBook, prefillPrice } from './pricebook.js';
 import * as T from './trips.js';
 import { num } from './units.js';
+import { daysBetween, addDays } from '../time/civil.js';
 
 export function createTrips(E, { Ln, P, Cy, Cat }) {
   const { store, journal, today, emit } = E;
@@ -90,11 +91,12 @@ export function createTrips(E, { Ln, P, Cy, Cat }) {
   };
   X.history = async (filter = '') => T.historyFilter(T.history(await E.weeks()), filter);
   X.historyMetrics = async () => T.historyMetrics(T.history(await E.weeks()));
-  X.setStart = async (v) => { if (!v) return { error: 'Pick a date' }; const t = journal.tx('start'); await t.put('settings', 'grocery', { startDate: v, activeWeek: Cy.shoppingWeek(v, today(), () => false) }); return t.done('Cycle start changed'); };
+  X.setStart = async (v) => { if (!v) return { error: 'Pick a date' }; const s = await E.settings(), t = journal.tx('start'), d = daysBetween(s.startDate, v);   // saved cycles move with the first week, as the old plan did
+    await t.put('settings', 'grocery', { startDate: v, activeWeek: Cy.shoppingWeek(v, today(), () => false), ...(Array.isArray(s.cycles) && d ? { cycles: s.cycles.map((c) => ({ ...c, start: c.start ? addDays(c.start, d) : c.start })) } : {}) }); return t.done('Cycle start changed'); };
   X.setBudget = async (v) => { const t = journal.tx('budget'); await t.put('settings', 'grocery', { weeklyBudget: T.setBudget(v) }); return t.done('Budget saved'); };
   X.budget = async () => {
     const s = await E.settings(), products = await E.products(), cur = Cy.currentWeek(s.startDate, today()), all = await E.linesFrom(Math.max(1, cur - 8));
-    const linesOf = (w) => { const have = all.filter((x) => x.week === w); return have.length ? have : Ln.weekFromCycle(w, s.cycle, s.everyWeek, products); };
+    const linesOf = (w) => { const have = all.filter((x) => x.week === w); return have.length ? have : E.weekPlan(w, s, products); };
     return { ...T.budgetSummary({ today: today(), startDate: s.startDate, weeklyBudget: s.weeklyBudget, currentWeek: cur, linesOf, products }), recent: T.recentPurchases(all, products) };
   };
   return X;

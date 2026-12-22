@@ -52,12 +52,12 @@
    },
    {
     "fill": [
-     "css=:is(.sheet,.g-page) #cw",
+     "css=:is(.sheet,.g-page,.g-lap) #cw",
      "1350"
     ]
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"c.saveweight\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"c.saveweight\"]"
    },
    {
     "expect": "Cooked weight saved"
@@ -76,7 +76,7 @@
     "click": ".widget[data-type=\"cook\"] [data-act=\"c.cook\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"c.log|0\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"c.log|0\"]"
    },
    {
     "expect": "css=.toast:has-text(\"Logged\")"
@@ -95,7 +95,7 @@
     "click": ".widget[data-type=\"cook\"] [data-act=\"c.cook\"]"
    },
    {
-    "click": "css=:is(.sheet,.g-page) [data-act=\"c.tick|0\"]"
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"c.tick|0\"]"
    },
    {
     "expect": "1 of"

@@ -74,3 +74,8 @@
 .jump{appearance:none;border:0;background:none;color:inherit;cursor:pointer;width:100%;text-align:start;border-radius:12px;padding:0 8px;margin:0 -8px;width:calc(100% + 16px)}
 .jump:hover{background:var(--color-fill)}
 .jump[aria-current="true"] .t{color:var(--color-accent-ink);font-weight:600}
+
+/* the set label opens the set options sheet (type, RPE, delete): a 44 px button, ink so it reads on every look, light and dark */
+.setrow button.n{appearance:none;border:0;background:none;cursor:pointer;min-width:44px;min-height:44px;padding:0;text-align:start;color:var(--color-ink);font:600 var(--type-footnote-size)/1.38 var(--font-sans);border-radius:10px}
+.setrow.cur button.n{font-weight:700}
+.bicon{min-width:44px;padding:0;justify-content:center}

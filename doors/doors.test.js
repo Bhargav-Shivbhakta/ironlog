@@ -16,7 +16,8 @@ const pageOf = (d) => path.join(root, 'app', DOORS[d].path, 'index.html');
 test('ten doors: Today and the nine apps, each with an entry page of at most 60 lines', () => {
   assert.deepEqual(Object.keys(DOORS).sort(), ['budget', 'chores', 'diet', 'grocery', 'pledge', 'schedule', 'skin', 'today', 'todo', 'training']);
   for (const d of Object.keys(DOORS)) { const f = pageOf(d); assert.ok(fs.existsSync(f), f); const t = fs.readFileSync(f, 'utf8'); assert.ok(t.split('\n').length <= 60, d);
-    assert.ok(t.includes(`data-door="${d}"`), d + ' data-door'); assert.ok(!/\son[a-z]+="/.test(t), d + ' has an inline handler'); assert.equal((t.match(/<script/g) || []).length, 3, d + ' has three scripts: the release switch (app/config.js, classic; docs/RELEASE.md), the snapshot reader (doors/snap.js, classic) and the boot module'); assert.equal((t.match(/<script type="module"/g) || []).length, 1, d + ' has one module script'); }
+    assert.ok(t.includes(`data-door="${d}"`), d + ' data-door'); assert.ok(!/\son[a-z]+="/.test(t), d + ' has an inline handler'); assert.equal((t.match(/<script/g) || []).length, 4, d + ' has four scripts: doors/look-boot.js (the saved look before the first paint), config, the snapshot reader, boot');
+    assert.match(t, /<script src="[./]*doors\/look-boot\.js"><\/script>/, d + ' uses the shared head snippet'); assert.equal((t.match(/<script type="module"/g) || []).length, 1, d + ' has one module script'); }
 });
 test('every href and src of a door page resolves to a file (paths are relative, so the site works from any folder)', () => {
   for (const d of Object.keys(DOORS)) { const f = pageOf(d); const t = fs.readFileSync(f, 'utf8');

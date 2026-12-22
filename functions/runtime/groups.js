@@ -17,6 +17,7 @@ const SECRETS = {
   lookups: ['FS_CLIENT_ID', 'FS_CLIENT_SECRET', 'FS_SCOPE', 'FS_SEARCH_PATH', 'OFF_CONTACT', 'MAPBOX_TOKEN', 'OPEN_METEO_API_KEY', 'OPEN_METEO_BASE'],
   rights: ['RESEND_API_KEY', 'MAIL_FROM'],
   files: ['VOICE_API_KEY', 'HELPER_SIGNING_KEY'],
+  grocery: ['KROGER_CLIENT_ID', 'KROGER_CLIENT_SECRET', 'KROGER_REDIRECT_URI', 'KROGER_BASE', ...ENC],
 };
 const OPTIONS = {   // per group: runtime options (instance caps stop a runaway bill: a bug cannot scale without limit)
   core: { memory: '256MiB', timeoutSeconds: 30, concurrency: 80, maxInstances: 20 },
@@ -28,6 +29,7 @@ const OPTIONS = {   // per group: runtime options (instance caps stop a runaway 
   lookups: { memory: '256MiB', timeoutSeconds: 30, concurrency: 80, maxInstances: 10 },
   rights: { memory: '1GiB', timeoutSeconds: 540, concurrency: 1, maxInstances: 5 },
   files: { memory: '512MiB', timeoutSeconds: 60, concurrency: 20, maxInstances: 10 },
+  grocery: { memory: '256MiB', timeoutSeconds: 60, concurrency: 40, maxInstances: 10 },
 };
 SECRETS.admin = [...new Set(Object.values(SECRETS).flat())];   // adapterSelfTest may touch every provider
 OPTIONS.admin = { memory: '256MiB', timeoutSeconds: 60, concurrency: 5, maxInstances: 2 };

@@ -103,3 +103,35 @@ test('Cook together household: shared list is used, private or unreadable means 
   const p = await householdPeople(eng, { people: () => [{ id: 'b', name: 'Bo' }, { id: 'c', name: 'Cy' }] });
   assert.equal(p[0].name, 'Bo'); assert.equal(p[0].allergies.items[0].key, 'milk'); assert.equal(p[1].confirm, true); assert.equal(p[1].allergies, null); assert.equal(p[2].name, 'Household member'); assert.equal(p[2].allergies.none, true);
 });
+
+test('Cook together: a no-finding result never says safe, and says what it rests on', async () => {
+  const { cook, compute, NO_FINDING, CHECK_PACKS } = await import('./cook-app.js'), { createDevDiet } = await import('./dev.js');
+  const d = await createDevDiet({ today: () => '2026-12-17' }), { me, S } = await d.engine.diary.state();
+  const C = { people: [{ id: 'me', name: 'You', me: true, allergies: { answered: true, none: true, items: [] } }], theirs: {}, editable: {}, slot: '', ticks: {}, confirmed: {} }, m = { S, me };
+  compute(m, C); C.sel = C.res.ok[0].recipeId; compute(m, C);
+  const v = cook(m, { app: { cook: C }, ports: {} });
+  assert.equal(NO_FINDING, 'No allergen found'); assert.equal(CHECK_PACKS, 'Based on the labels we have. Check the packs.');
+  assert.ok(v.b.includes(NO_FINDING) && v.b.includes(CHECK_PACKS)); assert.ok(!/safe|free of/i.test(v.b));
+});
+
+test('Cook together: a big pot gives each household person grams from the pot, the same as logging does', async () => {
+  const { cook, compute } = await import('./cook-app.js'), { createDevDiet } = await import('./dev.js'), { potPlateG } = await import('../../engines/diet/index.js');
+  const d = await createDevDiet({ today: () => '2026-12-17', partner: '1' });
+  const food = (await d.engine.diary.state()).S.foods.find((f) => !(f.allergens || []).length);
+  const rec = await d.engine.library.recipes.save({ name: 'Big pot stew', servings: 1, items: [{ foodId: food.id, qty: 900, unit: food.unit }], batch: { on: true, days: 3, perDay: 1, cookedG: 1800 } });
+  const { me, S } = await d.engine.diary.state(), m = { S, me }, none = { answered: true, none: true, items: [] };
+  const C = { people: [{ id: 'me', name: 'You', me: true, allergies: none }, { id: 'sam', name: 'Sam', household: true, allergies: none }, { id: 'g1', name: 'Guest', allergies: none }], theirs: {}, editable: {}, slot: '', sel: rec.id, ticks: {}, confirmed: {} };
+  compute(m, C);
+  const b = cook(m, { app: { cook: C }, ports: {} }).b, mine = Math.round(potPlateG(S, S.recipes.find((r) => r.id === rec.id), me));
+  assert.ok(mine > 0 && mine < 600, 'split between the two, not the whole meal');
+  assert.ok(b.includes(mine.toLocaleString('en-US') + ' g from the pot')); assert.ok(b.includes('Guests are not part of the pot split')); assert.ok(b.includes('For the whole pot'));
+});
+test('a log that uses a food with no Grocery product says so once', async () => {
+  const { createDevDiet } = await import('./dev.js'), { createModel } = await import('./model.js'), today = () => '2026-12-17';
+  const d = await createDevDiet({ today, allergies: { answered: true, none: true, items: [] } }), m = createModel({ engine: d.engine, today, kv: d.kv, grocery: d.grocery, ports: {} });
+  const { id } = await d.engine.library.foods.save({ name: 'Market fig', unit: 'g', basis: 100, calories: 70, allergens: [] });
+  const rec = await d.engine.library.recipes.save({ name: 'Figs', servings: 1, items: [{ foodId: id, qty: 100, unit: 'g' }] });
+  await m.load();
+  assert.match((await m.act.logSaved(rec.id)).msg, /Not linked to Grocery.*Market fig/);
+  await m.load(); assert.ok(!/Not linked/.test((await m.act.logSaved(rec.id)).msg));
+});

@@ -3,6 +3,8 @@ import { icon } from '../../core/ui/icon.js';
 import { escapeHTML } from '../../core/widgets/frame.js';
 export const ic = icon, esc = escapeHTML;
 export const fmtN = (v) => Math.round(v).toLocaleString('en-US');
+// 'Sat 19 Dec' (with the year when asked): the only way a date is shown
+export const dfmt = (key, year) => { const [y, m, d] = String(key).split('-').map(Number); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(Date.UTC(y, m - 1, d)).getUTCDay()] + ' ' + d + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1] + (year ? ' ' + y : ''); };
 export const mmss = (s) => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); };
 export const btn = (act, label, cls, icn, extra) => `<button type="button" class="btn ${cls || 'btn--neutral'}" data-act="t.${act}"${extra || ''}>${icn ? ic(icn) : ''}${label}</button>`;
 export const tk = (act, on, label) => `<button type="button" class="tick" data-act="t.${act}" aria-pressed="${!!on}" aria-label="${esc(label)}"><span>${ic('check')}</span></button>`;

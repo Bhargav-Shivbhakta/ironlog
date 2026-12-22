@@ -48,11 +48,6 @@
 .stack-dots button[aria-current="true"] span{background:var(--color-ink);height:16px}
 .widget.dragging{opacity:.6}
 .widget.drop{outline:3px solid var(--color-focus);outline-offset:2px}
-.gal-prev{display:grid;justify-items:center;gap:var(--space-3);padding:var(--space-3);background:var(--color-bg);border-radius:var(--radius-lg)}
-.gal-prev{overflow:hidden;padding:var(--space-2)}
-.gal-prev .widget--M,.gal-prev .widget--L{transform:scale(.88);transform-origin:top center}
-.gal-prev .widget--L{margin-bottom:-2.5em}
-.gal-prev .widget--M{margin-bottom:-1.25em}
 .appsgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-4) var(--space-2)}
 @container shell (min-width:600px){.appsgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .appbtn{appearance:none;border:0;background:transparent;display:grid;justify-items:center;gap:var(--space-1);cursor:pointer;color:var(--color-ink);font-size:var(--type-caption-size);font-weight:var(--font-weight-semibold);min-height:var(--touch-min);position:relative;padding:0}
@@ -74,7 +69,25 @@
 @container shell (min-width:600px){.then{display:block}
 .then-row:nth-of-type(n+2){display:none}}
 @container shell (min-width:1024px){.then-row:nth-of-type(n+2){display:flex}}
-.gal-prev{display:grid;justify-items:center;padding:0;background:none;overflow:visible}
+.gal-prev{display:flex;justify-content:center;padding:0;background:none;overflow:visible}
+.gal-prev .wgrid{display:flex;justify-content:center;width:100%;container-type:normal}
+.wx-now{display:flex;align-items:center;gap:var(--space-3)}
+.wx-now>.icon{width:40px;height:40px;flex:none}
+.wx-now>b{font-size:var(--type-title-l-size);font-variant-numeric:tabular-nums}
+.wx-now>span{display:grid;min-width:0}
+.wx-days{list-style:none;padding:0;display:grid;gap:var(--space-2)}
+.wx-days li{display:grid;grid-template-columns:minmax(0,1fr) 24px 3.5em 3.5em;gap:var(--space-2);align-items:center;font-variant-numeric:tabular-nums;text-align:end}
+.wx-days li>span:first-child{text-align:start}
+.wx-slot{display:grid;gap:var(--space-2)}
+.wx-search{display:flex;gap:var(--space-2)}
+.wx-search .input{flex:1;min-width:0}
+.wx-ll{display:grid;gap:var(--space-2)}
+.p-mood{margin:0 0 0 40px;color:inherit}
+.hero-c .p-mood{margin:2px 0 0}
+.wxline span{min-width:0}
+.gal-list li{display:flex;align-items:center;gap:var(--space-1)}
+.gal-list li>.row{flex:1;min-width:0}
+.gal-list li>.icon-btn{flex:none;margin-inline-end:var(--space-2);color:var(--color-accent-ink)}
 .gal-prev .widget{transform:none;margin:0;grid-column:auto;grid-row:auto;width:min(100%,21.06em);height:25.7em}
 .gal-prev .widget--M{height:12.44em}
 .gal-prev .widget-body{gap:var(--space-1)}
@@ -295,7 +308,7 @@ html:not([data-size="compact"]) .tp-dots{bottom:12px}
 /* the Smart Stack (the mockup's .stack; renamed because the kit's .stack is the vertical list inside a widget body) */
 .sstack{position:relative;display:flex;gap:var(--space-1);height:100%}
 .sstack>.widget{flex:1}
-.tpage .sstack{touch-action:pan-x}
+.tpage .sstack,.tpage .sstack *{touch-action:none}      /* both directions come to the page: up and down turns the stack, sideways turns the page */
 .app-tile--row{width:44px;height:44px}
 .app-tile--row .icon{width:24px;height:24px}
 .row--app{cursor:default}
@@ -349,3 +362,28 @@ html[data-look="daylight"] .hero-c .c-rings{background:rgba(10,30,60,.34);border
 .tpages.tp-dealt>.tpage:not([data-pg="0"]){content-visibility:auto;contain-intrinsic-size:auto 100%}
 .widget:not(.edit .widget){contain:layout style}
 .board .stage{content-visibility:hidden}   /* laptop first paint: the top lays out in one frame, the widget grid and the rest in the next (today.js after()) */
+/* laptop shell (HUB-008…014): brand button, sidebar foot (weather, clock, window), collapsed sidebar */
+button.side-head{appearance:none;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-align:start;min-height:var(--touch-min);flex:none}
+@container shell (min-width:1024px){
+.side-foot.side-only{flex-direction:column;gap:var(--space-1);margin-top:auto;padding-top:var(--space-3);flex:none}
+.side-wx{appearance:none;border:0;background:var(--color-fill);color:var(--color-ink);border-radius:var(--radius-md);display:flex;align-items:center;gap:var(--space-2);min-height:var(--touch-min);padding:var(--space-2);font:400 var(--type-footnote-size)/1.35 var(--font-sans);text-align:start;cursor:pointer}
+.side-wx>span{min-width:0;overflow-wrap:anywhere}
+.side-wx .icon{flex:none;width:20px;height:20px}
+.side-clock>.icon{flex:none;width:20px;height:20px}
+.side-clock>span{display:grid;line-height:1.25;font-variant-numeric:tabular-nums;min-width:0}
+.side-clock small{color:var(--color-ink-2);font-size:var(--type-footnote-size)}
+.side-win{display:flex;gap:var(--space-1);justify-content:flex-end}
+html[data-side="rail"] .shell-grid{grid-template-columns:calc(var(--layout-rail) + var(--space-2)) minmax(0,1fr) auto}
+html[data-side="rail"] .nav-side{align-items:center;padding:var(--space-4) var(--space-1)}
+html[data-side="rail"] .nav-side a{width:52px;flex:none;justify-content:center;gap:0;padding:0;font-size:0}
+html[data-side="rail"] .nav-side a .wsub,html[data-side="rail"] .side-label,html[data-side="rail"] .side-head b,html[data-side="rail"] .nav-side .side-add .side-only,html[data-side="rail"] .side-wx>span,html[data-side="rail"] .side-clock>span{display:none}
+html[data-side="rail"] .side-head{padding-inline:0}
+html[data-side="rail"] .nav-side .side-add{width:52px;padding:0}
+html[data-side="rail"] .side-wx{width:52px;justify-content:center}
+html[data-side="rail"] .side-win{flex-direction:column;align-items:center}
+}
+/* Smart Stack is a fixed height: the Diet card puts its ring beside the next meal there, so Ate it and Skip are never cut off */
+.sstack .widget[data-type="diet"] .widget-body .hero{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center}
+.sstack .widget[data-type="diet"] .widget-body .hero>.macros{flex:1;min-width:0}
+/* Almanac on a phone as pages never scrolls, so its Edit and Banner buttons stay shown in the space the top bar already takes (the mast holds none) */
+html[data-look="almanac"] .shell.v-today:not(.edit) .topbar .trail{visibility:visible;pointer-events:auto}

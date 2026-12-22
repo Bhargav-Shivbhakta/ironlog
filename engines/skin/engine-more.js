@@ -2,7 +2,6 @@
 // Called by createSkin(); `E` is the engine being built, `d` its dependencies. Nothing here touches the screen.
 import { addDays } from './civil.js';
 import { instant } from '../time/civil.js';
-import { b64 } from './vault.js';
 
 const clone = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
 export function createExtras(E, d) {
@@ -97,34 +96,72 @@ export function createExtras(E, d) {
   out.saveWeekly = async (date, w) => {
     const rec = await store.get({ kind: 'skinReviews', id: 'weekly' }), all = rec && rec.json ? JSON.parse(rec.json) : {}; T.saveWeekly(all, date, { ...w, savedAt: instant(now()) }); const json = JSON.stringify(all);
     if (rec) await store.update({ kind: 'skinReviews', id: 'weekly' }, { json }); else await store.create('skinReviews', { json }, { id: 'weekly' });
+    // a count the person set in the weekly check-in is also that day's spot count (the live "Log today"), so the chart and next week see it
+    let prev; if (w.counted) { const c = (await out.checkins('pimples')).find((x) => x.date === date); prev = c ? c.value : null; await out.addCheckin({ date, kind: 'pimples', value: Number(w.spots) || 0 }); }
+    H.pushUndo('Weekly check-in saved', async () => { await store.update({ kind: 'skinReviews', id: 'weekly' }, { json: (rec && rec.json) || '{}' }); if (w.counted && prev != null) await out.addCheckin({ date, kind: 'pimples', value: prev }); });
     emit('skin.reviewSaved', { kind: 'weekly', period: T.weekKey(date) }); return all[T.weekKey(date)];
   };
   out.weekly = async (date = today()) => (await out.reviews())[T.weekKey(date)] || null;
   out.reviews = async () => { const rec = await store.get({ kind: 'skinReviews', id: 'weekly' }); return rec && rec.json ? JSON.parse(rec.json) : {}; };
 
   // ---- the vault and the photos ----
-  const ks = d.keystore || d.kvKeystore(kv), vault = { _key: null, key: () => vault._key };
-  out.vaultState = async () => { const doc = await H.readDoc('vault'); if (!doc) return 'none'; vault._key = vault._key || (await ks.get()); return vault._key ? 'open' : 'locked'; };
+  // the vault's cryptography and the photo module load when a vault or a photo is first asked for, not with the app
+  const V = () => import('./vault.js');
+  const keyStore = (given, name) => { let k = given || null; const get = async () => (k = k || (await V()).idbKeystore(name + '.' + uid())); return { get: async () => (await get()).get(), set: async (x) => (await get()).set(x), clear: async () => (await get()).clear() }; };
+  // the key, and the spare that lets this unlocked device make a new recovery key; both are removed by Lock
+  const ks = keyStore(d.keystore, 'skin.vault.key'), sp = keyStore((d.keystore && { _k: null, async get() { return this._k; }, async set(x) { this._k = x; }, async clear() { this._k = null; } }), 'skin.vault.spare'), vault = { _key: null, key: () => vault._key };
+  // The vault record (the locked key and its salt) lives in the private, never-shared kind `skinVault`. A record from the old place (skinPlan/vault) is copied over on first
+  // read; the copy leaves the old one where it was (the rules keep a partner out of both). Only a confirmed new recovery key removes the old copy, or the old key would still work on it.
+  const VK = { kind: 'skinVault', id: 'vault' };
+  const vaultDoc = async () => {
+    const r = await store.get(VK); if (r && r.json) return JSON.parse(r.json);
+    const old = await H.readDoc('vault'); if (old) await store.create('skinVault', { json: JSON.stringify(old) }, { id: 'vault' });
+    return old;
+  };
+  let pending = null;      // a new recovery key that was shown but not yet confirmed: held in memory only, so until then the old key is the one that works
+  out.vaultState = async () => { const doc = await vaultDoc(); if (!doc) return 'none'; vault._key = vault._key || (await ks.get()); return vault._key ? 'open' : 'locked'; };
   // set up: returns the recovery key ONCE, to show and make the person confirm; the device keeps a non-extractable key
-  out.vaultCreate = async () => { if (await H.readDoc('vault')) return { ok: false, say: 'You already have a vault.' }; const v = await d.setUpVault(); await H.writeDoc('vault', v.doc); await ks.set(v.key); vault._key = v.key; return { ok: true, recovery: v.recovery }; };
-  out.vaultUnlock = async (recoveryText) => { const doc = await H.readDoc('vault'); if (!doc) return { ok: false, say: 'There is no vault yet.' }; const k = await d.openVault(doc, recoveryText); if (!k) return { ok: false, say: 'That key does not open the vault. Check each group of four.' }; await ks.set(k); vault._key = k; return { ok: true }; };
-  out.vaultLock = async () => { await ks.clear(); vault._key = null; };
-  out.vaultNewKey = async (oldRecovery) => { const doc = await H.readDoc('vault'), r = doc && (await d.rotateRecovery(doc, oldRecovery)); if (!r) return { ok: false, say: 'That key does not open the vault.' }; await H.writeDoc('vault', r.doc); return { ok: true, recovery: r.recovery }; };
+  out.vaultCreate = async () => { if (await vaultDoc()) return { ok: false, say: 'You already have a vault.' }; const v = await (await V()).setUpVault(); await store.create('skinVault', { json: JSON.stringify(v.doc) }, { id: 'vault' }); await ks.set(v.key); await sp.set(v.spare); vault._key = v.key; return { ok: true, recovery: v.recovery }; };
+  out.vaultUnlock = async (recoveryText) => { const doc = await vaultDoc(); if (!doc) return { ok: false, say: 'There is no vault yet.' }; const k = await (await V()).openVault(doc, recoveryText, (x) => sp.set(x)); if (!k) return { ok: false, say: 'That key does not open the vault. Check each group of four.' }; await ks.set(k); vault._key = k; return { ok: true }; };
+  out.vaultLock = async () => { await ks.clear(); await sp.clear(); vault._key = null; pending = null; };
+  // New recovery key, in two steps. Step 1 makes the new key and returns it to be shown; nothing is written. It needs EITHER the current key, or (vault unlocked on this
+  // device) a fresh sign-in, so a lost key can be replaced. Step 2 (the person says they saved it) writes it, and only then does the old key stop working. Photos do not change.
+  const spare = async () => { const doc = await vaultDoc(), x = vault._key && (await sp.get()); return doc && x && x.vid === doc.vid ? { doc, x } : null; };
+  out.vaultCanRekey = async () => !!(io.reauth && (await spare()));
+  const hold = (doc, r) => { pending = { doc: r.doc, from: doc.wrapped }; return { ok: true, recovery: r.recovery }; };
+  out.vaultNewKey = async (oldRecovery) => {
+    pending = null; const doc = await vaultDoc(), r = doc && (await (await V()).rotateRecovery(doc, oldRecovery)); if (!r) return { ok: false, say: 'That key does not open the vault. Check each group of four.' };
+    return hold(doc, r);
+  };
+  out.vaultNewKeyHere = async (password) => {
+    pending = null; const s = io.reauth && (await spare()); if (!s) return { ok: false, say: 'Unlock your photos on this phone first.' };
+    try { await io.reauth(password); } catch { return { ok: false, say: 'Sign-in failed. Check your password and connection.' }; }
+    const r = await (await V()).rotateFromSpare(s.doc, s.x); return r ? hold(s.doc, r) : { ok: false, say: 'Lock your photos, unlock them and try again.' };
+  };
+  out.vaultNewKeyConfirm = async () => {
+    if (!pending) return { ok: false, say: 'Make a new key first.' };
+    const cur = await vaultDoc(); if (!cur || cur.wrapped !== pending.from) { pending = null; return { ok: false, say: 'The vault changed on another device. Make a new key again.' }; }
+    await store.update(VK, { json: JSON.stringify(pending.doc) }); pending = null;
+    try { await store.hardDelete({ kind: 'skinPlan', id: 'vault' }); } catch { /* no old copy */ }
+    return { ok: true };
+  };
+  out.vaultNewKeyCancel = () => { pending = null; };
   const photosKind = d.kindInfo && (() => { try { return d.kindInfo('skinPhotos') ? 'skinPhotos' : 'skinPlan'; } catch { return 'skinPlan'; } })();
-  out.photos = d.storage ? d.createPhotos({ store, vault, storage: d.storage, kv, today, now, uid, kind: photosKind }) : null;
+  let made = null; const photoMod = () => (made = made || import('./photos.js').then((p) => p.createPhotos({ store, vault, storage: d.storage, kv, today, now, uid, kind: photosKind })));
+  out.photos = d.storage ? Object.fromEntries(['add', 'flush', 'pending', 'list', 'trash', 'image', 'thumbnail', 'remove', 'restore', 'purge', 'deleteAll', 'backupWarning', 'nudgeDue', 'defaultPair'].map((k) => [k, async (...a) => (await photoMod())[k](...a)])) : null;
   out.photosKind = photosKind;
   // the monthly nudge and the backup warning are the photo module's own; the AI compare asks every time and never runs without the toggle
   out.compare = async ({ beforeId, afterId, confirmed }) => {
     if (!d.services || !out.photos) return { ok: false, code: 'not_configured' };
     const [a, b] = await Promise.all([out.photos.image(beforeId), out.photos.image(afterId)]); const list = await out.photos.list(), bm = list.find((p) => p.id === beforeId), am = list.find((p) => p.id === afterId);
-    const enc = (x) => b64(x);
+    const { b64 } = await V(), enc = (x) => b64(x);
     return d.services.compare({ before: { image: enc(a), date: bm && bm.date }, after: { image: enc(b), date: am && am.date }, confirmed });
   };
 
   // ---- insights: improving, new product, routine, and the trigger finder ----
   out.insights = async (external = {}) => {
     await H.ensure(); const s = H.memo.settings, rec = { skinCheckins: await out.checkins(), skinProducts: H.memo.products.filter((p) => !p.deleted), skinDone: await store.query('skinDone', [['date', '>=', addDays(today(), -60)]]) };
-    const res = E.I.run(rec, external, today(), { cycle: !!s.cycle && !!s.cycleConsentAt }); return { cards: res, trigger: E.I.trigger(res) };
+    const I = await import('./insights.js'), res = I.run(rec, external, today(), { cycle: !!s.cycle && !!s.cycleConsentAt }); return { cards: res, trigger: I.trigger(res) };
   };
 
   // what is missing in the routine (rules from the kinds of steps; no brands), and the tips for the moment
@@ -132,18 +169,19 @@ export function createExtras(E, d) {
   out.tips = (when) => E.Tips.tipsFor(when);
   out.setCycle = async (on) => E.setSettings(on ? { cycle: true, cycleConsentAt: instant(now()) } : { cycle: false, cycleConsentAt: null });
   // ---- backup, trash, delete everything ----
-  out.exportBackup = async () => { await H.ensure(); const done = await store.query('skinDone', []); return E.B.exportBackup({ plan: H.memo.plan, settings: H.memo.settings, products: H.memo.products.filter((p) => !p.deleted), ledger: H.memo.ledger, tracking: await trackDoc(), checkins: await out.checkins(), reviews: await out.reviews(), done, photosIndex: null, now: instant(now()) }); };
+  out.exportBackup = async () => { await H.ensure(); const done = await store.query('skinDone', []); return E.B.exportBackup({ plan: H.memo.plan, settings: H.memo.settings, products: H.memo.products.filter((p) => !p.deleted), ledger: H.memo.ledger, tracking: await trackDoc(), checkins: await out.checkins(), reviews: await out.reviews(), monthly: await E.monthReviews(), done, photosIndex: null, now: instant(now()) }); };
   out.importBackup = async (text) => {
     const p = E.B.parseBackup(text); if (!p.ok) return p; await H.ensure();
-    if (p.kind === 'new') { const j = p.data; await E.savePlan(j.plan, 'Backup restored'); for (const pr of j.products || []) { const { id, ...rest } = pr; await store.create('skinProducts', clean(rest)); } for (const c of j.checkins || []) await out.addCheckin(c); await E.reload(); return { ok: true, kind: 'new' }; }
+    if (p.kind === 'new') { const j = p.data; await E.savePlan(j.plan, 'Backup restored'); for (const pr of j.products || []) { const { id, ...rest } = pr; await store.create('skinProducts', clean(rest)); } for (const c of j.checkins || []) await out.addCheckin(c); for (const [k, r] of Object.entries(j.monthly || {})) await E.saveMonth(k, r); await E.reload(); return { ok: true, kind: 'new' }; }
     const o = E.B.fromOld(p.data); for (const pr of o.products) { const cap = pr.capacity; await store.create('skinProducts', { name: pr.name, capacity: cap, remaining: Math.min(cap, pr.remaining), refills: pr.refills, classes: [], ingredients: [], startDate: o.start || today() }); }
-    for (const c of o.checkins) await out.addCheckin(c); await E.reload(); return { ok: true, kind: 'old', skipped: o.skipped };
+    for (const c of o.checkins) await out.addCheckin(c); for (const r of o.reviews.month) await E.saveMonth(r.key, r); await E.reload(); return { ok: true, kind: 'old', skipped: o.skipped };
   };
   // delete everything the app holds about skin, photos and files included (the privacy promise); returns counts
   out.deleteAll = async () => {
     let n = 0; for (const k of ['skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews']) for (const r of await store.query(k, [], { includeDeleted: true })) { await store.hardDelete({ kind: k, id: r.id }); n++; }
     const photos = out.photos ? await out.photos.deleteAll() : { removed: 0 }; for (const id of ['plan', 'settings', 'ledger', 'over', 'vault']) { try { await store.hardDelete({ kind: 'skinPlan', id }); } catch { /* none */ } }
-    await ks.clear(); vault._key = null; H.memo.plan = null; return { records: n, photos: photos.removed };
+    try { await store.hardDelete(VK); } catch { /* none */ } pending = null;
+    await ks.clear(); await sp.clear(); vault._key = null; H.memo.plan = null; return { records: n, photos: photos.removed };
   };
   // the trash holds removed products for 30 days
   out.trash = async () => (await store.query('skinProducts', [], { includeDeleted: true })).filter((p) => p.deleted);
@@ -152,7 +190,7 @@ export function createExtras(E, d) {
   out.partnerView = async () => { await H.ensure(); const s = await E.stats(), day = await E.day(); return E.Sh.partnerView(H.memo.settings.partnerLevel, { streak: s.streak, doneToday: day.completion.total > 0 && day.completion.pct === 100, sections: day.sections, products: H.memo.products }); };
   out.clinicianLink = async ({ photoIds = [], includeMedicated = false } = {}) => {
     if (!d.services) return { ok: false, code: 'not_configured' }; await H.ensure(); const p = out.photos, picked = [];
-    for (const id of photoIds) { const m = (await p.list()).find((x) => x.id === id), b = await p.image(id); if (m && b) picked.push({ date: m.date, angle: m.angle, bytes: b64(b) }); }
+    for (const id of photoIds) { const m = (await p.list()).find((x) => x.id === id), b = await p.image(id); if (m && b) picked.push({ date: m.date, angle: m.angle, bytes: b }); }
     const bundle = E.Sh.bundleOf({ routine: (H.memo.plan.routines || []).map((r) => ({ name: r.name, steps: r.steps.map((x) => ({ name: x.name, amount: x.amount, freqLabel: E.R.freqLabel(x) })) })), products: H.memo.products.filter((x) => !x.deleted), trend: (await out.checkins('pimples')).map((c) => ({ date: c.date, value: c.value })), photos: picked, includeMedicated, generatedOn: today() });
     return E.Sh.createClinicianLink({ services: d.services, bundle });
   };

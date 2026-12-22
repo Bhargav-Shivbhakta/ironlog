@@ -60,7 +60,7 @@ const TRN_SCENES = {
   'trn-plates': [TMORE, TS + '[data-act="t.sheet|plates"]'],
   'trn-add': [TMORE, TS + '[data-act="t.sheet|add"]'],
   'trn-insights': [TMORE, TS + '[data-act="t.sheet|insights"]'],
-  'trn-history': [TMORE, TS + '[data-act="t.sheet|history"]'],
+  'trn-history': [TMORE, TS + '[data-act="tp.page|history"]'],
   'trn-start': [TMORE, TS + '[data-act="t.sheet|start"]'],
   'trn-ready': [...TCK, TW + '.rchip'],
   'trn-target': [...TCK, TW + '.rchip', TS + '[data-act="t.tg|Steps"]'],

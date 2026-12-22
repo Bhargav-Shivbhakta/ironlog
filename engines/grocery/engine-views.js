@@ -38,7 +38,7 @@ export function createViews(E, { Ln, P, Cy, Cat }) {
     return t.done(c.product.name + ' thrown out · ' + '$' + c.value.toFixed(2));
   };
   V.wasteTotal = async (days = 28) => { const from = Cy.addDays(today(), -days); return round((await E.moves()).filter((m) => m.reason === 'waste' && m.date >= from).reduce((s, m) => s + (m.value || 0), 0), 2); };
-  V.aisleOrder = async (storeName) => Aisle.orderFor(((await E.settings()).aisle || {})[storeName]);
+  V.aisleOrder = async (storeName) => E.stores.order(storeName);
   // lines of a week in the order of that store's shelves
   V.sortedLines = async (lines, products, storeName) => Aisle.sortBySection(lines, await V.aisleOrder(storeName), (x) => Aisle.sectionOf(Ln.itemCategory(x, products)));
   // the meal plan builds the list (AUT-033): needs from Diet; returns the proposal, `addPlan` writes it

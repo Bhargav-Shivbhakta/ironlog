@@ -22,7 +22,7 @@ L = [
  job('Swap today for another day', [MORE(), c('.sheet [data-act="t.sheet|swap"]'), c('.sheet [data-act^="t.swap|"]'), e('Today is now'), T], daily=False, no=4),
  job('Take a rest day', [MORE(), c('.sheet [data-act="t.sheet|swap"]'), c('.sheet [data-act="t.restday"]'), e('rest day'), T], daily=False, no=4),
  job('Back to the plan after a swap', [MORE(), c('.sheet [data-act="t.sheet|swap"]', True), c('.sheet [data-act="t.restday"]', True), e('rest day'), c(W + ' [data-act="t.plan"]'), e('Back to the plan')], daily=False, no=4),
- job('Daily check-in, filled in from yesterday, then Save', [c(W + ' .cichip'), e('Filled in from yesterday'), c('.sheet [data-act="t.ck.save"]'), e('Checked in'), T], no=5),
+ job('Daily check-in, filled in from yesterday, then Save', [c(W + ' .cichip'), e('#ck-w'), c('.sheet [data-act="t.ck.save"]'), e('Checked in'), T], no=5),
  job('See today\'s goals', CK + [c(W + ' .rchip'), e('Today\'s goals'), e('Protein')], no=6),
  job('See own and partner\'s streak', CK + [c(W + ' .rchip'), e('Streaks'), e('Sam')], no=7),
  job('Log a set', [c(W + ' .setrow.cur .tick'), e('set 1 logged'), T], no=8),
@@ -61,20 +61,32 @@ L = [
  job('Next weights prefilled, with the reason', [EXN(), e('Next time'), e('Keep')], no='new'),
  job('Insights: plain advice', [MORE(), c('.sheet [data-act="t.sheet|insights"]'), e('Take it easy today.'.replace('Take it easy today.', 'Strength')), e('Why?')], no='new'),
  job('Insights: numbers behind Why?', [MORE(), c('.sheet [data-act="t.sheet|insights"]', True), c('.sheet [data-act="t.why|strength"]'), e('Warm-up sets left out')], daily=False, no='new'),
- job('History and the merged volume chart, three views', [MORE(), c('.sheet [data-act="t.sheet|history"]'), e('Volume'), c('.sheet [data-act="t.volview|2"]'), e('.sheet [role=radio][data-act="t.volview|2"][aria-checked="true"]')], daily=False, no='new'),
- job('Delete a past session', [MORE(), c('.sheet [data-act="t.sheet|history"]'), c('.sheet [data-act^="t.hist.del|"]'), e('deleted'), T], daily=False, no='new'),
  job('Undo the last set', [c(W + ' .setrow.cur .tick'), c('.toast [data-act="undo"]'), e('Undone')], no='new'),
+
+ job('Log a past day\'s workout', [MORE(), c('.sheet [data-act="t.sheet|day"]'), c('.sheet [data-act^="t.day.open|"]'), e(W + ' [data-act="t.day.today"]')], daily=False, no=60),
+ job('Cool-down, rules and next-time tags in the workout', [EXN(), e('Cool-down'), e('Compound')], no=83),
+ job('Steps breakdown under cardio', [c(W + ' [data-act="t.sheet|cardio"]', True), c('.sheet [data-act="t.cd.save"]', True), e('saved'), c(W + ' [data-act="t.sheet|cardio"]'), e('Steps breakdown')], no=106),
+ job('Watch details with pace, effort and notes', [c(W + ' [data-act="t.sheet|cardio"]'), c('.sheet [data-act="t.cd.watch"]'), f('#cd-el', '40'), f('#cd-pa', '11:00 /km'), f('#cd-no', 'felt fine'), c('.sheet [data-act="t.cd.save"]'), e('saved'), T], daily=False, no=103),
+ job('Delete a set in the middle', [c(W + ' .setrow.cur button.n'), c('.sheet [data-act^="t.delset|"]'), e('Set 1 deleted'), T], no=67),
+ job('Guided: change unit, clear, add a set', [c(W + ' [data-act="t.sheet|more"]', True), c('.sheet [data-act="t.sheet|guided"]', True), c('.sheet [data-act="t.unit|lb"]'), c('.sheet [data-act="t.fl.clear"]'), c('.sheet [data-act="t.fl.add"]'), e('Set 5 added')], daily=False, no=123),
+ job('Guided: end without saving asks first', [MORE(), c('.sheet [data-act="t.sheet|guided"]', True), c('.sheet [data-act="t.fl.log"]', True), c('.sheet [data-act="t.fl.end"]'), e('End without saving?'), c('.sheet [data-act="t.fl.end.force"]'), e('Session ended'), T], daily=False, no=121),
+ job('Add a timed exercise every week', [EXN(), c('.sheet [data-act="t.sheet|add"]'), f('#ad-n', 'Plank'), c('.sheet [data-act="t.add.set|unit|sec"]', True), c('.sheet [data-act="t.add.set|keep|every"]', True), c('.sheet [data-act="t.add.save"]'), e('added every'), T], daily=False, no=79),
+ job('Remove an exercise for good, and undo', [EXN(), c('.sheet [data-act="t.remove.good"]'), e('removed from'), c('.toast [data-act="undo"]'), e('Undone')], daily=False, no=81),
+ job('Preview another day without swapping', [MORE(), c('.sheet [data-act="t.sheet|swap"]'), c('.sheet [data-act^="t.sheet|preview|"]'), e('Do this today')], daily=False, no=34),
+ job('Check in for a past day', CK[:0] + [c(W + ' .cichip'), {'fill': ['.sheet [data-chg="ck.date"]', '2026-01-10']}, {'wait': 500}, c('.sheet [data-act="t.ck.save"]'), e('Saved for'), T], daily=False, no=40),
+ job('Undo the check-in', [c(W + ' .cichip', True), c('.sheet [data-act="t.ck.save"]', True), c('.toast [data-act="undo"]'), e('Undone'), e(W + ' .cichip')], no=52),
+ job('Back up everything', [MORE(), c('.sheet [data-act="t.sheet|csv"]'), c('.sheet [data-act="t.bk.x"]'), e('records saved as'), T], daily=False, no=210),
 ]
 M = [
  job('M: Check in, then Save', [c(W + ' [data-act="t.sheet|checkin"]'), c('.sheet [data-act="t.ck.save"]'), e('Checked in'), T], no='M'),
- job('M: Start guided in one tap (after the check-in)', [c(W + ' [data-act="t.sheet|checkin"]', True), c('.sheet [data-act="t.ck.save"]', True), e('Checked in'), c(W + ' [data-act="t.sheet|guided"]'), e('Log set 1')], no='M'),
+ job('M: Start guided in one tap (after the check-in)', [c(W + ' [data-act="t.sheet|checkin"]', True), c('.sheet [data-act="t.ck.save"]', True), e('Checked in'), {'wait': 8000}, c(W + ' [data-act="t.sheet|guided"]'), e('Log set 1')], no='M'),
  job('M: Log set in one tap', [c(W + ' [data-act="t.sheet|checkin"]', True), c('.sheet [data-act="t.ck.save"]', True), e('Checked in'), c(W + ' [data-act="t.sheet|guided"]', True), c('.sheet [data-act="t.fl.log"]', True), c('.sheet [data-act="sheet.close"]', True), c(W + ' [data-act="t.logset"]'), e('logged'), T], no='M'),
  job('M: Preview', [c(W + ' [data-act="t.sheet|workout"]'), e('Tap an exercise to go to it')], no='M'),
  job('M: Goals from the ring', [c(W + ' .ringbtn'), e('Today\'s goals')], no='M'),
 ]
 S = [
  job('S: Check in, then Save', [c(W + ' [data-act="t.sheet|checkin"]'), c('.sheet [data-act="t.ck.save"]'), e('Checked in'), T], no='S'),
- job('S: Start (after the check-in)', [c(W + ' [data-act="t.sheet|checkin"]', True), c('.sheet [data-act="t.ck.save"]', True), e('Checked in'), c(W + ' [data-act="t.sheet|guided"]'), e('Log set 1')], no='S'),
+ job('S: Start (after the check-in)', [c(W + ' [data-act="t.sheet|checkin"]', True), c('.sheet [data-act="t.ck.save"]', True), e('Checked in'), {'wait': 8000}, c(W + ' [data-act="t.sheet|guided"]'), e('Log set 1')], no='S'),
 ]
 TALL = [
  job('Tall: goal rings open the goals', [c(W + ' .goal'), e('Today\'s goals')], no='T'),

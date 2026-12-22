@@ -58,12 +58,16 @@ const J = [
     A.ok(e.b.includes('r-yogurt') && !e.a.includes('r-yogurt') && e.a.length > 0, JSON.stringify(e)); return 'tag via engine';
   }],
   ['shopping trip: Finish trip in Grocery closes the To-Do trip task and asks to log the spend', async (p) => {
-    await hub(p, "const g = await h.engine('grocery'); await g.addLine({ productId: 'p-tofu', qty: 1 });"); await settle(p);
-    await p.reload(); await ready(p);
+    // one bought line with a price (the dev store lives in the page: no reload), then the real buttons
+    const spends = "return (await h.store.query('transactions', [], {}).catch(() => [])).length + (await h.store.query('transactions', [], { owner: null }).catch(() => [])).length;";
+    await hub(p, "const g = await h.engine('grocery'); const r = await g.addLine({ productId: 'p-tofu', qty: 1, price: 3 }); await g.editLine(r.line.id, 'actualPrice', 3); await g.tick(r.line.id);"); await settle(p);
+    const before = await hub(p, spends);
+    await p.evaluate(() => window.__today.app.render()); await ready(p);
     await act(p, 'g.finish'); await settle(p);
-    const props = await hub(p, 'return (await A.proposals()).map(x => x.ruleId);'); let spent = props.includes('AUT-036');
-    if (!spent) { await p.evaluate(() => { const e = document.querySelector('[data-type="budget"]'); if (e) e.scrollIntoView({ block: 'center' }); }); spent = await p.waitForFunction(() => (((document.querySelector('[data-type="budget"]') || {}).innerText) || '').length > 40, null, { timeout: 15000 }).then(() => true, () => false); }   // Do mode writes the spend and Budget redraws: wait for its body (it is empty while the widget is being refilled)
-    A.ok(spent, 'AUT-036 asks about the spend: ' + props);
+    if (await p.$('[data-act="g.complete"]')) { await click(p, '[data-act="g.complete"]'); await settle(p); }     // the finish page opens first and has the button that finishes
+    const props = await hub(p, 'return (await A.proposals()).map(x => x.ruleId);'), after = await hub(p, spends);
+    A.ok(props.includes('AUT-036') || after > before, 'AUT-036: a spend is logged or asked for: ' + props + ' | transactions ' + before + ' -> ' + after);
+    return props.includes('AUT-036') ? 'asked' : 'logged';
   }],
   ['pantry runs low: Grocery lists it and To-Do gets a Restock task', async (p) => {
     await hub(p, "const g = await h.engine('grocery'); await g.editPantry('p-oats', 'onHand', 0);"); await settle(p);

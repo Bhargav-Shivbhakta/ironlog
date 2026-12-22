@@ -125,5 +125,8 @@ export function editCardio(rowId, doc, form) {
   const machine = String(form.machine || '').trim();
   if (!machine) return 'Machine name is required.';
   const next = entries.slice(); next[idx] = { ...e, machine, duration: parseFloat(form.duration) || null, speed: parseFloat(form.speed) || null, incline: parseFloat(form.incline) || null, notes: form.notes || '' };
+  // hand-typed watch fields: changed only when the form carries them
+  for (const k of ['distance', 'elevation', 'activeCal', 'totalCal', 'avgHr']) if (k in form) next[idx][k] = parseFloat(form[k]) || null;
+  for (const k of ['avgPace', 'effort']) if (k in form) next[idx][k] = String(form[k] ?? '').trim() || null;
   return { ops: [op('cardio', docId, doc.data, { date: doc.data.date || docId, entries: next })], toast: 'Cardio session updated' };
 }

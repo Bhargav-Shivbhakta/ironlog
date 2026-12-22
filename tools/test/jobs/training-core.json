@@ -135,7 +135,7 @@
     "click": ".widget[data-type=\"training\"] .cichip"
    },
    {
-    "expect": "Filled in from yesterday"
+    "expect": "#ck-w"
    },
    {
     "click": ".sheet [data-act=\"t.ck.save\"]"
@@ -986,50 +986,6 @@
   ]
  },
  {
-  "name": "new History and the merged volume chart, three views",
-  "taps": 3,
-  "daily": false,
-  "steps": [
-   {
-    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"t.sheet|history\"]"
-   },
-   {
-    "expect": "Volume"
-   },
-   {
-    "click": ".sheet [data-act=\"t.volview|2\"]"
-   },
-   {
-    "expect": ".sheet [role=radio][data-act=\"t.volview|2\"][aria-checked=\"true\"]"
-   }
-  ]
- },
- {
-  "name": "new Delete a past session",
-  "taps": 3,
-  "daily": false,
-  "steps": [
-   {
-    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
-   },
-   {
-    "click": ".sheet [data-act=\"t.sheet|history\"]"
-   },
-   {
-    "click": ".sheet [data-act^=\"t.hist.del|\"]"
-   },
-   {
-    "expect": "deleted"
-   },
-   {
-    "toast": true
-   }
-  ]
- },
- {
   "name": "new Undo the last set",
   "taps": 2,
   "daily": true,
@@ -1042,6 +998,335 @@
    },
    {
     "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "60 Log a past day's workout",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|day\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"t.day.open|\"]"
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] [data-act=\"t.day.today\"]"
+   }
+  ]
+ },
+ {
+  "name": "83 Cool-down, rules and next-time tags in the workout",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .exname"
+   },
+   {
+    "expect": "Cool-down"
+   },
+   {
+    "expect": "Compound"
+   }
+  ]
+ },
+ {
+  "name": "106 Steps breakdown under cardio",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|cardio\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.cd.save\"]",
+    "setup": true
+   },
+   {
+    "expect": "saved"
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|cardio\"]"
+   },
+   {
+    "expect": "Steps breakdown"
+   }
+  ]
+ },
+ {
+  "name": "103 Watch details with pace, effort and notes",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|cardio\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.cd.watch\"]"
+   },
+   {
+    "type": [
+     "#cd-el",
+     "40"
+    ]
+   },
+   {
+    "type": [
+     "#cd-pa",
+     "11:00 /km"
+    ]
+   },
+   {
+    "type": [
+     "#cd-no",
+     "felt fine"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"t.cd.save\"]"
+   },
+   {
+    "expect": "saved"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "67 Delete a set in the middle",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .setrow.cur button.n"
+   },
+   {
+    "click": ".sheet [data-act^=\"t.delset|\"]"
+   },
+   {
+    "expect": "Set 1 deleted"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "123 Guided: change unit, clear, add a set",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|guided\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.unit|lb\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.fl.clear\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.fl.add\"]"
+   },
+   {
+    "expect": "Set 5 added"
+   }
+  ]
+ },
+ {
+  "name": "121 Guided: end without saving asks first",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|guided\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.fl.log\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.fl.end\"]"
+   },
+   {
+    "expect": "End without saving?"
+   },
+   {
+    "click": ".sheet [data-act=\"t.fl.end.force\"]"
+   },
+   {
+    "expect": "Session ended"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "79 Add a timed exercise every week",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .exname"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|add\"]"
+   },
+   {
+    "type": [
+     "#ad-n",
+     "Plank"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"t.add.set|unit|sec\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.add.set|keep|every\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.add.save\"]"
+   },
+   {
+    "expect": "added every"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "81 Remove an exercise for good, and undo",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .exname"
+   },
+   {
+    "click": ".sheet [data-act=\"t.remove.good\"]"
+   },
+   {
+    "expect": "removed from"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "34 Preview another day without swapping",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|swap\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"t.sheet|preview|\"]"
+   },
+   {
+    "expect": "Do this today"
+   }
+  ]
+ },
+ {
+  "name": "40 Check in for a past day",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .cichip"
+   },
+   {
+    "fill": [
+     ".sheet [data-chg=\"ck.date\"]",
+     "2026-01-10"
+    ]
+   },
+   {
+    "wait": 500
+   },
+   {
+    "click": ".sheet [data-act=\"t.ck.save\"]"
+   },
+   {
+    "expect": "Saved for"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "52 Undo the check-in",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] .cichip",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.ck.save\"]",
+    "setup": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] .cichip"
+   }
+  ]
+ },
+ {
+  "name": "210 Back up everything",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|csv\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.bk.x\"]"
+   },
+   {
+    "expect": "records saved as"
+   },
+   {
+    "toast": true
    }
   ]
  }

@@ -3,9 +3,9 @@
 import { createStore } from '../../data/store/store.js';
 import { createMemoryServer, createMemoryBackend } from '../../data/store/memory-backend.js';
 
-export function createDevStore({ bus, uid = 'alex', hid = 'home', now = Date.now, permit = () => false } = {}) {
+export function createDevStore({ bus, uid = 'alex', hid = 'home', now = Date.now, permit = () => false, historyEntry } = {}) {
   const server = createMemoryServer({ clock: now }), backend = createMemoryBackend({ server, clock: now });
   let n = 0; const store = createStore({ backend, bus, ids: () => 'h' + (++n).toString(36) + Math.random().toString(36).slice(2, 5) });
-  store.plug({ session: () => ({ uid, hid }), permit });
+  store.plug({ session: () => ({ uid, hid }), permit, ...(historyEntry ? { historyEntry } : {}) });
   return { store, server, backend };
 }

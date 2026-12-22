@@ -7,6 +7,9 @@ export const PAGE_TITLES = { list: 'Shopping list', pantry: 'Pantry', prices: 'P
 export const PAGE_VIEWS = Object.keys(PAGE_TITLES);
 export const PAGE_ROUTES = Object.fromEntries(PAGE_VIEWS.map((n) => ['grocery-' + n, { door: 'grocery', title: PAGE_TITLES[n], needs: [] }]));
 export const routeOf = (view) => 'grocery-' + view;
+// laptop.js (701 px and wider) draws the page views itself: it claims them here, and the controller then does not open its own page
+let taker = null; export const setTaker = (f) => { taker = f; };
+export const takeOver = async (n, arg) => (taker ? taker(n, arg) : false);
 export const viewOf = (route) => { const r = String(route || '').replace(/^#?\/?/, '').split('?')[0]; const v = r.replace(/^grocery-/, ''); return /^grocery-/.test(r) && PAGE_VIEWS.includes(v) ? v : null; };
 
 export function openPage({ title = '', onClose = () => {}, host = document.body } = {}) {

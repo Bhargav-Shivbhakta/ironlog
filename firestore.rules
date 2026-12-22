@@ -78,7 +78,9 @@ service cloud.firestore {
     }
     // Diet's health documents live in the `goals` kind under fixed ids (setup: birth year, height, sex, start and goal weight, pace; pace: the faster-pace record; proposal: the 7-day weight figure; review H2). They are never reachable through a share level or a grant (even when `goals` itself is shared):
     // only the owner reads or writes them. The ONE exception is the allergy list, which a household partner may read (get only, never list) while the owner's own `share` field is true (see its own match below).
-    function dietPrivateDoc(kind, id) { return kind == 'goals' && id in ['allergies', 'prefs', 'habits', 'pin', 'menus', 'setup', 'pace', 'proposal']; }
+    function dietPrivateDoc(kind, id) { return kind == 'goals' && id in ['allergies', 'prefs', 'habits', 'pin', 'menus', 'setup', 'pace', 'proposal', 'original']; }
+    // Skin's photo-vault record (the locked key and salt) moved to the never-shared kind `skinVault`; the copy left at its old place is owner only too.
+    function privateDoc(kind, id) { return dietPrivateDoc(kind, id) || (kind == 'skinPlan' && id == 'vault'); }
     // Sign-in, device and personal-app settings: never visible to anyone else.
     function neverShareable(k) {
       return k in ['private', 'reminders', 'settings', 'layouts', 'photos',
@@ -336,11 +338,11 @@ service cloud.firestore {
     // Self first, so the share lookup is skipped when the reader or writer is the owner.
     match /users/{uid}/{kind}/{id} {
       allow read: if signedIn() && !specialKind(kind)
-        && (me() == uid || (!dietPrivateDoc(kind, id) && (partnerCan(uid, kind, ['view', 'edit']) || grantRead(uid, kind))));
+        && (me() == uid || (!privateDoc(kind, id) && (partnerCan(uid, kind, ['view', 'edit']) || grantRead(uid, kind))));
       allow create: if signedIn() && !specialKind(kind)
         && (shareableKind(kind) || neverShareable(kind))
         && newOwner() == uid && stampedNew() && smallDoc()
-        && (me() == uid || (!dietPrivateDoc(kind, id) && partnerCreateOk(kind) && canWrite(uid, kind) && partnerLoggedNew(uid, kind, id)))
+        && (me() == uid || (!privateDoc(kind, id) && partnerCreateOk(kind) && canWrite(uid, kind) && partnerLoggedNew(uid, kind, id)))
         && paidWriteOk(uid, kind);
       allow update: if signedIn() && !specialKind(kind)
         && (shareableKind(kind) || neverShareable(kind))
@@ -348,7 +350,7 @@ service cloud.firestore {
         && (stampedUpdate()                                            // normal update
             || (dayKind(kind) && stampedNew())                         // late create of a day record (offline)
             || (me() == uid && ownerFixedKind(kind) && stampedNew()))  // late create of an owner-only fixed doc
-        && (me() == uid || (!dietPrivateDoc(kind, id) && partnerUpdateOk(kind) && canWrite(uid, kind) && partnerLoggedUpdate(uid, kind, id)))
+        && (me() == uid || (!privateDoc(kind, id) && partnerUpdateOk(kind) && canWrite(uid, kind) && partnerLoggedUpdate(uid, kind, id)))
         && paidWriteOk(uid, kind);
       // Hard delete: the owner only (the app soft-deletes; the purge removes). A partner "delete" is a soft delete.
       allow delete: if signedIn() && me() == uid && !specialKind(kind);
@@ -368,17 +370,22 @@ service cloud.firestore {
         allow read: if isMember(hid);
         allow write: if false;
       }
+      // person colours, settings/colour-<uid>: your own always; the other person's only while their Today share gives edit (R-9)
+      function colourOk(kind, id) {
+        return kind != 'settings' || !id.matches('colour-.*') || id == 'colour-' + me()
+          || shareLevel(id.split('colour-')[1], 'dailyScores') == 'edit';
+      }
       match /{kind}/{id} {
         allow read: if isMember(hid) && householdKind(kind);
         allow create: if isMember(hid) && householdKind(kind)
           && newOwner() != 'MISSING' && householdOwnerOk(hid, newOwner())
-          && stampedNew() && smallDoc() && householdPaidOk(hid, kind);
+          && stampedNew() && smallDoc() && householdPaidOk(hid, kind) && colourOk(kind, id);
         allow update: if isMember(hid) && householdKind(kind)
           && oldOwner() != 'MISSING' && newOwner() == oldOwner() && householdOwnerOk(hid, oldOwner())
           && (stampedUpdate() || (householdDayKind(kind) && stampedNew()))
-          && smallDoc() && householdPaidOk(hid, kind);
+          && smallDoc() && householdPaidOk(hid, kind) && colourOk(kind, id);
         allow delete: if isMember(hid) && householdKind(kind)
-          && oldOwner() != 'MISSING' && householdOwnerOk(hid, oldOwner());
+          && oldOwner() != 'MISSING' && householdOwnerOk(hid, oldOwner()) && colourOk(kind, id);
       }
     }
 
@@ -438,6 +445,49 @@ service cloud.firestore {
           && oldOwner() == null && newOwner() == null && stampedUpdate() && smallDoc() && circlePaidOk(kind);
         // Hard delete: the circle owner only; everyone else soft-deletes (an update).
         allow delete: if circleOwner(cid) && circleKind(kind);
+      }
+    }
+
+    // ---------- Grocery helper links (kid-safe asks; a shopper's ticks and notes). No account: the 160-bit link id is the key (features/grocery/family-helper.js) ----------
+    // A member of the household makes, lists, stops and deletes links. Anyone holding a LIVE link may `get` that one document (never list) and create up to 30
+    // entries in its inbox (ids s00..s29, create only). A kid link can only ask; a shopper link can only tick the lines named on it and leave a note.
+    // Nothing else in the household (list, pantry, prices, Budget, people) is reachable through a link. Stopping is final; the end time can never be moved.
+    function groceryLink(lid) { return get(/databases/$(database)/documents/groceryLinks/$(lid)).data; }
+    function liveLink(l) { return l.revoked == false && l.expiresAt > request.time; }
+    match /groceryLinks/{lid} {
+      allow get: if liveLink(resource.data) || (signedIn() && isMember(resource.data.hid));
+      allow list: if signedIn() && isMember(resource.data.hid);
+      allow create: if signedIn() && lid.size() >= 32 && isMember(request.resource.data.get('hid', ''))
+        && request.resource.data.keys().hasOnly(['hid', 'kind', 'label', 'createdBy', 'createdAt', 'week', 'expiresAt', 'revoked', 'ids', 'items'])
+        && request.resource.data.createdBy == me() && request.resource.data.createdAt == request.time
+        && request.resource.data.revoked == false && request.resource.data.kind in ['kid', 'shopper']
+        && request.resource.data.label is string && request.resource.data.label.size() <= 40
+        && request.resource.data.week is int && request.resource.data.ids is list && request.resource.data.ids.size() <= 150
+        && request.resource.data.items is list && request.resource.data.items.size() <= 150
+        && (request.resource.data.kind == 'shopper' || (request.resource.data.ids.size() == 0 && request.resource.data.items.size() == 0))
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(request.resource.data.kind == 'kid' ? 31 : 2, 'd')
+        && (request.resource.data.kind == 'kid' || request.resource.data.expiresAt <= request.time + duration.value(25, 'h'))
+        && householdPaidOk(request.resource.data.hid, 'shopLines');
+      allow update: if signedIn() && isMember(resource.data.hid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['revoked'])
+        && request.resource.data.revoked == true;
+      allow delete: if signedIn() && isMember(resource.data.hid);
+
+      match /inbox/{slot} {
+        allow read, delete: if signedIn() && isMember(groceryLink(lid).hid);
+        allow create: if slot.matches('^s[0-2][0-9]$') && liveLink(groceryLink(lid))
+          && request.resource.data.at == request.time
+          && ((groceryLink(lid).kind == 'kid' && request.resource.data.get('type', '') == 'ask'
+               && request.resource.data.keys().hasOnly(['type', 'text', 'qty', 'at'])
+               && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 60
+               && request.resource.data.qty is int && request.resource.data.qty >= 1 && request.resource.data.qty <= 20)
+           || (groceryLink(lid).kind == 'shopper' && request.resource.data.get('type', '') == 'tick'
+               && request.resource.data.keys().hasOnly(['type', 'itemId', 'at'])
+               && request.resource.data.itemId in groceryLink(lid).ids)
+           || (groceryLink(lid).kind == 'shopper' && request.resource.data.get('type', '') == 'note'
+               && request.resource.data.keys().hasOnly(['type', 'text', 'at'])
+               && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 120));
       }
     }
 

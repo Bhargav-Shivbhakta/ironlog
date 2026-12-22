@@ -1,10 +1,339 @@
 [
- {"name":"edit: remove a widget, toast with Undo, Undo, Done","steps":[{"click":"[data-act=\"nav|settings\"]:visible"},{"click":".row[data-act=\"you.edit\"]"},{"click":".wbadge.rm"},{"expect":"Widget removed"},{"toast":true},{"click":".toast [data-act=\"undo\"]"},{"click":"[data-act=\"lay.done\"]:visible"}]},
- {"name":"edit: add Photos from the gallery, toast with Undo, Undo","steps":[{"click":"[data-act=\"nav|settings\"]:visible"},{"click":".row[data-act=\"you.edit\"]"},{"click":"[data-act=\"lay.add\"]:visible"},{"expect":"Widgets by app"},{"click":".sheet [data-act=\"gal.pick|photos\"]"},{"click":".sheet [data-act=\"gal.add\"]"},{"expect":"widget added"},{"toast":true},{"click":".toast [data-act=\"undo\"]"},{"click":"[data-act=\"lay.done\"]:visible"}]},
- {"name":"edit: widget sheet, Make it a stack, toast clear of the sheet buttons","steps":[{"click":"[data-act=\"nav|settings\"]:visible"},{"click":".row[data-act=\"you.edit\"]"},{"click":".wedit"},{"expect":"Move earlier"},{"click":".sheet [data-act=\"lay.stack\"]"},{"expect":"Stacks arrive"},{"toast":true},{"click":".sheet [aria-label=Close]"},{"click":"[data-act=\"lay.done\"]:visible"}]},
- {"name":"quick add: type, destination follows the rules, Add","steps":[{"click":"[data-act=\"quick.open\"]:visible"},{"fill":["#qa","buy milk"]},{"expect":".chip[aria-checked=\"true\"]"},{"click":".sheet [data-act=\"quick.add\"]"},{"expect":"Not saved yet: Grocery"},{"toast":true}]},
- {"name":"navigate: Apps, open Training, back to Today","steps":[{"click":"[data-act=\"nav|apps\"]:visible"},{"expect":".apps-card"},{"click":".appbtn[data-act=\"open|training\"]"},{"expect":"built in a later stage"},{"click":"[data-act=\"nav|today\"]:visible"},{"expect":"Good "}]},
- {"name":"search finds an app","steps":[{"click":"[data-act=\"nav|search\"]:visible"},{"fill":["#search-q","diet"]},{"expect":"#search-out .row-title"},{"click":"[data-act=\"nav|today\"]:visible"}]},
- {"name":"settings: Banner row opens the banner options","steps":[{"click":"[data-act=\"nav|settings\"]:visible"},{"expect":"Sharing"},{"click":".row[data-act=\"banner.menu\"]"},{"expect":"Long scroll"},{"click":".sheet [aria-label=Close]"},{"click":"[data-act=\"nav|today\"]:visible"}]},
- {"name":"banner options sheet opens from Settings","steps":[{"click":"[data-act=\"nav|settings\"]:visible"},{"click":".row[data-act=\"banner.menu\"]"},{"expect":"Long scroll"},{"click":".sheet [aria-label=Close]"},{"click":"[data-act=\"nav|today\"]:visible"}]}
+ {
+  "name": "add a widget: Edit, Add, plus (3 taps), toast with Undo",
+  "taps": 3,
+  "steps": [
+   {
+    "click": "[data-act=\"nav|today\"]:visible",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"lay.edit\"]:visible"
+   },
+   {
+    "click": "[data-act=\"lay.add\"]:visible"
+   },
+   {
+    "expect": "Widgets by app"
+   },
+   {
+    "click": ".sheet [data-act=\"gal.quick|photos\"]"
+   },
+   {
+    "expect": "widget added"
+   },
+   {
+    "toast": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]",
+    "undo": true
+   }
+  ]
+ },
+ {
+  "name": "add a widget at another size: the preview does not cover its button",
+  "taps": 5,
+  "once": true,
+  "steps": [
+   {
+    "click": "[data-act=\"nav|today\"]:visible",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"lay.edit\"]:visible"
+   },
+   {
+    "click": "[data-act=\"lay.add\"]:visible"
+   },
+   {
+    "click": ".sheet [data-act=\"gal.pick|photos\"]"
+   },
+   {
+    "expect": ".gal-prev .widget"
+   },
+   {
+    "click": ".sheet [data-act=\"gal.size|S\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"gal.add\"]"
+   },
+   {
+    "expect": "widget added"
+   }
+  ]
+ },
+ {
+  "name": "remove a widget, toast with Undo, Undo",
+  "taps": 2,
+  "steps": [
+   {
+    "click": "[data-act=\"nav|today\"]:visible",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"lay.edit\"]:visible"
+   },
+   {
+    "click": ".wbadge.rm"
+   },
+   {
+    "expect": "Widget removed"
+   },
+   {
+    "toast": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]",
+    "undo": true
+   }
+  ]
+ },
+ {
+  "name": "resize a widget from its sheet",
+  "taps": 3,
+  "steps": [
+   {
+    "click": "[data-act=\"nav|today\"]:visible",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"lay.edit\"]:visible"
+   },
+   {
+    "click": ".wedit"
+   },
+   {
+    "expect": "Move earlier"
+   },
+   {
+    "click": ".sheet [data-act=\"lay.wsize|L\"]"
+   },
+   {
+    "click": ".sheet [aria-label=Close]",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"lay.done\"]:visible",
+    "setup": true
+   }
+  ]
+ },
+ {
+  "name": "quick add a shopping line: Add, type, Add",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": "[data-act=\"nav|today\"]:visible",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"quick.open\"]:visible"
+   },
+   {
+    "fill": [
+     "#qa",
+     "buy lemons"
+    ]
+   },
+   {
+    "expect": ".chip[aria-checked=\"true\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"quick.add\"]"
+   },
+   {
+    "expect": "Lemons added to Grocery"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "quick add a task",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": "[data-act=\"nav|today\"]:visible",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"quick.open\"]:visible"
+   },
+   {
+    "fill": [
+     "#qa",
+     "Post the parcel"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"quick.add\"]"
+   },
+   {
+    "expect": "added to To-Do"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Apps: open Training, back to Today",
+  "taps": 3,
+  "steps": [
+   {
+    "click": "[data-act=\"nav|today\"]:visible",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"nav|apps\"]:visible"
+   },
+   {
+    "expect": ".apps-card"
+   },
+   {
+    "click": ".appbtn[data-act=\"open|training\"]"
+   },
+   {
+    "expect": "Back to Today"
+   },
+   {
+    "click": "[data-act=\"nav|today\"]:visible"
+   },
+   {
+    "expect": "Good "
+   }
+  ]
+ },
+ {
+  "name": "search finds what is inside an app (milk)",
+  "taps": 1,
+  "steps": [
+   {
+    "click": "[data-act=\"nav|today\"]:visible",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"nav|search\"]:visible"
+   },
+   {
+    "fill": [
+     "#search-q",
+     "milk"
+    ]
+   },
+   {
+    "expect": "#search-out .row-sub:has-text(\"Product\")"
+   }
+  ]
+ },
+ {
+  "name": "search finds an app by name",
+  "taps": 1,
+  "steps": [
+   {
+    "click": "[data-act=\"nav|today\"]:visible",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"nav|search\"]:visible"
+   },
+   {
+    "fill": [
+     "#search-q",
+     "diet"
+    ]
+   },
+   {
+    "expect": "#search-out .row-title"
+   }
+  ]
+ },
+ {
+  "name": "banner options from Today",
+  "taps": 1,
+  "steps": [
+   {
+    "click": "[data-act=\"nav|today\"]:visible",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"banner.menu\"]:visible"
+   },
+   {
+    "expect": "Long scroll"
+   },
+   {
+    "expect": "Replay the banner animation"
+   },
+   {
+    "click": ".sheet [aria-label=Close]",
+    "setup": true
+   }
+  ]
+ },
+ {
+  "name": "banner replay",
+  "taps": 2,
+  "steps": [
+   {
+    "click": "[data-act=\"nav|today\"]:visible",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"banner.menu\"]:visible"
+   },
+   {
+    "click": ".sheet [data-act=\"ban.replay\"]"
+   }
+  ]
+ },
+ {
+  "name": "weather sheet from Today",
+  "taps": 1,
+  "steps": [
+   {
+    "click": "[data-act=\"nav|today\"]:visible",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"weather.open\"]:visible"
+   },
+   {
+    "expect": "Show weather on Today"
+   },
+   {
+    "expect": "Add a second city"
+   }
+  ]
+ },
+ {
+  "name": "settings: Banner row opens the banner options",
+  "taps": 2,
+  "steps": [
+   {
+    "click": "[data-act=\"nav|today\"]:visible",
+    "setup": true
+   },
+   {
+    "click": "[data-act=\"nav|settings\"]:visible"
+   },
+   {
+    "expect": "Sharing"
+   },
+   {
+    "click": ".row[data-act=\"banner.menu\"]"
+   },
+   {
+    "expect": "Long scroll"
+   },
+   {
+    "click": ".sheet [aria-label=Close]",
+    "setup": true
+   }
+  ]
+ }
 ]

@@ -16,7 +16,8 @@ import { GROCERY, insightData } from '../../engines/grocery/insights.js';
 import { CARD_SHEETS } from './card-actions.js';
 import { setCycleLength } from '../../engines/grocery/cycle.js';
 import { savePeek } from './peek.js';
-import { openPage, PAGE_VIEWS, routeOf, viewOf } from './pages.js';
+import { openPage, PAGE_VIEWS, routeOf, viewOf, takeOver } from './pages.js';
+import PLUGINS from './g10-index.js';
 
 const SHEETS = { list: A.listSheet, item: A.itemSheet, add: A.addSheet, pantry: A.pantrySheet, finish: A.finishSheet, scan: B.scanSheet, receipt: B.receiptSheet, ai: B.aiSheet, prices: B.pricesSheet, more: B.moreSheet, settings: B.settingsSheet, history: B.historySheet, insights: B.insightsSheet, warn: B.warnSheet, starter: B.starterSheet, helper: B.helperSheet, cook: B.cookSheet, weight: B.weightSheet, subs: B.subsSheet, offers: B.offersSheet, photo: B.photoSheet, products: PC.productsSheet, product: PC.productSheet };
 const DETENT = { products: 'large', product: 'large', list: 'large', pantry: 'large', finish: 'large', settings: 'large', history: 'large', insights: 'large', offers: 'large', photo: 'large', subs: 'large', starter: 'large', cook: 'large', add: 'large' };
@@ -25,6 +26,7 @@ const num = (v) => parseFloat(String(v).replace(',', '.'));
 
 // deps: {model, cook (createCook), registry, today, people?}
 export function installController({ model: m, cook, registry, today, onAction = null, look = () => document.documentElement.dataset.look || 'precision', env = {}, router = null, uid = null }) {
+  if (cook && cook.diet && m.ports && !m.ports.diet) m.ports.diet = cook.diet;   // meals for the smart list come from the same Diet port Cook reads
   const keep = (type, size, body) => { try { const u = typeof uid === 'function' ? uid() : uid; savePeek(type, u, size, look(), body); } catch { /* no cache */ } return body; };
   let forcePage = false, leaving = false, routing = false, handle = null, name = null, X = {}, C = null, loaded = false, stopCam = null, rec = null;
   const reload = async () => { await m.load(); setCurrency(m.D.s.currency); C = cook ? await cook.model() : null; loaded = true; };
@@ -36,7 +38,7 @@ export function installController({ model: m, cook, registry, today, onAction = 
       if (el.dataset.type === 'grocery') body.innerHTML = keep('grocery', size, groceryBody(m.D, size, m.ui)); else if (C && C.people.some((p) => p.has)) body.innerHTML = keep('cook', size, cookBody(C, size)); }
     fit(); redrawSheet();
   }
-  const say = (r) => { if (!r || !r.msg) return; const show = () => { toast({ message: r.msg, action: r.noUndo ? null : { label: 'Undo', run: async () => { const u = await m.A.undoLast(); await refresh(); toast({ message: u.msg }); placeToast(); } } }); placeToast(); };
+  const say = (r) => { if (!r || !r.msg) return; const show = () => { toast({ message: r.msg, action: r.noUndo || (r.external && !r.undo) ? null : { label: 'Undo', run: async () => { const u = r.external ? (await r.undo(), { msg: 'Undone' }) : await m.A.undoLast(); await refresh(); toast({ message: u.msg }); placeToast(); } } }); placeToast(); };
     const t0 = performance.now(), wait = () => (document.querySelector('.sheet.is-leaving') && performance.now() - t0 < 700 ? requestAnimationFrame(wait) : show()); wait(); };
   const done = async (r) => { if (r && r.warn) { X.warn = { check: r.warn, product: r.product }; await show('warn'); return; } if (r && r.error) { await refresh(); toast({ message: r.error, kind: 'error' }); placeToast(); return; }
     if (r && r.sheet) await show(r.sheet); await refresh(); say(r); };
@@ -58,11 +60,13 @@ export function installController({ model: m, cook, registry, today, onAction = 
     if (n === 'offers') { m.ui.offers = null; }
     if (n === 'photo') { X.busy = false; }
     if (n === 'product') X.pid = arg || 'new';
+    for (const p of PLUGINS) if (p.prep && p.prep[n]) await p.prep[n](m, X, arg, { cook });
     if (n === 'history') X.hfilter = '';
   }
   const setHead = (h3, c) => { h3.innerHTML = esc(c.t) + (c.sub ? `<span class="sub">${esc(c.sub)}</span>` : ''); };
   const stopAll = () => { if (stopCam) { stopCam(); stopCam = null; } if (rec) { try { rec.stop(); } catch { /* done */ } rec = null; } };
   async function show(n, arg) {
+    if (await takeOver(n, arg)) { closeSheet(); return; }   // laptop: laptop.js draws this page
     if (name === 'scan' && n !== 'scan') stopAll();
     await prep(n, arg); name = n; const c = SHEETS[n](m, X);
     const asPage = PAGE_VIEWS.includes(n) && (forcePage || (typeof window !== 'undefined' && window.innerWidth > 700));   // laptop and tablet: the app views are pages; a phone keeps the sheets
@@ -93,6 +97,11 @@ export function installController({ model: m, cook, registry, today, onAction = 
 
   // ---------- actions ----------
   const G = m.A, R = (p) => p.then(done);
+  // Grocery 10 areas plug in from g10-index.js (G10-API.md "Adding your own screens")
+  const api = { m, cook, get X() { return X; }, show: (n, a) => show(n, a), done: (r) => done(r), refresh: () => refresh(), close: () => closeSheet(), redraw: () => redrawSheet(), onChange: (e) => onChange(e), onInput: (e) => onInput(e), prep: (n, a) => prep(n, a), view: (n) => (SHEETS[n] ? SHEETS[n](m, X) : null) };
+  const changes = {};
+  m.moreRows = PLUGINS.flatMap((p) => p.more || []);   // the More rows of every area, on the phone sheet and the laptop menu
+  for (const p of PLUGINS) { Object.assign(SHEETS, p.sheets || {}); for (const n of p.large || []) DETENT[n] = 'large'; if (p.changes) Object.assign(changes, p.changes(api)); }
   const act = {
     // grocery
     'g.tick': (id) => R(G.tick(id)), 'g.cat': (c) => R(G.cat(c)), 'g.wk': (w) => R(G.wk(w)), 'g.plan': () => R(G.plan()),
@@ -149,6 +158,7 @@ export function installController({ model: m, cook, registry, today, onAction = 
     'c.saveweight': async () => { const p = C.pot, v = (document.getElementById('cw') || {}).value, inPot = !!(document.getElementById('cw-pot') || {}).checked, r = await cook.weight(v, inPot, p.emptyG, p.id);
       if (r.error) { toast({ message: r.error, kind: 'error' }); placeToast(); return; } closeSheet(); await done({ msg: 'Cooked weight saved: ' + Math.round(r.grams).toLocaleString('en-US') + ' g', noUndo: true }); },
   };
+  for (const p of PLUGINS) if (p.actions) Object.assign(act, p.actions(api));
   const closeSheetSoft = () => { if (name === 'warn') closeSheet(); };
   function redrawSheetForce(n) { if (handle && name === n) { const c = SHEETS[n](m, X); handle.body.innerHTML = c.b; let f = handle.el.querySelector('.sheet-foot'); if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove(); setHead(handle.el.querySelector('h3'), c); } }
   function download(file, text, type) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([text], { type })); a.href = u; a.download = file; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
@@ -174,6 +184,7 @@ export function installController({ model: m, cook, registry, today, onAction = 
     const h = { 'g.onhand': () => G.pantryNumber(a, v), 'g.exp': () => G.setExp(a, v), 'g.loc': () => G.setLoc(a, v), 'g.rq': () => G.rollSet(a, 'q', Math.max(0, num(v) || 0)), 'g.rto': async () => { G.rollSet(a, 'to', v); redrawSheet(); }, 'g.scanstore': () => { X.scanStore = v; },
       'g.svc': async () => { await G.toggle(a, v); await refresh(); }, 'g.mode': async () => { await G.mode(a, v); await refresh(); }, 'g.budget': () => G.setBudget(v), 'g.cyclen': async () => { await m.g.saveSettings({ cycleLength: +v }); setCycleLength(+v); m.ui.wk = null; },
       'g.currency': async () => { await m.g.saveSettings({ currency: String(v).slice(0, 4) || '$' }); }, 'g.start': () => G.setStart(v), 'g.rc': () => { m.ui.receipt.plan.rows[+a].include = v; }, 'g.pp': () => { m.ui.photo.rows[+a].include = v; }, 'g.ail': () => { v ? X.skip.delete(+a) : X.skip.add(+a); } };
+    if (changes[k]) { const r = await changes[k](a, v); if (r && (r.msg || r.error)) await done(r); return; }
     if (h[k]) { const r = await h[k](); if (r && (r.msg || r.error)) await done(r); else if (['g.svc', 'g.mode', 'g.budget', 'g.cyclen', 'g.currency', 'g.start'].includes(k)) { await refresh(); } } }
   async function receiptFile(file) { if (!file) return; X.busy = true; redrawSheetForce('receipt'); let r; try { r = await G.readReceipt(await shrinkImage(file)); } catch { r = { error: { ok: false, message: 'Could not open that photo.', fallback: 'retry' } }; m.ui.receipt = r; } X.busy = false; await show('receipt'); }
   async function photoFile(file) { if (!file) return; X.busy = true; redrawSheetForce('photo'); try { await G.readPantryPhoto(await shrinkImage(file)); } catch { m.ui.photo = { error: { ok: false, message: 'Could not open that photo.', fallback: 'retry' } }; } X.busy = false; await show('photo'); }

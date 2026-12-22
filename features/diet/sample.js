@@ -54,6 +54,7 @@ export const GROCERY = () => ({
   inventory: { 'p-milk': { onHand: 600, status: '25' }, 'p-tofu': { onHand: 0, status: 'finished' }, 'p-oats': { onHand: 1200, status: 'full' }, 'p-rice': { onHand: 1800, status: '25' }, 'p-pb': { onHand: 340, status: 'full' }, 'p-yogurt': { onHand: 510, status: 'half' }, 'p-whey': { onHand: 600, status: 'half' }, 'p-eggs': { onHand: 8, status: '75' } },
   stockLog: [], weeks: { w1: { items: [] } }, activeWeek: 'w1',
 });
+// A made-up person for the dev page and tests (round numbers, nobody real). Allowlisted by name in tools/check/rc-config.json.
 export const PROFILE = { name: 'Alex', sex: 'male', birthYear: 1996, heightCm: 175, weightKg: 80 };
 // Stubs for the paid or server parts (docs: needs-paid list in the README): a barcode table, a label reader, and an AI estimate. Each returns the same shape a real service will.
 export const BARCODES = { '5012345678900': { name: 'Oat drink, barista', source: 'label', unit: 'ml', basis: 100, calories: 59, protein: 1, carbs: 6.8, fat: 3, sugar: 3.3, satFat: 0.3, fiber: 0.8, sodium: 40, calcium: 120, potassium: 130, vitaminD: 1.1, allergens: ['wheat'], mayContain: ['soy'], defaultQty: 250, price: 0.15, via: 'Barcode 5 012345 678900 · Open Food Facts (stub)' } };

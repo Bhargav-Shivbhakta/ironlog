@@ -6,10 +6,9 @@ import { KINDS } from '../today/catalog.js';
 
 // which feature file draws which kinds, and the CSS it needs (paths from the site root)
 export const APP_OF = { training: 'training', diet: 'diet', water: 'water', grocery: 'grocery', cook: 'grocery', budget: 'budget', chores: 'chores', todo: 'todo', upnext: 'todo', schedule: 'schedule', calendar: 'calendar', skin: 'skin', pledge: 'pledge', notes: 'notes', clock: 'clock' };
-export const CSS = { training: ['training-widget', 'training-wide', 'training', 'insights'], diet: ['diet-widget', 'diet-wide', 'diet', 'extra'], water: ['water-widget', 'water'], grocery: ['grocery', 'shared', 'cook'], budget: ['budget'], chores: ['chores-widget', 'chores'], todo: ['todo'], schedule: ['schedule'], calendar: ['calendar'], skin: ['skin-widget', 'skin-wide', 'skin', 'skin-app'], pledge: ['pledge'], notes: ['notes'], clock: ['clock'] };
+export const CSS = { training: ['training-widget', 'training-wide', 'training', 'insights', 'pages'], diet: ['diet-widget', 'diet-wide', 'diet', 'extra'], water: ['water-widget', 'water'], grocery: ['grocery', 'shared', 'cook'], budget: ['budget'], chores: ['chores-widget', 'chores'], todo: ['todo'], schedule: ['schedule'], calendar: ['calendar'], skin: ['skin-widget', 'skin-wide', 'skin', 'skin-app', 'skin-progress', 'skin-lap'], pledge: ['pledge'], notes: ['notes'], clock: ['clock'] };
 
-const rows = (n) => Array.from({ length: n }, (_, i) => `<div class="wrow h${100 + i * 30}"><span class="t">Sample row ${i + 1}</span><span class="tm">—</span></div>`).join('');
-const stand = (line) => (size) => (size === 'S' ? `<p class="widget-big">—</p><p class="widget-sub">${line}</p>` : `<p class="widget-sub">${line}</p>${rows(size === 'M' ? 2 : 5)}`);
+const stand = (line) => (size) => (size === 'S' ? `<p class="widget-big">—</p><p class="widget-sub">${line}</p>` : `<p class="widget-sub">${line}</p><p class="wsub">Nothing to show yet.</p>`);
 
 // loaders: app -> async (hub, registry, ctx) that calls the app's register with the hub's engine
 export const LOADERS = {
@@ -17,7 +16,7 @@ export const LOADERS = {
     const [{ registerTraining }, { createModel }, { baseProfile }] = await Promise.all([import('../training/register.js'), import('../training/model.js'), import('../training/profile.js')]);
     const engine = await h.engine('training'), profile = baseProfile(h.today());
     const model = createModel({ engine, store: h.store, today: h.today, now: h.now, kv: h.kv, profile, units: {}, profileId: h.me(), diet: h.shims.trainingDiet, partnerStreak: async () => null, ...h.ports.training, circles: h.circles() });
-    return registerTraining({ model, registry, who: c.who(), engine, today: h.today });
+    return registerTraining({ model, registry, who: c.who(), engine, today: h.today, dietEngine: () => h.engine('diet') });
   },
   async diet(h, registry, c) { const { registerDiet } = await import('../diet/register.js'); return registerDiet({ router: c.router, registry, bus: h.bus, today: h.today, kv: h.kv, engine: await h.engine('diet'), grocery: { read: h.shims.dietInventory().read, write: h.shims.dietInventory().write }, ports: h.shims.dietPorts(), transport: c.transport, look: c.look }); },
   async water(h, registry, c) { const { registerWater } = await import('../water/register.js'); return registerWater({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('water'), call: c.call, look: c.look, notify: h.notifier('water') }); },
@@ -33,7 +32,7 @@ export const LOADERS = {
   async budget(h, registry, c) { const { registerBudget } = await import('../budget/register.js'); const t = await h.adapter('todo'); return registerBudget({ registry, bus: h.bus, today: h.today, engine: await h.engine('budget'), members: () => h.people().map((id) => ({ uid: id, displayName: h.nameOf(id) })), call: c.call, addTask: (x) => t.add(x), storage: h.storage, look: c.look }); },
   async chores(h, registry, c) { const { registerChores } = await import('../chores/register.js'); const g = h.shims.chores().grocery; return registerChores({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('chores'), who: h.me, people: h.people, nameOf: h.nameOf, grocery: g, schedule: { freeSlots: h.shims.chores().freeSlots }, router: c.router, look: c.look }); },
   async todo(h, registry, c) { const { registerTodo } = await import('../todo/register.js'); return registerTodo({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('todo'), store: h.store, sources: undefined, call: c.call, router: c.router, look: c.look }); },
-  async calendar(h, registry, c) { const { registerCalendar } = await import('../calendar/register.js'); return registerCalendar({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('calendar'), call: c.call, onOpen: () => {} }); },
+  async calendar(h, registry, c) { const { registerCalendar } = await import('../calendar/register.js'); return registerCalendar({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('calendar'), call: c.call, onOpen: (app, ref) => { if (c.router) c.router.go(app, ref ? { id: ref } : undefined); } }); },   // "Open in To-Do / Chores"
   async skin(h, registry, c) { const { registerSkin } = await import('../skin/register.js'); return registerSkin({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('skin'), look: c.look }); },
   async pledge(h, registry, c) { const { registerPledge } = await import('../pledge/register.js'); return registerPledge({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('pledge'), people: () => h.people().map((uid) => ({ uid, name: h.nameOf(uid) })), me: h.me, automations: h.automations || null, store: h.store, look: c.look }); },
   async notes(h, registry, c) { const { registerNotes } = await import('../notes/register.js'); return registerNotes({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('notes'), look: c.look }); },

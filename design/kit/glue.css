@@ -80,4 +80,4 @@ html[data-sheet="side"] .toast-layer{inset-inline-end:calc(var(--layout-sheet-si
 button.row{width:100%;text-align:start;background:none;border:0;font:inherit;cursor:pointer}
 .stack{display:grid;gap:var(--space-3);flex:1;min-width:180px}
 /* a state in a Medium or smaller widget drops its icon so the text and button fit */
-@container (max-height:10em){.wstate>.icon{display:none}}
+@container (max-height:10em){.wstate>.icon{display:none}.wstate{gap:var(--space-1)}}   /* a short card (M at 820): title, line and button fit with no pixel to spare */

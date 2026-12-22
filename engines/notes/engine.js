@@ -51,7 +51,9 @@ export function createNotes(d) {
     S.recs = new Map(); const all = await Promise.all(spaces.flatMap((sp) => [tryQ(sp, []).then((a) => [sp, a]), tryQ(sp, gone, { includeDeleted: true }).then((a) => [sp, a.filter((r) => msOf(r.updatedAt) >= cutoff())])]));
     for (const [sp, a] of all) for (const r of a) take(sp, r);
     const set = await store.get({ kind: 'settings', id: 'notes' }).catch(() => null), vault = await store.get({ kind: 'settings', id: 'notesVault' }).catch(() => null);
-    S.settings = { ...DEFAULTS, ...(set || {}) }; S.vault = vault && vault.ver ? vault : null; if ([...S.recs.values()].some((r) => r.autoSort && !r.deleted)) await SEC.get(); reindex(); rebuildSearch(); S.loaded = true; return S;
+    // "Switch person" is turned on for the whole household (CEO 2026-12-21), so it lives in the household's settings
+    const hs = d.hasHousehold && !d.hasHousehold() ? null : await store.get({ kind: 'settings', id: 'notesHousehold', owner: null }).catch(() => null);
+    S.settings = { ...DEFAULTS, ...(set || {}), switchPerson: !!(hs && hs.switchPerson) }; S.vault = vault && vault.ver ? vault : null; if ([...S.recs.values()].some((r) => r.autoSort && !r.deleted)) await SEC.get(); reindex(); rebuildSearch(); S.loaded = true; return S;
   }
   // keep the copy fresh when another device changes a record (the store says which)
   function watch(cb) {

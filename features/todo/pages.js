@@ -7,7 +7,8 @@ const TITLES = { search: 'Search To-Do', board: 'Board and urgency', insights: '
 // route names the shell adds to its table (core/router/routes.js): door 'todo', no needs
 export const PAGE_ROUTES = Object.fromEntries(PAGE_VIEWS.map((n) => ['todo-' + n, { door: 'todo', title: TITLES[n], needs: [] }]));
 export const routeOf = (view) => 'todo-' + view;
-export const viewOf = (route) => { const v = String(route || '').replace(/^#?\/?/, '').split('?')[0].replace(/^todo-/, ''); return PAGE_VIEWS.includes(v) ? v : null; };
+// only To-Do's own addresses: a bare 'settings' or 'search' is the shell's screen, not To-Do's
+export const viewOf = (route) => { const r = String(route || '').replace(/^#?\/?/, '').split('?')[0], v = r.replace(/^todo-/, ''); return r.startsWith('todo-') && PAGE_VIEWS.includes(v) ? v : null; };
 
 export function openPage({ title = '', onClose = () => {}, host = document.body } = {}) {
   const el = document.createElement('section'); el.className = 't-page'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'To-Do');

@@ -1,7 +1,8 @@
 // The widget's sheets, from the approved mockup (design/widgets/skin.html): step, routine (any of the last 7 days), tonight's check-in, weekly check-in, products.
 // Each returns {t: title, sub, b: body html, f: footer html}. Same words and controls as the mockup; the data is the model's.
 import { ic, esc, btn, tk, seg, stepper, mmss, plural } from './html.js';
-import { stepRow, feelSeg, reactChips, weeklyMoment, map28, prodLine } from './widget-views.js';
+import { stepRow, feelSeg, reactChips, weeklyMoment, prodLine } from './widget-views.js';
+import { map56 } from './progress-views.js';
 import { longDate, dayWord } from './model.js';
 
 const FREQ = { daily: 'Every day', alt: 'Alternate nights', every: 'Every few days', weekdays: 'Some days a week', cycle: 'A repeating cycle', dates: 'On set dates' };
@@ -15,13 +16,16 @@ export function step(m, D) {
     f: x.due ? (on ? `<button type="button" class="btn btn--neutral btn--block" data-act="k.tick|${esc(x.id)}~0">${ic('check', 'icon--s')}<span>Done · tap to untick</span></button>` : `<button type="button" class="btn btn--primary btn--block" data-act="k.tick|${esc(x.id)}~0">${ic('check', 'icon--s')}<span>Mark done</span></button>`) : `<p class="prose-2">Not due today. ${esc(x.note || '')}.</p>` };
 }
 export function routine(m) {
-  const S = m.S, off = S.off, day = S.days[off] || S.days[0], sec = day.sections.find((s) => s.key === S.rsec) || day.sections[0]; if (!sec) return { t: 'Routine', b: '<p class="prose">No routine yet.</p>' };
-  const r = m.req(sec), dn = m.doneN(sec), due = sec.steps.filter((x) => x.due), all = due.length && due.every((x) => x.done), date = m.dateOf(off), c = day.completion, comp = c.total > 0 && c.done === c.total;
+  const S = m.S, off = S.off, day = S.days[off] || S.days[0], sec = day.sections.find((s) => s.key === S.rsec) || day.sections[0], date = m.dateOf(off), c = day.completion, comp = c.total > 0 && c.done === c.total;
+  // any date: the arrows, the date field, and Today to come back (the live day picker)
+  const nav = `<div class="daynav"><button type="button" class="icon-btn icon-btn--tinted" data-act="k.day|-1" aria-label="Previous day">${ic('chevron-left')}</button><div class="dn-t"><b>${dayWord(date)}</b><small>${esc(longDate(date).replace(/^\w+ /, ''))}${comp ? ' · complete' : ''}</small></div><button type="button" class="icon-btn icon-btn--tinted" data-act="k.day|1" aria-label="Next day">${ic('chevron-right')}</button></div>` +
+    `<div class="sk-jump"><label for="sk-day">Go to date</label><input class="input" type="date" id="sk-day" value="${date}" data-chg="goto">${off !== 0 ? '<button type="button" class="btn btn--secondary btn--s" data-act="k.day|0">Today</button>' : ''}</div>`;
+  if (!sec) return { t: 'Routine', sub: longDate(date), b: nav + '<p class="prose">Nothing is planned on this day.</p>' };
+  const r = m.req(sec), dn = m.doneN(sec), due = sec.steps.filter((x) => x.due), all = due.length && due.every((x) => x.done);
   return { t: 'Routine', sub: (off === 0 ? 'Today, ' : '') + longDate(date),
-    b: `<div class="daynav"><button type="button" class="icon-btn icon-btn--tinted" data-act="k.day|-1" aria-label="Previous day"${off <= -6 ? ' disabled' : ''}>${ic('chevron-left')}</button><div class="dn-t"><b>${dayWord(date)}</b><small>${esc(longDate(date).replace(/^\w+ /, ''))}${comp ? ' · complete' : ''}</small></div>${off < 0 ? '<button type="button" class="btn btn--plain btn--s" data-act="k.day|0">Today</button>' : ''}<button type="button" class="icon-btn icon-btn--tinted" data-act="k.day|1" aria-label="Next day"${off >= 0 ? ' disabled' : ''}>${ic('chevron-right')}</button></div>` +
-    seg('rsec', day.sections.map((s) => [s.key, s.name]), sec.key, 'Routine section', 'seg--fill') +
+    b: nav + seg('rsec', day.sections.map((s) => [s.key, s.name]), sec.key, 'Routine section', 'seg--fill') +
     `<div class="sgroup"><div class="wrow"><h4 class="grow">${esc(sec.name)} · ${dn} of ${r.length} done</h4>${btn('all|' + sec.key + '~' + off, all ? 'Untick all' : 'Tick all', 'btn--plain', 'list-checks', ' style="margin:-8px -12px"')}</div><div class="sbox">${sec.steps.map((x) => stepRow(m, x, off, { notes: true })).join('')}</div></div>` +
-    `<div class="kv" style="--n:2"><div><small>Streak</small><b>${plural(S.stats.streakShown, 'day')}</b></div><div><small>Last 28 days</small><b>${m.daysComplete()} complete</b></div></div>` + map28(m) };
+    `<div class="kv" style="--n:2"><div><small>Streak</small><b>${plural(S.stats.streakShown, 'day')}</b></div><div><small>Days complete, last 90</small><b>${S.stats.days90}</b></div></div>` + map56(S.stats.heat) };
 }
 export function tonight(m) {
   const n = m.S.night;

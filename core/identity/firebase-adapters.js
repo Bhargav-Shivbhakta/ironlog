@@ -6,6 +6,7 @@ export function createFirebaseAuth({ sdk, auth, revokeEverywhere }) {   // revok
   return {
     async signUp(email, password) { const c = await sdk.createUserWithEmailAndPassword(auth, email, password); return { uid: c.user.uid }; },
     async signIn(email, password) { const c = await sdk.signInWithEmailAndPassword(auth, email, password); return { uid: c.user.uid }; },
+    async reauth(password) { const u = auth.currentUser; if (!u || !u.email) throw Object.assign(new Error('auth/no-user'), { code: 'auth/no-user' }); await sdk.signInWithEmailAndPassword(auth, u.email, password); },
     async signOut({ everywhere = false } = {}) { if (everywhere && auth.currentUser) await revokeEverywhere?.(); await sdk.signOut(auth); },
     onChange(cb) { return sdk.onIdTokenChanged(auth, async (u) => cb(await toUser(u))); },
     async refresh() { if (auth.currentUser) await auth.currentUser.getIdToken(true); },   // onIdTokenChanged then reports the new claims

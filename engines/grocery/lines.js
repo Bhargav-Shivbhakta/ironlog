@@ -16,7 +16,7 @@ export function lineStatus(x) {
 export const isBought = (x) => openQty(x) > 0 && x.purchasedQty >= openQty(x);
 const prod = (products, id) => (id ? (products instanceof Map ? products.get(id) : products.find((p) => p.id === id)) : undefined);
 export const itemName = (x, products) => (x.productId && prod(products, x.productId)?.name) || x.name || 'Removed product';
-export const itemStore = (x, products) => (x.productId && prod(products, x.productId)?.store) || x.store || 'Other';
+export const itemStore = (x, products) => x.atStore || (x.productId && prod(products, x.productId)?.store) || x.store || 'Other';   // atStore: moved for this trip, or the cycle's store
 export const itemCategory = (x, products) => { const p = x.productId ? prod(products, x.productId) : null; return p ? (p.category || 'food') : (x.category || 'food'); };
 export const plannedCost = (lines, products) => lines.reduce((s, x) => s + openQty(x) * (x.unitPrice || prod(products, x.productId)?.price || 0), 0);
 export const actualCost = (lines) => lines.reduce((s, x) => s + (x.purchasedQty || 0) * (x.actualPrice ?? x.unitPrice ?? 0), 0);

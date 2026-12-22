@@ -5,6 +5,12 @@ import { createJournal, strip } from './tx.js';
 import { createTrips } from './engine-trips.js';
 import { createViews } from './engine-views.js';
 import { createApi } from './engine-api.js';
+import { createCycles } from './g10-cycles.js';
+import { cyclesFromSettings, weekFromCycles } from './cycles.js';
+import { createSmart } from './smart.js';
+import { createStaples } from './staples.js';
+import { createStores } from './stores.js';
+import { createUseUp, createLunch } from './useup.js';
 import * as Ln from './lines.js';
 import * as P from './pantry.js';
 import * as Cat from './catalogue.js';
@@ -41,11 +47,13 @@ export function createGrocery({ store, bus, today, now = Date.now, rand = Math.r
   E.weeks = async () => (await store.query('shopWeeks', [])).map((r) => ({ id: r.id, ...strip(r) }));
   E.line = async (id) => { const r = await store.get({ kind: 'shopLines', id }); return r && !r.deleted ? { id, ...strip(r) } : null; };
 
+  // what a week gets from the cycles (the old week plan is read as cycles until the first cycle is saved)
+  E.weekPlan = (w, s, products) => weekFromCycles(w, cyclesFromSettings(s), s.startDate, products);
   // A week exists once it is first opened: from the eight-week cycle, with fixed ids (so a resend or a second phone makes the same lines).
   E.ensureWeek = async (w, o = {}) => {
     w = Math.max(1, +w || 1); const have = await store.get({ kind: 'shopWeeks', id: String(w) });
     if (have && !have.deleted) return { header: { id: String(w), ...strip(have) }, lines: await E.linesOf(w) };
-    const s = await E.settings(), products = await E.products(), lines = Ln.weekFromCycle(w, s.cycle, s.everyWeek, products);
+    const s = await E.settings(), products = await E.products(), lines = E.weekPlan(w, s, products);
     const ops = [{ op: 'create', kind: 'shopWeeks', id: String(w), data: { week: w, completed: false } }, ...lines.map(({ id, ...d }, i) => ({ op: 'create', kind: 'shopLines', id, data: { ...d, ord: i } }))];
     if (!o.preview) await store.batch(ops);
     return { header: { id: String(w), week: w, completed: false }, lines: lines };
@@ -122,5 +130,6 @@ export function createGrocery({ store, bus, today, now = Date.now, rand = Math.r
     return t.done('Saved', { line: { ...line, id } });
   };
   Object.assign(E, createTrips(E, { Ln, P, Cy, Cat }), createViews(E, { Ln, P, Cy, Cat }), createApi(E, { Ln }));
+  Object.assign(E, { cycles: createCycles(E), smart: createSmart(E), staples: createStaples(E), stores: createStores(E), useUp: createUseUp(E), lunch: createLunch(E) });
   return E;
 }

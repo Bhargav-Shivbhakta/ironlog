@@ -110,13 +110,13 @@ export function pledgePorts(h) {
 }
 
 // ---- Skin: what its engine asks (Grocery for a bottle that ran low) ----
-export function skinIo(h) { const G = () => h.adapter('grocery'); return { grocery: { add: async (l) => (await G()).add(l), remove: async (t) => (await G()).remove(t) } }; }
+export function skinIo(h) { const G = () => h.adapter('grocery'); return { ...(h.reauth ? { reauth: h.reauth } : {}), grocery: { add: async (l) => (await G()).add(l), remove: async (t) => (await G()).remove(t) } }; }
 
 // ---- Notes: To-Do for "make a task", Schedule for "put this list in my day". Grocery stock-in goes to the Grocery engine's stockIn; Calendar trips and Diet recipe lines have no adapter method yet: those ports stay out and Notes says "not connected". ----
 export function notesPorts(h) {
   const A = (app) => h.adapter(app);
   return {
-    todo: { add: async ({ title, notes, from }) => { const r = await (await A('todo')).add({ title, notes, from }); return { id: r.id, undo: r.undo }; } },
+    todo: { add: async ({ title, notes, from, due, priority, who, household }) => { const r = await (await A('todo')).add({ title, notes, from, due, priority, assignees: who ? [who] : [], household }); return { id: r.id, existed: r.existed, undo: r.undo }; } },
     grocery: { stockIn: async (lines) => (await A('grocery')).stockIn(lines) },
     schedule: { addBlock: async ({ label, steps }) => { const s = await A('schedule'), id = await s.addBlock({ label, steps }); return { id, undo: async () => s.removeBlock(id) }; } },
   };

@@ -51,4 +51,8 @@ function groceryNew(out) {
     money: { prices: sum(by('products'), (p) => cents(p.price)), actual: sum(lines, (l) => cents(l.actualPrice)), unit: sum(lines, (l) => cents(l.unitPrice)), budget: cents(st.weeklyBudget) },
   };
 }
-module.exports = { convertGrocery, groceryOld, groceryNew, loadGrocery, MODERN, INVENTORY };
+// Grocery 10: the old plan setting (cycle, everyWeek, cycleLength) as free cycles. Copy-only: the old fields stay, so the old app still reads them,
+// and a settings record that already has cycles is returned as it is. C = engines/grocery/cycles.js.
+const loadCycles = () => import(pathToFileURL(path.join(__dirname, '..', '..', 'engines', 'grocery', 'cycles.js')).href);
+const convertCycles = (settings, C) => ({ ...settings, cycles: JSON.parse(JSON.stringify(C.cyclesFromSettings(settings))) });
+module.exports = { convertGrocery, groceryOld, groceryNew, loadGrocery, loadCycles, convertCycles, MODERN, INVENTORY };

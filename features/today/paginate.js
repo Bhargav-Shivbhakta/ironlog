@@ -15,7 +15,7 @@ function place(pg, u) {
 }
 function unplace(u) { const g = u.parentNode; u.remove(); if (g && g.classList.contains('wgrid') && !g.children.length) g.parentNode.remove(); }
 
-// opts: {xpages, page, tabletEditBar, emptyHTML()}  returns {count, map: [[widget ids per page]], current, auto: pages that hold widgets}
+// opts: {xpages, page, tabletEditBar, emptyHTML()}  returns {count, map: [[widget ids per page]], current, auto: pages that are not added, added: [added empty page indexes]}
 // Async: dealing is a layout read per unit, so it gives the main thread back every few milliseconds (no task over 50 ms on a slow phone).
 export async function paginate(box, { xpages = 0, page = 0, tabletEditBar = false, emptyHTML = () => '' } = {}) {
   const src = box.querySelector('.tp-src'); if (!src) return { count: 0, map: [], current: 0 };
@@ -46,10 +46,18 @@ export async function paginate(box, { xpages = 0, page = 0, tabletEditBar = fals
     await tick();
   }
   if (pri.length) { next(); pri.forEach((u) => place(pg, u)); }
-  const xp = []; for (let x = 0; x < xpages; x++) { next(); xp.push(pg); }
+  let tailAt = -1;
   if (tail.length) {
-    if (xp.length || !map[map.length - 1].length) next();
-    for (const u of tail) { place(pg, u); while (over(pg) && n) { unplace(u); next(); place(pg, u); } n++; await tick(); }
+    if (!map[map.length - 1].length) next();
+    for (const u of tail) { place(pg, u); while (over(pg) && n) { unplace(u); next(); place(pg, u); } n++; if (tailAt < 0) tailAt = pages.indexOf(pg); await tick(); }
+  }
+  // Added empty pages sit before the shared strip and the week when those have their own page, else after: "Add a page" always adds one.
+  const xp = [], own = tailAt >= 0 && !map[tailAt].length;
+  for (let x = 0; x < xpages; x++) {
+    const p = newPage(box); if (top2) p.style.paddingTop = top2 + 'px';
+    const at = own ? tailAt + x : pages.length;
+    if (at < pages.length) box.insertBefore(p, pages[at]);
+    pages.splice(at, 0, p); map.splice(at, 0, []); xp.push(p);
   }
   box.style.visibility = '';
   xp.forEach((p) => { p.classList.add('tpage--empty'); p.innerHTML = emptyHTML(p); });
@@ -58,5 +66,5 @@ export async function paginate(box, { xpages = 0, page = 0, tabletEditBar = fals
   box.scrollLeft = current * box.clientWidth;
   const dots = box.closest('.shell')?.querySelector('[data-tpd]');
   if (dots) dots.innerHTML = pages.length > 1 ? `<div class="tp-ind" role="slider" tabindex="0" aria-label="Today pages" aria-valuemin="1" aria-valuemax="${pages.length}" aria-valuenow="${current + 1}" aria-valuetext="Page ${current + 1} of ${pages.length}">${pages.map((p, i) => `<span class="tp-dot" data-tp-go="${i}"${i === current ? ' aria-current="true"' : ''}><span></span></span>`).join('')}</div>` : '';
-  return { count: pages.length, map, current, auto: map.length - xp.length };
+  return { count: pages.length, map, current, auto: map.length - xp.length, added: xp.map((p) => +p.dataset.pg) };
 }

@@ -24,11 +24,11 @@ export function hbars(rows, { label, max, band = null } = {}) {
   return svg(H, label, s);
 }
 // one line with dots, oldest first; points [{label, v}]
-export function spark(points, { label, unit = 'kg' } = {}) {
+export function spark(points, { label, unit = 'kg', end = 'Now' } = {}) {
   const l = 6, r = 8, t = FS + 14, ph = 44, b = t + ph, lo = Math.min(...points.map((p) => p.v)), hi = Math.max(...points.map((p) => p.v)), span = Math.max(1, hi - lo), n = points.length;
   const X = (i) => l + 4 + (W - l - r - 8) * (n < 2 ? 0 : i / (n - 1)), Y = (v) => b - ph * (v - lo) / span;
   let s = `<polyline class="ln" style="stroke:${TRN}" points="${points.map((p, i) => X(i) + ',' + F(Y(p.v))).join(' ')}"/>` + points.map((p, i) => `<circle cx="${F(X(i))}" cy="${F(Y(p.v))}" r="${i === n - 1 ? 5 : 3}" style="fill:${TRN}"><title>${esc(p.label + ': ' + p.v + ' ' + unit)}</title></circle>`).join('');
-  s += tx(X(0), Y(points[0].v) - 10, points[0].v + ' ' + unit, 'lb', 'start') + tx(X(n - 1), Y(points[n - 1].v) - 12, points[n - 1].v + ' ' + unit, 'lb', 'end') + tx(X(0), b + FS + 8, points[0].label, 'ax', 'start') + tx(X(n - 1), b + FS + 8, 'Now', 'ax', 'end');
+  s += tx(X(0), Y(points[0].v) - 10, points[0].v + ' ' + unit, 'lb', 'start') + tx(X(n - 1), Y(points[n - 1].v) - 12, points[n - 1].v + ' ' + unit, 'lb', 'end') + tx(X(0), b + FS + 8, points[0].label, 'ax', 'start') + tx(X(n - 1), b + FS + 8, end, 'ax', 'end');
   return svg(b + FS + 16, label, s);
 }
 // planned sessions as dots: states 'd' done, 'm' missed, 't' to come

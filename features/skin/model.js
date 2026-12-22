@@ -1,11 +1,11 @@
 // The Skin model: what the widget, the sheets and the app screens draw (the engine's day, shelf, night and week, plus the few screen choices: section, day offset,
 // the wait timer), and every action. An action returns {msg, undo?}; the widget shows msg in a toast with Undo, which runs undo(). All data goes through the engine.
-import { addDays, weekday } from '../../engines/time/civil.js';
+import { addDays, daysBetween } from '../../engines/time/civil.js';
 import { mmss } from './html.js';
 import { viewOf } from './model-read.js';
 
 export { parts, longDate, dayWord, REACT, BACK_DAYS } from './model-core.js';
-import { parts, longDate, dayWord, REACT, BACK_DAYS } from './model-core.js';
+import { longDate, dayWord } from './model-core.js';
 
 // deps: {engine, today: () => 'YYYY-MM-DD', hhmm?: () => 'HH:MM', now?: () => ms, kv?, training?: {weight(date) -> kg|null}, look?}
 export function createModel({ engine: E, today, hhmm = () => '21:40', now = Date.now, kv = null, training = null }) {
@@ -27,7 +27,7 @@ export function createModel({ engine: E, today, hhmm = () => '21:40', now = Date
 
   const act = {
     sec: (v) => { S.sec = v; return null; }, rsec: (v) => { S.rsec = v; return null; },
-    day: async (v) => { v = +v; S.off = v === 0 ? 0 : Math.max(-BACK_DAYS, Math.min(0, S.off + v)); await loadDay(S.off); return null; },
+    day: async (v) => { v = +v; S.off = v === 0 ? 0 : S.off + v; await loadDay(S.off); return null; },
     async tick(arg) {
       const [id, o] = String(arg).split('~'), off = +(o || 0), f = find(id, off); if (!f) return null; const on = !f.step.done, date = dateOf(off);
       const r = await E.tick(date, f.sec.key, id, on); if (!r.changed) return null; await load(); if (off) await loadDay(off);
@@ -61,9 +61,11 @@ export function createModel({ engine: E, today, hhmm = () => '21:40', now = Date
     async note(v) { await E.patchNight(today(), { note: v }); return after({ msg: 'Observation saved', undo: undoOf() }); },
     async photos(v) { await E.patchNight(today(), { photos: v === '1' }); return after({ msg: v === '1' ? 'Face photos marked as taken' : 'Face photos unmarked', undo: undoOf() }); },
     async begin(id) { await E.startFrom(id); return after({ msg: 'Routine started', undo: undoOf(), close: true }); },
-    async wpim(d) { S.wdraft.spots = Math.max(0, (S.wdraft.spots || 0) + +d); return null; },
+    async wpim(d) { S.wdraft.spots = Math.max(0, (S.wdraft.spots || 0) + +d); S.wcounted = true; return null; },
     wtext(f, v) { S.wtext = { ...(S.wtext || {}), [f]: v }; return null; },
-    async wsave() { const t = S.wtext || {}, w = S.weekly || {}; await E.saveWeekly(today(), { improved: t.improved != null ? t.improved : w.improved, unc: t.unc != null ? t.unc : w.unc, spots: S.wdraft.spots }); S.wtext = null; return after({ msg: 'Weekly check-in saved', noUndo: true, close: true }); },
+    async wsave() { const t = S.wtext || {}, w = S.weekly || {}; await E.saveWeekly(today(), { improved: t.improved != null ? t.improved : w.improved, unc: t.unc != null ? t.unc : w.unc, spots: S.wdraft.spots, counted: !!S.wcounted }); S.wtext = null; S.wcounted = false; return after({ msg: 'Weekly check-in saved', undo: undoOf(), close: true }); },
+    // jump to any date (the live date picker)
+    async goto(date) { if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return null; S.off = daysBetween(today(), date); await loadDay(S.off); return null; },
   };
   const urls = new WeakMap(); const blobUrl = (bytes, mime = 'image/png') => { if (!bytes || typeof URL === 'undefined' || typeof Blob === 'undefined') return ''; if (!urls.has(bytes)) urls.set(bytes, URL.createObjectURL(new Blob([bytes], { type: mime }))); return urls.get(bytes); };
   const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');

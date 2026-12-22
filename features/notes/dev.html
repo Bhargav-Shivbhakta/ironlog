@@ -26,9 +26,10 @@ import { registerNotes } from './register.js';
 setIconBase(new URL('../../design/kit/icons.svg', import.meta.url).href); watchSize(document.documentElement, window);
 const q = new URLSearchParams(location.search), [type, size] = (q.get('widgets') || 'notes:L').split(':'), day = q.get('day') || '2026-12-14', now = +(q.get('now') || 580);
 if (q.get('look')) document.documentElement.dataset.look = q.get('look');
+if (q.get('theme')) { document.documentElement.dataset.theme = q.get('theme'); document.querySelector('meta[name=color-scheme]').content = q.get('theme'); }
 const bus = createBus({ strict: false }), registry = createRegistry();
 const keys = q.get('keys') === '1' ? { ai: true, voice: true, maps: true, storage: true, emailin: true, push: true } : null;
-const d = await registerNotes({ registry, bus, today: () => day, nowMin: () => now, dev: { long: q.get('long') === '1', many: +q.get('many') || 0, empty: q.get('empty') === '1', keys } });
+const d = await registerNotes({ registry, bus, today: () => day, nowMin: () => now, dev: { long: q.get('long') === '1', many: +q.get('many') || 0, empty: q.get('empty') === '1', keys, partnerEdit: q.get('partneredit') === '1' } });
 window.__notes = d; window.__training = { model: { state: true } }; // the shared taps runner waits for this
 mountGrid(document.getElementById('app-root'), { layout: [{ id: type + '-1', type, size }], registry });
 </script>

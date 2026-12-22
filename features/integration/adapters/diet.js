@@ -1,6 +1,7 @@
 // What Diet provides (contract.js PROVIDES.diet): the diary and recipes as Cook and Schedule read them, people and their allergies, the day's targets
 // (with the training-day raise), what the plan needs from the shops, and a plan that already swapped what the pantry's allergen tags rule out.
-import { planWeek, pantryStock, trainingDayTargets, groceryLines, RULES } from '../../../engines/diet/index.js';
+import { weekday } from '../../../engines/time/civil.js';
+import { planWeek, pantryStock, trainingDayTargets, groceryLines, mealPort, RULES } from '../../../engines/diet/index.js';
 
 export function createDietAdapter(h) {
   const D = () => h.engine('diet');
@@ -15,6 +16,9 @@ export function createDietAdapter(h) {
     async state() { const { me, S } = await state(), names = h.nameOf; return { foods: S.foods, recipes: S.recipes, meals: S.meals, profiles: Object.fromEntries(h.people().map((id) => [id, { name: names(id) }])), me }; },
     async people() { const eng = await D(), al = await eng.allergies.get(); return h.people().map((id) => ({ id, name: h.nameOf(id), allergies: id === h.me() ? (al.items || []).map((i) => ({ allergen: i.key, strength: i.strength })) : [] })); },
     async logMine(date, mealId, recipeIds) { const r = await (await D()).diary.logMeal(date, mealId, recipeIds); this._last = r; return r; },
+    // create a meal slot for any household person, and who may be picked (features/diet/PORTS.md)
+    async mealCreate(spec) { return mealPort({ engine: await D(), me: h.me, nameOf: h.nameOf }).mealCreate(spec); },
+    async mealPeople() { return mealPort({ engine: await D(), me: h.me, nameOf: h.nameOf }).mealPeople(); },
     async logPartner() { throw new Error('Logging for the partner needs their diary shared at edit'); },
     async askPartner() { return { asked: true }; },
     async undoMine() { const r = this._last; if (r && r.undo) await (await D()).diary.revert(r.undo); this._last = null; },
@@ -48,7 +52,9 @@ export function createDietAdapter(h) {
     // Schedule: meals linked to a block (by slot name) and ticking them
     async forBlock(date, blockId) {
       const s = await h.adapter('schedule'), blk = (await s.blocks(date)).find((b) => b.id === blockId); if (!blk || blk.link !== 'diet') return [];
-      const { me, S } = await state(), rows = await (await D()).diary.rows(date); const slot = (S.meals || []).find((m) => m.profileId === me && new RegExp(m.slot, 'i').test(blk.label));
+      const { me, S } = await state(), rows = await (await D()).diary.rows(date); const wd = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][weekday(date)];
+      const mine = (S.meals || []).filter((m) => m.profileId === me), linked = (m) => (m.scheduleBlocks || []).some((b) => b.wd === wd && b.label === blk.label);
+      const slot = mine.find(linked) || mine.find((m) => !(m.scheduleBlocks || []).length && blk.label.toLowerCase().includes(m.slot.toLowerCase()));
       return slot ? [{ id: slot.id, title: slot.slot, done: rows.some((r) => r.mealId === slot.id && (r.status === 'eaten' || r.status === 'skipped')) }] : [];
     },
     async tick(mealId, done = true) { const eng = await D(), { S } = await state(), m = S.meals.find((x) => x.id === mealId); if (!m) return { ok: false }; const r = await eng.diary.logMeal(h.today(), mealId, m.recipeIds || []); return { ok: !!r, undo: r && r.undo ? () => eng.diary.revert(r.undo) : null, done }; },

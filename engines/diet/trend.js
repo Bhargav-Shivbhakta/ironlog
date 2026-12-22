@@ -22,3 +22,10 @@ export function daysToGoal(slopePerDay, latestKg, goalKg, startKg) {
   if (!toward) return { state: 'away', days: null };
   return { state: 'toward', days: Math.ceil((goalKg - latestKg) / slopePerDay) };
 }
+// The trend as a line to draw on the weight chart: the same points trendOf used. {from, to, start, end, weekly, used} or null.
+export function trendLine(weighed) {
+  const t = trendOf(weighed); if (!t) return null;
+  const use = weighed.slice(-t.used), first = use[0].date, xs = use.map((w) => daysBetween(first, w.date)), n = use.length;
+  const mx = xs.reduce((s, x) => s + x, 0) / n, my = use.reduce((s, w) => s + w.weight, 0) / n, at = (x) => my + t.slopePerDay * (x - mx);
+  return { from: first, to: use[n - 1].date, start: at(0), end: at(xs[n - 1]), weekly: t.weekly, used: n };
+}

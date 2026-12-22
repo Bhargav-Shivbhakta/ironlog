@@ -12,11 +12,11 @@ const NODE_SCHEME = 'node:';       // a variable, so the bundler does not try to
 async function defaultSkinRef() { const built = globalThis.__assets && globalThis.__assets['reference/skin-clash.json'], u = built ? new URL(built, new URL('../', import.meta.url)) : new URL('../../reference/skin-clash.json', import.meta.url);       // built pages: the file the release build copied (tools/release/build.js)
   if (typeof fetch === 'function' && u.protocol !== 'file:') return (await fetch(u)).json(); const fs = await import(/* @vite-ignore */ NODE_SCHEME + 'fs'); return JSON.parse(fs.readFileSync(u, 'utf8')); }
 
-export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex', people = ['alex', 'sam'], names = { alex: 'Alex', sam: 'Sam' }, now = Date.now, owns = () => true, levelOf = () => 'edit', tz = 'UTC', call = null, circleRole = null, circleMembers = null, notifyChannels = null, skinRef = null, storage = null }) {
+export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex', people = ['alex', 'sam'], names = { alex: 'Alex', sam: 'Sam' }, now = Date.now, owns = () => true, levelOf = () => 'edit', tz = 'UTC', call = null, circleRole = null, circleMembers = null, notifyChannels = null, skinRef = null, storage = null, reauth = null }) {
   const made = new Map(), adapters = new Map(); kv = accountKv(kv, me);       // peeks on the device store are keyed by account (review M4)
   storage = storage || createStoragePort(call);       // sealed photos go to the server's file calls unless the shell brought its own file store
   // h.uid() is the one way an app asks who is signed in (h.me() is the same value; peeks and per-account keys use h.uid)
-  const h = { bus, store, kv, today, nowMin, hhmm, now, tz, uid: () => me, storage, me: () => me, people: () => people.slice(), nameOf: (id) => names[id] || id, owns };
+  const h = { bus, store, kv, reauth, today, nowMin, hhmm, now, tz, uid: () => me, storage, me: () => me, people: () => people.slice(), nameOf: (id) => names[id] || id, owns };
   h.engine = (app) => { if (!made.has(app)) made.set(app, build(app)); return made.get(app); };
   h.adapter = async (app) => { if (!adapters.has(app)) adapters.set(app, adaptersFor(app, h)); return adapters.get(app); };
   // outside the apps: the server callables, the one circle port, the person's place, the one Notifications engine (every app's notices go there)
@@ -28,7 +28,7 @@ export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex'
 
   const MAKE = {
     async training() { const { createTraining } = await import('../../engines/training/index.js'); return createTraining({ store, bus, today, now, unit: 'kg', kv, profileId: me, startWeight: 80 }); },
-    async diet() { const { createDiet } = await import('../../engines/diet/index.js'); return createDiet({ store, bus, today, now, kv, inventory: h.shims.dietInventory(), appVersion: 'hub', textVersion: 'draft-1', partnerUid: people.find((x) => x !== me) || null }); },
+    async diet() { const { createDiet } = await import('../../engines/diet/index.js'); return createDiet({ store, bus, today, now, kv, inventory: h.shims.dietInventory(), members: () => people, mayEdit: (uid) => levelOf(uid, 'meals') === 'edit', appVersion: 'hub', textVersion: 'draft-1', partnerUid: people.find((x) => x !== me) || null }); },
     async water() {
       const { createWater } = await import('../../engines/water/index.js'); await h.place.load();
       const w = createWater({ store, bus, today, nowMin, partnerUid: people.find((x) => x !== me) || null, members: () => people.filter((x) => x !== me).map((uid) => ({ uid, name: h.nameOf(uid) })), call, place: () => h.place.get() }); await w.load(); return w;
@@ -39,7 +39,7 @@ export function createHubCore({ bus, store, kv, today, nowMin, hhmm, me = 'alex'
     async todo() { const { createTodo } = await import('../../engines/todo/index.js'); const t = createTodo({ store, bus, today, nowMin, nowMs: now, me, people: () => people.map((id) => ({ id, name: h.nameOf(id) })), partnerId: () => people.find((x) => x !== me) || null, tz, kv, ports: h.shims.todo() }); await t.load(); return t; },
     async calendar() { const { createCalendarApp } = await import('../../engines/calendar/index.js'); return createCalendarApp({ store, bus, today, nowMin, me, people: people.map((id) => ({ id, name: names[id] || id })), partnerId: people.find((x) => x !== me) || null, hasHousehold: people.length > 1, ports: h.shims.calendar(), kv, tz }); },
     async skin() {
-      const [{ createSkin, tableFrom }, ref] = await Promise.all([import('../../engines/skin/index.js'), (skinRef || defaultSkinRef)()]);
+      const [{ createSkin }, ref, { tableFrom }] = await Promise.all([import('../../engines/skin/engine.js'), (skinRef || defaultSkinRef)(), import('../../engines/skin/clash.js')]);
       return createSkin({ store, bus, today, now, kv, uid: () => me, table: tableFrom(ref), io: h.ports.skin, storage });
     },
     async pledge() {

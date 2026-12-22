@@ -28,10 +28,10 @@ export function settingsSheet(api, id) {
     const list = (WIDGET_SETTINGS[kind] || []).map((s) => {
       const lab = s[0];
       if (s[1] && s[1].includes('|')) { const cur = st[lab] ?? s[1].split('|')[0]; return `<li><div class="row" style="flex-wrap:wrap;cursor:default"><span class="row-text"><span class="row-title">${lab}</span></span><div class="seg" role="radiogroup" aria-label="${esc(lab)}">${s[1].split('|').map((o) => `<button type="button" role="radio" aria-checked="${cur === o}" data-act="wset.s|${esc(lab)}~${esc(o)}">${o}</button>`).join('')}</div></div></li>`; }
-      if (s[1]) return `<li><div class="row" style="cursor:default"><span class="row-text"><span class="row-title">${lab}</span><span class="row-sub">${s[1]}</span></span><button type="button" class="btn btn--plain btn--s" data-act="wset.open">Change</button></div></li>`;
+      if (s[1]) return `<li><div class="row" style="cursor:default"><span class="row-text"><span class="row-title">${lab}</span><span class="row-sub">${s[1]} · change it in the app</span></span></div></li>`;
       const on = st[lab] ?? true; return `<li><label class="row"><span class="row-text"><span class="row-title">${lab}</span></span><input type="checkbox" class="toggle" role="switch" ${on ? 'checked ' : ''}data-act="wset.t|${esc(lab)}~${on ? '0' : '1'}" aria-label="${esc(lab)}"></label></li>`;
     }).join('');
-    return `<p class="list-head" style="padding:0">Size</p>${seg('Size', sizeItems(api.sizes()), w.size, 'lay.wsize')}<div class="wrow2">${btn('lay.move|-1', 'Move earlier', 'btn--neutral', 'chevron-left')}${btn('lay.move|1', 'Move later', 'btn--neutral', 'chevron-right')}</div>${page}<p class="list-head" style="padding:0">Show</p><ul class="list" role="list">${list}</ul><div class="wrow2">${btn('lay.stack', 'Make it a stack', 'btn--neutral', 'layers')}<button type="button" class="btn btn--danger btn--s" data-act="lay.wrm">${ic('trash-2', 'icon--s')}Remove</button></div>`;
+    return `<p class="list-head" style="padding:0">Size</p>${seg('Size', sizeItems(api.sizes()), w.size, 'lay.wsize')}<div class="wrow2">${btn('lay.move|-1', 'Move earlier', 'btn--neutral', 'chevron-left')}${btn('lay.move|1', 'Move later', 'btn--neutral', 'chevron-right')}</div>${page}<p class="list-head" style="padding:0">Show</p><ul class="list" role="list">${list}</ul><div class="wrow2"><button type="button" class="btn btn--danger btn--s" data-act="lay.wrm">${ic('trash-2', 'icon--s')}Remove</button></div>`;
   };
   const sheet = openSheet({ title: KINDS[item0.type] ? KINDS[item0.type][0] + ' widget' : 'Widget', body: body(), detent: 'large' });
   const redraw = () => { const top = sheet.body.scrollTop; sheet.body.innerHTML = body(); sheet.body.scrollTop = top; };
@@ -40,8 +40,6 @@ export function settingsSheet(api, id) {
     else if (k === 'lay.move') api.move(id, +v);
     else if (k === 'lay.page') api.toPage(id, +v);
     else if (k === 'wset.t' || k === 'wset.s') { const [lab, val] = v.split('~'); api.setting(id, lab, k === 'wset.t' ? val === '1' : val); }
-    else if (k === 'wset.open') api.notify('Opens in the app (settings come with the real widget)');
-    else if (k === 'lay.stack') { api.notify('Stacks arrive with the real widgets'); return; }
     else if (k === 'lay.wrm') { sheet.close(true); api.remove(id); return; }
     else return;
     redraw();
@@ -54,7 +52,7 @@ export function gallerySheet(api) {
   let kind = null, size = 'M', q = '';
   const list = () => Object.keys(KINDS).filter((k) => !q || KINDS[k][0].toLowerCase().includes(q.toLowerCase()));
   const body = () => kind ? `<button type="button" class="btn btn--neutral btn--s" data-act="gal.back" style="justify-self:start">${ic('chevron-left', 'icon--s')}All widgets</button>${seg('Preview size', sizeItems(['S', 'M', 'L']), size, 'gal.size')}<div class="gal-prev" aria-label="Preview" data-prev></div><button type="button" class="btn btn--primary btn--block" data-act="gal.add">${ic('plus', 'icon--s')}Add widget</button>`
-    : `<div class="input-wrap">${ic('search', 'icon--s lead')}<input class="input" aria-label="Search widgets" placeholder="Search widgets" value="${esc(q)}" data-gal-q autocomplete="off"></div>${q ? '' : `<p class="list-head" style="padding:0">Suggested now</p><div class="chips">${SUGGESTED[api.band()].map((k) => `<button type="button" class="chip" data-act="gal.pick|${k}">${ic(KINDS[k][2], 'icon--s')}${KINDS[k][0]}</button>`).join('')}</div>`}<p class="list-head" style="padding:0">Widgets by app</p><ul class="list" role="list">${list().map((k) => `<li><button type="button" class="row" data-app="${KINDS[k][1]}" data-act="gal.pick|${k}"><span class="row-lead">${ic(KINDS[k][2], 'icon--s')}</span><span class="row-text"><span class="row-title">${KINDS[k][0]}</span><span class="row-sub">Small, medium and large${k === 'photos' ? ' · add several' : ''}</span></span>${ic('chevron-right', 'icon--s chev')}</button></li>`).join('')}</ul>`;
+    : `<div class="input-wrap">${ic('search', 'icon--s lead')}<input class="input" aria-label="Search widgets" placeholder="Search widgets" value="${esc(q)}" data-gal-q autocomplete="off"></div>${q ? '' : `<p class="list-head" style="padding:0">Suggested now</p><div class="chips">${SUGGESTED[api.band()].map((k) => `<button type="button" class="chip" data-act="gal.pick|${k}">${ic(KINDS[k][2], 'icon--s')}${KINDS[k][0]}</button>`).join('')}</div>`}<p class="list-head" style="padding:0">Widgets by app</p><ul class="list gal-list" role="list">${list().map((k) => `<li data-app="${KINDS[k][1]}"><button type="button" class="row" data-app="${KINDS[k][1]}" data-act="gal.pick|${k}"><span class="row-lead">${ic(KINDS[k][2], 'icon--s')}</span><span class="row-text"><span class="row-title">${KINDS[k][0]}</span><span class="row-sub">Small, medium and large${k === 'photos' ? ' · add several' : ''}</span></span>${ic('chevron-right', 'icon--s chev')}</button><button type="button" class="icon-btn" data-act="gal.quick|${k}" aria-label="Add ${KINDS[k][0]}">${ic('plus')}</button></li>`).join('')}</ul>`;
   const sheet = openSheet({ title: 'Add a widget', body: body(), detent: 'large' });
   const redraw = async (keepFocus) => {
     sheet.el.querySelector('h3').textContent = kind ? KINDS[kind][0] : 'Add a widget'; sheet.body.innerHTML = body();
@@ -65,6 +63,7 @@ export function gallerySheet(api) {
   wire(sheet, (k, v) => {
     if (k === 'gal.pick') { kind = v; size = 'M'; redraw(); } else if (k === 'gal.size') { size = v; redraw(); } else if (k === 'gal.back') { kind = null; redraw(); }
     else if (k === 'gal.add') { sheet.close(true); api.add(kind, size); }
+    else if (k === 'gal.quick') { sheet.close(true); api.add(v, 'S'); }      // Edit, Add, +: three taps
   });
   return sheet;
 }

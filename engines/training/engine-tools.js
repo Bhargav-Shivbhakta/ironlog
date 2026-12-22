@@ -26,7 +26,7 @@ export function createTools({ store, bus, today, now = Date.now, unitFor = () =>
 
   // ---- progress extras ----
   async function progress() {
-    const { daily, lifts, cardio } = await logs(), t = today();
+    const { daily, lifts, cardio } = await logs(36500), t = today();   // medals are lifetime totals
     const cats = computeMedals(daily, lifts, cardio, { unitFor });
     const seen = (await kv.get(MEDAL_SEEN_KEY)) || {}, shelf = medalShelf(cats, seen);
     await kv.set(MEDAL_SEEN_KEY, shelf.seenNow);     // a new tier is flagged once, then remembered
@@ -53,8 +53,8 @@ export function createTools({ store, bus, today, now = Date.now, unitFor = () =>
 
   // ---- history ----
   const docsOf = (recs, table) => recs.map((r) => ({ id: r.id, data: strip(r) }));
-  async function load() {
-    const { daily, lifts, cardioRecs } = await logs();
+  async function load(days = 36500) {   // History reaches every record, however old
+    const { daily, lifts, cardioRecs } = await logs(days);
     return { daily: docsOf(daily), lift: docsOf(lifts), cardio: cardioDays(cardioRecs).map((d) => ({ id: d.date, data: { date: d.date, entries: d.entries } })) };
   }
   const rows = async (table, f = V.defaultFilters()) => { const d = await load(); return table === 'daily' ? V.dailyRows(d, f) : table === 'lift' ? V.liftRows(d, f) : V.cardioRows(d, f); };

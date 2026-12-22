@@ -23,6 +23,9 @@ The Diet widget (S, M, L, Wide, Tall), its sheets, the first-run setup, the food
 ## Outside services (all built on the client, all off until the server has the key)
 Photo of a label, photo of a meal, voice, AI meal plan, AI swaps, food search, barcode. `services.js` keeps seven switches (Diet settings, **off by default**; a switch can only be turned on when `capabilities` says the server has the key). Every failure maps to one of the codes in `ERRORS` (`not_configured, offline, timeout, rate_limited, quota, not_found, bad_input, upstream, key_invalid, consent_required, sign_in, paid, blocked, safe_path, unknown`), each with a plain message and a fallback (add by numbers, saved foods, rules plan). Nothing is sent while a switch is off. A photo never claims allergens (source `photo`, so the allergen check treats them as unknown). The plan and swaps: the AI only **chooses recipes**; each choice is checked against the meal's own recipes and the person's allergies, then the rules engine prices and lists it (`planWeek` with `force`).
 
+## Meals for another person, and ports
+`meals-app.js` (Meals of the day, cooking yield) and `cook-app.js` use `engine.meals` (`engines/diet/meals.js`). Other apps call `mealCreate` / `mealPeople`: [PORTS.md](PORTS.md). The engine takes `mayEdit(uid)` and fails closed without it; the door must pass `levelOf` from the share documents. Dev page: `&partner=1` (edit) or `&partner=view`, `&hour=12`. Jobs: `tools/test/jobs/diet-cook.json`.
+
 ## Server contract
 The client talks to the server through `serverTransport({ call, flags })`, which uses what `functions/` has today. `call(name, payload)` is the callable door (rejects with `{code: 'functions/<grpc>', details: {code}}`, per `functions/lib/errors.js`).
 
@@ -92,7 +95,7 @@ AUT-031 (low stock to list) and AUT-033 (plan to list) now run in `engines/autom
 ## Not done
 - **Diet app pages** are one column, 46 rem wide on a laptop (no two-column layout). DIET-186 (help card), 191 and 192 (app navigation) are for the Hub door. The page routes work only once the shell's route table has them.
 - **Programme menu** (DIET-182, made general): a person builds phases (dates, calories, protein) and uses one; Diet swaps the daily numbers and keeps the old ones. It does not swap recipes or the planned meals of a phase (the original did); a phase only carries numbers. A Training programme attaches its phases with `engine.library.menus.attach({id, name, link: {app: 'training', id}, phases: [{id, name, from, to, kcal, protein, carbs?, fat?}]})`; nothing in Training calls it yet.
-- **Cook together**: the people are you, household members who share their list, and guests typed in (name and allergies, kept on this device in `diet.guests`). Portions follow each person's kcal wish; there is no per-person pot split for big pots.
+- **Cook together** (`cook-app.js`): meal picked by the time of day, recipes added or taken out per person, a meal created for a household member (needs their Diet edit right), per-person kcal, protein, rule and big-pot grams, tickable ingredients (ticks last while the app is open). Guests are not part of a pot split.
 - AUT-040 screen is built (banner on a training day: "Use it" / "Not today", Undo). The training-day numbers are kept for that day on the device. AUT-002 needs the Schedule port.
 - **D5 water** card reads the Water app's records (`water`, `waterPlan/settings`) through `engine.library.waterDays`; the "Add 250 ml" button needs the water port (above).
 - Cross-app: Training workouts into the Energy card are read from the store; the live Hub link to Schedule, Pledge and Water was not wired.

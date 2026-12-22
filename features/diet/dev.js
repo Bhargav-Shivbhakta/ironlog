@@ -18,16 +18,28 @@ export function stretch(FOODS, RECIPES, MEALS, GROC, many) {
   return { F, R, M, g };
 }
 // opts: {today, setup: true to start with targets saved, allergies: object|null, bus, kv}
-export async function createDevDiet({ today, bus = createBus({ now: () => Date.now() }), kv = memoryKv(), setup = true, long = false, many = false, train = false, allergies = { answered: true, none: false, items: [{ key: 'peanuts', strength: 'allergy' }, { key: 'sesame', strength: 'intolerance' }] }, now = Date.now } = {}) {
+export async function createDevDiet({ today, bus = createBus({ now: () => Date.now() }), kv = memoryKv(), setup = true, long = false, many = false, train = false, partner = null, allergies = { answered: true, none: false, items: [{ key: 'peanuts', strength: 'allergy' }, { key: 'sesame', strength: 'intolerance' }] }, now = Date.now } = {}) {
   const server = createMemoryServer({ clock: now }), backend = createMemoryBackend({ server, clock: now });
-  let n = 0; const store = createStore({ backend, bus, ids: () => 'dev' + ++n });
-  store.plug({ session: () => ({ uid: 'alex', hid: 'home' }), permit: () => false });
+  let n = 0, seeding = true; const store = createStore({ backend, bus, ids: () => 'dev' + ++n });
+  // ?partner=1: a second person ('sam') in the household who has given Diet edit; ?partner=view: view only
+  const pm = (partner == null && typeof location !== 'undefined' ? (/[?&]partner=(\w+)/.exec(location.search) || [])[1] : partner) || null;
+  store.plug({ session: () => ({ uid: 'alex', hid: 'home' }), permit: (action) => !!pm && (seeding || action === 'read' || pm !== 'view'), historyEntry: (e) => ({ ...e }) });
   const st = long || many ? stretch(FOODS, RECIPES, MEALS('alex'), GROCERY, many) : null; let g = st ? st.g : GROCERY(); const grocery = { read: async () => JSON.parse(JSON.stringify(g)), write: async (x) => { g = JSON.parse(JSON.stringify(x)); } };
-  let drank = 0; const todo = []; const ports = { water: { add: async (ml) => { drank += ml; return { ok: true, total: drank }; } }, todo: { add: async (t) => { todo.push(t); return t; }, remove: async (t) => { const i = todo.indexOf(t); if (i >= 0) todo.splice(i, 1); } } };
-  const engine = createDiet({ store, bus, today, now, kv, inventory: grocery, appVersion: 'dev', textVersion: 'draft-1' });
+  let drank = 0; const todo = []; const BLOCKS = [['07:30', 'Breakfast'], ['12:30', 'Lunch'], ['18:00', 'Gym'], ['19:30', 'Dinner']];
+  const at = typeof location !== 'undefined' && /[?&]hour=(\d+)/.exec(location.search);   // ?hour=12: the hour Cook together picks its meal by
+  const ports = { hour: at ? () => +at[1] : undefined, blocks: async () => BLOCKS.map(([start, label], i) => ({ id: 'b' + i, label, start })), people: async () => [{ id: 'alex', name: 'You' }, { id: 'sam', name: 'Sam' }], water: { add: async (ml) => { drank += ml; return { ok: true, total: drank }; } }, todo: { add: async (t) => { todo.push(t); return t; }, remove: async (t) => { const i = todo.indexOf(t); if (i >= 0) todo.splice(i, 1); } } };
+  const engine = createDiet({ store, bus, today, now, kv, inventory: grocery, appVersion: 'dev', textVersion: 'draft-1', ...(pm ? { partnerUid: 'sam', mayEdit: () => pm !== 'view' } : {}) });
   for (const f of (st ? st.F : FOODS)) { const { id, ...d } = clean(f); await store.create('foods', d, { id }); }
   for (const r of (st ? st.R : RECIPES)) { const { id, ...d } = clean(r); await store.create('recipes', d, { id }); }
   for (const m of (st ? st.M : MEALS('alex'))) { const { id, ...d } = clean(m); await store.create('meals', d, { id }); }
+  if (pm) {
+    const sam = (kind, data, id) => store.create(kind, data, { id, owner: 'sam' });
+    await sam('meals', { slot: 'Dinner', name: 'Dinner', time: '7:00 PM', icon: 'soup', recipeIds: ['r-dinner'], rule: 'Half the rice', profileId: 'sam' }, 'sam-dinner');
+    await sam('recipes', clean((({ id, ...d }) => d)((st ? st.R : RECIPES).find((r) => r.id === 'r-dinner'))), 'r-dinner');
+    await sam('goals', { kcal: 1700, protein: 100, carbs: 180, fat: 55 }, 'targets');
+    await sam('goals', { answered: true, none: false, items: [{ key: 'treenuts', strength: 'allergy' }], share: true }, 'allergies');
+  }
+  seeding = false;
   if (setup) {
     await engine.setup.save({ birthYear: PROFILE.birthYear, heightCm: PROFILE.heightCm, weightKg: PROFILE.weightKg, sex: PROFILE.sex, goal: 'lose', goalWeightKg: 74, paceKgWeek: 0.5, activity: 'active', proteinRule: 'active' });
     // two months of made-up weigh-ins so the weight insights have something to say

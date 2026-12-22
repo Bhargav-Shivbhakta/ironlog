@@ -25,35 +25,46 @@ async function kekFrom(key20, salt, iter) {
 }
 const aesKey = (raw, usages = ['encrypt', 'decrypt']) => subtle().importKey('raw', raw, 'AES-GCM', false, usages);   // non-extractable: the device copy can be used, not read out
 
-// Make a vault. Returns {doc, recovery}: doc is what the server stores; recovery is shown once. (setUpVault also opens it and returns the usable key.)
-export async function createVault({ iter = ITER, recovery = newRecoveryKey() } = {}) {
-  const master = rnd(32), salt = rnd(16), iv = rnd(12), kek = await kekFrom(normaliseKey(recovery), salt, iter);
-  const wrapped = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode('skin-vault-v' + VAULT_V) }, kek, master));
-  master.fill(0);
-  return { doc: { v: VAULT_V, iter, salt: b64(salt), iv: b64(iv), wrapped: b64(wrapped) }, recovery };
+const AAD = () => enc.encode('skin-vault-v' + VAULT_V);
+// the stored record for these master key bytes under a recovery key; `vid` names the vault (it stays the same when the recovery key changes)
+async function wrap(raw, recovery, iter, vid) {
+  const salt = rnd(16), iv = rnd(12), kek = await kekFrom(normaliseKey(recovery), salt, iter);
+  const wrapped = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv, additionalData: AAD() }, kek, raw));
+  return { v: VAULT_V, vid, iter, salt: b64(salt), iv: b64(iv), wrapped: b64(wrapped) };
 }
-// Open the vault with the recovery key; returns the master CryptoKey (non-extractable) or null when the key is wrong
-export async function openVault(doc, recoveryText) {
+async function unwrap(doc, recoveryText) {
   const k = normaliseKey(recoveryText); if (!k || !doc || doc.v !== VAULT_V) return null;
-  try {
-    const kek = await kekFrom(k, unb64(doc.salt), doc.iter);
-    const raw = new Uint8Array(await subtle().decrypt({ name: 'AES-GCM', iv: unb64(doc.iv), additionalData: enc.encode('skin-vault-v' + VAULT_V) }, kek, unb64(doc.wrapped)));
-    const key = await aesKey(raw); raw.fill(0); return key;
-  } catch { return null; }
+  try { const kek = await kekFrom(k, unb64(doc.salt), doc.iter); return new Uint8Array(await subtle().decrypt({ name: 'AES-GCM', iv: unb64(doc.iv), additionalData: AAD() }, kek, unb64(doc.wrapped))); } catch { return null; }
 }
-// Re-wrap the same master key under a new recovery key (photos are not touched). Needs the current master key bytes, so it works from a recovery key only.
+// The spare: the master key bytes sealed under a key that never leaves this device, kept while the vault is unlocked here and removed by Lock. It is what lets an unlocked
+// device make a new recovery key when the old one is lost.
+async function spareOf(raw, vid) { const dk = await subtle().generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']), iv = rnd(12); return { vid, dk, iv, box: new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv }, dk, raw)) }; }
+
+// Make a vault. Returns {doc, recovery}: doc is what the server stores; recovery is shown once. (setUpVault also opens it and returns the usable key and the spare.)
+export async function createVault({ iter = ITER, recovery = newRecoveryKey() } = {}) {
+  const master = rnd(32), doc = await wrap(master, recovery, iter, b64(rnd(9))); master.fill(0);
+  return { doc, recovery };
+}
+// Open the vault with the recovery key; returns the master CryptoKey (non-extractable) or null when the key is wrong. `keep(spare)` receives the device spare.
+export async function openVault(doc, recoveryText, keep = null) {
+  const raw = await unwrap(doc, recoveryText); if (!raw) return null;
+  const key = await aesKey(raw); if (keep) await keep(await spareOf(raw, doc.vid)); raw.fill(0); return key;
+}
+// Re-wrap the same master key under a new recovery key (photos are not touched), from the old recovery key
 export async function rotateRecovery(doc, oldRecovery, { iter = ITER, recovery = newRecoveryKey() } = {}) {
-  const k = normaliseKey(oldRecovery); if (!k) return null;
+  const raw = await unwrap(doc, oldRecovery); if (!raw) return null;
+  const out = { doc: await wrap(raw, recovery, iter, doc.vid), recovery }; raw.fill(0); return out;
+}
+// ...or from the spare of an unlocked device (the old recovery key is not needed). Null when the spare belongs to another vault.
+export async function rotateFromSpare(doc, spare, { iter = ITER, recovery = newRecoveryKey() } = {}) {
+  if (!doc || !spare || !spare.box || spare.vid !== doc.vid) return null;
   try {
-    const kek = await kekFrom(k, unb64(doc.salt), doc.iter);
-    const raw = new Uint8Array(await subtle().decrypt({ name: 'AES-GCM', iv: unb64(doc.iv), additionalData: enc.encode('skin-vault-v' + VAULT_V) }, kek, unb64(doc.wrapped)));
-    const salt = rnd(16), iv = rnd(12), kek2 = await kekFrom(normaliseKey(recovery), salt, iter);
-    const wrapped = new Uint8Array(await subtle().encrypt({ name: 'AES-GCM', iv, additionalData: enc.encode('skin-vault-v' + VAULT_V) }, kek2, raw)); raw.fill(0);
-    return { doc: { v: VAULT_V, iter, salt: b64(salt), iv: b64(iv), wrapped: b64(wrapped) }, recovery };
+    const raw = new Uint8Array(await subtle().decrypt({ name: 'AES-GCM', iv: spare.iv }, spare.dk, spare.box));
+    const out = { doc: await wrap(raw, recovery, iter, doc.vid), recovery }; raw.fill(0); return out;
   } catch { return null; }
 }
-// the whole new-vault step: make it, open it once (proves the recovery key works), return the key for the device
-export async function setUpVault(opts) { const v = await createVault(opts); const key = await openVault(v.doc, v.recovery); if (!key) throw new Error('vault self-check failed'); return { doc: v.doc, key, recovery: v.recovery }; }
+// the whole new-vault step: make it, open it once (proves the recovery key works), return the key and the spare for the device
+export async function setUpVault(opts) { const v = await createVault(opts); let spare = null; const key = await openVault(v.doc, v.recovery, (x) => { spare = x; }); if (!key) throw new Error('vault self-check failed'); return { doc: v.doc, key, spare, recovery: v.recovery }; }
 
 // one file: returns {iv, data} (base 64); the id is bound in (a ciphertext cannot be moved to another photo)
 export async function sealBytes(key, bytes, id) {
@@ -71,4 +82,11 @@ export const importShareKey = (b) => aesKey(unb64(b));
 
 // where the device copy of the master key lives: any {get(), set(key), clear()}; memory for tests, IndexedDB (core/kv) in the app
 export function memoryKeystore() { let k = null; return { get: async () => k, set: async (x) => { k = x; }, clear: async () => { k = null; } }; }
-export function kvKeystore(kv, name = 'skin.vault.key') { return { get: async () => (await kv.get(name)) || null, set: (k) => kv.set(name, k), clear: () => kv.set(name, null) }; }
+// On IndexedDB as it is: a CryptoKey cannot go through the app's key-value store (it keeps JSON, which turns a key into {}). Memory when there is no IndexedDB.
+export function idbKeystore(name, idb = globalThis.indexedDB) {
+  if (!idb) return memoryKeystore();
+  let dbp = null;
+  const open = () => (dbp = dbp || new Promise((ok, no) => { const r = idb.open('home-hub-keys', 1); r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onsuccess = () => ok(r.result); r.onerror = () => { dbp = null; no(r.error); }; }));
+  const run = async (mode, fn) => { const db = await open(), t = db.transaction('k', mode), q = fn(t.objectStore('k')); await new Promise((ok, no) => { t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error); }); return q.result; };
+  return { get: async () => (await run('readonly', (s) => s.get(name))) || null, set: (k) => run('readwrite', (s) => s.put(k, name)), clear: () => run('readwrite', (s) => s.delete(name)) };
+}

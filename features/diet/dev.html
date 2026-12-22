@@ -13,13 +13,14 @@
 <link rel="stylesheet" href="diet.css">
 <link rel="stylesheet" href="setup.css">
 <link rel="stylesheet" href="extra.css">
-<style>html,body{height:100%;margin:0}#app-root{min-height:100%;padding:var(--space-4);box-sizing:border-box}</style>
+<style>html,body{margin:0;min-height:100%}body{background:var(--color-bg);color:var(--color-ink)}#app-root{padding:var(--space-4);box-sizing:border-box}.dev-theme{margin:var(--space-3) var(--space-4) 0;width:max-content}</style>
 </head>
 <body>
+<div class="seg dev-theme" role="radiogroup" aria-label="Dev page theme"><button type="button" role="radio" data-theme-set="light" aria-checked="true">Light</button><button type="button" role="radio" data-theme-set="dark" aria-checked="false">Dark</button></div>
 <div id="app-root"></div>
 <div id="overlay-root"></div>
 <script type="module">
-// Dev page: ?widgets=diet:L (S, M, L, W, T), ?look=precision|daylight|almanac, ?keys=1 (the pretend server has its keys), ?setup=0 (no targets yet), ?allergies=0 (unanswered), ?long=1 (long words, big numbers), ?many=1 (huge lists), ?day=YYYY-MM-DD
+// Dev page: ?widgets=diet:L (S, M, L, W, T), ?look=precision|daylight|almanac, ?keys=1 (the pretend server has its keys), ?setup=0 (no targets yet), ?allergies=0 (unanswered), ?long=1 (long words, big numbers), ?many=1 (huge lists), ?day=YYYY-MM-DD, ?theme=dark (or the Light / Dark switch)
 import { createRegistry } from '../../core/widgets/registry.js';
 import { mountGrid } from '../../core/widgets/grid.js';
 import { createBus } from '../../core/bus/bus.js';
@@ -28,6 +29,16 @@ import { setIconBase } from '../../core/ui/icon.js';
 import { watchSize } from '../../core/ui/size.js';
 import { registerDiet } from './register.js';
 setIconBase(new URL('../../design/kit/icons.svg', import.meta.url).href); watchSize(document.documentElement, window);
+// Light / Dark, for testing only: dark is the kit's reserved data-theme="dark" scope (not shipped, DECISIONS 2026-12-17). Either way the page opts out of the browser's own auto-dark.
+function theme(t) {
+  document.documentElement.dataset.theme = t; document.querySelector('meta[name=color-scheme]').content = 'only ' + t;
+  for (const b of document.querySelectorAll('[data-theme-set]')) b.setAttribute('aria-checked', String(b.dataset.themeSet === t));
+}
+theme(new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light');
+document.querySelector('.dev-theme').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-theme-set]'); if (!b) return;
+  theme(b.dataset.themeSet); const u = new URLSearchParams(location.search); u.set('theme', b.dataset.themeSet); history.replaceState(null, '', '?' + u + location.hash);
+});
 const q = new URLSearchParams(location.search), [type, size] = (q.get('widgets') || 'diet:L').split(':'), day = q.get('day') || '2026-12-17';
 if (q.get('look')) document.documentElement.dataset.look = q.get('look');
 const bus = createBus({ strict: false }), registry = createRegistry(), kv = memoryKv();

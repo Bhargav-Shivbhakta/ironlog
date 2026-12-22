@@ -18,7 +18,7 @@ const STUB = fs.readFileSync(path.join(REPO, 'tools/test/fbstub.js'), 'utf8');
 const MIME = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 const gz = (b) => zlib.gzipSync(b, { level: 6 }).length, med = (a) => { a = a.filter((x) => x != null).sort((x, y) => x - y); return a.length ? a[a.length >> 1] : null; };
 const DOORS = ['today', 'training', 'diet', 'todo', 'schedule', 'grocery', 'budget', 'skin', 'chores', 'pledge'];
-const QUERY = arg('query', ''), pageOf = (d) => (d === 'today' ? 'app/index.html' : `app/${d}/index.html`) + (QUERY ? '?' + QUERY : '');   // --query seed=0: no sample data written (what a shipped door does)
+const QUERY = arg('query', 'seed=0'), pageOf = (d) => (d === 'today' ? 'app/index.html' : `app/${d}/index.html`) + (QUERY ? '?' + QUERY : '');   // default seed=0: no sample data written (what a shipped door does); --query '' seeds it, which measures the seeding
 // Outside scripts (ESTIMATED bytes): Google Fonts stylesheet only, the doors load no other outside code.
 const INIT = `(()=>{window.__lt=[];window.__ev=[];window.__loaf=[];window.__snap=0;window.__ready=0;window.__content=0;window.__paint={};
  try{const mo=new MutationObserver(()=>{if(!__content&&document.querySelector('.widget[data-state="ready"]')){__content=Math.round(performance.now());mo.disconnect()}});document.addEventListener('DOMContentLoaded',()=>mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['data-state']}))}catch(e){}
@@ -49,11 +49,12 @@ async function newCtx(b, vp, seen, reqs) {
   return ctx;
 }
 async function visit(ctx, url, reqs) {
-  const p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  const p = await ctx.newPage(), errs = [], said = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (c) => { if (c.type() === 'error') said.push(c.text().slice(0, 160)); });
   const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   const n0 = reqs.length, tNav = Date.now(); let navErr = null;
   try { await p.goto('http://hub.test/' + url, { waitUntil: 'load', timeout: 90000 }); } catch (e) { navErr = e.message.slice(0, 100); }
-  await p.waitForFunction(() => window.__ready > 0, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(800);
+  // a door that never gets ready is a failed measurement, never a row of zeros
+  await p.waitForFunction(() => window.__ready > 0, null, { timeout: 90000 }).catch(() => errs.push('never ready' + (said.length ? ': ' + said.slice(-2).join(' / ') : ''))); await p.waitForTimeout(800);
   const d = await p.evaluate(() => ({ fcp: __paint['first-contentful-paint'] || null, ready: __ready || null, content: __content || null, snap: window.__snap || null, lt: __lt.slice(), fs: (window.__fsLog || []).slice(), nodes: document.getElementsByTagName('*').length, loaf: __loaf.filter(x=>x.d>=50).sort((a,b)=>b.d-a.d).slice(0,4) })).catch(() => ({ lt: [], fs: [] }));
   const rs = reqs.slice(n0), own = rs.filter((r) => r.local && r.status === 200), out = rs.filter((r) => !r.local);
   const sum = (a, k) => a.reduce((s, r) => s + r[k], 0), lt = d.lt || [];
@@ -113,11 +114,12 @@ const sec = (n) => (n == null ? '-' : (n / 1000).toFixed(2)), kb = (n) => (n / 1
   if (JOBS) for (const vp of ['phone']) tap.push(...(await jobs(b, vp)));
   await b.close();
   if (OUT) fs.writeFileSync(OUT, JSON.stringify({ when: new Date().toISOString(), net: NET, runs: RUNS, res, tap }, null, 1));
+  console.log(`Measuring ${path.relative(REPO, ROOT) || 'the source tree (--root dist measures what ships)'}, ${QUERY ? '?' + QUERY : 'with sample data seeding'}.`);
   console.log(`Net ${NET} (${LINK.bps / 1e6} Mbps, ${RTT} ms RTT), CPU 4x, median of ${RUNS}. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.`);
   for (const vp of VPS) {
     console.log(`\n### ${vp}\n\n| Door | KB raw | KB gzip | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |\n|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|`);
     for (const r of res.filter((x) => x.vp === vp)) { const c = r.cold, w = r.warm, flags = [];
-      if (c.bytesGz / 1024 > (r.door === 'today' ? 150 : 80)) flags.push('BYTES'); if (c.readyMs > 1500) flags.push('COLD>1.5s'); if (w.readyMs > 500) flags.push('WARM>0.5s'); if (c.longMax > 50) flags.push('LONGTASK'); if (c.missing.length) flags.push('404:' + c.missing.length);
+      if (c.bytesGz / 1024 > (r.door === 'today' ? 150 : 80)) flags.push('BYTES'); if (c.readyMs > 1500) flags.push('COLD>1.5s'); if (w.readyMs > 500) flags.push('WARM>0.5s'); if (c.longMax > 50) flags.push('LONGTASK'); if (c.missing.length) flags.push('404:' + c.missing.length); if (c.readyMs == null || w.readyMs == null) { flags.length = 0; flags.push('NOT MEASURED: ' + (r.errs.find((e) => /never ready/.test(e)) || 'never ready')); process.exitCode = 1; }
       console.log(`| ${r.door} | ${kb(c.bytesRaw)} | ${kb(c.bytesGz)} | ${c.files} | ${sec(c.readyMs)} | ${sec(w.readyMs)} | ${sec(w.snapMs || w.contentMs)} | ${sec(c.contentMs)} | ${c.bytesAtContent == null ? '-' : kb(c.bytesAtContent)} | ${sec(c.fcp)} | ${c.longTasks} / ${c.longMax} | ${w.longTasks} / ${w.longMax} | ${c.reads} | ${c.errs} | ${flags.join(' ')} |`); }
   }
   if (argv.includes('--loaf')) for (const r of res) { console.log(`\nWorst frames, ${r.door} ${r.vp} cold (t ms, duration, scripts: ms invoker function file@pos):`); for (const x of r.cold.loaf || []) console.log(`  ${x.t} ${x.d}ms  ${x.s.slice(0, 3).join(' || ')}`); }

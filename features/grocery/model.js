@@ -7,13 +7,14 @@ import { sectionOf } from '../../engines/grocery/aisle.js';
 import { search } from '../../engines/grocery/catalogue.js';
 import { checkForPeople } from '../../engines/grocery/allergens.js';
 import { planReceipt } from '../../engines/grocery/receipts.js';
+import { mealsFromDiet, mealOfRecipe } from '../../engines/grocery/smart.js';
 
 export const STORES_DEFAULT = ['Supermarket', 'Market', 'Pharmacy'];
 export const PST = ['Full', '75%', 'Half', '25%', 'Low', 'Finished'], PST_RATIO = { Full: 1, '75%': 0.75, Half: 0.5, '25%': 0.25, Low: 0.1, Finished: 0 };
 const unitText = (p) => (p ? (p.purchaseQty || 1) + ' ' + p.purchaseUnit : '');
 
 // deps: {engine, services, automations, people: () => [{id, name, allergies}], today, io?}
-export function createModel({ engine: g, services, automations, people = () => [], today }) {
+export function createModel({ engine: g, services, automations, people = () => [], today, ports = {} }) {
   const m = { D: null, ui: { wk: null, cat: 'All', q: '', newStore: null, open: null, roll: {}, scan: null, receipt: null, prices: false }, undo: null };
   const view = (x, products, pantry) => { const p = x.productId ? products.find((q) => q.id === x.productId) : null, name = Ln.itemName(x, products), store = Ln.itemStore(x, products);
     return { id: x.id, n: name, s: store, c: sectionOf(Ln.itemCategory(x, products)), cat: Ln.itemCategory(x, products), q: Ln.openQty(x), b: x.purchasedQty || 0, p: x.unitPrice || 0, pp: x.actualPrice, alt: x.substituteName || '', u: unitText(p), pid: x.productId || null, rem: Ln.remaining(x), done: Ln.isBought(x), raw: x }; };
@@ -27,12 +28,23 @@ export function createModel({ engine: g, services, automations, people = () => [
     const wk = m.ui.wk == null ? active : m.ui.wk, products = await g.products(), pantry = await g.pantryMap(); await g.ensureWeek(active);
     const lines = wk === active ? await g.linesOf(wk) : (await g.ensureWeek(wk, { preview: true })).lines, items = lines.map((x) => view(x, products, pantry));
     const order = await g.aisleOrder('Supermarket');
+    const aisle = {}; for (const st of new Set(items.map((x) => x.s))) aisle[st] = await g.stores.order(st);
     const weeks = []; for (const w of [wk - 1, wk, wk + 1, wk + 2].filter((n) => n >= 1)) weeks.push(await weekInfo(w, s, active));
-    const D = { s, active, wk, products, pantry, items, cur: await weekInfo(wk, s, active), weeks, budget: s.weeklyBudget, stores: [...new Set([...STORES_DEFAULT, ...products.map((p) => p.store)])], order,
+    const D = { s, active, wk, products, pantry, items, aisle, cur: await weekInfo(wk, s, active), weeks, budget: s.weeklyBudget, stores: [...new Set([...STORES_DEFAULT, ...products.map((p) => p.store)])], order,
       predicted: wk === active ? await g.predicted() : [], low: await g.lowStock(), rows: await g.pantryRows(), people: people(), svc: await services.settingsRows(), auto: automations.modes(), proposals: automations.proposals.slice(), log: automations.log.slice(0, 8), nonce: Math.random() };
     D.check = {}; if (D.people.length) for (const x of items) if (x.cat === 'food') D.check[x.id] = x.pid ? checkForPeople(products.find((p) => p.id === x.pid), D.people) : checkForPeople(null, D.people);   // only food is checked: soap and cream carry no allergen tags
+    D.due = wk === active ? await g.staples.due() : [];
     D.cards = await g.cards(); D.canFinish = wk === active && !D.cur.done; D.shared = D.people.length > 1; D.queued = (await services.queued()).length;
     m.D = D; return D;
+  };
+  // Grocery 10: meals come from Diet (the controller hands in Cook's port), busy evenings from the host's Schedule port when it has one
+  m.ports = { ...ports };
+  m.meals = async ({ from = today, days = 7 } = {}) => { const d = m.ports.diet; return d ? mealsFromDiet(await d.state(), { from: typeof from === 'function' ? from() : from, days }) : []; };
+  m.smartBuild = async ({ keep = {}, only = null } = {}) => {
+    const from = typeof today === 'function' ? today() : today, meals = only || (await m.meals()).concat(await g.lunch.meals(from));
+    const S = m.ports.diet ? await m.ports.diet.state() : { recipes: [] }, quick = (S.recipes || []).map((r) => mealOfRecipe(S, r)).filter((q) => q.minutes && q.minutes <= 20);
+    const busy = !only && m.ports.busy ? await m.ports.busy({ from, days: 7 }) : [];
+    return g.smart.build(meals, { busy, quick, keep, people: people() });
   };
   const after = async (r) => { await m.load(); if (r && r.undo) m.undo = r.undo; return r; };
   const wrap = (fn) => async (...a) => after(await fn(...a));

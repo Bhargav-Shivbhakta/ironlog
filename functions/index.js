@@ -117,6 +117,17 @@ exports.dataRights = onTaskDispatched({ ...opts('rights'), retryConfig: { maxAtt
 exports.onAuthUserDeleted = v1.region(REGION).runWith({ memory: '1GB', timeoutSeconds: 540, secrets: [] }).auth.user().onDelete(async (user) => { await del.onUserDeleted(bound('rights')(), { uid: user.uid }); });
 exports.purgeOld = onSchedule({ ...opts('rights'), schedule: 'every day 04:07' }, async () => { const c = bound('rights')(); await purgeMod.purge(c, { limit: 2000 }); await circles.reap(c); await skinShare.reap(c); });
 
+// -- grocery: Kroger cart (grocery-kroger.js) ------------------------------------------------------------------------------------
+const kroger = lazy('./grocery-kroger');
+for (const [n, f] of [['krogerStatus', 'status'], ['krogerConnect', 'connect'], ['krogerDisconnect', 'disconnect'], ['krogerStores', 'stores'], ['krogerMatch', 'match'], ['krogerAdd', 'add']]) exports[n] = call('grocery', n, (c, r) => kroger[f](c, r));
+// Kroger sends the person's browser back here (GET, no App Check possible): the one-use state is the proof
+const krogerCtx = bound('grocery');
+exports.groceryKrogerCallback = onRequest(opts('grocery'), async (req, res) => {
+  res.set('cache-control', 'no-store'); res.set('referrer-policy', 'no-referrer');
+  const out = await kroger.callback(krogerCtx(), req.query || {}).catch(() => ({ status: 500, text: 'Something went wrong. Go back to the app.' }));
+  if (out.redirect) res.redirect(303, out.redirect); else res.status(out.status).type('text/plain').send(out.text);
+});
+
 // -- admin: the one-click live test ------------------------------------------------------------------------------------------------
 // Callable by an account whose token has admin:true (set by hand with the Admin SDK; never from the app). Runs one adapter's selfTest.
 exports.adapterSelfTest = call('admin', 'adapterSelfTest', async (c, r) => {

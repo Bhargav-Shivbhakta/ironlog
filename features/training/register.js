@@ -2,9 +2,11 @@
 // deps: {model, registry, who, look?, engine, today}. Returns {refresh, show, acts, dispose}.
 // In a browser it also sets window.__training = {widget, model, engine} (test hook), and ?long=1 swaps in the long-content plan.
 import { installTraining } from './widget.js';
+import { installPages } from './pages.js';
 export async function registerTraining(deps) {
   if (typeof location !== 'undefined' && /[?&]long=1/.test(location.search) && deps.model.makeLong) await deps.model.makeLong();
   const widget = installTraining(deps);
   if (typeof window !== 'undefined') window.__training = { widget, model: deps.model, engine: deps.engine };
-  return widget;
+  const pages = installPages(deps, widget);     // Progress, History, Backup and Help (their views load on first open)
+  return { ...widget, route: pages.route };
 }

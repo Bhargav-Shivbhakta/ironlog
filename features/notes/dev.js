@@ -5,16 +5,17 @@ import { createNotes } from '../../engines/notes/index.js';
 import { addDays } from '../../engines/notes/dates.js';
 import { PEOPLE, LISTS, longen, manyItems } from './sample.js';
 
-export async function createDevNotes({ bus, today, nowMin, long = false, many = false, empty = false, keys = null }) {
+export async function createDevNotes({ bus, today, nowMin, long = false, many = false, empty = false, keys = null, partnerEdit = false }) {
   const server = createMemoryServer({}), backend = createMemoryBackend({ server }); let n = 0;
   const store = createStore({ backend, bus, ids: () => 'dev' + ++n + Math.random().toString(36).slice(2, 5) });
-  store.plug({ session: () => ({ uid: 'alex', hid: 'home' }), permit: () => false });
+  // Alex sees Sam's lists (view; edit with ?partneredit=1), as a household partner does
+  store.plug({ session: () => ({ uid: 'alex', hid: 'home' }), permit: (action, kind, owner) => owner === 'sam' && (kind === 'lists' || kind === 'listItems') && (action === 'read' || partnerEdit), historyEntry: (e) => ({ ...e }) });
   const k = keys || {}, call = async (name, p) => { await new Promise((r) => setTimeout(r, 30));
     if (name === 'aiRun' && k.ai) return { source: 'ai', result: p.task === 'notes.readImage' ? { kind: 'list', title: 'From a photo', items: [{ t: 'Eggs' }, { t: 'Rice' }, { t: 'Tea' }], confidence: 0.9 } : p.task === 'notes.summarise' ? { summary: 'Two things to do before Friday.', bullets: ['Book the venue', 'Send the invite list'] } : p.task === 'notes.structure' ? { title: 'Friday plan', items: [{ t: 'Book the venue' }, { t: 'Send the invite list' }], tags: ['plans'] } : { assign: [] } };
     if (name === 'adapters.storage.upload' && k.storage) return { path: 'files/' + (p.name || 'f') }; if (name === 'adapters.storage.get' && k.storage) return { url: 'about:blank' }; if (name === 'push.schedule' && k.push) return { scheduled: p.reminders.length };
     const e = new Error('off'); e.code = 'feature.off'; throw e; };
   const ports = { todo: { add: async ({ title }) => ({ id: 'task-' + title, undo: async () => {} }) }, grocery: { stockIn: async (lines) => ({ undo: async () => { void lines; } }) }, schedule: { addBlock: async () => ({ undo: async () => {} }) }, diet: { recipeLines: async () => ['Rice', 'Chicken thighs', 'Spinach'] } };
-  const engine = createNotes({ store, bus, today, nowMin, nowMs: () => Date.parse(today() + 'T09:40:00Z'), me: 'alex', people: () => PEOPLE, ports, call, tz: 'UTC', iter: 1000, enabled: {} });
+  const engine = createNotes({ store, bus, today, nowMin, nowMs: (() => { let n = 0; return () => Date.parse(today() + 'T09:40:00Z') + ++n; })(), me: 'alex', people: () => PEOPLE, ports, call, tz: 'UTC', iter: 1000, enabled: {}, partnerCanEdit: () => partnerEdit });
   await engine.load(); engine.store = store;
   if (!empty) {
     for (const [i, [title0, kind, o]] of LISTS.entries()) {
@@ -25,6 +26,10 @@ export async function createDevNotes({ bus, today, nowMin, long = false, many = 
       if (o.pin) await engine.setPin(id, true); if (o.archived) await engine.archive(id, true); if (o.deleted) await engine.remove(id);
     }
     const first = engine.ordered('edit')[0]; if (first && !long) void first;
+  }
+  if (!empty) { // one private list of Sam's, for Switch person
+    const theirs = createStore({ backend: createMemoryBackend({ server }), ids: () => 'sam' + ++n }); theirs.plug({ session: () => ({ uid: 'sam', hid: 'home' }), permit: () => false });
+    const sam = createNotes({ store: theirs, today, nowMin, me: 'sam', people: () => PEOPLE, tz: 'UTC', iter: 1000, enabled: {} }); await sam.load(); await sam.newList({ title: 'Sam’s errands', items: ['Post the parcel', 'Call the dentist'], space: 'me' });
   }
   return { engine, store, call, server };
 }

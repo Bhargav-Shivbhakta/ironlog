@@ -68,3 +68,9 @@ test('the Hub hides ONLY the released apps\' own widgets (Today, laptop, phone h
   assert.match(css, /visibility:hidden!important/); assert.ok(!/display:\s*none/.test(css), 'hidden in place: nothing else moves');
   assert.equal(run('index.html', []).styles.length, 0, 'nothing released: no style at all');
 });
+
+test('Ctrl / Cmd / Shift / middle click on a released app link is left to the browser (a new tab opens the old page, which forwards itself)', () => {
+  const r = run('index.html', ['budget']); let prevented = 0;
+  for (const mod of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { button: 1 }]) r.listeners.click({ ...mod, target: { closest: () => ({ getAttribute: () => 'apps/budget.html' }) }, preventDefault: () => { prevented++; }, stopPropagation() {} });
+  assert.equal(prevented, 0); assert.equal(r.log.length, 0);
+});
