@@ -1,0 +1,18 @@
+request: ws-new-mxybg1i7 by builder
+FAIL 141s #1 node tools/test/water-skin-new.js
+    FAIL glass (390) | "locator.focus: Timeout 6000ms exceeded."
+    FAIL drinks (390) | "locator.click: Timeout 6000ms exceeded."
+    FAIL latte (390) | "locator.click: Timeout 6000ms exceeded."
+    FAIL friends (390) | "locator.click: Timeout 6000ms exceeded."
+    FAIL year (390) | "locator.click: Timeout 6000ms exceeded."
+    FAIL settings (390) | "locator.click: Timeout 6000ms exceeded."
+    FAIL tick (390) | "locator.getAttribute: Timeout 30000ms exceeded."
+    FAIL start (390) | "locator.getAttribute: Timeout 30000ms exceeded."
+    FAIL buddy (390) | "locator.click: Timeout 6000ms exceeded."
+    FAIL shelf (390) | "locator.click: Timeout 6000ms exceeded."
+    FAIL database (390) | "locator.click: Timeout 6000ms exceeded."
+    FAIL photos (390) | "locator.click: Timeout 6000ms exceeded."
+    FAIL starter (390) | "locator.focus: Timeout 6000ms exceeded."
+FAIL 23s #2 node tools/test/view-only.js water skin
+    FAIL no JS errors (water, view) | ["Failed to fetch dynamically imported module: http://hub.test/features/water/register.js","Failed to fetch dynamically imported module: http://hub.test/features/water/register.js"]
+    FAIL no JS errors (skin, view) | ["Failed to fetch dynamically imported module: http://hub.test/features/skin/register.js","Failed to fetch dynamically imported module: http://hub.test/features/skin/register.js"]

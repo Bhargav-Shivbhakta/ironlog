@@ -1,0 +1,22 @@
+$ node tools/test/view-only.js water skin
+PASS their widget is drawn (water, view)
+PASS no Today edit mode (water, view)
+PASS says it is view only (water, view)
+PASS the store can be watched (water, view)
+PASS nothing written after 2 taps (water, view)
+PASS no field left to type a change into (water, view)
+FAIL no JS errors (water, view) | ["Failed to fetch dynamically imported module: http://hub.test/features/water/register.js","Failed to fetch dynamically imported module: http://hub.test/features/water/register.js"]
+PASS their widget is drawn (water, edit)
+PASS with edit the controls stay (water, edit)
+PASS their widget is drawn (skin, view)
+PASS no Today edit mode (skin, view)
+PASS says it is view only (skin, view)
+PASS the store can be watched (skin, view)
+PASS nothing written after 0 taps (skin, view)
+PASS no field left to type a change into (skin, view)
+FAIL no JS errors (skin, view) | ["Failed to fetch dynamically imported module: http://hub.test/features/skin/register.js","Failed to fetch dynamically imported module: http://hub.test/features/skin/register.js"]
+PASS their widget is drawn (skin, edit)
+PASS with edit the controls stay (skin, edit)
+2 FAILED
+
+

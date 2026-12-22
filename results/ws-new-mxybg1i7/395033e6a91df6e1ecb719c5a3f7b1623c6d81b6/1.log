@@ -1,0 +1,19 @@
+$ node tools/test/water-skin-new.js
+FAIL glass (390) | "locator.focus: Timeout 6000ms exceeded."
+FAIL drinks (390) | "locator.click: Timeout 6000ms exceeded."
+FAIL latte (390) | "locator.click: Timeout 6000ms exceeded."
+FAIL friends (390) | "locator.click: Timeout 6000ms exceeded."
+FAIL year (390) | "locator.click: Timeout 6000ms exceeded."
+FAIL settings (390) | "locator.click: Timeout 6000ms exceeded."
+PASS no JS errors: features/water/dev.html?widgets=water:L&time=15:40 (390)
+FAIL tick (390) | "locator.getAttribute: Timeout 30000ms exceeded."
+FAIL start (390) | "locator.getAttribute: Timeout 30000ms exceeded."
+FAIL buddy (390) | "locator.click: Timeout 6000ms exceeded."
+FAIL shelf (390) | "locator.click: Timeout 6000ms exceeded."
+FAIL database (390) | "locator.click: Timeout 6000ms exceeded."
+FAIL photos (390) | "locator.click: Timeout 6000ms exceeded."
+PASS no JS errors: features/skin/dev.html?app=today&services=1&vault=1&time=21:40 (390)
+FAIL starter (390) | "locator.focus: Timeout 6000ms exceeded."
+keyboard.press: Target page, context or browser has been closed
+
+
