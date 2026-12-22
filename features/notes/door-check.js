@@ -7,7 +7,7 @@ const W = '.widget[data-type="notes"]';
 let fails = 0;
 const check = (ok, what) => { if (!ok) fails++; console.log((ok ? 'PASS ' : 'FAIL ') + what); };
 (async () => {
-  for (const width of [390, 1440]) {
+  for (const width of (process.env.WIDTHS || "390,1440").split(",").map(Number)) {
     const { b, p, errs, ctx } = await srv({ root, page: 'app/index.html?widgets=notes:L', viewport: { width, height: 844 }, touch: width < 700, wait: 500 }), at = `notes door ${width}:`;
     const sheets = () => p.evaluate(() => document.querySelectorAll('.sheet:not(.is-leaving)').length);
     const show = () => p.locator(W).first().scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {});

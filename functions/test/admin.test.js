@@ -22,6 +22,7 @@ const CALLS = {
   setLanding: () => ({ config: CFG(), baseVersion: 0 }), restoreLanding: () => ({ version: 1, baseVersion: 0 }), setFlag: () => ({ flag: 'skinAi', value: true }),
   setBudget: () => ({ dayUsd: 10, monthUsd: 100, expectedDayUsd: 2 }), setSupport: () => ({ supportEmail: 'help@example.com', privacyEmail: 'privacy@example.com', securityEmail: 'sec@example.com' }),
   getStats: () => ({ section: 'flags' }),
+  communityQueue: () => ({}), communityReview: () => ({ kind: 'routines', id: 'r1', to: 'live', seen: 1 }),
 };
 
 test('every callable refuses: no App Check, signed out, no claim, claim not exactly true, sign-in older than 10 minutes; nothing is written or logged', async () => {
@@ -167,4 +168,23 @@ test('set-admin keeps the other claims and signs the account out when removing',
 test('the server checks with the same rules the landing page ships (run tools/admin/sync-landing.js if this fails)', () => {
   const root = path.join(__dirname, '..', '..');
   for (const [from, to] of require('../../tools/admin/sync-landing').PAIRS) assert.equal(fs.readFileSync(path.join(root, to), 'utf8'), fs.readFileSync(path.join(root, from), 'utf8'), to);
+});
+
+test('community review: lists what waits and what was reported without who wrote it; a decision sets the state, clears reports and logs; Undo restores both; a changed post is refused', async () => {
+  const ctx = mk(); const db = ctx.db;
+  await db.doc('community/routines/items/r1').set({ state: 'pending', title: 'Night', by: '', am: [], pm: ['Cleanser'], other: [], at: 5 });
+  await db.doc('community/reviews/items/v1').set({ state: 'live', key: 'gel', product: 'Gel', stars: 2, text: 'ok', by: 'Sam', at: 7 });
+  await db.doc('community/reports/items/v1_A').set({ item: 'v1', kind: 'reviews', reason: 'spam', by: 'A' });
+  const q = await admin.communityQueue(ctx, as(ctx));
+  assert.deepEqual(q.items.map((x) => [x.id, x.state, x.reasons]), [['r1', 'pending', []], ['v1', 'live', ['spam']]]); assert.ok(!JSON.stringify(q).includes('"A"'));
+  const yes = await admin.communityReview(ctx, as(ctx, { kind: 'routines', id: 'r1', to: 'live', seen: 5 }));
+  assert.equal(yes.previous, 'pending'); assert.equal(ctx._.db.read('community/routines/items/r1').state, 'live');
+  const hide = await admin.communityReview(ctx, as(ctx, { kind: 'reviews', id: 'v1', to: 'hidden', seen: 7 }));
+  assert.deepEqual(hide.cleared, ['v1_A']); assert.equal(ctx._.db.read('community/reports/items/v1_A').handled, true);
+  await admin.communityReview(ctx, as(ctx, { kind: 'reviews', id: 'v1', to: hide.previous, seen: 7, restore: hide.cleared }));
+  assert.equal(ctx._.db.read('community/reviews/items/v1').state, 'live'); assert.equal(ctx._.db.read('community/reports/items/v1_A').handled, false);
+  assert.equal(await code(admin.communityReview(ctx, as(ctx, { kind: 'routines', id: 'r1', to: 'rejected', seen: 4 }))), 'input.invalid');
+  assert.equal(await code(admin.communityReview(ctx, as(ctx, { kind: 'routines', id: 'nope', to: 'live', seen: 1 }))), 'not.found');
+  assert.equal(await code(admin.communityReview(ctx, as(ctx, { kind: 'users', id: 'r1', to: 'live', seen: 5 }))), 'input.invalid');
+  assert.equal(logs(ctx).filter((l) => l.action === 'communityReview').length, 3);
 });

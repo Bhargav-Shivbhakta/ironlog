@@ -19,7 +19,8 @@ async function shot(b, root, door, width, v, bad, styles) {
   await ctx.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.host !== 'hub.test') return r.fulfill({ status: 200, contentType: 'text/css', body: /app-compat/.test(u.href) ? STUB : '' });
     const f = path.join(root, decodeURIComponent(u.pathname)); if (!fs.existsSync(f) || !fs.statSync(f).isFile()) { if (bad) bad.push('404 ' + u.pathname); return r.fulfill({ status: 404, body: '' }); } r.fulfill({ status: 200, contentType: MIME[path.extname(f)] || 'text/plain', body: fs.readFileSync(f) }); });
   const p = await ctx.newPage(); if (bad) p.on('pageerror', (e) => bad.push('error ' + e.message));
-  await p.goto('http://hub.test/' + (door === 'today' ? 'app/index.html' : `app/${door}/index.html`) + '?seed=0');
+  const route = ['notes', 'calendar'].includes(door);      // routes of app/index.html
+  if (door === 'training-today') await p.goto('http://hub.test/app/training/index.html?seed=0#today'); else await p.goto('http://hub.test/' + (door === 'today' || route ? 'app/index.html' : `app/${door}/index.html`) + '?seed=0' + (route ? '#' + door : ''));
   await p.waitForSelector('#app-root[data-ready]', { timeout: 60000 }).catch(() => bad && bad.push('never ready')); await p.waitForTimeout(3500);
   for (const [k, x] of v.set || []) { await p.evaluate(([a, c]) => document.documentElement.setAttribute(a, c), [k, x]); await p.waitForTimeout(2500); }
   if (v.key) { await p.keyboard.press(v.key); await p.waitForTimeout(2000); if (bad && !(await p.locator('.sheet').count())) bad.push('the Add sheet did not open'); }

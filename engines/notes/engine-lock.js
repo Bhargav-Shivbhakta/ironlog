@@ -23,6 +23,22 @@ export function createLock(c, api) {
   const readPlain = async (h) => { if (!h.locked) return null; if (S.plain.has(h.id)) { touch(); return S.plain.get(h.id); } const p = await K.openDoc(needKey(), h.id, h.enc); S.plain.set(h.id, p); touch(); return p; };
   c.lockedItemsOf = (h) => ((S.plain.get(h.id) || {}).items || []).map((x) => ({ ...x, listId: h.id })).sort((a, b) => a.order - b.order);
   c.lockedItems = async (h, next) => { const old = c.lockedItemsOf(h); const { place } = await import('./rank.js'); const placed = place(old, next).items.map((x) => ({ id: x.id, t: x.t, done: !!x.done, parent: x.parent || null, assignee: x.assignee || null, section: x.section || null, order: x.order, pic: x.pic || null, price: x.price == null ? null : x.price })); const p = await readPlain(h); await put(h, { enc: await seal(h, { ...p, items: placed }) }); return true; };
+  // each needs the key: Undo after the notes closed again says so (code 'locked')
+  const undoBy = (r, back) => { if (r) r.undo = async () => { if (!(await back())) throw Object.assign(new Error(S.why || 'Unlock your locked notes first.'), { code: 'locked' }); }; return r; };
+  const sealIt = (id) => change(async () => {
+
+      const h = head(id); if (!c.guard(h)) return false; if (h.locked) return why('It is already locked.'); if (!S.vault) return why('Set up locking first.'); if (!S.vault.recoveryConfirmed) return why('Confirm your recovery key first.'); if (!open()) return why('Unlock your locked notes first.');
+      if (h.space !== 'me') return why('Locked notes cannot be shared. Make it private first.'); if (h.template) return why('A template cannot be locked.'); if ((h.voice || []).length) return why('Remove the recordings first. They cannot be locked.'); if ((h.attachments || []).length && !c.sealFiles) return why('Remove the photos first, or turn on file storage so they can be locked too.');
+      const its = itemsOf(id).slice(), p = payloadOf(h, its); if (c.sealFiles && p.attachments.length) p.attachments = await c.sealFiles(h, p.attachments);
+      const enc = await seal(h, p); await c.io.run([{ op: 'update', rec: h, fields: { ...SEALED_FIELDS, locked: true, enc } }]); Object.assign(h, SEALED_FIELDS, { locked: true, enc });
+      // the old plain records must really go: items and history are removed for good, not put in the Bin
+      const hist = [...S.recs.values()].filter((r) => r.type === 'hist' && r.listId === id), gone = [...its, ...hist]; if (gone.length) await c.io.run(gone.map((rec) => ({ op: 'hardDelete', rec }))); for (const r of gone) S.recs.delete(r.id); c.reindex(); c.idx.remove(id); for (const i of its) c.idx.remove(i.id);
+      return 'Locked "' + (p.title || 'Untitled') + '"'; });
+  // take the lock off one note for good (needs the key open)
+  const openIt = (id) => change(async () => {
+      const h = head(id); if (!h || !h.locked) return false; const p = await readPlain(h);
+      await put(h, { locked: false, enc: null, title: p.title, html: p.html, tags: p.tags || [], due: p.due || null, remind: p.remind || 'off', attachments: p.attachments || [], sections: p.sections || [], from: p.from || null, drawing: p.drawing || null, place: p.place || null });
+      if (h.type === 'list') await c.addMany(p.items.map((x) => ({ ...M.normalizeItem({ ...x, listId: id }), id: x.id, type: 'item', space: h.space }))); S.plain.delete(id); c.reindexIf([h]); return 'Lock removed from "' + p.title + '"'; });
   const A = {
     lockStatus: () => ({ exists: !!S.vault, unlocked: open(), recoveryConfirmed: !!(S.vault && S.vault.recoveryConfirmed), hasPasskey: !!(S.vault && S.vault.passkey), relockMin: S.settings.relockMin || 5, pendingRecovery: !!S.pendingRecovery }),
     // first time: choose a passcode; the recovery key is returned ONCE and must be confirmed before any note can be locked
@@ -39,20 +55,9 @@ export function createLock(c, api) {
     lockNow, lockTouch: touch, lockRelock: open,
     // the words on the lock screen (what it means: said plainly)
     lockExplain: () => ['Locked notes are scrambled on this device with a key only you hold. We cannot read them, and neither can anyone with access to the database.', 'Search and the AI helpers skip locked notes. A locked note cannot be shared.', 'If you forget the passcode, the recovery key opens them. If you lose both, a locked note cannot be opened by anyone, including us.'],
-    // lock one note or list
-    lockNote: (id) => change(async () => {
-      const h = head(id); if (!c.guard(h)) return false; if (h.locked) return why('It is already locked.'); if (!S.vault) return why('Set up locking first.'); if (!S.vault.recoveryConfirmed) return why('Confirm your recovery key first.'); if (!open()) return why('Unlock your locked notes first.');
-      if (h.space !== 'me') return why('Locked notes cannot be shared. Make it private first.'); if (h.template) return why('A template cannot be locked.'); if ((h.voice || []).length) return why('Remove the recordings first. They cannot be locked.'); if ((h.attachments || []).length && !c.sealFiles) return why('Remove the photos first, or turn on file storage so they can be locked too.');
-      const its = itemsOf(id).slice(), p = payloadOf(h, its); if (c.sealFiles && p.attachments.length) p.attachments = await c.sealFiles(h, p.attachments);
-      const enc = await seal(h, p); await c.io.run([{ op: 'update', rec: h, fields: { ...SEALED_FIELDS, locked: true, enc } }]); Object.assign(h, SEALED_FIELDS, { locked: true, enc });
-      // the old plain records must really go: items and history are removed for good, not put in the Bin
-      const hist = [...S.recs.values()].filter((r) => r.type === 'hist' && r.listId === id), gone = [...its, ...hist]; if (gone.length) await c.io.run(gone.map((rec) => ({ op: 'hardDelete', rec }))); for (const r of gone) S.recs.delete(r.id); c.reindex(); c.idx.remove(id); for (const i of its) c.idx.remove(i.id);
-      return 'Locked "' + (p.title || 'Untitled') + '"'; }),
-    // take the lock off one note for good (needs the key open)
-    unlockNote: (id) => change(async () => {
-      const h = head(id); if (!h || !h.locked) return false; const p = await readPlain(h);
-      await put(h, { locked: false, enc: null, title: p.title, html: p.html, tags: p.tags || [], due: p.due || null, remind: p.remind || 'off', attachments: p.attachments || [], sections: p.sections || [], from: p.from || null, drawing: p.drawing || null, place: p.place || null });
-      if (h.type === 'list') await c.addMany(p.items.map((x) => ({ ...M.normalizeItem({ ...x, listId: id }), id: x.id, type: 'item', space: h.space }))); S.plain.delete(id); c.reindexIf([h]); return 'Lock removed from "' + p.title + '"'; }),
+    // lock one note or list, and take the lock off: each is the other's Undo (the plain records are removed for good, so there is nothing to replay)
+    lockNote: async (id) => undoBy(await sealIt(id), () => openIt(id)),
+    unlockNote: async (id) => undoBy(await openIt(id), () => sealIt(id)),
     // what the screen may show for a head: the plain fields, or the unlocked content, or null when it is still locked
     view: async (id) => { const h = head(id); if (!h) return null; if (!h.locked) return { ...h, items: itemsOf(id), locked: false }; if (!open()) return { id, type: h.type, locked: true, title: 'Locked ' + (h.type === 'note' ? 'note' : 'list'), pin: h.pin, color: h.color, space: h.space, items: [], sealed: true }; try { const p = await readPlain(h); return { ...h, ...p, items: c.lockedItemsOf(h), locked: true, sealed: false }; } catch { return { id, type: h.type, locked: true, title: 'Locked ' + h.type, items: [], sealed: true, broken: true }; } },
     // search text of an unlocked locked note is NEVER indexed; this exists only so a test can prove it

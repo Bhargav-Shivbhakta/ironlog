@@ -8,8 +8,8 @@
 [data-look="almanac"] .dw-sec b{font:400 var(--type-title-3-size)/1.2 var(--font-serif)}
 .dw-week{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:0!important}
 .dw-week button{min-height:58px!important;align-content:center;gap:3px}
-.dw-week .wb{display:block;width:20px;height:4px;border-radius:2px;background:var(--color-track);overflow:hidden;margin:2px auto 0}
-.dw-week .wb i{display:block;height:100%;background:var(--color-graphic);border-radius:2px}
+.dw-week .wb{display:block;width:20px;height:4px;border-radius:var(--radius-xs);background:var(--color-track);overflow:hidden;margin:2px auto 0}
+.dw-week .wb i{display:block;height:100%;background:var(--color-graphic);border-radius:var(--radius-xs)}
 .dw-week .wb.plan i{background:var(--color-line-strong)}
 .dw-macs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-3) var(--space-5)}
 .dw-hab .t{font-size:var(--type-subhead-size)}

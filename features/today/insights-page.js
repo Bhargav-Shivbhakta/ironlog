@@ -18,15 +18,19 @@ export function dayHTML(x) {
   const rows = Object.entries(x.by).map(([id, v]) => info(name(id), v ? (v.frac != null ? pct(v.frac) + ' of the goal' : `${v.done} of ${v.total}`) : 'Nothing due', `<b>${pct(ratio(v))}</b>`)).join('');
   return head(date(x.d, { weekday: 'long', day: 'numeric', month: 'long' })) + list(rows || info('Nothing recorded'));
 }
+// the last 14 finished days of one app, a ring a day (nothing due: an empty outline)
+export const ringsHTML = (a) => `<div class="ins-rings" role="img" aria-label="${esc(a.name)}, last 14 days: ${a.strip.map((r) => (r == null ? 'nothing due' : pct(r))).join(', ')}">${a.strip.map((r) => `<span class="ins-ring${r == null ? ' is-na' : ''}" style="--r:${Math.round((r || 0) * 100)}%"></span>`).join('')}</div>`;
 export function bodyHTML(v, cards = [], sel) {
   const switches = head('Apps counted') + list(v.all.map((m) => sw(m.name, m.has ? '' : 'Nothing recorded yet', 'ins.mod|' + m.id, m.on)).join(''));
   if (!v.apps.length) return note('Tick something in any app and it shows up here.') + switches;
   const top = list(info('Last 7 days', v.delta == null ? '' : v.delta === 0 ? 'Same as the week before' : `${Math.abs(v.delta)} ${Math.abs(v.delta) === 1 ? 'point' : 'points'} ${v.delta > 0 ? 'up on' : 'down from'} the week before`, `<b class="widget-big">${v.overall == null ? '—' : Math.round(v.overall * 100)}</b>`) +
-    info('Days in a row at 80% or more', `Best ${v.streak.best}`, `<b>${v.streak.cur}</b>`));
+    info('Days in a row at 80% or more', `Best ${v.streak.best}`, `<b>${v.streak.cur}</b>`) +
+    (v.onPlan ? info('Days on plan', `Calories in range and planned sessions done · best ${v.onPlan.best}`, `<b>${v.onPlan.cur}</b>`) : ''));
   const advice = cards.length ? head('Advice') + list(cards.map((c) => `<li><details class="row row--static ins-card"><summary><span class="row-text"><span class="row-title">${esc(c.headline)}</span><span class="row-sub">${esc(c.support || '')}</span></span></summary><p class="wsub">${esc(c.dataNote || c.basis || '')}</p></details></li>`).join('')) : '';
   const leaks = head('Where it is leaking') + list(v.leaks.length ? v.leaks.map((a) => info(`${a.name} · ${pct(a.rate)}`, a.weak ? `Weakest day: ${a.weak.name}` : `${a.done} of ${a.total} in 7 days`)).join('') : info('Every app is at 80% or better'));
   const apps = head('Each app') + list(v.apps.map((a) => info(a.name, `Today ${a.today ? (a.today.frac != null ? pct(a.today.frac) : `${a.today.done} of ${a.today.total}`) : 'nothing due'} · 28 days ${pct(a.month)}`,
-    `<span class="ins-rate"><b>${pct(a.rate)}</b><span class="ins-bar" aria-hidden="true"><i style="width:${Math.round((a.rate || 0) * 100)}%"></i></span></span>`)).join(''));
+    `<span class="ins-rate"><b>${pct(a.rate)}</b><span class="ins-bar" aria-hidden="true"><i style="width:${Math.round((a.rate || 0) * 100)}%"></i></span></span>`)
+    .replace(/<\/li>\s*$/, `<div class="ins-more">${(v.extra?.[a.id] || []).map((l) => `<p class="wsub">${esc(l)}</p>`).join('')}${ringsHTML(a)}</div></li>`)).join(''));
   const map = head('12 weeks') + `<div class="ins-map" role="group" aria-label="12 weeks, one square a day">${v.map.map((x) => `<button type="button" data-act="ins.day|${x.d}" class="ins-d ins-d${level(x.overall)}" aria-label="${date(x.d)}, ${pct(x.overall)}" aria-pressed="${x.d === sel.d}"${x.future ? ' disabled' : ''}></button>`).join('')}</div><div data-day>${dayHTML(sel)}</div>`;
   const weeks = head('Week by week') + list(v.weeks.map((w, i) => info(i === 0 ? 'This week' : 'Week of ' + date(w.from), w.per.filter((p) => p.rate != null).map((p) => `${name(p.id)} ${pct(p.rate)}`).join(' · '), `<b>${pct(w.score)}</b>`)).join('') || info('Starts after the first finished day'));
   const m = v.mission, plan = m ? head('Weight against the plan') + list(info(missionText(m)[0], missionText(m)[1])) + weightSVG(m, v.today) +

@@ -13,7 +13,7 @@ export function makeActs2(ctx) {
   const toastErr = (m) => say(m, null, { kind: 'error' }), dayOf = (o) => (o == null ? null : dateOf(V().today, o));
   ctx.chips = (p) => parseChips(V(), p);
   // a pasted email is one task (subject, sender, body, first link); anything else is a list
-  ctx.previewOf = (text) => { const c = engine.ctx(), mail = pastedEmail(text); if (!mail) return capPreview(text, { ...c }); const task = fromEmail(mail, c); return [{ i: 0, raw: mail.subject, chips: engine.parse(task.title).chips, task }]; };
+  ctx.previewOf = (text) => { const c = engine.ctx(), mail = pastedEmail(text); if (!mail) return capPreview(text, { ...c }); const task = fromEmail(mail, c); return [{ i: 0, raw: mail.subject, chips: engine.parse(mail.subject).chips, task }]; };
   ctx.loadInsights = async (s) => { const r = await insightCards({ store: engine.store || null, tasks: engine.tasks(), today: V().today, me: V().me }); s.cards = r.cards; s.needs = r.needs; s.open = s.open || new Set(); };
   // set a field: on the draft, or on the saved task (typed text saves on blur and does not redraw the sheet)
   const put = async (patchRow, patchTask, o = {}) => { if (isNew()) { Object.assign(draft(), patchRow); if (!o.typed) ctx.redraw(); return; } return run(engine.update(sh().id, patchTask), { silent: true, quiet: true, noSheet: !!o.typed }); };
@@ -74,6 +74,9 @@ export function makeActs2(ctx) {
     'td.cap.add': async () => { const s = sh(), items = s.preview.map((p) => p.task); ctx.closeSheet(); if (s.stepsFor) { for (const t of items) await engine.addStep(s.stepsFor, t.title); await refresh(); return say('Added ' + items.length + ' steps', null); } return run(engine.addMany(items)); },
     // lists, saved filters, deleted tasks, import and export
     'td.list.add': async (_, f) => { const i = f.querySelector('input'), v = i.value.trim(); if (!v) return; i.value = ''; return run(engine.addList(v), { silent: true }); },
+    'td.tpl.save': async (_, f) => { const n = f.querySelector('input'), l = f.querySelector('textarea'), r = await run(engine.addTemplate(n.value, l.value.split('\n')), { silent: true }); if (r) { n.value = ''; l.value = ''; } else toastErr('Give it a name and at least one task.'); return r; },
+    'td.tpl.del': (id) => run(engine.deleteTemplate(id)),
+    'td.tag.list': (g) => run(engine.listFromTag(g)),
     'td.list.rename': async (id) => { const n = window.prompt('New name for the list', engine.listName(id)); if (n && n.trim()) return run(engine.renameList(id, n.trim()), { silent: true }); },
     'td.list.del': async (id) => { for (const k of Object.keys(UI.filter)) if (UI.filter[k].list === id) delete UI.filter[k]; return run(engine.removeList(id)); },
     'td.filter.save': async (_, f) => { const i = f.querySelector('input'), v = i.value.trim(); if (!v) return; const c = sh().current || {}; return run(engine.saveFilter(v, { list: c.list, tag: c.tag }), { silent: true }); },

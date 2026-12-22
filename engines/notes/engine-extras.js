@@ -60,7 +60,7 @@ export function createExtras(c, api) {
     importRead: async (files) => { const X = await X_.get(), r = X.readFiles(files); return { read: r, preview: X.preview(r) }; },
     importApply: async (read) => { const X = await X_.get(), made = { notes: 0, lists: 0, items: 0 }, ref = [], undos = [];
       for (const n of read.notes.filter((x) => !x.trashed)) { const items = n.kind === 'list' ? (n.items || []).slice(0, LIM.items) : [];
-        if (n.locked && n.enc) { const r = await c.restoreLocked(n); if (r) { made[n.kind === 'note' ? 'notes' : 'lists']++; made.items += items.length; } continue; }
+        if (n.locked && n.enc) { const u = await c.restoreLocked(n); if (u) { undos.push(u.undo); made[n.kind === 'note' ? 'notes' : 'lists']++; made.items += items.length; } continue; }
         const r = await api.newList({ title: n.title || (n.kind === 'note' ? htmlToText(n.html).slice(0, 40) : 'List'), type: n.kind === 'note' ? 'note' : 'list', html: n.html, items: items.map((i) => ({ t: i.t, done: i.done, parent: i.parent })), tags: n.tags, color: n.color }); if (!r) continue; undos.push(r.undo); const id = r.ids.find((x) => head(x));
         if (id && (n.pin || n.archived)) await c.put(head(id), { pin: !!n.pin, archived: !!n.archived }); made[n.kind === 'note' ? 'notes' : 'lists']++; made.items += items.length; ref.push(id); }
       // one Undo for the whole import: it takes away what the import added
@@ -76,7 +76,7 @@ export function createExtras(c, api) {
     await c.addMany(recs); if (gone.length) await c.delMany(gone); const chk = LG.check(stickies.filter((x) => x && !x.del), checklists && { lists: (checklists.lists || []).filter((l) => !l.deleted && !l.gone && !l.template) }, made);
     return { made, check: chk };
   };
-  c.restoreLocked = async (n) => { const h = M.newHead({ type: n.raw.type, title: 'Locked', locked: true, enc: n.enc, space: 'me' }); h.id = ids(n.kind === 'note' ? 'nt' : 'cl'); h.space = 'me'; await c.addMany([h]); return h; };
+  c.restoreLocked = (n) => change(async () => { const h = M.newHead({ type: n.raw.type, title: 'Locked', locked: true, enc: n.enc, space: 'me' }); h.id = ids(n.kind === 'note' ? 'nt' : 'cl'); h.space = 'me'; await c.addMany([h]); return 'Imported'; });
   void STEP;
   return A;
 }

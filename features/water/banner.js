@@ -1,7 +1,8 @@
 // The due-drink banner (live waterDue / .wt-remind): Drank it, Snooze (quiet for the snooze time), Skip. It stands where the top row is, so no size grows.
 // Drawn by the full widget only (the snooze lives in the engine's memory), so the phone's first paint does not carry it.
 import { esc, btn, ibtn } from './html.js';
-import { big, amt, topRow } from './views-core.js';
+import { big, amt } from './views-core.js';
+import { topRow } from './views-l.js';
 import { clock } from '../../engines/water/units.js';
 
 export function banner(v) {

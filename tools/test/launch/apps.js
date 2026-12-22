@@ -21,7 +21,7 @@ function screen(app) {
   return `app/index.html?widgets=${app}:L`;
 }
 // the app's own source folders and files (A12 safe scan, A14 tests, A17 token lint)
-function files(app, { tests = false } = {}) {
+function files(app, { tests = false, live = false } = {}) {
   const dirs = [`features/${app}`, `engines/${app}`, `app/${app}`].filter(exists);
   const extra = ['diet', 'todo', 'clock'].includes(app) ? [`apps/${app}-v2.css`, `apps/${app}-v2.js`] : app === 'training' ? ['gym/gym-v2.css', 'gym/gym-v2.js'] : [];
   const out = [];
@@ -29,6 +29,17 @@ function files(app, { tests = false } = {}) {
   dirs.forEach(walk);
   for (const f of extra) if (exists(f)) out.push(f);
   const isTest = (f) => /\.test\.m?js$/.test(f);
-  return out.filter((f) => (tests ? isTest(f) : !isTest(f) && /\.(js|mjs|css|html)$/.test(f)));
+  // the live old Hub (gym/, apps/*, index.html, sw.js, budget.html) is untouchable: never judged as new-app quality.
+  // files(app, {live: true}) lists the app's live files so a check can show them as "live, not counted".
+  return out.filter((f) => (live ? LIVE.test(f) : !LIVE.test(f))).filter((f) => (tests ? isTest(f) : !isTest(f) && /\.(js|mjs|css|html)$/.test(f)));
 }
-module.exports = { ROOT, APPS, PREFIX, door, screen, files, exists };
+const LIVE = /^(gym\/|apps\/|index\.html$|sw\.js$|budget\.html$)/;
+// where the app's own controls live on its door (phone widget / door screen, laptop page), as tools/test/doors-open.js finds them;
+// the shell (side nav, phone bar, search, weather, profile) is outside these and is checked on its own
+function roots(app) {
+  if (app === 'today') return '.widget, .td-hero, .today';
+  return `.door-screen, .widget[data-type="${app}"], [data-app="${app}"], .td-lap, .nt-lap, .g-lap, .d-page, .lp, .pa, .cl`;
+}
+const SHELL = '.hn-side, .hn-bar, .hn-top, .hn-tabs, .ns-spot, .view-bar';
+const SHELL_ACT = /^(weather\.|hn\.|nav\||open\||quick\.|lay\.|set\.|stack\.|view\.back|search)/;
+module.exports = { ROOT, APPS, PREFIX, door, screen, files, exists, roots, SHELL, SHELL_ACT, LIVE };

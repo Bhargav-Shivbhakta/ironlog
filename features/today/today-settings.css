@@ -83,3 +83,8 @@ button.ph-frame{cursor:zoom-in}
 #shell .hn-clk>.side-wx{justify-content:flex-end;align-items:center}
 #shell .hn-clk>.side-wx:empty::before{content:"Weather";font-size:var(--type-footnote-size);color:var(--color-ink-2)}
 @media (pointer:coarse){#shell .hn-clk>.hn-clock,#shell .hn-clk>.side-wx{min-height:var(--touch-min)}}
+.ins-more{display:grid;gap:var(--space-1);padding:0 var(--space-4) var(--space-3)}
+.ins-more .wsub{margin:0}
+.ins-rings{display:flex;flex-wrap:wrap;gap:var(--space-1)}
+.ins-ring{width:var(--space-4);height:var(--space-4);border-radius:var(--radius-full);background:conic-gradient(var(--color-accent-ink) var(--r),var(--color-line-strong) 0);-webkit-mask:radial-gradient(closest-side,transparent 55%,#000 58%);mask:radial-gradient(closest-side,transparent 55%,#000 58%)}
+.ins-ring.is-na{background:var(--color-line)}

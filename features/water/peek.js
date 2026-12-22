@@ -1,4 +1,4 @@
-// The Water peek: what Today draws first. The same views as the full widget (views.js) on a small read model (engines/water/read.js: three reads, no engine,
+// The Water peek: what Today draws first. The same views as the full widget (views.js; the sizes above Small are imported when drawn) on a small read model (engines/water/read.js: three reads, no engine,
 // no sheets, no automations, no services). The Wide and Tall bodies (laptop only) are a second small file, imported when one of those sizes is drawn). The full widget (widget.js + the engine) loads on idle or on the first tap (lazy.js `peeks`, then upgraded('water')).
 // A tap before the engine is in is not lost: it is held, the full widget is asked for (ctx.ensure), and the same tap is replayed on the same control once it is in.
 // The pressed state comes from core/ui/press.js at the shell, so it shows at once.
@@ -18,9 +18,9 @@ export async function peek(h, reg, c = {}) {      // lazy.js PEEKS: via('../wate
     return (ready = Promise.all([h.store.get({ kind: 'waterPlan', id: 'settings' }), h.store.get({ kind: 'waterPlan', id: 'template' }), h.store.query('water', [['date', '>=', windowFrom(t)]])]).then(async ([set, tpl, days]) => { const w = stateFrom({ set, tpl, days, today: t });
       return streak(w, t) < RULES.windowDays - 1 ? w : (await import('../../engines/water/older.js')).loadOlder(h.store, w, t); }));
   };
-  reg.register({ type: 'water', app: 'water', title: 'Water', icon: 'droplet', async load(size) { const w = await ensure(), wide = size === 'W' || size === 'T', X = wide ? await import('./views-wide.js') : null;
+  reg.register({ type: 'water', app: 'water', title: 'Water', icon: 'droplet', async load(size) { const wide = size === 'W' || size === 'T', small = size === 'S', [w, X] = await Promise.all([ensure(), wide ? import('./views-wide.js') : small ? null : import('./views-l.js')]);
     if (wide) X.fitWhenSized();            // S, M and L have no rows that wait for room; Wide and Tall do (fit.js), and the frame sets their final size after the body is in
-    return { body: (BODIES_CORE[size] || (wide ? X.BODIES_WIDE[size] : BODIES_CORE.L))(readView(w, { today: h.today(), now: h.nowMin() }), look()) }; } });
+    return { body: (BODIES_CORE[size] || (wide ? X.BODIES_WIDE[size] : size === 'M' ? X.bodyM : X.bodyL))(readView(w, { today: h.today(), now: h.nowMin() }), look()) }; } });
   // taps before the full widget: hold, ask for it, replay on the same control
   const waiting = [], done = () => { full = true; document.removeEventListener('click', held, true); document.removeEventListener('hub:upgraded', up); waiting.splice(0).forEach((f) => f()); }, up = (u) => { if (u.detail === 'water') done(); };
   const held = (e) => {

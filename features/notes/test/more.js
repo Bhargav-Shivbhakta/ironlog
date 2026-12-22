@@ -59,6 +59,8 @@ srv.listen(0, async () => {
       // group members and join preview
       await go(); await openList(''); await p.click(`${sheet} [data-act^="nt.sheet|share|"]`); await p.click(`${sheet} [data-act="nt.members|c1"]`); await p.waitForSelector(`${sheet} [data-act^="nt.mrole|c1|sam"]`); await shot('group');
       await p.click(`${sheet} [data-act="nt.mrole|c1|sam|viewer"]`); await p.waitForSelector(`${sheet} [data-act="nt.mrole|c1|sam|editor"]`); ok(tag + ' owner changes a role', true);
+      await p.click('.toast button:has-text("Undo")'); await p.waitForSelector(`${sheet} [data-act="nt.mrole|c1|sam|viewer"]`); ok(tag + ' the role change has Undo', true);
+      await p.click(`${sheet} [data-act="nt.leave|c1"]`); await p.waitForSelector(`${sheet} [data-act="nt.leave|c1"]:has-text("Leave for good")`); ok(tag + ' leaving a group asks first', true);
       await p.click(`${sheet} [data-act="nt.inviteas|c1|viewer"]`); await p.waitForSelector(`${sheet} b:text-is("ABCDE12345")`); await p.fill(`${sheet} [data-key="join"]`, 'ABCDE12345'); await p.press(`${sheet} [data-key="join"]`, 'Enter'); await p.waitForSelector(`${sheet} [data-act="nt.joingo"]`); ok(tag + ' join shows what will happen first', true); await shot('group-join');
       // new sheet: trip
       await go(); await p.click('[data-act^="nt.new"]'); 

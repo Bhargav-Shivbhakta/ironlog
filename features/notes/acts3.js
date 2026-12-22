@@ -74,7 +74,8 @@ export function makeActs3(ctx) {
     'nt.rcadd': async (v) => { const [l, r] = P(v), x = await ctx.run(E.addFromRecipe(l, r), { noSheet: true }); if (x) await show('note', { id: l }); },
     // ---- group members ----
     'nt.members': async (v) => { const S = sh(); await show('share', { id: S.id, cid: v, members: await E.circleMembers(v), me: ctx.V().me, msg: '' }); },
-    'nt.mrole': async (v) => { const [cid, uid, role] = P(v), r = await E.circleRole(cid, uid, role); await show('share', { ...sh(), members: await E.circleMembers(cid), msg: r.ok ? '' : r.message }); },
+    'nt.mrole': async (v) => { const [cid, uid, role] = P(v), was = (sh().members || []).find((m) => m.uid === uid), old = was && was.role, again = async (msg = '') => show('share', { ...sh(), members: await E.circleMembers(cid), msg }), r = await E.circleRole(cid, uid, role);
+      await again(r.ok ? '' : r.message); if (r.ok && old && old !== role) ctx.say('Role changed', async () => { const b = await E.circleRole(cid, uid, old); await again(b.ok ? '' : b.message); }); },
     'nt.mremove': async (v) => { const [cid, uid] = P(v), S = sh(); if (S.sure !== uid) return show('share', { ...S, sure: uid }); const r = await E.circleRemove(cid, uid); await show('share', { ...S, sure: null, members: await E.circleMembers(cid), msg: r.ok ? 'Removed.' : r.message }); },
     'nt.inviteas': async (v) => { const [cid, role] = P(v), r = await E.circleInvite(cid, role); await show('share', { ...sh(), code: r.ok ? r.code : '', msg: r.ok ? '' : r.message }); },
   };

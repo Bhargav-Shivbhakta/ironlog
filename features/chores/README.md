@@ -21,6 +21,7 @@ With no `engine` it runs on made-up data in memory (`dev.js`, `sample.js`: Alex,
 node --test features/chores/model.test.js engines/chores/test/*.test.js
 python3 tools/test/jobs/make-chores-jobs.py      # writes tools/test/jobs/chores-*.json
 node tools/test/training-taps.js tools/test/jobs/chores-l.json --page "features/chores/dev.html?widgets=chores:L" --widths 390,820,1440
+node tools/test/training-taps.js tools/test/jobs/chores-appon.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&svcon=1" --widths 390,1440   # needs svcon=1: the services are switched on first
 node tools/test/ui-check.js "features/chores/dev.html?widgets=chores:L" --widths 390,820,1440 --larger
 WIDTHS=390,1440 node tools/test/buttons.js features/chores/dev.html?widgets=chores:L
 ```
@@ -103,3 +104,55 @@ Differences, on purpose: Wide title "Chores for the home" (was "both of you"); W
 ## Launch round (2026-12-22)
 - Laptop pages (`laptop.js`) for Today, All chores, Fair share, History, Points from `design/laptop-pages-a.html`. Select-several on All chores is not drawn here; History's "Edit and stats" opens the older page.
 - Today's plan (`engines/chores/daily.js`), Allowance (a record only; no money moves), notes on a chore (the last 50; two people writing while offline: the later save wins).
+
+## Control-by-control parity with apps/chores.html (A1)
+
+IDs are from docs/features/chores.md. "in code" means the action was found in the source, not that it was clicked.
+
+| ID | Old feature | Now | Status |
+|---|---|---|---|
+| CHR-001 | Say who you are in the household (remembered) and switch | household identity; People and you | changed |
+| CHR-010 | Back to the Hub; open Grocery ("Provision ↗") and Diet | Hub navigation replaces the links (README P-1) | dropped |
+| CHR-011 | Three tabs: Today, All Chores, History & Performance | laptop tabs; phone widget, All chores, History page | in code |
+| CHR-012 | Toast messages with an Undo action | toast with Undo | clicked by test |
+| CHR-013 | Open the People, backup & reset sheet | People, Backup pages | in code |
+| CHR-014 | Theme follows the Hub | tokens | automatic |
+| CHR-030 | "Next for you": the one chore to do next with name, due status and quick Mark done | "Next for you" line, c.done | in code |
+| CHR-031 | Stat row: yours overdue, yours today, done today, "You did, 7 days" | counts on Today and History | in code |
+| CHR-032 | Lists: Yours, Due for others, Done today, Moved to later (collapsible), "Show n more of yo | lists on Today; "Done today and moved" (lists.open, now in the laptop menu too) | in code |
+| CHR-033 | "You are clear" and "Nothing due for {name} right now" empty states | empty states | in code |
+| CHR-034 | Today's workload (time needed) and the Smart plan button | phone: "I have" time chips (c.fit). Laptop: only the Today's plan page | MISSING on laptop (chips) |
+| CHR-035 | Household pulse and Room health summary | History page: household pulse and room health | in code |
+| CHR-036 | Recently completed list with who did it | History log | in code |
+| CHR-037 | Status pills: Done today, Moved to {date}, "n days late", "Due today · time", "Past {time} | status text on rows | in code |
+| CHR-050 | Mark a chore done (optionally with a note, and "Done earlier" / Yesterday date) | c.done, note, earlier date | in code |
+| CHR-051 | Undo a completion (toast Undo and from history) | Undo in toast and history | in code |
+| CHR-052 | Move to later: Tomorrow, In 3 days, In a week, In 2 weeks, or pick a date ("Save date"); b | c.later / c.date / c.back | in code |
+| CHR-053 | Plan my time: 15 min, 30 min, 60 min, 2 hours gives a smart ordered plan of what fits | c.fit | MISSING on laptop (chips) |
+| CHR-054 | "Can't do it right now": Unavailable today, Missing supplies, Needs repair first, Passing  | c.issue sheet | in code |
+| CHR-055 | Passed-on chores show "Passed on by {name}" | "Passed on by" line | not checked |
+| CHR-056 | "How to complete" steps and Supplies list shown per chore | c.step, supplies | in code |
+| CHR-057 | Open a chore / jump to it from the next card or a link | c.open | clicked by test |
+| CHR-070 | List every chore with frequency, room, assigned people, next due, status | All chores tab / sheet | in code |
+| CHR-071 | Filter: All / My chores / each person; by room; search "Search chores, rooms or notes…"; C | person filter, room select, search (all.q); no separate "Clear filters" | changed |
+| CHR-072 | Add a chore: name, room, frequency (every day, specific weekdays, every N days, as needed) | c.add.open / c.add.save | clicked by test |
+| CHR-073 | Edit a chore (all fields, Save changes) | c.edit.open | clicked by test |
+| CHR-074 | Delete a chore | c.del | in code |
+| CHR-075 | Link a chore to a Schedule block so the chore is only due on days that block exists, and t | Link to Schedule (c.link.*) | in code |
+| CHR-076 | Chores created in Schedule appear here (and the other way) | shared Schedule chores | not checked (tools/release/apps.js lists a merge gap) |
+| CHR-077 | Weekday parity (alternating weeks) for rotating chores | alternating weeks | automatic, not checked |
+| CHR-090 | Performance: per-person stats and consistency chart for the last n weeks | History: per-person stats, consistency | in code |
+| CHR-091 | Completion log with search ("Search completed chores, notes, people…"), person filter (Eve | log search, person, From and To (hist.from) | in code |
+| CHR-092 | Edit a past completion (who, date, time, note) | c.hist.edit / esave | in code |
+| CHR-093 | Select several records and Delete selected, Select all shown, Cancel select | c.hist.select / delsel | in code |
+| CHR-094 | Delete one completion | c.hist.del | in code |
+| CHR-095 | Activity heatmap with tooltip "n completed" per day | activity heatmap | in code |
+| CHR-110 | Add a person to the household (Enter adds); remove a person | People: invite / remove through the household | changed (README P-1) |
+| CHR-111 | Export a backup (chores + history as JSON) | c.backup.save | in code |
+| CHR-112 | Restore from a backup file (validated; replaces all, safety copy kept) | c.restore.go | in code |
+| CHR-113 | Undo the last restore or reset | c.restore.undo | in code |
+| CHR-114 | Reset to original demo data (danger zone) | reset to demo data | not built (CEO to decide) |
+| CHR-130 | Hub Chores widget completes, moves later (snooze) and undoes chores | Chores widget | in code |
+| CHR-131 | Calendar shows chores on due days | Calendar shows chores | not checked |
+| CHR-132 | Pledge reads chore completions | Pledge reads chores | not checked |
+| CHR-133 | Schedule ticks Chores from routine blocks | Schedule ticks chores | not checked |

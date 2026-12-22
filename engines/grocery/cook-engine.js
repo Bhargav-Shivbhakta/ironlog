@@ -2,17 +2,23 @@
 // deps: {diet: {state(): Promise<S>, logMine(date, mealId, recipeIds), logPartner?(date, partnerPid, mealId, recipeIds), askPartner(date, partnerPid, mealId, recipeIds), undoMine?, saveCookedWeight(recipeId, grams)},
 //        kv, today, hour, me: pid, canEditPartner: () => bool}
 import { cookModel, cookedWeight } from './cook.js';
+import { parseDuration } from '../clock/timers.js';
 
 const NOT_SHARED = 'Their diet is not shared with you for changes. They can add it on their phone.';
 
-export function createCook({ bus = null, diet, kv, today, hour = () => new Date().getHours(), me, canEditPartner = () => false }) {
+export function createCook({ bus = null, diet, kv, today, hour = () => new Date().getHours(), me, canEditPartner = () => false, timers = null }) {   // timers({name,total,from}) = Clock's addTimer: a step that names a time starts a real timer
   const key = (d, slot) => 'cook.' + d + '.' + slot;
   const load = async (slot) => (kv && (await kv.get(key(today(), slot)))) || { ticks: {}, steps: {}, served: null };
   const save = (slot, v) => kv && kv.set(key(today(), slot), v);
   let slotNow = null;
   const C = {
-    async model() { const S = await diet.state(), m = cookModel(S, slotNow, hour()); slotNow = m.slot; return { ...m, method: m.method.filter(Boolean).flatMap((s) => String(s).split(/\n+/).map((x) => x.trim()).filter(Boolean)), ...(await load(m.slot)), shared: canEditPartner(), me }; },
+    me,
+    async model() { const S = await diet.state(), m = cookModel(S, slotNow, hour()); slotNow = m.slot; const out = { ...m, method: m.method.filter(Boolean).flatMap((s) => String(s).split(/\n+/).map((x) => x.trim()).filter(Boolean)), ...(await load(m.slot)), shared: canEditPartner(), me }; if (timers) out.timerSec = out.method.map((t) => (parseDuration(t) || {}).sec || 0); return out; },
     pick(slot) { slotNow = slot; },
+    async timer(i) {
+      const m = await C.model(), text = m.method[i], p = timers && parseDuration(text); if (!p) return { error: 'That step names no time' };
+      const r = await timers({ name: ((m.dish || 'Cooking') + ', step ' + (i + 1)).slice(0, 60), total: p.sec, from: 'step' }); return r && !r.error ? { msg: r.msg || p.name + ' started', external: true, ...(r.undo ? { undo: r.undo } : {}) } : { error: (r && r.error) || 'Clock could not start the timer' };
+    },
     diet,
     // the other person's meal may be made or changed only with their Diet edit right (R-9); my own always. Diet's ports decide again on write.
     async can(pid) { if (pid === me) return true; if (diet.mealPeople) { const p = (await diet.mealPeople()).find((x) => x.id === pid); return !!(p && p.canEdit); } return canEditPartner(); },

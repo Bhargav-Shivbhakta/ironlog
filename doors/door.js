@@ -70,7 +70,7 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   };
   const uidNow = () => (identity.me() ? identity.me().uid : null);
   switched(uidNow());
-  if (bk.mode === 'firebase' && !identity.me()) { await (await import('./signin.js')).signInScreen({ root: win.document.getElementById('app-root'), identity }); for (let i = 0; i < 100 && !identity.me(); i++) await new Promise((r) => setTimeout(r, 100)); switched(uidNow()); }
+  if (bk.mode === 'firebase' && !identity.me()) { await (await import('./signin.js')).signInScreen({ root: win.document.getElementById('app-root'), identity }); for (let i = 0; i < 100 && !(identity.me() && (identity.hasProfile() || i >= 50)); i++) await new Promise((r) => setTimeout(r, 100)); switched(uidNow()); }
   await yieldToMain();               // let the page paint and take a tap between the setup steps (no long task)
   const store = createTodayStore(kv);
   if (/[?&]widgets=/.test(win.location.search)) await (await import('./dev-backends.js')).seedLayout(store, win);          // development only: ?widgets=training:L puts that widget first, at that size
@@ -99,7 +99,7 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
     // may I change the records of this kind on the screen that is showing? (mine always; theirs only when they gave edit)
     canEdit: (kind) => (kind === 'grocery' || kind === 'chores' ? houseMay(kind) : !viewing || (!!bk.levelOf && bk.levelOf(viewing, kind) === 'edit')),
     // the household's own records: is anything of it view only for me, a whole share key, one record that has been read
-    house: { any: () => HOUSEHOLD_KEYS.some((k) => !houseMay(k)), lockedKey: (key) => !houseMay(key), locked: (id) => { const kind = bk.dataStore.householdSeen.get(id); return !!kind && !houseMay(householdShareKey(kind, id)); } },
+    house: { tickable: (id) => bk.dataStore.assigneeOk(id, { done: true }), any: () => HOUSEHOLD_KEYS.some((k) => !houseMay(k)), lockedKey: (key) => !houseMay(key), locked: (id) => { const kind = bk.dataStore.householdSeen.get(id); return !!kind && !houseMay(householdShareKey(kind, id)); } },
     on: switchOn, viewing: !!viewing, me: () => identity.me(), partner: () => identity.partner(),
     async setOn(v) { await (await switching()).writeSwitch(bk.dataStore, v); people.on = v; if (!v && viewing) { await clearScreen(); win.location.reload(); } },
     async show(them) { if (!!them === !!viewing) return; prefs.set('viewAs', them ? partnerKey : null); await clearScreen(); win.location.reload(); },
@@ -138,7 +138,7 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   // keep the first screen for the next visit: saved after the page has been quiet (and every widget in view has its body), and when the page is hidden
   const root = win.document.getElementById('app-root'), version = win.__snapV || 'dev';
   const loadingInView = () => [...root.querySelectorAll('.widget[data-state="loading"]')].some((w) => { const r = w.getBoundingClientRect(); return r.bottom > 0 && r.top < win.innerHeight && r.right > 0 && r.left < win.innerWidth; });
-  writer = snapshotWriter({ win, save: async () => { if (viewing) return; if (loadingInView()) return writer.touch(); await saveSnapshot({ kv, root, door: door.id, width: win.innerWidth, look: html.dataset.look, version, owner: ownerNow() }); } });
+  writer = snapshotWriter({ win, save: async () => { if (viewing || (door.id !== 'today' && router.current()?.name === 'today')) return; if (loadingInView()) return writer.touch(); await saveSnapshot({ kv, root, door: door.id, width: win.innerWidth, look: html.dataset.look, version, owner: ownerNow() }); } });
   new win.MutationObserver(() => { if (!root.dataset.snapshot) writer.touch(); }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state'] }); writer.touch();
   // the kept screen belongs to one account: signing out, or a different account signing in on this device, deletes it (checked above before the first paint too; doors/snap.js checks the owner before painting)
   switched(uidNow());

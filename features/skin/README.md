@@ -192,5 +192,5 @@ stores it yet: a monthly photo reminder switch, "Remind me 30 days before it exp
 Share a routine as a template (step names only; anonymous or with my first name), browse and copy others', and star reviews with a short text. Off until turned on. No ingredient Q&A.
 Engine `engines/skin/community.js`, Firestore calls `createCommunityPort` in `data/store/firestore-backend.js`, sheets `sheets-community.js` + `community-acts.js`, dev data `community-dev.js`.
 Data: `community/{routines,reviews}/items` (no user id), `community/owners/items` (who wrote it, readable by them alone), `community/people/users` (day counter, one review a product),
-`community/reports/items` (write-only). Rules: `firestore.rules`; tests: `test/rules/community.test.js`. **Everything new waits for a moderator**: `functions/scripts/community-queue.js`
-(there is no admin screen yet). Account deletion and export include it (`functions/data-rights/community.js`). Before release: the privacy notice and terms must mention it, and the rules must be deployed.
+`community/reports/items` (write-only). Rules: `firestore.rules`; tests: `test/rules/community.test.js`. **Everything new waits for a moderator**: the owner approves, rejects or hides in the admin site (Community page;
+`functions/admin/community.js`, admin claim and a fresh sign-in, logged, with Undo). `functions/scripts/community-queue.js` still works. Account deletion and export include it (`functions/data-rights/community.js`). Before release: the privacy notice and terms must mention it, and the rules must be deployed.

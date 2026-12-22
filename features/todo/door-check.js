@@ -36,6 +36,16 @@ const ready = async (p) => { for (let i = 0; i < 40; i++) { if (await p.$(W + '[
         }
       }
       await fresh();
+      // Back: a bigger screen closes to where it was opened from (Today stays Today), by its own button and by the browser's Back
+      if (width > 700) {
+        const here = await p.evaluate(() => location.hash);
+        for (const [way, back] of [['its Back button', () => click('.t-page [data-act="td.sheet.close"]')], ['browser Back', async () => { await p.goBack(); await p.waitForTimeout(700); }]]) {
+          await click(W + '[data-act="td.sheet|search"]'); await back(); await p.waitForTimeout(700);
+          const now = await p.evaluate(() => location.hash);
+          check(await p.locator('.t-page').count() === 0 && now === here, `${at} Search closes with ${way} back to where it was opened ("${now}" = "${here}")`);
+        }
+        if (page.startsWith('app/todo/')) { await p.evaluate(() => { location.hash = 'todo-bin'; }); await p.waitForTimeout(900); await p.reload(); await p.waitForSelector('.t-page', { timeout: 20000 }); await click('.t-page [data-act="td.sheet.close"]'); check(await p.evaluate(() => location.hash) === '#todo', `${at} a deep link to a bigger screen closes to To-Do`); await ready(p); }
+      }
       for (const [way, close] of [['Escape', () => p.keyboard.press('Escape')], ['a tap outside', () => p.mouse.click(width - 6, 838)]]) {
         await click(W + MORE); const before = await state(p);
         const roles = await p.evaluate(() => { const m = document.querySelector('#todo-menu-root .menu'); return !!m && m.getAttribute('role') === 'menu' && !!m.getAttribute('aria-label') && [...m.children].every((x) => /^menuitem/.test(x.getAttribute('role') || '') || x.tagName === 'HR' || x.getAttribute('role') === 'presentation'); });

@@ -2,7 +2,8 @@
 // opened on a wide screen; the phone keeps the widget. Every control is one of widget.js's wt.* actions, so both layouts change the same records the same way.
 import { ic, esc, btn, ibtn } from './html.js';
 import { tk, seg } from './controls.js';
-import { big, dlabel, dshort, paceText, needs, on, amt } from './views-core.js';
+import { big, dlabel, dshort, paceText, on, amt } from './views-core.js';
+import { needs } from './views-l.js';
 import { notes } from './notes-lines.js';
 import { chart30, window30 } from './views-wide.js';
 import { settings, rowActs } from './sheets.js';

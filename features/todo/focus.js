@@ -15,6 +15,11 @@ export function refocus(k) {
 }
 // after a sheet or page has closed the screen may still be redrawing: try for a moment, and stop as soon as the person has moved elsewhere
 export function restore(k, tries = 40) {
-  if (!k) return; const a = document.activeElement; if (a && a !== document.body && a.isConnected && !a.closest('.sheet.is-leaving')) return;
-  if (!refocus(k) && tries > 0) setTimeout(() => restore(k, tries - 1), 50);
+  if (!k) return; const a = document.activeElement; if (a && a !== document.body && a.isConnected && !a.closest('.sheet.is-leaving')) return hold(k, a);
+  if (refocus(k)) return hold(k, document.activeElement);
+  if (tries > 0) setTimeout(() => restore(k, tries - 1), 50);
+}
+// a late redraw (the full widget replacing its first paint) can take away the control that has just got the keyboard back: give it to the new one
+function hold(k, el, checks = 8) {
+  if (checks) setTimeout(() => { if (el.isConnected) hold(k, el, checks - 1); else if (document.activeElement === document.body) restore(k, 10); }, 150);
 }

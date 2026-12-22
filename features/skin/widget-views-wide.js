@@ -3,7 +3,7 @@
 import { ic, esc, btn } from './html-core.js';
 import { stepper } from './html.js';
 import { parts, REACT } from './model-core.js';
-import { feelSeg, weeklyMoment } from './widget-views-core.js';
+import { feelSeg, weeklyMoment } from './widget-views-rows.js';
 
 export function reactChips(m, n, dropFrom) { return `<div class="chips">${REACT.slice(0, n || REACT.length).map((r, i) => `<button type="button" class="chip" aria-pressed="${m.S.night.react.includes(r)}"${dropFrom != null && i >= dropFrom ? ' data-drop="0.5"' : ''} data-act="k.react|${r}">${r}</button>`).join('')}</div>`; }
 export function map28(m) { const a = m.grid28(), W7 = ['S', 'M', 'T', 'W', 'T', 'F', 'S'], first = parts(m.dateOf(-(a.length - 1))).wd, w = W7.map((_, i) => W7[(first + i) % 7]); return `<div class="map28" role="img" aria-label="Last 28 days: ${m.daysComplete()} complete"><div class="m-h">${w.map((x) => `<span>${x}</span>`).join('')}</div><div class="m-g">${a.map((v, i) => `<i class="${v ? 'on' : ''}${i === a.length - 1 ? ' today' : ''}"></i>`).join('')}</div></div>`; }

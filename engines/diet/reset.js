@@ -10,7 +10,7 @@ export function createReset({ store, setup, original, load }) {
   return async function reset() {
     const me = store.me(), mine = (r) => !r.owner || r.owner === me;
     const back = await original.restore(), o = await setup.rec(GOALS_IDS.original), gone = [];
-    const diary = await store.query('diary', [['date', '>=', '2000-01-01']]);
+    const diary = await store.query('diary');                       // every day: no range, so no index of its own
     for (const e of diary) if (mine(e) && (!e.profileId || e.profileId === me)) gone.push({ kind: 'diary', id: e.id });
     if (o) {                                                  // no record of a start: the plan was never changed, so only the history goes
       const { S } = await load(), had = (kind) => new Set((o[kind] || []).map((x) => x.id));

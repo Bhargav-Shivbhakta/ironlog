@@ -19,7 +19,18 @@ export function demoBackend() {
     users: () => ({ at: now, total: 1240, active30: 812, activeHouseholds: 396, signups: Array.from({ length: 30 }, (_, i) => ({ day: iso(29 - i), count: (i * 7) % 23 + 3 })), plans: { free: 852, trial: 143, everything: 171, body: 41, home: 33 }, truncated: false }),
     support: () => ({ support }), log: () => ({ entries: log }),
   };
+  // made-up community posts waiting for review
+  const posts = [{ kind: 'routines', id: 'r1', state: 'pending', at: now - 2 * day, title: 'Simple night', product: '', stars: 0, text: '', by: 'Sam', parts: [{ part: 'pm', steps: ['Cleanser', 'Moisturiser'] }], reasons: [] },
+    { kind: 'reviews', id: 'v1', state: 'live', at: now - day, title: '', product: 'Gentle gel cleanser', stars: 2, text: 'Left my skin feeling tight.', by: '', parts: [], reasons: ['spam'] }];
+  const openReports = new Map();
   const api = {
+    communityQueue: () => ({ items: posts.filter((p) => p.state === 'pending' || p.reasons.length) }),
+    communityReview: (d) => {
+      const p = posts.find((x) => x.id === d.id); if (!p) fail('not.found');
+      const previous = p.state; p.state = d.to; let cleared = [];
+      if (d.restore && d.restore.length) p.reasons = openReports.get(p.id) || []; else if (p.reasons.length) { openReports.set(p.id, p.reasons); cleared = p.reasons.map((_, i) => `${p.id}_${i}`); p.reasons = []; }
+      add('communityReview', `${d.kind}/${d.id}`, previous, d.to); return { previous, cleared };
+    },
     getStats: (d) => (d.section === 'user' ? (add('lookupUser', d.uid, null, null), d.uid === 'nobody' ? { found: false } : { found: true, created: iso(40), lastActive: iso(1), disabled: false, emailVerified: true, admin: false, plan: 'everything', planUntil: iso(-20), trialUsed: true, inHousehold: true, deletionPending: false }) : sections_[d.section]()),
     setLanding: (d) => publish(d.config, d.baseVersion), restoreLanding: (d) => publish(history.get(d.version), d.baseVersion),
     setFlag: (d) => { const f = flags.find((x) => x.id === d.flag); add('setFlag', d.flag, f.value, d.value); f.value = d.value; return {}; },

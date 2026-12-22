@@ -88,6 +88,19 @@ function splitConditional(css) {
   }
   return { base: list.filter((x) => x.c === null).map((x) => x.raw).join(''), extras };
 }
+// Today's sheet in two: rules whose every selector names a part only the Today screen draws (banners, the board, day cards, the empty and edit states,
+// the Smart Stack) move out, so app doors do not download them. Every other rule stays, in order. Checked by comparing computed styles (tools/perf/shotdiff.js).
+const BOARD_ONLY = /\.(banner[\w-]*|mast|hero-c|p-top|p-greet|thr|thr-[\w-]*|now-[\w-]*|c-rings|day-[\w-]*|td-empty[\w-]*|td-ah|td-edit[\w-]*|td-gal[\w-]*|tpage|tp-[\w-]*|board[\w-]*|sstack[\w-]*)(?![\w-])/;
+function splitBoard(css) {
+  let base = '', board = '';
+  for (const nd of nodes(css)) {
+    const pre = (nd.pre || '').trim();
+    if (nd.body != null && /^@(media|supports|container)/.test(pre)) { const s = splitBoard(nd.body); if (s.base) base += `${pre}{${s.base}}`; if (s.board) board += `${pre}{${s.board}}`; }
+    else if (nd.body != null && !pre.startsWith('@') && splitTop(pre).every((x) => BOARD_ONLY.test(x.replace(/:not\([^()]*\)/g, '')))) board += nd.raw;
+    else base += nd.raw;
+  }
+  return { base, board };
+}
 // the flat copies of the feature stylesheets in dist/assets/ (what a chunk reaches with new URL('./x.css', import.meta.url)): by file name, and by
 // path ('features/grocery/laptop.css' -> 'grocery-laptop.css') where two features share a name. The page's asset map always names the hashed file
 // by its full path, so code that reads window.__assets never depends on the flat name. Two paths that still give one name stop the build.
@@ -97,4 +110,4 @@ function flatNames(files) {
   for (const f of files) { const n = count[base(f)] > 1 ? f.replace(/^features\//, '').split('/').join('-') : base(f); if (seen.has(n)) throw new Error(`two feature CSS files give the flat name ${n}: ${seen.get(n)} and ${f}`); seen.set(n, f); out[f] = n; }
   return out;
 }
-module.exports = { makeUsed, nodes, purge, splitLooks, splitConditional, conditionOf, classesOf, splitTop, flatNames };
+module.exports = { makeUsed, nodes, purge, splitLooks, splitConditional, splitBoard, conditionOf, classesOf, splitTop, flatNames };

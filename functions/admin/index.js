@@ -7,6 +7,7 @@ const spend = require('../ops/spend');
 const { requireAdmin, record } = require('./guard');
 const catalog = require('./flags');
 const landing = require('./landing');
+const community = require('./community');
 const stats = require('./stats');
 
 const EMAIL = /^[^@\s<>"'&]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$/;
@@ -77,4 +78,4 @@ async function getStats(ctx, req) {
   if (!Object.prototype.hasOwnProperty.call(SECTIONS, d.section)) fail('input.invalid');
   return SECTIONS[d.section](ctx);
 }
-module.exports = { setLanding, restoreLanding, setFlag, setBudget, setSupport, getStats };
+module.exports = { communityQueue: community.communityQueue, communityReview: community.communityReview, setLanding, restoreLanding, setFlag, setBudget, setSupport, getStats };

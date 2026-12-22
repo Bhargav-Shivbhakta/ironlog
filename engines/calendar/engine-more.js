@@ -21,6 +21,10 @@ export function createMore(c) {
   Object.assign(c, { kvGet, kvSet });
   const cap = (from, to) => (daysBetween(from, to) > RULES.rangeCap ? addDays(from, RULES.rangeCap) : to);
   // ---- shared milestones for circles ----
+  // Another app's answer (tasks, chores, routine blocks, deadlines) never holds the calendar up: after PORT_MS the last answer it gave (or nothing) is used,
+  // and a late answer is kept for the next draw. Offline, a port that waits for its server would otherwise leave the calendar undrawn (A11, 2026-12-22).
+  const PORT_MS = 1500, lastOf = new Map();
+  const fromApp = (name, run, empty = []) => { let p; try { p = Promise.resolve(run()); } catch { return Promise.resolve(lastOf.has(name) ? lastOf.get(name) : empty); } const last = () => (lastOf.has(name) ? lastOf.get(name) : empty); p.then((x) => lastOf.set(name, x), () => {}); let tm; return Promise.race([p.catch(() => last()), new Promise((r) => { tm = setTimeout(() => r(last()), PORT_MS); })]).finally(() => clearTimeout(tm)); };
   const circlesPort = () => ports.circles || null; c.named = async (d) => (d && d.milestone && d.milestone.circleId ? { ...d, milestone: MS.clean(d.milestone, await circles()) } : d);
   const circles = async () => { const p = circlesPort(); if (!p || !p.list) return []; try { return (await p.list()) || []; } catch { return []; } };
   c.shareMilestone = async (rec, was) => {
@@ -60,10 +64,10 @@ export function createMore(c) {
     const all = S.events.slice().concat(!o.own && pid ? S.partner : []);
     for (let n = 0; n < all.length; n++) { const e = all[n]; if (!e.deleted && near(e)) out.push(...expandItems(e, from, to, { me: mine, partner: pid, tz })); if (n % 64 === 63) await pace(); }
     out.push(...occItems(from, to)); if (!o.own) out.push(...await circleItems(from, to));
-    const tasks = !o.lite && ports.tasks && ports.tasks.list ? await ports.tasks.list() : []; out.push(...SRC.taskItems(tasks, 'me').filter((i) => i.date >= from && i.date <= to));
-    if (!o.lite && !o.own && ports.chores && ports.chores.list) out.push(...SRC.choreItems(await ports.chores.list(), today()).filter((i) => i.date >= from && i.date <= to));
-    if (!o.lite && ports.routine && ports.routine.blocks) for (let k = from; k <= to; k = addDays(k, 1)) { out.push(...SRC.linkTasks(SRC.routineItems(await ports.routine.blocks(k), k, 'me'), tasks)); await pace(); }
-    if (!o.own && ports.deadlines && ports.deadlines.list) out.push(...SRC.deadlineItems(await ports.deadlines.list(from, to)));
+    const tasks = !o.lite && ports.tasks && ports.tasks.list ? await fromApp('tasks', () => ports.tasks.list()) : []; out.push(...SRC.taskItems(tasks, 'me').filter((i) => i.date >= from && i.date <= to));
+    if (!o.lite && !o.own && ports.chores && ports.chores.list) out.push(...SRC.choreItems(await fromApp('chores', () => ports.chores.list()), today()).filter((i) => i.date >= from && i.date <= to));
+    if (!o.lite && ports.routine && ports.routine.blocks) for (let k = from; k <= to; k = addDays(k, 1)) { out.push(...SRC.linkTasks(SRC.routineItems(await fromApp('routine|' + k, () => ports.routine.blocks(k)), k, 'me'), tasks)); await pace(); }
+    if (!o.own && ports.deadlines && ports.deadlines.list) out.push(...SRC.deadlineItems(await fromApp('deadlines|' + from + '|' + to, () => ports.deadlines.list(from, to))));
     for (const cal of S.settings.calendars) { if (cal.on === false) continue; if (cal.kind === 'holiday') out.push(...SRC.holidayItems((await holidays(cal.country, +from.slice(0, 4))).concat(+to.slice(0, 4) !== +from.slice(0, 4) ? await holidays(cal.country, +to.slice(0, 4)) : []).filter((h) => h.date >= from && h.date <= to), cal.id)); else if (cal.kind === 'feed') out.push(...feedItems(cal, await kvGet('cal.feed.' + cal.id, null), from, to, { tz })); }
     for (const b of S.settings.filters.show.busy ? await busyRange(from, to) : []) out.push(b);
     let list = out.filter((i) => i.date >= from && i.date <= to);

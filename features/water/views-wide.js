@@ -4,7 +4,8 @@ import { tk, xr } from './controls.js';
 import { clock, fmt } from '../../engines/water/units.js';
 import { stats as statsOf } from '../../engines/water/totals.js';
 import { fit } from './fit.js';
-import { big, dlabel, dshort, needs, more, topRow, btnRow, paceLine, planRow, bell, bars7, footRow, amt, on } from './views-core.js';
+import { big, dlabel, dshort, more, amt, on } from './views-core.js';
+import { needs, topRow, btnRow, bell, paceLine, planRow, bars7, footRow } from './views-l.js';
 
 // ---- one planned drink as a row (the Tall list, the plan and past-day sheets) ----
 const statusWord = (v, p, isNext, past) => (p.s === 'done' ? (p.at == null ? 'Drank' : 'Drank at ' + clock(p.at)) : p.skipped ? 'Skipped' : p.s === 'missed' ? 'Missed' : p.s === 'due' ? 'Due now'

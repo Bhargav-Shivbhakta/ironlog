@@ -21,6 +21,8 @@ async function check({ app, change, widths }) {
   for (const w of widths) for (const level of ['view', 'edit']) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, hasTouch: w <= 700, serviceWorkers: 'block' });
     await ctx.addInitScript(() => { try { localStorage.setItem('hub.switchPerson', '1'); localStorage.setItem('hub.viewAs', 'sam'); } catch {} });
+    // the development store reads ?partneredit=0 from the address each time it is asked, and opening a page drops the query: keep it, or the walk turns into an edit walk
+    await ctx.addInitScript(() => { for (const k of ['pushState', 'replaceState']) { const f = history[k].bind(history); history[k] = (st, t, u) => f(st, t, u != null && location.search && !String(u).includes('?') ? String(u).replace(/(#|$)/, location.search + '$1') : u); } });
     const p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message.slice(0, 160)));
     const url = base + (level === 'view' ? '?partneredit=0' : '');
     const load = async () => { await p.goto(url); await p.waitForSelector(`.widget[data-type="${app}"][data-state="ready"]`, { timeout: 30000 }); await p.waitForTimeout(3000); };
