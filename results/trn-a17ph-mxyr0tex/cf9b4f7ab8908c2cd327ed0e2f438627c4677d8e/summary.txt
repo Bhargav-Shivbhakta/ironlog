@@ -1,0 +1,9 @@
+request: trn-a17ph-mxyr0tex by builder
+PASS 34s #1 node tools/test/ui-check.js 'app/index.html?widgets=training:L' --looks precision,almanac,daylight --widths 390 --larger
+PASS 34s #2 NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'app/index.html?widgets=training:L' --looks precision,almanac,daylight --widths 390 --larger
+FAIL 921s #3 THEME=light,dark WIDTHS=390 STATES=default,selected node tools/test/buttons.js 'app/index.html?widgets=training:L'
+    FAIL app/index.html?widgets=training:L 390 precision light rest default · button.btn.btn--s.btn--primary "New pledge" · icon #0F8F7F on #0C7568 1.4
+    FAIL app/index.html?widgets=training:L 390 precision dark rest default · button.btn.btn--s.btn--primary "New pledge" · icon #0F8F7F on #319F91 1.24
+    FAIL app/index.html?widgets=training:L 390 almanac dark rest default · button.btn.btn--s.btn--primary "New pledge" · icon #1F8F84 on #4CA59D 1.35
+    FAIL app/index.html?widgets=training:L 390 daylight light rest default · button.btn.btn--s.btn--primary "New pledge" · icon #0C9684 on #097768 1.48
+PASS 0s #4 node tools/test/launch/a17-tokens.js training
