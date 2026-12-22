@@ -48,13 +48,15 @@ async function newCtx(b, vp, seen, reqs) {
   });
   return ctx;
 }
+// Polled from here: waitForFunction evaluates a string in the page, which a door's CSP refuses at once (a false "never ready").
+async function waitReady(p, ms) { for (const end = Date.now() + ms; Date.now() < end; await p.waitForTimeout(100)) if (await p.evaluate(() => window.__ready > 0).catch(() => false)) return true; return false; }
 async function visit(ctx, url, reqs) {
   const p = await ctx.newPage(), errs = [], said = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (c) => { if (c.type() === 'error') said.push(c.text().slice(0, 160)); });
   const cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   const n0 = reqs.length, tNav = Date.now(); let navErr = null;
   try { await p.goto('http://hub.test/' + url, { waitUntil: 'load', timeout: 90000 }); } catch (e) { navErr = e.message.slice(0, 100); }
   // a door that never gets ready is a failed measurement, never a row of zeros
-  await p.waitForFunction(() => window.__ready > 0, null, { timeout: 90000 }).catch(() => errs.push('never ready' + (said.length ? ': ' + said.slice(-2).join(' / ') : ''))); await p.waitForTimeout(800);
+  if (!(await waitReady(p, 90000))) errs.push('never ready' + (said.length ? ': ' + said.slice(-2).join(' / ') : '')); await p.waitForTimeout(800);
   const d = await p.evaluate(() => ({ fcp: __paint['first-contentful-paint'] || null, ready: __ready || null, content: __content || null, snap: window.__snap || null, lt: __lt.slice(), fs: (window.__fsLog || []).slice(), nodes: document.getElementsByTagName('*').length, loaf: __loaf.filter(x=>x.d>=50).sort((a,b)=>b.d-a.d).slice(0,4) })).catch(() => ({ lt: [], fs: [] }));
   const rs = reqs.slice(n0), own = rs.filter((r) => r.local && r.status === 200), out = rs.filter((r) => !r.local);
   const sum = (a, k) => a.reduce((s, r) => s + r[k], 0), lt = d.lt || [];
@@ -88,7 +90,7 @@ async function jobs(_b, vp) {
     for (const j of list) {
       let err = null; const taps = [];
       try {
-        await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => window.__ready > 0, null, { timeout: 30000 }).catch(() => {}); await p.waitForTimeout(1200);
+        await p.reload({ waitUntil: 'load' }); await waitReady(p, 30000); await p.waitForTimeout(1200);
         for (const s of j.steps) {
           if (s.click != null) { const t0 = await p.evaluate(() => performance.now()); const l = loc(p, s.click); await l.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {}); await l.click({ timeout: 8000 }); await p.waitForTimeout(350);
             const ev = await p.evaluate((t) => __ev.filter((e) => e[1] >= t && /^(pointerdown|pointerup|click|mousedown|mouseup|touchstart|touchend)$/.test(e[0])).map((e) => e[2]), t0); taps.push(ev.length ? Math.max(...ev) : 16); }

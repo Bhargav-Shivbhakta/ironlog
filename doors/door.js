@@ -33,6 +33,9 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   await ensureLook(); new win.MutationObserver(() => ensureLook()).observe(html, { attributes: true, attributeFilter: ['data-look'] });
 
   // the shell's own screens and the lazy registry load as two more scripts, in parallel with sign-in (each evaluates in its own task)
+  // an app's door opens the whole app (doors/app-entry.js): loaded when an app is opened, never for Today (the shell budget). It adds routes, so a first one is awaited.
+  const appEntry = (n) => (/^(today|apps|search|settings|)$/.test(n) ? null : import('./app-entry.js').then((m) => m.addRoutes(ROUTES)));
+  const first = appEntry(win.location.hash.slice(1).split('?')[0] || door.landing)?.catch(console.error);
   const shellMod = Promise.all([import('../features/app.js'), import('../features/integration/lazy.js')]);
   const hubMod = import('../features/integration/hub-core.js');       // starts loading now, in parallel; the first paint does not wait for it
   // the first Intl call loads the zone data (about 40 ms on a phone): it gets a task of its own, so the boot is not one long task
@@ -101,7 +104,8 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   // Sign out (doors/session.js)
   const signOut = async () => (await import('./session.js')).signOut({ win, writer, identity, kv, ls, setOwner });
   const app = createApp({ root: win.document.getElementById('app-root'), door, router, registry, owned, store, time, identity: view ? view.viewIdentity(identity) : identity, account: identity, people, hub: () => hubP, signOut, doorUrl: (a) => { const p = doorPath(a); return p ? new URL(p, appRoot).href : null; } });
-  await yieldToMain(); router.on((r) => registry.routed(r)); router.start(); await app.render();
+  await yieldToMain(); await first; router.on((r) => registry.routed(r)); router.start(); await app.render();
+  const enter = (r) => appEntry(r.name)?.then((go) => go({ win, router, registry, owned })).catch(console.error); router.on(enter); enter(router.current());
   switching().then((m) => m.followSwitch({ store: bk.dataStore, was: switchOn, viewing: !!viewing, people, clearScreen, win, app })).catch(() => {}); win.setTimeout(() => startRules().catch(() => {}), 0);
   win.document.getElementById('app-root').removeAttribute('data-snapshot');       // the live screen has replaced the one painted from the device (doors/snap.js)
   // keep the first screen for the next visit: saved after the page has been quiet (and every widget in view has its body), and when the page is hidden
