@@ -1,0 +1,40 @@
+$ bash tools/perf/zz-r9.sh
+dist/app/grocery/index.html
+ diet  cold  0 / 0  warm  0 / 0 
+ todo  cold  0 / 0  warm  0 / 0 
+ schedule  cold  0 / 0  warm  0 / 0 
+ grocery  cold  0 / 0  warm  0 / 0 
+ diet  cold  1 / 55  warm  1 / 56 
+ todo  cold  1 / 53  warm  1 / 56 
+ schedule  cold  1 / 55  warm  1 / 56 
+ grocery  cold  1 / 54  warm  1 / 56 
+== grocery laptop warm
+script 19 ms: 
+task 56 ms at 230 ms: Layout 30 | ParseHTML 1 | UpdateLayoutTree 1 | FunctionCall chunk-IK3Z7YLP.js 1 | FunctionCall boot-APBMSHCY.js 0
+== grocery laptop cold
+script 19 ms: 
+task 65 ms at 302 ms: Layout 36 | UpdateLayoutTree 2 | ParseHTML 1 | FunctionCall boot-APBMSHCY.js 0 | FunctionCall chunk-IK3Z7YLP.js 0
+== grocery phone warm
+script 19 ms: 
+== grocery phone cold
+script 18 ms: 
+== schedule laptop warm
+script 18 ms: 
+task 57 ms at 242 ms: Layout 31 | UpdateLayoutTree 3 | ParseHTML 2 | FunctionCall boot-APBMSHCY.js 0 | FunctionCall chunk-IK3Z7YLP.js 0
+== schedule laptop cold
+script 19 ms: 
+task 65 ms at 283 ms: Layout 36 | UpdateLayoutTree 3 | ParseHTML 2 | FunctionCall boot-APBMSHCY.js 0 | FunctionCall chunk-IK3Z7YLP.js 0
+== schedule phone warm
+script 17 ms: 
+== schedule phone cold
+script 18 ms: 
+diet phone cold ready 0.72 warm 0.22
+todo phone cold ready 0.71 warm 0.21
+schedule phone cold ready 0.72 warm 0.21
+grocery phone cold ready 0.72 warm 0.21
+diet laptop cold ready 0.72 warm 0.21
+todo laptop cold ready 0.71 warm 0.21
+schedule laptop cold ready 0.72 warm 0.22
+grocery laptop cold ready 0.72 warm 0.21
+
+
