@@ -1,0 +1,3 @@
+request: perf-after3-mxykwukk by builder
+PASS 278s #1 node tools/release/build.js && node tools/perf/profile.js --root dist --runs 3 --json $CI_SHOTS/after.json
+FAIL 0s #2 bash tools/perf/_before/emu.sh

@@ -1,0 +1,95 @@
+$ node tools/release/build.js && node tools/perf/profile.js --root dist --runs 3 --json $CI_SHOTS/after.json
+site: 87 files at the root (the landing), 3 more it names from outside site/
+Widget first-paint budget: 8.0 KB gzip per widget (view code + read model; engines, sheets and automations load on first tap or idle)
+| App | Widgets | View KB | Engine KB | CSS KB | Total KB | Over by |
+|---|---|--:|--:|--:|--:|--:|
+| training (peek) | training | 9.7 | 0.0 | 1.7 | 11.4 | 3.4 |
+| water (peek) | water | 7.1 | 0.0 | 1.5 | 8.6 | 0.6 |
+| diet (peek) | diet | 7.5 | 0.0 | 1.1 | 8.6 | 0.6 |
+| skin (peek) | skin | 7.3 | 0.0 | 1.2 | 8.6 | 0.6 |
+| chores (peek) | chores | 6.4 | 0.0 | 1.3 | 7.7 | - |
+| grocery (peek) | grocery, cook | 0.7 | 0.0 | 4.9 | 5.6 | - |
+| calendar (peek) | calendar | 0.4 | 0.0 | 5.0 | 5.4 | - |
+| todo (peek) | todo, upnext | 1.1 | 0.0 | 3.8 | 4.9 | - |
+| schedule (peek) | schedule | 0.4 | 0.0 | 4.4 | 4.8 | - |
+| pledge (peek) | pledge | 0.4 | 0.0 | 4.0 | 4.3 | - |
+| notes (peek) | notes | 0.8 | 0.0 | 3.4 | 4.2 | - |
+| clock (peek) | clock | 1.0 | 0.0 | 3.0 | 4.0 | - |
+| budget (peek) | budget | 0.5 | 0.0 | 2.8 | 3.2 | - |
+4 of 13 apps are over the budget; 0 are over their recorded debt (the build fails for those).
+dist: 870 files, 9446 KB raw / 3581 KB gzip; version rf44f8a1d
+shell (a door's JS 5 files + kit CSS + Today CSS + icons; Today's code, 12 files, loads on the Today door): 291 KB raw / 80 KB gzip, 9 files + the page
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 776 | 323 | 118 | 87 | 1.17 | 0.16 | 0.55 | 1.83 | 227 | 1.21 | 1 / 57 | 0 / 0 | 0 | 0 | BYTES LONGTASK |
+| training | 781 | 312 | 87 | 82 | 1.21 | 0.19 | 0.58 | - | - | 1.25 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| diet | 619 | 253 | 87 | 61 | 1.20 | 0.19 | 0.38 | - | - | 1.26 | 0 / 0 | 1 / 50 | 0 | 0 | BYTES |
+| todo | 507 | 209 | 87 | 50 | 1.20 | 0.18 | 0.35 | 1.89 | 209 | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| schedule | 714 | 281 | 87 | 54 | 1.21 | 0.20 | 0.35 | - | - | 1.25 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| grocery | 459 | 191 | 87 | 41 | 1.22 | 0.20 | 0.33 | - | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| budget | 569 | 233 | 87 | 52 | 1.22 | 0.21 | 0.35 | - | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| skin | 543 | 222 | 87 | 55 | 1.20 | 0.19 | 0.39 | - | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| chores | 513 | 212 | 87 | 59 | 1.24 | 0.21 | 0.71 | - | - | 1.27 | 1 / 54 | 1 / 51 | 0 | 0 | BYTES LONGTASK |
+| pledge | 527 | 214 | 87 | 50 | 1.22 | 0.21 | 0.35 | 2.05 | 214 | 1.25 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| water | 668 | 274 | 87 | 73 | 1.22 | 0.19 | 0.37 | - | - | 1.25 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| clock | 560 | 230 | 87 | 62 | 1.22 | 0.20 | 0.52 | - | - | 1.25 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| notes | 578 | 239 | 118 | 62 | 1.35 | 0.19 | 0.34 | - | - | 1.41 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| calendar | 617 | 251 | 118 | 64 | 1.38 | 0.22 | 0.35 | - | - | 1.41 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 819 | 342 | 118 | 109 | 1.17 | 0.16 | 0.48 | 1.82 | 296 | 1.24 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| training | 804 | 321 | 87 | 86 | 1.19 | 0.18 | - | - | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| diet | 642 | 262 | 87 | 65 | 1.20 | 0.18 | 0.71 | - | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| todo | 530 | 219 | 87 | 54 | 1.20 | 0.19 | 0.41 | 1.89 | 219 | 1.27 | 0 / 0 | 1 / 52 | 0 | 0 | BYTES |
+| schedule | 737 | 290 | 87 | 58 | 1.20 | 0.18 | 0.40 | 2.02 | 290 | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| grocery | 578 | 240 | 87 | 72 | 1.19 | 0.17 | 0.38 | 1.99 | 240 | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| budget | 595 | 243 | 87 | 57 | 1.19 | 0.18 | 0.38 | 2.01 | 243 | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| skin | 566 | 231 | 87 | 59 | 1.20 | 0.17 | 0.52 | - | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| chores | 536 | 221 | 87 | 63 | 1.19 | 0.17 | 0.99 | - | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| pledge | 550 | 224 | 87 | 54 | 1.20 | 0.18 | 0.37 | 1.90 | 224 | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| water | 691 | 283 | 87 | 77 | 1.20 | 0.18 | 0.58 | - | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| clock | 584 | 240 | 87 | 67 | 1.19 | 0.18 | 0.42 | - | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| notes | 578 | 239 | 118 | 62 | 1.35 | 0.20 | 0.41 | - | - | 1.43 | 0 / 0 | 1 / 52 | 0 | 0 | BYTES |
+| calendar | 617 | 252 | 118 | 66 | 1.35 | 0.18 | 0.41 | 2.11 | 252 | 1.43 | 0 / 0 | 1 / 51 | 0 | 0 | BYTES |
+(node:3075) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+today phone cold ready 1.17 warm 0.16
+training phone cold ready 1.21 warm 0.19
+diet phone cold ready 1.20 warm 0.19
+todo phone cold ready 1.20 warm 0.18
+schedule phone cold ready 1.21 warm 0.20
+grocery phone cold ready 1.22 warm 0.20
+budget phone cold ready 1.22 warm 0.21
+skin phone cold ready 1.20 warm 0.19
+chores phone cold ready 1.24 warm 0.21
+pledge phone cold ready 1.22 warm 0.21
+water phone cold ready 1.22 warm 0.19
+clock phone cold ready 1.22 warm 0.20
+notes phone cold ready 1.35 warm 0.19
+calendar phone cold ready 1.38 warm 0.22
+today laptop cold ready 1.17 warm 0.16
+training laptop cold ready 1.19 warm 0.18
+diet laptop cold ready 1.20 warm 0.18
+todo laptop cold ready 1.20 warm 0.19
+schedule laptop cold ready 1.20 warm 0.18
+grocery laptop cold ready 1.19 warm 0.17
+budget laptop cold ready 1.19 warm 0.18
+skin laptop cold ready 1.20 warm 0.17
+chores laptop cold ready 1.19 warm 0.17
+pledge laptop cold ready 1.20 warm 0.18
+water laptop cold ready 1.20 warm 0.18
+clock laptop cold ready 1.19 warm 0.18
+notes laptop cold ready 1.35 warm 0.20
+calendar laptop cold ready 1.35 warm 0.18
+
+
