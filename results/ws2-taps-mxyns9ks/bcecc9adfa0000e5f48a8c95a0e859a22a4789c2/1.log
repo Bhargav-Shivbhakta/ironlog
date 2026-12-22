@@ -1,0 +1,5 @@
+$ f=0; for s in l:L m:M s:S; do node tools/test/training-taps.js tools/test/jobs/skin-${s%:*}.json --page "features/skin/dev.html?widgets=skin:${s#*:}" --widths 390,1440 > /tmp/o 2>&1 || { f=1; echo "FAIL size $s"; grep FAIL /tmp/o; }; done; for s in wide:W tall:T; do node tools/test/training-taps.js tools/test/jobs/skin-${s%:*}.json --page "features/skin/dev.html?widgets=skin:${s#*:}" --widths 1024,1440 > /tmp/o 2>&1 || { f=1; echo "FAIL size $s"; grep FAIL /tmp/o; }; tail -3 /tmp/o; done; exit $f
+skin-wide.json: 32 job runs, 32 passed, 0 failed; 16 jobs (12 daily, max 2 taps; 4 weekly, max 3 taps)
+skin-tall.json: 32 job runs, 32 passed, 0 failed; 16 jobs (12 daily, max 2 taps; 4 weekly, max 3 taps)
+
+
