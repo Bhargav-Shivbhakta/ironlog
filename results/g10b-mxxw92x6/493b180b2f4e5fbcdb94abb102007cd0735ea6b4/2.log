@@ -1,0 +1,15 @@
+$ node tools/test/grocery-shop-shots.js
+FAIL 390-light photo: locator.waitFor: Timeout 5000ms exceeded.
+FAIL 390-light-larger photo: locator.waitFor: Timeout 5000ms exceeded.
+FAIL 390-dark photo: locator.waitFor: Timeout 5000ms exceeded.
+FAIL 390-dark-larger photo: locator.waitFor: Timeout 5000ms exceeded.
+FAIL 390-light-larger-long finish: sideways scroll 402 > 374
+FAIL 390-light-larger-long finish: past the edge: $987,654.32
+FAIL 390-light-larger-long finish: past the edge: under budget
+FAIL 390-light-larger-long photo: locator.waitFor: Timeout 5000ms exceeded.
+FAIL 390-light-larger-long send: sideways scroll 439 > 374
+FAIL 390-light-larger-long send: past the edge: Supermarket with an extremely long shop 
+FAIL 390-light-empty photo: locator.waitFor: Timeout 5000ms exceeded.
+11 problems
+
+

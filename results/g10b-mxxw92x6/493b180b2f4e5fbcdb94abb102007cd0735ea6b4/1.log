@@ -1,0 +1,5 @@
+$ node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page 'features/grocery/send-dev.html?widgets=grocery:L&hour=12' --widths 390
+FAIL precision 390 | weekly 3 taps | capture: paste a list, Check, Add (pasting itself needs no Check tap) | locator.waitFor: Timeout 2500ms exceeded.
+grocery-shop.json: 20 job runs, 19 passed, 1 failed; 20 jobs (5 daily, max 2 taps; 15 weekly, max 3 taps)
+
+

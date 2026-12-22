@@ -1,0 +1,18 @@
+$ node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page 'features/grocery/dev.html?widgets=grocery:L&hour=12' --widths 390,820,1440 && node tools/test/training-taps.js tools/test/jobs/grocery-m.json --page 'features/grocery/dev.html?widgets=grocery:M&hour=12' --widths 390
+FAIL precision 820 | daily  1 tap  | L: add from your products (Add, tap a product) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | daily  1 tap  | L: add something new (Add, type, Add) | locator.fill: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | L: finish the trip (Finish, Complete) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | L: filter by category (list sheet chip) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | L: pantry: set an amount (Pantry, row, Low) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | L: scan: a wrong number says so plainly (Add, Scan, Look it up) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | L: insights (More, Insights) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | L: switch services on or off (More, Settings) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | L: prices (More, Prices) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 820 | weekly 1 tap  | L: trips and budget (More, Trips) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  1 tap  | L: add from your products (Add, tap a product) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  1 tap  | L: add something new (Add, type, Add) | locator.fill: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | L: finish the trip (Finish, Complete) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | L: filter by category (list sheet chip) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | L: pantry: set an amount (Pantry, row, Low) | locator.click: Timeout 3000ms exceeded.
+
+ERROR spawnSync bash ETIMEDOUT

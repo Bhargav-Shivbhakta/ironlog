@@ -1,0 +1,34 @@
+request: g10b-mxxw92x6 by builder
+FAIL 672s #1 node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page 'features/grocery/send-dev.html?widgets=grocery:L&hour=12' --widths 390
+    FAIL precision 390 | weekly 3 taps | capture: paste a list, Check, Add (pasting itself needs no Check tap) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL 215s #2 node tools/test/grocery-shop-shots.js
+    FAIL 390-light photo: locator.waitFor: Timeout 5000ms exceeded.
+    FAIL 390-light-larger photo: locator.waitFor: Timeout 5000ms exceeded.
+    FAIL 390-dark photo: locator.waitFor: Timeout 5000ms exceeded.
+    FAIL 390-dark-larger photo: locator.waitFor: Timeout 5000ms exceeded.
+    FAIL 390-light-larger-long finish: sideways scroll 402 > 374
+    FAIL 390-light-larger-long finish: past the edge: $987,654.32
+    FAIL 390-light-larger-long finish: past the edge: under budget
+    FAIL 390-light-larger-long photo: locator.waitFor: Timeout 5000ms exceeded.
+    FAIL 390-light-larger-long send: sideways scroll 439 > 374
+    FAIL 390-light-larger-long send: past the edge: Supermarket with an extremely long shop
+    FAIL 390-light-empty photo: locator.waitFor: Timeout 5000ms exceeded.
+TIMEOUT 1500s #3 node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page 'features/grocery/dev.html?widgets=grocery:L&hour=12' --widths 390,820,1440 && node tools/test/training-taps.js tools/test/jobs/grocery-m.json --page 'features/grocery/dev.html?widgets=grocery:M&hour=12' --widths 390
+    FAIL precision 820 | daily  1 tap  | L: add from your products (Add, tap a product) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | daily  1 tap  | L: add something new (Add, type, Add) | locator.fill: Timeout 3000ms exceeded.
+    FAIL precision 820 | weekly 1 tap  | L: finish the trip (Finish, Complete) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | weekly 1 tap  | L: filter by category (list sheet chip) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | weekly 1 tap  | L: pantry: set an amount (Pantry, row, Low) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | weekly 1 tap  | L: scan: a wrong number says so plainly (Add, Scan, Look it up) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | weekly 1 tap  | L: insights (More, Insights) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | weekly 1 tap  | L: switch services on or off (More, Settings) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | weekly 1 tap  | L: prices (More, Prices) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 820 | weekly 1 tap  | L: trips and budget (More, Trips) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  1 tap  | L: add from your products (Add, tap a product) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  1 tap  | L: add something new (Add, type, Add) | locator.fill: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | L: finish the trip (Finish, Complete) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | L: filter by category (list sheet chip) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | L: pantry: set an amount (Pantry, row, Low) | locator.click: Timeout 3000ms exceeded.
+PASS 339s #4 node tools/test/training-taps.js tools/test/jobs/grocery-products.json --page 'features/grocery/dev.html?widgets=grocery:L&hour=12' --widths 390 && node tools/test/training-taps.js tools/test/jobs/grocery-extras.json --page 'features/grocery/dev.html?widgets=grocery:L&hour=12&fake=1&on=receipts,ai,offers,photo' --widths 390
+PASS 38s #5 node tools/test/ui-check.js 'features/grocery/send-dev.html?widgets=grocery:L&hour=12' --widths 390,820,1440 --larger --no-toast
+PASS 13s #6 cd functions && npm ci --ignore-scripts >/dev/null 2>&1 && cd .. && firebase emulators:exec --only firestore --project demo-homehub 'node functions/grocery-kroger.emulator.js'
