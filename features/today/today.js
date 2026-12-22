@@ -31,7 +31,7 @@ export function createToday(deps) {
       if (next.join('') !== S.cards.join('')) { S.cards = next; render(); }
     } catch { /* the cards keep what they showed */ }
   }
-  // the widgets redraw themselves (a tick, a new task): the pick's titles stay out of them
+  // the widgets redraw themselves (a tick, a new task): the day's cards are thinned again
   let dupes = null, dupeWait = 0;
   const watchDupes = (root) => {
     dupes?.disconnect();
@@ -60,9 +60,11 @@ export function createToday(deps) {
     if (typeof IntersectionObserver !== 'function') { rest.forEach(go); return; }
     io = new IntersectionObserver((es) => { for (const e of es) { if (!e.isIntersecting) continue; const it = byId.get(e.target.dataset.id); io && io.unobserve(e.target); if (it && gen === fillGen) go(it); } }, { root: null, rootMargin: '100% 60% 100% 60%' });
     for (const it of rest) { const el = root.querySelector(`.widget[data-id="${CSS.escape(it.id)}"]`); if (el) io.observe(el); }
-    // the page after this one fills when the phone is idle, one widget at a time: a swipe finds it drawn (its app code is already loaded), the pages beyond wait for the swipe
-    const next = rest.filter((it) => { const el = root.querySelector(`.widget[data-id="${CSS.escape(it.id)}"]`), pg = el && el.closest('.tpage'); return pg && +pg.dataset.pg === S.page + 1; });
-    idle(async () => { for (const it of next) { if (gen !== fillGen) return; await go(it); await yieldToMain(); } }).catch(() => {});
+    // then every other one fills while the phone is idle, one at a time, nearest page first: nothing stays on "loading" because nobody scrolled to it
+    // (the observer above cannot see into the page scrollers, and the day's cards can put every widget below the first screens)
+    const pageOf = (it) => { const pg = root.querySelector(`.widget[data-id="${CSS.escape(it.id)}"]`)?.closest('.tpage'); return pg ? +pg.dataset.pg : 0; };
+    const order = rest.map((it) => [Math.abs(pageOf(it) - S.page), it]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
+    idle(async () => { for (const it of order) { if (gen !== fillGen) return; await Promise.race([go(it), new Promise((r) => setTimeout(r, 1500))]); await yieldToMain(); } }).catch(() => {});      // one slow app never holds the others back
   }
   async function fillStack(root, c, current) {
     const list = stackList(c.band, new Set(S.layout.map((w) => w.type))), type = list[((c.stackIdx % list.length) + list.length) % list.length];

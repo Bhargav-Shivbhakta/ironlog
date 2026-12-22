@@ -69,10 +69,10 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
     const after = await p.evaluate(B => getComputedStyle(document.querySelector(B + ' .tpage')).transform, B);
     say(await cur() === 0 && band !== 'none' && (after === 'none' || /, 0, 0\)$/.test(after)), 'first page: pull right rubber-bands (' + band + ') and settles back on page 1');
     await dot(2); await p.waitForTimeout(700);
-    await dot(0); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('#shell [data-act="banner.menu"]').click()); await p.click('.sheet [data-act="ban.pages|scroll"]'); await p.click('.sheet [data-act="sheet.close"]'); await p.waitForTimeout(500);
+    await dot(0); await p.waitForTimeout(700); await p.evaluate(() => document.querySelector('#shell [data-act="banner.menu"]').click()); await p.click('.sheet [data-act="ban.pages|scroll"]'); await p.click('.sheet-head [data-act="sheet.close"]'); await p.waitForTimeout(500);
     const ls = await p.evaluate(B => { const c = document.querySelector(B + ' .content'); return {pages: !!document.querySelector(B + ' .tpages'), scroll: c.scrollHeight > c.clientHeight, dots: !!document.querySelector(B + ' .tp-dot')} }, B);
     say(!ls.pages && ls.scroll && !ls.dots, 'Long scroll: one scrolling page, no dots');
-    await p.evaluate(() => document.querySelector('#shell [data-act="banner.menu"]').click()); await p.click('.sheet [data-act="ban.pages|pages"]'); await p.click('.sheet [data-act="sheet.close"]'); await p.waitForTimeout(500);
+    await p.evaluate(() => document.querySelector('#shell [data-act="banner.menu"]').click()); await p.click('.sheet [data-act="ban.pages|pages"]'); await p.click('.sheet-head [data-act="sheet.close"]'); await p.waitForTimeout(500);
     say(await p.locator(B + ' .tpages').count() === 1, 'Pages again');
     // edit by long press on a widget (not on a control)
     const withW = (await pages()).findIndex((x, i) => i > 0 && x.w.length);      // not every page holds a grid widget (page 2 can be rings + Smart Stack)
@@ -85,7 +85,7 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
     await p.locator(B + ' .tpage[data-pg="' + k + '"] .wedit').first().click(); await p.waitForTimeout(300);
     const segN = await p.locator('.sheet [data-act^="lay.page|"]').count();
     await p.locator('.sheet [data-act="lay.page|' + to + '"]').click(); await p.waitForTimeout(300);
-    await p.locator('.sheet [data-act="sheet.close"]').click(); await p.waitForTimeout(300);
+    await p.locator('.sheet-head [data-act="sheet.close"]').click(); await p.waitForTimeout(300);
     const P3 = await pages();
     say(segN === P2.length + 1 && P3[to].w.includes(moving), 'widget settings, Page ' + (to + 1) + ': "' + moving + '" moved there from page ' + (k + 1) + ' (' + segN + ' choices incl. New)');
     await p.locator(B + ' [data-act="lay.undo"]').click(); await p.waitForTimeout(300);
@@ -112,7 +112,7 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
     for (const id of ['balanced', 'big', 'compact', 'focus']) {
       await p.locator(B + ' [data-act="lay.presets"]').click(); await p.waitForTimeout(300);
       await p.locator('.sheet [data-act="lay.preset|' + id + '"]').click(); await p.waitForTimeout(300);
-      if (await p.locator('.sheet [data-act="sheet.close"]').count()) { await p.locator('.sheet [data-act="sheet.close"]').click(); await p.waitForTimeout(300) }
+      if (await p.locator('.sheet-head [data-act="sheet.close"]').count()) { await p.locator('.sheet-head [data-act="sheet.close"]').click(); await p.waitForTimeout(300) }
       const n = await p.evaluate(() => document.querySelectorAll('#shell .tpage').length);
       await p.evaluate(() => document.documentElement.setAttribute('data-text-size', 'large')); await p.waitForTimeout(400);
       const nl = await p.evaluate(() => document.querySelectorAll('#shell .tpage').length);
@@ -125,7 +125,7 @@ const LOOKS = (process.env.LOOK || 'precision,almanac,daylight').split(',');
     const und = await p.evaluate(() => [...document.querySelectorAll('#shell .tpage')].map(pg => [...pg.querySelectorAll('.wgrid .widget')].map(w => w.className.match(/widget--(\w)/)[1]).join('')).join('|'));
     await p.locator(B + ' [data-act="lay.presets"]').click(); await p.waitForTimeout(300);
     const chk = await p.locator('.sheet .pr-row[aria-checked="true"]').getAttribute('data-act').catch(() => 'none');
-    await p.locator('.sheet [data-act="sheet.close"]').click(); await p.waitForTimeout(300);
+    await p.locator('.sheet-head [data-act="sheet.close"]').click(); await p.waitForTimeout(300);
     say(chk === 'lay.preset|compact', 'Undo after Focus: back to Compact (' + chk + '; sizes ' + und.slice(0, 40) + ')');
     await p.locator(B + ' [data-act="lay.done"]').click(); await p.waitForTimeout(300);
     // no visible scrollbars
