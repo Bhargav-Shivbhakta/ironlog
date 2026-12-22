@@ -1,0 +1,12 @@
+request: cal-final5-mxysuw12 by builder
+FAIL 59s #1 node features/calendar/check/parity.js > /tmp/o.txt 2>&1; s=$?; grep -E '^FAIL' /tmp/o.txt | cut -c1-400; grep -cE '^PASS' /tmp/o.txt | sed 's/^/FAIL passes: /'; exit $s
+    FAIL Birthday banner -> birthdays and yearly days on their days and in the List sheet | {"inSheet":true,"onDay":false}
+    FAIL passes: 35
+PASS 67s #2 node features/calendar/check/words.js
+PASS 10s #3 node --test engines/calendar/test/*.test.js features/calendar/peek.test.js src/migration/convert-calendar.test.js
+PASS 58s #4 node features/calendar/check/clicks.js
+PASS 33s #5 node features/calendar/check/a11y.js
+PASS 169s #6 V=1 node tools/test/training-taps.js tools/test/jobs/calendar-l.json --page "features/calendar/dev.html?widgets=calendar:L" --widths 390
+PASS 27s #7 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:L' --widths 390,1440 --larger
+PASS 30s #8 node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:T' --widths 820,1440 --larger
+PASS 7s #9 node tools/release/build.js
