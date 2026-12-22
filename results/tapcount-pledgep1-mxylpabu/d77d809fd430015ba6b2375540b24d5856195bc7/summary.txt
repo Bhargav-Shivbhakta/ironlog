@@ -1,0 +1,5 @@
+request: tapcount-pledgep1-mxylpabu by builder
+PASS 57s #1 V=1 node tools/test/training-taps.js tools/test/jobs/pledge-setup.json --page "features/pledge/dev.html?widgets=pledge:L" --widths 390; true
+    FAIL precision 390 | weekly 3 taps | Setup: If I miss (pick a small job) | locator.waitFor: Timeout 2500ms exceeded.
+PASS 23s #2 V=1 node tools/test/training-taps.js tools/test/jobs/pledge-tall.json --page "features/pledge/dev.html?widgets=pledge:T" --widths 1440; true
+PASS 25s #3 V=1 node tools/test/training-taps.js tools/test/jobs/pledge-wide.json --page "features/pledge/dev.html?widgets=pledge:W" --widths 1440; true
