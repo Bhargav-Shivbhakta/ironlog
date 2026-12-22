@@ -1,0 +1,37 @@
+$ node tools/release/build.js >/dev/null; node tools/perf/longtasks.js --root dist --doors todo --net --runs 3
+## todo phone: 2 task(s) over 50 ms
+  51 ms at 982 ms
+    steps: 
+    self: et chunk-IV3FYNYI.js:217 50
+  119 ms at 1277 ms
+    steps: layout 108 | html 3 | style 2
+    self: P chunk-IV3FYNYI.js:220 110 | H chunk-IV3FYNYI.js:220 5\n    layouts: 108 ms, 5/6 boxes
+## todo phone: 1 task(s) over 50 ms
+  54 ms at 974 ms
+    steps: 
+    self: et chunk-IV3FYNYI.js:217 54
+## todo phone: 1 task(s) over 50 ms
+  52 ms at 968 ms
+    steps: 
+    self: et chunk-IV3FYNYI.js:217 51
+## todo laptop: 2 task(s) over 50 ms
+  51 ms at 963 ms
+    steps: 
+    self: et chunk-IV3FYNYI.js:217 50
+  72 ms at 1258 ms
+    steps: layout 64 | paint 3
+    self: (program) 73\n    layouts: 64 ms, 5/6 boxes
+## todo laptop: 1 task(s) over 50 ms
+  71 ms at 1265 ms
+    steps: layout 62 | paint 3
+    self: (program) 70\n    layouts: 62 ms, 5/6 boxes
+## todo laptop: 1 task(s) over 50 ms
+  69 ms at 1263 ms
+    steps: layout 60 | paint 3
+    self: (program) 69\n    layouts: 60 ms, 5/6 boxes
+(node:3338) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/doors/sdk-pins.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+

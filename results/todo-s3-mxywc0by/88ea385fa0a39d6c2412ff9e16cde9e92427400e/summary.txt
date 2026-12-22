@@ -1,0 +1,7 @@
+request: todo-s3-mxywc0by by builder
+PASS 58s #1 node tools/release/build.js >/dev/null; node tools/perf/longtasks.js --root dist --doors todo --net --runs 3
+PASS 54s #2 node tools/release/build.js >/dev/null; node tools/perf/longtasks.js --root dist --doors todo --warm --runs 3
+PASS 93s #3 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page 'app/index.html?widgets=todo:L' --widths 390,1440
+PASS 67s #4 node features/todo/lap-check.js
+PASS 142s #5 node features/todo/door-check.js
+PASS 79s #6 node tools/test/view-only.js todo

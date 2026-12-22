@@ -1,0 +1,4 @@
+$ node tools/test/training-taps.js tools/test/jobs/todo-door.json --page 'app/index.html?widgets=todo:L' --widths 390,1440
+todo-door.json: 20 job runs, 20 passed, 0 failed; 10 jobs (6 daily, max 2 taps; 4 weekly, max 3 taps)
+
+
