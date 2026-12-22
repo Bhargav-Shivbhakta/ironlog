@@ -1,0 +1,6 @@
+request: notes-taps2-mxxys00c by builder
+TIMEOUT 1500s #1 V=1 node tools/test/training-taps.js tools/test/jobs/notes-l.json --page 'features/notes/dev.html?widgets=notes:L' --widths 390
+PASS 251s #2 V=1 node tools/test/training-taps.js tools/test/jobs/notes-m.json --page 'features/notes/dev.html?widgets=notes:M' --widths 390
+PASS 188s #3 V=1 node tools/test/training-taps.js tools/test/jobs/notes-s.json --page 'features/notes/dev.html?widgets=notes:S' --widths 390
+PASS 251s #4 V=1 node tools/test/training-taps.js tools/test/jobs/notes-tall.json --page 'features/notes/dev.html?widgets=notes:T' --widths 1440
+PASS 314s #5 V=1 node tools/test/training-taps.js tools/test/jobs/notes-wide.json --page 'features/notes/dev.html?widgets=notes:W' --widths 1440
