@@ -1,0 +1,20 @@
+$ node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page "features/grocery/send-dev.html" --widths 390,820,1440
+FAIL precision 820 | daily  2 taps | shop: start shopping (list, Start shopping) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 820 | daily  0 taps | shop: tick into the cart | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 820 | daily  0 taps | shop: tick, then Undo | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 820 | daily  0 taps | shop: why this total | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 820 | weekly 0 taps | shop: item amount and price, back to shopping | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 820 | weekly 3 taps | capture: type several, Check, Add | toast covers Your list, one item a line
+FAIL precision 820 | weekly 3 taps | capture: paste a list, Check, Add (pasting itself needs no Check tap) | overlap: Send to my store / Add 2; overlap: Start shopping / Add 2
+FAIL precision 820 | daily  2 taps | capture: you often buy or running low, one tap | toast covers Your list, one item a line
+FAIL precision 820 | weekly 2 taps | send: More, Send to my store, Copy | overlap:  / Supermarket · 3; overlap:  / Supermarket · 3; overlap:  / Market · 1; overlap: Add, paste or snap a list / Share as textFor any 
+FAIL precision 1440 | daily  2 taps | shop: start shopping (list, Start shopping) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | daily  0 taps | shop: tick into the cart | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | daily  0 taps | shop: tick, then Undo | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | daily  0 taps | shop: why this total | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | weekly 0 taps | shop: item amount and price, back to shopping | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | weekly 3 taps | capture: paste a list, Check, Add (pasting itself needs no Check tap) | overlap:  / Add 2; overlap: Move 2 / BreadMarket · 1 piece · $2.80; overlap: Swap for something else / BreadMarket · 1 piece · $2.80; overla
+FAIL precision 1440 | weekly 2 taps | send: More, Send to my store, Copy | overlap: Why? / Supermarket · 3; overlap: Next week · Dec 26 – Jan 13 items · about $12.40 planned / Kroger cartOff · US Kroger-family store
+grocery-shop.json: 60 job runs, 44 passed, 16 failed; 20 jobs (5 daily, max 2 taps; 15 weekly, max 3 taps)
+
+

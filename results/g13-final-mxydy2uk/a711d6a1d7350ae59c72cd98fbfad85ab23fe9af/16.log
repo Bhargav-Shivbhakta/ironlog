@@ -1,0 +1,40 @@
+$ node tools/test/grocery-sheets-check.js --themes light,dark --looks precision,mix,aurora
+done light precision 390
+found: page:add | access: no keyboard: g.lapgo|list  [light precision 820]
+found: page:send | access: no keyboard: g.lapgo|list  [light precision 820]
+found: page:finish | access: no keyboard: g.lapgo|shop  [light precision 820]
+found: cappaste | access: no keyboard: g.lapgo|list  [light precision 820]
+found: capcheck | access: no keyboard: g.lapgo|list  [light precision 820]
+done light precision 820
+done light precision 1440
+found: browse | contrast: 4.00:1 13px "Dish soap"  [light mix 390]
+found: browse | contrast: 4.00:1 13px "Eggs"  [light mix 390]
+found: browse | contrast: 4.00:1 13px "Oat milk"  [light mix 390]
+found: browse | contrast: 4.00:1 13px "Basmati rice"  [light mix 390]
+done light mix 390
+done light mix 820
+done light mix 1440
+done light aurora 390
+done light aurora 820
+done light aurora 1440
+done dark precision 390
+done dark precision 820
+done dark precision 1440
+done dark mix 390
+done dark mix 820
+done dark mix 1440
+done dark aurora 390
+done dark aurora 820
+done dark aurora 1440
+FAIL page:add | access: no keyboard: g.lapgo|list  [12x, e.g. light precision 820]
+FAIL page:send | access: no keyboard: g.lapgo|list  [12x, e.g. light precision 820]
+FAIL page:finish | access: no keyboard: g.lapgo|shop  [12x, e.g. light precision 820]
+FAIL cappaste | access: no keyboard: g.lapgo|list  [12x, e.g. light precision 820]
+FAIL capcheck | access: no keyboard: g.lapgo|list  [12x, e.g. light precision 820]
+FAIL browse | contrast: 4.00:1 13px "Dish soap"  [6x, e.g. light mix 390]
+FAIL browse | contrast: 4.00:1 13px "Eggs"  [6x, e.g. light mix 390]
+FAIL browse | contrast: 4.00:1 13px "Oat milk"  [6x, e.g. light mix 390]
+FAIL browse | contrast: 4.00:1 13px "Basmati rice"  [6x, e.g. light mix 390]
+732 screens checked; RESULT: FAIL (9 different findings)
+
+

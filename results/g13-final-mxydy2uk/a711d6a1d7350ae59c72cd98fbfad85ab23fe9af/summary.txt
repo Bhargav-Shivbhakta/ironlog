@@ -1,0 +1,59 @@
+request: g13-final-mxydy2uk by builder
+FAIL 98s #1 firestore + storage rules (emulator)
+    not ok 75 - grocery (household): view = the one who joined reads and cannot add, tick or delete; edit = can; the starter always can
+    error: |-
+    not ok 77 - chores (household): view = the one who joined reads and cannot add, tick or delete; edit = can; the starter always can
+    error: |-
+PASS 16s #2 node --test --test-concurrency=2 features/integration/*.test.js engines/grocery/test/*.test.js features/grocery/*.test.js features/view-only.test.js doors/*.test.js app/*.test.js src/migration/convert-grocery.test.js
+FAIL 2s #3 cd functions && npm test
+    not ok 115 - catalog: firestore.rules carries the bundle lists exactly as rulesFragment() prints them (review M5: rules and functions cannot drift)
+    error: 'householdPaidOk(hid, kind);'
+FAIL 5s #4 node tools/release/build.js
+PASS 1s #5 node tools/perf/profile.js --root dist --only grocery --runs 3
+PASS 1s #6 node tools/perf/profile.js --root dist --only grocery --runs 3
+PASS 1s #7 node tools/perf/profile.js --root dist --only grocery --runs 3
+PASS 673s #8 node tools/perf/profile.js --root dist --only grocery --runs 1 --jobs --jobfiles grocery-l
+PASS 47s #9 node tools/test/training-taps.js tools/test/jobs/grocery-s.json --page "features/grocery/dev.html?widgets=grocery:S" --widths 390,820,1440
+FAIL 84s #10 node tools/test/training-taps.js tools/test/jobs/grocery-m.json --page "features/grocery/dev.html?widgets=grocery:M" --widths 390,820,1440
+    FAIL precision 820 | weekly 3 taps | M: add from your products (meter, Add, tap a product) | toast covers Your list, one item a line
+    FAIL precision 820 | weekly 1 tap  | M: finish the trip (meter, Finish, Complete) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | M: finish the trip (meter, Finish, Complete) | locator.click: Timeout 3000ms exceeded.
+FAIL 142s #11 node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390,820,1440
+    FAIL precision 820 | daily  2 taps | L: add from your products (Add, tap a product) | toast covers Your list, one item a line
+    FAIL precision 820 | daily  2 taps | L: add something new (Add, type, Add) | toast covers Your list, one item a line
+FAIL 70s #12 node tools/test/training-taps.js tools/test/jobs/grocery-g10.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390,820,1440
+    FAIL precision 820 | weekly 3 taps | L: why a line is there, and the planned dinner instead of the quick one | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | weekly 3 taps | L: why a line is there, and the planned dinner instead of the quick one | locator.waitFor: Timeout 2500ms exceeded.
+FAIL 218s #13 node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page "features/grocery/send-dev.html" --widths 390,820,1440
+    FAIL precision 820 | daily  2 taps | shop: start shopping (list, Start shopping) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | daily  0 taps | shop: tick into the cart | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | daily  0 taps | shop: tick, then Undo | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | daily  0 taps | shop: why this total | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | weekly 0 taps | shop: item amount and price, back to shopping | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | weekly 3 taps | capture: type several, Check, Add | toast covers Your list, one item a line
+    FAIL precision 820 | weekly 3 taps | capture: paste a list, Check, Add (pasting itself needs no Check tap) | overlap: Send to my store / Add 2; overlap: Start shopping / Add 2
+    FAIL precision 820 | daily  2 taps | capture: you often buy or running low, one tap | toast covers Your list, one item a line
+    FAIL precision 820 | weekly 2 taps | send: More, Send to my store, Copy | overlap:  / Supermarket · 3; overlap:  / Supermarket · 3; overlap:  / Market · 1; overlap: Add, paste or snap a list / Share as textFor any
+    FAIL precision 1440 | daily  2 taps | shop: start shopping (list, Start shopping) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  0 taps | shop: tick into the cart | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  0 taps | shop: tick, then Undo | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  0 taps | shop: why this total | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | shop: item amount and price, back to shopping | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | weekly 3 taps | capture: paste a list, Check, Add (pasting itself needs no Check tap) | overlap:  / Add 2; overlap: Move 2 / BreadMarket · 1 piece · $2.80; overlap: Swap for something else / BreadMarket · 1 piece · $2.80; overla
+    FAIL precision 1440 | weekly 2 taps | send: More, Send to my store, Copy | overlap: Why? / Supermarket · 3; overlap: Next week · Dec 26 – Jan 13 items · about $12.40 planned / Kroger cartOff · US Kroger-family store
+FAIL 100s #14 node tools/test/training-taps.js tools/test/jobs/grocery-laptop.json --page "features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12#grocery-list" --widths 1440,820
+    FAIL precision 820 | daily  2 taps | Laptop: add something new from the Add page | toast covers Your list, one item a line
+    FAIL precision 820 | weekly 3 taps | Laptop: paste a list, check, add | toast covers Your list, one item a line
+PASS 33s #15 node tools/test/training-taps.js tools/test/jobs/grocery-family.json --page "features/grocery/family-dev.html" --widths 390,820,1440
+FAIL 669s #16 node tools/test/grocery-sheets-check.js --themes light,dark --looks precision,mix,aurora
+    FAIL page:add | access: no keyboard: g.lapgo|list  [12x, e.g. light precision 820]
+    FAIL page:send | access: no keyboard: g.lapgo|list  [12x, e.g. light precision 820]
+    FAIL page:finish | access: no keyboard: g.lapgo|shop  [12x, e.g. light precision 820]
+    FAIL cappaste | access: no keyboard: g.lapgo|list  [12x, e.g. light precision 820]
+    FAIL capcheck | access: no keyboard: g.lapgo|list  [12x, e.g. light precision 820]
+    FAIL browse | contrast: 4.00:1 13px "Dish soap"  [6x, e.g. light mix 390]
+    FAIL browse | contrast: 4.00:1 13px "Eggs"  [6x, e.g. light mix 390]
+    FAIL browse | contrast: 4.00:1 13px "Oat milk"  [6x, e.g. light mix 390]
+    FAIL browse | contrast: 4.00:1 13px "Basmati rice"  [6x, e.g. light mix 390]
+PASS 8s #17 node tools/test/csp-check.js
+PASS 53s #18 node tools/test/journeys.js
