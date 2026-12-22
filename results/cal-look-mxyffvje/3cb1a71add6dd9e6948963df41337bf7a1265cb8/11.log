@@ -1,0 +1,94 @@
+$ node tools/test/ui-check.js 'features/calendar/dev.html?page=day' --looks precision,almanac,daylight --widths 820,1440 --larger
+precision 820 | overlap:WARN(1) text13:FAIL(20) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(96) toast:n/a js:PASS
+  warn overlap: clipped Call the plumberTake out the 397>394
+  FAIL text13: 12.3px "7:00"
+  FAIL text13: 12.3px "8:00"
+  FAIL text13: 12.3px "9:00"
+  FAIL text13: 12.3px "10:00"
+  FAIL text13: 12.3px "11:00"
+  FAIL text13: 12.3px "12:00"
+  FAIL text13: 12.3px "13:00"
+  FAIL text13: 12.3px "14:00"
+  FAIL text13: 12.3px "15:00"
+  FAIL text13: 12.3px "16:00"
+  ... 10 more text13
+precision 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(97) toast:n/a js:PASS
+  warn overlap: clipped Call the plumberTake out the 397>394
+precision 1440 | overlap:WARN(1) text13:FAIL(20) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(96) toast:n/a js:PASS
+  warn overlap: clipped Call the plumberTake out the 1017>1014
+  FAIL text13: 12.3px "7:00"
+  FAIL text13: 12.3px "8:00"
+  FAIL text13: 12.3px "9:00"
+  FAIL text13: 12.3px "10:00"
+  FAIL text13: 12.3px "11:00"
+  FAIL text13: 12.3px "12:00"
+  FAIL text13: 12.3px "13:00"
+  FAIL text13: 12.3px "14:00"
+  FAIL text13: 12.3px "15:00"
+  FAIL text13: 12.3px "16:00"
+  ... 10 more text13
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(97) toast:n/a js:PASS
+  warn overlap: clipped Call the plumberTake out the 1017>1014
+almanac 820 | overlap:WARN(1) text13:FAIL(20) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(96) toast:n/a js:PASS
+  warn overlap: clipped Call the plumberTake out the 397>394
+  FAIL text13: 12.3px "7:00"
+  FAIL text13: 12.3px "8:00"
+  FAIL text13: 12.3px "9:00"
+  FAIL text13: 12.3px "10:00"
+  FAIL text13: 12.3px "11:00"
+  FAIL text13: 12.3px "12:00"
+  FAIL text13: 12.3px "13:00"
+  FAIL text13: 12.3px "14:00"
+  FAIL text13: 12.3px "15:00"
+  FAIL text13: 12.3px "16:00"
+  ... 10 more text13
+almanac 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(97) toast:n/a js:PASS
+  warn overlap: clipped Call the plumberTake out the 397>394
+almanac 1440 | overlap:WARN(1) text13:FAIL(20) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(96) toast:n/a js:PASS
+  warn overlap: clipped Call the plumberTake out the 1017>1014
+  FAIL text13: 12.3px "7:00"
+  FAIL text13: 12.3px "8:00"
+  FAIL text13: 12.3px "9:00"
+  FAIL text13: 12.3px "10:00"
+  FAIL text13: 12.3px "11:00"
+  FAIL text13: 12.3px "12:00"
+  FAIL text13: 12.3px "13:00"
+  FAIL text13: 12.3px "14:00"
+  FAIL text13: 12.3px "15:00"
+  FAIL text13: 12.3px "16:00"
+  ... 10 more text13
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(97) toast:n/a js:PASS
+  warn overlap: clipped Call the plumberTake out the 1017>1014
+daylight 820 | overlap:WARN(1) text13:FAIL(20) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(96) toast:n/a js:PASS
+  warn overlap: clipped Call the plumberTake out the 397>394
+  FAIL text13: 12.3px "7:00"
+  FAIL text13: 12.3px "8:00"
+  FAIL text13: 12.3px "9:00"
+  FAIL text13: 12.3px "10:00"
+  FAIL text13: 12.3px "11:00"
+  FAIL text13: 12.3px "12:00"
+  FAIL text13: 12.3px "13:00"
+  FAIL text13: 12.3px "14:00"
+  FAIL text13: 12.3px "15:00"
+  FAIL text13: 12.3px "16:00"
+  ... 10 more text13
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(97) toast:n/a js:PASS
+  warn overlap: clipped Call the plumberTake out the 397>394
+daylight 1440 | overlap:WARN(1) text13:FAIL(20) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(96) toast:n/a js:PASS
+  warn overlap: clipped Call the plumberTake out the 1017>1014
+  FAIL text13: 12.3px "7:00"
+  FAIL text13: 12.3px "8:00"
+  FAIL text13: 12.3px "9:00"
+  FAIL text13: 12.3px "10:00"
+  FAIL text13: 12.3px "11:00"
+  FAIL text13: 12.3px "12:00"
+  FAIL text13: 12.3px "13:00"
+  FAIL text13: 12.3px "14:00"
+  FAIL text13: 12.3px "15:00"
+  FAIL text13: 12.3px "16:00"
+  ... 10 more text13
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(97) toast:n/a js:PASS
+  warn overlap: clipped Call the plumberTake out the 1017>1014
+RESULT: FAIL (6 failing checks, 12 warnings)
+
+

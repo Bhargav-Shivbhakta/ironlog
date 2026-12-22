@@ -1,0 +1,24 @@
+$ node tools/test/buttons.js 'features/calendar/dev.html?page=month'
+buttons.js: 690 control-state measurements (642 labels, 216 icons) over features/calendar/dev.html?page=month · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 8 (8 distinct)
+  FAIL features/calendar/dev.html?page=month 1440 precision light rest default · button.evc.ad "Water bill due" · icon #B58A00 on #F5EEDB 2.75
+  FAIL features/calendar/dev.html?page=month 1440 precision light rest hover · button.evc.ad "Water bill due" · icon #B58A00 on #F5EEDB 2.75
+  FAIL features/calendar/dev.html?page=month 1440 precision light rest pressed · button.evc.ad "Water bill due" · icon #B58A00 on #F5EEDB 2.75
+  FAIL features/calendar/dev.html?page=month 1440 precision light rest disabled · button.evc.ad "Water bill due" · icon #B58A00 on #F5EEDB 2.75
+  FAIL features/calendar/dev.html?page=month 1440 daylight light rest default · button.evc.ad "Water bill due" · icon #C99400 on #F8F0DB 2.39
+  FAIL features/calendar/dev.html?page=month 1440 daylight light rest hover · button.evc.ad "Water bill due" · icon #C99400 on #F8F0DB 2.39
+  FAIL features/calendar/dev.html?page=month 1440 daylight light rest pressed · button.evc.ad "Water bill due" · icon #C99400 on #F8F0DB 2.39
+  FAIL features/calendar/dev.html?page=month 1440 daylight light rest disabled · button.evc.ad "Water bill due" · icon #C99400 on #F8F0DB 2.39
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/calendar/dev.html?page=month 390 precision light  rest 0s 0
+features/calendar/dev.html?page=month 390 almanac light  rest 5s 115
+features/calendar/dev.html?page=month 390 daylight light  rest 5s 230
+features/calendar/dev.html?page=month 1440 precision light  rest 5s 345
+features/calendar/dev.html?page=month 1440 almanac light  rest 7s 460
+features/calendar/dev.html?page=month 1440 daylight light  rest 7s 575
+
+

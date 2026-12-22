@@ -1,0 +1,149 @@
+request: cal-look-mxyffvje by builder
+PASS 29s #1 node tools/test/ui-check.js 'features/calendar/dev.html?page=month' --looks precision,almanac,daylight --widths 820,1440 --larger
+PASS 6s #2 node tools/test/contrast.js 'features/calendar/dev.html?page=month' 1440
+PASS 6s #3 node tools/test/contrast.js 'features/calendar/dev.html?page=month&theme=dark' 1024
+FAIL 37s #4 node tools/test/buttons.js 'features/calendar/dev.html?page=month'
+    FAIL features/calendar/dev.html?page=month 1440 precision light rest default · button.evc.ad "Water bill due" · icon #B58A00 on #F5EEDB 2.75
+    FAIL features/calendar/dev.html?page=month 1440 precision light rest hover · button.evc.ad "Water bill due" · icon #B58A00 on #F5EEDB 2.75
+    FAIL features/calendar/dev.html?page=month 1440 precision light rest pressed · button.evc.ad "Water bill due" · icon #B58A00 on #F5EEDB 2.75
+    FAIL features/calendar/dev.html?page=month 1440 precision light rest disabled · button.evc.ad "Water bill due" · icon #B58A00 on #F5EEDB 2.75
+    FAIL features/calendar/dev.html?page=month 1440 daylight light rest default · button.evc.ad "Water bill due" · icon #C99400 on #F8F0DB 2.39
+    FAIL features/calendar/dev.html?page=month 1440 daylight light rest hover · button.evc.ad "Water bill due" · icon #C99400 on #F8F0DB 2.39
+    FAIL features/calendar/dev.html?page=month 1440 daylight light rest pressed · button.evc.ad "Water bill due" · icon #C99400 on #F8F0DB 2.39
+    FAIL features/calendar/dev.html?page=month 1440 daylight light rest disabled · button.evc.ad "Water bill due" · icon #C99400 on #F8F0DB 2.39
+FAIL 37s #5 THEME=dark node tools/test/buttons.js 'features/calendar/dev.html?page=month'
+    FAIL features/calendar/dev.html?page=month 1440 precision dark rest hover · button.evc "7:00 Morning run" · icon #5B50E8 on #26282B 2.64
+    FAIL features/calendar/dev.html?page=month 1440 precision dark rest hover · button.evc "18:00 Plan the week" · icon #5B50E8 on #26282B 2.64
+    FAIL features/calendar/dev.html?page=month 1440 precision dark rest hover · button.evc "7:00 Morning run" · icon #5B50E8 on #26282B 2.64
+    FAIL features/calendar/dev.html?page=month 1440 precision dark rest hover · button.evc "18:00 Plan the week" · icon #5B50E8 on #26282B 2.64
+    FAIL features/calendar/dev.html?page=month 1440 precision dark rest pressed · button.evc "7:00 Morning run" · icon #5B50E8 on #26282B 2.64
+    FAIL features/calendar/dev.html?page=month 1440 precision dark rest pressed · button.evc "18:00 Plan the week" · icon #5B50E8 on #26282B 2.64
+    FAIL features/calendar/dev.html?page=month 1440 precision dark rest pressed · button.evc "7:00 Morning run" · icon #5B50E8 on #26282B 2.64
+    FAIL features/calendar/dev.html?page=month 1440 precision dark rest pressed · button.evc "18:00 Plan the week" · icon #5B50E8 on #26282B 2.64
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest default · button.evc "7:00 Morning run" · icon #5446C2 on #242119 2.32
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest default · button.evc "18:00 Plan the week" · icon #5446C2 on #26231B 2.26
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest default · button.evc "7:00 Morning run" · icon #5446C2 on #242119 2.32
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest default · button.evc.ad "Water the plants" · icon #8D47B3 on #33262E 2.53
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest default · button.evc.ad "Write the team update" · icon #C23A3A on #3B241D 2.72
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest default · button.evc "18:00 Plan the week" · icon #5446C2 on #26231B 2.26
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest hover · button.evc "7:00 Morning run" · icon #5446C2 on #2D2A22 2.07
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest hover · button.evc "18:00 Plan the week" · icon #5446C2 on #2D2A22 2.07
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest hover · button.evc "7:00 Morning run" · icon #5446C2 on #2D2A22 2.07
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest hover · button.evc.ad "Water the plants" · icon #8D47B3 on #33262E 2.53
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest hover · button.evc.ad "Write the team update" · icon #C23A3A on #3B241D 2.72
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest hover · button.evc "12:00 Send the weekly report" · icon #C23A3A on #2D2A22 2.7
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest hover · button.evc "18:00 Plan the week" · icon #5446C2 on #2D2A22 2.07
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest pressed · button.evc "7:00 Morning run" · icon #5446C2 on #2D2A22 2.07
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest pressed · button.evc "18:00 Plan the week" · icon #5446C2 on #2D2A22 2.07
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest pressed · button.evc "7:00 Morning run" · icon #5446C2 on #2D2A22 2.07
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest pressed · button.evc.ad "Water the plants" · icon #8D47B3 on #33262E 2.53
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest pressed · button.evc.ad "Write the team update" · icon #C23A3A on #3B241D 2.72
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest pressed · button.evc "12:00 Send the weekly report" · icon #C23A3A on #2D2A22 2.7
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest pressed · button.evc "18:00 Plan the week" · icon #5446C2 on #2D2A22 2.07
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest disabled · button.evc "7:00 Morning run" · icon #5446C2 on #242119 2.32
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest disabled · button.evc "18:00 Plan the week" · icon #5446C2 on #26231B 2.26
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest disabled · button.evc "7:00 Morning run" · icon #5446C2 on #242119 2.32
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest disabled · button.evc.ad "Water the plants" · icon #8D47B3 on #33262E 2.53
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest disabled · button.evc.ad "Write the team update" · icon #C23A3A on #3B241D 2.72
+    FAIL features/calendar/dev.html?page=month 1440 almanac dark rest disabled · button.evc "18:00 Plan the week" · icon #5446C2 on #26231B 2.26
+    FAIL features/calendar/dev.html?page=month 1440 daylight dark rest hover · button.evc "7:00 Morning run" · icon #5B4FE6 on #1A2334 2.78
+    FAIL features/calendar/dev.html?page=month 1440 daylight dark rest hover · button.evc "18:00 Plan the week" · icon #5B4FE6 on #1A2334 2.78
+    FAIL features/calendar/dev.html?page=month 1440 daylight dark rest hover · button.evc "7:00 Morning run" · icon #5B4FE6 on #1A2334 2.78
+    FAIL features/calendar/dev.html?page=month 1440 daylight dark rest hover · button.evc "18:00 Plan the week" · icon #5B4FE6 on #1A2334 2.78
+    FAIL features/calendar/dev.html?page=month 1440 daylight dark rest pressed · button.evc "7:00 Morning run" · icon #5B4FE6 on #1A2334 2.78
+    FAIL features/calendar/dev.html?page=month 1440 daylight dark rest pressed · button.evc "18:00 Plan the week" · icon #5B4FE6 on #1A2334 2.78
+FAIL 28s #6 node tools/test/ui-check.js 'features/calendar/dev.html?page=week' --looks precision,almanac,daylight --widths 820,1440 --larger
+    FAIL text13: 12.3px "7:00"
+    FAIL text13: 12.3px "8:00"
+    FAIL text13: 12.3px "9:00"
+    FAIL text13: 12.3px "10:00"
+    FAIL text13: 12.3px "11:00"
+    FAIL text13: 12.3px "12:00"
+    FAIL text13: 12.3px "13:00"
+    FAIL text13: 12.3px "14:00"
+    FAIL text13: 12.3px "15:00"
+    FAIL text13: 12.3px "16:00"
+    FAIL text13: 12.3px "7:00"
+    FAIL text13: 12.3px "8:00"
+    FAIL text13: 12.3px "9:00"
+    FAIL text13: 12.3px "10:00"
+    FAIL text13: 12.3px "11:00"
+    FAIL text13: 12.3px "12:00"
+    FAIL text13: 12.3px "13:00"
+    FAIL text13: 12.3px "14:00"
+    FAIL text13: 12.3px "15:00"
+    FAIL text13: 12.3px "16:00"
+    FAIL text13: 12.3px "7:00"
+    FAIL text13: 12.3px "8:00"
+    FAIL text13: 12.3px "9:00"
+    FAIL text13: 12.3px "10:00"
+    FAIL text13: 12.3px "11:00"
+    FAIL text13: 12.3px "12:00"
+    FAIL text13: 12.3px "13:00"
+    FAIL text13: 12.3px "14:00"
+    FAIL text13: 12.3px "15:00"
+    FAIL text13: 12.3px "16:00"
+    FAIL text13: 12.3px "7:00"
+    FAIL text13: 12.3px "8:00"
+    FAIL text13: 12.3px "9:00"
+    FAIL text13: 12.3px "10:00"
+    FAIL text13: 12.3px "11:00"
+    FAIL text13: 12.3px "12:00"
+    FAIL text13: 12.3px "13:00"
+    FAIL text13: 12.3px "14:00"
+    FAIL text13: 12.3px "15:00"
+    FAIL text13: 12.3px "16:00"
+PASS 6s #7 node tools/test/contrast.js 'features/calendar/dev.html?page=week' 1440
+PASS 6s #8 node tools/test/contrast.js 'features/calendar/dev.html?page=week&theme=dark' 1024
+PASS 33s #9 node tools/test/buttons.js 'features/calendar/dev.html?page=week'
+PASS 33s #10 THEME=dark node tools/test/buttons.js 'features/calendar/dev.html?page=week'
+FAIL 28s #11 node tools/test/ui-check.js 'features/calendar/dev.html?page=day' --looks precision,almanac,daylight --widths 820,1440 --larger
+    FAIL text13: 12.3px "7:00"
+    FAIL text13: 12.3px "8:00"
+    FAIL text13: 12.3px "9:00"
+    FAIL text13: 12.3px "10:00"
+    FAIL text13: 12.3px "11:00"
+    FAIL text13: 12.3px "12:00"
+    FAIL text13: 12.3px "13:00"
+    FAIL text13: 12.3px "14:00"
+    FAIL text13: 12.3px "15:00"
+    FAIL text13: 12.3px "16:00"
+    FAIL text13: 12.3px "7:00"
+    FAIL text13: 12.3px "8:00"
+    FAIL text13: 12.3px "9:00"
+    FAIL text13: 12.3px "10:00"
+    FAIL text13: 12.3px "11:00"
+    FAIL text13: 12.3px "12:00"
+    FAIL text13: 12.3px "13:00"
+    FAIL text13: 12.3px "14:00"
+    FAIL text13: 12.3px "15:00"
+    FAIL text13: 12.3px "16:00"
+    FAIL text13: 12.3px "7:00"
+    FAIL text13: 12.3px "8:00"
+    FAIL text13: 12.3px "9:00"
+    FAIL text13: 12.3px "10:00"
+    FAIL text13: 12.3px "11:00"
+    FAIL text13: 12.3px "12:00"
+    FAIL text13: 12.3px "13:00"
+    FAIL text13: 12.3px "14:00"
+    FAIL text13: 12.3px "15:00"
+    FAIL text13: 12.3px "16:00"
+    FAIL text13: 12.3px "7:00"
+    FAIL text13: 12.3px "8:00"
+    FAIL text13: 12.3px "9:00"
+    FAIL text13: 12.3px "10:00"
+    FAIL text13: 12.3px "11:00"
+    FAIL text13: 12.3px "12:00"
+    FAIL text13: 12.3px "13:00"
+    FAIL text13: 12.3px "14:00"
+    FAIL text13: 12.3px "15:00"
+    FAIL text13: 12.3px "16:00"
+PASS 6s #12 node tools/test/contrast.js 'features/calendar/dev.html?page=day' 1440
+PASS 6s #13 node tools/test/contrast.js 'features/calendar/dev.html?page=day&theme=dark' 1024
+PASS 34s #14 node tools/test/buttons.js 'features/calendar/dev.html?page=day'
+PASS 35s #15 THEME=dark node tools/test/buttons.js 'features/calendar/dev.html?page=day'
+PASS 160s #16 node tools/test/ui-check.js 'features/calendar/dev.html?page=list' --looks precision,almanac,daylight --widths 820,1440 --larger
+PASS 19s #17 node tools/test/contrast.js 'features/calendar/dev.html?page=list' 1440
+PASS 19s #18 node tools/test/contrast.js 'features/calendar/dev.html?page=list&theme=dark' 1024
+PASS 30s #19 node tools/test/buttons.js 'features/calendar/dev.html?page=list'
+PASS 30s #20 THEME=dark node tools/test/buttons.js 'features/calendar/dev.html?page=list'

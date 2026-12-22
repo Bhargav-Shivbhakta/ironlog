@@ -1,0 +1,58 @@
+$ THEME=dark node tools/test/buttons.js 'features/calendar/dev.html?page=month'
+buttons.js: 690 control-state measurements (642 labels, 216 icons) over features/calendar/dev.html?page=month · looks precision/almanac/daylight · dark · default/hover/pressed/disabled/selected
+below target: 42 (42 distinct)
+  FAIL features/calendar/dev.html?page=month 1440 precision dark rest hover · button.evc "7:00 Morning run" · icon #5B50E8 on #26282B 2.64
+  FAIL features/calendar/dev.html?page=month 1440 precision dark rest hover · button.evc "18:00 Plan the week" · icon #5B50E8 on #26282B 2.64
+  FAIL features/calendar/dev.html?page=month 1440 precision dark rest hover · button.evc "7:00 Morning run" · icon #5B50E8 on #26282B 2.64
+  FAIL features/calendar/dev.html?page=month 1440 precision dark rest hover · button.evc "18:00 Plan the week" · icon #5B50E8 on #26282B 2.64
+  FAIL features/calendar/dev.html?page=month 1440 precision dark rest pressed · button.evc "7:00 Morning run" · icon #5B50E8 on #26282B 2.64
+  FAIL features/calendar/dev.html?page=month 1440 precision dark rest pressed · button.evc "18:00 Plan the week" · icon #5B50E8 on #26282B 2.64
+  FAIL features/calendar/dev.html?page=month 1440 precision dark rest pressed · button.evc "7:00 Morning run" · icon #5B50E8 on #26282B 2.64
+  FAIL features/calendar/dev.html?page=month 1440 precision dark rest pressed · button.evc "18:00 Plan the week" · icon #5B50E8 on #26282B 2.64
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest default · button.evc "7:00 Morning run" · icon #5446C2 on #242119 2.32
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest default · button.evc "18:00 Plan the week" · icon #5446C2 on #26231B 2.26
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest default · button.evc "7:00 Morning run" · icon #5446C2 on #242119 2.32
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest default · button.evc.ad "Water the plants" · icon #8D47B3 on #33262E 2.53
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest default · button.evc.ad "Write the team update" · icon #C23A3A on #3B241D 2.72
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest default · button.evc "18:00 Plan the week" · icon #5446C2 on #26231B 2.26
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest hover · button.evc "7:00 Morning run" · icon #5446C2 on #2D2A22 2.07
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest hover · button.evc "18:00 Plan the week" · icon #5446C2 on #2D2A22 2.07
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest hover · button.evc "7:00 Morning run" · icon #5446C2 on #2D2A22 2.07
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest hover · button.evc.ad "Water the plants" · icon #8D47B3 on #33262E 2.53
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest hover · button.evc.ad "Write the team update" · icon #C23A3A on #3B241D 2.72
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest hover · button.evc "12:00 Send the weekly report" · icon #C23A3A on #2D2A22 2.7
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest hover · button.evc "18:00 Plan the week" · icon #5446C2 on #2D2A22 2.07
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest pressed · button.evc "7:00 Morning run" · icon #5446C2 on #2D2A22 2.07
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest pressed · button.evc "18:00 Plan the week" · icon #5446C2 on #2D2A22 2.07
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest pressed · button.evc "7:00 Morning run" · icon #5446C2 on #2D2A22 2.07
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest pressed · button.evc.ad "Water the plants" · icon #8D47B3 on #33262E 2.53
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest pressed · button.evc.ad "Write the team update" · icon #C23A3A on #3B241D 2.72
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest pressed · button.evc "12:00 Send the weekly report" · icon #C23A3A on #2D2A22 2.7
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest pressed · button.evc "18:00 Plan the week" · icon #5446C2 on #2D2A22 2.07
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest disabled · button.evc "7:00 Morning run" · icon #5446C2 on #242119 2.32
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest disabled · button.evc "18:00 Plan the week" · icon #5446C2 on #26231B 2.26
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest disabled · button.evc "7:00 Morning run" · icon #5446C2 on #242119 2.32
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest disabled · button.evc.ad "Water the plants" · icon #8D47B3 on #33262E 2.53
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest disabled · button.evc.ad "Write the team update" · icon #C23A3A on #3B241D 2.72
+  FAIL features/calendar/dev.html?page=month 1440 almanac dark rest disabled · button.evc "18:00 Plan the week" · icon #5446C2 on #26231B 2.26
+  FAIL features/calendar/dev.html?page=month 1440 daylight dark rest hover · button.evc "7:00 Morning run" · icon #5B4FE6 on #1A2334 2.78
+  FAIL features/calendar/dev.html?page=month 1440 daylight dark rest hover · button.evc "18:00 Plan the week" · icon #5B4FE6 on #1A2334 2.78
+  FAIL features/calendar/dev.html?page=month 1440 daylight dark rest hover · button.evc "7:00 Morning run" · icon #5B4FE6 on #1A2334 2.78
+  FAIL features/calendar/dev.html?page=month 1440 daylight dark rest hover · button.evc "18:00 Plan the week" · icon #5B4FE6 on #1A2334 2.78
+  FAIL features/calendar/dev.html?page=month 1440 daylight dark rest pressed · button.evc "7:00 Morning run" · icon #5B4FE6 on #1A2334 2.78
+  FAIL features/calendar/dev.html?page=month 1440 daylight dark rest pressed · button.evc "18:00 Plan the week" · icon #5B4FE6 on #1A2334 2.78
+  FAIL features/calendar/dev.html?page=month 1440 daylight dark rest pressed · button.evc "7:00 Morning run" · icon #5B4FE6 on #1A2334 2.78
+  FAIL features/calendar/dev.html?page=month 1440 daylight dark rest pressed · button.evc "18:00 Plan the week" · icon #5B4FE6 on #1A2334 2.78
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/calendar/dev.html?page=month 390 precision dark  rest 0s 0
+features/calendar/dev.html?page=month 390 almanac dark  rest 5s 115
+features/calendar/dev.html?page=month 390 daylight dark  rest 5s 230
+features/calendar/dev.html?page=month 1440 precision dark  rest 5s 345
+features/calendar/dev.html?page=month 1440 almanac dark  rest 7s 460
+features/calendar/dev.html?page=month 1440 daylight dark  rest 7s 575
+
+
