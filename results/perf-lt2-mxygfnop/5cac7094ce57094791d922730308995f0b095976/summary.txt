@@ -1,0 +1,2 @@
+request: perf-lt2-mxygfnop by builder
+PASS 98s #1 node tools/release/build.js --out dist-nm --no-budget --no-minify >/dev/null && node tools/perf/longtasks.js --root dist-nm --runs 1 --min 45

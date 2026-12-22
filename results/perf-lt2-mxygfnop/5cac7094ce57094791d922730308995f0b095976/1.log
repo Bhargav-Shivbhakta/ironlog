@@ -1,0 +1,85 @@
+$ node tools/release/build.js --out dist-nm --no-budget --no-minify >/dev/null && node tools/perf/longtasks.js --root dist-nm --runs 1 --min 45
+## today phone: 2 task(s) over 45 ms
+  45 ms at 135 ms
+    steps: 
+    self: deviceZone chunk-MXDJDINC.js:1245 44
+  85 ms at 281 ms
+    steps: layout 80
+    self: (program) 85
+## training phone: 0 task(s) over 45 ms
+## diet phone: 1 task(s) over 45 ms
+  51 ms at 195 ms
+    steps: layout 23
+    self: pageSize chunk-MXDJDINC.js:2909 24 | paintSkies chunk-MXDJDINC.js:2622 20 | (program) 5 | draw chunk-MXDJDINC.js:2991 4
+## todo phone: 1 task(s) over 45 ms
+  46 ms at 189 ms
+    steps: layout 24
+    self: pageSize chunk-MXDJDINC.js:2909 25 | paintSkies chunk-MXDJDINC.js:2622 15 | draw chunk-MXDJDINC.js:2991 3
+## schedule phone: 0 task(s) over 45 ms
+## grocery phone: 0 task(s) over 45 ms
+## budget phone: 0 task(s) over 45 ms
+## skin phone: 0 task(s) over 45 ms
+## chores phone: 1 task(s) over 45 ms
+  49 ms at 157 ms
+    steps: layout 26 | style 2 | html 2
+    self: wide2 chunk-MXDJDINC.js:4051 27 | draw chunk-MXDJDINC.js:2991 6
+## pledge phone: 0 task(s) over 45 ms
+## water phone: 0 task(s) over 45 ms
+## clock phone: 0 task(s) over 45 ms
+## today laptop: 1 task(s) over 45 ms
+  48 ms at 223 ms
+    steps: layout 40 | paint 3 | style 2
+    self: (program) 47
+## training laptop: 1 task(s) over 45 ms
+  51 ms at 225 ms
+    steps: layout 41 | paint 3 | style 3
+    self: (program) 51
+## diet laptop: 1 task(s) over 45 ms
+  51 ms at 220 ms
+    steps: layout 43 | paint 3 | style 3
+    self: (program) 51
+## todo laptop: 2 task(s) over 45 ms
+  53 ms at 203 ms
+    steps: layout 45 | paint 3 | style 2
+    self: (program) 53
+  57 ms at 553 ms
+    steps: layout 16 | style 15
+    self: draw chunk-PAXW3X5V.js:239 36 | createChores chunk-NJAZJP7I.js:1470 3
+## schedule laptop: 1 task(s) over 45 ms
+  53 ms at 207 ms
+    steps: layout 44 | paint 3 | style 3
+    self: (program) 52
+## grocery laptop: 1 task(s) over 45 ms
+  51 ms at 217 ms
+    steps: layout 42 | style 3 | paint 3
+    self: (program) 52
+## budget laptop: 1 task(s) over 45 ms
+  52 ms at 211 ms
+    steps: layout 44 | paint 3
+    self: (program) 52
+## skin laptop: 1 task(s) over 45 ms
+  51 ms at 214 ms
+    steps: layout 43 | style 3 | paint 2
+    self: (program) 51
+## chores laptop: 1 task(s) over 45 ms
+  51 ms at 200 ms
+    steps: layout 44 | style 2 | paint 2
+    self: (program) 51
+## pledge laptop: 1 task(s) over 45 ms
+  50 ms at 213 ms
+    steps: layout 41 | paint 3 | style 3
+    self: (program) 50
+## water laptop: 1 task(s) over 45 ms
+  51 ms at 211 ms
+    steps: layout 43 | paint 3
+    self: (program) 51
+## clock laptop: 1 task(s) over 45 ms
+  50 ms at 215 ms
+    steps: layout 42 | paint 3 | style 2
+    self: (program) 50
+(node:3338) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
