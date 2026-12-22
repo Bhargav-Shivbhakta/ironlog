@@ -1,0 +1,13 @@
+$ node tools/test/launch/a17-tokens.js water --verbose
+info water: 446 kit tokens; 53 files scanned
+  4	features/water/water.css
+  2	features/water/water-widget.css
+  features/water/water-widget.css:23 shadow: box-shadow: 0 0 0 2px var(--color-surface),0 0 0 4px var(--color-accen
+  features/water/water-widget.css:33 font: font: 400 calc(1.375rem * var(--text-scale))/1.2 var(--font-serif)
+  features/water/water.css:6 shadow: box-shadow: inset 0 0 0 1px var(--color-line)
+  features/water/water.css:7 font: font: 700 calc(3rem * var(--text-scale))/1.1 var(--font-display)
+  features/water/water.css:9 font: font: 400 calc(3.25rem * var(--text-scale))/1.1 var(--font-serif)
+  features/water/water.css:36 font size: font-size: 2.25rem
+FAIL water: hand-written design values 6 {"shadow":2,"font":3,"font size":1}
+
+
