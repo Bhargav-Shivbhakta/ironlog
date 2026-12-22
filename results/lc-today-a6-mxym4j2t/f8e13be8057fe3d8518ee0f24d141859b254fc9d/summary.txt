@@ -1,0 +1,3 @@
+request: lc-today-a6-mxym4j2t by builder
+PASS 44s #1 node tools/test/launch/a6-keys.js today
+PASS 784s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'app/index.html'
