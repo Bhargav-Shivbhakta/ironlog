@@ -1,0 +1,90 @@
+request: todo-lap3-mxygxwha by builder
+FAIL 0s #1 node features/todo/lap-check.js
+FAIL 0s #2 node features/todo/door-check.js
+FAIL 0s #3 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page app/todo/index.html --widths 390,1440
+FAIL 0s #4 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page 'app/index.html?widgets=todo:L' --widths 390,1440
+PASS 8s #5 node tools/test/ui-check.js app/todo/index.html --widths 1440,1024 --larger --looks precision --max 80
+FAIL 3s #6 node --test engines/todo/test/*.test.js features/todo/*.test.js features/integration/*.test.js core/structure.test.js; node tools/release/build.js
+    not ok 1 - every file is at most 300 lines (limit in the build brief; A-2 allows 400)
+    error: 'data/store/store.test.js has 309 lines'
+    not ok 2 - engines/todo/test/auto.test.js
+    error: 'test failed'
+    not ok 4 - engines/todo/test/engine.test.js
+    error: 'test failed'
+    not ok 5 - engines/todo/test/exchange.test.js
+    error: 'test failed'
+    not ok 6 - engines/todo/test/friendly.test.js
+    error: 'test failed'
+    not ok 9 - engines/todo/test/order.test.js
+    error: 'test failed'
+    not ok 11 - engines/todo/test/sync.test.js
+    error: 'test failed'
+    not ok 13 - engines/todo/test/upnext.test.js
+    error: 'test failed'
+    not ok 49 - cardio with no watch calories is in the Energy card; watch calories still win
+    error: "Cannot find module '/home/runner/work/ironlog/ironlog/engines/diet/micros.js' imported from /home/runner/work/ironlog/ironlog/engines/diet/index.js"
+    not ok 50 - provider side: every adapter has exactly the methods of PROVIDES, with the stated number of arguments (at most)
+    error: "Cannot find module '/home/runner/work/ironlog/ironlog/features/integration/app-ports.js' imported from /home/runner/work/ironlog/ironlog/features/integration/hub-core.js"
+    not ok 52 - consumer side: every call the engines and rules really make across apps is listed (recorded over a real day of use)
+    error: "Cannot find module '/home/runner/work/ironlog/ironlog/engines/diet/micros.js' imported from /home/runner/work/ironlog/ironlog/engines/diet/index.js"
+    not ok 53 - 1. a workout is logged: the Energy card counts it, Diet offers the training-day protein, accepting raises the target
+    error: "Cannot find module '/home/runner/work/ironlog/ironlog/engines/diet/micros.js' imported from /home/runner/work/ironlog/ironlog/engines/diet/index.js"
+    not ok 54 - 2. a recipe goes into the plan: Grocery proposes the items it lacks (minus the pantry), Budget's food limit shows the cost
+    error: "Cannot find module '/home/runner/work/ironlog/ironlog/engines/diet/micros.js' imported from /home/runner/work/ironlog/ironlog/engines/diet/index.js"
+    not ok 55 - 4. an allergen tagged on a pantry item: the Diet plan swaps it
+    error: "Cannot find module '/home/runner/work/ironlog/ironlog/engines/diet/micros.js' imported from /home/runner/work/ironlog/ironlog/engines/diet/index.js"
+    not ok 56 - 3. a chore is due: To-Do and Schedule show it; ticking its block in Schedule ticks the chore, and the other way round
+    error: "Cannot find module '/home/runner/work/ironlog/ironlog/engines/diet/micros.js' imported from /home/runner/work/ironlog/ironlog/engines/diet/index.js"
+    not ok 57 - 3b. a chore done in Chores ticks its Schedule block (AUT-004); taking it back unticks it
+    error: "Cannot find module '/home/runner/work/ironlog/ironlog/engines/diet/micros.js' imported from /home/runner/work/ironlog/ironlog/engines/diet/index.js"
+    not ok 58 - 5. a grocery trip: its task appears in To-Do, finishing it closes the task and (once accepted) logs the spending in Budget with one Undo
+    error: "Cannot find module '/home/runner/work/ironlog/ironlog/engines/diet/micros.js' imported from /home/runner/work/ironlog/ironlog/engines/diet/index.js"
+    not ok 59 - 6. running low: Grocery proposes the list line; one Restock task when that rule is switched on
+    error: "Cannot find module '/home/runner/work/ironlog/ironlog/engines/diet/micros.js' imported from /home/runner/work/ironlog/ironlog/engines/diet/index.js"
+    not ok 60 - 7. a bill is due: a "Pay" task appears; ticking it pays the bill and logs the expense (after accepting); one Undo reverses both
+    error: "Cannot find module '/home/runner/work/ironlog/ironlog/engines/diet/micros.js' imported from /home/runner/work/ironlog/ironlog/engines/diet/index.js"
+    not ok 61 - 8. a workout: the Training block in Schedule is ticked (AUT-001), the chain stays at three and one Undo reverses it
+    error: "Cannot find module '/home/runner/work/ironlog/ironlog/engines/diet/micros.js' imported from /home/runner/work/ironlog/ironlog/engines/diet/index.js"
+FAIL 32s #7 node tools/test/view-only.js todo
+FAIL 0s #8 node features/todo/new-check.js
+FAIL 597s #9 node tools/test/training-taps.js tools/test/jobs/todo-l.json --page 'features/todo/dev.html?widgets=todo:L' --widths 390,1440; node tools/test/training-taps.js tools/test/jobs/todo-upnext-l.json --page 'features/todo/dev.html?widgets=upnext:L' --widths 390,1440
+    FAIL precision 390 | daily  0 taps | L: see what is left today, with the first thing marked (no tap) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: tick a task (Done) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: add a task by typing a day, time and priority (type, Return) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: move a task to tomorrow (menu, Tomorrow) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: move a task to a chosen day (menu, Pick a date, day) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: give a task to the partner (menu, Give to) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: delete a task, with Undo (menu, Delete) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: morning check, move every overdue task to today (one tap) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: morning check, spread the overdue tasks over the week (More, Spread) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: morning check, not now (More, Not now) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: reach a task that waits on another (1 tap: waiting list, 2: open it) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: snooze a task one hour (menu, Snooze) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: can't do it, pick a choice (menu, Can't do it, choice) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: open a task and mark it done (task, Mark done) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: set priority High in the task (task, High) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: add a step in the task (task, type, Return) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: start a 25 minute focus on a task (task, Focus) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: add a task with all details (More details, name, Add task) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: switch to Upcoming (tab) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: show only one list (filter, list) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: search tasks (search, type) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: add a set of tasks from a template (More, Templates, Add) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: see the insight cards (More, Insights) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: see recently deleted tasks (More, Recently deleted) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: turn reminders on (More, Settings, switch) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: set an automation to Ask me (More, Settings, Ask me) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: export a backup (More, Import and export, Save a backup) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: see done today (no tap, then one) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | L: see what is left today, with the first thing marked (no tap) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  0 taps | L: tick a task (Done) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | L: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | L: add a task by typing a day, time and priority (type, Return) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | L: move a task to tomorrow (menu, Tomorrow) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | L: move a task to a chosen day (menu, Pick a date, day) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | L: give a task to the partner (menu, Give to) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | L: delete a task, with Undo (menu, Delete) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | L: morning check, move every overdue task to today (one tap) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | L: morning check, spread the overdue tasks over the week (More, Spread) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | L: morning check, not now (More, Not now) | locator.click: Timeout 3000ms exceeded.

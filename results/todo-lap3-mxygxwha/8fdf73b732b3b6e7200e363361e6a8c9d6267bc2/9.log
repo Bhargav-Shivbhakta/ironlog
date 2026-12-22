@@ -1,0 +1,81 @@
+$ node tools/test/training-taps.js tools/test/jobs/todo-l.json --page 'features/todo/dev.html?widgets=todo:L' --widths 390,1440; node tools/test/training-taps.js tools/test/jobs/todo-upnext-l.json --page 'features/todo/dev.html?widgets=upnext:L' --widths 390,1440
+FAIL precision 390 | daily  0 taps | L: see what is left today, with the first thing marked (no tap) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | daily  0 taps | L: tick a task (Done) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: add a task by typing a day, time and priority (type, Return) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: move a task to tomorrow (menu, Tomorrow) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: move a task to a chosen day (menu, Pick a date, day) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: give a task to the partner (menu, Give to) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: delete a task, with Undo (menu, Delete) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: morning check, move every overdue task to today (one tap) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: morning check, spread the overdue tasks over the week (More, Spread) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: morning check, not now (More, Not now) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: reach a task that waits on another (1 tap: waiting list, 2: open it) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: snooze a task one hour (menu, Snooze) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: can't do it, pick a choice (menu, Can't do it, choice) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: open a task and mark it done (task, Mark done) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: set priority High in the task (task, High) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: add a step in the task (task, type, Return) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: start a 25 minute focus on a task (task, Focus) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: add a task with all details (More details, name, Add task) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: switch to Upcoming (tab) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: show only one list (filter, list) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: search tasks (search, type) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: add a set of tasks from a template (More, Templates, Add) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: see the insight cards (More, Insights) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: see recently deleted tasks (More, Recently deleted) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: turn reminders on (More, Settings, switch) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: set an automation to Ask me (More, Settings, Ask me) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: export a backup (More, Import and export, Save a backup) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: see done today (no tap, then one) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: see what is left today, with the first thing marked (no tap) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: tick a task (Done) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: add a task by typing a day, time and priority (type, Return) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: move a task to tomorrow (menu, Tomorrow) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: move a task to a chosen day (menu, Pick a date, day) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: give a task to the partner (menu, Give to) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: delete a task, with Undo (menu, Delete) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: morning check, move every overdue task to today (one tap) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: morning check, spread the overdue tasks over the week (More, Spread) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: morning check, not now (More, Not now) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: reach a task that waits on another (1 tap: waiting list, 2: open it) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: snooze a task one hour (menu, Snooze) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: can't do it, pick a choice (menu, Can't do it, choice) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: open a task and mark it done (task, Mark done) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: set priority High in the task (task, High) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: add a step in the task (task, type, Return) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: start a 25 minute focus on a task (task, Focus) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: add a task with all details (More details, name, Add task) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: switch to Upcoming (tab) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: show only one list (filter, list) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: search tasks (search, type) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: add a set of tasks from a template (More, Templates, Add) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: see the insight cards (More, Insights) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: see recently deleted tasks (More, Recently deleted) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: turn reminders on (More, Settings, switch) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: set an automation to Ask me (More, Settings, Ask me) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: export a backup (More, Import and export, Save a backup) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: see done today (no tap, then one) | locator.click: Timeout 3000ms exceeded.
+todo-l.json: 58 job runs, 0 passed, 58 failed; 29 jobs (12 daily, max 2 taps; 17 weekly, max 3 taps)
+FAIL precision 390 | daily  0 taps | L: see the next things from every app (no tap) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | daily  0 taps | L: tick a thing in place (Done, Ate it, Drank it) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: later, in 30 minutes (menu, In 30 minutes) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: later, tomorrow (menu, Tomorrow) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: why is this here (menu, Why) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | L: see tomorrow (Tomorrow button) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: choose what shows (More, Choose what shows) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | L: open the thing in its own app (title) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: see the next things from every app (no tap) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: tick a thing in place (Done, Ate it, Drank it) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: undo a tick from the toast | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: later, in 30 minutes (menu, In 30 minutes) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: later, tomorrow (menu, Tomorrow) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: why is this here (menu, Why) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | L: see tomorrow (Tomorrow button) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: choose what shows (More, Choose what shows) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | L: open the thing in its own app (title) | locator.click: Timeout 3000ms exceeded.
+todo-upnext-l.json: 18 job runs, 0 passed, 18 failed; 9 jobs (6 daily, max 2 taps; 3 weekly, max 2 taps)
+
+

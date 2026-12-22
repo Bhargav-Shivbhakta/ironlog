@@ -1,0 +1,8 @@
+$ node tools/test/ui-check.js app/todo/index.html --widths 1440,1024 --larger --looks precision --max 80
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) toast:n/a js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) toast:n/a js:PASS
+precision 1024 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) toast:n/a js:PASS
+precision 1024 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) toast:n/a js:PASS
+RESULT: PASS (0 warnings)
+
+
