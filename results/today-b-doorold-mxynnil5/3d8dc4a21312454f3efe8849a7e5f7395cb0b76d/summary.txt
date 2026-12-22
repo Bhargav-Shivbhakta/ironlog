@@ -1,0 +1,6 @@
+request: today-b-doorold-mxynnil5 by builder
+FAIL 50s #1 cp tools/perf/zz-old-today.js features/today/today.js && cp tools/perf/zz-old-dedupe.js features/today/dedupe.js && node tools/test/door-today.js
+    FAIL every widget has its body within 15 s: still loading diet, water, todo, training, grocery, schedule, chores, calendar, notes, budget, pledge, clock, ticks, skin, cook, photos, insights
+    FAIL the task due today keeps its row in the widget (missing)
+    FAIL every widget has its body within 15 s: still loading cook, ticks, skin, pledge, clock, photos, insights
+    FAIL the task due today keeps its row in the widget (missing)
