@@ -1,0 +1,18 @@
+$ node tools/release/build.js --no-budget >/dev/null 2>&1; for i in 1 2 3; do node tools/perf/trace.js --root dist --page app/index.html --vp phone | grep -E '^task|^script'; done
+script 27 ms: 
+task 174 ms at 510 ms: Layout 159 | UpdateLayoutTree 7 | FunctionCall boot-MAEMSLC5.js 0
+task 83 ms at 915 ms: UpdateLayoutTree 34 | ParseHTML 6 | Layout 1 | FunctionCall boot-MAEMSLC5.js 0 | FunctionCall chunk-VZQ57IHB.js 0
+task 68 ms at 846 ms: UpdateLayoutTree 59 | Layout 1 | ParseHTML 0 | FunctionCall boot-MAEMSLC5.js 0
+task 51 ms at 294 ms: 
+task 50 ms at 1111 ms: UpdateLayoutTree 43 | Layout 3 | FunctionCall boot-MAEMSLC5.js 0 | ParseHTML 0
+script 25 ms: 
+task 65 ms at 228 ms: 
+task 64 ms at 641 ms: UpdateLayoutTree 50 | Layout 8 | ParseHTML 1 | FunctionCall boot-MAEMSLC5.js 0
+task 63 ms at 457 ms: Layout 50 | UpdateLayoutTree 5 | FunctionCall boot-MAEMSLC5.js 0
+task 52 ms at 740 ms: ParseHTML 6 | UpdateLayoutTree 4 | Layout 1 | FunctionCall boot-MAEMSLC5.js 0 | FunctionCall chunk-VZQ57IHB.js 0
+script 24 ms: 
+task 68 ms at 748 ms: UpdateLayoutTree 22 | ParseHTML 6 | Layout 1 | FunctionCall boot-MAEMSLC5.js 0 | FunctionCall chunk-VZQ57IHB.js 0
+task 64 ms at 500 ms: Layout 51 | UpdateLayoutTree 6 | FunctionCall boot-MAEMSLC5.js 0
+task 51 ms at 697 ms: UpdateLayoutTree 40 | Layout 7 | ParseHTML 0 | FunctionCall boot-MAEMSLC5.js 0
+
+

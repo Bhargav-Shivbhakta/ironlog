@@ -1,0 +1,2 @@
+request: r11d-mxy835ik by builder
+PASS 15s #1 node tools/release/build.js --no-budget >/dev/null 2>&1; for i in 1 2 3; do node tools/perf/trace.js --root dist --page app/index.html --vp phone | grep -E '^task|^script'; done
