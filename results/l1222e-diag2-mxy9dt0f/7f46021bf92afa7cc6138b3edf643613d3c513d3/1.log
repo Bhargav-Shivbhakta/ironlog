@@ -1,0 +1,6 @@
+$ node tools/release/build.js > /dev/null 2>&1; node tools/test/launch1222/probe2.js dist $CI_SHOTS diag2
+DIAG2 dist: hit at × = use.[object SVGAnimatedString] sheet.close; 50ms after click ["sheet sheet--bottom wsheet is-leaving"]; 1s after {"d":["sheet sheet--bottom wsheet title=New task"],"dlg":[]}; console ["warning: Service Worker registration blocked by Playwright"]
+DIAG2 src: hit at × = use.[object SVGAnimatedString] sheet.close; 50ms after click ["sheet sheet--bottom wsheet is-leaving"]; 1s after {"d":["sheet sheet--bottom wsheet title=New task"],"dlg":[]}; console ["warning: Service Worker registration blocked by Playwright"]
+-- diag2 11 s
+
+
