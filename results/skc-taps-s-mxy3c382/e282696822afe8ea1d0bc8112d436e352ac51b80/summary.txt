@@ -1,0 +1,3 @@
+request: skc-taps-s-mxy3c382 by builder
+PASS 19s #1 node tools/test/training-taps.js tools/test/jobs/skin-s.json --page 'features/skin/dev.html?widgets=skin:S' --widths 390,1440
+PASS 13s #2 node tools/test/training-taps.js tools/test/jobs/skin-streak.json --page 'features/skin/dev.html?widgets=skin-streak:S' --widths 390,1440
