@@ -1,0 +1,35 @@
+$ THEME=light WIDTHS=1440 node tools/test/buttons.js app/index.html
+buttons.js: 1234 control-state measurements (927 labels, 866 icons) over app/index.html · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 1 (1 distinct)
+  FAIL app/index.html 1440 daylight light rest disabled · button.tick "Set 1 done" · icon #FFFFFF on #B7BBC1 1.93
+auto-dark opt-out: MISSING app/index.html precision light: meta=light css=light only; app/index.html almanac light: meta=light css=light only; app/index.html daylight light: meta=light css=light only
+not shown (could not be brought into view uncovered): 167
+behind an open sheet (measured in the rest scene instead): 128
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+app/index.html 1440 precision light  rest 0s 0
+app/index.html 1440 precision light  quick 33s 208
+app/index.html 1440 precision light  banner 21s 230
+app/index.html 1440 precision light  edit 19s 248
+app/index.html 1440 precision light  wset 44s 288
+app/index.html 1440 precision light  gallery 21s 301
+app/index.html 1440 precision light  gallery2 24s 402
+app/index.html 1440 precision light  paywall 20s 406
+app/index.html 1440 almanac light  rest 18s 406
+app/index.html 1440 almanac light  quick 36s 681
+app/index.html 1440 almanac light  banner 37s 703
+app/index.html 1440 almanac light  edit 20s 721
+app/index.html 1440 almanac light  wset 47s 765
+app/index.html 1440 almanac light  gallery 37s 778
+app/index.html 1440 almanac light  gallery2 41s 879
+app/index.html 1440 almanac light  paywall 21s 886
+app/index.html 1440 daylight light  rest 18s 886
+app/index.html 1440 daylight light  quick 91s 1154
+app/index.html 1440 daylight light  banner 23s 1176
+app/index.html 1440 daylight light  edit 21s 1199
+app/index.html 1440 daylight light  wset 39s 1280
+app/index.html 1440 daylight light  gallery 22s 1288
+app/index.html 1440 daylight light  gallery2 27s 1389
+app/index.html 1440 daylight light  paywall 21s 1393
+
+
