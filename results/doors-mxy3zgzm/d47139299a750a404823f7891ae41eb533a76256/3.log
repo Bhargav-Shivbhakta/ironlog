@@ -1,0 +1,100 @@
+$  node tools/test/ui-check.js 'app/training/index.html' --widths 1440 --no-toast | sed 's|^|[app/training/index.html] |'; node tools/test/ui-check.js 'app/diet/index.html' --widths 1440 --no-toast | sed 's|^|[app/diet/index.html] |'; node tools/test/ui-check.js 'app/todo/index.html' --widths 1440 --no-toast | sed 's|^|[app/todo/index.html] |'; node tools/test/ui-check.js 'app/schedule/index.html' --widths 1440 --no-toast | sed 's|^|[app/schedule/index.html] |'; node tools/test/ui-check.js 'app/grocery/index.html' --widths 1440 --no-toast | sed 's|^|[app/grocery/index.html] |'; node tools/test/ui-check.js 'app/budget/index.html' --widths 1440 --no-toast | sed 's|^|[app/budget/index.html] |'; node tools/test/ui-check.js 'app/skin/index.html' --widths 1440 --no-toast | sed 's|^|[app/skin/index.html] |'; node tools/test/ui-check.js 'app/chores/index.html' --widths 1440 --no-toast | sed 's|^|[app/chores/index.html] |'; node tools/test/ui-check.js 'app/pledge/index.html' --widths 1440 --no-toast | sed 's|^|[app/pledge/index.html] |'; node tools/test/ui-check.js 'app/index.html#calendar' --widths 1440 --no-toast | sed 's|^|[app/index.html#calendar] |'; node tools/test/ui-check.js 'app/index.html#clock' --widths 1440 --no-toast | sed 's|^|[app/index.html#clock] |'; node tools/test/ui-check.js 'app/index.html#water' --widths 1440 --no-toast | sed 's|^|[app/index.html#water] |'; node tools/test/ui-check.js 'app/index.html#notes' --widths 1440 --no-toast | sed 's|^|[app/index.html#notes] |';
+[app/training/index.html] precision 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(55) js:PASS
+[app/training/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/training/index.html]   warn overlap: clipped Warm-up0 of 3 doneBench pres 565>555
+[app/training/index.html] almanac 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(55) js:PASS
+[app/training/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/training/index.html]   warn overlap: clipped Warm-up0 of 3 doneBench pres 563>553
+[app/training/index.html] daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(55) js:PASS
+[app/training/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/training/index.html]   warn overlap: clipped Warm-up0 of 3 doneBench pres 564>554
+[app/training/index.html] RESULT: PASS (3 warnings)
+[app/diet/index.html] precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(75) js:PASS
+[app/diet/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/diet/index.html] almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(75) js:PASS
+[app/diet/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/diet/index.html] daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(74) js:PASS
+[app/diet/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/diet/index.html] RESULT: PASS (3 warnings)
+[app/todo/index.html] precision 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(40) js:PASS
+[app/todo/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/todo/index.html]   warn overlap: clipped TodayUpcomingWeekMoreAll don 525>523
+[app/todo/index.html] almanac 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(40) js:PASS
+[app/todo/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/todo/index.html]   warn overlap: clipped TodayUpcomingWeekMoreAll don 523>521
+[app/todo/index.html] daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(40) js:PASS
+[app/todo/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/todo/index.html]   warn overlap: clipped TodayUpcomingWeekMoreAll don 524>522
+[app/todo/index.html] RESULT: PASS (3 warnings)
+[app/schedule/index.html] precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(91) js:PASS
+[app/schedule/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/schedule/index.html] almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(91) js:PASS
+[app/schedule/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/schedule/index.html] daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(91) js:PASS
+[app/schedule/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/schedule/index.html] RESULT: PASS (3 warnings)
+[app/grocery/index.html] precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(52) js:PASS
+[app/grocery/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/grocery/index.html] almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(52) js:PASS
+[app/grocery/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/grocery/index.html] daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(52) js:PASS
+[app/grocery/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/grocery/index.html] RESULT: PASS (3 warnings)
+[app/budget/index.html] precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(56) js:PASS
+[app/budget/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/budget/index.html] almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(56) js:PASS
+[app/budget/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/budget/index.html] daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(56) js:PASS
+[app/budget/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/budget/index.html] RESULT: PASS (3 warnings)
+[app/skin/index.html] precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(26) js:PASS
+[app/skin/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/skin/index.html] almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(26) js:PASS
+[app/skin/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/skin/index.html] daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(26) js:PASS
+[app/skin/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/skin/index.html] RESULT: PASS (3 warnings)
+[app/chores/index.html] precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(61) js:PASS
+[app/chores/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/chores/index.html] almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(61) js:PASS
+[app/chores/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/chores/index.html] daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(61) js:PASS
+[app/chores/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/chores/index.html] RESULT: PASS (3 warnings)
+[app/pledge/index.html] precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(37) js:PASS
+[app/pledge/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/pledge/index.html] almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(37) js:PASS
+[app/pledge/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/pledge/index.html] daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(37) js:PASS
+[app/pledge/index.html]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/pledge/index.html] RESULT: PASS (3 warnings)
+[app/index.html#calendar] precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(143) js:PASS
+[app/index.html#calendar]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/index.html#calendar] almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(143) js:PASS
+[app/index.html#calendar]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/index.html#calendar] daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(143) js:PASS
+[app/index.html#calendar]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/index.html#calendar] RESULT: PASS (3 warnings)
+[app/index.html#clock] precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+[app/index.html#clock]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/index.html#clock] almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+[app/index.html#clock]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/index.html#clock] daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(35) js:PASS
+[app/index.html#clock]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/index.html#clock] RESULT: PASS (3 warnings)
+[app/index.html#water] precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(49) js:PASS
+[app/index.html#water]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/index.html#water] almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(49) js:PASS
+[app/index.html#water]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/index.html#water] daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(49) js:PASS
+[app/index.html#water]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/index.html#water] RESULT: PASS (3 warnings)
+[app/index.html#notes] precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) js:PASS
+[app/index.html#notes]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/index.html#notes] almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) js:PASS
+[app/index.html#notes]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/index.html#notes] daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) js:PASS
+[app/index.html#notes]   warn overlap: clipped Home HubAddTodayAppsSearchSe 1812>1440
+[app/index.html#notes] RESULT: PASS (3 warnings)
+
+
