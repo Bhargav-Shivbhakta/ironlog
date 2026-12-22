@@ -1,0 +1,4 @@
+request: landing-rules-mxyjm05i by builder
+FAIL 81s #1 firestore + storage rules (emulator)
+    not ok 2 - nobody writes, deletes or lists them from a client, admin included; no other site document is readable
+    error: 'Expected request to fail, but it succeeded.'
