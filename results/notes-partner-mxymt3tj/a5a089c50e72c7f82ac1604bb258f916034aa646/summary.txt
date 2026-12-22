@@ -1,0 +1,4 @@
+request: notes-partner-mxymt3tj by builder
+PASS 80s #1 export NODE_PATH=$(npm root -g); CI_SHOTS=$CI_SHOTS timeout 420 node features/notes/test/partner.js 2>&1 | grep -E "FAIL|PASS|TOTAL"
+    FAIL 390 light run page.click: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('.sheet.wsheet:not(.is-leaving) .nt-ed') |
+    FAIL 390 dark Larger run page.click: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('.sheet.wsheet:not(.is-leaving) .nt-ed') |

@@ -1,0 +1,18 @@
+$ export NODE_PATH=$(npm root -g); CI_SHOTS=$CI_SHOTS timeout 420 node features/notes/test/partner.js 2>&1 | grep -E "FAIL|PASS|TOTAL"
+FAIL 390 light run page.click: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('.sheet.wsheet:not(.is-leaving) .nt-ed') | 
+PASS 390 light no errors
+FAIL 390 dark Larger run page.click: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('.sheet.wsheet:not(.is-leaving) .nt-ed') | 
+PASS 390 dark Larger no errors
+PASS 1440 light: Font and List style are kit selects
+PASS 1440 light: note open, contrast, targets, no sideways scroll
+PASS 1440 light: partner view offers nothing that creates
+PASS 1440 light: partner view, templates have no Use
+PASS 1440 light no errors
+PASS 1024 dark Larger: Font and List style are kit selects
+PASS 1024 dark Larger: note open, contrast, targets, no sideways scroll
+PASS 1024 dark Larger: partner view offers nothing that creates
+PASS 1024 dark Larger: partner view, templates have no Use
+PASS 1024 dark Larger no errors
+TOTAL FAIL 2
+
+
