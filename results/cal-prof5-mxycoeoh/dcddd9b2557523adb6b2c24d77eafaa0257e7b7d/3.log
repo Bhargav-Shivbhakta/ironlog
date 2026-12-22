@@ -1,0 +1,52 @@
+$ node tools/test/tmp-cal-prof.js 390
+{ widgets: 'calendar:L', nodes: 1175, sheetsCss: 29 }
+long []
+trace ms TimerFire:71 FunctionCall:6 EventDispatch:6 UpdateLayoutTree:11 Layout:16 Paint:2
+UpdateLayoutTree 8ms n=123 
+Layout 16ms n=212 
+LONG TASK 753ms: Receive mojo message:753
+--- self .widget[data-type="calendar"] [data-act="cal.view|L|day"]
+858ms (program) :-1
+25ms restoreScroll calendar/grid.js:32
+10ms  store/memory-backend.js:78
+7ms addDays time/civil.js:19
+6ms transaction :-1
+4ms strip grocery/tx.js:2
+4ms refresh calendar/widget.js:50
+4ms clone store/memory-backend.js:16
+4ms boot grocery/family-plugin.js:120
+4ms buildSmart grocery/smart.js:48
+3ms cloneNode :-1
+3ms  :-1
+3ms installController grocery/controller.js:27
+3ms get :-1
+3ms m.load grocery/model.js:25
+3ms (garbage collector) :-1
+3ms read grocery/busy.js:6
+2ms query :3442
+long []
+trace ms TimerFire:24 ParseHTML:4 UpdateLayoutTree:9 Layout:5 FireAnimationFrame:17
+UpdateLayoutTree 9ms n=264 
+Layout 5ms n=179 
+LONG TASK 146ms: Receive mojo message:146
+--- self .widget[data-type="calendar"] [data-act="cal.view|L|list"]
+193ms (program) :-1
+13ms ovr calendar/fit.js:2
+5ms refresh calendar/widget.js:50
+3ms addDays time/civil.js:19
+2ms closest :-1
+2ms clockWords features/chrome.js:10
+2ms dayItems calendar/views.js:18
+1ms heavyWeeks calendar/views.js:41
+1ms check :5954
+1ms collapse calendar/fit.js:4
+1ms elementsFromPoint :-1
+1ms listener :6283
+1ms strip calendar/views.js:11
+1ms  calendar/fit.js:7
+1ms isPast calendar/views.js:17
+1ms visible calendar/views.js:10
+1ms querySelector :-1
+1ms escapeHTML widgets/frame.js:8
+
+
