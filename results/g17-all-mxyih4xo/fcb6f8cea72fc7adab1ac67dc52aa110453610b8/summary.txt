@@ -1,0 +1,22 @@
+request: g17-all-mxyih4xo by builder
+PASS 47s #1 node tools/test/training-taps.js tools/test/jobs/grocery-s.json --page "features/grocery/dev.html?widgets=grocery:S" --widths 390,820,1440
+PASS 27s #2 node tools/test/training-taps.js tools/test/jobs/grocery-cook-s.json --page "features/grocery/dev.html?widgets=cook:S&hour=12" --widths 390,820,1440
+PASS 73s #3 node tools/test/training-taps.js tools/test/jobs/grocery-m.json --page "features/grocery/dev.html?widgets=grocery:M" --widths 390,820,1440
+PASS 27s #4 node tools/test/training-taps.js tools/test/jobs/grocery-cook-m.json --page "features/grocery/dev.html?widgets=cook:M&hour=12" --widths 390,820,1440
+PASS 142s #5 node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390,820,1440
+PASS 54s #6 node tools/test/training-taps.js tools/test/jobs/grocery-cook-l.json --page "features/grocery/dev.html?widgets=cook:L&hour=12" --widths 390,820,1440
+PASS 92s #7 node tools/test/training-taps.js tools/test/jobs/grocery-tall.json --page "features/grocery/dev.html?widgets=grocery:T" --widths 820,1440
+PASS 35s #8 node tools/test/training-taps.js tools/test/jobs/grocery-cook-tall.json --page "features/grocery/dev.html?widgets=cook:T&hour=12" --widths 820,1440
+PASS 92s #9 node tools/test/training-taps.js tools/test/jobs/grocery-wide.json --page "features/grocery/dev.html?widgets=grocery:W" --widths 820,1440
+PASS 41s #10 node tools/test/training-taps.js tools/test/jobs/grocery-cook-wide.json --page "features/grocery/dev.html?widgets=cook:W&hour=12" --widths 820,1440
+PASS 19s #11 node tools/test/training-taps.js tools/test/jobs/grocery-cook-dinner.json --page "features/grocery/dev.html?widgets=cook:L" --widths 390,820,1440
+PASS 40s #12 node tools/test/training-taps.js tools/test/jobs/grocery-products.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390,820,1440
+PASS 72s #13 node tools/test/training-taps.js tools/test/jobs/grocery-extras.json --page "features/grocery/dev.html?widgets=grocery:L&fake=1&on=receipts,ai,offers,photo" --widths 390,820,1440
+PASS 65s #14 node tools/test/training-taps.js tools/test/jobs/grocery-g10.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390,820,1440
+PASS 15s #15 node tools/test/training-taps.js tools/test/jobs/grocery-g10-cook.json --page "features/grocery/dev.html?widgets=cook:L&hour=12" --widths 390,820,1440
+PASS 199s #16 node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page "features/grocery/send-dev.html" --widths 390,820,1440
+PASS 98s #17 node tools/test/training-taps.js tools/test/jobs/grocery-laptop.json --page "features/grocery/dev.html?widgets=grocery:L,cook:L&hour=12#grocery-list" --widths 1440,820
+PASS 33s #18 node tools/test/training-taps.js tools/test/jobs/grocery-family.json --page "features/grocery/family-dev.html" --widths 390,820,1440
+PASS 662s #19 node tools/test/grocery-sheets-check.js --themes light,dark --looks precision,almanac,daylight
+PASS 18s #20 node --test --test-concurrency=2 features/integration/*.test.js engines/grocery/test/*.test.js features/grocery/*.test.js features/view-only.test.js doors/*.test.js app/*.test.js src/migration/convert-grocery.test.js
+PASS 27s #21 node tools/release/build.js && node tools/perf/profile.js --root dist --only grocery --runs 3
