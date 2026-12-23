@@ -8,11 +8,14 @@ export function demoBackend() {
     .map(([id, group, label, help, danger]) => ({ id, group, label, help, danger, lock: id === 'adapters.stripe.enabled' ? 'on' : null, value: false }));
   let budget = { dayUsd: 40, monthUsd: 600, expectedDayUsd: 10 }; let support = null; const log = [];
   let fresh = now; let onChange = () => {}; let user = { email: 'owner@example.com', admin: true };
+  // made-up counts for the last 7 days (newest first); made-up addresses on a reserved test domain
+  const days = Array.from({ length: 7 }, (_, i) => ({ day: iso(i), variants: { c3: { views: [170, 168, 171, 169, 170, 169, 170][i], signups: [11, 10, 12, 9, 11, 10, 11][i] }, mix: { views: [172, 171, 173, 172, 172, 172, 172][i], signups: [9, 8, 10, 8, 9, 8, 9][i] } } }));
+  const waitlist = ['robin', 'ash', 'kit', 'sky', 'lee', 'noor', 'jo', 'remy'].map((n, i) => ({ id: (i.toString(16) + 'a').repeat(32), email: `${n}@example.test`, variant: i % 3 ? 'mix' : 'c3', first: now - (i * 7 + 1) * 3600e3, last: now - (i * 7 + 1) * 3600e3 + (i % 4 ? 0 : 1800e3) }));
   const fail = (code) => { throw Object.assign(new Error(code), { code, details: {} }); };
   const add = (action, target, before, after) => log.unshift({ at: Date.now(), by: 'demo-admin', action, target, before, after });
-  const publish = (next, base) => { if (base !== version) fail('call.inFlight'); const previous = version; add('setLanding', 'site/landing', config, next); config = structuredClone(next); history.set(++version, config); return { version, previous }; };
+  const publish = (next, base) => { if (base !== version) fail('call.inFlight'); const previous = version; add('setLanding', 'site/landing', config, next); config = structuredClone(next); history.set(++version, config); history.delete(version - 10); return { version, previous }; };
   const sections_ = {
-    landing: () => ({ config, version, versions: [...history.keys()].sort((a, b) => b - a).map((v) => ({ version: v, at: now - (version - v) * day, variant: history.get(v).variant })), counters: { mix: { views: 1204, signups: 61 }, c3: { views: 1187, signups: 74 } } }),
+    landing: () => ({ config, version, versions: [...history.keys()].sort((a, b) => b - a).slice(0, 10).map((v) => ({ version: v, at: now - (version - v) * day, variant: history.get(v).variant })), counters: { mix: { views: 1204, signups: 61 }, c3: { views: 1187, signups: 74 } }, days }),
     flags: () => ({ flags }),
     costs: () => ({ dayUsd: 6.2, monthUsd: 128.4, budget, degradeStep: 0, aiStopped: false, auto: null, perPerson: { ai: { free: { day: 0, month: 0, costUsdMonth: 0, costUsdDay: 0 }, trial: { day: 10, month: 60, costUsdMonth: 1, costUsdDay: 0.25 }, paid: { day: 20, month: 200, costUsdMonth: 2, costUsdDay: 0.5 } }, voice: { free: { day: 0 }, trial: { day: 15 }, paid: { day: 30 } } }, firestore: { reads: { current: 12400, baseline: 9800, at: now, anomaly: false }, writes: { current: 2100, baseline: 1900, at: now, anomaly: false } } }),
     health: () => ({ uptime: { at: now, results: { site: { ok: true }, aiRun: { ok: true }, firestore: { ok: true }, requestExport: { ok: false } }, streak: { requestExport: 2 } }, backups: [0, 1, 2].map((n) => ({ day: iso(n), startedAt: now - n * day, counts: { top: { users: 1240 - n * 9, households: 610, entitlements: 388 } } })), errors: [{ id: 'a', kind: 'error', door: 'diet', v: 'r1a2b3c4', count: 14, last: now - 3600e3, message: 'Cannot read properties of undefined (reading “items”)', route: 'diet/plan', browser: 'safari-mobile', frames: ['render chunk-AB12CD34.js:1'] }] }),
@@ -32,9 +35,11 @@ export function demoBackend() {
       add('communityReview', `${d.kind}/${d.id}`, previous, d.to); return { previous, cleared };
     },
     getStats: (d) => (d.section === 'user' ? (add('lookupUser', d.uid, null, null), d.uid === 'nobody' ? { found: false } : { found: true, created: iso(40), lastActive: iso(1), disabled: false, emailVerified: true, admin: false, plan: 'everything', planUntil: iso(-20), trialUsed: true, inHousehold: true, deletionPending: false }) : sections_[d.section]()),
-    setLanding: (d) => publish(d.config, d.baseVersion), restoreLanding: (d) => publish(history.get(d.version), d.baseVersion),
+    setLanding: (d) => publish(d.config, d.baseVersion), restoreLanding: (d) => { if (!history.has(d.version)) fail('not.found'); return publish(history.get(d.version), d.baseVersion); },
     setFlag: (d) => { const f = flags.find((x) => x.id === d.flag); add('setFlag', d.flag, f.value, d.value); f.value = d.value; return {}; },
     setBudget: (d) => { add('setBudget', 'config/flags.aiBudget', budget, d); budget = d; return {}; },
+    waitlistList: () => { add('waitlistList', 'waitlist', null, { count: waitlist.length }); return { items: waitlist, total: waitlist.length, truncated: false }; },
+    waitlistDelete: (d) => { const i = waitlist.findIndex((x) => x.id === d.id); if (i < 0) fail('not.found'); waitlist.splice(i, 1); add('waitlistDelete', `waitlist/${d.id}`, null, null); return { removed: d.id }; },
     setSupport: (d) => { add('setSupport', 'site/support', support, d); support = d; return d; },
   };
   return {

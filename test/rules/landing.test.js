@@ -39,11 +39,22 @@ test('the counters: admins read them; no client writes them, admin or not', asyn
     await assertFails(who.doc('siteStats/landing').delete());
   }
 });
-test('the waitlist is closed to every client, admins too', async () => {
+test('the waitlist is closed to every client, admins too: no get, list, query, create, update or delete', async () => {
   for (const who of [as(null), as('A'), as('Z', ADMIN)]) {
     await assertFails(who.doc('waitlist/abc').get());
     await assertFails(who.collection('waitlist').get());
     await assertFails(who.doc('waitlist/new').set({ email: 'x@example.test' }));
+    await assertFails(who.doc('waitlist/abc').update({ email: 'x@example.test' }));
+    await assertFails(who.doc('waitlist/abc').delete());   // a data-rights delete goes through waitlistDelete (functions/admin/waitlist.js)
+    await assertFails(who.collection('waitlist').where('variant', '==', 'mix').get());
   }
   await getEnv().withSecurityRulesDisabled(async (ctx) => { const s = await ctx.firestore().doc('waitlist/abc').get(); if (!s.exists) throw new Error('seed missing'); });
+});
+test('the landing history and the admin log stay closed to admins too: restore and Undo go through the functions', async () => {
+  await getEnv().withSecurityRulesDisabled(async (ctx) => { const db = ctx.firestore(); await db.doc('siteVersions/00000001').set({ version: 1, config: cfg() }); await db.doc('adminLog/1_a').set({ action: 'waitlistDelete' }); });
+  for (const who of [as(null), as('A'), as('A', FAKE), as('Z', ADMIN)]) {
+    await assertFails(who.doc('siteVersions/00000001').get()); await assertFails(who.collection('siteVersions').get());
+    await assertFails(who.doc('siteVersions/00000002').set({ version: 2, config: cfg() })); await assertFails(who.doc('siteVersions/00000001').delete());
+    await assertFails(who.doc('adminLog/1_a').delete()); await assertFails(who.doc('adminLog/1_a').update({ action: 'x' }));
+  }
 });

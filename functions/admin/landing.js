@@ -1,5 +1,5 @@
 'use strict';
-// The public landing document site/landing, and its history siteVersions/{number} (the last 20; admin functions only).
+// The public landing document site/landing, and its history siteVersions/{number} (the last 10; admin functions only).
 // What may be published is decided by the landing page's own validate() (functions/admin/site/, copied from site/landing/ by
 // tools/admin/sync-landing.js). The page drops a bad key with a warning; here any warning refuses the publish.
 const { fail } = require('../lib/errors');
@@ -7,7 +7,7 @@ const { bytesOf } = require('../lib/schema');
 const { record } = require('./guard');
 const { sumDays } = require('../ops/landing');
 
-const KEEP = 20;
+const KEEP = 10;
 const LIVE = 'site/landing';
 const META = ['version', 'updatedAt'];
 const pad = (n) => String(n).padStart(8, '0');
@@ -67,14 +67,20 @@ async function read(ctx) {
   // views and sign-up taps of the last 30 days, written by landingEvent (ops/landing.js): siteStats/{day}_{shard}
   const since = new Date(ctx.now() - 29 * 864e5).toISOString().slice(0, 10);
   const c = await ctx.db.collection('siteStats').where('day', '>=', since).limit(400).get();
-  const counters = {};
-  for (const d of sumDays(c.docs.map((x) => x.data()))) for (const [v, n] of Object.entries(d.variants)) {
-    const t = (counters[v] = counters[v] || { views: 0, signups: 0 }); t.views += n.view; t.signups += n.signup;
+  // counters: the 30 days together; days: each day, newest first, {day, variants: {<variant>: {views, signups}}}
+  const counters = {}; const days = [];
+  for (const d of sumDays(c.docs.map((x) => x.data()))) {
+    const one = {};
+    for (const [v, n] of Object.entries(d.variants)) {
+      const t = (counters[v] = counters[v] || { views: 0, signups: 0 }); t.views += n.view; t.signups += n.signup;
+      one[v] = { views: n.view, signups: n.signup };
+    }
+    days.unshift({ day: d.day, variants: one });
   }
   return {
     config: live.exists ? configOf(live.data()) : null, version: live.exists ? live.data().version || 0 : 0,
     versions: q.docs.map((d) => ({ version: d.data().version, at: d.data().at, variant: (d.data().config || {}).variant || null })),
-    counters,
+    counters, days,
   };
 }
 module.exports = { publish, restore, read, check, KEEP };

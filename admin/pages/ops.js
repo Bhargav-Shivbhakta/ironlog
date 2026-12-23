@@ -38,13 +38,14 @@ export async function costsPage(el, app) {
     const fire = ['reads', 'writes'].map((k) => { const f = c.firestore[k]; return line(k === 'reads' ? 'Database reads' : 'Database writes', f ? `Usual hour ${num(f.baseline)}, checked ${at(f.at)}` : 'Not measured yet', f ? `<span class="adm-num">${num(f.current)} ${f.anomaly ? status(false, '', 'unusual') : ''}</span>` : ''); }).join('');
     el.innerHTML = head('AI and costs') +
       card('Spend on our AI key', `<div class="adm-stack">${stopped}${meter('Today', c.dayUsd, c.budget.dayUsd)}${meter('This month', c.monthUsd, c.budget.monthUsd)}</div>`) +
-      card('Budget', `<form class="adm-stack" novalidate><div class="adm-grid">${field('Daily limit ($)', 'type="number" name="dayUsd" min="1" step="any"', c.budget.dayUsd)}${field('Monthly limit ($)', 'type="number" name="monthUsd" min="1" step="any"', c.budget.monthUsd)}${field('Expected per day ($)', 'type="number" name="expectedDayUsd" min="0.5" step="any"', c.budget.expectedDayUsd)}</div><div><button class="btn btn--primary" type="submit">Save budget</button></div></form>`,
-        'At a limit, AI stops until the next day or month. At 1.5 times the expected spend you get an email, at 3 times AI stops.') +
+      card('Budget', `<form class="adm-stack" novalidate><div class="adm-grid">${field('Daily limit ($)', 'type="text" inputmode="decimal" name="dayUsd" autocomplete="off"', c.budget.dayUsd)}${field('Monthly limit ($)', 'type="text" inputmode="decimal" name="monthUsd" autocomplete="off"', c.budget.monthUsd)}${field('Expected per day ($)', 'type="text" inputmode="decimal" name="expectedDayUsd" autocomplete="off"', c.budget.expectedDayUsd)}</div><div><button class="btn btn--primary" type="submit">Save budget</button></div></form>`,
+        'At a limit, AI stops until the next day or month.') +
       card('Per person', table([{ t: 'Plan' }, { t: 'Calls a day / month', num: true }, { t: 'Cost a day / month', num: true }, { t: 'Voice a day', num: true }], caps)) +
       card('Database, last full hour', fire);
   };
   el.addEventListener('submit', async (e) => {
     e.preventDefault(); const f = new FormData(e.target); const v = Object.fromEntries(['dayUsd', 'monthUsd', 'expectedDayUsd'].map((k) => [k, Number(f.get(k))]));
+    if (Object.values(v).some((n) => !Number.isFinite(n) || n <= 0) || v.dayUsd > v.monthUsd || v.expectedDayUsd > v.dayUsd) { toast({ message: 'Use numbers: expected ≤ daily ≤ monthly.', kind: 'error' }); return; }
     if (!await confirmDialog({ title: 'Change the AI budget?', body: `${usd(v.dayUsd)} a day, ${usd(v.monthUsd)} a month.`, confirm: 'Save budget' })) return;
     const before = { dayUsd: c.budget.dayUsd, monthUsd: c.budget.monthUsd, expectedDayUsd: c.budget.expectedDayUsd };
     const save = async (b) => { await app.call('setBudget', b); c = await app.call('getStats', { section: 'costs' }); render(); };
@@ -97,7 +98,8 @@ export async function supportPage(el, app) {
   render();
 }
 
-const ACTIONS = { setLanding: 'Published the landing page', restoreLanding: 'Restored a landing version', setFlag: 'Changed a switch', setBudget: 'Changed the AI budget', setSupport: 'Changed support addresses', lookupUser: 'Looked up an account' };
+const ACTIONS = { setLanding: 'Published the landing page', restoreLanding: 'Restored a landing version', setFlag: 'Changed a switch', setBudget: 'Changed the AI budget', setSupport: 'Changed support addresses', lookupUser: 'Looked up an account',
+  communityReview: 'Reviewed a community post', waitlistList: 'Opened the waitlist', waitlistDelete: 'Deleted a waitlist address' };
 export async function activityPage(el, app) {
   const { entries } = await app.call('getStats', { section: 'log' });
   el.innerHTML = head('Activity') + card('Last 50 admin actions', entries.map((x) => `<details class="adm-line"><summary><b>${esc(ACTIONS[x.action] || x.action)}</b> <small>${esc(at(x.at))}, ${esc(x.target)}</small></summary><p class="adm-note">By ${esc(x.by)}</p><p class="adm-note">Before: ${esc(JSON.stringify(x.before))}</p><p class="adm-note">After: ${esc(JSON.stringify(x.after))}</p></details>`).join('') || '<p class="adm-note">Nothing yet.</p>');

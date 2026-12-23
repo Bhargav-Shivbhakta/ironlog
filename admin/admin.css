@@ -73,3 +73,16 @@ details.adm-line { display: block; padding: var(--space-2) 0; }
 .adm-line > summary, summary.adm-line { min-height: var(--control-height); cursor: pointer; overflow-wrap: anywhere; }
 .adm-tabs-out { justify-self: start; }
 @media (min-width: 701px) { .adm-tabs-out { display: none; } }
+
+/* section order: Earlier / Later beside each name; on a phone they sit on their own line under it */
+.adm-move { display: inline-flex; gap: var(--space-1); flex: none; }
+.adm-sub { font-size: var(--type-subhead-size); line-height: var(--type-subhead-line); font-weight: var(--font-weight-semibold); color: var(--color-ink-2); margin: 0; }
+p.adm-count[data-total] { text-align: start; margin: 0; }
+@media (max-width: 700px) {
+  .adm-item { flex-wrap: wrap; padding-block: var(--space-1); }
+  .adm-item > span.adm-name { flex-basis: calc(100% - var(--touch-min) * 3); }
+  .adm-move { order: 3; width: 100%; padding-inline-start: calc(var(--touch-min) + var(--space-2)); }
+  .adm-item > .toggle { order: 2; }
+}
+/* numbers and column names never break mid-word; a wide table scrolls inside its card (.adm-scrollx) */
+.adm-table th, .adm-table td.adm-num { white-space: nowrap; }

@@ -184,7 +184,7 @@ exports.migrateR9 = call('admin', 'migrateR9', async (c, r) => {
 
 // -- admin site (admin/, docs/ADMIN.md): each checks the admin claim and a fresh sign-in, validates, and logs to adminLog ----------------
 const adminSite = lazy('./admin/index');
-for (const n of ['setLanding', 'restoreLanding', 'setFlag', 'setBudget', 'setSupport', 'getStats', 'communityQueue', 'communityReview']) exports[n] = call('site', n, (c, r) => adminSite[n](c, r));
+for (const n of ['setLanding', 'restoreLanding', 'setFlag', 'setBudget', 'setSupport', 'getStats', 'communityQueue', 'communityReview', 'waitlistList', 'waitlistDelete']) exports[n] = call('site', n, (c, r) => adminSite[n](c, r));
 
 // -- files, voice, chores helper, skin link ----------------------------------------------------------------------------------------
 exports.notifyMember = call('push', 'notifyMember', (c, r) => notify.notifyMember(c, r));

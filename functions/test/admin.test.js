@@ -23,6 +23,7 @@ const CALLS = {
   setBudget: () => ({ dayUsd: 10, monthUsd: 100, expectedDayUsd: 2 }), setSupport: () => ({ supportEmail: 'help@example.com', privacyEmail: 'privacy@example.com', securityEmail: 'sec@example.com' }),
   getStats: () => ({ section: 'flags' }),
   communityQueue: () => ({}), communityReview: () => ({ kind: 'routines', id: 'r1', to: 'live', seen: 1 }),
+  waitlistList: () => ({}), waitlistDelete: () => ({ id: 'a'.repeat(64) }),
 };
 
 test('every callable refuses: no App Check, signed out, no claim, claim not exactly true, sign-in older than 10 minutes; nothing is written or logged', async () => {
@@ -34,6 +35,9 @@ test('every callable refuses: no App Check, signed out, no claim, claim not exac
     assert.equal(await code(admin[name](ctx, as(ctx, data(), { age: 11 * 60000 }))), 'auth.recentLogin', name);
     assert.deepEqual(ctx._.db.paths('adminLog/'), [], name); assert.equal(ctx._.db.read('site/landing'), undefined); assert.equal(ctx._.db.read('config/flags'), undefined);
   }
+});
+test('every exported callable is in the refusal test above', () => {
+  assert.deepEqual(Object.keys(admin).sort(), Object.keys(CALLS).sort());
 });
 test('revoked sessions are refused', async () => {
   const ctx = mk({ revoked: { boss: Date.UTC(2027, 0, 1) } });
@@ -61,20 +65,32 @@ test('publish: refused input writes nothing', async () => {
   assert.equal(ctx._.db.read('site/landing'), undefined); assert.deepEqual(logs(ctx), []);
   await admin.setLanding(ctx, as(ctx, { config: { ...CFG(), announcement: { text: 'Hello', link: { label: 'Read', href: '/app/help/' } }, abTest: { variants: ['c1', 'mix'], split: [30, 70] }, prices: { app: { amount: '$3' } } }, baseVersion: 0 }));
 });
-test('history keeps the last 20, and any of them can be restored (as a new version, itself undoable)', async () => {
+test('history keeps the last 10, and any of them can be restored (as a new version, itself undoable)', async () => {
   const ctx = mk();
   for (let i = 0; i < 25; i++) await admin.setLanding(ctx, as(ctx, { config: { ...CFG(), copy: { 'c1-day-story': { headline: `v${i + 1}` } } }, baseVersion: i }));
-  assert.equal(ctx._.db.paths('siteVersions/').length, 20);
-  const seen = (await admin.getStats(ctx, as(ctx, { section: 'landing' }))).versions.map((v) => v.version); assert.equal(seen[0], 25); assert.equal(seen[19], 6);
-  const r = await admin.restoreLanding(ctx, as(ctx, { version: 6, baseVersion: 25 })); assert.equal(r.version, 26);
-  assert.equal(ctx._.db.read('site/landing').copy['c1-day-story'].headline, 'v6');
-  assert.equal(await code(admin.restoreLanding(ctx, as(ctx, { version: 2, baseVersion: 26 }))), 'not.found');
+  assert.equal(ctx._.db.paths('siteVersions/').length, 10);
+  const seen = (await admin.getStats(ctx, as(ctx, { section: 'landing' }))).versions.map((v) => v.version); assert.deepEqual([seen.length, seen[0], seen[9]], [10, 25, 16]);
+  const r = await admin.restoreLanding(ctx, as(ctx, { version: 16, baseVersion: 25 })); assert.equal(r.version, 26);
+  assert.equal(ctx._.db.read('site/landing').copy['c1-day-story'].headline, 'v16');
+  assert.equal(await code(admin.restoreLanding(ctx, as(ctx, { version: 15, baseVersion: 26 }))), 'not.found', 'older than the last 10');
+  assert.equal(await code(admin.restoreLanding(ctx, as(ctx, { version: 1.5, baseVersion: 26 }))), 'input.invalid');
+  assert.equal(await code(admin.restoreLanding(ctx, as(ctx, { version: 17, baseVersion: 25 }))), 'call.inFlight');
+});
+test('a restore that no longer passes the rules is refused and writes nothing', async () => {
+  const ctx = mk(); await admin.setLanding(ctx, as(ctx, CALLS.setLanding()));
+  ctx._.db.seed('siteVersions/00000001', { version: 1, config: { ...CFG(), variant: 'c9' }, at: 1, by: 'boss' });
+  const before = logs(ctx).length;
+  assert.equal(await code(admin.restoreLanding(ctx, as(ctx, { version: 1, baseVersion: 1 }))), 'input.invalid');
+  assert.equal(ctx._.db.read('site/landing').version, 1); assert.equal(logs(ctx).length, before);
 });
 test('the landing page sees counters summed over shards, the last 30 days only', async () => {
   const ctx = mk(); const day = (ago) => new Date(ctx.now() - ago * 864e5).toISOString().slice(0, 10);
   const shard = (ago, n, view, signup) => ctx._.db.seed(`siteStats/${day(ago)}_${n}`, { day: day(ago), shard: n, variants: { mix: { view, signup } } });
   shard(0, 1, 5, 1); shard(0, 2, 3, 0); shard(29, 1, 2, 1); shard(30, 1, 100, 100);
-  assert.deepEqual((await admin.getStats(ctx, as(ctx, { section: 'landing' }))).counters, { mix: { views: 10, signups: 2 } });
+  shard(0, 3, 0, 0); ctx._.db.seed(`siteStats/${day(0)}_4`, { day: day(0), shard: 4, variants: { c3: { view: 4, signup: 2 } } });
+  const got = await admin.getStats(ctx, as(ctx, { section: 'landing' }));
+  assert.deepEqual(got.counters, { mix: { views: 10, signups: 2 }, c3: { views: 4, signups: 2 } });
+  assert.deepEqual(got.days, [{ day: day(0), variants: { mix: { views: 8, signups: 1 }, c3: { views: 4, signups: 2 } } }, { day: day(29), variants: { mix: { views: 2, signups: 1 } } }], 'per day, newest first');
 });
 test('a landing document seeded by hand is kept in history before the first publish', async () => {
   const ctx = mk(); ctx._.db.seed('site/landing', CFG());
@@ -187,4 +203,25 @@ test('community review: lists what waits and what was reported without who wrote
   assert.equal(await code(admin.communityReview(ctx, as(ctx, { kind: 'routines', id: 'nope', to: 'live', seen: 1 }))), 'not.found');
   assert.equal(await code(admin.communityReview(ctx, as(ctx, { kind: 'users', id: 'r1', to: 'live', seen: 5 }))), 'input.invalid');
   assert.equal(logs(ctx).filter((l) => l.action === 'communityReview').length, 3);
+});
+
+test('waitlist: newest first, email shown only to the admin, the reading is logged with a count and no address', async () => {
+  const ctx = mk(); const h = (c) => c.repeat(64);
+  ctx._.db.seed(`waitlist/${h('a')}`, { email: 'first@example.test', variant: 'mix', first: 10, last: 30 });
+  ctx._.db.seed(`waitlist/${h('b')}`, { email: 'second@example.test', variant: 'c3', first: 20, last: 20 });
+  const r = await admin.waitlistList(ctx, as(ctx));
+  assert.deepEqual(r.items.map((x) => [x.id, x.email, x.variant, x.first, x.last]), [[h('b'), 'second@example.test', 'c3', 20, 20], [h('a'), 'first@example.test', 'mix', 10, 30]]);
+  assert.deepEqual([r.total, r.truncated], [2, false]);
+  const l = logs(ctx); assert.equal(l.length, 1); assert.deepEqual([l[0].action, l[0].after], ['waitlistList', { count: 2 }]); assert.ok(!JSON.stringify(l).includes('@'));
+});
+test('waitlist delete: one address by its id, logged without the address; bad or missing ids refused and nothing changes', async () => {
+  const ctx = mk(); const id = 'c'.repeat(64);
+  ctx._.db.seed(`waitlist/${id}`, { email: 'gone@example.test', variant: 'mix', first: 1, last: 1 }); ctx._.db.seed(`waitlist/${'d'.repeat(64)}`, { email: 'stay@example.test', first: 2, last: 2 });
+  for (const bad of ['', 'C'.repeat(64), 'c'.repeat(63), '../x', 7, null, { id }]) assert.equal(await code(admin.waitlistDelete(ctx, as(ctx, { id: bad }))), 'input.invalid', String(bad));
+  assert.equal(await code(admin.waitlistDelete(ctx, as(ctx, { id: 'e'.repeat(64) }))), 'not.found');
+  assert.deepEqual(logs(ctx), []);
+  assert.deepEqual(await admin.waitlistDelete(ctx, as(ctx, { id })), { removed: id });
+  assert.equal(ctx._.db.read(`waitlist/${id}`), undefined); assert.ok(ctx._.db.read(`waitlist/${'d'.repeat(64)}`));
+  const l = logs(ctx); assert.deepEqual([l.length, l[0].action, l[0].target, l[0].by], [1, 'waitlistDelete', `waitlist/${id}`, 'boss']); assert.ok(!JSON.stringify(l).includes('@'));
+  assert.equal(await code(admin.waitlistDelete(ctx, as(ctx, { id }))), 'not.found', 'twice');
 });

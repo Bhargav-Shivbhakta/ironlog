@@ -1,5 +1,6 @@
 'use strict';
-// The admin callables (docs/ADMIN.md): setLanding, restoreLanding, setFlag, setBudget, setSupport, getStats.
+// The admin callables (docs/ADMIN.md): setLanding, restoreLanding, setFlag, setBudget, setSupport, getStats, communityQueue, communityReview,
+// waitlistList, waitlistDelete.
 // Each one: requireAdmin (claim + sign-in under 10 minutes), check the input, write, and log in the same transaction.
 const { fail } = require('../lib/errors');
 const { get } = require('../lib/store');
@@ -9,6 +10,7 @@ const catalog = require('./flags');
 const landing = require('./landing');
 const community = require('./community');
 const stats = require('./stats');
+const waitlist = require('./waitlist');
 
 const EMAIL = /^[^@\s<>"'&]{1,64}@[A-Za-z0-9.-]{1,190}\.[A-Za-z]{2,24}$/;
 const input = (req) => (req.data && typeof req.data === 'object' ? req.data : {});
@@ -78,4 +80,4 @@ async function getStats(ctx, req) {
   if (!Object.prototype.hasOwnProperty.call(SECTIONS, d.section)) fail('input.invalid');
   return SECTIONS[d.section](ctx);
 }
-module.exports = { communityQueue: community.communityQueue, communityReview: community.communityReview, setLanding, restoreLanding, setFlag, setBudget, setSupport, getStats };
+module.exports = { communityQueue: community.communityQueue, communityReview: community.communityReview, waitlistList: waitlist.waitlistList, waitlistDelete: waitlist.waitlistDelete, setLanding, restoreLanding, setFlag, setBudget, setSupport, getStats };
