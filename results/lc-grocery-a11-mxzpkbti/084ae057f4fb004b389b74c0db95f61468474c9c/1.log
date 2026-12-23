@@ -1,0 +1,18 @@
+$ node tools/test/launch/a11-offline.js grocery
+build: Build failed with 1 error: | features/app.js:98:54: ERROR: Expected ":" but found ";"
+FAIL grocery: the release build has app/index.html
+FAIL the service worker controls the page after one visit (grocery, 390) | timeout
+FAIL the door draws offline (grocery, 390)
+  {"text":0,"acts":0}
+FAIL grocery's own controls found to tap offline: none (grocery, 390)
+FAIL every file came from the device offline (grocery, 390) | /app/grocery/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
+PASS no JS errors offline (grocery, 390)
+FAIL the service worker controls the page after one visit (grocery, 1440) | timeout
+FAIL the door draws offline (grocery, 1440)
+  {"text":0,"acts":0}
+FAIL grocery's own controls found to tap offline: none (grocery, 1440)
+FAIL every file came from the device offline (grocery, 1440) | /app/grocery/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
+PASS no JS errors offline (grocery, 1440)
+9 FAILED
+
+
