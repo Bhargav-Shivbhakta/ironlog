@@ -1,0 +1,8 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/chores-appon.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&svcon=1" --widths 390
+PASS precision 390 | weekly 4 taps | Points: add a reward
+PASS precision 390 | weekly 4 taps | Weather: set the place, see what to move
+PASS precision 390 | weekly 3 taps | Helper links: the list (More, tools, Helper links)
+PASS precision 390 | weekly 5 taps | Helper links: make a link
+chores-appon.json: 4 job runs, 4 passed, 0 failed; 4 jobs (0 daily, max -Infinity taps; 4 weekly, max 3 taps)
+
+
