@@ -1,0 +1,5 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/water-s.json --page "features/water/dev.html?widgets=water:S" --widths 390
+PASS precision 390 | daily  1 tap  | S: log a drink with a named button
+water-s.json: 1 job runs, 1 passed, 0 failed; 1 jobs (1 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
