@@ -1,0 +1,11 @@
+$ (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; for v in mix c1 c2 c3; do node tools/landing/shots.mjs --url http://127.0.0.1:8941/site/landing/$v/ --out $CI_SHOTS/$v --widths 1440,390 --step 1; done
+1440: height 12284, 14 shots, mounted: c2-hero-playground c1-day-story-3h c2-two-screens c3-hey-wren c2-vault signup
+390: height 14071, 17 shots, mounted: c2-hero-playground c1-day-story-3h c2-two-screens c3-hey-wren c2-vault signup
+1440: height 13244, 15 shots, mounted: c1-nav c1-day-story
+390: height 13083, 16 shots, mounted: c1-nav c1-day-story
+1440: height 5864, 7 shots, mounted: c2-hero-playground c2-tiles c2-two-screens c2-vault
+390: height 9358, 12 shots, mounted: c2-hero-playground c2-tiles c2-two-screens c2-vault
+1440: height 12165, 14 shots, mounted: c3-nav c3-nest-film c3-scenes c3-hey-wren c3-share c3-pricing
+390: height 14156, 17 shots, mounted: c3-nav c3-nest-film c3-scenes c3-hey-wren c3-share c3-pricing
+
+

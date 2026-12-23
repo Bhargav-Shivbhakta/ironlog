@@ -1,0 +1,79 @@
+request: landing-full-mxzoxfj4 by builder
+PASS 1s #1 node --test site/landing/test/*.test.mjs tools/release/site.test.js functions/test/landing.test.js
+FAIL 11s #2 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/config-check.mjs --base http://127.0.0.1:8941
+    FAIL no config document: the default
+    FAIL custom: no errors Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self'".
+FAIL 79s #3 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/sections-check.mjs --base http://127.0.0.1:8941 --widths 390,1440
+    FAIL 390 alone: c1-day-story errors Refused to evaluate a string as JavaScript because 'unsafe-eval' is not an allowed source of script in the following Content Security Policy directive: "script-src 'self'".
+FAIL 7s #4 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/a11y-check.mjs --base http://127.0.0.1:8941
+FAIL 156s #5 node tools/landing/perf.mjs --runs 3
+    FAIL site/index.html 390: LCP 0.96 s (c2-hero-playground h1), CLS 0.113, FCP 0.96 s, 307 KB over the wire
+    FAIL site/landing/mix/ 390: LCP 1.00 s (c2-hero-playground h1), CLS 0.122, FCP 1.00 s, 292 KB over the wire
+    FAIL site/landing/c1/ 390: LCP 0.69 s (c1-day-story h1), CLS 0.251, FCP 0.69 s, 248 KB over the wire
+    FAIL site/landing/c2/ 390: LCP 0.68 s (c2-hero-playground h1), CLS 0.117, FCP 0.68 s, 119 KB over the wire
+PASS 77s #6 for p in site/index.html site/landing/mix/index.html site/landing/c1/index.html site/landing/c2/index.html site/landing/c3/index.html; do echo "== $p"; node tools/test/ui-check.js $p --widths 390,1440 --no-toast || echo "UI-FAIL $p"; done
+    FAIL overlap: "You choose for each ap" over "Is Wren always listeni"
+    FAIL overlap: "No. Wren hears you whe" over "Are skin photos privat"
+    FAIL overlap: "No. Wren hears you whe" over "They are encrypted on "
+    FAIL overlap: "No. Wren hears you whe" over "Do I need to install a"
+    FAIL overlap: "They are encrypted on " over "Do I need to install a"
+    FAIL overlap: "No. Wrenna is a web ap" over "Can I take my data wit"
+    FAIL overlap: "Yes. Export everything" over "Who is it for?"
+    FAIL text13: 12.9px "2 packs"
+    FAIL text13: 12.9px "1 bag"
+    FAIL text13: 12.9px "12"
+    FAIL text13: 12.9px "2"
+    FAIL text13: 12.9px "4"
+    FAIL text13: 12.0px "Tonight"
+    FAIL text13: 11.0px "S"
+    FAIL text13: 12.0px "Today"
+    FAIL text13: 11.0px "A"
+    FAIL text13: 12.0px "Thursday"
+    FAIL targets: 136x30 Wrenna, top of page
+    FAIL targets: 80x36 Today
+    FAIL targets: 81x36 To-Do
+    FAIL targets: 102x36 Schedule
+    FAIL targets: 99x36 Calendar
+    FAIL targets: 87x23 Open Grocery
+    FAIL targets: 24x24 Tick Pasta x3
+    FAIL targets: 24x24 Tick Spinach x3
+    FAIL targets: 24x24 Tick Eggs x3
+    FAIL targets: 24x24 Tick Onions x3
+    FAIL contrast: 3.52:1 13px "Today"
+    FAIL contrast: 1.15:1 68px "6:30"
+    FAIL contrast: 1.13:1 18px "am"
+    FAIL contrast: 1.13:1 34px "The alarm hands you the day."
+    FAIL contrast: 1.13:1 17px "Stop it, and Schedule is already"
+    FAIL contrast: 2.95:1 68px "10:30"
+    FAIL contrast: 2.95:1 18px "pm"
+    FAIL contrast: 1.36:1 34px "The day closes on one screen."
+    FAIL contrast: 1.07:1 17px "What got done, what moves to tom"
+    FAIL overlap: "You choose for each ap" over "Is Wren always listeni"
+    FAIL overlap: "You choose for each ap" over "No. Wren hears you whe"
+    FAIL overlap: "No. Wren hears you whe" over "Are skin photos privat"
+    FAIL overlap: "No. Wren hears you whe" over "They are encrypted on "
+FAIL 148s #7 LOOK=precision WIDTHS=390,1440 node tools/test/buttons.js site/index.html site/landing/mix/index.html site/landing/c1/index.html site/landing/c2/index.html site/landing/c3/index.html
+    FAIL site/index.html 390 precision light rest disabled · button.btn.btn-ghost "Try “Hey Wren”" · label #88827E on #231D1A 4.39
+    FAIL site/index.html 390 precision light rest hover · button.wbtn "Add" · label #00812F on #D4EAD6 3.96
+    FAIL site/index.html 390 precision light rest pressed · button.wbtn "Add" · label #00812F on #D4EAD6 3.96
+    FAIL site/index.html 390 precision light rest disabled · button.wbtn "Add" · label #6CB388 on #EEF4F0 2.23 · icon #6CB388 on #EEF4F0 2.23
+    FAIL site/index.html 390 precision light rest default · button.btn.btn-ghost "Play Tuesday, 18:10" · label #8C8580 on #27201C 4.41
+    FAIL site/index.html 390 precision light rest hover · button.btn.btn-ghost "Play Tuesday, 18:10" · label #8C8580 on #2D2521 4.14
+    FAIL site/index.html 390 precision light rest pressed · button.btn.btn-ghost "Play Tuesday, 18:10" · label #8C8580 on #2D2521 4.14
+    FAIL site/index.html 390 precision light rest disabled · button.btn.btn-ghost "Play Tuesday, 18:10" · label #8C8580 on #27201C 4.41
+    FAIL site/index.html 390 precision light rest disabled · button.btn.btn-primary "Lock" · label #1D1816 on #87553B 2.84 · icon #1D1816 on #87553B 2.84
+    FAIL site/index.html 1440 precision light rest hover · button.btn.btn-ghost "Play Tuesday, 18:10" · label #8C8580 on #2D2521 4.14
+    FAIL site/index.html 1440 precision light rest pressed · button.btn.btn-ghost "Play Tuesday, 18:10" · label #8C8580 on #2D2520 4.14
+    FAIL site/index.html 1440 precision light rest disabled · button.wbtn "Add" · label #6DB488 on #EEF4F0 2.21 · icon #6DB488 on #EEF4F0 2.21
+    FAIL site/landing/c2/index.html 390 precision light rest disabled · button.wbtn "Pasta, 9 min" · label #4B8497 on #262423 3.71
+    FAIL site/landing/c2/index.html 390 precision light rest selected · button. "Wed23" · label #F6EEE7 on #A7AAFF 1.86 WHITE-ON-LIGHT
+    FAIL site/landing/c2/index.html 390 precision light rest disabled · button.wbtn "Lock note" · label #826F58 on #2A231E 3.21
+    FAIL site/landing/c2/index.html 390 precision light rest disabled · button.wbtn "250 ml" · label #4B828B on #262422 3.58
+    FAIL site/landing/c2/index.html 390 precision light rest disabled · button.wbtn "Salmon bowl, 640" · label #9B643A on #2C221C 3.16
+    FAIL site/landing/c2/index.html 390 precision light rest disabled · button.chk "Done: Cleanser" · icon #221C19 on #915470 2.97
+    FAIL site/landing/c2/index.html 390 precision light rest disabled · button.wbtn "Mark today kept" · label #3D877B on #262521 3.62
+    FAIL site/landing/c2/index.html 390 precision light rest disabled · button.wbtn "Cook tacos" · label #388444 on #25241D 3.38
+    FAIL site/landing/c2/index.html 390 precision light rest disabled · button.wbtn "Coffee, $4.50" · label #9B8730 on #2B241C 4.3
+    FAIL site/landing/c2/index.html 1440 precision light rest disabled · button.wbtn "Cook tacos" · label #388444 on #25241D 3.38
+    FAIL site/landing/c2/index.html 1440 precision light rest hover · button.btn.btn-ghost "Play Tuesday, 18:10" · label #8C8580 on #2D2520 4.14
+PASS 44s #8 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; for v in mix c1 c2 c3; do node tools/landing/shots.mjs --url http://127.0.0.1:8941/site/landing/$v/ --out $CI_SHOTS/$v --widths 1440,390 --step 1; done
