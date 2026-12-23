@@ -1,0 +1,10 @@
+$ NODE_PATH=$(npm root -g) node tools/check/all.js --quick --only=Q-3 --baseline=tools/check/baseline.json
+
+rule  check              result  headline                                      
+----  -----------------  ------  ----------------------------------------------
+Q-3   JS errors on load  PASS    0 distinct JS errors across 13 pages at 1440px
+
+1 passed, 0 failed in 55s (quick) (judged against baseline)
+running Q-3 JS errors on load ... pass (55s)
+
+

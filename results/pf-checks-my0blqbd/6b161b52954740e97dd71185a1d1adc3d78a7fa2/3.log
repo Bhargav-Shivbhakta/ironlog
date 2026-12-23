@@ -1,0 +1,6 @@
+$ set -e; tmp=$(mktemp -d); cp package.json "$tmp/"; (cd "$tmp" && npm i --package-lock-only --ignore-scripts --no-audit --no-fund && npm audit --omit=dev --audit-level=high)
+
+up to date in 290ms
+found 0 vulnerabilities
+
+

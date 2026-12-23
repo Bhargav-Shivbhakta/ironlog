@@ -1,0 +1,10 @@
+$ node tools/release/sdk-audit.js
+browser Firebase SDK pin 10.14.1 (latest 10.x: 10.14.1)
+  waived high @firebase/firestore: only through @grpc/grpc-js, undici, Node-only, not in vendor/firebase/10.14.1
+  waived high @firebase/firestore-compat: only through @grpc/grpc-js, undici, Node-only, not in vendor/firebase/10.14.1
+  waived high @grpc/grpc-js: only through @grpc/grpc-js, Node-only, not in vendor/firebase/10.14.1
+  waived high firebase: only through undici, @grpc/grpc-js, Node-only, not in vendor/firebase/10.14.1
+  waived high undici: only through undici, Node-only, not in vendor/firebase/10.14.1
+sdk-audit: no high or critical advisory reaches the browser SDK
+
+
