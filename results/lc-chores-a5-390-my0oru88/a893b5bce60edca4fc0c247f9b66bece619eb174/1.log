@@ -1,0 +1,12 @@
+$ node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:L' --looks precision,almanac,daylight --widths 390 --larger
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:PASS js:PASS
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:PASS js:PASS
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:PASS js:PASS
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:PASS js:PASS
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:PASS js:PASS
+  warn overlap: clipped 1 late · 2 due today · 2 don 326>326
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:PASS js:PASS
+  warn overlap: clipped 1 late · 2 due today · 2 don 326>326
+RESULT: PASS (2 warnings)
+
+
