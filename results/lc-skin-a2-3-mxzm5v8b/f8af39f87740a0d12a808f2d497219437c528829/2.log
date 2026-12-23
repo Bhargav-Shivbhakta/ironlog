@@ -1,0 +1,6 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/skin-wide-inline.json --page "features/skin/dev.html?widgets=skin:L" --widths 1440
+FAIL precision 1440 | daily  0 taps | Wide: 7 Spots today: plus, inline | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | Wide: 8 Reaction chip, inline | locator.click: Timeout 3000ms exceeded.
+skin-wide-inline.json: 2 job runs, 0 passed, 2 failed; 2 jobs (2 daily, max 1 taps; 0 weekly, max 0 taps)
+
+

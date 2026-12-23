@@ -1,0 +1,6 @@
+request: lc-skin-a2-3-mxzm5v8b by builder
+PASS 45s #1 V=1 node tools/test/training-taps.js tools/test/jobs/skin-tall.json --page "features/skin/dev.html?widgets=skin:T" --widths 1440
+FAIL 19s #2 V=1 node tools/test/training-taps.js tools/test/jobs/skin-wide-inline.json --page "features/skin/dev.html?widgets=skin:L" --widths 1440
+    FAIL precision 1440 | daily  0 taps | Wide: 7 Spots today: plus, inline | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Wide: 8 Reaction chip, inline | locator.click: Timeout 3000ms exceeded.
+PASS 44s #3 V=1 node tools/test/training-taps.js tools/test/jobs/skin-wide.json --page "features/skin/dev.html?widgets=skin:W" --widths 1440
