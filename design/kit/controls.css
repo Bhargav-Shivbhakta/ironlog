@@ -50,7 +50,7 @@
 .toggle-row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--control-height);cursor:pointer}
 .toggle{appearance:none;margin:0;position:relative;width:52px;height:var(--touch-min);flex:none;cursor:pointer;background:transparent}
 .toggle::before{content:"";position:absolute;inset-inline:0;top:6px;height:32px;border-radius:var(--radius-full);background:var(--color-line-strong);transition:background-color var(--motion-base) var(--ease-standard)}
-.toggle::after{content:"";position:absolute;top:8px;inset-inline-start:2px;width:28px;height:28px;border-radius:var(--radius-full);background:var(--color-neutral-0);box-shadow:var(--shadow-2);transition:transform var(--motion-base) var(--ease-standard)}
+.toggle::after{content:"";position:absolute;top:8px;inset-inline-start:2px;width:28px;height:28px;border-radius:var(--radius-full);background:var(--color-surface);box-shadow:var(--shadow-2);transition:transform var(--motion-base) var(--ease-standard)}
 .toggle:checked::before{background:var(--color-accent-ink)}
 .toggle:checked::after{transform:translateX(20px)}
 .toggle:disabled{cursor:not-allowed}

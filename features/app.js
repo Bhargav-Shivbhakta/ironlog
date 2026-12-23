@@ -94,7 +94,8 @@ export function createApp({ root, door, router, registry, owned, store, time, id
       const partner = identity.partner()?.displayName || '';
       const main = name === 'apps' ? (await import('./apps-edit.js')).appsView({ owned, saved: prefs.getJSON('apps', null) }) : name === 'search' ? (await import('./search-view.js')).pageHTML(search) : name === 'insights' ? (await import('./today/insights-page.js')).pageHTML() : name === 'settings' ? (await import('./today/settings.js')).settingsView({ name: account.me()?.displayName || nameOf(), partnerName: account.partner()?.displayName || '', switchOn: !!people?.on, showing: nameOf() })
         : landingView({ app: name, title: base.title, inToday: door.id === 'today', widget: widgetHTML({ id: 'landing-' + name, type: kindOf(name), size: pageSize(kindOf(name)) }, { registry, owned, edit: false, size: pageSize(kindOf(name)) }) });
-      const band = (document.documentElement.dataset.look === 'daylight') ? '<div class="sky sky--band" aria-hidden="true"><canvas data-sky="app:today"></canvas><div class="noise"></div></div>' : '';
+      // the sky band is for Today's own pages only: another app's header stays on its own background
+      const band = (document.documentElement.dataset.look === 'daylight' && base.app === 'today') ? '<div class="sky sky--band" aria-hidden="true"><canvas data-sky="app:today"></canvas><div class="noise"></div></div>' : '';
       html = shellHTML({ ...base, main: band + main });
     }
     root.removeAttribute('data-ready');           // set again once the widgets in view have their bodies (tests and tools wait for it)

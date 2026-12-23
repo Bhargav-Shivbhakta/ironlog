@@ -5,7 +5,7 @@ import { icon } from '../../core/ui/icon.js';
 import { installKeepFocus } from '../keep-focus-apps.js';
 export { esc };
 
-export const ic = (n, cls = '') => icon(n, { className: 'icon icon--s ' + cls });
+export const ic = (n, cls = '') => icon(n, ('icon--s ' + cls).trim());      // core icon() takes the extra classes as a string
 // `act` can hold a record id, so it is escaped; `label` is markup the caller has already escaped
 export const btn = (act, label, kind = 'sec', i = '', attr = '') => `<button type="button" class="lp-btn lp-btn--${kind}" data-act="${esc(act)}"${attr}>${i ? ic(i) : ''}${label}</button>`;
 export const ibtn = (act, i, label, attr = '') => `<button type="button" class="lp-ib" data-act="${esc(act)}" aria-label="${esc(label)}"${attr}>${ic(i)}</button>`;

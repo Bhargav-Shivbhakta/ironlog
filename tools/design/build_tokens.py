@@ -465,6 +465,17 @@ def looks_css():
         L.append('@media (prefers-contrast: more) {\n  ' + body + '\n}')
         L.append(body.replace(f'[data-look="{lk}"], [data-look="{lk}"] [data-theme="light"]',
                               f'[data-contrast="more"][data-look="{lk}"], [data-look="{lk}"] [data-contrast="more"]').replace('\n    ', '\n  ').replace('\n  }', '\n}'))
+        # The same in the dark scope, with the look's dark values. Without these the light ones above (as specific as the look's dark
+        # block, and written after it) put dark secondary text on a dark surface.
+        c = look_theme(lk, 'dark')
+        m = [f"--color-ink-2: {mix(c['ink-2'], c['ink'], 0.55)};", f"--color-ink-3: {mix(c['ink-2'], c['ink'], 0.4)};",
+             f"--color-line: {mix(c['line'], c['ink'], 0.35)};", f"--color-line-strong: {mix(c['line-strong'], c['ink'], 0.4)};"]
+        for key, _ in items(get('color.app')):
+            a = look_app(lk, key, 'dark')
+            m.append(f"--app-{key}-accent: {a['ink']}; --app-{key}-graphic: {a['ink']};")
+        L.append('@media (prefers-contrast: more) {\n  ' + f'[data-look="{lk}"] [data-theme="dark"], [data-look="{lk}"][data-theme="dark"]' + ' {\n    ' + '\n    '.join(m) + '\n  }\n}')
+        L.append(f'[data-contrast="more"][data-look="{lk}"][data-theme="dark"], [data-contrast="more"][data-look="{lk}"] [data-theme="dark"], '
+                 f'[data-look="{lk}"] [data-contrast="more"][data-theme="dark"], [data-look="{lk}"][data-theme="dark"] [data-contrast="more"]' + ' {\n  ' + '\n  '.join(m) + '\n}')
     return '\n'.join(L) + '\n'
 
 
@@ -512,10 +523,14 @@ def build_css():
                  f"--type-{k}-line: {round(s['line'] / s['size'], 4)};",
                  f"--type-{k}-weight: {s['weight']};", f"--type-{k}-tracking: {s['tracking']}em;"]
     root.append(f"--type-min-size: calc({rem(get('type.min-size'))} * var(--text-scale));")
+    for k, v in items(get('type.print')):
+        root.append(f'--print-{k}: {v};')
     for k, v in items(get('space')):
         root.append(f'--space-{k}: {px(v)};')
     for k, v in items(get('radius')):
         root.append(f'--radius-{k}: {px(v)};')
+    for k, v in items(get('ring')):
+        root.append(f'--ring-{k}: {px(v)};')
     for k, v in items(get('motion.duration')):
         root.append(f'--motion-{k}: {v}ms;')
     for k, v in items(get('motion.easing')):
@@ -599,19 +614,20 @@ def build_css():
 
     L.append(f'[data-text-size="large"] {{\n  --text-scale: {get("type.larger-text")};\n}}')
 
-    # the open app's accent (U-4); Today is the default
+    # the open app's accent (U-4); Today is the default. The accent mixes (color.accent-mix) sit in the same blocks, so they follow the app
+    mixes = ' '.join(f'--color-{k}: {v};' for g in ('color.accent-mix', 'color.mix') for k, v in items(get(g)))
     acc = []
     for key, _ in items(get('color.app')):
         acc.append(f'[data-app="{key}"] {{ --color-accent: var(--app-{key}-accent); '
                    f'--color-on-accent: var(--app-{key}-on-accent); --color-accent-ink: var(--app-{key}-ink); '
                    f'--color-accent-soft: var(--app-{key}-soft); --color-accent-hover: var(--app-{key}-hover); '
                    f'--color-accent-pressed: var(--app-{key}-pressed); --color-button: var(--app-{key}-button); '
-                   f'--color-on-button: var(--app-{key}-on-button); --color-graphic: var(--app-{key}-graphic); }}')
+                   f'--color-on-button: var(--app-{key}-on-button); --color-graphic: var(--app-{key}-graphic); {mixes} }}')
     L.append(':root { --color-accent: var(--app-today-accent); --color-on-accent: var(--app-today-on-accent); '
              '--color-accent-ink: var(--app-today-ink); --color-accent-soft: var(--app-today-soft); '
              '--color-accent-hover: var(--app-today-hover); --color-accent-pressed: var(--app-today-pressed); '
              '--color-button: var(--app-today-button); --color-on-button: var(--app-today-on-button); '
-             '--color-graphic: var(--app-today-graphic); }')
+             f'--color-graphic: var(--app-today-graphic); {mixes} }}')
     L += acc
     # text inside a Post-it takes that colour's ink; the card sets its own background (var(--note-<colour>-bg))
     for key, _ in items(get('color.note.light')):
