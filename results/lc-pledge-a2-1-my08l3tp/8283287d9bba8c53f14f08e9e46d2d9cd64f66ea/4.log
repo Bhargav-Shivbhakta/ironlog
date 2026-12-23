@@ -1,0 +1,8 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/pledge-s.json --page "features/pledge/dev.html?widgets=pledge:S" --widths 390
+PASS precision 390 | daily  0 taps | S: 1 See how many are kept today
+PASS precision 390 | daily  1 tap  | S: 2 Check in the next pledge (one tap)
+PASS precision 390 | daily  1 tap  | S: 2 Undo from the toast
+PASS precision 390 | weekly 0 taps | S: 4 See progress (the tile: how many are kept)
+pledge-s.json: 4 job runs, 4 passed, 0 failed; 4 jobs (3 daily, max 1 taps; 1 weekly, max 0 taps)
+
+
