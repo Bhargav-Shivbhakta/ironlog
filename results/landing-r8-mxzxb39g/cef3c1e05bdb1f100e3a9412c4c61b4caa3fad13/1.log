@@ -1,0 +1,20 @@
+$ LOOK=precision WIDTHS=390,1440 node tools/test/buttons.js site/index.html site/landing/mix/index.html site/landing/c1/index.html site/landing/c2/index.html site/landing/c3/index.html
+buttons.js: 547 control-state measurements (513 labels, 300 icons) over site/index.html, site/landing/mix/index.html, site/landing/c1/index.html, site/landing/c2/index.html, site/landing/c3/index.html · looks precision · light · default/hover/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 128
+behind an open sheet (measured in the rest scene instead): 8
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+site/index.html 390 precision light  rest 0s 0
+site/index.html 1440 precision light  rest 32s 63
+site/landing/mix/index.html 390 precision light  rest 18s 129
+site/landing/mix/index.html 1440 precision light  rest 22s 192
+site/landing/c1/index.html 390 precision light  rest 17s 258
+site/landing/c1/index.html 1440 precision light  rest 5s 279
+site/landing/c2/index.html 390 precision light  rest 6s 303
+site/landing/c2/index.html 1440 precision light  rest 25s 426
+site/landing/c3/index.html 390 precision light  rest 23s 552
+site/landing/c3/index.html 1440 precision light  rest 7s 590
+
+

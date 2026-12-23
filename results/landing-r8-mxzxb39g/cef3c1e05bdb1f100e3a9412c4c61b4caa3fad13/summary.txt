@@ -1,0 +1,3 @@
+request: landing-r8-mxzxb39g by builder
+PASS 163s #1 LOOK=precision WIDTHS=390,1440 node tools/test/buttons.js site/index.html site/landing/mix/index.html site/landing/c1/index.html site/landing/c2/index.html site/landing/c3/index.html
+PASS 128s #2 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/a11y-check.mjs --base http://127.0.0.1:8941
