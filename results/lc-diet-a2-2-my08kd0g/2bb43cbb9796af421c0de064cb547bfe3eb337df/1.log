@@ -1,0 +1,11 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/diet-pages.json --page "features/diet/dev.html?widgets=diet:L" --widths 390
+PASS precision 390 | weekly 2 taps | L1 Open Recipes and more
+PASS precision 390 | weekly 3 taps | L2 Cook together: check recipes and open one
+PASS precision 390 | weekly 6 taps | S1 New recipe with an ingredient (set up once)
+PASS precision 390 | weekly 5 taps | S2 New meal of the day (set up once)
+PASS precision 390 | weekly 5 taps | S3 Add a guest with an allergy to Cook together (kept for next time)
+PASS precision 390 | weekly 4 taps | S4 Save daily goals (set up once)
+PASS precision 390 | weekly 4 taps | S5 Edit an ingredient (own food data, set up once)
+diet-pages.json: 7 job runs, 7 passed, 0 failed; 7 jobs (0 daily, max -Infinity taps; 7 weekly, max 3 taps)
+
+
