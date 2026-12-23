@@ -1,0 +1,115 @@
+$ node tools/test/launch/break.js schedule A7 && node tools/test/time-format.js --page 'app/schedule/index.html'
+break.js: A7 broken for schedule
+FAIL app/schedule/index.html hours=auto 390: 8 times, want 12-hour like "07:05" | {"schedule":8}
+  stray 24-hour "17:30" in schedule: Next 17:30
+  stray 24-hour "12:30" in schedule: 12:30
+  stray 24-hour "17:30" in schedule: 17:30
+  stray 24-hour "18:00" in schedule: 18:00
+  stray 24-hour "18:45" in schedule: 18:45
+  stray 24-hour "19:30" in schedule: 19:30
+  stray 24-hour "20:00" in schedule: 20:00
+  stray 24-hour "21:30" in schedule: 21:30
+FAIL app/schedule/index.html hours=auto 1440: 44 times, want 12-hour like "07:05" | {"tm":12,"tx":28,"sub":1,"stack":3}
+  stray 24-hour "06:30" in tm: 06:30
+  stray 24-hour "06:30" in tx: 06:30 to 07:00, 30 min, with Training, not ticked
+  stray 24-hour "07:00" in tx: 06:30 to 07:00, 30 min, with Training, not ticked
+  stray 24-hour "07:00" in tm: 07:00
+  stray 24-hour "07:00" in tx: 07:00 to 07:30, 30 min, with Diet, not ticked
+  stray 24-hour "07:30" in tx: 07:00 to 07:30, 30 min, with Diet, not ticked
+  stray 24-hour "07:30" in tm: 07:30
+  stray 24-hour "07:30" in tx: 07:30 to 07:45, 15 min, with Skin, not ticked
+  stray 24-hour "07:45" in tx: 07:30 to 07:45, 15 min, with Skin, not ticked
+  stray 24-hour "08:00" in tm: 08:00
+  stray 24-hour "08:00" in tx: 08:00 to 08:45, 45 min, with To-Do, not ticked
+  stray 24-hour "08:45" in tx: 08:00 to 08:45, 45 min, with To-Do, not ticked
+  stray 24-hour "09:00" in tm: 09:00
+  stray 24-hour "09:00" in tx: 09:00 to 11:00, 2 h, with To-Do, not ticked
+  stray 24-hour "11:00" in tx: 09:00 to 11:00, 2 h, with To-Do, not ticked
+  stray 24-hour "12:30" in tm: 12:30
+  stray 24-hour "12:30" in tx: 12:30 to 13:15, 45 min, with Diet, not ticked
+  stray 24-hour "13:15" in tx: 12:30 to 13:15, 45 min, with Diet, not ticked
+  stray 24-hour "17:30" in tm: 17:30
+  stray 24-hour "17:30" in tx: 17:30 to 18:30, 1 h, with Training
+  stray 24-hour "18:30" in tx: 17:30 to 18:30, 1 h, with Training
+  stray 24-hour "18:00" in tm: 18:00
+  stray 24-hour "18:00" in tx: 18:00 to 18:30, 30 min, with Chores
+  stray 24-hour "18:30" in tx: 18:00 to 18:30, 30 min, with Chores
+  stray 24-hour "18:45" in tm: 18:45
+  stray 24-hour "18:45" in tx: 18:45 to 19:15, 30 min, with Chores
+  stray 24-hour "19:15" in tx: 18:45 to 19:15, 30 min, with Chores
+  stray 24-hour "19:30" in tm: 19:30
+  stray 24-hour "19:30" in tx: 19:30 to 20:15, 45 min, with Diet
+  stray 24-hour "20:15" in tx: 19:30 to 20:15, 45 min, with Diet
+  stray 24-hour "20:00" in tm: 20:00
+  stray 24-hour "20:00" in tx: 20:00 to 20:30, 30 min, with Chores
+  stray 24-hour "20:30" in tx: 20:00 to 20:30, 30 min, with Chores
+  stray 24-hour "21:30" in tm: 21:30
+  stray 24-hour "21:30" in tx: 21:30 to 22:00, 30 min, with Skin
+  stray 24-hour "22:00" in tx: 21:30 to 22:00, 30 min, with Skin
+  stray 24-hour "17:30" in sub: 0 blocks done, next is Gym, push day at 17:30
+  stray 24-hour "17:30" in stack: 0of 11Your day0 blocks done, next is Gym, push day at 17:30 
+  stray 24-hour "13:32" in stack: 0of 11Your day0 blocks done, next is Gym, push day at 17:30 
+  stray 24-hour "20:15" in stack: 0of 11Your day0 blocks done, next is Gym, push day at 17:30 
+  stray 24-hour "13:32" in tx: 13:32 to 17:30
+  stray 24-hour "17:30" in tx: 13:32 to 17:30
+  stray 24-hour "20:15" in tx: 20:15 to 21:30
+  stray 24-hour "21:30" in tx: 20:15 to 21:30
+FAIL app/schedule/index.html hours=12 390: 8 times, want 12-hour like "07:05" | {"schedule":8}
+  stray 24-hour "17:30" in schedule: Next 17:30
+  stray 24-hour "12:30" in schedule: 12:30
+  stray 24-hour "17:30" in schedule: 17:30
+  stray 24-hour "18:00" in schedule: 18:00
+  stray 24-hour "18:45" in schedule: 18:45
+  stray 24-hour "19:30" in schedule: 19:30
+  stray 24-hour "20:00" in schedule: 20:00
+  stray 24-hour "21:30" in schedule: 21:30
+FAIL app/schedule/index.html hours=12 1440: 44 times, want 12-hour like "07:05" | {"tm":12,"tx":28,"sub":1,"stack":3}
+  stray 24-hour "06:30" in tm: 06:30
+  stray 24-hour "06:30" in tx: 06:30 to 07:00, 30 min, with Training, not ticked
+  stray 24-hour "07:00" in tx: 06:30 to 07:00, 30 min, with Training, not ticked
+  stray 24-hour "07:00" in tm: 07:00
+  stray 24-hour "07:00" in tx: 07:00 to 07:30, 30 min, with Diet, not ticked
+  stray 24-hour "07:30" in tx: 07:00 to 07:30, 30 min, with Diet, not ticked
+  stray 24-hour "07:30" in tm: 07:30
+  stray 24-hour "07:30" in tx: 07:30 to 07:45, 15 min, with Skin, not ticked
+  stray 24-hour "07:45" in tx: 07:30 to 07:45, 15 min, with Skin, not ticked
+  stray 24-hour "08:00" in tm: 08:00
+  stray 24-hour "08:00" in tx: 08:00 to 08:45, 45 min, with To-Do, not ticked
+  stray 24-hour "08:45" in tx: 08:00 to 08:45, 45 min, with To-Do, not ticked
+  stray 24-hour "09:00" in tm: 09:00
+  stray 24-hour "09:00" in tx: 09:00 to 11:00, 2 h, with To-Do, not ticked
+  stray 24-hour "11:00" in tx: 09:00 to 11:00, 2 h, with To-Do, not ticked
+  stray 24-hour "12:30" in tm: 12:30
+  stray 24-hour "12:30" in tx: 12:30 to 13:15, 45 min, with Diet, not ticked
+  stray 24-hour "13:15" in tx: 12:30 to 13:15, 45 min, with Diet, not ticked
+  stray 24-hour "17:30" in tm: 17:30
+  stray 24-hour "17:30" in tx: 17:30 to 18:30, 1 h, with Training
+  stray 24-hour "18:30" in tx: 17:30 to 18:30, 1 h, with Training
+  stray 24-hour "18:00" in tm: 18:00
+  stray 24-hour "18:00" in tx: 18:00 to 18:30, 30 min, with Chores
+  stray 24-hour "18:30" in tx: 18:00 to 18:30, 30 min, with Chores
+  stray 24-hour "18:45" in tm: 18:45
+  stray 24-hour "18:45" in tx: 18:45 to 19:15, 30 min, with Chores
+  stray 24-hour "19:15" in tx: 18:45 to 19:15, 30 min, with Chores
+  stray 24-hour "19:30" in tm: 19:30
+  stray 24-hour "19:30" in tx: 19:30 to 20:15, 45 min, with Diet
+  stray 24-hour "20:15" in tx: 19:30 to 20:15, 45 min, with Diet
+  stray 24-hour "20:00" in tm: 20:00
+  stray 24-hour "20:00" in tx: 20:00 to 20:30, 30 min, with Chores
+  stray 24-hour "20:30" in tx: 20:00 to 20:30, 30 min, with Chores
+  stray 24-hour "21:30" in tm: 21:30
+  stray 24-hour "21:30" in tx: 21:30 to 22:00, 30 min, with Skin
+  stray 24-hour "22:00" in tx: 21:30 to 22:00, 30 min, with Skin
+  stray 24-hour "17:30" in sub: 0 blocks done, next is Gym, push day at 17:30
+  stray 24-hour "17:30" in stack: 0of 11Your day0 blocks done, next is Gym, push day at 17:30 
+  stray 24-hour "13:32" in stack: 0of 11Your day0 blocks done, next is Gym, push day at 17:30 
+  stray 24-hour "20:15" in stack: 0of 11Your day0 blocks done, next is Gym, push day at 17:30 
+  stray 24-hour "13:32" in tx: 13:32 to 17:30
+  stray 24-hour "17:30" in tx: 13:32 to 17:30
+  stray 24-hour "20:15" in tx: 20:15 to 21:30
+  stray 24-hour "21:30" in tx: 20:15 to 21:30
+PASS app/schedule/index.html hours=24 390: 8 times, want 24-hour like "07:05" | {"schedule":8}
+PASS app/schedule/index.html hours=24 1440: 44 times, want 24-hour like "07:05" | {"tm":12,"tx":28,"sub":1,"stack":3}
+104 FAILED
+
+

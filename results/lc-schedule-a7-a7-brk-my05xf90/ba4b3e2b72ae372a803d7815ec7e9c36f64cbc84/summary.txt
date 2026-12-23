@@ -1,0 +1,6 @@
+request: lc-schedule-a7-a7-brk-my05xf90 by builder
+FAIL 31s #1 node tools/test/launch/break.js schedule A7 && node tools/test/time-format.js --page 'app/schedule/index.html'
+    FAIL app/schedule/index.html hours=auto 390: 8 times, want 12-hour like "07:05" | {"schedule":8}
+    FAIL app/schedule/index.html hours=auto 1440: 44 times, want 12-hour like "07:05" | {"tm":12,"tx":28,"sub":1,"stack":3}
+    FAIL app/schedule/index.html hours=12 390: 8 times, want 12-hour like "07:05" | {"schedule":8}
+    FAIL app/schedule/index.html hours=12 1440: 44 times, want 12-hour like "07:05" | {"tm":12,"tx":28,"sub":1,"stack":3}
