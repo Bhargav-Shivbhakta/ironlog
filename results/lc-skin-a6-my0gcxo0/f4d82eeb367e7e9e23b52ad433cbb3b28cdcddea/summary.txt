@@ -1,0 +1,4 @@
+request: lc-skin-a6-my0gcxo0 by builder
+FAIL 30s #1 node tools/test/launch/a6-keys.js skin
+    FAIL enter: focus stays on a control after Enter on hn.me (skin, 390)
+PASS 38s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/skin/dev.html?widgets=skin:L'
