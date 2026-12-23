@@ -52,7 +52,7 @@ export function createClock(d) {
     const t = now(); let did = false;
     const due = RG.checkDue(s.alarms, { now: t, lastCheck: s.lastCheck, fired: s.fired, zone: zone(), busy: !!s.ring });
     s.lastCheck = due.lastCheck; if (due.fire) {
-      s.fired[due.key] = t; did = true; const a = due.fire; const w = AL.afterRing(a); if (a.snoozedUntil) await C.putAlarm(w); else if (AL.isOnce(a)) await C.putAlarm(w);
+      s.fired[due.key] = t; did = true; const a = due.fire; const w = AL.afterRing(a); if (a.snoozedUntil) await C.putAlarm(w); else if (AL.isOnce(a) || a.snoozes) await C.putAlarm(AL.clearSnoozes(w));
       show({ kind: 'alarm', id: a.id, title: a.label || (prefs().native.on ? 'Alarm' : 'Reminder'), time: a.time, sound: a.sound, at: due.at, key: due.key });
       await C.log('alarm', a.label || a.time, a.time);
     }
@@ -64,13 +64,14 @@ export function createClock(d) {
   const next = () => { s.ring = s.queue.shift() || null; return s.ring; };
   E.stopRing = async () => {
     const r = s.ring; if (!r) return null; next();
-    if (r.kind === 'alarm') { const a = C.alarmById(r.id); if (a && a.snoozedUntil) await C.putAlarm(AL.afterRing(a)); await E.arm(); }
+    if (r.kind === 'alarm') { const a = C.alarmById(r.id); if (a && (a.snoozedUntil || a.snoozes)) await C.putAlarm(AL.clearSnoozes(AL.afterRing(a))); await E.arm(); }
     return C.res(r.kind === 'alarm' ? noun() + ' stopped' : 'Timer stopped', null);
   };
   E.snooze = async (minutes) => {                                      // one tap; the length is remembered
     const r = s.ring; if (!r || r.kind !== 'alarm') return null; const a = C.alarmById(r.id), m = snoozeLen({ snooze: minutes != null ? minutes : (a && a.snooze) || prefs().snooze });
+    if (a && !AL.canSnooze(a)) return { error: 'limit', message: 'No snoozes left. Stop it to turn it off.' };
     const was = a ? { ...a } : null; next(); if (!a) return null;
-    await C.putAlarm({ ...a, snoozedUntil: now() + m * 60000, on: true }); await C.setPrefs({ snooze: m }); await C.log('snooze', a.label || a.time, m + ' min'); C.emit('alarm.snoozed', { id: a.id, minutes: m }); await E.arm();
+    await C.putAlarm({ ...a, snoozedUntil: now() + m * 60000, on: true, ...(a.snoozeMax ? { snoozes: (a.snoozes || 0) + 1 } : {}) }); await C.setPrefs({ snooze: m }); await C.log('snooze', a.label || a.time, m + ' min'); C.emit('alarm.snoozed', { id: a.id, minutes: m }); await E.arm();
     return C.res('Snoozed ' + m + ' min', async () => { await C.putAlarm(was); await E.arm(); }, { minutes: m });
   };
   E.timerMore = async (sec = 60) => {                                  // "1 min more" on a ringing timer

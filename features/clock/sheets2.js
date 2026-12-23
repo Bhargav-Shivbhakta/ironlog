@@ -1,7 +1,6 @@
 // The sheets Clock adds to the approved ones: Settings (how reminders ring, snooze, automations), More, Sleep and bedtime, Focus link / goal / together, History, Insights.
 import { ic, esc, btn, ibtn, seg } from './html.js';
 import { dur, DAYN } from './model.js';
-import { CFG } from '../../engines/clock/config.js';
 import { groups, totals } from '../../engines/clock/history.js';
 import { MODE_LABEL } from '../../engines/schedule/automations.js';
 import * as FL from '../../engines/clock/focuslog.js';
@@ -12,13 +11,11 @@ const A = (n, a) => 'ck.' + n + (a != null ? '|' + a : '');
 const sw = (act, on, label) => `<label class="wl srow"><span class="t"><span class="ell">${label}</span></span><input type="checkbox" class="toggle" role="switch"${on ? ' checked' : ''} data-act="${act}" aria-label="${esc(label)}"></label>`;
 export function settings(v, D) {
   const p = v.p, N = v.E.native(), au = D.auto || { rules: [], modes: {}, props: [], runs: [] };
-  return { t: 'Settings', sub: v.H.note, b:
+  // Settings v2: snooze, focus rounds and sound are rows of Settings › Clock, the time format is Language and region (one home each, A16)
+  return { t: 'Alarms and Clock rules', sub: v.H.note, b:
+    `<p class="foot-note"><a href="#settings?p=${encodeURIComponent('app:clock')}">Snooze, focus and the time format: Clock settings</a></p>` +
     `<p class="wsec">How ${v.H.plural.toLowerCase()} ring</p>${sw(A('set.push'), p.push.on, 'Notifications when the app is closed')}${D.pushMsg ? `<p class="foot-note">${esc(D.pushMsg)}</p>` : ''}` +
     (N.available ? sw(A('set.native'), N.on, 'Use the phone\u2019s own alarm') : '') +
-    `<p class="wsec">Snooze</p>${seg('Snooze length', CFG.snooze.options.map((m) => [m, m + ' min']), p.snooze, A('set.snz'))}` +
-    `<p class="wsec">Time</p>${sw(A('set.h24'), v.use24, '24-hour clock')}` +
-    `<p class="wsec">Focus</p>${seg('Rounds', [2, 3, 4, 6].map((m) => [m, m + ' rounds']), v.prefsFocus.rounds, A('set.rounds'))}` +
-    `<p class="wsec">Sound while you focus</p>${seg('Focus sound', [['', 'Off'], ['rain', 'Rain'], ['brown', 'Brown'], ['pink', 'Pink'], ['fan', 'Fan']], v.prefsFocus.ambient || '', A('set.amb'))}` +
     `<p class="wsec">Automations</p><ul class="wlist">${au.rules.map((r) => `<li class="rowstack"><span class="t"><span class="rh"><b class="ttl">${esc(r.title)}</b>${ibtn(A('auto.info', r.id), 'info', 'About ' + r.title)}</span>${D.info === r.id ? `<small>${esc(r.about)}</small>` : ''}${seg(r.title, (r.modes || ['do', 'ask', 'off']).map((m) => [m, MODE_LABEL[m]]), au.modes[r.id], A('auto.mode', r.id), 'seg--block')}</span></li>`).join('')}</ul>` +
     (au.props.length ? `<p class="wsec">Waiting for you</p>${au.props.map((x) => `<div class="wl"><span class="t"><span class="ell">${esc(x.text)}</span></span>${btn(A('auto.yes', x.id), 'Yes', 'btn--primary')}${ibtn(A('auto.no', x.id), 'x', 'Not now')}</div>`).join('')}` : '') +
     (au.runs.length ? `<p class="wsec">Recent</p>${au.runs.filter((r) => !r.undone).slice(0, 3).map((r) => `<div class="wl"><span class="t"><span class="ell">${esc(r.text)}</span></span>${btn(A('auto.undo', r.id), 'Undo', 'btn--plain')}</div>`).join('')}` : ''),
@@ -60,6 +57,13 @@ export function together(v, D) {
   const r = D.room;
   return { t: 'Focus together', sub: 'Up to ' + TG.MAX + ' people. Only your focus state is shared.', b: r ? `<p class="foot-note">Room ${esc(TG.code(r.id || r))}</p><div class="rows">${Object.entries(r.members || {}).map(([k, m]) => `<div class="wl"><span class="lead">${ic('users')}</span><span class="t"><span class="ell">${esc(m.name || 'Member')}</span><small>${TG.isLive(m, v.now) ? esc(m.state) : 'away'}</small></span></div>`).join('')}</div>` : `<p class="empty-line">${ic('users')}Start a room and share its code with someone in your household, or enter a code you were given.</p><div class="field"><label class="field-label" for="tog-code">Room code</label><input id="tog-code" class="input" data-in="tog.code" maxlength="12" value="${esc(D.togCode || '')}" autocomplete="off"></div>${btn(A('tog.join'), 'Join', 'btn--secondary', 'users')}`,
     f: btn(A('sheet', 'more'), 'Back', 'btn--neutral') + (r ? btn(A('tog.leave'), 'Leave', 'btn--neutral') : btn(A('tog.host'), 'Start a room', 'btn--primary', 'users')) };
+}
+// After a wake reminder is stopped (rating gap 5): the day's first blocks, the next reminder, and a button that reads it aloud on this device
+export function brief(v, D) {
+  const b = D.brief; if (!b) return null; const speak = typeof speechSynthesis !== 'undefined';
+  return { t: b.title, sub: b.day, b: (b.items.length ? `<div class="rows">${b.items.map((i) => `<div class="wl"><span class="lead">${ic('calendar-clock')}</span><span class="t"><span class="ell">${esc(i.title)}</span></span><span class="v">${esc(i.time)}</span></div>`).join('')}</div>` : `<p class="empty-line">${ic('sun')}${esc(b.lines[0])}</p>`)
+    + (v.next ? `<p class="foot-note">${esc('Next: ' + v.nextText)}</p>` : ''),
+    f: (speak ? btn(A('brief.say'), D.speaking ? 'Stop reading' : 'Read it out', 'btn--neutral', D.speaking ? 'square' : 'volume-2') : '') + btn(A('sheet.close'), 'Done', 'btn--primary') };
 }
 export function convertSheet(v, D) {
   const c = D.cv, rows = D.convert({ date: c.date, time: c.time, home: v.zone, cities: v.cities.map((x) => v.E.cities().find((y) => y.id === x.id) || x) });

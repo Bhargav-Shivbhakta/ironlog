@@ -10,6 +10,8 @@ export function markRepeats(body) {
   const sched = w && w.dataset.size === 'M' && [...screen.querySelectorAll('.widget[data-type="schedule"]')].some((x) => x !== w && x.getClientRects().length);
   body.querySelectorAll('[data-fill] .ev[data-app="schedule"]').forEach((r) => { if (sched) { r.dataset.dup = '1'; r.hidden = true; } else delete r.dataset.dup; });
 }
+// List "more": the count of the day it stops in ("3 more"), never the whole fortnight ("136 more"); when the next day is the one left out, "See all"
+const sameDay = (lst) => { const g = [...lst.querySelectorAll('.ag-day')].filter((x) => !x.hidden).pop(); return g ? [...g.querySelectorAll('.ev')].filter((r) => r.hidden).length : 0; };
 export function fit(root = document) {
   root.querySelectorAll('.widget[data-type="calendar"][data-size="S"] .widget-body').forEach((b) => { const th = b.querySelector('.s-then'); if (th) { th.hidden = false; if (over(b)) th.hidden = true; } });
   root.querySelectorAll('.widget[data-type="calendar"] .widget-body').forEach((b) => {
@@ -31,7 +33,7 @@ export function fit(root = document) {
     const lst = b.querySelector('[data-fill-list]');
     if (lst) { const groups = [...lst.querySelectorAll('.ag-day')]; let stop = false; for (const g of groups) { g.hidden = true; g.querySelectorAll('.ev').forEach((r) => { r.hidden = true; }); }
       for (const g of groups) { if (stop) continue; g.hidden = false; let n = 0; for (const r of g.querySelectorAll('.ev')) { r.hidden = false; if (ovr(lst)) { r.hidden = true; stop = true; break; } n++; } if (!n) { g.hidden = true; stop = true; } }
-      const mr = lst.querySelector('.ev-more'); if (mr) { mr.hidden = true; const rows = [...lst.querySelectorAll('.ag-day .ev')]; let rest = rows.filter((r) => r.hidden).length; if (rest > 0) { mr.hidden = false; const set = () => { mr.querySelector('.tt').textContent = t('{n} more', { n: rest }); }; set(); while (ovr(lst)) { const sh = rows.filter((r) => !r.hidden); if (!sh.length) break; sh[sh.length - 1].hidden = true; rest++; set(); } } } }
+      const mr = lst.querySelector('.ev-more'); if (mr) { mr.hidden = true; const rows = [...lst.querySelectorAll('.ag-day .ev')]; let rest = rows.filter((r) => r.hidden).length; if (rest > 0) { mr.hidden = false; const set = () => { const n = sameDay(lst); mr.querySelector('.tt').textContent = n ? t('{n} more', { n }) : t('See all'); }; set(); while (ovr(lst)) { const sh = rows.filter((r) => !r.hidden); if (!sh.length) break; sh[sh.length - 1].hidden = true; rest++; set(); } } } }
   });
   // Week rows: one thing a day, then as many more as still fit, a round at a time; the rest is "+n more"
   root.querySelectorAll('.widget[data-type="calendar"] .wkl').forEach((w) => {

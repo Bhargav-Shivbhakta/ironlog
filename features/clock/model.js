@@ -21,7 +21,7 @@ export function viewOf(E, ui) {
   const run = timers.filter((t) => t.run && !t.rang), meter = E.focusMeter(), cities = (() => { const key = [Math.floor(now / 60000), zone, use24, ui.coords ? 1 : 0, JSON.stringify(E.cities())].join('|'); if (memo.key !== key) memo = { key, rows: CT.rows(E.cities(), now, zone, { use24, coords: ui.coords || null }) }; return memo.rows; })(), sw = E.stopwatch();
   const autoTab = () => (focusOn ? 'focus' : timers.length ? 'timers' : sw.run ? 'sw' : 'alarms');
   const when = (n) => (n ? AL.whenWord(n.ms, now, zone) : '');
-  return { E, now, zone, p, H, use24, disp, alarms, byTime: AL.byTime(alarms), next, timers, run, f, focusOn, meter, cities, sw, z, clock: disp(hhmm(z.hour, z.minute)),
+  return { E, now, zone, p, H, use24, disp, coords: ui.coords || null, alarms, byTime: AL.byTime(alarms), next, timers, run, f, focusOn, meter, cities, sw, z, clock: disp(hhmm(z.hour, z.minute)),
     dateS: DAYN[z.weekday] + ' ' + +z.date.slice(8) + ' ' + MON[+z.date.slice(5, 7) - 1], dateL: DAYL[z.weekday] + ' ' + +z.date.slice(8) + ' ' + MONL[+z.date.slice(5, 7) - 1],
     autoTab, tabOf: (key) => (ui.tab && ui.tab[key]) || autoTab(), when,
     nextShort: next ? (({ today: 'Today', tomorrow: 'Tmrw' })[when(next)] || when(next)) + ' ' + disp(next.alarm.time) : 'None on',
@@ -38,3 +38,5 @@ export function goodTime(v) {
   const at = (m) => v.disp(pad2(Math.floor(m / 60) % 24) + ':' + pad2(m % 60)).replace(':00', '');
   return rows.map((r) => r.label + (r.allDay ? (r.now ? ' all day' : ' from ' + at(r.from)) : r.now ? ' until ' + at(r.to) + ' your time' : ' from ' + at(r.from) + ' to ' + at(r.to) + ' your time')).join(', ') + '.';
 }
+// World time depth (rating gap 8): sunrise and sunset there, and a clock change within two weeks. One quiet line per city.
+export const depthOf = (v, c) => { const raw = v.E.cities().find((x) => x.id === c.id) || c, d = CT.depth(raw, v.now, { use24: v.use24, coords: v.coords }); return [d.sunText, d.shiftText].filter(Boolean).join(' \u00b7 '); };

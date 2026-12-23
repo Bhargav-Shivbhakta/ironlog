@@ -183,3 +183,10 @@ IDs are from docs/features/clock.md. "in code" means the action was found in the
 | CLK-113 | Log entries added automatically when an alarm rings, a timer finishes or a focus session e | history entries | automatic |
 | CLK-120 | Schedule reads and writes focus sessions and shows Clock alarms | other apps read Clock data | not checked |
 | CLK-121 | Hub Clock widget, alarm watcher and focus minutes in Insights | Clock widget on the Hub | in code |
+
+## Rating gaps built (2026-12-23, `/home/claude/work/rating/clock.md`)
+- **Gap 5: the morning briefing.** A reminder can "Show my day" after it stops (new field in the reminder form; the wake reminder from tomorrow's first block has it on). The sheet lists the day's first blocks from Schedule and the next reminder, and "Read it out" speaks it on the device (speechSynthesis; nothing is sent). `engines/clock/brief.js`, `E.briefing()`, sheet `brief`. Weather and calendar events are not in it yet.
+- **Gap 7: alarm controls.** Per reminder: "Snoozes" (no limit, 1, 2, 3; the ringing sheet says "2 snoozes left" and drops Snooze at 0; the count starts again after Stop) and "Volume" (full at once, or get louder slowly, the existing ramp). `alarms.js SNOOZE_MAX/canSnooze/snoozeLeftText`. A snooze from the lock screen (push actions) does not check the limit yet.
+- **Gap 8: world clock depth.** Each city in World time (sheet and laptop tab) shows sunrise and sunset in its own time, and a clock change in the next two weeks ("Clocks go forward 1 h on Sun 28 Mar"). `cities.js nextShift/depth`; tests `engines/clock/test/gaps.test.js` (3 zones plus a 30-minute zone and polar day/night).
+Jobs: `clock-l.json` (snooze limit, get louder, world depth), `clock-ring.json` (Stop then the day). The dev page's ring test reminder now has 2 snoozes and "Show my day".
+Parity: no control removed; the reminder form gains three rows.

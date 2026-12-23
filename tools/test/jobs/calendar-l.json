@@ -634,15 +634,18 @@
   ]
  },
  {
-  "name": "L: set an automation to Off (More, Settings, Off)",
-  "taps": 3,
+  "name": "L: set Calendar’s own rule to Off (More, Calendar settings, its own rules, Off)",
+  "taps": 4,
   "daily": false,
   "steps": [
    {
     "click": ".widget[data-type=\"calendar\"] [data-act=\"cal.menu|more|L\"]"
    },
    {
-    "click": ".menu [data-act=\"cal.sheet|settings\"]"
+    "click": ".menu [data-act=\"cal.settings\"]"
+   },
+   {
+    "click": "[data-row=\"own\"] button"
    },
    {
     "click": ".sheet [data-act=\"cal.auto|CAL-02|off\"]"
@@ -650,10 +653,11 @@
    {
     "expect": ".sheet [data-act=\"cal.auto|CAL-02|off\"][aria-checked=\"true\"]"
    }
-  ]
+  ],
+  "once": true
  },
  {
-  "name": "L: turn alerts on (More, Settings, switch)",
+  "name": "L: turn alerts on (More, Calendar settings, switch)",
   "taps": 3,
   "daily": false,
   "steps": [
@@ -661,13 +665,13 @@
     "click": ".widget[data-type=\"calendar\"] [data-act=\"cal.menu|more|L\"]"
    },
    {
-    "click": ".menu [data-act=\"cal.sheet|settings\"]"
+    "click": ".menu [data-act=\"cal.settings\"]"
    },
    {
-    "click": ".sheet [data-chg=\"cal.set|reminders.on\"]"
+    "click": "[data-row=\"alerts\"] input.toggle"
    },
    {
-    "expect": ".sheet [data-chg=\"cal.set|reminders.on\"]:checked"
+    "expect": "[data-row=\"alerts\"] input.toggle:checked"
    }
   ]
  },
@@ -918,6 +922,71 @@
    },
    {
     "expect": "Deleted"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: add an event with a second alert (Add, title, 1 day before, Add)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] [data-act=\"cal.add\"]"
+   },
+   {
+    "type": [
+     ".sheet #f-title",
+     "Flight home"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"cal.f.alert|1440\"]"
+   },
+   {
+    "expect": ".sheet [data-act=\"cal.f.alert|1440\"][aria-checked=\"true\"]"
+   },
+   {
+    "expect": ".sheet [data-act=\"cal.f.alert|10\"][aria-checked=\"true\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"cal.f.save\"]"
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: an event with no alert (Add, title, None, Add)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"calendar\"] [data-act=\"cal.add\"]"
+   },
+   {
+    "type": [
+     ".sheet #f-title",
+     "Quiet walk"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"cal.f.alert|none\"]"
+   },
+   {
+    "expect": ".sheet [data-act=\"cal.f.alert|none\"][aria-checked=\"true\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"cal.f.save\"]"
+   },
+   {
+    "expect": "Added"
    },
    {
     "toast": true

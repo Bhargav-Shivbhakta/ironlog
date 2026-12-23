@@ -12,7 +12,8 @@ export function normalise(f, old = {}) {
   const days = [...new Set((f.days != null ? f.days : old.days || []).map(Number).filter((d) => d >= 0 && d <= 6))].sort((a, b) => a - b);
   const sound = ['own', ...SOUND_IDS].includes(f.sound != null ? f.sound : old.sound) ? (f.sound != null ? f.sound : old.sound) : 'chime';
   const a = { ...old, id: old.id || f.id, time, label: clean(f.label != null ? f.label : old.label, CFG.alarm.labelMax), days, sound, on: f.on != null ? !!f.on : old.on != null ? !!old.on : true };
-  for (const k of ['tz', 'ramp', 'link', 'snooze', 'mission']) if (f[k] !== undefined) { if (f[k] == null || f[k] === false || f[k] === '') delete a[k]; else a[k] = f[k]; }
+  if (f.snoozeMax !== undefined) f = { ...f, snoozeMax: SNOOZE_MAX.includes(+f.snoozeMax) ? +f.snoozeMax : null };
+  for (const k of ['tz', 'ramp', 'link', 'snooze', 'mission', 'snoozeMax', 'brief']) if (f[k] !== undefined) { if (f[k] == null || f[k] === false || f[k] === '') delete a[k]; else a[k] = f[k]; }
   if (a.tz && !/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)+$|^UTC$/.test(a.tz)) delete a.tz;
   return { alarm: a };
 }
@@ -51,5 +52,11 @@ export function relText(diff) { let h = Math.floor(diff / 3600000), m = Math.rou
 export const nextText = (n, now, zone, short = false) => (n ? (short ? '' : 'Alarm ') + whenWord(n.ms, now, zone) + ' ' + n.alarm.time : 'No alarms on');
 export const rowText = (a) => (a.label || 'Alarm') + ' \u00b7 ' + daysText(a.days || []) + (a.skip && a.skip.length ? ' \u00b7 skips ' + a.skip.length : '');
 // turn off a once-alarm after it rang (live: hubTurnOffOneTimeAlarm)
+// Snooze limit (rating gap 7): no limit, or 1, 2 or 3 snoozes; the count starts again when it is stopped or rings fresh the next time
+export const SNOOZE_MAX = [1, 2, 3];
+export const snoozesLeft = (a) => (a && a.snoozeMax ? Math.max(0, a.snoozeMax - (a.snoozes || 0)) : Infinity);
+export const canSnooze = (a) => snoozesLeft(a) > 0;
+export const snoozeLeftText = (a) => { const n = snoozesLeft(a); return n === Infinity ? '' : n === 0 ? 'No snoozes left' : n === 1 ? '1 snooze left' : n + ' snoozes left'; };
+export const clearSnoozes = (a) => { if (!a || !a.snoozes) return a; const w = { ...a }; delete w.snoozes; return w; };
 export const afterRing = (a) => (isOnce(a) ? { ...a, on: false, snoozedUntil: undefined } : { ...a, snoozedUntil: undefined });
 export { presetOf, PRESETS, toMin };

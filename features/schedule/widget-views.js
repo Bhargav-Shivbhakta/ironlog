@@ -35,7 +35,8 @@ export function row(m, x, o = {}) {
   const s = x.state, ev = isEv(x), when = timeText(x.startHM);
   const lead = ev ? `<span class="mk" aria-hidden="true">${ic(x.type === 'travel' ? 'footprints' : x.type === 'source' ? 'link' : 'calendar-days')}</span>` : tk('b.tick|' + ref(x), x.done, (x.done ? 'Untick ' : 'Tick ') + x.title);
   const lk = o.link && ((urlOf(x) && s !== 'past') || (s === 'now' && x.link && x.link.app !== 'url'));
-  return `<div class="wl ${({ done: 'done', now: 'now', missed: 'missed', past: 'past' })[s] || ''}${ev ? ' ev' : ''}${o.fit ? ' fitrow' : ''}${o.lead ? ' fitlead' : ''}${o.keep ? ' keep' : ''}">${lead}<button type="button" class="rowbtn" data-act="s.b.open|${ref(x)}" ><span class="t"><span class="tt">${esc(x.title)}</span>${o.bare ? '' : sub(m, x)}</span><span class="v">${when}</span><span class="sr-only">${ev ? ', event. ' : '. '}Open</span></button>` +
+  const prog = s === 'now' && x.type === 'block' && x.end > x.start ? Math.min(1, Math.max(0, (m.b.now - x.start) / (x.end - x.start))) : null;
+  return `<div class="wl ${({ done: 'done', now: 'now', missed: 'missed', past: 'past' })[s] || ''}${ev ? ' ev' : ''}${o.fit ? ' fitrow' : ''}${o.lead ? ' fitlead' : ''}${o.keep ? ' keep' : ''}${o.edge ? ' nowedge' : ''}${prog != null ? ' prog' : ''}"${prog != null ? ` style="--p:${prog.toFixed(3)}"` : ''}>${lead}<button type="button" class="rowbtn" data-act="s.b.open|${ref(x)}" ><span class="t"><span class="tt">${esc(x.title)}</span>${o.bare ? '' : sub(m, x)}</span><span class="v">${when}</span><span class="sr-only">${ev ? ', event. ' : '. '}Open</span></button>` +
     (lk ? `<button type="button" class="icon-btn lk" data-act="s.b.link|${ref(x)}" aria-label="Open ${esc(linkName(x))}">${ic(urlOf(x) ? 'video' : 'external-link')}</button>` : o.link ? '<span class="lk-sp" aria-hidden="true"></span>' : '') + '</div>';
 }
 export const focusPill = (m) => { const f = m.focus && m.focus(); if (!f) return ''; return `<div class="fpill" role="group" aria-label="Focus session">${ic('timer', 'icon--s')}<span class="ft"><b data-focus-left>${f.left}</b><small>${esc(f.label)}</small></span>${ibtn('f.pause', f.paused ? 'play' : 'pause', f.paused ? 'Resume focus' : 'Pause focus')}${ibtn('f.end', 'x', 'End focus')}</div>`; };
@@ -85,7 +86,9 @@ export function dayList(m, d, n, o) {
   if (n) { const f = its.findIndex((x) => x.end > m.b.now); let i = d === 0 ? Math.max(0, f - 1) : 0; if (i < 0) i = Math.max(0, its.length - n); look = d === 0 && f > 0; its = its.slice(i, i + n); }
   // what must stay on the card however little room there is: the block that is on now and the next two
   let next = 0; const keep = d === 0 && n ? new Set(its.filter((x) => x.state === 'now' || (x.start > m.b.now && !x.done && next++ < 2))) : new Set();
-  return its.map((x, k) => row(m, x, { link: o && o.link, fit: (n && k >= 1) || (look && k === 0) || (o && o.fitAll), lead: look && k === 0, keep: keep.has(x) })).join('');
+  // Today: the time now as a line above the first thing still to come, when nothing is on right now (rating gap 5); a block on now fills up as it goes
+  const edge = d === 0 && !its.some((x) => x.state === 'now') ? its.findIndex((x, k) => k > 0 && x.start >= m.b.now && its[k - 1].start < m.b.now) : -1;
+  return its.map((x, k) => row(m, x, { link: o && o.link, fit: (n && k >= 1) || (look && k === 0) || (o && o.fitAll), lead: look && k === 0, keep: keep.has(x), edge: k === edge })).join('');
 }
 export function wL(m) {
   const v = m.ui.view, body = `<div class="vrow">${viewSeg(m)}</div>${dayHead(m)}${focusPill(m)}`;

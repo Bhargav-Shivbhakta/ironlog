@@ -7,7 +7,23 @@ import * as O from './occasions.js';
 
 export const DEFAULTS = { on: false, defaults: true, showTitle: false, join: true, birthdayAt: '09:00', eveAt: '21:00', days: 7 };
 export const cfg = (s) => ({ ...DEFAULTS, ...(s || {}) });
-export const leadsOf = (it, s) => { if (it.alerts && it.alerts.length) return it.alerts; return cfg(s).defaults ? [DEFAULT_ALERT[it.kind] != null ? DEFAULT_ALERT[it.kind] : DEFAULT_ALERT.event] : []; };
+// noAlert is the form's "None"; an empty list is the standard for the kind (older records keep [] for that)
+export const leadsOf = (it, s) => { if (it.noAlert) return []; if (it.alerts && it.alerts.length) return it.alerts; return cfg(s).defaults ? [DEFAULT_ALERT[it.kind] != null ? DEFAULT_ALERT[it.kind] : DEFAULT_ALERT.event] : []; };
+// The event form's alert choices (several per event): 'default' = the standard for its kind, [] = none, else the chosen leads in minutes
+export const MAX_ALERTS = 5;
+export const alertsOn = (a) => (a === 'default' || a == null ? null : Array.isArray(a) ? a.map(Number) : a === 'none' ? [] : [Number(a)]);
+export const alertList = (a) => { const on = alertsOn(a); return on == null ? null : [...new Set(on.filter((n) => Number.isFinite(n) && n >= 0))].sort((x, y) => x - y); };
+// what the event form saves: Standard (new: the kind's default; edit: an empty list), None (noAlert), or the chosen leads
+export const alertFields = (a, isEdit) => { const l = alertList(a); return l == null ? (isEdit ? { alerts: [], noAlert: false } : {}) : l.length ? { alerts: l, noAlert: false } : { alerts: [], noAlert: true }; };
+export const alertsOfEvent = (e) => (e.noAlert ? [] : e.alerts && e.alerts.length ? e.alerts.slice() : 'default');
+// one tap on a chip: Standard and None replace the choice; a lead adds or removes itself (at most MAX_ALERTS; the last one off means None).
+// From Standard, a lead is added to the standard one (`std`, minutes, or null when standard alerts are off), so a second alert is one tap.
+export function nextAlerts(cur, v, std = null) {
+  if (v === 'default') return 'default'; if (v === 'none') return [];
+  const n = Number(v); if (!Number.isFinite(n)) return cur; const on = alertList(cur) || (std != null && std !== n ? [std] : []);
+  if (on.includes(n)) return on.filter((x) => x !== n);
+  return on.length >= MAX_ALERTS ? on : alertList(on.concat(n));
+}
 const mk = (id, kind, f, tz, ref, extra = {}) => ({ id, kind, date: f.date, time: f.time, tz, ref, ...extra });
 // items: the expanded timed items in the window (own events); occasions: records; -> reminders that should exist
 export function plan(items, occasions, { today, nowMin, tz, settings }) {

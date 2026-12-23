@@ -1,7 +1,7 @@
 // Clock on a laptop, as drawn in design/laptop-pages-a.html (clock-*): Overview, Reminders, Timers, Focus, Stopwatch, World, History. Every control is the
 // widget's own data-act="ck.<name>"; detail, new, settings, map, converter and ringing are the widget's sheets, which sit on the right.
 import { mountPage, ic, esc, btn, ibtn, ring, empty } from '../laptop/shell.js';
-import { viewOf, dur, DAYL, goodTime } from './model.js';
+import { viewOf, dur, DAYL, goodTime, depthOf } from './model.js';
 import { daysText } from '../../engines/clock/time.js';
 import { CFG } from '../../engines/clock/config.js';
 import * as FL from '../../engines/clock/focuslog.js';
@@ -54,7 +54,7 @@ const pages = {
   },
   world(v) {
     const call = goodTime(v);
-    const row = (c) => `<div class="lp-krem"><span class="lp-ci${c.night ? '' : ' a'}">${ic(c.night ? 'moon' : 'sun')}</span><div class="lp-tx"><b class="city">${esc(c.label)}</b><span>${c.rel === 'Here' ? 'Here' : (c.day === 'tomorrow' ? 'Tomorrow' : c.day === 'yesterday' ? 'Yesterday' : 'Today') + ', ' + esc(c.rel)}</span></div><b class="lp-kt" data-live="city:${c.id}">${clockHM(c.text.replace(/^0/, ''))}</b>${c.rel === 'Here' ? '<span style="width:32px"></span>' : ibtn('ck.city.del|' + c.id, 'x', 'Remove ' + c.label)}</div>`;
+    const row = (c) => `<div class="lp-krem"><span class="lp-ci${c.night ? '' : ' a'}">${ic(c.night ? 'moon' : 'sun')}</span><div class="lp-tx"><b class="city">${esc(c.label)}</b><span>${c.rel === 'Here' ? 'Here' : (c.day === 'tomorrow' ? 'Tomorrow' : c.day === 'yesterday' ? 'Yesterday' : 'Today') + ', ' + esc(c.rel)}</span>${depthOf(v, c) ? `<span>${esc(depthOf(v, c))}</span>` : ''}</div><b class="lp-kt" data-live="city:${c.id}">${clockHM(c.text.replace(/^0/, ''))}</b>${c.rel === 'Here' ? '<span style="width:32px"></span>' : ibtn('ck.city.del|' + c.id, 'x', 'Remove ' + c.label)}</div>`;
     return `<div class="lp-cols"><div>${v.cities.map(row).join('') || '<p class="lp-lead">No cities yet.</p>'}</div><div class="lp-stack"><div class="lp-row">${btn('ck.sheet|map', 'World map', 'sec', 'globe')}${btn('ck.sheet|convert', 'Convert a time', 'sec', 'clock')}</div>${call ? `<div class="lp-card"><h2 class="lp-hh">Good time to call</h2><p class="lp-lead">${esc(call)}</p></div>` : ''}</div></div>`;
   },
   history(v, x) {
@@ -81,12 +81,13 @@ export async function mountLaptop(el, { handle, tab }) {
   const page = mountPage(el, { app: 'clock', title: 'Clock', tab: tab || 'overview',
     tabs: [['overview', 'Overview'], ['reminders', 'Reminders'], ['timers', 'Timers'], ['focus', 'Focus'], ['stopwatch', 'Stopwatch'], ['world', 'World'], '|', ['history', 'History']],
     draw: async (t) => {
-      await widget.ensure(); const v = viewOf(E, UI), x = { today: E.C.today(), sleep: null, ...(t === 'history' ? historyData(E) : {}) };
+      await widget.ensure(); if (t === 'world' && !UI.coords) { try { UI.coords = (await import('../../engines/clock/geo-data.js')).TZ_COORDS; } catch { UI.coords = null; } }
+      const v = viewOf(E, UI), x = { today: E.C.today(), sleep: null, ...(t === 'history' ? historyData(E) : {}) };
       v.snooze = E.C.prefs().snooze; v.prefsFocus = { ...v.prefsFocus, rounds: E.C.prefs().focus.rounds, ambient: E.C.prefs().focus.ambient };
       if (t === 'overview') x.sleep = { plan: await E.sleepPlan().catch(() => null) };
       const primary = t === 'timers' ? addBtn('New timer', 'ck.tm.new') : t === 'world' ? addBtn('Add a city', 'ck.sheet|world') : t === 'history' ? btn('ck.goal.export', 'Export CSV', 'sec', 'download') + btn('ck.hist.clear', 'Clear') : t === 'focus' || t === 'stopwatch' ? '' : addBtn('New ' + v.H.noun.toLowerCase(), 'ck.al.new');
       return { body: pages[t](v, x), tools: primary, counts: { reminders: v.byTime.filter((a) => a.on).length, timers: v.timers.length },
-        more: [[['globe', 'World time', 'ck.sheet|world'], ['bed', 'Sleep and wake', 'ck.sheet|sleep'], ['users', 'Focus together', 'ck.sheet|together']], [['chart-column', 'Insights', 'ck.sheet|insights']], [['settings', 'Clock settings', 'ck.sheet|settings']]] };
+        more: [[['globe', 'World time', 'ck.sheet|world'], ['bed', 'Sleep and wake', 'ck.sheet|sleep'], ['users', 'Focus together', 'ck.sheet|together']], [['chart-column', 'Insights', 'ck.sheet|insights']], [['settings', 'Clock settings', 'ck.settings']]] };
     } });
   widget.setHost({ inspect: () => (el.isConnected && page.S.tab === 'reminders' ? page.panel : null), refresh: () => (el.isConnected ? page.draw() : null), live: (set) => el.isConnected && set(el) });
   await page.draw();

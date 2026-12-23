@@ -8,6 +8,8 @@ import * as R from '../../engines/calendar/repeat.js';
 import * as Z from '../../engines/calendar/zones.js';
 import * as Vw from '../../engines/calendar/views.js';
 import { newDraft, draftOf } from './sheets.js';
+import * as M from '../../engines/calendar/model.js';
+import { nextAlerts, alertFields } from '../../engines/calendar/reminders.js';
 
 export const parseClock = (v) => { v = String(v || '').trim().toLowerCase(); const m = v.match(/^(\d{1,2})(?:[:.h ]?(\d{2}))?\s*(am|pm)?$/); if (!m) return null; let h = +m[1]; const mi = +(m[2] || 0); if (m[3] === 'pm' && h < 12) h += 12; if (m[3] === 'am' && h === 12) h = 0; return h > 23 || mi > 59 ? null : h * 60 + mi; };
 export function makeActs(ctx) {
@@ -18,7 +20,7 @@ export function makeActs(ctx) {
   const repeatOf = (d) => { const r = d.rep === 'custom' ? d.rule : R.ruleOf(d.rep); if (!r) return r; const x = { ...r }; delete x.until; const u = d.until && dayFrom(d.until, d.date); if (u) x.until = u; return x; };
   // who the event belongs to: sent for a new one, and for an old one only when it was changed
   const ownerOf = (d) => (!d.id || d.shared !== d.was.shared || d.whose !== d.was.whose ? { shared: d.shared, whose: d.whose } : {});
-  const draftCall = (d, V_) => ({ title: d.title.trim(), date: d.date, endDate: d.endDate || undefined, startTime: d.allDay ? null : hm(parseClock(d.start)), minutes: d.minutes, allDay: d.allDay, place: d.place.trim(), repeat: repeatOf(d), ...ownerOf(d), ...(!d.id || (d.color || '') !== d.was.color ? { color: d.color || null } : {}), ...(d.alerts === 'default' ? {} : { alerts: d.alerts === 'none' ? [] : [Number(d.alerts)] }), kind: d.kind, tz: d.tz || undefined, note: d.note, notes: d.notes, countdown: d.countdown, rotation: d.rotation || null, ...(d.circleId ? { milestone: { circleId: d.circleId }, countdown: true } : d.id ? { milestone: null } : {}) });
+  const draftCall = (d, V_) => ({ title: d.title.trim(), date: d.date, endDate: d.endDate || undefined, startTime: d.allDay ? null : hm(parseClock(d.start)), minutes: d.minutes, allDay: d.allDay, place: d.place.trim(), repeat: repeatOf(d), ...ownerOf(d), ...(!d.id || (d.color || '') !== d.was.color ? { color: d.color || null } : {}), ...alertFields(d.alerts, !!d.id), kind: d.kind, tz: d.tz || undefined, note: d.note, notes: d.notes, countdown: d.countdown, rotation: d.rotation || null, ...(d.circleId ? { milestone: { circleId: d.circleId }, countdown: true } : d.id ? { milestone: null } : {}) });
   const clash = async () => { const S = st(); if (!S || S.type !== 'edit') return; const d = S.draft; if (d.type !== 'event' || d.allDay || parseClock(d.start) == null) { S.clash = null; } else S.clash = await E.clashes({ id: d.id, date: d.date, startTime: hm(parseClock(d.start)), minutes: d.minutes, allDay: false }); const box = ctx.sheetEl() && ctx.sheetEl().querySelector('#f-clash'); if (box) { const { clashBox } = await import('./sheets.js'); box.innerHTML = clashBox(S); } };
   const A = {
     'cal.day': async (v) => { setDay(v); await refresh(nav); }, 'cal.today': async () => { setDay(V().today); await refresh(nav); }, 'cal.jump': async (v) => { setDay(v); ctx.closeSheet(); await refresh(nav); },
@@ -50,6 +52,7 @@ export function makeActs(ctx) {
     'cal.done': async (id) => { const it = V().byRef(id); if (!it) return; const ports = E.__c.ports; const p = it.src === 'task' ? ports.tasks : ports.chores; say(t('Open it in {app} to mark it done.', { app: it.src === 'task' ? 'To-Do' : 'Chores' }), null); void p; ctx.onOpen(it.src === 'task' ? 'todo' : 'chores', it.ref); },
     'cal.progress': async (v) => { const [id, p] = v.split('|'); await run(E.setProgress(id, p || null)); }, 'cal.ready': async (id) => { const r = E.tripKit(id); if (r) { ctx.closeSheet(); await run(E.automations.run('CAL-03', { ref: id }), { quiet: true }); say(t('Packing list ready in Notes'), null); } },
     // ----- the form -----
+    'cal.f.alert': async (v) => { const d = st().draft, rs = V().settings.reminders || {}; d.alerts = nextAlerts(d.alerts, v, rs.defaults === false || d.allDay ? null : M.DEFAULT_ALERT[d.kind || 'event'] ?? M.DEFAULT_ALERT.event); await ctx.redraw(); },
     'cal.f.set': async (v) => { const [k, ...rest] = v.split('|'), val = rest.join('|'), S = st(), d = S.draft; if (k === 'type') { d.type = val; S.err = null; S.preview = null; } else if (k === 'minutes' || k === 'month') d[k] = +val; else if (k === 'color') d.color = val; else { if (k === 'rep') { d.rep = val; d.rule = R.ruleOf(val); } else d[k] = val; } if (k === 'start') S.err = null; await ctx.redraw(); await clash(); },
     'cal.f.in': async (k, el) => { const S = st(); if (!S || !S.draft) return; S.draft[k] = el.value; if (k === 'start') { S.err = null; await clash(); } },
     'cal.f.dur.chg': async (_, el) => { st().draft.minutes = +el.value; await clash(); },

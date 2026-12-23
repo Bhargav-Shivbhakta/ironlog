@@ -294,5 +294,68 @@
     "expect": "Undone"
    }
   ]
+ },
+ {
+  "name": "New reminder that stops after 1 snooze: + Reminder, 1, Save (L)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.al.new\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.al.smax|1\"]"
+   },
+   {
+    "expect": ".sheet [data-act=\"ck.al.smax|1\"][aria-checked=\"true\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.al.save\"]"
+   },
+   {
+    "expect": "Reminder set"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "New reminder that gets louder slowly and shows the day: + Reminder, Get louder slowly, Save (L)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.al.new\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.al.ramp|1\"]"
+   },
+   {
+    "expect": ".sheet [data-act=\"ck.al.ramp|1\"][aria-checked=\"true\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.al.save\"]"
+   },
+   {
+    "expect": "Reminder set"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "World time: sunrise, sunset and clock changes per city (tap the time)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.sheet|world\"]"
+   },
+   {
+    "expect": ".sheet .wdepth"
+   }
+  ]
  }
 ]

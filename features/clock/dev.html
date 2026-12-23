@@ -30,6 +30,7 @@ if (q.get('theme') === 'dark') { document.documentElement.dataset.theme = 'dark'
 if (q.get('text') === 'large') document.documentElement.dataset.textSize = 'large';
 const bus = createBus({ strict: false }), registry = createRegistry(), kv = memoryKv();
 window.__clock = await registerClock({ registry, bus, today: () => day, hhmm: () => time, kv, dev: { long: q.get('long') === '1', big: q.get('big') === '1', empty: q.get('empty') === '1', running: q.get('running') ? q.get('running') !== '0' : list.some((x) => 'WT'.includes(x[1])), speed: +(q.get('speed') || 1), ring: q.get('ring') === '1', seed: q.get('seed') !== '0', tickMs: q.get('tick') ? +q.get('tick') : 1000 } });
+import('../settings/dev-mount.js').then((m) => m.mountDevSettings({ app: 'clock', engine: window.__clock.engine, partner: 'Sam' }));          // Settings › Clock on this page (no shell here)
 if (q.get('h12') === '1') await window.__clock.engine.setPrefs({ hour24: false });   // 12-hour clock, so ui-check covers it
 mountGrid(document.getElementById('app-root'), { layout: list.map(([type, size], i) => ({ id: 'clock-' + i, type, size })), registry });
 </script>

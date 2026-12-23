@@ -4,7 +4,7 @@
 // the lists and hidden set are passed in, not kept in module state or localStorage.
 export const DEFAULTS = [
   { key: 'sleep', label: 'Sleep', color: 'var(--color-graphic)', words: ['=sleep', 'bedtime', 'nap'] },
-  { key: 'free', label: 'Free', color: 'var(--color-graphic)', words: ['free time', 'flexible', 'open time', 'buffer', 'break'] },
+  { key: 'free', label: 'Free', color: 'var(--color-graphic)', words: ['free time', 'flexible', 'open time', 'buffer', '=break', 'coffee break', 'tea break'] },      // "break" alone would also catch "Breakfast"
   { key: 'event', label: 'Events', color: 'var(--app-calendar-graphic)', words: ['appointment', 'dentist', 'doctor', 'haircut', 'concert', 'flight', 'party', 'wedding'] },
   { key: 'training', label: 'Training', color: 'var(--app-training-graphic)', words: ['gym', 'workout', 'work out', 'run', 'running', 'jog', 'lift', 'weights', 'yoga', 'pilates', 'cardio', 'swim', 'cycling', 'bike', 'hiit', 'stretch', 'mobility', 'training', 'walk'] },
   { key: 'meal', label: 'Meals', color: 'var(--app-diet-graphic)', words: ['breakfast', 'lunch', 'dinner', 'brunch', 'snack', 'supper', 'meal', 'eat'] },
@@ -14,6 +14,13 @@ export const DEFAULTS = [
   { key: 'work', label: 'Work', color: 'var(--app-today-graphic)', words: ['work', 'deep work', 'meeting', 'focus', 'email', 'admin', 'project', 'call', 'standup', 'report', 'review'] },
   { key: 'other', label: 'Other', color: 'var(--color-graphic)', words: [] },
 ];
+// One icon per category (rating gap 10), from the kit's sprite; your own categories get "tag" unless they chose one of these
+// (all are in the shell's own sprite in the release build, so a door never fetches the second sprite file just to draw them)
+export const ICONS = { sleep: 'moon', free: 'timer', event: 'calendar-days', training: 'dumbbell', meal: 'cooking-pot', chore: 'spray-can', self: 'sparkles', study: 'notebook-pen', work: 'target', other: 'tag' };
+export const ICON_CHOICES = [...new Set(Object.values(ICONS))];
+// rows that come from another app carry the app's name as their category
+export const APP_ICONS = { chores: 'spray-can', budget: 'receipt', todo: 'list-checks', tasks: 'list-checks', grocery: 'shopping-basket', water: 'droplet', diet: 'cooking-pot', training: 'dumbbell', skin: 'sparkles', calendar: 'calendar-days' };
+export const iconOf = (c) => (c && ICON_CHOICES.includes(c.icon) ? c.icon : (c && (ICONS[c.key] || APP_ICONS[c.key])) || 'tag');
 // the order the chips show in (the first six are the approved widget's)
 export const ORDER = ['work', 'meal', 'training', 'self', 'chore', 'event', 'study', 'sleep', 'free', 'other'];
 

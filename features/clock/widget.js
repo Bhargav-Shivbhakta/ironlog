@@ -13,11 +13,11 @@ import { escapeHTML as esc } from '../../core/widgets/frame.js';
 import { installKeepFocus } from '../keep-focus-apps.js';
 
 // sheets load when first opened (first paint needs only the widget): name -> [file, export]
-const SRC = { clock: ['sheets', 'clock'], world: ['sheets', 'world'], alarm: ['sheets', 'alarm'], convert: ['sheets2', 'convertSheet'], timer: ['sheets', 'timer'], ring: ['sheets', 'ring'], settings: ['sheets2', 'settings'], more: ['sheets2', 'more'], sleep: ['sheets2', 'sleep'], link: ['sheets2', 'link'], goal: ['sheets2', 'goal'], history: ['sheets2', 'history'], insights: ['sheets2', 'insights'], together: ['sheets2', 'together'], map: ['map', 'mapSheet'] };
+const SRC = { brief: ['sheets2', 'brief'], clock: ['sheets', 'clock'], world: ['sheets', 'world'], alarm: ['sheets', 'alarm'], convert: ['sheets2', 'convertSheet'], timer: ['sheets', 'timer'], ring: ['sheets', 'ring'], settings: ['sheets2', 'settings'], more: ['sheets2', 'more'], sleep: ['sheets2', 'sleep'], link: ['sheets2', 'link'], goal: ['sheets2', 'goal'], history: ['sheets2', 'history'], insights: ['sheets2', 'insights'], together: ['sheets2', 'together'], map: ['map', 'mapSheet'] };
 const loaded = {};
 const SHEETS = new Proxy({}, { get: (_, n) => loaded[n] });                  // SHEETS[name] is the function once its file has loaded
 async function loadSheet(n) { if (!loaded[n]) { const [f, fn] = SRC[n]; const m = await import('./' + f + '.js'); loaded[n] = m[fn]; if (f === 'map') { loaded.mapMod = m; } } return loaded[n]; }
-const DETENT = { clock: 'large', world: 'large', alarm: 'large', timer: 'large', ring: 'medium', settings: 'large', more: 'medium', sleep: 'large', link: 'large', goal: 'large', history: 'large', insights: 'large', together: 'medium', map: 'large', convert: 'large' };
+const DETENT = { clock: 'large', world: 'large', alarm: 'large', timer: 'large', ring: 'medium', settings: 'large', more: 'medium', sleep: 'large', link: 'large', goal: 'large', history: 'large', insights: 'large', together: 'medium', map: 'large', convert: 'large', brief: 'medium' };
 // deps: {engine, auto, registry, kv?, audio?, openApp?}
 // sound and automations load on first use (they are not needed to draw the widget)
 function lazyAudio(make) {
@@ -87,6 +87,7 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
     if (n === 'settings') { const au = await getAuto(); D.auto = au ? { rules: au.rules, modes: await au.modes(), props: await au.proposals(), runs: await au.runs() } : null; }
     if (n === 'sleep') D.sleep = { plan: await E.sleepPlan().catch(() => null) };
     if (n === 'link') D.links = await E.focusLinks().catch(() => ({ blocks: [], tasks: [] }));
+    if (n === 'brief') { const v = V(); D.brief = await E.briefing({ dayLong: v.dateL, next: v.next ? { text: v.nextText } : null, use24: v.use24 }).catch(() => null); }
     if (n === 'insights') D.ins = await E.insightCards().catch(() => []);
     if (n === 'map') D.map = await loaded.mapMod.loadMap().catch(() => null);
     if (n === 'alarm') D.own = await E.C.kv.get('clock.ownSound').catch(() => null);

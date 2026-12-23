@@ -31,6 +31,7 @@ if (q.get('look')) document.documentElement.dataset.look = q.get('look');
 const bus = createBus({ strict: false }), registry = createRegistry(), kv = memoryKv();
 const keys = q.get('keys') === '1' ? { ai: true, sync: true, maps: true, weather: true, push: true, invites: true, booking: true } : null;
 const d = await registerCalendar({ registry, bus, today: () => day, nowMin: () => now, kv, dev: { long: q.get('long') === '1', many: q.get('many') === '1', empty: q.get('empty') === '1', keys, offline: q.get('offline') === '1' } });
+import('../settings/dev-mount.js').then((m) => m.mountDevSettings({ app: 'calendar', engine: d.engine, partner: 'Sam' }));          // Settings › Calendar on this page (no shell here)
 window.__calendar = d;
 if (q.get('theme')) document.documentElement.dataset.theme = q.get('theme');
 if (q.get('page')) {

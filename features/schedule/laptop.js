@@ -42,7 +42,7 @@ export async function schedulePage(ctx) {
     const rows = list.map((x) => {
       const isNow = x.state === 'now' && x.type === 'block', done = x.done, links = x.link ? (LINK_LABEL[x.link.app] || x.link.label || '') : '';
       const sub = isNow ? `Until ${hmShow(x.endHM)}, ${dur(x.end - m.b.now)} left` : `${hmShow(x.startHM)} to ${hmShow(x.endHM)}, ${dur(x.end - x.start)}${links ? ', with ' + links : ''}${x.state === 'missed' ? ', not ticked' : ''}`;
-      const main = `<button type="button" class="open" data-act="s.lpsel|${ref(x)}"><span class="tm">${hmShow(x.startHM)}</span><i class="tbar" style="${catStyle(m, x)}"></i><span class="tx"><b>${esc(x.title)}</b><span>${esc(sub)}</span></span></button>`;
+      const main = `<button type="button" class="open" data-act="s.lpsel|${ref(x)}"><span class="tm">${hmShow(x.startHM)}</span><i class="tbar" style="${catStyle(m, x)}"></i><span class="tx"><b>${ic(m.catIcon(x.cat), 'icon--s tic')}${esc(x.title)}</b><span>${esc(sub)}</span></span></button>`;
       if (isNow) return `<div class="tb now">${main}<div class="tbx">${bar((m.b.now - x.start) / Math.max(1, x.end - x.start))}<div class="acts">${b('s.b.focus|' + ref(x), 'Focus', 'pri sm', 'target')}${b('s.b.tick|' + ref(x), 'Mark block done', 'sm')}</div></div></div>`;
       return `<div class="tb${done ? ' done' : ''}${sel && ref(x) === ref(sel) ? ' sel' : ''}">${main}${x.type === 'block' ? tick('s.b.tick|' + ref(x), done, (done ? 'Untick ' : 'Tick ') + x.title) : ''}</div>`;
     }).join('') || '<p class="sub">Nothing planned on this day.</p>';

@@ -6,7 +6,7 @@ import * as CT from './cities.js';
 import * as SL from './sleep.js';
 import * as TG from './together.js';
 import { CFG } from './config.js';
-import { addDays } from '../time/civil.js';
+import { addDays, toZone } from '../time/civil.js';
 import { DEFAULT_MODES } from './rules.js';
 import { BRAND } from '../../core/brand.js';
 
@@ -50,6 +50,10 @@ export function addMore(E, C) {
     const blocks = ext.schedule && ext.schedule.blocks ? await ext.schedule.blocks(date) : [], tasks = ext.todo && ext.todo.openTasks ? await ext.todo.openTasks() : [];
     return { blocks: blocks.filter((b) => !b.done), tasks: tasks.slice(0, 20) };
   };
+  E.briefing = async (o = {}) => {                                    // after a wake reminder: today's first blocks, from Schedule (nothing if it is not there)
+    const B = await import('./brief.js'), date = today(), blocks = ext.schedule && ext.schedule.blocks ? await ext.schedule.blocks(date).catch(() => []) : [];
+    const z = toZone(now(), zone()); return B.morning({ blocks, nowMin: z.hour * 60 + z.minute, dayLong: o.dayLong || '', next: o.next || null, use24: o.use24 !== false });
+  };
   E.sessions = () => s.sessions.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
   E.setGoal = async (g) => { const was = s.doc.focusGoal; await C.saveDoc({ focusGoal: FL.goalOf(g) }); return C.res('Goal saved', async () => C.saveDoc({ focusGoal: was })); };
   // ---- stopwatch
@@ -75,7 +79,7 @@ export function addMore(E, C) {
   E.wakeAlarm = async (date = addDays(today(), 1)) => {               // one alarm for the day after, from its first block (the "Ask me" proposal's Yes)
     const p = await E.sleepPlan(date); if (!p || !p.wake) return { error: 'none', message: 'Tomorrow has no first block yet. Add one in Schedule or pick a time.' };
     const old = s.alarms.find((a) => a.link === 'wake:' + date); if (old) return C.res('Wake reminder is already set for ' + old.time, null);
-    return E.saveAlarm({ time: p.wake, label: 'Wake up', days: [], sound: 'dawn', link: 'wake:' + date, ramp: true });
+    return E.saveAlarm({ time: p.wake, label: 'Wake up', days: [], sound: 'dawn', link: 'wake:' + date, ramp: true, brief: true });
   };
   E.logNight = async (date, o) => { const n = SL.night(date, o); if (!n) return { error: 'hours', message: 'Sleep of 1 to 16 hours, please.' }; const was = s.doc.sleepLog; await C.saveDoc({ sleepLog: SL.mergeNight(was, n) }); await C.log('sleep', date, n.hours + ' h'); return C.res(n.hours + ' h saved', async () => C.saveDoc({ sleepLog: was })); };
   // ---- settings

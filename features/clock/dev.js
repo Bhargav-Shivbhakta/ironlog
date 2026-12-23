@@ -18,6 +18,6 @@ export async function createDevClock({ bus, today, hhmm, kv = null, deps = {}, z
   const autoLoader = async () => (await import('../../engines/clock/rules.js')).createClockAutomations(E, { kv: k, bus });
   await E.load();
   if (seed && !empty) await seedSample(E, { long, big, running });
-  if (ring) { const t = new Date(now() + 2 * 60000); await E.saveAlarm({ time: String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0'), label: 'Ring test', days: [], sound: 'beep' }); }
+  if (ring) { const t = new Date(now() + 2 * 60000); await E.saveAlarm({ time: String(t.getUTCHours()).padStart(2, '0') + ':' + String(t.getUTCMinutes()).padStart(2, '0'), label: 'Ring test', days: [], sound: 'beep', snoozeMax: 2, brief: true }); }      // shows the snooze count and, after Stop, the day (rating gaps 5 and 7)
   return { engine: E, autoLoader, store, now };
 }

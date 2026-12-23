@@ -4,7 +4,8 @@ import { toZone, deviceZone, isZone, addDays, daysBetween } from '../time/civil.
 import { CFG } from './config.js';
 import { fmtHour } from './fmt.js';
 import { tzFriendlyLabel, placeOf } from './geo.js';
-import { elevation } from './sun.js';
+import { elevation, sunTimes } from './sun.js';
+import { DAYN, MONL } from './time.js';
 
 export const COMMON_TZ = [
   { label: 'New York', tz: 'America/New_York' }, { label: 'Los Angeles', tz: 'America/Los_Angeles' }, { label: 'Chicago', tz: 'America/Chicago' }, { label: 'London', tz: 'Europe/London' },
@@ -54,3 +55,27 @@ export function suggestFromEvents(events, cities, home = deviceZone(), zones = a
 // travel mode: the zone to ring alarms in, from a trip that covers the date (trips: [{from, to, tz, city}])
 export const tripZone = (trips, date, home) => { const t = (trips || []).find((x) => x.tz && isZone(x.tz) && x.tz !== home && date >= x.from && date <= x.to); return t || null; };
 export { addDays };
+
+// World clock depth (rating gap 8): sunrise and sunset there, and a clock change coming up there (within `days`).
+const offsetAt = (ms, tz) => wallMin(ms, tz) - Math.floor(ms / 60000);
+// the next moment the zone's offset changes after `now`, or null: {at (ms), minutes (+60 forward, -60 back), date (the day there)}
+export function nextShift(tz, now, days = 14) {
+  const STEP = 6 * 3600000, end = now + days * 86400000; let a = now, o = offsetAt(a, tz);
+  for (let b = a + STEP; b <= end + STEP; a = b, b += STEP) {
+    const ob = offsetAt(b, tz); if (ob === o) continue;
+    let lo = a, hi = b; while (hi - lo > 60000) { const mid = lo + Math.floor((hi - lo) / 2); if (offsetAt(mid, tz) === o) lo = mid; else hi = mid; }
+    if (hi > end) return null;
+    return { at: hi, minutes: ob - o, date: toZone(hi, tz).date };
+  }
+  return null;
+}
+const dayLabel = (key) => { const [y, m, d] = key.split('-').map(Number); return DAYN[new Date(Date.UTC(y, m - 1, d)).getUTCDay()] + ' ' + d + ' ' + MONL[m - 1].slice(0, 3); };
+export function shiftWords(sh) { if (!sh) return ''; const a = Math.abs(sh.minutes), h = a % 60 ? a + ' min' : a / 60 + ' h'; return 'Clocks go ' + (sh.minutes > 0 ? 'forward ' : 'back ') + h + ' on ' + dayLabel(sh.date); }
+// the second line of a World time row: "Sunrise 07:02, sunset 16:30" (or "Sun up all day"), then a clock change if one is near
+export function depth(city, now, { use24 = true, coords = null, days = 14 } = {}) {
+  const place = placeOf(city, coords), out = { sunrise: '', sunset: '', polar: null, shift: nextShift(city.tz, now, days) };
+  if (place) { const st = sunTimes(now, place.lat, place.lon); if (st.polar) out.polar = st.polar; else { out.sunrise = fmtHour(toZone(st.sunrise, city.tz).time, use24); out.sunset = fmtHour(toZone(st.sunset, city.tz).time, use24); } }
+  out.sunText = out.polar === 'day' ? 'Sun up all day' : out.polar === 'night' ? 'No sunrise today' : out.sunrise ? 'Sunrise ' + out.sunrise + ', sunset ' + out.sunset : '';
+  out.shiftText = shiftWords(out.shift);
+  return out;
+}

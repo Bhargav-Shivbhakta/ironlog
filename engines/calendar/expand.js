@@ -34,7 +34,7 @@ export function items(e, from, to, o = {}) {
       const date = addDays(shown.date, i); if (date < from || date > to) continue;
       const t = timed ? toMin(shown.time) : null;
       out.push({ id: e.id + (e.repeat ? '@' + d0 : span ? '@' + date : ''), ref: e.id, occ: d0, src: 'event', kind: e.kind || 'event', title: base.title, date, t, dur: timed ? len : 0, who: whoOf(e, me, partner), place: base.place || '', link: base.url || '',
-        repeat: e.repeat ? describe(e.repeat) : '', alerts: base.alerts || [], shared: e.owner === null || !!e.shared, invitees: e.invitees || [], tz: ez, shownIn: timed && ez && vz && ez !== vz ? vz : null, home: timed && ez ? { date: od, time: ot, tz: ez } : null,
+        repeat: e.repeat ? describe(e.repeat) : '', alerts: base.alerts || [], ...(base.noAlert ? { noAlert: true } : {}), shared: e.owner === null || !!e.shared, invitees: e.invitees || [], tz: ez, shownIn: timed && ez && vz && ez !== vz ? vz : null, home: timed && ez ? { date: od, time: ot, tz: ez } : null,
         color: base.color || null, category: base.category || null, note: base.note || '', notes: base.notes || '', travel: base.travel || null, progress: base.progress || null, countdown: !!e.countdown, milestone: e.milestone || null, source: e.source || null, readOnly: !!(e.source && e.source.readOnly), day: span ? i + 1 : 0, days: span ? span + 1 : 0, allDay: !timed, deleted: !!e.deleted });
     }
   }

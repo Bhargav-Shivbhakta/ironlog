@@ -190,3 +190,9 @@ The `.menu` rules moved into `design/kit/overlays.css`. (`[hidden]{display:none!
 
 ## Also fixed
 `partnerId` and `people` accept a plain value or nothing (test in `engines/calendar/test/engine.test.js`). `parseRepeat` sends `shape:'calendar'` and understands `{none:true}` (test in `units.test.js`).
+
+## Rating gaps built (2026-12-23, `/home/claude/work/rating/calendar.md`)
+- **Gap 7, bug fix: one heading on the laptop page.** On the Hub door's `#calendar` route the shell's landing title showed above the page's own "Calendar" (`laptop.css`).
+- **Gap 7: a clean Month.** Schedule's routine blocks no longer fill every month day by default; Day, Week and List still show them. Show (laptop) has a new switch "Routines in Month" (filter `show.routineMonth`, default off, `engines/calendar/config.js`; `laptop.js monthItems`). The phone List's "more" counts only the day it stops in ("11 more"), or says "See all", never "136 more" (`fit.js`).
+- **Gap 10: several alerts per event.** The form's Alerts chips are now tick boxes: Standard, None, or any of the leads (up to 5). From Standard, one tap adds a second alert to the standard one. "None" now really means none (record field `noAlert`; before, an empty list fell back to the standard alert). Editing an event with two alerts keeps both (before, it saved nothing useful). Engine: `reminders.js nextAlerts/alertFields/alertsOfEvent`; tests `engines/calendar/test/gaps.test.js`; jobs `calendar-l.json` "add an event with a second alert", "an event with no alert".
+Parity: no control removed; the one-choice Alert chips became multi-choice chips with the same choices.

@@ -215,3 +215,10 @@ One row per id in `docs/features/schedule.md`. An action name means the code has
 
 ## Missed blocks on the card (2026-12-22)
 The card is one line (count and Review) and the block on now plus the next two always show; the missed row above them shows only where there is room. Check: `node features/schedule/missed-check.js`.
+
+## Rating gaps built (2026-12-23, `/home/claude/work/rating/schedule.md`)
+- **Gap 13, bug fix: short timeline blocks.** A block under about 28 min drew its name over its time. It is now one line (name, then time) with the resize grip at the right (`sheets2.js` class `short`, `schedule.css`). Job: `schedule-l.json` "timeline shows each block's icon…".
+- **Gap 5, part: the time now on Today's list.** Between two blocks a line (the timeline's own red) sits above the next thing; a block on now gets a bar under it that fills as it goes, beside "Now · 1 h 30 min left" (`widget-views.js dayList/row`). Test: `features/schedule/now-line.test.js`; job `schedule-l.json` "see the block on now…". The timeline as the main Today view is NOT built: it is a layout change for the CEO (mockup PNGs in `/home/claude/work/review/gaps/schedule/`).
+- **Gap 10: an icon per category** on timeline blocks and laptop Today rows (`engines/schedule/categories.js ICONS/APP_ICONS/iconOf`, `m.catIcon`). Your own categories show "tag" (a picker in the category editor is not built). Test: `engines/schedule/test/gaps.test.js`.
+- Found on the way: "Breakfast" was sorted as Free time (the word "break" matched it). Free now has "=break", "coffee break", "tea break".
+Parity: nothing removed; every control in the table above still works (the row and timeline buttons are the same elements with an extra class).

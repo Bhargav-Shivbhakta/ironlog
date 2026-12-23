@@ -12,6 +12,7 @@ import * as M from '../../engines/calendar/model.js';
 import { niceInput } from '../../engines/calendar/fmt.js';
 import { dayFrom } from '../../engines/calendar/dates.js';
 import { addDays } from '../../engines/time/civil.js';
+import { alertsOn, alertsOfEvent } from '../../engines/calendar/reminders.js';
 import { monday, shiftMonth } from '../../engines/calendar/dates.js';
 
 const evOf = (V, it) => (it && it.ref ? V.E.byId(it.ref) : null);
@@ -63,12 +64,15 @@ export function newDraft(V, type = 'event') {
 export function draftOf(V, it) {
   if (it.src === 'reminder') { const o = V.E.state().occasions.find((x) => x.id === it.ref); return o ? { type: 'reminder', id: o.id, name: o.name, title: o.name, date: it.date, wk: monday(it.date), month: o.month, day: String(o.day), circle: o.circle || 'other', categoryId: o.categoryId, remind: o.remind || 'day', year: o.year || null, note: o.note || '', scope: o.scope || 'home' } : null; }
   const e = V.E.byId(it.ref); if (!e) return null; const mins = e.allDay ? 0 : M.minutesOf(e);
-  return { type: 'event', id: e.id, title: e.title, date: e.start.date, endDate: e.allDay && e.end.date > e.start.date ? e.end.date : '', wk: monday(e.start.date), allDay: e.allDay, start: e.start.time ? hm(M.minutesOf ? (+e.start.time.slice(0, 2) * 60 + +e.start.time.slice(3, 5)) : 0) : '9:00', minutes: mins || 60, rep: R.choiceOf(e.repeat && { ...e.repeat, until: undefined }), rule: e.repeat, until: (e.repeat && e.repeat.until) || '', color: M.hexColor(e.color), whose: e.owner && e.owner !== V.me ? 'partner' : 'me', was: { shared: e.owner === null || !!e.shared, whose: e.owner && e.owner !== V.me ? 'partner' : 'me', color: M.hexColor(e.color) }, locked: !!(e.source || e.legacy), alerts: e.alerts && e.alerts.length ? e.alerts : 'none', shared: e.owner === null || !!e.shared, place: e.place || e.url || '', kind: e.kind || 'event', tz: e.start.tz || '', note: e.note || '', notes: e.notes || '', countdown: !!e.countdown, rotation: e.rotation || null, circleId: (e.milestone && e.milestone.circleId) || '' };
+  return { type: 'event', id: e.id, title: e.title, date: e.start.date, endDate: e.allDay && e.end.date > e.start.date ? e.end.date : '', wk: monday(e.start.date), allDay: e.allDay, start: e.start.time ? hm(M.minutesOf ? (+e.start.time.slice(0, 2) * 60 + +e.start.time.slice(3, 5)) : 0) : '9:00', minutes: mins || 60, rep: R.choiceOf(e.repeat && { ...e.repeat, until: undefined }), rule: e.repeat, until: (e.repeat && e.repeat.until) || '', color: M.hexColor(e.color), whose: e.owner && e.owner !== V.me ? 'partner' : 'me', was: { shared: e.owner === null || !!e.shared, whose: e.owner && e.owner !== V.me ? 'partner' : 'me', color: M.hexColor(e.color) }, locked: !!(e.source || e.legacy), alerts: alertsOfEvent(e), shared: e.owner === null || !!e.shared, place: e.place || e.url || '', kind: e.kind || 'event', tz: e.start.tz || '', note: e.note || '', notes: e.notes || '', countdown: !!e.countdown, rotation: e.rotation || null, circleId: (e.milestone && e.milestone.circleId) || '' };
 }
 const field = (id, label, inner, help) => `<div class="f-grp"><label class="f-lab" for="${id}">${esc(label)}</label>${inner}${help ? `<p class="f-help">${esc(help)}</p>` : ''}</div>`;
 const input = (id, key, val, o = {}) => `<div class="input-wrap">${o.icon ? ic(o.icon, 'icon--s lead') : ''}<input class="input" id="${id}" data-f="${key}" data-in="cal.f.in|${key}" autocomplete="off"${o.mode ? ` inputmode="${o.mode}"` : ''}${o.ph ? ` placeholder="${esc(o.ph)}"` : ''} value="${esc(val)}"></div>`;
 const iso = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v || '');
 const shown = (v) => (iso(v) ? niceInput(v) : v || '');
+// Alerts: several at once (rating gap 10). 'default' = the standard for the kind, [] = none, else each chosen lead; a lead chip adds or removes itself.
+const alertChips = (a) => { const on = alertsOn(a), ck = (v, label, sel) => `<button type="button" class="chip" role="checkbox" aria-checked="${!!sel}" data-act="cal.f.alert|${esc(v)}">${esc(label)}</button>`;
+  return `<div class="chips" role="group" aria-label="${esc(t('Alerts'))}">${ck('default', t('Standard for this kind'), !on)}${M.ALERT_CHOICES.map(([v, l]) => ck(v, t(l), v === 'none' ? !!on && !on.length : !!on && on.includes(v))).join('')}</div>`; };
 const fset = (k, v, cur, label) => chip(`cal.f.set|${k}|${esc(v)}`, label, String(cur) === String(v));
 const LENGTHS = [[15, '15 min'], [30, '30 min'], [60, '1 h'], [90, '1\u00bd h'], [120, '2 h']];
 export function edit(V, S) {
@@ -92,7 +96,7 @@ export function edit(V, S) {
     b += sg(t('Repeat'), chips(R.CHOICES.map(([v, l]) => fset('rep', v, d.rep, t(l))).concat(d.rep === 'custom' ? [fset('rep', 'custom', d.rep, d.rule ? R.describe(d.rule) : t('Custom'))] : []), t('Repeat')));
     if (d.rep) b += field('f-until', t('Ends'), input('f-until', 'until', shown(d.until), { icon: 'repeat', ph: t('Never, or a day like 24 Dec') }) + (S.err === 'until' ? `<p class="f-err" role="alert">${esc(t('Type a day like 24 Dec.'))}</p>` : S.err === 'before' ? `<p class="f-err" role="alert">${esc(t('"Repeat until" must be after the first date.'))}</p>` : ''));
     sec('alert');
-    b += sg(t('Alert'), chips([['default', t('Standard for this kind')]].concat(M.ALERT_CHOICES.map(([v, l]) => [v, t(l)])).map(([v, l]) => fset('alerts', v, Array.isArray(d.alerts) ? (d.alerts.length ? d.alerts[0] : 'none') : d.alerts, l)), t('Alert')));
+    b += sg(t('Alerts'), alertChips(d.alerts));
     sec('kind');
     b += sg(t('Kind'), chips(M.KINDS.map((k) => fset('kind', k, d.kind, t(k[0].toUpperCase() + k.slice(1)))), t('Kind')));
     sec('colour');

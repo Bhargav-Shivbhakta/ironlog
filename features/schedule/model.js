@@ -1,5 +1,6 @@
 // The model between the Schedule engine and the widget: loads the week once (days, linked items, free time, cards, automations), answers the
 // widget's questions synchronously, and wraps each action so it returns {msg, undo}. No UI here.
+import { iconOf } from '../../engines/schedule/categories.js';
 import { addDays, weekday } from '../../engines/time/civil.js';
 import { createInsights } from '../../engines/insights/engine.js';
 import { SCHEDULE_DEFS, insightData } from '../../engines/schedule/insights.js';
@@ -47,6 +48,7 @@ export function createModel({ engine: S, today, hhmm, kv, deps = {}, names = {},
   m.hidden = () => new Set(m.b.settings.hidden || []);
   m.catMeta = (k) => { const c = m.b.days[0].cats.find((x) => x.key === k); return c || { key: k, label: k, color: 'var(--color-graphic)' }; };
   m.catColor = (k) => m.catMeta(k).color;
+  m.catIcon = (k) => iconOf(m.catMeta(k));
   m.items = (i, all) => { const d = m.b.days[i], h = m.hidden(); return d.items.filter((x) => x.type !== 'source' || true).filter((x) => all || !h.has(x.cat)).filter((x) => !(i === 0 && m.ui.hidePast && !all && ['done', 'missed', 'past'].includes(x.state))); };
   m.extra = {};
   m.focus = () => { const f = m.b && m.b.fs; return f ? { left: String(Math.floor(f.left / 60)).padStart(2, '0') + ':' + String(f.left % 60).padStart(2, '0'), paused: f.paused, label: f.label } : null; };

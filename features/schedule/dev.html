@@ -31,6 +31,7 @@ if (q.get('look')) document.documentElement.dataset.look = q.get('look');
 if (q.get('text') === 'large') document.documentElement.dataset.textSize = 'large';
 const bus = createBus({ strict: false }), registry = createRegistry(), kv = memoryKv();
 const w = await registerSchedule({ registry, bus, today: () => day, hhmm: () => time, kv, dev: { long: q.get('long') === '1', big: q.get('big') === '1', empty: q.get('empty') === '1', banner: q.get('banner') === '1', travel: q.get('travel') === '1', partner: q.get('partner') !== '0' } });
+import('../settings/dev-mount.js').then((m) => m.mountDevSettings({ app: 'schedule', engine: w.engine, partner: 'Sam' }));          // Settings › Schedule on this page (no shell here)
 window.__schedule = w; window.__training = { model: { state: true } }; // lets tools/test/training-taps.js know the widget is ready
 mountGrid(document.getElementById('app-root'), { layout: [{ id: 'schedule-1', type, size }], registry });
 </script>

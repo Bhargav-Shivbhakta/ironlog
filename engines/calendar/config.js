@@ -6,7 +6,7 @@ export const SWITCH_TEXT = {
   weather: ['Weather on the day'], push: ['Alerts when the app is closed'], invites: ['Invitations by email'], booking: ['Bookable times'], feedlink: ['Private subscribe link'],
 };
 export const DEFAULTS = {
-  calendars: [], filters: { who: 'both', show: { event: true, reminder: true, task: true, chore: true, routine: true, deadline: true, holiday: true, sub: true, busy: false, dim: true }, calendars: {} },
+  calendars: [], filters: { who: 'both', show: { event: true, reminder: true, task: true, chore: true, routine: true, deadline: true, holiday: true, sub: true, busy: false, dim: true, routineMonth: false }, calendars: {} },
   toggles: Object.fromEntries(SWITCHES.map((k) => [k, false])), auto: {}, reminders: { on: false, defaults: true, showTitle: false, join: true }, pauseOnHolidays: false, country: null,
   hiddenKinds: [], accounts: {}, booking: { on: false }, feedlink: { calendars: [], detail: 'busy' }, window: { from: '08:00', to: '21:00' }, cities: [], rotations: [], personalDays: [], view: { phone: 'list', laptop: 'week' }, weather: { place: null }, consents: {},
 };

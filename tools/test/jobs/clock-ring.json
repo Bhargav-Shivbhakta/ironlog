@@ -33,5 +33,27 @@
     "toast": true
    }
   ]
+ },
+ {
+  "name": "Ringing reminder: Stop, then see the day's first blocks",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "expect": ".sheet [data-act=\"ck.ring.stop\"]"
+   },
+   {
+    "expect": "2 snoozes left"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.ring.stop\"]"
+   },
+   {
+    "expect": ".sheet [data-act=\"ck.sheet.close\"]"
+   },
+   {
+    "expect": ".sheet .rows .wl, .sheet .empty-line"
+   }
+  ]
  }
 ]

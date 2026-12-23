@@ -1,7 +1,7 @@
 /* The Calendar laptop page (design/laptop-pages-a.html, calendar-*). Kit tokens only, so both themes and all looks follow. */
 .door-screen[data-app="calendar"]{container-type:inline-size;min-width:0;width:100%;grid-column:1/-1}
 .wgrid-wrap[data-app-page="calendar"] .wgrid{display:block}
-[data-app-door="calendar"] .lt{display:none}
+[data-app-door="calendar"] .lt,.content>.lt:has(+ .wgrid-wrap[data-app-page="calendar"] .door-screen.cl){display:none}   /* the page has its own heading (also on the Hub door's #calendar route) */
 .cl{--p1:var(--color-person-1);--p2:var(--color-person-2);--hol:var(--color-ink-3);--bday:var(--color-warning);color:var(--color-ink);font-size:var(--type-subhead-size);line-height:1.35;min-width:0}
 .door-screen[data-app="calendar"]{padding-bottom:var(--space-6)}
 .cl h1,.cl h2,.cl p{margin:0}
