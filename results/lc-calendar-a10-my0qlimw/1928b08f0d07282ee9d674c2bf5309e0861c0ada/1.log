@@ -1,0 +1,31 @@
+$ node tools/test/launch/a10-speed.js calendar
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| calendar | 618 | 241 | 117 | 69 | 1.27 | 0.22 | 0.34 | - | - | 1.31 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| calendar | 639 | 249 | 117 | 71 | 1.26 | 0.20 | 0.38 | - | - | 1.33 | 1 / 56 | 1 / 56 | 0 | 0 | BYTES LONGTASK |
+
+Worst frames, calendar phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  181 330ms  
+  1235 169ms  24 import.then  chunk-KCZWGGYJ.js -1
+
+Worst frames, calendar laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  176 331ms  
+  1245 100ms  26 import.then  chunk-KCZWGGYJ.js -1
+PASS calendar phone: ready cold 1.27 s, warm 0.22 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 117 KB gz by ready
+FAIL calendar laptop: ready cold 1.26 s, warm 0.20 s; long tasks cold 1 (worst 56 ms), warm 1 (worst 56 ms); 117 KB gz by ready | long task on a cold open 56 ms (1); long task on a warm open 56 ms (1)
+1 FAILED
+calendar phone cold ready 1.27 warm 0.22
+calendar laptop cold ready 1.26 warm 0.20
+
+
