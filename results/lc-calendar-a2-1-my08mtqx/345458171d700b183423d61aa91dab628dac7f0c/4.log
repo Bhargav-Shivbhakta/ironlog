@@ -1,0 +1,9 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/calendar-tall.json --page "features/calendar/dev.html?widgets=calendar:T" --widths 1440
+PASS precision 1440 | daily  0 taps | Tall: see today's next things (no tap)
+PASS precision 1440 | daily  1 tap  | Tall: pick a day in the month
+PASS precision 1440 | daily  1 tap  | Tall: next month (arrow)
+PASS precision 1440 | weekly 2 taps | Tall: add an event (More, Find)
+PASS precision 1440 | daily  1 tap  | Tall: open an event from Coming up (tap)
+calendar-tall.json: 5 job runs, 5 passed, 0 failed; 5 jobs (4 daily, max 1 taps; 1 weekly, max 2 taps)
+
+
