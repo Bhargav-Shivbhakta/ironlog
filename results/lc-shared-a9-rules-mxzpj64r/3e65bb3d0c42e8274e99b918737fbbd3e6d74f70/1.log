@@ -1,0 +1,129 @@
+$ cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub "node --test --test-concurrency=1 *.test.js"
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: firestore, storage
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Storage Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  storage:[22m[39m downloading cloud-storage-rules-runtime-v1.1.3.jar...
+[36m[1mi [22m[39m Running script: [1mnode --test --test-concurrency=1 *.test.js[22m
+TAP version 13
+# Subtest: anyone may get the two public documents, signed in or not
+ok 1 - anyone may get the two public documents, signed in or not
+  ---
+  duration_ms: 2645.11468
+  type: 'test'
+  ...
+# [2026-12-23T05:45:52.830Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef621c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# [2026-12-23T05:45:52.848Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef621d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L594
+# [2026-12-23T05:45:52.858Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef621e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L594
+# [2026-12-23T05:45:52.868Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef621f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# [2026-12-23T05:45:52.875Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6220 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L594
+# [2026-12-23T05:45:52.882Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6221 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L594
+# [2026-12-23T05:45:52.891Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6222 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# [2026-12-23T05:45:52.939Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6224 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# [2026-12-23T05:45:52.949Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6225 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L594
+# [2026-12-23T05:45:52.955Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6226 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L594
+# [2026-12-23T05:45:52.962Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6227 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# [2026-12-23T05:45:52.969Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6228 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L594
+# [2026-12-23T05:45:52.977Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6229 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L594
+# [2026-12-23T05:45:52.985Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef622a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# [2026-12-23T05:45:53.020Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef622c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# [2026-12-23T05:45:53.026Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef622d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L594
+# [2026-12-23T05:45:53.032Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef622e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L594
+# [2026-12-23T05:45:53.040Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef622f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# [2026-12-23T05:45:53.046Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6230 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L594
+# [2026-12-23T05:45:53.051Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6231 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L594
+# [2026-12-23T05:45:53.058Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6232 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# Subtest: nobody writes, deletes or lists them from a client, admin included; no other site document is readable
+ok 2 - nobody writes, deletes or lists them from a client, admin included; no other site document is readable
+  ---
+  duration_ms: 450.107879
+  type: 'test'
+  ...
+# [2026-12-23T05:45:53.225Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6236 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.230Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6237 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.249Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6239 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.254Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef623a error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.275Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef623c error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.281Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef623d error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.301Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef623f error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.306Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6240 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.330Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6242 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.335Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6243 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.354Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6245 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.359Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6246 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.387Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6248 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.393Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6249 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.419Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef624b error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.423Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef624c error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.443Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef624e error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.448Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef624f error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:45:53.480Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6251 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# Subtest: history, admin log, config, ops and server records: no client access, admin included (the log is append-only by the server)
+ok 3 - history, admin log, config, ops and server records: no client access, admin included (the log is append-only by the server)
+  ---
+  duration_ms: 411.598355
+  type: 'test'
+  ...
+# [2026-12-23T05:45:54.088Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6266 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:45:54.103Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6267 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:45:54.808Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6268 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:45:55.589Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6269 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:45:57.834Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef626a error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:46:01.837Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef626b error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:46:04.719Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef626c error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:46:13.395Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef626d error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:46:20.822Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef626e error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:46:32.544Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef626f error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:46:50.754Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6270 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:47:24.530Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6271 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:48:19.562Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6272 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:49:26.155Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6273 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:50:11.782Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6274 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:50:49.132Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6275 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:51:33.423Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6276 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:52:38.370Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6277 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:53:16.354Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6278 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:54:23.245Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6279 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:55:23.256Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef627a error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:56:24.018Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef627b error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:57:44.774Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef627c error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:58:43.144Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef627d error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:59:50.186Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef627e error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T06:01:11.811Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef627f error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T06:02:36.409Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6280 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T06:03:31.022Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6281 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T06:04:49.875Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6282 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T06:05:42.252Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6283 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T06:06:15.221Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6284 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T06:07:21.684Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6285 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T06:08:48.130Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6286 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T06:09:46.405Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x25ef6287 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+
+
+
+ERROR spawnSync bash ETIMEDOUT
