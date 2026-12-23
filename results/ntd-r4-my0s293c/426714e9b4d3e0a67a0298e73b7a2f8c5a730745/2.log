@@ -1,0 +1,32 @@
+$ node features/notes/test/dark-check.js
+PASS light 390: the page is in light
+PASS light 390: note with heading, checklist and table readable (17 texts)
+PASS light 390: History earlier text readable (9 texts)
+PASS light 390: reminder time field readable (12 texts)
+PASS light 390: Folders sheet readable (16 texts)
+PASS light 390: smart folder form readable (10 texts)
+PASS light 390: no JS errors
+PASS light 1440: the page is in light
+PASS light 1440: note with heading, checklist and table readable (18 texts)
+PASS light 1440: History earlier text readable (10 texts)
+PASS light 1440: reminder time field readable (12 texts)
+PASS light 1440: Folders sheet readable (16 texts)
+PASS light 1440: smart folder form readable (10 texts)
+PASS light 1440: no JS errors
+PASS dark 390: the page is in dark
+PASS dark 390: note with heading, checklist and table readable (17 texts)
+PASS dark 390: History earlier text readable (9 texts)
+PASS dark 390: reminder time field readable (12 texts)
+PASS dark 390: Folders sheet readable (16 texts)
+PASS dark 390: smart folder form readable (10 texts)
+PASS dark 390: no JS errors
+PASS dark 1440: the page is in dark
+PASS dark 1440: note with heading, checklist and table readable (18 texts)
+PASS dark 1440: History earlier text readable (10 texts)
+PASS dark 1440: reminder time field readable (12 texts)
+PASS dark 1440: Folders sheet readable (16 texts)
+PASS dark 1440: smart folder form readable (10 texts)
+PASS dark 1440: no JS errors
+ALL PASS
+
+
