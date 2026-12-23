@@ -1,0 +1,30 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/today-new.json --page "app/index.html" --widths 390,1440
+PASS precision 390 | weekly 3 taps | add a widget: Edit, Add, plus (3 taps), toast with Undo
+PASS precision 390 | weekly 5 taps | add a widget at another size: the preview does not cover its button
+PASS precision 390 | weekly 2 taps | remove a widget, toast with Undo, Undo
+PASS precision 390 | weekly 3 taps | resize a widget from its sheet
+FAIL precision 390 | daily  0 taps | quick add a shopping line: Add, type, Add | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | quick add a task | locator.click: Timeout 3000ms exceeded.
+PASS precision 390 | weekly 3 taps | Apps: open Training, back to Today
+FAIL precision 390 | weekly 1 tap  | search finds what is inside an app (milk) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | weekly 1 tap  | search finds an app by name | locator.waitFor: Timeout 2500ms exceeded.
+PASS precision 390 | weekly 1 tap  | banner options from Today
+PASS precision 390 | weekly 2 taps | banner replay
+PASS precision 390 | weekly 1 tap  | weather sheet from Today
+FAIL precision 390 | weekly 0 taps | settings: Banner row opens the banner options | locator.click: Timeout 3000ms exceeded.
+PASS precision 1440 | weekly 3 taps | add a widget: Edit, Add, plus (3 taps), toast with Undo
+PASS precision 1440 | weekly 5 taps | add a widget at another size: the preview does not cover its button
+PASS precision 1440 | weekly 2 taps | remove a widget, toast with Undo, Undo
+PASS precision 1440 | weekly 3 taps | resize a widget from its sheet
+FAIL precision 1440 | daily  0 taps | quick add a shopping line: Add, type, Add | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | daily  0 taps | quick add a task | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | Apps: open Training, back to Today | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | search finds what is inside an app (milk) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | search finds an app by name | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | banner options from Today | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | banner replay | locator.click: Timeout 3000ms exceeded.
+PASS precision 1440 | weekly 1 tap  | weather sheet from Today
+FAIL precision 1440 | weekly 0 taps | settings: Banner row opens the banner options | locator.click: Timeout 3000ms exceeded.
+today-new.json: 26 job runs, 13 passed, 13 failed; 13 jobs (2 daily, max 2 taps; 11 weekly, max 3 taps)
+
+

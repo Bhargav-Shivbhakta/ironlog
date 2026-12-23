@@ -1,0 +1,17 @@
+request: lc-today-a2-1-mxzpixjc by builder
+FAIL 160s #1 V=1 node tools/test/training-taps.js tools/test/jobs/today-new.json --page "app/index.html" --widths 390,1440
+    FAIL precision 390 | daily  0 taps | quick add a shopping line: Add, type, Add | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | quick add a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | search finds what is inside an app (milk) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | search finds an app by name | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 0 taps | settings: Banner row opens the banner options | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | quick add a shopping line: Add, type, Add | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | quick add a task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Apps: open Training, back to Today | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | search finds what is inside an app (milk) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | search finds an app by name | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | banner options from Today | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | banner replay | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | settings: Banner row opens the banner options | locator.click: Timeout 3000ms exceeded.
+PASS 38s #2 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-round.json --page "app/index.html" --widths 390,1440
+PASS 75s #3 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings.json --page "app/index.html" --widths 390,1440
