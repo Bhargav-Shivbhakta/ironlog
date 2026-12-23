@@ -1,0 +1,7 @@
+$ node tools/test/launch/a17-tokens.js schedule --verbose
+info schedule: 454 kit tokens; 54 files scanned
+  1	features/schedule/parity-check.js
+  features/schedule/parity-check.js:21 colour: fill: #add-title=Parity free
+FAIL schedule: hand-written design values 1 {"colour":1}
+
+
