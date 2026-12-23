@@ -4,7 +4,7 @@
 import { groceryBody, headTools, todayLine } from './widget-views.js';
 import { cookBody } from './cook-views.js';
 import { fit } from './fit.js';
-import { setCurrency } from './html.js';
+import { setCurrency, regionSymbol } from './html.js';
 import { savePeek } from './peek.js';
 import { viewOf } from './pages.js';
 
@@ -13,7 +13,7 @@ export function installGrocery(opts) {
   const { model: m, cook, registry, look = () => document.documentElement.dataset.look || 'precision', uid = null } = opts;
   let C = null, loaded = false, cooked = false, ctl = null, off = false;
   const keep = (type, size, body) => { try { const u = typeof uid === 'function' ? uid() : uid; savePeek(type, u, size, look(), body); } catch { /* no cache */ } return body; };
-  const ensure = async () => { if (loaded) return; await m.load(); setCurrency(m.D.s.currency); loaded = true; };   // Grocery draws without waiting for Diet
+  const ensure = async () => { if (loaded) return; await m.load(); setCurrency(regionSymbol()); loaded = true; };   // Grocery draws without waiting for Diet
   const ensureCook = async () => { await ensure(); if (cooked || !cook) return; C = await cook.model(); cooked = true; };
   const wake = () => (ctl = ctl || import('./controller.js').then((x) => x.installController(opts)));
   registry.register({ type: 'grocery', app: 'grocery', title: 'Grocery', icon: 'shopping-basket',

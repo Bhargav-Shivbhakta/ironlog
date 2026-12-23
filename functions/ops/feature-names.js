@@ -11,7 +11,7 @@ const FEATURES = Object.freeze([
   'open.chores-history', 'open.chores-link', 'open.chores-backup', 'open.chores-points', 'open.chores-season', 'open.chores-weather',
   'open.chores-helpers', 'open.chores-services', 'open.grocery-list', 'open.grocery-shop', 'open.grocery-meals', 'open.grocery-staples',
   'open.grocery-pantry', 'open.grocery-cook', 'open.grocery-family', 'open.grocery-automations', 'open.grocery-add', 'open.grocery-send',
-  'open.grocery-finish', 'open.grocery-prices', 'open.grocery-history', 'open.grocery-insights', 'open.grocery-settings', 'open.grocery-products',
+  'open.grocery-finish', 'open.grocery-prices', 'open.grocery-history', 'open.grocery-insights', 'open.grocery-settings', 'open.grocery-gsettings', 'open.grocery-products',
   'open.grocery-stores', 'open.grocery-more', 'open.todo-search', 'open.todo-board', 'open.todo-insights', 'open.todo-settings', 'open.todo-filters',
   'open.todo-templates', 'open.todo-exchange', 'open.todo-share', 'open.todo-bin', 'open.todo-capture',
 ]);

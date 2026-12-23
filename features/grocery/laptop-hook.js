@@ -2,7 +2,7 @@
 // This file is the only part on the first load: it claims the page views (pages.js setTaker) and the #grocery-<name> routes; laptop.js loads when one is opened.
 import { setTaker, PAGE_VIEWS } from './pages.js';
 
-export const LAP_PAGES = ['list', 'shop', 'meals', 'staples', 'pantry', 'cook', 'family', 'automations', 'add', 'send', 'finish', 'prices', 'history', 'insights', 'settings', 'products', 'stores', 'more'];
+export const LAP_PAGES = ['list', 'shop', 'meals', 'staples', 'pantry', 'cook', 'family', 'automations', 'add', 'send', 'finish', 'prices', 'history', 'insights', 'settings', 'gsettings', 'products', 'stores', 'more'];
 // a phone sheet that is part of a desktop page: [page, the part of it to open]
 const PART = { smart: ['meals'], lunch: ['meals'], cycle: ['staples', 'cycle'], useup: ['pantry'], cappaste: ['add', 'cappaste'], capcheck: ['add', 'capcheck'], onway: ['family'] };
 const nameOf = (route) => { const x = /^grocery-([a-z]+)$/.exec(String((route && route.name) || '').replace(/^#?\/?/, '').split('?')[0]); return x && LAP_PAGES.includes(x[1]) ? x[1] : null; };

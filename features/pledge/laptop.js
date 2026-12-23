@@ -46,6 +46,7 @@ function detail(m, r, extra) {
     sec('Partner', partner + sw('p.cfg|shareTitles', 'Show pledge names to my partners', !!extra.shareTitles) + go('users', 'Cheers and people', '', 'p.sheet|squad')) + '</div></div>';
 }
 const pages = {
+  settings: () => '<div data-sv-tab="pledge"></div>',          // Settings › Pledge, drawn in the tab (features/settings/page.js mountTab)
   today(m) {
     if (!m.active().length) return first(m);
     const d = m.due(), k = m.kept(), rows = m.order(), o = m.engine.offers();
@@ -95,7 +96,7 @@ const pages = {
 
 export async function mountLaptop(el, { handle, tab }) {
   const { widget, model: m } = handle, U = { show: 'active', sel: null, detail: null, back: 1, cfg: {} };
-  const page = mountPage(el, { app: 'pledge', title: 'Pledge', tab: tab || 'today', seg: true, onTab: () => { U.detail = null; }, tabs: [['today', 'Today'], ['pledges', 'Pledges'], ['recap', 'Recap'], ['partner', 'Partner']],
+  const page = mountPage(el, { app: 'pledge', title: 'Pledge', tab: tab || 'today', seg: true, onTab: () => { U.detail = null; }, tabs: [['today', 'Today'], ['pledges', 'Pledges'], ['recap', 'Recap'], ['partner', 'Partner'], ['settings', ic('settings') + '<span class="sr-only">Settings</span>']],     // the gear: Pledge settings (Settings v2)
     draw: async (t) => {
       if (!m.b) await m.load();
       U.cfg = await m.engine.settings();
@@ -105,7 +106,7 @@ export async function mountLaptop(el, { handle, tab }) {
       const weeks = rec ? `<button type="button" class="lp-ib" data-lpweek="1" aria-label="Earlier week">${ic('chevron-left')}</button><b class="lp-week">${esc(d(rec.week.from))} to ${esc(d(rec.week.to))}</b><button type="button" class="lp-ib" data-lpweek="-1" aria-label="Later week"${U.back <= 0 ? ' disabled' : ''}>${ic('chevron-right')}</button>${btn('p.card.week|' + rec.week.from, 'Share card', 'sec', 'share-2')}` : '';
       const inDetail = t === 'pledges' && U.detail && m.row(U.detail);
       return { body: pages[t](m, U), bare: !!inDetail, tools: inDetail ? '' : rec ? weeks : seg + (t === 'partner' ? btn('p.sheet|squad', 'People', 'sec', 'users') + btn('p.sheet|invite', 'Invite', 'pri', 'plus') : btn('p.new', 'New pledge', 'pri', 'plus')),
-        more: [[['list-checks', 'All pledges', 'p.sheet|all'], ['trophy', 'Level and programmes', 'p.sheet|progress'], ['link', 'Outside sources', 'p.sheet|sources']], [['zap', 'Automations', 'p.sheet|auto'], ['history', 'Recently deleted', 'p.sheet|bin'], ['download', 'Save and restore', 'p.sheet|backup']], [['settings', 'Pledge settings', 'p.sheet|app']]] };
+        more: [[['list-checks', 'All pledges', 'p.sheet|all'], ['trophy', 'Level and programmes', 'p.sheet|progress'], ['link', 'Outside sources', 'p.sheet|sources']], [['zap', 'Automations', 'p.sheet|auto'], ['history', 'Recently deleted', 'p.sheet|bin'], ['download', 'Save and restore', 'p.sheet|backup']]] };
     } });
   el.addEventListener('click', (e) => { const s = e.target.closest('[data-lpsel]'), w = e.target.closest('[data-lpshow]'); if (s) { U.sel = s.dataset.lpsel; page.draw(); } else if (w) { U.show = w.dataset.lpshow; page.draw(); } });
   el.addEventListener('click', (e) => { const d = e.target.closest('[data-lpdetail]'), w = e.target.closest('[data-lpweek]');

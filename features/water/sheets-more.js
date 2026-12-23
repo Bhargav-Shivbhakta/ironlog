@@ -35,15 +35,13 @@ export function year(v, D) {
   return { t: String(y.year), sub: 'So far', b: y.logged ? `<div class="stats3"><div><b>${litres(y.ml)} L</b><span>in all</span></div><div><b>${y.hit} / ${y.logged}</b><span>days at goal</span></div><div><b>${y.best}</b><span>best streak</span></div></div>` +
     `<p class="wsec">Drinks</p><ul class="list" role="list">${y.drinks.map((d) => `<li><div class="row"><span class="row-text"><span class="row-title">${esc(d.name)}</span></span><span class="row-trail">${big(v, d.vol)}</span></div></li>`).join('')}</ul>` : '<p class="wsub">No drinks logged yet</p>' };
 }
-// Water settings: own drinks, caffeine limit, weekly target, and the person's data
+// Your drinks and the person's data (the caffeine limit and the days a week are rows of Settings › Water)
 export function moreSettings(v, D) {
   const w = v.w, own = w.drinks || [], n = D.own || {};
   const field = (k, label, val, mode = 'numeric') => `<div class="frow"><label class="lab" for="wt-o-${k}">${label}</label><input class="input" id="wt-o-${k}" data-bind="own.${k}" inputmode="${mode}" autocomplete="off" value="${esc(val ?? '')}"></div>`;
   return `<div class="frow"><span class="lab">Your drinks</span></div>` + (own.length ? `<ul class="list" role="list">${own.map((d) => `<li><div class="row"><span class="row-text"><span class="row-title">${esc(d.name)}</span><span class="row-sub">${[big(v, d.ml), `counts ${d.pct}%`, about(d)].filter(Boolean).join(' · ')}</span></span>${ibtn('wt.drm|' + esc(d.id), 'trash-2', 'Remove ' + d.name)}</div></li>`).join('')}</ul>` : '') +
     field('name', 'Name of a new drink', n.name, 'text') + field('ml', 'Usual size, ml', n.ml ?? 250) + field('pct', 'Counts as water, %', n.pct ?? 100) + field('caf', 'Caffeine mg in 100 ml', n.caf ?? 0) +
     `<div class="wrow2">${btn('wt.dnew', 'Add drink', 'btn--secondary', 'plus')}</div>` +
-    `<ul class="list" role="list"><li><label class="row"><span class="row-text"><span class="row-title">Caffeine limit, mg (0 is off)</span></span><input class="input timein" style="max-width:96px" inputmode="numeric" data-bind="set.cafLimit" value="${w.cafLimit || 0}" aria-label="Caffeine limit in mg, 0 is off"></label></li>` +
-    `<li><label class="row"><span class="row-text"><span class="row-title">Days a week to aim for</span></span><input class="input timein" style="max-width:96px" inputmode="numeric" data-bind="set.challengeDays" value="${w.challengeDays}" aria-label="Days a week at goal, 1 to 7"></label></li></ul>` +
     `<div class="frow"><span class="lab">Your data</span></div><div class="wrow2">${btn('wt.export', 'Backup', 'btn--secondary', 'download', 'Save a backup file')}${btn('wt.csv', 'Spreadsheet', 'btn--secondary', 'download', 'Export drinks as a spreadsheet')}` +
     `<label class="btn btn--s btn--secondary" for="wt-imp">${ic('upload', 'icon--s')}Restore</label><input id="wt-imp" class="sr-only" type="file" accept="application/json,.json" data-bind="imp" aria-label="Restore from a backup file"></div>`;
 }

@@ -107,13 +107,16 @@ test('When you drink: the busiest hour of the last 7 days', async () => {
   const c = SH.pattern(view(water), { pattern: water.pattern() });
   assert.match(c.b, /Busiest around 8:00/); assert.equal((c.b.match(/<i /g) || []).length, RULES.hourTo - RULES.hourFrom + 1);
 });
-test('settings: names only until the info button is tapped, never "Turned off in Water settings", all five switches and Reset', async () => {
+test('Your drinks and buttons: what you type or make; every choice is a row of Settings › Water (one home each, A16)', async () => {
   const { water } = setup(); await water.load(); await water.applyWeather(); await water.importHealth();
   const c = SH.settings(view(water), { info: null });
   assert.ok(!/row-sub|Turned off|24-hour time|Saved as/.test(c.b + c.sub));
-  for (const k of ['showPlan', 'showChart', 'showPattern', 'showStreak', 'anim', 'notif']) assert.ok(c.b.includes('wt.set|' + k), k);
-  assert.ok(c.b.includes('wt.reset') && c.b.includes('data-bind="set.goal"') && c.b.includes('data-bind="set.snooze"') && c.b.includes('data-bind="set.every"'));
-  assert.match(SH.settings(view(water), { info: 'match' }).b, /closest in time/);
+  for (const k of ['showPlan', 'showChart', 'showPattern', 'showStreak', 'anim', 'notif', 'rem', 'repeat', 'match']) assert.ok(!c.b.includes('wt.set|' + k), k + ' lives in Settings › Water');
+  assert.ok(!c.b.includes('wt.reset') && !c.b.includes('data-bind="set.goal"') && !c.b.includes('wt.unit'));
+  assert.ok(c.b.includes('data-bind="set.ncup"') && c.b.includes('wt.dnew') && c.b.includes('#settings?p=app%3Awater'));
+  const { SETTINGS } = await import('./settings.js'), ids = [...SETTINGS.notifications, ...SETTINGS.groups.flatMap((g) => g.rows), ...SETTINGS.automations].map((r) => r.owner).filter(Boolean);
+  for (const k of ['showPlan', 'showChart', 'showPattern', 'showStreak', 'anim', 'notif', 'rem', 'repeat', 'match', 'goal', 'snooze', 'every', 'start', 'end', 'cafLimit', 'challengeDays', 'weatherGoal', 'healthImport', 'auto.follow', 'auto.replan', 'auto.goal']) assert.ok(ids.includes('water.' + k), k);
+  assert.match(SH.settings(view(water), { info: 'third' }).b, /Size 0 hides it/);
 });
 test('insight cards show friendly dates, never 2026-12-07', () => {
   assert.equal(friendly('Week of 2026-12-07'), 'Week of Mon 7 Dec');

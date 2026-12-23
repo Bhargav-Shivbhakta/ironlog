@@ -21,6 +21,8 @@ import { addDays } from '../../engines/time/civil.js';
 import { fmt, clock, hhmm, toUnit, fromUnit, RULES } from '../../engines/water/index.js';
 import { secondTap } from '../tap-once.js';
 import { timeText } from '../../core/ui/time-text.js';
+import { unit as regionUnit } from '../../core/region/region.js';
+import { openSettings } from '../settings/go.js';
 // the actions a double tap must not repeat
 const ONCE = /^(add|dadd|plan|ptick|duntick|ptnow|clog|llog|addplan|rm|lsip|skip|dskip|undo|dundo|accept)$/;
 
@@ -38,6 +40,15 @@ export function installWater({ store = null, friends = null, bus = null, engine,
   if (bus && bus.on) bus.on('water.logged', tellGroups);
   const autos = async () => { for (const a of await engine.evaluate()) UI.notice = a.text; };      // shown as a line in the widget with one Undo, not a toast over the buttons
   const V = () => viewOf(engine, UI);
+  // view only (features/view-only.js marks <html data-readonly-apps>): the engine writes nothing, whatever asks it (A9)
+  if (engine.guardWrites && typeof document !== 'undefined') engine.guardWrites(() => !(document.documentElement.dataset.readonlyApps || '').split(',').includes('water'));
+  // the unit has one home, Language and region (Drinks): a change there is followed here (Settings v2). The old Water value was copied there once (region-store copyOld).
+  const drinkUnit = (r) => (regionUnit('drink', r) === 'fl oz' ? 'oz' : 'ml');
+  if (typeof addEventListener === 'function') {
+    let lastDrink = drinkUnit();          // only a change of the unit is followed (the region is also re-announced at start, and to someone only viewing)
+    addEventListener('hub:region', (e) => { if (!e.detail || !e.detail.units) return; const u = drinkUnit(e.detail), was = lastDrink; lastDrink = u; if (!ready || u === was) return; Promise.resolve(ready).then(async () => { if (engine.state().unit !== u) { await engine.set({ unit: u }); D.plan = { t: '', ml: '' }; await refresh(); } }).catch(() => {}); });
+    addEventListener('hub:settings', (e) => { if (e.detail === 'water' && ready) refresh().catch(() => {}); });          // a row changed in Settings › Water: the engine has it, redraw
+  }
 
   registry.register({ type: 'water', app: 'water', title: 'Water', icon: 'droplet', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); const v = V(); return { body: withBanner(v, widgetBody(v, size, look())) }; } });
 
@@ -169,7 +180,8 @@ export function installWater({ store = null, friends = null, bus = null, engine,
     'ins.do': (a) => { const [id] = a.split('|'); if (id === 'water.add') return act.custom(); if (id === 'water.addReminder') return act.settings(); toast({ message: 'Opens in its app' }); placeToast(); },
     info: (k) => { D.info = D.info === k ? null : k; redrawSheet(); },
     dnav: (d) => { const v = V(), step = +d; if (step > 0 && !viewHasEarlier(v)) return; UI.off = Math.max(0, UI.off + step); UI.sel = -1; refresh(); },
-    settings: () => show('settings'),
+    settings: () => { closeSheet(); openSettings('water'); },          // Settings › Water (Settings v2); the sheet keeps your drinks, buttons and files
+    mine: () => show('settings'),
     reset: async () => (!paged() || (await confirmDialog({ title: 'Reset Water settings?', body: 'Your goal, buttons, reminders and Show switches go back to the defaults. Your drinks stay.', confirm: 'Reset' }))) && change(async () => { await engine.reset(); return 'Water settings reset'; }),
     accept: async (id) => { const r = await engine.accept(id); await refresh(); if (r) say(r.text, () => engine.undoAuto()); },
     dismiss: async (id) => { if (id === 'notice') UI.notice = null; else engine.dismiss(id); await refresh(); },

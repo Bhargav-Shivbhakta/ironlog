@@ -7,14 +7,13 @@ import { plural, dayName } from './model.js';
 import { BRAND } from '../../core/brand.js';
 import { waiting, answerButtons, askLine } from './partner-bits.js';
 
-const MODE = { do: 'Do it', ask: 'Ask me', off: 'Off' };
 const list = (rows) => `<div class="sbox">${rows.join('')}</div>`;
 const link = (act, icn, l, sub) => `<button type="button" class="wl rowlink" data-act="p.${act}">${ic(icn)}<span class="grow"><b>${l}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${ic('chevron-right', 'icon--s chev')}</button>`;
 const rowOf = (m, D) => m.row(D.id);
 
 export function more(m, D) {
-  return { t: 'Pledge', sub: 'Everything else', label: 'More Pledge options', b: list([link('sheet|all', 'list-checks', 'All pledges'), link('sheet|recap', 'chart-column', 'Weekly recap', 'What worked last week'), link('sheet|auto', 'zap', 'Automations', 'Do it, Ask me or Off'), link('sheet|rest~all', 'moon', 'Pause everything', 'Illness or a holiday'),
-    link('sheet|squad', 'users', 'People'), link('sheet|progress', 'trophy', 'Level and programmes'), link('sheet|sources', 'link', 'Outside sources'), link('sheet|bin', 'history', 'Recently deleted'), link('sheet|backup', 'download', 'Save and restore'), link('sheet|app', 'settings', 'Settings')]) };
+  return { t: 'Pledge', sub: 'Everything else', label: 'More Pledge options', b: list([link('settings', 'settings', 'Pledge settings'), link('sheet|all', 'list-checks', 'All pledges'), link('sheet|recap', 'chart-column', 'Weekly recap', 'What worked last week'), link('sheet|auto', 'zap', 'Automations', 'Do it, Ask me or Off'), link('sheet|rest~all', 'moon', 'Pause everything', 'Illness or a holiday'),
+    link('sheet|squad', 'users', 'People'), link('sheet|progress', 'trophy', 'Level and programmes'), link('sheet|sources', 'link', 'Outside sources'), link('sheet|bin', 'history', 'Recently deleted'), link('sheet|backup', 'download', 'Save and restore'), link('sheet|app', 'link', 'Outside services')]) };          // Settings v2: Pledge settings is the first row
 }
 export function set(m, D) {
   const r = rowOf(m, D); if (!r) return { t: 'Reminders', b: '' }; const p = r.p, rm = p.remind || {}, left = D.rests;
@@ -59,10 +58,10 @@ export function recap(m, D) {
 }
 export function auto(m, D) {
   const A = D.auto; if (!A) return { t: 'Automations', b: '<p class="prose-2">Not available here.</p>' };
-  const rows = A.rules.map((r) => `<li class="am"><span class="t"><b>${esc(r.title)}</b><small>${esc(r.does || '')}</small></span>${r.locked ? `<small>${esc(r.locked)}</small>` : seg('am', r.modes.map((k) => [r.id + '~' + k, MODE[k] || k]), r.id + '~' + r.mode, r.title, true)}</li>`).join('');
   const props = A.proposals.map((p) => `<div class="wl"><span class="grow">${esc(p.text)}</span>${btn('am.ok|' + p.id, 'Do it', 'btn--primary')}${btn('am.no|' + p.id, 'Not now', 'btn--neutral')}</div>`).join('');
   const runs = A.runs.filter((x) => !x.undone).slice(0, 5).map((x) => `<div class="wl"><span class="grow">${esc(x.text)}</span>${btn('am.undo|' + x.chainId, 'Undo', 'btn--neutral')}</div>`).join('');
-  return { t: 'Automations', sub: 'Do it, Ask me or Off', label: 'Automations', b: group('Waiting for you', props) + group('Rules', `<ul class="am-list" role="list">${rows}</ul>`) + group('Done for you', runs) };
+  // Settings v2 (A16): the rules' modes have one home, Settings › Pledge › Automations; this sheet keeps what waits for you and what was done, with Undo
+  return { t: 'Automations', sub: 'Waiting and done', label: 'Automations', b: group('Waiting for you', props) + group('Done for you', runs) + `<p class="prose-2"><a href="#settings?p=${encodeURIComponent('auto:pledge')}">Do it, Ask me or Off: Pledge automations</a></p>` };
 }
 export function rest(m, D) {
   return { t: 'Pause everything', sub: 'Illness or a holiday', b: `<div class="numrow">${field('From', `<input class="input" type="date" data-in="p.pf" value="${esc(D.pf || m.b.today)}">`)}${field('To', `<input class="input" type="date" data-in="p.pt" value="${esc(D.pt || m.b.today)}">`)}</div>${D.err ? `<p class="err" role="alert">${esc(D.err)}</p>` : ''}<p class="prose-2">No day in this time counts as missed. Every active pledge ends later by the same days.</p>`, f: bigBtn('pauseall', 'Pause all my pledges', 'btn--primary', 'pause') };
@@ -85,11 +84,12 @@ export function backup(m, D) {
   return { t: 'Save and restore', sub: 'Your pledges, in a file you keep', b: `<div class="btnrow">${btn('export|json', 'Save a backup', 'btn--secondary', 'download')}${btn('export|csv', 'Save as a table', 'btn--secondary', 'download')}</div><label class="btn btn--secondary btn--s filebtn">${ic('upload', 'icon--s')}<span>Restore from a file</span><input type="file" accept=".json,application/json" data-chg="p.restore" hidden></label><p class="prose-2">Restoring adds what is missing. It never takes ticks away.</p>${D.msg ? `<p class="prose-2" role="status">${esc(D.msg)}</p>` : ''}${D.old ? '' : ''}` };
 }
 // U-10: names only, no line under an option. An option that needs a server key or a phone app is not shown until it can work.
+// Settings v2: reminders, names for your partners and rest days are rows of Settings › Pledge; this sheet keeps the outside services that work here
 export function app(m, D) {
-  const s = D.cfg || {};
-  return { t: 'Settings', sub: 'Pledge', label: 'Pledge settings',
-    b: toggle('cfg|remind', s.remind !== false, 'Pledge reminders') + toggle('cfg|shareTitles', !!s.shareTitles, 'Show pledge names to my partners') +
+  const s = D.cfg || {}, any = D.aiReady || D.photoReady || D.healthReady;
+  return { t: 'Outside services', sub: 'Pledge', label: 'Pledge outside services',
+    b: (any ? '' : '<p class="prose-2">Nothing to connect yet.</p>') + `<p class="prose-2"><a href="#settings?p=${encodeURIComponent('app:pledge')}">All Pledge settings</a></p>` +
       (D.aiReady ? toggle('cfg|ai', !!s.ai, 'Friendly help from AI') : '') + (D.photoReady ? toggle('cfg|photoStorage', !!s.photoStorage, 'Keep prize photos online') : '') +
-      (D.healthReady ? toggle('cfg|health', s.health === true, 'Use steps and sleep from Health') : '') + field('Rest days a month', `<div class="chips" role="group" aria-label="Rest days a month">${[0, 1, 2, 3, 4].map((n) => chip('cfg.rest|' + n, n, (s.restPerMonth == null ? 2 : s.restPerMonth) === n)).join('')}</div>`) };
+      (D.healthReady ? toggle('cfg|health', s.health === true, 'Use steps and sleep from Health') : '') };
 }
 export const SHEETS = { more, set, partner, invite, miss, why, recap, auto, rest, squad, bin, backup, app };

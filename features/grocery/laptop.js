@@ -8,7 +8,7 @@ import { prepPantry, renderPantry, tableBody, visibleRows } from './laptop-pantr
 import { prepShop, renderShop, renderFinish } from './laptop-shop.js';
 import { renderAdd, addTyped, prepMeals, renderMeals, prepStaples, renderStaples, renderFamily, renderSend, renderAutomations, renderFramed } from './laptop-more.js';
 
-export const TABS = [['list', 'List'], ['shop', 'Shopping'], ['meals', 'Meals'], ['staples', 'Staples'], ['pantry', 'Pantry'], ['cook', 'Cook'], ['family', 'Family'], ['automations', 'Automations']];
+export const TABS = [['list', 'List'], ['shop', 'Shopping'], ['meals', 'Meals'], ['staples', 'Staples'], ['pantry', 'Pantry'], ['cook', 'Cook'], ['family', 'Family'], ['automations', 'Automations'], ['gsettings', ic('settings') + '<span class="sr-only">Settings</span>']];     // the gear: Grocery settings (Settings v2)
 const TAB_OF = { add: 'list', send: 'list', finish: 'shop', stores: 'list' };
 // drawn over the page they belong to, as approved: Add as a side sheet, Send and Finish as dialogs
 const OVER = { add: ['list', 'side', 'Add to the list'], send: ['list', 'mid', 'Send to my store'], finish: ['shop', 'mid', 'Finish trip'] };
@@ -19,6 +19,7 @@ const FRAMED = ['cook', 'prices', 'history', 'insights', 'settings', 'products',
 const PAGES = {
   list: { prep: prepList, render: renderList }, shop: { prep: prepShop, render: renderShop }, finish: { render: renderFinish }, pantry: { prep: prepPantry, render: renderPantry },
   add: { load: ['add'], redo: true, render: renderAdd }, meals: { load: ['smart'], prep: prepMeals, render: renderMeals }, staples: { load: ['staples'], redo: true, prep: prepStaples, render: renderStaples },
+  gsettings: { render: () => '<div data-sv-tab="grocery"></div>' },          // Settings › Grocery, drawn in the tab (features/settings/page.js mountTab)
   family: { load: ['family'], redo: true, render: renderFamily }, automations: { load: ['automations'], redo: true, render: renderAutomations }, send: { render: renderSend },
 };
 for (const n of FRAMED) PAGES[n] = { load: [n], redo: n === 'prices', render: (ctx) => renderFramed(ctx, n) };
@@ -66,7 +67,7 @@ export function createLaptop(widget, { model: m, cook = null, today, router = nu
     el.querySelector('.lbar [data-act="g.lapmore"]').setAttribute('aria-expanded', String(st.menu));
     if (!st.menu) { host.innerHTML = ''; return; }
     if (host.firstElementChild) return;
-    const rows = api().view('more').b.replace('class="list" role="list"', 'class="list" role="menu" aria-label="More"').replace(/<li>/g, '<li role="none">').replace(/class="row" data-act/g, 'class="row" role="menuitem" data-act');
+    const rows = api().view('more').b.replace('class="list" role="list"', 'class="list" role="menu" aria-label="More"').replace(/<li>/g, '<li role="none">').replace(/class="row" data-act/g, 'class="row" role="menuitem" data-act').replace('data-act="g.settings"', 'data-act="g.lapgo|gsettings"');          // on the laptop, Grocery settings is the gear tab
     host.innerHTML = `<div class="lscrim" data-act="g.lapmenuclose"></div><div class="lpop" role="dialog" aria-label="More">${rows}</div>`;
     host.querySelector('.row').focus({ preventScroll: true });
   }

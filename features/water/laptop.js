@@ -1,7 +1,7 @@
 // The Water laptop page (design/laptop-pages-b.html): Day, Plan, Insights, Settings and a past day, beside the Hub sidebar. Loaded only when the app's own page is
 // opened on a wide screen; the phone keeps the widget. Every control is one of widget.js's wt.* actions, so both layouts change the same records the same way.
 import { ic, esc, btn, ibtn } from './html.js';
-import { tk, seg } from './controls.js';
+import { tk } from './controls.js';
 import { big, dlabel, dshort, paceText, on, amt } from './views-core.js';
 import { needs } from './views-l.js';
 import { notes } from './notes-lines.js';
@@ -52,12 +52,13 @@ function more(v, p, nx) {
 }
 function plan(v, D) {
   const rows = v.plan.map((p) => `<li class="${p.s === 'due' ? 'on' : ''}">${tk('wt.ptick|' + esc(p.id), p.s === 'done', (p.s === 'done' ? 'Not drunk: ' : 'Drank: ') + timeText(p.time))}<span class="lp-time"><b>${timeText(p.time)}</b></span><span class="lp-tx"><b>${esc(amt(v, p.ml))}</b><span>${p.s === 'done' ? (p.at == null ? 'Drank' : 'Drank at ' + timeText(p.at)) : p.skipped ? 'Skipped' : p.s === 'missed' ? 'Missed' : p.s === 'due' ? 'Due now' : p.remind !== false && v.w.rem ? 'Reminder on' : 'Reminder off'}</span></span>${rowActs(v, p, !!v.next && p.id === v.next.id, false)}${more(v, p, !!v.next && p.id === v.next.id)}</li>`).join('');
-  const sw = (label, act, key, checked) => `<label class="lp-sw"><span>${label}</span><input type="checkbox" class="toggle" role="switch" data-act="${act}" ${key}${checked ? ' checked' : ''}></label>`;
   const inp = (bind, val, label, extra = '') => `<input class="input" type="text" autocomplete="off" data-bind="${bind}" value="${esc(val)}" aria-label="${label}"${extra}>`;
   return cols(`<p class="lp-note">${v.plan.length} drinks, ${big(v, v.goal)} between ${timeText(v.startMin)} and ${esc(v.w.end)}. ${v.plan.filter((p) => p.s === 'done').length} drunk.</p><ul class="lp-list">${rows || '<li><span class="lp-tx"><b>No drinks planned yet</b></span></li>'}</ul>` +
     `<div class="lp-card lp-add"><b>Plan a drink</b>${inp('plan.t', D.plan.t, 'Time, 24-hour', ' placeholder="14:00"')}${inp('plan.ml', D.plan.ml, 'Amount in ' + v.w.unit, ' inputmode="decimal" placeholder="' + v.w.unit + '"')}${[250, 300, 500].map((x) => `<button type="button" class="chip" data-act="wt.pml|${toUnit(v.w, x)}">${esc(fmt(v.w, x))}</button>`).join('')}${btn('wt.addplan', 'Add to plan', 'btn--primary btn--s')}</div>`,
-  `<section class="lp-card">${sw('Reminders', 'wt.bellset', '', v.w.rem)}${sw('Repeat this plan every day', 'wt.set|repeat', '', v.w.repeat)}<p class="lp-kv"><span>Snooze</span><b>${v.w.snooze} min</b></p><p class="lp-kv"><span>Auto-plan every</span><b>${v.w.every} hours</b></p></section>` +
-    card('Automations', [['follow', 'Follow my day'], ['replan', 'Re-plan when behind'], ['goal', 'Higher goal on a hot day or after a workout']].map(([k, t]) => `<div class="lp-auto"><b>${t}</b>${seg(t, [['do', 'Do it'], ['ask', 'Ask me'], ['off', 'Off']], v.modes[k], 'wt.mode|' + k)}</div>`).join('')));
+  // Settings v2: reminders and the rules are rows of Settings › Water (one home each); this card says how they are set, with the way there
+  `<section class="lp-card"><p class="lp-kv"><span>Reminders</span><b>${v.w.rem ? 'On' : 'Off'}</b></p><p class="lp-kv"><span>Repeat this plan every day</span><b>${v.w.repeat ? 'Yes' : 'No'}</b></p><p class="lp-kv"><span>Snooze</span><b>${v.w.snooze} min</b></p><p class="lp-kv"><span>Auto-plan every</span><b>${v.w.every} hours</b></p>` +
+    [['follow', 'Follow my day'], ['replan', 'Re-plan when behind'], ['goal', 'Higher goal on a hot day or after a workout']].map(([k, t]) => `<p class="lp-kv"><span>${t}</span><b>${({ do: 'Do it', ask: 'Ask me', off: 'Off' })[v.modes[k]] || ''}</b></p>`).join('') +
+    `<a class="btn btn--s btn--neutral" href="#settings?p=${encodeURIComponent('app:water')}&row=rem">${ic('settings', 'icon--s')}Change in Water settings</a></section>`);
 }
 // drinks by hour, one row a day, the last 7 days
 function heat(v, hours) {
@@ -85,6 +86,6 @@ export function lapPage(v, D, tab) {
   const date = `<b>Today, ${dlabel(v.days[v.days.length - 1].date)}</b>`;
   const prev = v.days.length > 1 ? ibtn('wt.day|' + v.days[v.days.length - 2].date, 'chevron-left', 'Yesterday') : '';
   const right = tab === 'day' ? prev + date + btn('wt.custom', 'Add a drink', 'btn--primary', 'plus') : tab === 'plan' ? date + btn('wt.auto', 'Auto-plan', 'btn--secondary', 'wand-sparkles') : '';
-  const body = tab === 'plan' ? plan(v, D) : tab === 'insights' ? insights(v, D) : tab === 'settings' ? `<div class="lp-set">${settings(v, D).b}</div>` : day(v, D);
+  const body = tab === 'plan' ? plan(v, D) : tab === 'insights' ? insights(v, D) : tab === 'settings' ? `<div data-sv-tab="water"></div><div class="lp-set"><h2 class="lp-h2">Your drinks and buttons</h2>${settings(v, D).b}</div>` : day(v, D);
   return `<div class="lp" data-app="water">${head(tab, right)}${body}</div>`;
 }

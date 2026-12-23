@@ -45,7 +45,10 @@ export function createWater({ store, bus, today, nowMin, personalGoal = () => nu
   }
   const dayRecord = (n, d) => ({ date: d, sips: n.sips[d] || [], plan: Array.isArray(n.plans[d]) ? n.plans[d] : null, goalMl: n.goals[d] || null, bonusMl: n.bonusDate === d ? n.bonus : 0, totalMl: total(n, d) });
   // run fn on a copy; write what differs; keep the copy
+  // a person only viewing someone's Water changes nothing (the screen offers nothing either): guardWrites(() => false) makes every change a no-op
+  let canWrite = () => true;
   async function change(fn) {
+    if (!canWrite()) return false;
     const before = mine(), n = clone(before), res = fn(n, ctx());
     if (res === false) return null;
     const dates = new Set([...Object.keys(n.sips), ...Object.keys(n.plans), ...Object.keys(n.goals), ...Object.keys(before.sips), ...Object.keys(before.plans)]);
@@ -69,7 +72,7 @@ export function createWater({ store, bus, today, nowMin, personalGoal = () => nu
   }
 
   const api = {
-    load, state: mine, ctx,
+    load, state: mine, ctx, guardWrites: (f) => { canWrite = typeof f === 'function' ? f : () => true; },
     // reads
     total: (d = today()) => total(mine(), d), goal: (d = today()) => goalFor(mine(), d, today()),
     streak: () => streak(mine(), today()), series: (n = 30, end) => series(mine(), today(), n, end), stats,

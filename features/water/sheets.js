@@ -42,7 +42,7 @@ export function plan(v, D) {
       `<div class="frow"><span class="lab">Plan a drink</span><div class="setname">${input('plan.t', d.t, 'Time, 24-hour', ' inputmode="numeric" maxlength="8" placeholder="14:00"')}${input('plan.ml', d.ml, 'Amount in ' + v.w.unit, ' inputmode="decimal"')}</div>` +
       seg('Amount', [250, 300, 500].map((x) => [String(toUnit(v.w, x)), fmt(v.w, x)]), d.ml, 'wt.pml', 'seg--block') + btn('wt.addplan', 'Add to plan', 'btn--primary', 'plus') + '</div>' +
       `<div class="wrow2">${btn('wt.auto', 'Auto-plan the rest of the day', 'btn--secondary', 'wand-sparkles')}</div>` +
-      `<ul class="list" role="list"><li><label class="row"><span class="row-text"><span class="row-title">Reminders</span></span><input type="checkbox" class="toggle" role="switch" data-act="wt.bellset"${v.w.rem ? ' checked' : ''}></label></li>` +
+      `<ul class="list" role="list"><li><a class="row" href="#settings?p=${encodeURIComponent('app:water')}&row=rem"><span class="row-text"><span class="row-title">Reminders</span></span><span class="row-trail">${v.w.rem ? 'On' : 'Off'}</span>${ic('chevron-right', 'icon--s')}</a></li>` +
       `<li><button type="button" class="row" data-act="wt.settings" style="width:100%;text-align:start"><span class="row-text"><span class="row-title">Water settings</span></span>${ic('chevron-right', 'icon--s')}</button></li></ul>` };
 }
 
@@ -78,23 +78,15 @@ const sw = (D, label, key, checked, about, note) => `<li class="setrow"><label c
 const num = (label, key, val, mode = 'numeric') => `<li><label class="row"><span class="row-text"><span class="row-title">${label}</span></span>${input('set.' + key, val, label, ` inputmode="${mode}" style="max-width:96px"`)}</label></li>`;
 const svc = (st, okText) => (!st || st.code === 'off' ? '' : st.ok ? okText(st) : MESSAGES[st.code] || st.message || '');
 const group = (title, rows) => `<div class="frow"><span class="lab">${title}</span></div><ul class="list" role="list">${rows}</ul>`;
+// Your drinks and buttons (Settings v2): the choices are rows of Settings › Water (goal, day, reminders, what Water shows, rules, the unit in
+// Language and region); this sheet keeps what you type or make: the buttons' names and sizes, your drinks, the pantry, and your files
 export function settings(v, D = {}) {
   const w = v.w;
   const btnRow = (n, k, label, about) => `<li><div class="row rowstack"><span class="row-text"><span class="row-title">${label}${about ? info(D, k, label) : ''}</span>${about ? why(D, k, about) : ''}</span><div class="setname"><input class="input" type="text" maxlength="12" data-bind="set.${n}" value="${esc(w[n])}" aria-label="${label} name"><input class="input" type="text" inputmode="decimal" data-bind="set.${k}" value="${esc(toUnit(w, w[k]))}" aria-label="${label} size, ${w.unit}"></div></div></li>`;
-  return { t: 'Water settings', sub: '',
-    b: `<div class="frow"><span class="lab">Daily goal</span><div class="stepline">${ibtn(`wt.gstep|-${RULES.goalStep}`, 'minus', `${RULES.goalStep} ml less`)}<span class="bigfield"><input class="input big-ml goal" type="text" inputmode="decimal" autocomplete="off" data-bind="set.goal" value="${toUnit(w, w.goal)}" aria-label="Daily goal in ${w.unit}"><small>${w.unit}</small></span>${ibtn(`wt.gstep|${RULES.goalStep}`, 'plus', `${RULES.goalStep} ml more`)}</div></div>` +
-      `<div class="frow"><span class="lab">Units</span>${seg('Units', [['ml', 'ml'], ['oz', 'oz']], w.unit, 'wt.unit', 'seg--block')}</div>` +
-      `<ul class="list" role="list">${btnRow('ncup', 'cup', 'First button')}${btnRow('nbottle', 'bottle', 'Second button')}${btnRow('nthird', 'third', 'Third button', 'Size 0 hides it')}</ul>` +
-      `<ul class="list" role="list">${num('Start drinking', 'start', w.start)}${num('Aim to finish by', 'end', w.end)}` +
-      sw(D, 'Match drinks to my plan', 'match', w.match, 'A drink ticks the planned one closest in time') + sw(D, 'Reminders', 'rem', w.rem) +
-      sw(D, 'Browser notifications', 'notif', w.notif, 'Only while the app is open') + sw(D, 'Repeat the plan every day', 'repeat', w.repeat) +
-      num('Snooze minutes', 'snooze', w.snooze) + num('Auto-plan every (hours)', 'every', w.every) + '</ul>' +
-      group('Show', sw(D, 'Pace line', 'pace', w.pace !== false) + sw(D, 'Plan for the day', 'showPlan', on(v, 'showPlan')) + sw(D, '30-day chart', 'showChart', on(v, 'showChart')) +
-        sw(D, 'When you drink', 'showPattern', on(v, 'showPattern')) + sw(D, 'Streak', 'showStreak', on(v, 'showStreak')) + sw(D, 'Drinking animation', 'anim', on(v, 'anim'))) +
-      `<ul class="list" role="list">${sw(D, 'Hot-day goal', 'weatherGoal', w.weatherGoal, 'Adds water on hot days, using your place', svc(v.status.weather, (x) => x.why))}${sw(D, 'Import from Health', 'healthImport', w.healthImport, 'Adds water logged in your health app', svc(v.status.health, (x) => x.days + ' day' + (x.days === 1 ? '' : 's') + ' updated from ' + x.source))}</ul>` +
+  return { t: 'Your drinks and buttons', sub: '',
+    b: `<ul class="list" role="list">${btnRow('ncup', 'cup', 'First button')}${btnRow('nbottle', 'bottle', 'Second button')}${btnRow('nthird', 'third', 'Third button', 'Size 0 hides it')}</ul>` +
       (w.weatherGoal || w.healthImport ? `<div class="wrow2">${w.weatherGoal ? btn('wt.weather', 'Check the weather', 'btn--secondary', 'refresh-cw') : ''}${w.healthImport ? btn('wt.import', 'Import now', 'btn--secondary', 'refresh-cw') : ''}</div>` : '') +
       (v.products.length ? `<div class="frow"><span class="lab">Take water from my pantry</span><select class="input" data-bind="set.pantryProduct" aria-label="Pantry product"><option value="">Off</option>${v.products.map((p) => `<option value="${esc(p.id)}"${w.pantryProduct === p.id ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select>${v.pantryStatus && !v.pantryStatus.ok ? `<p class="ferr">${esc(MESSAGES[v.pantryStatus.code] || 'Try again later.')}</p>` : ''}</div>` : '') +
-      group('Automations', [['follow', 'Follow my day', 'Start and finish follow your wake and sleep'], ['replan', 'Re-plan when behind', 'Spreads what is left over later drinks'], ['goal', 'Higher goal on a hot day or after a workout', 'Up to 1 L more, today only']].map(([k, t, about]) => `<li><div class="row rowstack"><span class="row-text"><span class="row-title">${t}${info(D, k, t)}</span>${why(D, k, about)}</span>${seg(t, [['do', 'Do it'], ['ask', 'Ask me'], ['off', 'Off']], v.modes[k], 'wt.mode|' + k, 'seg--block')}</div></li>`).join('')) +
       moreSettings(v, D) +
-      `<div class="wrow2">${btn('wt.reset', 'Reset', 'btn--plain', 'rotate-ccw', 'Reset water settings')}</div>` };
+      `<div class="wrow2"><a class="btn btn--s btn--neutral" href="#settings?p=${encodeURIComponent('app:water')}">${ic('settings', 'icon--s')}All Water settings</a></div>` };
 }

@@ -2,12 +2,11 @@
 // one photo, settings (outside services, which are off until a key exists). Each returns {t, sub, b, f}.
 import { ic, esc, btn, seg, plural } from './html.js';
 import { prodLine } from './widget-views.js';
-import { addMore, productMore, dbConsent } from './sheets-c.js';
+import { addMore, productMore } from './sheets-c.js';
 import { NOTICE } from '../../engines/skin/notice.js';
 import { addMonths, endDate } from '../../engines/skin/expiry.js';
 import { SHARING } from '../../engines/skin/photos.js';
 import { FEATURES } from '../../engines/skin/services.js';
-import { CONSENT_TEXT } from '../../engines/skin/cycle.js';
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const nice = (k) => { if (!k) return '—'; const [y, m, d] = k.split('-').map(Number); return MON[m - 1] + ' ' + d + ', ' + y; };
@@ -72,13 +71,12 @@ export function photo(m, D, app) {
   const p = app.A.photos.find((x) => x.id === D.photo); if (!p) return { t: 'Photo', b: '<p class="prose">This photo is gone.</p>' };
   return { t: esc(nice(p.date)), sub: esc(p.angle), b: `<div class="ph ph--0" style="max-width:320px;justify-self:center">${p.thumb ? `<img alt="${esc(p.angle)}" src="${m.blobUrl(p.thumb)}" style="width:100%;height:100%;object-fit:cover">` : ic('user', 'ph-i')}</div><p class="prose-2">${p.where === 'device' ? 'Only on this phone.' : p.backedUp ? 'Backed up, locked.' : 'Waiting to back up.'}</p>`, f: `<button type="button" class="btn btn--neutral btn--block" data-act="k.prm|${esc(p.id)}">${ic('trash-2', 'icon--s')}<span>Delete photo</span></button>` };
 }
+// Outside services and files (Settings v2): cycle link, sharing, programme, product search and the reminders are rows of Settings › Skin, and what you
+// make opens from there too; this sheet keeps the switches of the outside services that work here (the rest is one Coming soon line) and the backup file
 export function settings(m, D, app) {
-  const svc = D.svc || [];
-  return { t: 'Skin settings', sub: '',
-    b: `<div class="sgroup"><h4>Outside services</h4><ul class="list">${(svc.length ? svc : FEATURES.map((f) => ({ ...f, on: false, available: false }))).map((f) => `<li><label class="row d-togrow"><span class="row-text"><span class="row-title">${esc(f.title)}</span>${f.available ? '' : '<span class="row-sub">Not available yet</span>'}</span><input type="checkbox" class="toggle" role="switch" data-chg="svc|${esc(f.key)}"${f.on ? ' checked' : ''}${f.available ? '' : ' disabled'} aria-label="${esc(f.title)}"></label></li>`).join('')}</ul></div>` +
-    `<div class="sgroup"><h4>Privacy</h4><label class="toggle-row"><span>Cycle link<small class="wsub" style="display:block">${esc(CONSENT_TEXT)}</small></span><input type="checkbox" class="toggle" role="switch" data-chg="cycle"${app.A.settings && app.A.settings.cycle ? ' checked' : ''}></label><h4>Partner sees</h4>${seg('plevel', [['none', 'Nothing'], ['streak', 'Streak'], ['routine', 'Routine']], (app.A.settings && app.A.settings.partnerLevel) || 'none', 'What your partner sees', 'seg--fill')}</div>` +
-    `<div class="sgroup"><h4>Programme</h4><button type="button" class="btn btn--secondary btn--block" data-act="k.sheet|milestones">${ic('calendar-days', 'icon--s')}<span>Start date and milestones</span></button></div>` +
-    `<div class="sgroup"><h4>Product search</h4>${dbConsent(!!(app.A.settings && app.A.settings.productDb))}</div>` +
-    `<div class="sgroup"><h4>More</h4><div class="d-two">${btn('sheet|buddy', 'Routine buddy', 'btn--secondary', 'users')}${m.E.community ? btn('sheet|community', 'Community', 'btn--secondary', 'share') : ''}${btn('sheet|share', 'Share with a clinician', 'btn--secondary', 'link')}${btn('sheet|wish', 'Wishlist', 'btn--secondary', 'star')}${btn('scanopen|shelf', 'Scan my shelf', 'btn--secondary', 'scan-barcode')}</div></div>` +
-    `<div class="sgroup"><h4>Your data</h4><div class="d-two"><button type="button" class="btn btn--secondary" data-act="k.export">${ic('download', 'icon--s')}<span>Export backup</span></button><label class="btn btn--secondary" for="sk-imp-f">${ic('upload', 'icon--s')}<span>Import backup</span></label><input id="sk-imp-f" class="sr-only" type="file" accept="application/json" data-chg="import"></div></div><p class="prose-2">${esc(NOTICE.notDoctor)} ${esc(NOTICE.general)}</p>` };
+  const svc = (D.svc || []).filter((f) => f.available);
+  return { t: 'Outside services and files', sub: '',
+    b: (svc.length ? `<div class="sgroup"><h4>Outside services</h4><ul class="list">${svc.map((f) => `<li><label class="row d-togrow"><span class="row-text"><span class="row-title">${esc(f.title)}</span></span><input type="checkbox" class="toggle" role="switch" data-chg="svc|${esc(f.key)}"${f.on ? ' checked' : ''} aria-label="${esc(f.title)}"></label></li>`).join('')}</ul></div>` : `<p class="prose-2">Nothing to connect yet.</p>`) +
+    `<div class="sgroup"><h4>Your data</h4><div class="d-two"><button type="button" class="btn btn--secondary" data-act="k.export">${ic('download', 'icon--s')}<span>Export backup</span></button><label class="btn btn--secondary" for="sk-imp-f">${ic('upload', 'icon--s')}<span>Import backup</span></label><input id="sk-imp-f" class="sr-only" type="file" accept="application/json" data-chg="import"></div></div>` +
+    `<div class="sgroup"><a class="btn btn--neutral btn--block" href="#settings?p=${encodeURIComponent('app:skin')}">${ic('settings', 'icon--s')}<span>All Skin settings</span></a></div><p class="prose-2">${esc(NOTICE.notDoctor)} ${esc(NOTICE.general)}</p>` };
 }

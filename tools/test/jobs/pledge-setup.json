@@ -190,32 +190,26 @@
   ]
  },
  {
-  "name": "Setup: automations (mode and Undo)",
+  "name": "Setup: automations (mode in Settings › Pledge › Automations)",
   "taps": 3,
   "daily": false,
   "steps": [
    {
-    "click": ".widget[data-type=\"pledge\"] [data-act=\"p.sheet|more\"]"
+    "click": "[data-act=\"p.settings\"]:visible"
    },
    {
-    "click": ".sheet [data-act=\"p.sheet|auto\"]"
+    "click": "[data-row=\"a-rules\"] a"
    },
    {
-    "expect": "Do it"
+    "click": "[data-row=\"rule-PLG-AUT-8\"] button:has-text(\"Off\")"
    },
    {
-    "expect": "Ask me"
-   },
-   {
-    "expect": "Off"
-   },
-   {
-    "click": ".sheet [data-act=\"p.am|PLG-AUT-8~off\"]"
-   },
-   {
-    "expect": "Off"
+    "expect": "[data-row=\"rule-PLG-AUT-8\"] button[aria-checked=\"true\"]:has-text(\"Off\")"
    }
-  ]
+  ],
+  "once": true,
+  "page": "app/pledge/index.html",
+  "maxWidth": 700
  },
  {
   "name": "Setup: pause everything",
@@ -308,7 +302,7 @@
     "click": ".sheet [data-act=\"p.sheet|app\"]"
    },
    {
-    "expect": "Show pledge names to my partners"
+    "expect": "Nothing to connect yet"
    }
   ]
  },

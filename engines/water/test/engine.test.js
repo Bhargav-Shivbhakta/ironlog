@@ -110,3 +110,11 @@ test('snapshot and revert: one Undo puts back drinks, plan and settings', async 
   await a.water.revert(snap); assert.deepEqual([a.water.total(), a.water.plan().length, a.water.state().unit], [250, 0, 'ml']);
   assert.deepEqual([a.server.read('users/ann/water/' + DAY).totalMl, a.server.read('users/ann/waterPlan/settings').unit, a.server.read('users/ann/water/' + DAY).plan], [250, 'ml', null]);
 });
+// A9 (view only): a person only looking at someone's Water writes nothing, whatever asks the engine (a tap, a rule, the unit following Language and region)
+test('guardWrites: while it says no, set, add and the plan write nothing', async () => {
+  const { water, server, bus } = setup(); await water.load(); let may = false; water.guardWrites(() => may);
+  assert.equal(await water.set({ unit: 'oz', goal: 3000 }), undefined); await water.add(250, { plan: null }); await same(bus);
+  assert.equal(water.state().unit, 'ml'); assert.equal(water.total(), 0);
+  assert.equal(server.read('users/ann/water/' + DAY), undefined); assert.equal(server.read('users/ann/waterPlan/settings'), undefined);
+  may = true; await water.set({ unit: 'oz' }); assert.equal(water.state().unit, 'oz', 'allowed again: the change goes through');
+});

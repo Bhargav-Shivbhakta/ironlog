@@ -68,5 +68,5 @@ export function insights(m, A) {
 export function screen(m, A) {
   if (A.player) return player(m, A);
   const body = ({ today, shelf, photos, insights }[A.tab] || today)(m, A);
-  return `<div class="scr" data-app="skin"><div class="d-top"><span class="app-mark app-mark--s" data-app="skin">${ic('sparkles')}</span><b class="d-top-t">Skin</b><span class="d-top-r"><button type="button" class="icon-btn" aria-label="Skin settings" data-act="k.sheet|settings">${ic('settings')}</button></span></div><div class="scr-b">${body}</div>${tabs(A)}</div>`;
+  return `<div class="scr" data-app="skin"><div class="d-top"><span class="app-mark app-mark--s" data-app="skin">${ic('sparkles')}</span><b class="d-top-t">Skin</b><span class="d-top-r"><button type="button" class="icon-btn" aria-label="Skin settings" data-act="k.settings">${ic('settings')}</button></span></div><div class="scr-b">${body}</div>${tabs(A)}</div>`;
 }

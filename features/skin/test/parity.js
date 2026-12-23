@@ -14,14 +14,16 @@ const W = '.widget[data-type="skin"] ';
     const text = (s = '.sheet') => p.evaluate((s) => [...document.querySelectorAll(s)].map((e) => e.innerText).join(' '), s);
     const close = async () => { if (await has('.sheet [data-act="sheet.close"]')) await click('.sheet [data-act="sheet.close"]'); };
     const menu = async (name) => { await close(); await click(W + '[data-act="k.pop|skin"]'); await click(`.sk-menu [data-act="k.sheet|${name}"]`); };
-    return { r, p, wait, click, has, text, close, menu };
+    // what Settings › Skin opens (features/skin/settings.js open('k.…')): the shell runs the same data-act (features/open-act.js)
+    const act = async (a) => { await close(); await p.evaluate((a) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.act = a; b.hidden = true; document.body.append(b); b.click(); b.remove(); }, a); await wait(); };
+    return { r, p, wait, click, has, text, close, menu, act };
   };
   // each row on its own try, so one broken control does not hide the rest
   const row = async (n, what, f) => { try { say(!!(await f()), n, what); } catch (e) { say(false, n, what + ' | ' + String(e.message).split('\n')[0]); } };
 
   // ---------- the widget and its sheets ----------
   let s = await at('widgets=skin:L');
-  const { click, has, text, menu, close } = s, p = s.p;
+  const { click, has, text, menu, close, act } = s, p = s.p;
   await row(3, 'back to all apps: the shell owns it (the widget has no own link)', async () => has(W + '[data-act="open|skin"]'));
   await row(12, 'tick a step', async () => { await click(W + '[data-act="k.tick|night-moist~0"]'); return has(W + '[data-act="k.tick|night-moist~0"][aria-pressed="true"]'); });
   await row(13, 'start the wait timer', async () => { await click(W + '[data-act="k.timer|night-retinol"]'); return /min|:\d\d/i.test(await text(W)); });
@@ -51,14 +53,15 @@ const W = '.widget[data-type="skin"] ';
   await row(29, 'Add to Grocery / On the list', async () => { await click('.sheet [data-act="k.send|ds8"]'); return /grocery|list/i.test(await text('.toast, .sheet')); });
   await row(30, 'send everything low', async () => has('.sheet [data-act="k.sendall"]'));
   await close();
-  await row(10, 'change the start date (Settings and Milestones)', async () => { await menu('settings'); await click('.sheet [data-act="k.sheet|milestones"]'); await click('.sheet [data-act="k.stedit"]'); return has('.sheet input[type="date"]'); });
+  await row(10, 'change the start date (Settings › Skin › Start date and milestones)', async () => { await act('k.sheet|milestones'); await click('.sheet [data-act="k.stedit"]'); return has('.sheet input[type="date"]'); });
   await row(11, 'save or cancel the start date', async () => (await has('.sheet [data-act^="k.stsave"], .sheet button:has-text("Save")')) && has('.sheet button:has-text("Cancel")'));
   await close();
-  await row(31, 'milestone ticks, add', async () => { await menu('settings'); await click('.sheet [data-act="k.sheet|milestones"]'); return has('.sheet [data-act="k.msadd"]'); });
+  await row(31, 'milestone ticks, add', async () => { await act('k.sheet|milestones'); return has('.sheet [data-act="k.msadd"]'); });
   await close();
-  await row(41, 'backup: Settings > Your data', async () => { await menu('settings'); return /Your data/i.test(await text()); });
+  await row(41, 'backup: Settings › Skin › Import a backup (the sheet with the file)', async () => { await act('k.sheet|settings'); return /Your data/i.test(await text()); });
   await row(42, 'export backup downloads a file', async () => { const d = p.waitForEvent('download', { timeout: 8000 }); await click('.sheet [data-act="k.export"]'); return !!(await d); });
   await row(43, 'import backup (old ticks are not imported: DECISIONS 2026-12-22)', async () => has('.sheet input[type="file"][data-chg="import"]'));
+  await row(44, 'the menu\'s first row is Skin settings', async () => { await close(); await click(W + '[data-act="k.pop|skin"]'); const ok = await has('.sk-menu button:first-child[data-act="k.settings"]'); await p.keyboard.press('Escape'); return ok; });
   const errs = s.r.errs; await s.r.b.close();
 
   // ---------- the app's own screens ----------

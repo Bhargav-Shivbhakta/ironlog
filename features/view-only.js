@@ -118,8 +118,8 @@ export function guard(doc, { may, name, viewing = true, house = null }) {
       if (body && NAME[app] && !el.querySelector('[data-view-only]') && !(el.matches('.widget') && el.dataset.state !== 'ready')) body.insertAdjacentHTML('afterbegin', `<p class="wsub" data-view-only role="note">${app === 'clock' && PARTNER_APPS.clock.every(may) ? `You can change ${safe}’s reminders only.` : notice(safe, app)}</p>`);
     }
     if (house) lockRecords(doc, house, may);
-    // Today's edit mode is a change to their day
-    if (!editable('today', may)) doc.querySelectorAll('[data-act="lay.edit"],[data-act="you.edit"]').forEach((x) => x.remove());
+    // Today's edit mode, and adding a widget or a page, are changes to their day (A9: Add a widget showed on the laptop board, 2026-12-23)
+    if (!editable('today', may)) doc.querySelectorAll('[data-act="lay.edit"],[data-act="you.edit"],[data-act="lay.add"],[data-act="lay.addpage"],[data-act="lay.starter"]').forEach((x) => x.remove());
   };
   const mo = new doc.defaultView.MutationObserver(() => { mo.disconnect(); pass(); watch(); });       // our own changes are not watched
   const watch = () => mo.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-act', 'data-in', 'data-chg', 'data-tid'] });
@@ -128,8 +128,11 @@ export function guard(doc, { may, name, viewing = true, house = null }) {
 }
 
 // The bar over their screen and the guard (started once). On my own day the guard runs when the household's lists are view only for me. -> the guard's stop function
+// the apps that may not be changed now, for the engines' own guard (engines/water: canWrite): <html data-readonly-apps="water,skin">
+export const markReadOnly = (doc, may) => { const list = may ? Object.keys(APP_KINDS).filter((a) => !editable(a, may)) : []; if (list.length) doc.documentElement.dataset.readonlyApps = list.join(','); else delete doc.documentElement.dataset.readonlyApps; };
 export function viewScreen(root, people, name, stop) {
   const viewing = people.viewing !== false;
+  markReadOnly(root.ownerDocument, viewing ? people.canEdit || (() => false) : null);
   if (viewing) viewBar(root, name, !people.canEdit || Object.values(APP_KINDS).flat().some((k) => people.canEdit(k)) ? '' : ' View only.');
   return stop || (people.canEdit ? guard(root.ownerDocument, { may: people.canEdit, name: viewing ? name : people.partner?.()?.displayName || 'They', viewing, house: people.house }) : null);
 }

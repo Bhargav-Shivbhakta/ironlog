@@ -1,9 +1,12 @@
 // Small HTML helpers for the Grocery and Cook widgets and sheets (same shapes as design/widgets/grocery.html and cook.html).
 // Every control has data-act="g.<name>|<arg>" (Grocery) or "c.<name>|<arg>" (Cook); widget.js routes them.
 import { icon } from '../../core/ui/icon.js';
+import { read as readRegion } from '../../core/region/region.js';
 import { escapeHTML } from '../../core/widgets/frame.js';
 export const ic = icon, esc = escapeHTML;
 let CUR = '$'; export const setCurrency = (c) => { CUR = String(c || '$').slice(0, 4); };
+// the symbol of the one currency (Settings v2: Language and region is its home; Grocery's own symbol was copied there once, region-store copyOld)
+export const regionSymbol = () => { try { const r = readRegion(); return new Intl.NumberFormat(r.locale || 'en-US', { style: 'currency', currency: r.currency || 'USD' }).formatToParts(0).find((p) => p.type === 'currency').value; } catch { return '$'; } };
 const grp = (v, d) => (Math.round((+v || 0) * 100) / 100).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: 2 });
 export const money2 = (v) => CUR + grp(v, 2);
 export const money = (v) => { v = Math.round((+v || 0) * 100) / 100; return CUR + grp(v, v % 1 ? 2 : 0); };

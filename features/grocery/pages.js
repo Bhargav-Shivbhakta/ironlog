@@ -3,7 +3,7 @@
 // The route names go into the shell's table (core/router/routes.js): `PAGE_ROUTES` is exported from register.js (see README, Questions).
 import { ic, esc } from './html.js';
 
-export const PAGE_TITLES = { list: 'Shopping list', pantry: 'Pantry', prices: 'Price book', products: 'Products', history: 'Trips and budget', insights: 'Insights', settings: 'Grocery settings', cook: 'Cook together' };
+export const PAGE_TITLES = { list: 'Shopping list', pantry: 'Pantry', prices: 'Price book', products: 'Products', history: 'Trips and budget', insights: 'Insights', settings: 'Scan, receipts and helpers', cook: 'Cook together' };
 export const PAGE_VIEWS = Object.keys(PAGE_TITLES);
 export const PAGE_ROUTES = Object.fromEntries(PAGE_VIEWS.map((n) => ['grocery-' + n, { door: 'grocery', title: PAGE_TITLES[n], needs: [] }]));
 export const routeOf = (view) => 'grocery-' + view;

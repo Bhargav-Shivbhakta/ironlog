@@ -9,6 +9,7 @@ import { widgetBody, headTools } from './widget-views.js';
 import { fit } from './fit.js';
 import { ic, esc, mmss } from './html.js';
 import { secondTap } from '../tap-once.js';
+import { openSettings } from '../settings/go.js';
 // the actions a double tap must not repeat
 const ONCE = /^(tick|all|dsave|xadd|xwadd|xwdel|remove|lrm|lnew|refill|send|sendall|accept|declineall|cpost|ccopy|cshare|cremove|msadd|mstick|wsave|mrsave|psave)$/;
 
@@ -94,7 +95,7 @@ export function installSkin({ model: m, app, registry, look = () => document.doc
   // ---------- the menu (the L widget's ellipsis) ----------
   function openMenu(btn) {
     closeMenu(); const r = btn.getBoundingClientRect(), sec = m.section(m.S.sec), low = m.low().length, due = m.weeklyDue() && m.S.wdraft;
-    const items = [['list-checks', (sec ? sec.name : 'Routine') + ': tick all', 'all|' + (sec ? sec.key : '') + '~0'], ['calendar-days', 'All steps and other days', 'sheet|routine'], ['moon', 'Tonight’s check-in', 'sheet|tonight'], ['calendar-check', 'Weekly check-in', 'sheet|weekly', due ? 'Due today' : 'Done'], ['package', 'Products and stock', 'sheet|products', low ? low + ' low' : ''], ['settings', 'Skin settings', 'sheet|settings']];
+    const items = [['settings', 'Skin settings', 'settings'], ['list-checks', (sec ? sec.name : 'Routine') + ': tick all', 'all|' + (sec ? sec.key : '') + '~0'], ['calendar-days', 'All steps and other days', 'sheet|routine'], ['moon', 'Tonight’s check-in', 'sheet|tonight'], ['calendar-check', 'Weekly check-in', 'sheet|weekly', due ? 'Due today' : 'Done'], ['package', 'Products and stock', 'sheet|products', low ? low + ' low' : '']];          // Settings v2: Skin settings first
     menu = document.createElement('div'); menu.className = 'cm-menu sk-menu'; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', 'Skin');
     menu.innerHTML = items.map((i) => `<button type="button" role="menuitem" data-act="k.${i[2]}">${ic(i[0])}<span>${i[1]}</span>${i[3] ? `<small class="mv">${i[3]}</small>` : ''}</button>`).join('');
     document.body.append(menu); const w = menu.offsetWidth, h = menu.offsetHeight; menu.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)) + 'px'; menu.style.top = (r.bottom + 4 + h > innerHeight - 8 ? Math.max(8, r.top - h - 4) : r.bottom + 4) + 'px'; menu.querySelector('button').focus();
@@ -104,6 +105,7 @@ export function installSkin({ model: m, app, registry, look = () => document.doc
   // ---------- routing ----------
   const fileOf = (t) => t.files && t.files[0];
   const U = {
+    settings: async () => { closeMenu(); closeSheet(); openSettings('skin'); return null; },     // the menu's first row (Settings v2)
     sheet: async (a) => { closeMenu(); const i = a.indexOf('~'); await show(i < 0 ? a : a.slice(0, i), i < 0 ? undefined : a.slice(i + 1)); return null; },
     close: () => { closeSheet(); return null; }, pop: (a, t) => { openMenu(t); return null; },
     vcreate: async () => { const r = await app.act.vcreate(); if (app.A.key) await show('key'); return r; },

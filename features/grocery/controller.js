@@ -9,7 +9,7 @@ import * as A from './sheets-a.js';
 import * as B from './sheets-b.js';
 import * as PC from './sheets-c.js';
 import { fit } from './fit.js';
-import { esc, setCurrency } from './html.js';
+import { esc, setCurrency, regionSymbol } from './html.js';
 import { startScan, shrinkImage, speechCtor, CAM_MESSAGES } from './camera.js';
 import { createInsights } from '../../engines/insights/index.js';
 import { GROCERY, insightData } from '../../engines/grocery/insights.js';
@@ -18,6 +18,7 @@ import { setCycleLength } from '../../engines/grocery/cycle.js';
 import { savePeek } from './peek.js';
 import { openPage, PAGE_VIEWS, routeOf, viewOf, takeOver } from './pages.js';
 import PLUGINS from './g10-index.js';
+import { openSettings } from '../settings/go.js';
 
 const SHEETS = { list: A.listSheet, item: A.itemSheet, add: A.addSheet, pantry: A.pantrySheet, finish: A.finishSheet, scan: B.scanSheet, receipt: B.receiptSheet, ai: B.aiSheet, prices: B.pricesSheet, more: B.moreSheet, settings: B.settingsSheet, history: B.historySheet, insights: B.insightsSheet, warn: B.warnSheet, starter: B.starterSheet, helper: B.helperSheet, cook: B.cookSheet, weight: B.weightSheet, subs: B.subsSheet, offers: B.offersSheet, photo: B.photoSheet, products: PC.productsSheet, product: PC.productSheet };
 const DETENT = { products: 'large', product: 'large', list: 'large', pantry: 'large', finish: 'large', settings: 'large', history: 'large', insights: 'large', offers: 'large', photo: 'large', subs: 'large', starter: 'large', cook: 'large', add: 'large' };
@@ -29,9 +30,14 @@ export function installController({ model: m, cook, registry, today, onAction = 
   if (cook && cook.diet && m.ports && !m.ports.diet) m.ports.diet = cook.diet;   // meals for the smart list come from the same Diet port Cook reads
   const keep = (type, size, body) => { try { const u = typeof uid === 'function' ? uid() : uid; savePeek(type, u, size, look(), body); } catch { /* no cache */ } return body; };
   let forcePage = false, leaving = false, routing = false, handle = null, name = null, X = {}, C = null, loaded = false, stopCam = null, rec = null;
-  const reload = async () => { await m.load(); setCurrency(m.D.s.currency); C = cook ? await cook.model() : null; if (X.cook) X.cook = C; loaded = true; };
+  const reload = async () => { await m.load(); setCurrency(regionSymbol()); C = cook ? await cook.model() : null; if (X.cook) X.cook = C; loaded = true; };
   const ensure = () => (loaded ? Promise.resolve() : reload());
 
+  // Settings v2: the currency follows Language and region; a row changed in Settings › Grocery is read again
+  if (typeof addEventListener === 'function') {
+    addEventListener('hub:region', () => { const c = regionSymbol(); setCurrency(c); if (loaded) refresh().catch(() => {}); });
+    addEventListener('hub:settings', (e) => { if (e.detail === 'grocery' && loaded) reload().then(() => refresh()).catch(() => {}); });
+  }
   async function refresh() {
     await reload();
     for (const el of document.querySelectorAll('.widget[data-type="grocery"],.widget[data-type="cook"]')) { const size = el.dataset.size, body = el.querySelector('.widget-body'); if (!body) continue;
@@ -106,7 +112,7 @@ export function installController({ model: m, cook, registry, today, onAction = 
   const act = {
     // grocery
     'g.tick': (id) => R(G.tick(id)), 'g.cat': (c) => R(G.cat(c)), 'g.wk': (w) => R(G.wk(w)), 'g.plan': () => R(G.plan()),
-    'g.list': () => show('list'), 'g.add': () => { m.ui.q = ''; return show('add'); }, 'g.pantry': () => show('pantry'), 'g.more': () => show('more'), 'g.sheet': (n) => show(n), 'g.products': () => show('products'), 'g.pacat': (c) => { X.pacat = c; redrawSheet(); }, 'g.pcat': (c) => { X.pcat = c; redrawSheet(); }, 'g.prod': (id) => show('product', id),
+    'g.list': () => show('list'), 'g.add': () => { m.ui.q = ''; return show('add'); }, 'g.pantry': () => show('pantry'), 'g.more': () => show('more'), 'g.settings': () => { closeSheet(); const tab = document.querySelector('.g-lap [data-act="g.lapgo|gsettings"]'); if (tab) { tab.click(); return; } openSettings('grocery'); }, 'g.sheet': (n) => show(n), 'g.products': () => show('products'), 'g.pacat': (c) => { X.pacat = c; redrawSheet(); }, 'g.pcat': (c) => { X.pcat = c; redrawSheet(); }, 'g.prod': (id) => show('product', id),
     'g.prodsave': async (id) => { const r = await G.productSave(readProduct(), id === 'new' ? undefined : id); if (r && r.error) { toast({ message: r.error, kind: 'error' }); placeToast(); return; } await show('products'); await done(r); },
     'g.proddel': async (id) => { const r = await G.productDelete(id); await show('products'); await done(r); },
     'g.moveline': async (id) => { const r = await G.moveLine(id, (document.getElementById('gi-to') || {}).value); closeSheet(); await done(r); }, 'g.viewwk': async (w) => { await G.wk(+w); await show('list'); await refresh(); }, 'g.clearhist': async () => { await done(await G.clearHistory()); await show('history'); }, 'g.close': () => closeSheet(),

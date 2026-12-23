@@ -7,7 +7,7 @@ import { trendCard, shortDate } from './progress-views.js';
 import { productMore } from './sheets-c.js';
 import { BRAND } from '../../core/brand.js';
 
-const TABS = [['today', 'Today'], ['routine', 'Routine'], ['shelf', 'Shelf'], ['photos', 'Photos'], ['insights', 'Insights']];
+const TABS = [['today', 'Today'], ['routine', 'Routine'], ['shelf', 'Shelf'], ['photos', 'Photos'], ['insights', 'Insights'], ['settings', ic('settings') + '<span class="sr-only">Settings</span>']];     // the gear: Skin settings (Settings v2)
 const act = (a, label, cls, icon, extra = '') => btn(a, esc(label), cls || 'btn--secondary', icon, extra);
 const ib = (a, icon, label, extra = '') => `<button type="button" class="icon-btn" data-act="k.${a}" aria-label="${esc(label)}"${extra}>${ic(icon)}</button>`;
 const head = (tab, right) => `<header class="lp-head"><h1>Skin</h1><nav class="lp-tabs" aria-label="Skin pages">${TABS.map(([k, t]) => `<a href="#skin-${k}" data-act="k.tab|${k}"${tab === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav><div class="lp-right">${right || ''}</div></header>`;
@@ -89,11 +89,12 @@ function insights(m, A) {
     card('Month reviews', `<ul class="lp-list">${G.periods.filter((p) => G.reviews[p.key]).slice(-3).reverse().map((p) => row('calendar-check', p.name, 'Score ' + G.reviews[p.key].score + ' of 10', 'sheet|month')).join('') || '<li><span class="lp-tx"><b>No review yet</b></span></li>'}</ul>`));
 }
 export function lapScreen(m, A) {
-  if (m.S.empty && A.tab === 'today') return `<div class="lp" data-app="skin">${head('today', ib('sheet|settings', 'settings', 'Skin settings'))}${empty(m)}</div>`;
+  if (A.tab === 'settings') return `<div class="lp" data-app="skin">${head('settings')}<div data-sv-tab="skin"></div></div>`;
+  if (m.S.empty && A.tab === 'today') return `<div class="lp" data-app="skin">${head('today', ib('tab|settings', 'settings', 'Skin settings'))}${empty(m)}</div>`;
   const tab = TABS.some(([k]) => k === A.tab) ? A.tab : 'today', S = m.S;
   if (tab === 'shelf' && A.lprod && m.prodOf(A.lprod)) return `<div class="lp" data-app="skin">${detail(m, A)}</div>`;
   const right = {
-    today: `<span class="lp-streak">${ic('flame', 'icon--s')}<b>${S.stats.streakShown}-day streak</b></span>${ib('sheet|settings', 'settings', 'Skin settings')}${ib('sheet|routine', 'ellipsis', 'All steps and other days')}`,
+    today: `<span class="lp-streak">${ic('flame', 'icon--s')}<b>${S.stats.streakShown}-day streak</b></span>${ib('tab|settings', 'settings', 'Skin settings')}${ib('sheet|routine', 'ellipsis', 'All steps and other days')}`,
     routine: `${ib('day|-1', 'chevron-left', 'Previous day')}<b>${esc(longDate(m.dateOf(S.off)))}</b>${ib('day|1', 'chevron-right', 'Next day')}<input class="input" type="date" aria-label="Go to date" data-chg="goto" value="${m.dateOf(S.off)}">`,
     shelf: `${seg('filter', [['all', 'All'], ['soon', 'Ending soon']], A.filter, 'Show')}${act('scanopen|shelf', 'Scan my shelf', 'btn--secondary', 'scan-barcode')}${act('sheet|wish', 'Wishlist', 'btn--secondary', 'star')}${act('sendall', 'Send all to Grocery', 'btn--secondary', 'shopping-basket')}${act('draft', 'Add product', 'btn--primary', 'plus')}`,
     photos: A.vault === 'open' ? act('sheet|compare', 'Compare', 'btn--secondary', 'columns-2') + act('xguide', 'Take photo', 'btn--primary', 'camera') : '',

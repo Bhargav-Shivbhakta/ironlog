@@ -8,6 +8,7 @@ import { fit } from './fit.js';
 import { esc } from './html.js';
 import { PEEK_KEY } from './peek.js';
 import { installKeepFocus } from '../keep-focus-apps.js';
+import { openSettings } from '../settings/go.js';
 
 const LAZY = { ticket: 'sheets', all: 'sheets', new: 'edit', edit: 'edit', progress: 'plus', sources: 'plus' }, DETENT = { ticket: 'large', all: 'large', new: 'large', edit: 'large', more: 'medium', set: 'large', partner: 'medium', invite: 'medium', miss: 'medium', why: 'large', recap: 'large', auto: 'large', rest: 'medium', squad: 'medium', bin: 'medium', backup: 'medium', app: 'large', progress: 'large', sources: 'large' };
 const load = { sheets: () => import('./sheets.js'), edit: () => import('./sheets-edit.js'), more: () => import('./sheets-more.js'), acts: () => import('./actions-more.js'), prep: () => import('./prep.js'), plus: () => import('./sheets-plus.js') };
@@ -73,6 +74,7 @@ export function installPledge({ model: m, registry, today, look = () => document
   const act = {
     check: (id) => run(m.check(id)), slip: (id) => run(m.check(id)), day: (a) => { const [id, d] = a.split('~'); return run(m.check(id, d)); },
     claim: (id) => run(m.claim(id), { close: true }), restart: (id) => run(m.restart(id), { close: true }), sel: async (id) => { m.ui.sel = id; await refresh(); },
+    settings: () => { closeSheet(); openSettings('pledge'); },          // the menu's first row (Settings v2)
     sheet: (a) => { const [n, arg] = a.split('~'); return show(n, arg); }, new: () => show('new'), 'sheet.close': () => closeSheet(),
     del: async (id) => { const r = m.row(id), res = await eng.remove(id); closeSheet(); await m.load(); await refresh(); say({ msg: (r ? r.p.title : 'Pledge') + ' deleted', undo: res && res.undo }); },
     val: async (id) => { const r = m.row(id), v = D.val; if (v == null || v === '') return; const res = await eng.tick(id, undefined, { value: v }); await m.load(); await refresh(); say(res.error ? { msg: res.message, noUndo: true } : res.short ? { msg: 'Not quite there yet · ' + res.value + ' of ' + res.need, undo: res.undo } : { msg: 'Checked in · ' + r.p.title, undo: res.undo }); },

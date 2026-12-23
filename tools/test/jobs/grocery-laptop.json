@@ -280,20 +280,20 @@
   "weekly": true
  },
  {
-  "name": "Laptop: open Settings from More",
+  "name": "Laptop: Grocery settings from More (the gear tab)",
   "keepHash": true,
   "taps": 2,
-  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "page": "app/grocery/index.html",
   "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap [data-act=\"g.lapmore\"]"
    },
    {
-    "click": ".g-lap [data-act=\"g.sheet|settings\"]"
+    "click": ".g-lap .lmenu [data-act=\"g.lapgo|gsettings\"]"
    },
    {
-    "expect": "Scan and assistants"
+    "expect": "[data-sv-tab=\"grocery\"] [data-row=\"budget\"]"
    }
   ],
   "weekly": true

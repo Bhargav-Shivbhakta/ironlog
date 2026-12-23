@@ -109,7 +109,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     if (!people?.on && !window.matchMedia('(min-width: 701px)').matches) root.querySelectorAll('[data-act="person.menu"]').forEach((b) => { b.removeAttribute('aria-haspopup'); if (b.hasAttribute('aria-label')) b.setAttribute('aria-label', 'Account'); });
     root.classList.toggle('has-view', !!people?.viewing);
     if (people?.viewing || people?.house?.any()) stopGuard = (await import('./view-only.js')).viewScreen(root, people, nameOf(), stopGuard);
-    else if (stopGuard) { stopGuard(); stopGuard = null; }
+    else { if (stopGuard) { stopGuard(); stopGuard = null; } delete document.documentElement.dataset.readonlyApps; }
     if (name === 'apps') nav().then((m) => m.navCss()).catch(() => {});
     if (name === 'search') nav().then((m) => m.searchPage(root.querySelector('[data-search-page]'))).catch(() => {});
     if (name === 'insights') import('./today/insights-page.js').then((m) => m.mount(root.querySelector('[data-ins]'))).catch(() => notify('That did not open. Try again.'));

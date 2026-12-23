@@ -124,17 +124,19 @@
   ]
  },
  {
-  "name": "App: Settings from the header",
+  "name": "App: Pledge settings from the header gear",
   "taps": 1,
   "daily": false,
   "steps": [
    {
-    "click": ".pc-head [data-act=\"p.sheet|app\"]"
+    "click": "[data-act=\"p.settings\"]:visible"
    },
    {
-    "expect": "Show pledge names to my partners"
+    "expect": "[data-row=\"remind\"]"
    }
-  ]
+  ],
+  "page": "app/pledge/index.html",
+  "maxWidth": 700
  },
  {
   "name": "App: Claim a kept pledge from the Today tab",
