@@ -1,0 +1,8 @@
+$ cp tools/test/launch/emu-diag/zz-diag.test.js test/rules/ && printf "{\"firestore\":{\"rules\":\"firestore.rules\"},\"emulators\":{\"firestore\":{\"host\":\"127.0.0.1\",\"port\":8080},\"ui\":{\"enabled\":false}}}" > test/rules/firebase.ci.json; for v in head green no-h2 no-h3 no-ans; do cp tools/test/launch/emu-diag/$v.rules firestore.rules; cp firestore.rules test/rules/firestore.rules; echo "== $v op: $(cd test/rules && timeout 100 ./node_modules/.bin/firebase emulators:exec --config firebase.ci.json --only firestore --project demo-hub "node --test zz-diag.test.js" 2>&1 | grep -aoE "DIAG.*")"; done; true
+== head op: DIAG HANG
+== green op: DIAG denied permission-denied
+== no-h2 op: DIAG HANG
+== no-h3 op: DIAG denied permission-denied
+== no-ans op: DIAG HANG
+
+
