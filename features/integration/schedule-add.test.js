@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeHousehold } from './harness.js';
 import { shimsFor } from './needs.js';
+import { addDays } from '../../engines/time/civil.js';
 
 test('schedule: a task added from Schedule is in To-Do, in its block, and Undo takes it out', async () => {
   const h = await makeHousehold({ hhmm: '08:00' }), apps = shimsFor(h).schedule().apps, date = h.today();
@@ -47,5 +48,14 @@ test('schedule: "Fit it in" gives the task that time, takes it off the list of u
   assert.ok(!(await listed()));
   await apps.tasks.unfit(token);
   assert.ok(await listed());
+  h.stop();
+});
+
+test('calendar: the routine of a whole window is what asking day by day gives, a moved block included', async () => {
+  const h = await makeHousehold({ hhmm: '08:00' }), port = shimsFor(h).calendar().routine, s = await h.engine('schedule'), date = h.today();
+  const to = addDays(date, 9), days = []; for (let d = date; d <= to; d = addDays(d, 1)) days.push(d);
+  const b = (await s.day(date)).blocks[0]; await s.moveBlock(date, b.id, { date: addDays(date, 2), start: '06:00' });
+  const one = []; for (const d of days) one.push(...(await port.blocks(d)).map((x) => ({ date: d, ...x })));
+  assert.ok(one.length > 0); assert.deepEqual(await port.range(date, to), one);
   h.stop();
 });

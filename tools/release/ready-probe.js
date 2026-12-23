@@ -38,7 +38,9 @@ const built = spawnSync(process.execPath, [path.join(tmp, 'tools/release/build.j
 if (built.status) { console.error(built.stdout + built.stderr); process.exit(1); }
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 const server = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const file = path.join(tmp, 'dist', path.normalize(p));
-  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream', 'cache-control': 'max-age=600', 'content-encoding': 'gzip' }); r.end(zlib.gzipSync(fs.readFileSync(file))); });
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) { r.writeHead(404); return r.end(); } const body = fs.readFileSync(file), etag = '"' + require('crypto').createHash('sha1').update(body).digest('hex') + '"', head = { 'cache-control': 'max-age=600', etag };       // the host answers 304 to a revalidation (the SDK check asks with no-cache)
+  if (q.headers['if-none-match'] === etag) { r.writeHead(304, head); return r.end(); }
+  r.writeHead(200, { ...head, 'content-type': MIME[path.extname(file)] || 'application/octet-stream', 'content-encoding': 'gzip' }); r.end(zlib.gzipSync(body)); });
 const send = (host, method, url, body, headers = {}) => new Promise((ok, no) => { const q = http.request(`http://${host}${url}`, { method, headers: { 'content-type': 'application/json', ...headers } }, (r) => { let t = ''; r.on('data', (d) => (t += d)); r.on('end', () => ok({ status: r.statusCode, json: t ? JSON.parse(t) : {} })); }); q.on('error', no); q.end(JSON.stringify(body)); });
 // a made-up account and its profile, as the server leaves it (the profile document is written with the emulator's owner token)
 async function makeAccount() {
@@ -49,7 +51,7 @@ async function makeAccount() {
 (async () => {
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok)); await makeAccount();
   const base = 'http://127.0.0.1:' + server.address().port + '/', b = await chromium.launch();
-  for (const [door, url] of [['calendar', 'app/index.html#calendar'], ['today', 'app/index.html'], ['training', 'app/training/']]) {
+  for (const [door, url] of [['calendar', 'app/index.html#calendar'], ['today', 'app/index.html'], ['training', 'app/training/']].filter((d) => !process.env.PROBE_DOORS || process.env.PROBE_DOORS.split(',').includes(d[0]))) {
     for (const sw of COLD ? ['block'] : ['block', 'allow']) {
       const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, bypassCSP: true, serviceWorkers: sw });
       await ctx.addInitScript(() => { let v; Object.defineProperty(window, '__today', { configurable: true, get: () => v, set: (x) => { v = x; window.__readyAt = Math.round(performance.now()); console.log('MARK ' + window.__readyAt + ' READY'); } }); });
@@ -61,10 +63,10 @@ async function makeAccount() {
       await cdp.send('Network.enable'); await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 93750 }); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
       for (let i = 0; i < 3; i++) {
         if (COLD) await cdp.send('Network.clearBrowserCache');
-        said = []; await p.reload(); await p.waitForFunction(() => window.__readyAt, null, { timeout: 60000, polling: 100 }).catch(() => said.push('never ready')); await p.waitForTimeout(8000);
+        said = []; await p.reload(); await p.waitForFunction(() => window.__readyAt, null, { timeout: 60000, polling: 100 }).catch(() => said.push('never ready')); await p.waitForTimeout(15000);
         const reads = said.filter((x) => x.startsWith('read ')); said = said.filter((x) => !x.startsWith('read '));
         const slow = await p.evaluate(() => performance.getEntriesByType('resource').filter((e) => e.responseEnd <= (window.__readyAt || 1e9)).sort((x, y) => y.responseEnd - x.responseEnd).slice(0, 4).map((e) => Math.round(e.startTime) + '-' + Math.round(e.responseEnd) + ' ' + e.name.split('/').slice(-2).join('/').slice(0, 60)));
-        console.log(`== ${door} sw=${sw}${COLD ? ' cold' : ''} run ${i + 1}: server reads ${reads.length} (distinct ${new Set(reads).size}), ready ${await p.evaluate(() => window.__readyAt)}\n  ${said.join('\n  ')}\n  last files before ready: ${slow.join(' | ')}`);
+        console.log(`== ${door} sw=${sw}${COLD ? ' cold' : ''} run ${i + 1}: server reads ${reads.length} (distinct ${new Set(reads).size}), server asks ${said.filter((x) => /^\d+ server (get|query) start/.test(x)).length}, ready ${await p.evaluate(() => window.__readyAt)}\n  ${said.join('\n  ')}\n  last files before ready: ${slow.join(' | ')}`);
       }
       await ctx.close();
     }

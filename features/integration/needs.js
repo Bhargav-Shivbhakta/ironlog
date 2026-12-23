@@ -37,7 +37,8 @@ export function shimsFor(h) {
     groceryIo: () => ({ budget: { addExpense: async (x) => (await (await A('budget')).addExpense(x)).id, removeExpense: call('budget', 'removeExpense') }, tasks: { add: async (x) => (await (await A('todo')).add(x)).id, remove: call('todo', 'remove') }, schedule: { show: call('schedule', 'show'), remove: call('schedule', 'unshow') } }),
     // Calendar's ports: tasks, chores, routine blocks and deadlines, from the other apps' adapters
     calendar: () => ({ alerts: calendarAlerts(h), tasks: { list: call('todo', 'list') }, chores: { list: call('chores', 'list') },
-      routine: { blocks: async (d) => (await (await A('schedule')).blocks(d)).map((b) => ({ activity: b.label, start: b.start, end: b.end })) },
+      routine: { blocks: async (d) => (await (await A('schedule')).blocks(d)).map((b) => ({ activity: b.label, start: b.start, end: b.end })),
+        range: async (from, to) => (await (await A('schedule')).blocksRange(from, to)).map((b) => ({ date: b.date, activity: b.label, start: b.start, end: b.end })) },
       deadlines: { list: async (from, to) => { const days = Math.max(1, Math.round((Date.parse(to + 'T12:00:00Z') - Date.parse(from + 'T12:00:00Z')) / 864e5) + 1); return (await (await A('budget')).billsDue(days)).filter((b) => b.due >= from && b.due <= to).map((b) => ({ id: 'bill:' + b.id, app: 'budget', title: b.name, date: b.due, sub: String(b.amount) })); } } }),
     // Diet widget ports
     dietPorts: () => ({ grocery: { listed: call('grocery', 'listed'), addLines: call('grocery', 'addLines'), removeLines: call('grocery', 'removeLines') }, todo: { add: async (t) => (await A('todo')).add(typeof t === 'string' ? { title: t } : t), remove: call('todo', 'remove') },

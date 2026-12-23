@@ -2,7 +2,7 @@
 // Both sides are tested against it: a provider must have every method (adapters.contract.test.js), and every consumer wiring may only call names listed here
 // (needs.contract.test.js records the calls a consumer really makes). Change a signature here first, then the adapter and the consumer.
 export const PROVIDES = {
-  schedule: { blocks: 1, tick: 1, untick: 1, setBlock: 4, freeSlots: 2, moveBlock: 2, show: 1, unshow: 1, wakeSleep: 1, openLinked: 2, addBlock: 1, removeBlock: 1 },
+  schedule: { blocks: 1, blocksRange: 2, tick: 1, untick: 1, setBlock: 4, freeSlots: 2, moveBlock: 2, show: 1, unshow: 1, wakeSleep: 1, openLinked: 2, addBlock: 1, removeBlock: 1 },
   training: { isTrainingDay: 1, isHeavyDay: 1, workouts: 1, minutes: 1, todayPlanName: 1, day: 1 },
   diet: { state: 0, people: 0, logMine: 3, logPartner: 0, askPartner: 0, undoMine: 0, saveCookedWeight: 2, mealCreate: 1, mealPeople: 0, addRecipe: 3, removeRecipe: 3, totals: 1, energy: 1, targetsFor: 2, planNeeds: 2, plan: 1, planToList: 1, forBlock: 2, tick: 2 },
   water: { total: 1, goal: 1, add: 2, status: 1 },
@@ -21,7 +21,7 @@ export const NEEDS = {
   diet: ['water.add', 'grocery.dietInventory', 'grocery.listed', 'grocery.addLines', 'grocery.removeLines', 'grocery.taggedProducts', 'training.isTrainingDay', 'budget.foodAllowance', 'todo.add', 'todo.remove', 'schedule.tick', 'schedule.untick', 'schedule.blocks'],
   grocery: ['diet.state', 'diet.logMine', 'diet.logPartner', 'diet.askPartner', 'diet.undoMine', 'diet.saveCookedWeight', 'diet.mealCreate', 'diet.mealPeople', 'diet.addRecipe', 'diet.removeRecipe', 'diet.people', 'budget.addExpense', 'budget.removeExpense', 'budget.monthLeft', 'todo.add', 'todo.remove', 'schedule.show', 'schedule.unshow'],
   budget: ['todo.add'],
-  calendar: ['todo.list', 'chores.list', 'schedule.blocks', 'budget.billsDue', 'todo.add'],
+  calendar: ['todo.list', 'chores.list', 'schedule.blocks', 'schedule.blocksRange', 'budget.billsDue', 'todo.add'],
   chores: ['grocery.addLines', 'grocery.removeLines', 'grocery.listed', 'schedule.freeSlots', 'training.isHeavyDay'],
   todo: ['calendar.occasion', 'calendar.upcoming', 'chores.upNext', 'chores.tick', 'budget.upNext', 'budget.pay', 'budget.bill', 'budget.overdue', 'schedule.blocks', 'schedule.freeSlots', 'schedule.moveBlock', 'grocery.trip', 'grocery.pantryNames'],
   schedule: ['schedule.blocks', 'todo.add', 'chores.add', 'chores.remove', 'chores.sourceItems', 'todo.timed', 'todo.forBlock', 'todo.tick', 'todo.unplaced', 'todo.fit', 'todo.get', 'todo.edit', 'todo.remove', 'chores.forBlock', 'chores.tick', 'diet.forBlock', 'diet.tick', 'chores.agenda'],

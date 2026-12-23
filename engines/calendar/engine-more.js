@@ -29,6 +29,13 @@ export function createMore(c) {
     p.then((x) => { lastOf.set(name, x); slow.delete(app); }, () => slow.delete(app));
     if (slow.has(app)) return Promise.resolve(last());
     let tm; return Promise.race([p.catch(() => last()), new Promise((r) => { tm = setTimeout(() => { slow.add(app); r(last()); }, PORT_MS); })]).finally(() => clearTimeout(tm)); };
+  // the routine of each day: one ask for the whole window where the port can (Schedule reads its records once), else every day at once (one wait, not one per day)
+  const routineDays = async (days) => {
+    if (!ports.routine.range) return Promise.all(days.map((k) => fromApp('routine|' + k, () => ports.routine.blocks(k))));
+    const by = new Map(days.map((k) => [k, []])), all = await fromApp('routine|' + days[0] + '|' + days[days.length - 1], () => ports.routine.range(days[0], days[days.length - 1]));
+    for (const b of all || []) by.get(b.date)?.push(b);
+    return days.map((k) => by.get(k));
+  };
   const circlesPort = () => ports.circles || null; c.named = async (d) => (d && d.milestone && d.milestone.circleId ? { ...d, milestone: MS.clean(d.milestone, await circles()) } : d);
   const circles = async () => { const p = circlesPort(); if (!p || !p.list) return []; try { return (await fromApp('circles', () => p.list())) || []; } catch { return []; } };
   c.shareMilestone = async (rec, was) => {
@@ -70,7 +77,7 @@ export function createMore(c) {
     out.push(...occItems(from, to)); if (!o.own) out.push(...await circleItems(from, to));
     const tasks = !o.lite && ports.tasks && ports.tasks.list ? await fromApp('tasks', () => ports.tasks.list()) : []; out.push(...SRC.taskItems(tasks, 'me').filter((i) => i.date >= from && i.date <= to));
     if (!o.lite && !o.own && ports.chores && ports.chores.list) out.push(...SRC.choreItems(await fromApp('chores', () => ports.chores.list()), today()).filter((i) => i.date >= from && i.date <= to));
-    if (!o.lite && ports.routine && ports.routine.blocks) { const days = []; for (let k = from; k <= to; k = addDays(k, 1)) days.push(k); const got = await Promise.all(days.map((k) => fromApp('routine|' + k, () => ports.routine.blocks(k))));   /* every day asked at once: one wait, not one per day */
+    if (!o.lite && ports.routine && ports.routine.blocks) { const days = []; for (let k = from; k <= to; k = addDays(k, 1)) days.push(k); const got = await routineDays(days);
       for (let n = 0; n < days.length; n++) { out.push(...SRC.linkTasks(SRC.routineItems(got[n], days[n], 'me'), tasks)); await pace(); } }
     if (!o.own && ports.deadlines && ports.deadlines.list) out.push(...SRC.deadlineItems(await fromApp('deadlines|' + from + '|' + to, () => ports.deadlines.list(from, to))));
     for (const cal of S.settings.calendars) { if (cal.on === false) continue; if (cal.kind === 'holiday') out.push(...SRC.holidayItems((await holidays(cal.country, +from.slice(0, 4))).concat(+to.slice(0, 4) !== +from.slice(0, 4) ? await holidays(cal.country, +to.slice(0, 4)) : []).filter((h) => h.date >= from && h.date <= to), cal.id)); else if (cal.kind === 'feed') out.push(...feedItems(cal, await kvGet('cal.feed.' + cal.id, null), from, to, { tz })); }
