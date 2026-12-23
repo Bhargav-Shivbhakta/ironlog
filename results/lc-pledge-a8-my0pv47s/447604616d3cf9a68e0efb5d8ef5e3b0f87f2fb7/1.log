@@ -1,0 +1,15 @@
+$ node tools/test/launch/a8-undo.js pledge
+PASS every change shows Undo or asks first: 0 of 3 controls change data (pledge 390)
+PASS Undo writes the change back (pledge 390)
+WARN saves only a remembered choice (settings), no toast (pledge 390): p.settings
+PASS no JS errors (pledge 390)
+PASS a double tap makes one new record, not two (0 controls tried) (pledge 390)
+WARN same millisecond: no two controls that change data on the first screen (pledge 390)
+PASS every change shows Undo or asks first: 1 of 58 controls change data (pledge 1440)
+PASS Undo writes the change back (pledge 1440)
+PASS no JS errors (pledge 1440)
+PASS a double tap makes one new record, not two (1 controls tried) (pledge 1440)
+WARN same millisecond: no two controls that change data on the first screen (pledge 1440)
+ALL PASS (3 warnings)
+
+
