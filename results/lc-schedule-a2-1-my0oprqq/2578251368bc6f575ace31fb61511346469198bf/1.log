@@ -1,0 +1,6 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/schedule-banner.json --page "features/schedule/dev.html?widgets=schedule:L&banner=1" --widths 390
+PASS precision 390 | daily  1 tap  | Banner: answer the reminder with Done (1 tap)
+PASS precision 390 | daily  1 tap  | Banner: snooze the reminder (1 tap)
+schedule-banner.json: 2 job runs, 2 passed, 0 failed; 2 jobs (2 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
