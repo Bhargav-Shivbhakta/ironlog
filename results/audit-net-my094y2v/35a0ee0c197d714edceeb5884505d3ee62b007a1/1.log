@@ -1,0 +1,47 @@
+$ node tools/release/build.js >/dev/null && node tools/audit-tmp/net-probe.js
+serving /home/runner/work/ironlog/ironlog/dist at http://127.0.0.1:42115/
+slow-3g	390	app/	fcp=3813	load=3684	content=3948	loading-state-shown	jsErrors=1 (Failed to fetch dynamically imported module: http://127.0.0.1:42115/assets/chunk)	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+slow-3g	390	app/training/	fcp=3391	load=2744	content=3408	loading-state-shown	jsErrors=1 (Failed to fetch dynamically imported module: http://127.0.0.1:42115/assets/chunk)	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+slow-3g	390	app/diet/	fcp=3398	load=2746	content=3419	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+slow-3g	390	app/todo/	fcp=3384	load=2745	content=3405	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+slow-3g	390	app/schedule/	fcp=3383	load=2744	content=3402	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+slow-3g	390	app/grocery/	fcp=3372	load=2745	content=3396	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+slow-3g	390	app/budget/	fcp=3440	load=2741	content=3449	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+slow-3g	390	app/skin/	fcp=null	load=2744	content=3448	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+slow-3g	390	app/chores/	fcp=3392	load=2745	content=3403	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+slow-3g	390	app/pledge/	fcp=3374	load=2743	content=3396	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+slow-3g	390	app/clock/	fcp=3375	load=2743	content=3395	loading-state-shown	jsErrors=1 (Failed to fetch dynamically imported module: http://127.0.0.1:42115/assets/chunk)	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+slow-3g	390	app/water/	fcp=3378	load=2744	content=3398	loading-state-shown	jsErrors=1 (Failed to fetch dynamically imported module: http://127.0.0.1:42115/assets/chunk)	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+slow-3g	390	site/	fcp=457	load=433	content=null		jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	390	app/	fcp=1124	load=1026	content=1262	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	390	app/training/	fcp=971	load=707	content=981	loading-state-shown	jsErrors=1 (Failed to fetch dynamically imported module: http://127.0.0.1:42115/assets/chunk)	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	390	app/diet/	fcp=null	load=711	content=992	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	390	app/todo/	fcp=null	load=708	content=982	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	390	app/schedule/	fcp=null	load=709	content=983	loading-state-shown	jsErrors=1 (Failed to fetch dynamically imported module: http://127.0.0.1:42115/assets/chunk)	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	390	app/grocery/	fcp=null	load=708	content=976	loading-state-shown	jsErrors=1 (Failed to fetch dynamically imported module: http://127.0.0.1:42115/assets/chunk)	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	390	app/budget/	fcp=null	load=707	content=979	loading-state-shown	jsErrors=1 (Failed to fetch dynamically imported module: http://127.0.0.1:42115/assets/chunk)	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	390	app/skin/	fcp=null	load=705	content=980	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	390	app/chores/	fcp=null	load=707	content=990	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	390	app/pledge/	fcp=null	load=706	content=979	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	390	app/clock/	fcp=1076	load=706	content=1084	loading-state-shown	jsErrors=1 (Failed to fetch dynamically imported module: http://127.0.0.1:42115/assets/chunk)	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	390	app/water/	fcp=null	load=717	content=1027	loading-state-shown	jsErrors=1 (Failed to fetch dynamically imported module: http://127.0.0.1:42115/assets/chunk)	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	390	site/	fcp=179	load=185	content=null		jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	1440	app/	fcp=1148	load=1027	content=1203	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	1440	app/training/	fcp=null	load=709	content=1001	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	1440	app/diet/	fcp=null	load=708	content=1004	loading-state-shown	jsErrors=1 (Failed to fetch dynamically imported module: http://127.0.0.1:42115/assets/chunk)	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	1440	app/todo/	fcp=null	load=704	content=998	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	1440	app/schedule/	fcp=null	load=706	content=994	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	1440	app/grocery/	fcp=null	load=708	content=999	loading-state-shown	jsErrors=1 (Failed to fetch dynamically imported module: http://127.0.0.1:42115/assets/chunk)	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	1440	app/budget/	fcp=null	load=710	content=1002	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	1440	app/skin/	fcp=null	load=705	content=993	loading-state-shown	jsErrors=1 (Failed to fetch dynamically imported module: http://127.0.0.1:42115/assets/chunk)	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	1440	app/chores/	fcp=988	load=712	content=1007	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	1440	app/pledge/	fcp=null	load=704	content=992	loading-state-shown	jsErrors=1 (Failed to fetch dynamically imported module: http://127.0.0.1:42115/assets/chunk)	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	1440	app/clock/	fcp=null	load=702	content=990	loading-state-shown	jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	1440	app/water/	fcp=null	load=778	content=1079	loading-state-shown	jsErrors=1 (Failed to fetch dynamically imported module: http://127.0.0.1:42115/assets/chunk)	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+4g	1440	site/	fcp=188	load=174	content=null		jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	
+(node:3090) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
