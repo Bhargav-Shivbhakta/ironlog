@@ -1,0 +1,9 @@
+request: admin-site-mxzobk2l by builder
+TIMEOUT 1200s #1 firestore + storage rules (emulator)
+PASS 131s #2 all node tests
+FAIL 3s #3 functions tests
+    not ok 18 - the server checks with the same rules the landing page ships (run tools/admin/sync-landing.js if this fails)
+    error: |-
+PASS 7s #4 release build + budget
+PASS 142s #5 node tools/test/admin-landing.js
+PASS 13s #6 node tools/test/admin-community.js
