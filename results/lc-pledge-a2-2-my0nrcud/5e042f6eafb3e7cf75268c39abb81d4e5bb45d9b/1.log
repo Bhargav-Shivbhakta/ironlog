@@ -1,0 +1,20 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/pledge-setup.json --page "features/pledge/dev.html?widgets=pledge:L" --widths 390
+PASS precision 390 | weekly 3 taps | Setup: new pledge from an idea (plus, idea, start)
+PASS precision 390 | weekly 3 taps | Setup: write my own pledge
+PASS precision 390 | weekly 3 taps | Setup: an empty name says so in plain words
+PASS precision 390 | weekly 2 taps | Setup: reminders and rest days
+PASS precision 390 | weekly 3 taps | Setup: a rest day and its Undo
+PASS precision 390 | weekly 3 taps | Setup: partner (ask Sam to cheer me on)
+PASS precision 390 | weekly 3 taps | Setup: If I miss (pick a small job)
+PASS precision 390 | weekly 2 taps | Setup: how it is going (numbers behind Why?)
+PASS precision 390 | weekly 2 taps | Setup: weekly recap
+PASS precision 390 | weekly 3 taps | Setup: automations (mode in Settings › Pledge › Automations)
+PASS precision 390 | weekly 3 taps | Setup: pause everything
+PASS precision 390 | weekly 3 taps | Setup: delete and bring back
+PASS precision 390 | weekly 2 taps | Setup: recently deleted
+PASS precision 390 | weekly 2 taps | Setup: save a backup
+PASS precision 390 | weekly 2 taps | Setup: settings (options that need a key or the phone app are not shown)
+PASS precision 390 | weekly 2 taps | Setup: people and cheers
+pledge-setup.json: 16 job runs, 16 passed, 0 failed; 16 jobs (0 daily, max -Infinity taps; 16 weekly, max 3 taps)
+
+
