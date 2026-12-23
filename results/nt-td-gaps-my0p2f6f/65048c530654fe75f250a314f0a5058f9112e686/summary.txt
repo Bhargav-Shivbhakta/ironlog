@@ -1,0 +1,14 @@
+request: nt-td-gaps-my0p2f6f by builder
+PASS 24s #1 node features/notes/test/markdown.js
+PASS 20s #2 node features/notes/test/folders-ui.js
+PASS 1s #3 NODE_PATH=$(npm root -g) node features/notes/test/dom.golden.mjs
+PASS 275s #4 V=1 node tools/test/training-taps.js tools/test/jobs/todo-l.json --page 'features/todo/dev.html?widgets=todo:L' --widths 390,820,1440
+FAIL 307s #5 V=1 node tools/test/training-taps.js tools/test/jobs/notes-l.json --page 'features/notes/dev.html?widgets=notes:L' --widths 390,820,1440
+    FAIL precision 390 | weekly 2 taps | L: open settings and automations (more, Notes settings) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 820 | weekly 2 taps | L: open settings and automations (more, Notes settings) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | weekly 2 taps | L: open settings and automations (more, Notes settings) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL 0s #6 node --test engines/todo/test/ engines/notes/test/
+    not ok 1 - engines/notes/test
+    error: 'test failed'
+    not ok 2 - engines/todo/test
+    error: 'test failed'
