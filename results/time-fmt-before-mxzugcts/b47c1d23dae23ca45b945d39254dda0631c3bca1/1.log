@@ -1,0 +1,26 @@
+$ node tools/test/time-format.js --hours auto,24
+FAIL hours=auto 390: 5 times, want 12-hour like "7:05 AM" | {"today":5}
+  stray 24-hour "08:45" in today: 43 min left · until 08:45
+  stray 24-hour "09:00" in today: 09:00
+  stray 24-hour "12:30" in today: 12:30
+  stray 24-hour "17:30" in today: 17:30
+  stray 24-hour "18:45" in today: 18:45
+FAIL hours=auto 1440: 13 times, want 12-hour like "7:05 AM" | {"diet":2,"schedule":4,"water":1,"calendar":2,"chores":1,"clock":1,"today":2}
+  stray 24-hour "09:00" in schedule: Next 09:00
+  stray 24-hour "08:00" in schedule: 08:00
+  stray 24-hour "09:00" in schedule: 09:00
+  stray 24-hour "12:30" in schedule: 12:30
+  stray 24-hour "12:30" in water: Next at 12:30
+  stray 24-hour "8:00" in calendar: 8:00
+  stray 24-hour "9:00" in calendar: Then 9:00 Deep work
+  stray 24-hour "8:02" in clock: 8:02
+  stray 24-hour "07:00" in today: On your plan at 07:00
+  stray 24-hour "09:00" in today: On your plan at 09:00
+PASS hours=24 390: 5 times, want 24-hour like "07:05" | {"today":5}
+FAIL hours=24 1440: 13 times, want 24-hour like "07:05" | {"diet":2,"schedule":4,"water":1,"calendar":2,"chores":1,"clock":1,"today":2}
+  stray 12-hour "8:00 AM" in diet: Breakfast · 8:00 AM
+  stray 12-hour "12:30 PM" in diet: Lunch · 12:30 PM
+  stray 12-hour "6:00 PM" in chores: Utility · 20 min · by 6:00 PM
+18 FAILED
+
+

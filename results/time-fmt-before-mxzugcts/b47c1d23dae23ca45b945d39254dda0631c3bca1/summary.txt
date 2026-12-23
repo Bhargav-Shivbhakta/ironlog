@@ -1,0 +1,5 @@
+request: time-fmt-before-mxzugcts by builder
+FAIL 27s #1 node tools/test/time-format.js --hours auto,24
+    FAIL hours=auto 390: 5 times, want 12-hour like "7:05 AM" | {"today":5}
+    FAIL hours=auto 1440: 13 times, want 12-hour like "7:05 AM" | {"diet":2,"schedule":4,"water":1,"calendar":2,"chores":1,"clock":1,"today":2}
+    FAIL hours=24 1440: 13 times, want 24-hour like "07:05" | {"diet":2,"schedule":4,"water":1,"calendar":2,"chores":1,"clock":1,"today":2}
