@@ -138,3 +138,16 @@ test('the CSS scoper', () => {
   const p = parse('@media (max-width:700px){.a{b:c}.d{e:f}}@keyframes k{from{x:y}}.g{h:i}');
   assert.equal(p[0].type, 'media'); assert.equal(p[0].blocks.length, 2); assert.equal(p[1].type, 'raw'); assert.equal(p[2].sel, '.g');
 });
+test('one price story: every price list has the same amounts, a note for each (admin notes land there) and the proposal line', () => {
+  for (const base of ['c1-pricing', 'c2-pricing', 'c3-pricing', 'pricing']) {
+    const h = read(`sections/${base}/section.html`);
+    assert.match(h, /data-price="app">\$1\.99 to \$2\.99</, base); assert.match(h, /data-price="all">\$7\.99</, base);
+    for (const k of ['app', 'all']) assert.match(h, new RegExp(`data-price-note="${k}"`), base + ' ' + k);
+    assert.match(h, /Proposed prices, confirmed before launch\. Every app is free for 14 days/, base);
+  }
+});
+test('c3: Sign in goes to the app, and the brand mark is coloured inside its symbol', () => {
+  for (const base of ['c3-nav', 'c3-footer']) assert.doesNotMatch(read(`sections/${base}/section.html`), /href="#join">Sign in/, base);
+  const sym = /<symbol id="brandicon"[\s\S]*?<\/symbol>/.exec(read('sprite.svg'))[0];
+  for (const m of sym.matchAll(/<(rect|path|circle)\b[^>]*>/g)) assert.match(m[0], /fill="#/, m[0].slice(0, 40));
+});

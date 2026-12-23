@@ -36,7 +36,7 @@ test('landingWaitlist keeps one document per address (case does not matter), nev
   const paths = ctx._.db.paths('waitlist/'); assert.equal(paths.length, 1); assert.match(paths[0], /^waitlist\/[0-9a-f]{64}$/);
   const d = ctx._.db.read(paths[0]); assert.equal(d.variant, 'mix'); assert.equal(d.last - d.first, 5000); assert.equal(d.email, 'sam@example.test');
   assert.ok(!JSON.stringify(ctx._.logs).toLowerCase().includes('example.test'));
-  for (const b of [{ email: 'nope' }, { email: 'a@b' }, { email: '<a>@b.test' }, { email: 'x'.repeat(250) + '@b.test' }, { email: 7 }, {}]) assert.equal((await L.handleWaitlist(ctx, post(b))).status, 400, JSON.stringify(b).slice(0, 40));
+  for (const b of [{ email: 'nope' }, { email: 'a@b' }, { email: '<a>@b.test' }, { email: 'x'.repeat(250) + '@b.test' }, { email: 7 }, {}, { email: 'a\u0000b@c.test' }, { email: 'ab\u007f@c.test' }, { email: 'a\u202eb@c.test' }, { email: 'a\u2066b@c.test' }, { email: 'a\u0085b@c.test' }]) assert.equal((await L.handleWaitlist(ctx, post(b))).status, 400, JSON.stringify(b).slice(0, 40));
   assert.equal((await L.handleWaitlist(ctx, { method: 'PUT', rawBody: '{}' })).status, 405);
   assert.equal(ctx._.db.paths('waitlist/').length, 1);
 });

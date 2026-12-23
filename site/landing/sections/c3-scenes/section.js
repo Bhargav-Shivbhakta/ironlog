@@ -22,7 +22,7 @@ function frameScenes(t) {
     if (s.start !== null && !s.done) {
       const e = t - s.start;
       s.rows.forEach((el, i) => { const k = eo(clamp((e - 120 - i * 70) / 380)); el.style.opacity = k; el.style.transform = `translateY(${(1 - k) * 8}px)`; });
-      s.bars.forEach((el, i) => { const k = eo(clamp((e - 200 - i * 90) / 520)); el.style.transform = s.kind === 'chores' ? `scaleY(${k.toFixed(4)})` : `scaleX(${k.toFixed(4)})`; });
+      s.bars.forEach((el, i) => { const k = eo(clamp((e - 200 - i * 25) / 520)); el.style.transform = s.kind === 'chores' ? `scaleY(${k.toFixed(4)})` : `scaleX(${k.toFixed(4)})`; });
       if (e > 1900) { s.done = true; s.rows.forEach(el => { el.style.opacity = ''; el.style.transform = ''; }); s.bars.forEach(el => el.style.transform = ''); }
     }
     if (s.perch && vis) {

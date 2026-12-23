@@ -20,3 +20,6 @@
   .ls-c2-pricing .lrow .pr{font-size:var(--text-2xl)}
   .ls-c2-pricing .close .btn{width:100%}
 }
+.ls-c2-pricing .close .pr-fine{flex-basis:100%;font-size:var(--text-sm);color:var(--color-on-sand-2)}
+/* the one-app range on one line */
+.ls-c2-pricing .lrow .pr [data-price="app"]{font-size:.72em;white-space:nowrap}

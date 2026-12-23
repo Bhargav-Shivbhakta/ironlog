@@ -68,8 +68,8 @@
 .lp-c2 .btn-ghost:hover{background:var(--color-paper-4)}
 .lp-c2 .btn .ic{width:18px;height:18px}
 .lp-c2 [data-slot]{position:relative}
-.lp-c2 .on-light{--w-ink:var(--app-ink);--w-ink2:var(--app-ink-2);--w-muted:var(--app-muted);--w-line:var(--app-line);--w-fill:var(--app-fill);--w-surface:var(--app-card);--w-focus:var(--app-focus);color:var(--w-ink)}
-.lp-c2 .on-dark{--w-ink:var(--color-ink);--w-ink2:var(--color-ink-2);--w-muted:var(--color-muted);--w-line:var(--color-rule);--w-fill:var(--color-paper-4);--w-surface:var(--color-paper-2);--w-focus:var(--color-focus);color:var(--w-ink)}
+.lp-c2 .on-light{--w-ink:var(--app-ink);--w-ink2:var(--app-ink-2);--w-muted:var(--app-muted);--w-line:var(--app-line);--w-fill:var(--app-fill);--w-surface:var(--app-card);--w-on-a:var(--app-card);--w-focus:var(--app-focus);color:var(--w-ink)}
+.lp-c2 .on-dark{--w-ink:var(--color-ink);--w-ink2:var(--color-ink-2);--w-muted:var(--color-muted);--w-line:var(--color-rule);--w-fill:var(--color-paper-4);--w-surface:var(--color-paper-2);--w-on-a:var(--color-paper);--w-focus:var(--color-focus);color:var(--w-ink)}
 .lp-c2 .on-light :focus-visible{outline-color:var(--app-focus)}
 .lp-c2 .on-light .c-today{--a:var(--today-l);--at:var(--today-li)}
 .lp-c2 .on-dark .c-today{--a:var(--today-d);--at:var(--today-d)}
@@ -185,10 +185,12 @@ html.js .lp-c2 .done > .chk .ic,html.js .lp-c2 .chk[aria-pressed="true"] .ic{opa
 .lp-c2 .wk{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-3xs);isolation:isolate}
 .lp-c2 .wk button{position:relative;z-index:1;border:0;background:none;border-radius:var(--r-sm);height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-3xs);color:var(--w-ink2);font-size:var(--text-2xs);transition:color 120ms}
 .lp-c2 .wk button b{font-size:var(--text-md);font-weight:600;color:var(--w-ink);font-variant-numeric:tabular-nums;transition:color 120ms}
-.lp-c2 .wk button[aria-pressed="true"],.lp-c2 .wk button[aria-pressed="true"] b{color:var(--w-surface)}
-.lp-c2 .on-dark .wk button[aria-pressed="true"],.lp-c2 .on-dark .wk button[aria-pressed="true"] b{color:var(--color-paper);transition:none}
+/* the chosen day: the button itself carries the app colour and the ink for it (--w-on-a), so the label and its fill can never disagree */
+.lp-c2 .wk button[aria-pressed="true"]{background:var(--a)}
+.lp-c2 .wk button[aria-pressed="true"],.lp-c2 .wk button[aria-pressed="true"] b{color:var(--w-on-a,var(--w-surface))}
+.lp-c2 .wk .sel{display:none}
 .lp-c2 .wk button .ev{width:5px;height:5px;border-radius:50%;background:var(--a)}
-.lp-c2 .wk button[aria-pressed="true"] .ev{background:var(--w-surface)}
+.lp-c2 .wk button[aria-pressed="true"] .ev{background:var(--w-on-a,var(--w-surface))}
 .lp-c2 .wk button:not([aria-pressed="true"]):hover{background:color-mix(in oklab,var(--w-ink) 6%,transparent)}
 .lp-c2 .wk .sel{position:absolute;z-index:0;top:0;left:0;height:52px;width:calc((100% - 6 * var(--space-3xs)) / 7);border-radius:var(--r-sm);background:var(--a);transition:transform 300ms var(--ease-snappy)}
 .lp-c2 .evl{min-height:2.6em;margin-top:var(--space-sm)}

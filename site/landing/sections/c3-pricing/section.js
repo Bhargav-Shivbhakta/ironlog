@@ -13,7 +13,7 @@ $('#c3-pricing--joinForm') && $('#c3-pricing--joinForm').addEventListener('submi
   em.removeAttribute('aria-invalid');
   // the live page's signup mode (landing.js sets data-signup): open goes on to the app, waitlist keeps the email; the design page sends nothing
   const mode = root.dataset.signup;
-  if (mode === 'open') { const a = document.querySelector('[data-cta="create"][href]'); location.href = a ? a.href : new URL('../../../../app/?screen=create', import.meta.url).href; return; }
+  if (mode === 'open') { window.__landing && window.__landing.count && window.__landing.count('signup'); const a = document.querySelector('[data-cta="create"][href]'); location.href = a ? a.href : new URL('../../../../app/?screen=create', import.meta.url).href; return; }
   if (mode === 'waitlist') {
     msg.textContent = 'Adding you…';
     fetch('/api/landing-waitlist', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'omit', body: JSON.stringify({ email: em.value.trim(), variant: (window.__landing || {}).variant || '' }) })

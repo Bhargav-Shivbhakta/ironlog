@@ -44,3 +44,23 @@
   .ls-c2-tiles .r2{grid-row:auto}
   .ls-c2-tiles .tile{min-height:0;padding:var(--space-md) var(--space-md) var(--space-lg)}
 }
+/* Wren by each group title (2026-12-23) */
+.ls-c2-tiles .band > h3.with-wren{display:flex;align-items:center;gap:var(--space-sm)}
+.ls-c2-tiles .band > h3 .mz{width:40px;height:40px;flex:none}
+/* Wren's paint (as in the hero), standing still */
+.ls-c2-tiles .band > h3 .mz .m-sh{fill:var(--color-shadow);opacity:.18}
+.ls-c2-tiles .band > h3 .mz .m-tail{fill:var(--wren-tail)}
+.ls-c2-tiles .band > h3 .mz .m-body{fill:var(--wren-body)}
+.ls-c2-tiles .band > h3 .mz .m-belly{fill:var(--wren-belly)}
+.ls-c2-tiles .band > h3 .mz .m-wing{fill:none;stroke:var(--wren-tail);stroke-width:4;stroke-linecap:round}
+.ls-c2-tiles .band > h3 .mz .m-feet{stroke:var(--wren-tail);stroke-width:3.2;stroke-linecap:round}
+.ls-c2-tiles .band > h3 .mz .m-cheek{fill:var(--wren-cheek);opacity:.35}
+.ls-c2-tiles .band > h3 .mz .eo{fill:var(--wren-eye)}
+.ls-c2-tiles .band > h3 .mz .eh{fill:none;stroke:var(--wren-eye);stroke-width:3.6;stroke-linecap:round}
+.ls-c2-tiles .band > h3 .mz .m-beak{fill:var(--wren-beak);stroke:var(--wren-beak);stroke-width:2;stroke-linejoin:round}
+.ls-c2-tiles .band > h3 .mz .wv{fill:none;stroke:var(--wren-body);stroke-width:4;stroke-linecap:round}
+.ls-c2-tiles .band > h3 .mz .dts,.ls-c2-tiles .band > h3 .mz .sps{fill:var(--wren-body)}
+.ls-c2-tiles .band > h3 .mz .all,.ls-c2-tiles .band > h3 .mz .tail,.ls-c2-tiles .band > h3 .mz .eo,.ls-c2-tiles .band > h3 .mz .dt,.ls-c2-tiles .band > h3 .mz .sp{transform-box:fill-box;transform-origin:50% 100%}
+.ls-c2-tiles .band > h3 .mz .eo{transform-origin:50% 50%}
+.ls-c2-tiles .band > h3 .mz .wv,.ls-c2-tiles .band > h3 .mz .dts,.ls-c2-tiles .band > h3 .mz .sps,.ls-c2-tiles .band > h3 .mz .eh{display:none}
+.ls-c2-tiles .band > h3 .mz{overflow:visible}

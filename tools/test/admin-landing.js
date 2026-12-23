@@ -67,9 +67,9 @@ const layout = (p) => p.evaluate(() => {
       // A/B: the split must add up to 100
       const share = (v) => p.locator(`[data-share="${v}"]`);
       await share('c1').fill('10'); await p.waitForTimeout(150);
-      check(await p.locator('[data-publish]').isDisabled() && /total 110%/.test(await p.locator('[data-total]').innerText()), `${tag}: a split of 110% keeps Publish off and says so`, await p.locator('[data-total]').innerText());
+      check(await p.locator('[data-publish]').isDisabled() && /add up to 110%/.test(await p.locator('[data-total]').innerText()), `${tag}: a split of 110% keeps Publish off and says so`, await p.locator('[data-total]').innerText());
       await share('mix').fill('4a0'); await p.waitForTimeout(150);
-      check((await share('mix').inputValue()) === '40' && /3 designs · total 100%/.test(await p.locator('[data-total]').innerText()), `${tag}: digits only; three designs at 100%`);
+      check((await share('mix').inputValue()) === '40' && /3 designs, shares add up to 100%/.test(await p.locator('[data-total]').innerText()), `${tag}: digits only; three designs at 100%`);
       check(!(await p.locator('[data-publish]').isDisabled()), `${tag}: Publish is on once the config passes`, await p.locator('[data-problem]').innerText());
       await p.locator('[data-abcard] details > summary').click(); await p.waitForTimeout(200);
       const days = await p.locator('[data-abcard] details tbody tr').count();

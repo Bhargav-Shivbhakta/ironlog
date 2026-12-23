@@ -180,13 +180,16 @@ export function mount(root) {
       const run = RUN[x.id];
       if (!run || !x.live) return;
       const p = clamp((y - x.top) / Math.max(1, x.h - vh));
-      if (p === x.p && x.ran) return; x.p = p; x.ran = true;
+      /* ap: the next hour coming up the screen (0 at 0.6 of a screen before its pin, 1 when it pins), so the hand-over has no empty frames */
+      const ap = clamp((y - x.top + vh * 0.6) / (vh * 0.6));
+      if (p === x.p && ap === x.ap && x.ran) return; x.p = p; x.ap = ap; x.ran = true;
       run(x, P0(x, p));
       const first = x === pins[0], last = x === pins[pins.length - 1];
       const stage = x.__st || (x.__st = $('.stage', x.el));
-      const sIn = first ? 1 : es(p, 0.0, 0.08), sOut = last ? 1 : 1 - es(p, 0.9, 1);
+      /* the last hour's device fades as the day story leaves, so it never shows under the next section */
+      const sIn = first ? 1 : es(ap, 0.45, 1), sOut = last ? 1 - es(p, 0.92, 1) : 1 - es(p, 0.9, 1);
       put(stage, `scale(${lerp(0.94, 1, sIn) * lerp(0.96, 1, sOut)})`, sIn * sOut);
-      if (!first && x.id !== 's-wren') { const ci = es(p, 0.02, 0.1); x.chO = ci; }
+      if (!first && x.id !== 's-wren') { const ci = es(ap, 0.72, 1); x.chO = ci; }
       const ch = x.q1('ch'); if (ch && x.id !== 's-morning') { const o = (x.chO ?? 1) * (1 - es(p, 0.86, 0.97)); put(ch, `translate3d(0,${p < 0.5 ? 20 * (1 - o) : -24 * (1 - o)}px,0)`, o); ch.style.visibility = o < 0.01 ? 'hidden' : ''; }
     });
     $$('.sbt', cur.el).forEach((e) => txt(e, t));

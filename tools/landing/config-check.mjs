@@ -70,6 +70,32 @@ for (const v of ['c1', 'c2', 'c3']) {
   ok(seen.every((v) => v === seen[0]) && ['c2', 'c3'].includes(seen[0]), 'A/B: sticky across visits: ' + seen.join(','));
   await ctx.close(); }
 { const r = await open({ variant: 'c3' }, { query: '?variant=c1' }); ok(r.st.variant === 'c1' && r.beacons.length === 0, 'preview ?variant=c1: shown, not counted'); await r.close(); }
+// every design in both sign-up modes: the buttons lead somewhere that takes a sign-up, and that sign-up is counted (variant and event only)
+for (const v of ['c1', 'c2', 'c3', 'mix']) for (const mode of ['open', 'waitlist']) {
+  const r = await open({ variant: v, signup: mode });
+  await r.p.route('**/app/**', (x) => x.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><title>app</title>' }));
+  const where = await r.p.evaluate((mode) => {
+    const vis = (e) => e.offsetParent !== null && !e.closest('[hidden]');
+    const btns = [...document.querySelectorAll('a[data-cta="create"], a[data-cta="join"]')].filter(vis).map((a) => a.getAttribute('href'));
+    const form = [...document.querySelectorAll('#signup form, #join form')].find(vis);
+    return { btns, form: !!form, target: mode === 'waitlist' ? (document.getElementById('signup') ? '#signup' : document.getElementById('join') ? '#join' : null) : null };
+  }, mode);
+  let counted = false;
+  if (mode === 'waitlist') {
+    const leads = where.btns.length > 0 && where.btns.every((h) => h === where.target) && where.form;
+    ok(leads, `${v} waitlist: every button goes to an email form on the page (${where.target}, ${where.btns.length} buttons)`);
+    const formSel = where.target + ' form';
+    await r.p.fill(formSel + ' input[type="email"]', 'someone@example.test'); await r.p.click(formSel + ' button[type="submit"]'); await r.p.waitForTimeout(500);
+  } else {
+    // c3's card submits in open mode too; the others are create links
+    if (v === 'c3') { await r.p.fill('#join form input[type="email"]', 'someone@example.test'); await r.p.click('#join form button[type="submit"]'); }
+    else await r.p.click('a[data-cta="create"] >> visible=true');
+    await r.p.waitForTimeout(500);
+  }
+  counted = r.beacons.some((x) => { try { const j = JSON.parse(x); return j.event === 'signup' && j.variant === v && Object.keys(j).length === 2; } catch (_) { return false; } });
+  ok(counted, `${v} ${mode}: a sign-up is counted`);
+  await r.close();
+}
 await b.close();
 console.log(fails ? `RESULT: FAIL (${fails})` : 'RESULT: PASS');
 process.exit(fails ? 1 : 0);

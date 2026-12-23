@@ -144,6 +144,7 @@ async function start() {
   window.__landing = { variant: variantLabel, config, count, fresh: () => fresh };
   await boot();
   count('view');
-  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('[data-cta="create"]'); if (a && config.signup === 'open') count('signup'); });
+  // a sign-up: any create link in open mode; the forms (shared sign-up, c3's card) count their own submit, open or waitlist
+  document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[data-cta="create"]'); if (a && config.signup === 'open') count('signup'); });
 }
 start().catch((e) => { console.error('landing:', e); boot(); });

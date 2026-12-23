@@ -37,6 +37,9 @@ export function problems(draft) {
 }
 const shortDay = (d) => new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(d + 'T12:00:00Z'));
 const rate = (c) => (c.views ? (100 * c.signups / c.views).toFixed(1) + '%' : 'No views');
+// the A/B line under the shares: what is wrong in plain words, or that the test is ready
+const abNote = (c, n) => c < 2 ? `Give at least 2 designs a share (now ${c}).` : c > LIMITS.abVariants ? `At most ${LIMITS.abVariants} designs in one test (now ${c}).`
+  : n !== 100 ? `The shares add up to ${n}%. Make them add up to 100%.` : `${c} designs, shares add up to 100%. Ready to publish.`;
 const abText = (t) => t.variants.map((v, i) => `${DESIGN[v] || v} ${t.split[i]}%`).join(', ');
 export const summary = (c) => [`Design ${DESIGN[c.variant] || c.variant}`, c.signup === 'waitlist' ? 'waitlist' : 'sign-up open', c.abTest ? 'A/B test ' + abText(c.abTest) : 'no A/B test', c.announcement ? 'banner on' : 'no banner'].join(' · ');
 
@@ -84,8 +87,8 @@ export async function landingPage(el, app) {
     const byDay = (data.days || []).flatMap((d) => Object.entries(d.variants).sort().map(([k, c], i) => [i ? '' : shortDay(d.day), DESIGN[k] || k, num(c.views), num(c.signups), rate(c)]));
     return card('A/B test', `<div class="adm-stack"><label class="toggle-row"><span>Run a test</span><input class="toggle" type="checkbox" data-ab${t ? ' checked' : ''}></label>${t ? `<div class="adm-grid">${VARIANTS.map((v) =>
       `<label class="field"><span class="field-label">${DESIGN[v]}: share %</span><input class="input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" data-share="${v}" value="${share(v)}"></label>`).join('')}</div>` +
-      `<p class="adm-count${ok ? '' : ' is-over'}" data-total role="status">${count} designs · total ${total}%</p>` : ''}` +
-      `<h3 class="adm-sub">Last 30 days</h3>${rows.length ? table(head, rows) + `<details><summary class="adm-line">By day</summary>${table([{ t: 'Day' }, ...head], byDay)}</details>` : '<p class="adm-note">No views counted yet.</p>'}</div>`);
+      `<p class="adm-count${ok ? '' : ' is-over'}" data-total role="status">${abNote(count, total)}</p>` : ''}` +
+      `<h3 class="adm-sub">Last 30 days</h3><p class="adm-note">Counts are anonymous: nothing about a visitor is kept, so they cannot be checked and anyone can add to them. Read them as a trend.</p>${rows.length ? table(head, rows) + `<details><summary class="adm-line">By day</summary>${table([{ t: 'Day' }, ...head], byDay)}</details>` : '<p class="adm-note">No views counted yet.</p>'}</div>`);
   };
   const history = () => card('Last 10 versions', data.versions.length ? data.versions.slice(0, 10).map((v) => line(`Version ${v.version}${v.version === data.version ? ' (live)' : ''}`, `${at(v.at)}${v.variant ? ', ' + (DESIGN[v.variant] || v.variant) : ''}`,
     v.version === data.version ? '' : `<button type="button" class="btn btn--neutral btn--s" data-restore="${v.version}" aria-label="Roll back to version ${v.version}">Roll back</button>`)).join('') : '<p class="adm-note">Nothing published yet.</p>');
@@ -115,7 +118,7 @@ export async function landingPage(el, app) {
     const p = el.querySelector('[data-problem]'); p.hidden = !why.length; p.textContent = why.length ? 'Fix before publishing: ' + why[0] : '';
     el.querySelector('[data-publish]').disabled = !d || why.length > 0; el.querySelector('[data-discard]').disabled = !d;
     const tot = el.querySelector('[data-total]');
-    if (tot && draft.abTest) { const n = draft.abTest.split.reduce((a, x) => a + x, 0); const c = draft.abTest.variants.length; tot.textContent = `${c} designs · total ${n}%`; tot.classList.toggle('is-over', n !== 100 || c < 2 || c > LIMITS.abVariants); }
+    if (tot && draft.abTest) { const n = draft.abTest.split.reduce((a, x) => a + x, 0); const c = draft.abTest.variants.length; tot.textContent = abNote(c, n); tot.classList.toggle('is-over', n !== 100 || c < 2 || c > LIMITS.abVariants); }
     if (send) reframe(700);
   };
   const reload = async () => { data = await app.call('getStats', { section: 'landing' }); draft = fresh(); app.draft = null; if (el.isConnected) render(); };

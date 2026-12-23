@@ -23,3 +23,6 @@
   .ls-c1-pricing .price .lead,.ls-c1-pricing .plans,.ls-c1-pricing .facts{grid-column:1; position:static}
   .ls-c1-pricing .plan .pr.free{font-size:2.25rem}
 }
+/* one price story (2026-12-23): amount, then its note; admin notes land in [data-price-note] */
+.ls-c1-pricing .plan .pr small{display:block; font-size:var(--text-sm); font-weight:400; color:var(--ink-2); font-family:var(--font-body,inherit)}
+.ls-c1-pricing .plan .pr{white-space:normal; text-align:right}

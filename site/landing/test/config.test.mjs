@@ -36,6 +36,7 @@ test('copy: known sections and fields only, within the section limit, as plain t
   assert.ok(r.warnings.some((w) => /121 characters, the most is 120/.test(w)));
   assert.ok(r.warnings.some((w) => /has no colour/.test(w)) && r.warnings.some((w) => /c3-scenes/.test(w)) && r.warnings.some((w) => /ghost/.test(w)));
   assert.equal(clean('a\u0000b\u200bc\td'), 'a b c d');
+  assert.equal(clean('x\u202ey\u2066z\u2069\u202aw\u0085v'), 'x y z w v');   // bidi overrides and isolates, C1 controls
 });
 test('prices: free, app and all, each an amount and a note', () => {
   const r = v({ prices: { app: { amount: '$2.49', note: 'a month' }, all: { amount: 'x'.repeat(25) }, gold: { amount: '$1' }, free: { note: '' } } });
@@ -93,4 +94,19 @@ test('markupKey names the first field whose text holds < or > (the one copy for 
   assert.equal(markupKey({ copy: { hero: { headline: 'Hi <b>there</b>' } } }), 'headline');
   assert.equal(markupKey({ announcement: { text: 'ok', link: { label: 'a > b' } } }), 'label');
   assert.equal(markupKey('<script>'), ''); assert.equal(markupKey(null), null); assert.equal(markupKey(42), null);
+});
+test('waitlist mode always has an email form: c1 and c2 get the shared sign-up before their footer; a design that cannot take a sign-up is an error', async () => {
+  const { signupProblem } = await import('../config.js');
+  for (const v of ['c1', 'c2']) { const ids = sectionsOf({ signup: 'waitlist' }, reg, v); assert.ok(ids.includes('signup'), v); assert.equal(ids[ids.length - 1], reg.variants[v].sections.at(-1), v + ': footer stays last'); }
+  assert.deepEqual(sectionsOf({ signup: 'waitlist' }, reg, 'c3'), reg.variants.c3.sections);
+  assert.deepEqual(sectionsOf({ signup: 'open' }, reg, 'c1'), reg.variants.c1.sections);
+  for (const v of ['c1', 'c2', 'c3', 'mix']) for (const m of ['open', 'waitlist']) assert.equal(signupProblem({ signup: m }, reg, v), null, v + ' ' + m);
+  const bad = validate({ variant: 'custom', sections: ['faq', 'footer'], signup: 'open' }, reg);
+  assert.ok(bad.errors.some((e) => /open mode needs/.test(e)), 'custom page with no create button: refused');
+  assert.equal(validate({ variant: 'custom', sections: ['faq', 'footer'], signup: 'waitlist' }, reg).errors.length, 0, 'waitlist: the sign-up is added');
+});
+test('A/B warnings say what to fix', () => {
+  assert.match(validate({ abTest: { variants: ['c1', 'c2'], split: [60, 60] } }, reg).warnings.join(), /add up to 120%, they must add up to 100%/);
+  assert.match(validate({ abTest: { variants: ['c1'], split: [100] } }, reg).warnings.join(), /pick 2 to 4 designs/);
+  assert.match(validate({ abTest: { variants: ['c1', 'c1'], split: [50, 50] } }, reg).warnings.join(), /only once/);
 });

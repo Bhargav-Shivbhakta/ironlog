@@ -41,7 +41,7 @@
 .ls-c3-nest-film .board-wrap{padding: 40px var(--gutter) 0; display: grid; justify-items: center; gap: 20px;}
 .ls-c3-nest-film .board-cap{font-size: var(--text-lead); color: var(--color-ink-2); text-align: center; max-width: 34ch;}
 .ls-c3-nest-film .board-cap b{color: var(--color-ink); font-weight: 600;}
-html.js:not(.rm) .ls-c3-nest-film .story{height: 680svh;}
+html.js:not(.rm) .ls-c3-nest-film .story{height: 460svh;   /* 2026-12-23: the thirteen twigs in about three and a half screens, not six (fewer repeated "Thirteen twigs" screens) */}
 html.js:not(.rm) .ls-c3-nest-film .stage{position: sticky; top: 0; height: 100svh; overflow: hidden;}
 html.js:not(.rm) .ls-c3-nest-film .stage-grid{height: 100%;}
 html.js:not(.rm) .ls-c3-nest-film .art{align-self: end;}

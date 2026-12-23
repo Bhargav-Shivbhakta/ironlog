@@ -5,7 +5,15 @@ import { esc, card, line, at, num, icon, toast, confirmDialog, message } from '.
 const DESIGN = { c1: 'C1', c2: 'C2', c3: 'C3', mix: 'Mix', custom: 'Custom' };
 const iso = (ms) => (ms ? new Date(ms).toISOString() : '');
 // a cell a spreadsheet will not run: quoted, and text starting with = + - @ (or a tab / return) gets a leading apostrophe
-export const csvCell = (v) => { let s = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+// a cell a spreadsheet could run as a formula is neutralised: control and bidi characters go, and a cell whose first visible character
+// (after spaces or quotes, which some spreadsheets skip) is = + - @ or that holds a tab or line break anywhere gets a leading apostrophe
+export const csvCell = (v) => {
+  let s = String(v == null ? '' : v);
+  const risky = /^[\s"']*[=+\-@]/.test(s) || /[\t\r\n]/.test(s);
+  s = s.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, ' ');
+  if (risky) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+};
 export const toCsv = (items) => ['email,design,joined,last asked', ...items.map((x) => [x.email, DESIGN[x.variant] || x.variant || '', iso(x.first), iso(x.last)].map(csvCell).join(','))].join('\r\n') + '\r\n';
 
 export async function waitlistPage(el, app) {

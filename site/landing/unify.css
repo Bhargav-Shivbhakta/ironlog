@@ -16,9 +16,8 @@
 /* seams: where two sections meet, one gap, never two stacked */
 .ls-c3-hey-wren + .ls-c2-vault > .sec{padding-top:var(--space-2xl)}
 .ls-c2-two-screens + .ls-c3-hey-wren .hey{padding-top:calc(var(--sect) * .8)}
-/* one bar for the whole page: the c2 nav stays at the top on every paper, as frosted Night, so "Start free" is always one tap away */
-.ls-c2-nav{position:sticky;top:0;z-index:60;background:rgb(26 22 20 / .84);-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px);box-shadow:0 1px 0 rgb(246 238 231 / .08)}
+/* one bar for the whole page: the c2 nav stays at the top on every paper, in solid Night (one colour on every paper), so "Start free" is always one tap away */
+.ls-c2-nav{position:sticky;top:0;z-index:60;background:#1A1614;box-shadow:0 1px 0 rgb(246 238 231 / .08)}
 .ls-c2-nav .nav{padding-block:var(--space-sm)}
-@media (prefers-reduced-transparency:reduce){.ls-c2-nav{background:#1A1614;-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* the day story under the fixed bar: its pins start below the bar (68 px) with air above the hour, set from the first paint (no shift) */
 @media (max-width:700px){.lp-c1{--nav-h:84px}}

@@ -15,7 +15,8 @@ export const DEFAULTS = { variant: 'mix', signup: 'open' };
 
 const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 // plain text only: control characters out, whitespace collapsed, trimmed
-export const clean = (s) => String(s).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028\u2029\ufeff]/g, ' ').replace(/\s+/g, ' ').trim();
+// (bidi embeddings, overrides and isolates U+202A–202E, U+2066–2069 too: they could flip how the page or the admin site shows the text)
+export const clean = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069\ufeff]/g, ' ').replace(/\s+/g, ' ').trim();
 // a link the banner may use: a path on this site ("/app/", "#faq") or https; never javascript:, data:, //host or anything else
 // Text goes on a public page: no markup, whatever the page does with it. The name of the first field whose text holds < or > ('' for a
 // top-level string), or null when there is none. One copy for the admin page (before Publish) and the server (functions/admin/landing.js).
@@ -73,7 +74,15 @@ export function validate(raw, registry) {
       && sp.every((n) => Number.isInteger(n) && n >= 0 && n <= 100) && sp.reduce((s, n) => s + n, 0) === 100
       && (a.key === undefined || (typeof a.key === 'string' && /^[\w-]{1,40}$/.test(a.key)));
     if (good) config.abTest = { variants: [...vs], split: [...sp], ...(a.key ? { key: a.key } : {}) };
-    else warnings.push('abTest needs 2 to 4 different variants and whole-number splits that add up to 100; ignored');
+    else {
+      const n = ok ? vs.length : 0, sum = ok ? sp.reduce((s, x) => s + (Number(x) || 0), 0) : 0;
+      warnings.push(!ok ? 'A/B test not used: pick 2 to 4 designs and give each a share of visitors'
+        : new Set(vs).size !== n ? 'A/B test not used: each design can be in the test only once'
+        : vs.some((v) => !VARIANTS.includes(v) || (v === 'custom' && !config.sections)) ? 'A/B test not used: one of the designs does not exist (Custom needs its own section list)'
+        : !sp.every((x) => Number.isInteger(x) && x >= 0 && x <= 100) ? 'A/B test not used: each share is a whole number from 0 to 100'
+        : sum !== 100 ? `A/B test not used: the shares add up to ${sum}%, they must add up to 100%`
+        : 'A/B test not used: the test name may use letters, digits, - and _ only (40 at most)');
+    }
   }
 
   if (raw.copy !== undefined) {
@@ -129,13 +138,27 @@ export function validate(raw, registry) {
   }
 
   if (raw.signup !== undefined) { if (SIGNUP.includes(raw.signup)) config.signup = raw.signup; else warnings.push(`signup is waitlist or open`); }
+  // every design this config can show must be able to take a sign-up in its mode (the admin site and the server refuse to publish otherwise)
+  if (registry && registry.variants) for (const v of (config.abTest ? config.abTest.variants : [config.variant])) { const why = signupProblem(config, registry, v); if (why) errors.push(why); }
   return { config, errors, warnings };
 }
 
-// the section list a variant shows
+// sections that hold an email form for the waitlist (the anchor its buttons go to)
+export const SIGNUP_FORMS = { signup: 'signup', 'c3-pricing': 'join' };
+// the section list a variant shows. In waitlist mode a page without an email form gets the shared sign-up section before its footer,
+// so every "Join the waitlist" button has a form to go to (c1 and c2 have none of their own).
 export function sectionsOf(config, registry, variant) {
-  if (variant === 'custom') return config.sections || registry.variants[DEFAULTS.variant].sections;
-  return (registry.variants[variant] || registry.variants[DEFAULTS.variant]).sections;
+  const ids = variant === 'custom' ? (config.sections || registry.variants[DEFAULTS.variant].sections) : (registry.variants[variant] || registry.variants[DEFAULTS.variant]).sections;
+  if (config.signup !== 'waitlist' || ids.some((id) => SIGNUP_FORMS[id])) return ids;
+  const at = ids.findIndex((id) => registry.sections[id] && registry.sections[id].role === 'footer');
+  return at < 0 ? [...ids, 'signup'] : [...ids.slice(0, at), 'signup', ...ids.slice(at)];
+}
+// the page a config shows in a design and mode can take sign-ups: null, or why not (the admin site and the server refuse to publish then)
+export function signupProblem(config, registry, variant) {
+  const ids = sectionsOf(config, registry, variant);
+  if (config.signup === 'waitlist' && !ids.some((id) => SIGNUP_FORMS[id])) return `${variant}: waitlist mode needs a section with an email form (sign-up)`;
+  if (config.signup === 'open' && !ids.some((id) => SIGNUP_FORMS[id] || (registry.sections[id] && registry.sections[id].copy && registry.sections[id].copy.cta))) return `${variant}: open mode needs a section with a create button (a nav, a hero, a price list or the sign-up)`;
+  return null;
 }
 
 // A/B: the variant this visitor sees. Sticky: the pick is kept in storage under the test's key, with nothing about the visitor in it.

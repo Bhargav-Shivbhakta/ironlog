@@ -52,7 +52,8 @@ async function handleEvent(ctx, { method, rawBody }, { rnd = Math.random } = {})
 async function handleWaitlist(ctx, { method, rawBody }) {
   const r = body(method, rawBody, LIMITS.waitBytes); if (r.err) return r.err;
   const email = typeof r.b.email === 'string' ? r.b.email.trim() : '', variant = VARIANTS.has(r.b.variant) ? r.b.variant : null;
-  if (!email || email.length > 254 || !EMAIL.test(email)) return { status: 400, body: { code: 'input.email' } };
+  // control characters (C0, DEL, C1) and bidi overrides are never part of an address: refused, so no stored email can carry them into a list or a CSV
+  if (!email || email.length > 254 || /[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/.test(email) || !EMAIL.test(email)) return { status: 400, body: { code: 'input.email' } };
   const now = ctx.now();
   if (!waitBurst.ok(now, LIMITS.waitPerInstanceMinute)) return { status: 429, body: { code: 'rate.limited' } };
   const ref = ctx.db.doc(`waitlist/${sha(email.toLowerCase())}`);
