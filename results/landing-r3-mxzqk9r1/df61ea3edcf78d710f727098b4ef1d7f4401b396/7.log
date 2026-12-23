@@ -1,0 +1,21 @@
+$ LOOK=precision WIDTHS=390,1440 node tools/test/buttons.js site/index.html site/landing/mix/index.html site/landing/c1/index.html site/landing/c2/index.html site/landing/c3/index.html
+buttons.js: 557 control-state measurements (523 labels, 300 icons) over site/index.html, site/landing/mix/index.html, site/landing/c1/index.html, site/landing/c2/index.html, site/landing/c3/index.html · looks precision · light · default/hover/pressed/disabled/selected
+below target: 2 (1 distinct)
+  FAIL site/landing/c2/index.html 390 precision light rest selected · button. "Wed23" · label #F6EEE7 on #A7AAFF 1.86 WHITE-ON-LIGHT
+auto-dark opt-out: MISSING site/index.html precision light: meta=only light css=normal; site/index.html precision light: meta=only light css=normal; site/landing/mix/index.html precision light: meta=only light css=normal; site/landing/mix/index.html precision light: meta=only light css=normal; site/landing/c1/index.html precision light: meta=only light css=normal; site/landing/c1/index.html precision light: meta=only light css=normal; site/landing/c2/index.html precision light: meta=only light css=normal; site/landing/c2/index.html precision light: meta=only light css=normal; site/landing/c3/index.html precision light: meta=only light css=normal; site/landing/c3/index.html precision light: meta=only light css=normal
+not shown (could not be brought into view uncovered): 128
+behind an open sheet (measured in the rest scene instead): 8
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+site/index.html 390 precision light  rest 0s 0
+site/index.html 1440 precision light  rest 16s 66
+site/landing/mix/index.html 390 precision light  rest 33s 135
+site/landing/mix/index.html 1440 precision light  rest 16s 201
+site/landing/c1/index.html 390 precision light  rest 18s 270
+site/landing/c1/index.html 1440 precision light  rest 5s 291
+site/landing/c2/index.html 390 precision light  rest 7s 315
+site/landing/c2/index.html 1440 precision light  rest 22s 438
+site/landing/c3/index.html 390 precision light  rest 25s 564
+site/landing/c3/index.html 1440 precision light  rest 6s 602
+
+
