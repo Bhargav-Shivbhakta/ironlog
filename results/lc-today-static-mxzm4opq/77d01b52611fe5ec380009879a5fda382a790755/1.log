@@ -1,0 +1,8 @@
+$ node tools/test/launch/a1-parity.js today
+info today: 103 feature ids in docs/features, 103 home-map rows: {"App":29,"Engine-only":34,"Sheet":7,"Widget":5,"Retired":18,"UNHOMED":5,"Automation":5}
+PASS today: the original's feature list has ids
+PASS today: every feature id has a home-map row
+FAIL today: no feature UNHOMED | HUB-052 HUB-054 HUB-055 HUB-056 HUB-058
+1 FAILED
+
+
