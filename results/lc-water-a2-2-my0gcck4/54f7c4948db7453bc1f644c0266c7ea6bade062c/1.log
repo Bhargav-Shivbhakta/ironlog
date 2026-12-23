@@ -1,0 +1,11 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/water-wide.json --page "features/water/dev.html?widgets=water:W" --widths 1440
+PASS precision 1440 | daily  1 tap  | Wide: log a drink with a named button
+PASS precision 1440 | daily  2 taps | Wide: log a custom amount (+, then Log)
+PASS precision 1440 | daily  1 tap  | Wide: mark the planned drink drunk (Drank it)
+PASS precision 1440 | daily  0 taps | Wide: see the last 30 days (chart is in the widget, no tap)
+PASS precision 1440 | weekly 1 tap  | Wide: step to the earlier 30 days (chart Back)
+PASS precision 1440 | weekly 2 taps | Wide: plan a drink
+PASS precision 1440 | weekly 1 tap  | Wide: auto-plan
+water-wide.json: 7 job runs, 7 passed, 0 failed; 7 jobs (4 daily, max 2 taps; 3 weekly, max 2 taps)
+
+
