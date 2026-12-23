@@ -1,0 +1,7 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/skin-s.json --page "features/skin/dev.html?widgets=skin:S" --widths 390
+PASS precision 390 | daily  1 tap  | S: 1 Tick the next step (Done)
+PASS precision 390 | daily  1 tap  | S: 1 Undo from the toast
+PASS precision 390 | daily  0 taps | S: 16 See the next step
+skin-s.json: 3 job runs, 3 passed, 0 failed; 3 jobs (3 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
