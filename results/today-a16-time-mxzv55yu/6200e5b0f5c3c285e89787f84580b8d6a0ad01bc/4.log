@@ -1,0 +1,4 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/today-settings.json --page app/index.html --widths 390,1440 | grep -E 'FAIL|job runs'
+today-settings.json: 12 job runs, 12 passed, 0 failed; 6 jobs (1 daily, max 2 taps; 5 weekly, max 3 taps)
+
+

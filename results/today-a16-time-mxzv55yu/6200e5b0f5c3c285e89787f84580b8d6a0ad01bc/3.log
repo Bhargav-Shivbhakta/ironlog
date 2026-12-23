@@ -1,0 +1,12 @@
+$ node --test $(git ls-files '*.test.js' | grep -v '^test/rules\|^functions/' ) engines/time/clock-text.test.js 2>&1 | grep -E '^# (pass|fail)|^not ok' | head -30
+not ok 1345 - add: one record per task, parsed words land in the fields
+not ok 1348 - move, later, snooze, bulk and delete with undo, and the bin
+not ok 1367 - whenWords and timeShort
+not ok 1368 - toasts never show a raw date key
+not ok 1369 - no toast anywhere shows a raw ISO date or a 24-hour time
+not ok 1387 - one time format follows the 12/24-hour setting
+not ok 336 - tools/release/build.test.js
+# pass 2281
+# fail 7
+
+
