@@ -1,0 +1,14 @@
+$ node tools/test/view-only.js skin
+PASS the widget is drawn (skin, view)
+PASS no Today edit mode (skin, view)
+PASS says it is view only (skin, view)
+PASS the store can be watched (skin, view)
+PASS nothing written after 0 taps (skin, view)
+PASS no field left to type a change into (skin, view)
+PASS nothing offered that the store has to refuse (skin, view)
+PASS no JS errors (skin, view)
+PASS the widget is drawn (skin, edit)
+PASS with edit the controls stay (skin, edit)
+ALL PASS
+
+
