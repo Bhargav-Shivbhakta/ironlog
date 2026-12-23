@@ -255,3 +255,9 @@ Skin builder's record for LAUNCH A1 (table: features/skin/README.md, "Control by
   - Today: the old-settings mapping and drops in features/today/README.md (banner scenes, character banners, focus words, list reminder hour fixed at 09:00, meal reminders, fixed times for bills/grocery/birthdays/nudges/skin stock, trip log location).
   - Still open: where the 7 old Appearance settings (HUB-052–058) go.
 - 2026-12-23 (CEO): RESUME landing system, mix page and admin site while the app launch check runs (briefs: docs/briefs/landing-brief.txt, admin-brief.txt).
+- 2026-12-23 (CEO):
+  - Landing: mix top bar fixed (with phone spacing under it). Wording left to the lead: the shorter hero line and the unquoted example scenarios are approved; the price note stays short but keeps the "an app you don't buy still works in a basic version" promise.
+  - Settings v2: KEEP a Profile page with a Settings row (not Profile = Settings). Today first in Settings › Apps. Language row hidden until a second language exists. Automations live in the app that starts them. All listed drops OK. Keep Budget "split shared costs", Clock "alarm gets louder slowly" and Diet "diet type".
+  - Share into Wrenna opens a "Shared to Wrenna" picker (Notes or Grocery, 1 tap each).
+  - Glass strength max 14%.
+  - Laptop banner: CEO wants to see it first (screenshot pending).
