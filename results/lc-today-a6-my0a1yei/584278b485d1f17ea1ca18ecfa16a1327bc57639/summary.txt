@@ -1,0 +1,4 @@
+request: lc-today-a6-my0a1yei by builder
+PASS 48s #1 node tools/test/launch/a6-keys.js today
+FAIL 840s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'app/index.html'
+    FAIL app/index.html 1440 daylight light rest default · button.tick "Set 1 done" · icon #FFFFFF on #B7BBC1 1.93
