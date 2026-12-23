@@ -1,0 +1,13 @@
+request: lc-today-a2-1-mxzm4opr by builder
+FAIL 35s #1 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-round.json --page "features/today/dev.html?widgets=today:L" --widths 390
+    FAIL precision 390 | weekly 0 taps | open Insights | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | export my data | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | sign out everywhere | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | turn AI on | locator.click: Timeout 3000ms exceeded.
+FAIL 48s #2 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings.json --page "features/today/dev.html?widgets=today:L" --widths 390
+    FAIL precision 390 | daily  0 taps | add a task from Today, then Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | add a shared task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | dark appearance | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | turn Switch person on | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | switch to the other person | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | back to me | locator.click: Timeout 3000ms exceeded.

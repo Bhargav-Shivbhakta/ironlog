@@ -1,0 +1,8 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-round.json --page "features/today/dev.html?widgets=today:L" --widths 390
+FAIL precision 390 | weekly 0 taps | open Insights | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | export my data | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | sign out everywhere | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | turn AI on | locator.click: Timeout 3000ms exceeded.
+today-settings-round.json: 4 job runs, 0 passed, 4 failed; 4 jobs (0 daily, max -Infinity taps; 4 weekly, max 3 taps)
+
+
