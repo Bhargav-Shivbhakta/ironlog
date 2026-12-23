@@ -1,0 +1,6 @@
+request: settings-v2-s2b-my0ax2dy by builder
+PASS 92s #1 V=1 node tools/test/training-taps.js tools/test/jobs/chores-extra.json --page 'features/chores/dev.html?widgets=chores:L&history=1&svc=1&merge=1' --widths 390,1440
+PASS 148s #2 V=1 node tools/test/training-taps.js tools/test/jobs/budget-app.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390,1440
+PASS 78s #3 V=1 node tools/test/training-taps.js tools/test/jobs/diet-history.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440
+PASS 867s #4 V=1 node tools/test/training-taps.js tools/test/jobs/training-core.json --page 'app/index.html?widgets=training:L' --widths 390,1440
+PASS 86s #5 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-laptop.json --page 'app/index.html' --widths 390,1440
