@@ -1,0 +1,4 @@
+request: lc-grocery-a10-my0n2b3d by builder
+FAIL 29s #1 node tools/test/launch/a10-speed.js grocery
+    FAIL grocery phone: ready cold 1.28 s, warm 0.27 s; long tasks cold 1 (worst 63 ms), warm 1 (worst 62 ms); 91 KB gz by ready | long task on a cold open 63 ms (1); long task on a warm open 62 ms (1)
+    FAIL grocery laptop: ready cold 1.23 s, warm 0.28 s; long tasks cold 1 (worst 65 ms), warm 1 (worst 71 ms); 91 KB gz by ready | long task on a cold open 65 ms (1); long task on a warm open 71 ms (1)
