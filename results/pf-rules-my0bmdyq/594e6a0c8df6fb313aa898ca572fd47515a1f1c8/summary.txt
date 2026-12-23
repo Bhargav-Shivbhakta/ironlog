@@ -1,0 +1,5 @@
+request: pf-rules-my0bmdyq by builder
+PASS 0s #1 node --test tools/check/rc-scanners.test.js
+PASS 81s #2 node tools/check/rules-check.js --base=HEAD~1 --json=rules-check.json
+FAIL 1s #3 node tools/check/rules-check.js --only=K-1 --emulator
+    FAIL  K-1   Firestore rules tests (emulator): 0 pass, 0 fail

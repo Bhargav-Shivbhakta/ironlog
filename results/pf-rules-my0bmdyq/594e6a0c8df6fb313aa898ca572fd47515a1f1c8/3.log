@@ -1,0 +1,13 @@
+$ node tools/check/rules-check.js --only=K-1 --emulator
+rules-check  base=HEAD~1  98 changed files
+
+FAIL  K-1   Firestore rules tests (emulator): 0 pass, 0 fail
+        output                                                                                                                  
+        ------------------------------------------------------------------------------------------------------------------------
+        [36m[1mi  emulators:[22m[39m Shutting down emulators.                                                               
+        [1m[31mError:[39m[22m firebase-tools no longer supports Java version before 25. Please install a JDK at version 25 o
+
+0 PASS, 0 WARN, 0 SKIP, 1 FAIL in 1s
+RESULT: FAIL (do not push: Q-1)
+
+
