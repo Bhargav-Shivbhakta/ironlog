@@ -1,0 +1,54 @@
+$ node tools/test/ui-check.js app/schedule/index.html --widths 390,1440 --larger --no-toast && node tools/test/view-only.js schedule budget
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(35) js:PASS
+  warn overlap: ellipsis Looks right? Morning run 06: 245>245
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(35) js:PASS
+  warn overlap: ellipsis Looks right? Morning run 06: 245>245
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(93) js:PASS
+  warn overlap: clipped Wrenna5:42AMWed Dec 23Set yo 1812>1440
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(93) js:PASS
+  warn overlap: clipped Wrenna5:42AMWed Dec 23TodayS 1812>1440
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(35) js:PASS
+  warn overlap: ellipsis Looks right? Morning run 06: 249>249
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(35) js:PASS
+  warn overlap: ellipsis Looks right? Morning run 06: 249>249
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(93) js:PASS
+  warn overlap: clipped Wrenna5:42AMWed Dec 23Set yo 1812>1440
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(93) js:PASS
+  warn overlap: clipped Wrenna5:42AMWed Dec 23TodayS 1812>1440
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(35) js:PASS
+  warn overlap: ellipsis Looks right? Morning run 06: 255>255
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(35) js:PASS
+  warn overlap: ellipsis Looks right? Morning run 06: 255>255
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(92) js:PASS
+  warn overlap: clipped Wrenna5:42AMWed Dec 23Set yo 1812>1440
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(92) js:PASS
+  warn overlap: clipped Wrenna5:42AMWed Dec 23TodayS 1812>1440
+RESULT: PASS (12 warnings)
+PASS the widget is drawn (schedule, view)
+PASS no Today edit mode (schedule, view)
+PASS says it is view only (schedule, view)
+PASS the store can be watched (schedule, view)
+PASS nothing written after 13 taps (schedule, view)
+PASS no field left to type a change into (schedule, view)
+PASS nothing offered that the store has to refuse (schedule, view)
+PASS no JS errors (schedule, view)
+PASS the widget is drawn (schedule, edit)
+PASS with edit the controls stay (schedule, edit)
+PASS the widget is drawn (budget, view)
+PASS no Today edit mode (budget, view)
+PASS says it is view only (budget, view)
+PASS the store can be watched (budget, view)
+PASS nothing written after 1 taps (budget, view)
+PASS no field left to type a change into (budget, view)
+PASS nothing offered that the store has to refuse (budget, view)
+PASS no JS errors (budget, view)
+PASS the widget is drawn (budget, own)
+PASS the store can be watched (budget, own)
+PASS nothing written after 14 taps (budget, own)
+PASS nothing offered that the store has to refuse (budget, own)
+PASS no JS errors (budget, own)
+PASS the widget is drawn (budget, edit)
+PASS with edit the controls stay (budget, edit)
+ALL PASS
+
+
