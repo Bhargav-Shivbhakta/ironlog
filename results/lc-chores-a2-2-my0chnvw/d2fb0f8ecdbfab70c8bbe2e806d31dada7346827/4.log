@@ -1,0 +1,25 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/chores-tall.json --page "features/chores/dev.html?widgets=chores:T" --widths 1440
+PASS precision 1440 | daily  0 taps | Tall: 1 See what is next and the lists
+PASS precision 1440 | daily  0 taps | Tall: 2 See late, due today and done counts
+PASS precision 1440 | daily  1 tap  | Tall: 3 Mark a chore done (one tap)
+PASS precision 1440 | daily  1 tap  | Tall: 5 Undo from the toast
+PASS precision 1440 | weekly 2 taps | Tall: 4 Done with a note (tap the chore, type, Mark done)
+PASS precision 1440 | weekly 3 taps | Tall: 4 Done yesterday (tap the chore, Yesterday, Mark done)
+PASS precision 1440 | weekly 2 taps | Tall: 8 Can't do it: unavailable today
+PASS precision 1440 | weekly 2 taps | Tall: 8 Can't do it: missing supplies adds them to Grocery
+PASS precision 1440 | weekly 2 taps | Tall: 8 Can't do it: needs a repair first
+PASS precision 1440 | weekly 2 taps | Tall: 8 Can't do it: pass to someone
+PASS precision 1440 | daily  2 taps | Tall: 9 See how-to steps and supplies, tick a step
+PASS precision 1440 | weekly 2 taps | Tall: 9 Add the supplies to Grocery
+PASS precision 1440 | daily  2 taps | Tall: 6 Move a chore to tomorrow
+PASS precision 1440 | weekly 3 taps | Tall: 6 Move a chore to a date (menu, Pick a date, Move)
+PASS precision 1440 | daily  1 tap  | Tall: 6 Bring a moved chore back (undo the move)
+PASS precision 1440 | daily  0 taps | Tall: 10 See the other people's chores (Due for Sam, Done today)
+PASS precision 1440 | daily  2 taps | Tall: 10 Open Done and moved (More, Done today and moved)
+PASS precision 1440 | daily  1 tap  | Tall: 7 Plan my time (30 min)
+PASS precision 1440 | daily  2 taps | Tall: 7 Plan my time: 2 h, then clear it
+PASS precision 1440 | daily  1 tap  | Tall: 6 Bring back (Moved to later list)
+PASS precision 1440 | weekly 3 taps | Tall: 11 Find a chore: All chores tab, search, tap it, Do it now
+chores-tall.json: 21 job runs, 21 passed, 0 failed; 21 jobs (12 daily, max 2 taps; 9 weekly, max 3 taps)
+
+
