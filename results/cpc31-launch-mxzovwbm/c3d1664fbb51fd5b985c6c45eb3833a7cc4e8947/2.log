@@ -1,0 +1,24 @@
+$ node tools/test/clock-pledge-chores-launch.js ok history chores
+PASS referee 390: their claim waits for my OK
+PASS referee 390: Give the OK is on the Partner tab
+PASS referee 390: the OK is written
+PASS referee 390: Undo takes it back
+PASS referee 390: the owner sees it claimed
+PASS referee 390: no JS errors
+PASS referee 1440: their claim waits for my OK
+PASS referee 1440: Give the OK is on the Partner tab
+PASS referee 1440: the OK is written
+PASS referee 1440: Undo takes it back
+PASS referee 1440: the owner sees it claimed
+PASS referee 1440: no JS errors
+PASS history: the finished session is listed with its minute
+PASS history: no JS errors
+PASS chores 390: no JS errors
+PASS chores 1440: no JS errors
+PASS chores: All chores lists the same on phone and laptop
+PASS chores: alex's chores lists the same on phone and laptop
+PASS chores: sam's chores lists the same on phone and laptop
+PASS chores: Fair share shows the same split
+ALL PASS
+
+
