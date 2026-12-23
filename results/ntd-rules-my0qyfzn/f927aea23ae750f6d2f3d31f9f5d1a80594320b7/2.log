@@ -1,0 +1,139 @@
+$ node --test --test-name-pattern='^notes:|^todo:|bug: notes |bug: todo ' test/migration/release-migrate.test.js
+TAP version 13
+# Subtest: todo: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 1 - todo: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 83.330523
+  type: 'test'
+  ...
+# Subtest: notes: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 2 - notes: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 50.265141
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: todo with a wrong task title FAILS
+ok 3 - verify bites a converter bug: todo with a wrong task title FAILS
+  ---
+  duration_ms: 9.888087
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: todo with a wrong sub-step text instead of title FAILS
+ok 4 - verify bites a converter bug: todo with a wrong sub-step text instead of title FAILS
+  ---
+  duration_ms: 9.816973
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: todo with a wrong list name FAILS
+ok 5 - verify bites a converter bug: todo with a wrong list name FAILS
+  ---
+  duration_ms: 7.266675
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: todo with a wrong list colour FAILS
+ok 6 - verify bites a converter bug: todo with a wrong list colour FAILS
+  ---
+  duration_ms: 7.619867
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: todo with a wrong finished task with no day FAILS
+ok 7 - verify bites a converter bug: todo with a wrong finished task with no day FAILS
+  ---
+  duration_ms: 12.220096
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: todo with a wrong field that was never in the old data FAILS
+ok 8 - verify bites a converter bug: todo with a wrong field that was never in the old data FAILS
+  ---
+  duration_ms: 7.103951
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong note text FAILS
+ok 9 - verify bites a converter bug: notes with a wrong note text FAILS
+  ---
+  duration_ms: 19.970999
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong note pin FAILS
+ok 10 - verify bites a converter bug: notes with a wrong note pin FAILS
+  ---
+  duration_ms: 19.211906
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong note source FAILS
+ok 11 - verify bites a converter bug: notes with a wrong note source FAILS
+  ---
+  duration_ms: 18.037046
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong binned note brought back FAILS
+ok 12 - verify bites a converter bug: notes with a wrong binned note brought back FAILS
+  ---
+  duration_ms: 12.695347
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong list title FAILS
+ok 13 - verify bites a converter bug: notes with a wrong list title FAILS
+  ---
+  duration_ms: 11.737663
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong list due day FAILS
+ok 14 - verify bites a converter bug: notes with a wrong list due day FAILS
+  ---
+  duration_ms: 11.796874
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong list colour FAILS
+ok 15 - verify bites a converter bug: notes with a wrong list colour FAILS
+  ---
+  duration_ms: 10.843147
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong template items FAILS
+ok 16 - verify bites a converter bug: notes with a wrong template items FAILS
+  ---
+  duration_ms: 11.535584
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong item tick FAILS
+ok 17 - verify bites a converter bug: notes with a wrong item tick FAILS
+  ---
+  duration_ms: 10.181156
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong sub-item parent FAILS
+ok 18 - verify bites a converter bug: notes with a wrong sub-item parent FAILS
+  ---
+  duration_ms: 12.361932
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong item assignee FAILS
+ok 19 - verify bites a converter bug: notes with a wrong item assignee FAILS
+  ---
+  duration_ms: 11.045095
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong item order FAILS
+ok 20 - verify bites a converter bug: notes with a wrong item order FAILS
+  ---
+  duration_ms: 10.94091
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: notes with a wrong item words FAILS
+ok 21 - verify bites a converter bug: notes with a wrong item words FAILS
+  ---
+  duration_ms: 12.596341
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 439.086339
+
+

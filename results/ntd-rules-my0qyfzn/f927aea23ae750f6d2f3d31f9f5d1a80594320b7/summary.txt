@@ -1,0 +1,4 @@
+request: ntd-rules-my0qyfzn by builder
+PASS 120s #1 firestore + storage rules (emulator)
+PASS 1s #2 node --test --test-name-pattern='^notes:|^todo:|bug: notes |bug: todo ' test/migration/release-migrate.test.js
+PASS 8s #3 node --test engines/todo/test/*.test.js engines/notes/test/*.test.js features/notes/*.test.js features/todo/*.test.js
