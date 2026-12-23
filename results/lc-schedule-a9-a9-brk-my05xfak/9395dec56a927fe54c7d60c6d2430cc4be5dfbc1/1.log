@@ -1,0 +1,20 @@
+$ node tools/test/launch/break.js schedule A9 && node tools/test/view-only.js schedule
+/home/runner/work/ironlog/ironlog/tools/test/launch/break.js:14
+const sub = (f, from, to) => { const t = fs.readFileSync(R(f), 'utf8'); if (!t.includes(from)) throw new Error(`break ${line}: "${from.slice(0, 40)}" not in ${f}`); fs.writeFileSync(R(f), t.replace(from, to)); };
+                                                                                               ^
+
+Error: break A9: "export function strip(el, app, may) {" not in features/view-only.js
+    at sub (/home/runner/work/ironlog/ironlog/tools/test/launch/break.js:14:102)
+    at Object.A9 (/home/runner/work/ironlog/ironlog/tools/test/launch/break.js:30:146)
+    at Object.<anonymous> (/home/runner/work/ironlog/ironlog/tools/test/launch/break.js:48:8)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49
+
+Node.js v22.24.0
+
+
