@@ -1,0 +1,14 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/training-laptop.json --page "app/index.html?widgets=training:L" --widths 390
+SKIP precision 390 | L1 Fix a weight in a past workout on a laptop, saved as you type, with Undo | not for this width
+SKIP precision 390 | L2 Log a set on a laptop | not for this width
+SKIP precision 390 | L3 Check in on a laptop | not for this width
+SKIP precision 390 | L4 See this week's volume and records | not for this width
+SKIP precision 390 | L5 Start a ready programme | not for this width
+PASS precision 1440 | weekly 3 taps | L1 Fix a weight in a past workout on a laptop, saved as you type, with Undo
+PASS precision 1440 | daily  1 tap  | L2 Log a set on a laptop
+PASS precision 1440 | daily  2 taps | L3 Check in on a laptop
+PASS precision 1440 | weekly 1 tap  | L4 See this week's volume and records
+PASS precision 1440 | weekly 3 taps | L5 Start a ready programme
+training-laptop.json: 5 job runs, 5 passed, 0 failed; 5 jobs (2 daily, max 2 taps; 3 weekly, max 3 taps)
+
+
