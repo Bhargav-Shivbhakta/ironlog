@@ -1,0 +1,21 @@
+$ node tools/release/build.js >/dev/null && node tools/audit-tmp/net-probe.js --offline-only
+serving /home/runner/work/ironlog/ironlog/dist at http://127.0.0.1:45189/
+4g	390	app/	fcp=1222	load=1027	content=1349	loading-state-shown	jsErrors=0	offline-reload: Today · Wrenna | Today Wednesday, 23 December Good afternoon Set your place Y	 sw=ready:/app/sw.js controlled=true jsErrorsOnline=0;
+4g	390	app/training/	fcp=null	load=700	content=976	loading-state-shown	jsErrors=0	offline-reload: Training · Wrenna | Training Training ProgressHistoryBackup and restore Training	 sw=ready:/app/sw.js controlled=true jsErrorsOnline=0;
+4g	390	app/diet/	fcp=null	load=696	content=954	loading-state-shown	jsErrors=0	offline-reload: Diet · Wrenna | Diet Diet Recipes and moreRecipesIngredientsMeals of the day	 sw=ready:/app/sw.js controlled=true jsErrorsOnline=0;
+4g	390	app/todo/	fcp=null	load=692	content=946	loading-state-shown	jsErrors=0	offline-reload: To-Do · Wrenna | To-Do To-Do Search To-DoBoard and urgencyTo-Do insightsLists	 sw=ready:/app/sw.js controlled=true jsErrorsOnline=0;
+4g	390	app/schedule/	fcp=null	load=692	content=940	loading-state-shown	jsErrors=0	offline-reload: Schedule · Wrenna | Schedule Schedule Schedule 3 blocks missedReview Today Tomor	 sw=ready:/app/sw.js controlled=true jsErrorsOnline=0;
+4g	390	app/grocery/	fcp=null	load=691	content=937	loading-state-shown	jsErrors=0	offline-reload: Grocery · Wrenna | Grocery Grocery Grocery 0 of 0 bought $0 of $90 Everything i	 sw=ready:/app/sw.js controlled=true jsErrorsOnline=0;
+4g	390	app/budget/	fcp=null	load=698	content=963	loading-state-shown	jsErrors=0	offline-reload: Budget · Wrenna | Budget Budget Budget Today Apps Search A Profile	 sw=ready:/app/sw.js controlled=true jsErrorsOnline=0;
+4g	390	app/skin/	fcp=null	load=703	content=976	loading-state-shown	jsErrors=0	offline-reload: Skin · Wrenna | Skin Skin Today Apps Search A Profile	 sw=ready:/app/sw.js controlled=true jsErrorsOnline=0;
+4g	390	app/chores/	fcp=null	load=697	content=969	loading-state-shown	jsErrors=0	offline-reload: Chores · Wrenna | Chores Chores Chores toolsHistory and performancePeople and 	 sw=ready:/app/sw.js controlled=true jsErrorsOnline=0;
+4g	390	app/pledge/	fcp=null	load=701	content=976	loading-state-shown	jsErrors=0	offline-reload: Pledge · Wrenna | Pledge Pledge Today Apps Search A Profile	 sw=ready:/app/sw.js controlled=true jsErrorsOnline=0;
+4g	390	app/clock/	fcp=null	load=699	content=965	loading-state-shown	jsErrors=0	offline-reload: Clock · Wrenna | Clock Clock Clock 3:14 PMWed 23 Dec Today Apps Search A Prof	 sw=ready:/app/sw.js controlled=true jsErrorsOnline=0;
+4g	390	app/water/	fcp=null	load=697	content=963	loading-state-shown	jsErrors=0	offline-reload: Water · Wrenna | Water Water Water 250 ml due 1.25 of 2.5 L Drank it Snooze G	 sw=ready:/app/sw.js controlled=true jsErrorsOnline=0;
+4g	390	site/	fcp=186	load=187	content=null		jsErrors=0	offline-reload: RELOAD FAILED page.reload: net::ERR_INTERNET_DISCONNECTED	 sw=not-ready-after-30s controlled=false jsErrorsOnline=0;
+(node:3321) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+
