@@ -1,0 +1,9 @@
+request: lc-water-a2-1-my0e8nlj by builder
+FAIL 85s #1 V=1 node tools/test/training-taps.js tools/test/jobs/water-l.json --page "features/water/dev.html?widgets=water:L" --widths 390
+    FAIL precision 390 | weekly 2 taps | L: change units to oz (plan, Water settings, Units, fl oz) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 2 taps | L: switch on the hot-day goal (plan, settings, switch): says plainly it is not available | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 2 taps | L: open Water settings (30 days, settings) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 2 taps | L: pick a goal of 2,700 ml (30 days, Water settings, Daily goal, 2,700 ml) | locator.click: Timeout 3000ms exceeded.
+PASS 11s #2 V=1 node tools/test/training-taps.js tools/test/jobs/water-m.json --page "features/water/dev.html?widgets=water:M" --widths 390
+PASS 5s #3 V=1 node tools/test/training-taps.js tools/test/jobs/water-s.json --page "features/water/dev.html?widgets=water:S" --widths 390
+PASS 29s #4 V=1 node tools/test/training-taps.js tools/test/jobs/water-tall.json --page "features/water/dev.html?widgets=water:T" --widths 1440
