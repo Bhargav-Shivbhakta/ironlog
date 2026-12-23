@@ -3,6 +3,7 @@
   "name": "Today 1 Accept one change from the grouped card",
   "taps": 1,
   "daily": true,
+  "page": "features/skin/dev.html?widgets=skin:L&app=today",
   "steps": [
    {
     "click": ".d-adaptc [data-act^=\"k.accept|\"]"
@@ -19,6 +20,7 @@
   "name": "Today 2 Not today, for all changes",
   "taps": 1,
   "daily": true,
+  "page": "features/skin/dev.html?widgets=skin:L&app=today",
   "steps": [
    {
     "click": "[data-act=\"k.declineall\"]"
@@ -35,6 +37,7 @@
   "name": "Today 3 Why? shows every reason",
   "taps": 1,
   "daily": true,
+  "page": "features/skin/dev.html?widgets=skin:L&app=today",
   "steps": [
    {
     "click": "[data-act=\"k.why|adapt\"]"
@@ -48,9 +51,13 @@
   "name": "Today 4 Photos row",
   "taps": 1,
   "daily": true,
+  "page": "features/skin/dev.html?widgets=skin:L&app=today",
   "steps": [
    {
-    "click": "[data-act=\"k.tab|photos\"]:has-text(\"vault\")"
+    "expect": "Set up the private vault"
+   },
+   {
+    "click": ".d-ptabs [data-act=\"k.tab|photos\"]"
    },
    {
     "expect": "Set up the photo vault"
@@ -61,9 +68,13 @@
   "name": "Today 5 Pattern row",
   "taps": 1,
   "daily": true,
+  "page": "features/skin/dev.html?widgets=skin:L&app=today",
   "steps": [
    {
-    "click": "button.row[data-act=\"k.tab|insights\"]"
+    "expect": "text=/^Pattern(s| found)$/"
+   },
+   {
+    "click": ".d-ptabs [data-act=\"k.tab|insights\"]"
    },
    {
     "expect": "Progress"
@@ -74,6 +85,7 @@
   "name": "Progress 1 Tick a milestone (added first)",
   "taps": 3,
   "daily": false,
+  "page": "features/skin/dev.html?widgets=skin:L&app=today",
   "steps": [
    {
     "click": "[data-act=\"k.tab|insights\"]",
@@ -124,6 +136,7 @@
   "name": "Progress 2 Add a milestone",
   "taps": 3,
   "daily": false,
+  "page": "features/skin/dev.html?widgets=skin:L&app=today",
   "steps": [
    {
     "click": "[data-act=\"k.tab|insights\"]"
@@ -152,6 +165,7 @@
   "name": "Progress 3 Month review: Save",
   "taps": 3,
   "daily": false,
+  "page": "features/skin/dev.html?widgets=skin:L&app=today",
   "steps": [
    {
     "click": "[data-act=\"k.tab|insights\"]"
@@ -174,6 +188,7 @@
   "name": "Progress 4 Move the programme start date",
   "taps": 4,
   "daily": false,
+  "page": "features/skin/dev.html?widgets=skin:L&app=today",
   "steps": [
    {
     "click": "[data-act=\"k.tab|insights\"]"
@@ -206,6 +221,7 @@
   "name": "Progress 5 Symptom trend: pick a measure",
   "taps": 2,
   "daily": false,
+  "page": "features/skin/dev.html?widgets=skin:L&app=today",
   "steps": [
    {
     "click": "[data-act=\"k.tab|insights\"]"
@@ -222,6 +238,7 @@
   "name": "Progress 6 Product: change size and amount left",
   "taps": 3,
   "daily": false,
+  "page": "features/skin/dev.html?widgets=skin:L&app=today",
   "steps": [
    {
     "click": "[data-act=\"k.tab|shelf\"]"
@@ -250,6 +267,7 @@
   "name": "Progress 7 Undo an edited amount",
   "taps": 1,
   "daily": false,
+  "page": "features/skin/dev.html?widgets=skin:L&app=today",
   "steps": [
    {
     "click": "[data-act=\"k.tab|shelf\"]",

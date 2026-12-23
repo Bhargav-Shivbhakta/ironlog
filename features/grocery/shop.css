@@ -29,6 +29,6 @@ textarea.input.cap-ta{width:100%;box-sizing:border-box;min-height:220px;padding:
 .g-print{display:none}
 @media print{
   body.g-printing>*{display:none!important}
-  body.g-printing>.g-print{display:block!important;font:12pt/1.5 var(--font-sans);color:black;background:white}
-  .g-print h1{font-size:18pt}.g-print h2{font-size:13pt;margin-bottom:0}.g-print li{list-style:square}
+  body.g-printing>.g-print{display:block!important;font:var(--print-body-size)/1.5 var(--font-sans);color:var(--print-ink);background:var(--print-paper)}
+  .g-print h1{font-size:var(--print-title-size)}.g-print h2{font-size:var(--print-head-size);margin-bottom:0}.g-print li{list-style:square}
 }

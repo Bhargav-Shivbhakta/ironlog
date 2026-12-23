@@ -8,7 +8,7 @@
 @container (max-width:760px){.lp[data-app="skin"] .lp-cols--wide{grid-template-columns:minmax(0,1fr)}}
 .lp[data-app="skin"] .lp-map{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px}
 .lp[data-app="skin"] .lp-map i{aspect-ratio:1;border-radius:var(--radius-xs);background:var(--color-fill)}
-.lp[data-app="skin"] .lp-map i.l1,.lp[data-app="skin"] .lp-map i.l2{background:color-mix(in srgb,var(--color-graphic) 45%,var(--color-surface))}
+.lp[data-app="skin"] .lp-map i.l1,.lp[data-app="skin"] .lp-map i.l2{background:var(--color-graphic-mid)}
 .lp[data-app="skin"] .lp-map i.l3,.lp[data-app="skin"] .lp-map i.l4{background:var(--color-graphic)}
 .lp[data-app="skin"] .lp-map i.today{outline:2px solid var(--color-ink);outline-offset:1px}
 .lp[data-app="skin"] .lp-table{overflow-x:auto}

@@ -3,10 +3,10 @@
 .frow{display:grid;gap:8px;grid-template-columns:minmax(0,1fr)}
 .frow>.lab{font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);font-weight:var(--font-weight-semibold);color:var(--color-ink)}
 .ferr{color:var(--color-danger);font-size:var(--type-footnote-size);font-weight:600;display:flex;gap:6px;align-items:center}
-.slist{display:grid;gap:0;border-radius:var(--radius-lg);background:var(--color-surface);box-shadow:inset 0 0 0 1px var(--color-line);padding:2px 12px 2px 14px}
-.big-ml{text-align:center;font:700 calc(3rem * var(--text-scale))/1.1 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.slist{display:grid;gap:0;border-radius:var(--radius-lg);background:var(--color-surface);box-shadow:inset 0 0 0 var(--ring-hairline) var(--color-line);padding:2px 12px 2px 14px}
+.big-ml{text-align:center;font:var(--font-weight-bold) var(--type-numeral-hero-size)/1.1 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .big-ml small{font:500 var(--type-headline-size)/1 var(--font-sans);color:var(--color-ink-2);letter-spacing:0;margin-left:6px}
-[data-look="almanac"] .big-ml{font:400 calc(3.25rem * var(--text-scale))/1.1 var(--font-serif)}
+[data-look="almanac"] .big-ml{font:var(--font-weight-regular) var(--type-display-serif-size)/1.1 var(--font-serif)}
 .stepline{display:flex;align-items:center;justify-content:center;gap:16px}
 .timein{min-width:0;flex:1;width:100%}
 .wsheet-sub{display:block;font-weight:var(--font-weight-regular);font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2)}
@@ -33,7 +33,7 @@ select.input{width:100%;min-height:var(--touch-min)}
 .pacts .btn,.pacts .icon-btn{min-height:var(--touch-min)}
 .bigfield{display:flex;align-items:baseline;justify-content:center;gap:6px;min-width:0}
 .wsheet input.big-ml{width:6.5ch;max-width:100%;min-width:0;height:auto;padding:2px 4px;text-align:center}
-.wsheet input.big-ml.goal{font-size:2.25rem}
+.wsheet input.big-ml.goal{font-size:var(--type-numeral-xs-size)}
 .bigfield small{font:500 var(--type-headline-size)/1 var(--font-sans);color:var(--color-ink-2)}
 .setrow{display:flex;align-items:center;gap:var(--space-1)}
 .setrow>.row{flex:1;min-width:0}

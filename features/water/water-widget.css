@@ -20,7 +20,7 @@
 .chart30 .bars .bb{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;pointer-events:none}
 .chart30 .bars .bb i{display:block;width:100%;border-radius:var(--radius-xs);background:var(--color-graphic)}
 .chart30 .bars .bb.off i{background:var(--color-track)}
-.chart30 .bars .bb.on i{background:var(--color-accent-ink);box-shadow:0 0 0 2px var(--color-surface),0 0 0 4px var(--color-accent-ink)}
+.chart30 .bars .bb.on i{background:var(--color-accent-ink);box-shadow:0 0 0 var(--ring-base) var(--color-surface),0 0 0 var(--ring-halo) var(--color-accent-ink)}
 .chart30 .goal{position:absolute;left:0;right:0;border-top:1.5px dashed var(--color-line-strong);pointer-events:none}
 .chart30 .goal span{position:absolute;right:0;top:-20px;font-size:var(--type-footnote-size);color:var(--color-ink-2);background:var(--color-surface);padding-left:4px}
 .chart30 .axis{display:flex;justify-content:space-between;font-size:var(--type-footnote-size);color:var(--color-ink-2)}
@@ -30,7 +30,7 @@
 .stats3>div{background:var(--color-fill);border-radius:var(--radius-md);padding:10px 12px;display:grid;gap:0}
 .stats3 b{font-size:var(--type-headline-size);line-height:var(--type-headline-line);font-variant-numeric:tabular-nums}
 .stats3 span{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2)}
-[data-look="almanac"] .stats3 b{font:400 calc(1.375rem * var(--text-scale))/1.2 var(--font-serif)}
+[data-look="almanac"] .stats3 b{font:var(--font-weight-regular) var(--type-title-2-size)/1.2 var(--font-serif)}
 .bars7btn{appearance:none;border:0;background:transparent;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;color:inherit;font:inherit;border-radius:var(--radius-md)}
 .bars7btn .bars7{display:flex;align-items:flex-end;height:56px}
 .bars7btn .lbls{display:flex;justify-content:space-between;font-size:var(--type-footnote-size);line-height:1.2;color:var(--color-ink-2)}

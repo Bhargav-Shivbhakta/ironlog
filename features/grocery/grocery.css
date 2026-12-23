@@ -20,20 +20,20 @@
 .wk-l{flex:1;text-align:center;display:grid;gap:0}
 .wk-l b{font-size:var(--type-callout-size);line-height:var(--type-callout-line);font-weight:var(--font-weight-semibold)}
 .wk-l span{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2)}
-.wkbar .icon-btn{background:var(--color-surface);box-shadow:0 0 0 1px var(--color-line)}
+.wkbar .icon-btn{background:var(--color-surface);box-shadow:0 0 0 var(--ring-hairline) var(--color-line)}
 .wkbar .icon-btn:disabled{background:transparent;box-shadow:none}
 .addmark{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--color-accent-soft);color:var(--color-accent-ink);flex:none}
 .addmark .icon{width:18px;height:18px;stroke-width:2.25}
-.newcard{display:grid;gap:var(--space-3);padding:14px;border-radius:var(--radius-lg);box-shadow:0 0 0 1px var(--color-line);background:var(--color-surface)}
+.newcard{display:grid;gap:var(--space-3);padding:14px;border-radius:var(--radius-lg);box-shadow:0 0 0 var(--ring-hairline) var(--color-line);background:var(--color-surface)}
 .wrow2.nowrap{flex-wrap:nowrap}
 .lead-t{font-size:var(--type-callout-size);color:var(--color-ink-2);inset-inline-start:14px!important}
 .input-wrap .lead-t + .input{padding-inline-start:30px}
 .wsheet .input-wrap>.icon.lead{position:absolute;inset-inline-start:14px;color:var(--color-ink-2);pointer-events:none}
 .wsheet .input-wrap>.icon.lead + .input{padding-inline-start:42px}
-.pedit{display:grid;gap:var(--space-3);padding:var(--space-1) 14px 14px;box-shadow:inset 0 1px 0 var(--color-line);padding-top:var(--space-3)}
+.pedit{display:grid;gap:var(--space-3);padding:var(--space-1) 14px 14px;box-shadow:inset 0 var(--ring-hairline) 0 var(--color-line);padding-top:var(--space-3)}
 .pedit .chips{gap:6px}
 .pedit .chip{padding:0 14px}
-.list>li+li .pedit{box-shadow:inset 0 1px 0 var(--color-line)}
+.list>li+li .pedit{box-shadow:inset 0 var(--ring-hairline) 0 var(--color-line)}
 .sec-h .btn{min-height:44px;margin-block:-6px;margin-inline-end:-8px}
 .stockh{padding-top:var(--space-half)}
 .rollrow{flex-wrap:wrap;row-gap:var(--space-2);padding-block:10px!important}

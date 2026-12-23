@@ -3,6 +3,8 @@
   "name": "Laptop: tick an item on the list",
   "keepHash": true,
   "taps": 1,
+  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap .lr [data-act^=\"g.tick|\"]"
@@ -17,6 +19,8 @@
   "name": "Laptop: open an item and save its price",
   "keepHash": true,
   "taps": 2,
+  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap [data-act^=\"g.lapitem|\"]"
@@ -40,6 +44,8 @@
   "name": "Laptop: add something new from the Add page",
   "keepHash": true,
   "taps": 2,
+  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap .fieldbtn"
@@ -63,6 +69,8 @@
   "name": "Laptop: paste a list, check, add",
   "keepHash": true,
   "taps": 3,
+  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap .lbody [data-act=\"g.lapgo|add\"]"
@@ -89,6 +97,8 @@
   "name": "Laptop: find in the pantry",
   "keepHash": true,
   "taps": 1,
+  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap [data-act=\"g.lapgo|pantry\"]"
@@ -109,6 +119,8 @@
   "name": "Laptop: set how much is left",
   "keepHash": true,
   "taps": 2,
+  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap [data-act=\"g.lapgo|pantry\"]"
@@ -126,6 +138,8 @@
   "name": "Laptop: start shopping and tick",
   "keepHash": true,
   "taps": 2,
+  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap [data-act=\"g.shop\"]"
@@ -143,6 +157,8 @@
   "name": "Laptop: finish the trip",
   "keepHash": true,
   "taps": 3,
+  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap [data-act=\"g.lapgo|shop\"]"
@@ -163,6 +179,8 @@
   "name": "Laptop: open a cycle and save it",
   "keepHash": true,
   "taps": 3,
+  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap [data-act=\"g.lapgo|staples\"]"
@@ -183,6 +201,8 @@
   "name": "Laptop: add the meals to the list",
   "keepHash": true,
   "taps": 2,
+  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap [data-act=\"g.lapgo|meals\"]"
@@ -200,6 +220,8 @@
   "name": "Laptop: ask for something",
   "keepHash": true,
   "taps": 2,
+  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap [data-act=\"g.lapgo|family\"]"
@@ -223,6 +245,8 @@
   "name": "Laptop: switch an automation off",
   "keepHash": true,
   "taps": 2,
+  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap [data-act=\"g.lapgo|automations\"]"
@@ -240,6 +264,8 @@
   "name": "Laptop: copy the list to send",
   "keepHash": true,
   "taps": 2,
+  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap .lbar [data-act=\"g.lapgo|send\"]"
@@ -257,6 +283,8 @@
   "name": "Laptop: open Settings from More",
   "keepHash": true,
   "taps": 2,
+  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap [data-act=\"g.lapmore\"]"
@@ -274,6 +302,8 @@
   "name": "Laptop: open Trips and budget from More",
   "keepHash": true,
   "taps": 2,
+  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap [data-act=\"g.lapmore\"]"
@@ -291,6 +321,8 @@
   "name": "Laptop: cook, pick a meal",
   "keepHash": true,
   "taps": 2,
+  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap [data-act=\"g.lapgo|cook\"]"
@@ -308,6 +340,8 @@
   "name": "Laptop: next week and back",
   "keepHash": true,
   "taps": 2,
+  "page": "features/grocery/dev.html?widgets=grocery:L#grocery-list",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".g-lap [data-act^=\"g.wk|\"][aria-label=\"Next week\"]"

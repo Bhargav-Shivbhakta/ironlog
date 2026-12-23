@@ -2,12 +2,12 @@
 .door-screen[data-app="calendar"]{container-type:inline-size;min-width:0;width:100%;grid-column:1/-1}
 .wgrid-wrap[data-app-page="calendar"] .wgrid{display:block}
 [data-app-door="calendar"] .lt{display:none}
-.cl{--p1:var(--color-person-1);--p2:var(--color-person-2);--hol:var(--color-ink-3);--bday:var(--color-warning);color:var(--color-ink);font-size:calc(.9375rem*var(--text-scale,1));line-height:1.35;min-width:0}
+.cl{--p1:var(--color-person-1);--p2:var(--color-person-2);--hol:var(--color-ink-3);--bday:var(--color-warning);color:var(--color-ink);font-size:var(--type-subhead-size);line-height:1.35;min-width:0}
 .door-screen[data-app="calendar"]{padding-bottom:var(--space-6)}
 .cl h1,.cl h2,.cl p{margin:0}
 .cl button{font:inherit;color:inherit}
 .cl-hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;min-height:48px;margin-bottom:18px}
-.cl-hd h1{font-size:calc(1.875rem*var(--text-scale,1));font-weight:700;letter-spacing:-.015em}
+.cl-hd h1{font-size:var(--type-title-xl-size);font-weight:700;letter-spacing:-.015em}
 .cl-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px}
 .cl-nav{display:flex;align-items:center;gap:2px;font-weight:500;font-variant-numeric:tabular-nums}
 .cl-nav .lab{min-width:7.5em;text-align:center}
@@ -34,7 +34,7 @@
 .cl .mgh div{padding:0 10px;text-align:end}
 .cl .mc{min-height:136px;min-width:0;display:flex;flex-direction:column;gap:2px;padding:6px 6px 4px;border-inline-end:1px solid var(--color-line);border-bottom:1px solid var(--color-line);content-visibility:auto;contain-intrinsic-size:auto 136px}
 .cl .mc:last-child{border-inline-end:0}.cl .mrow:last-child .mc{border-bottom:0}
-.cl .mc.we{background:color-mix(in srgb,var(--color-fill) 30%,transparent)}
+.cl .mc.we{background:var(--color-fill-wash)}
 .cl .mc.drop{background:var(--color-accent-soft)}
 .cl .dn{display:flex;justify-content:flex-end;min-height:26px;margin-bottom:2px;border:0;background:none;padding:0;cursor:pointer}
 .cl .dn span{display:grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:var(--radius-md);font-weight:500;font-variant-numeric:tabular-nums}
@@ -50,8 +50,8 @@
 .cl [data-tint="p1"]{--c:var(--p1)}.cl [data-tint="p2"]{--c:var(--p2)}.cl [data-tint="home"],.cl [data-tint="app"]{--c:var(--color-accent)}
 .cl [data-tint="hol"]{--c:var(--hol)}.cl [data-tint="bday"]{--c:var(--bday)}
 .cl .dot[style*="--evc"],.cl .evc[style*="--evc"] .dot{background:var(--evc)}
-.cl .evc .icon{flex:none;width:14px;height:14px;margin-top:2px;color:color-mix(in srgb,var(--c) 50%,var(--color-ink))}
-.cl .evc.ad{background:color-mix(in srgb,var(--c) 14%,transparent);font-weight:500}
+.cl .evc .icon{flex:none;width:14px;height:14px;margin-top:2px;color:color-mix(in srgb,var(--c) 50%,var(--color-ink))} /* token-ok: --c is this row's own tint (person, app, holiday or birthday token), set per row; a kit token cannot mix a per-row colour */
+.cl .evc.ad{background:color-mix(in srgb,var(--c) 14%,transparent);font-weight:500} /* token-ok: --c is this row's own tint (person, app, holiday or birthday token), set per row */
 .cl .evc.done>span{text-decoration:line-through;color:var(--color-ink-2)}
 .cl .evc.sel,.cl .mc.past .evc.sel,.cl .evc.sel:hover{background:var(--color-accent-ink);color:var(--color-surface)}
 .cl .evc.sel time,.cl .evc.sel .icon{color:var(--color-surface)}.cl .evc.sel .dot{background:var(--color-surface)}

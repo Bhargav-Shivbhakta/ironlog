@@ -3,6 +3,8 @@
   "name": "Wide: 7 Spots today: plus, inline",
   "taps": 1,
   "daily": true,
+  "page": "features/skin/dev.html?widgets=skin:W",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".widget[data-type=\"skin\"] [data-act=\"k.pim|1\"]"
@@ -19,6 +21,8 @@
   "name": "Wide: 8 Reaction chip, inline",
   "taps": 1,
   "daily": true,
+  "page": "features/skin/dev.html?widgets=skin:W",
+  "minWidth": 701,
   "steps": [
    {
     "click": ".widget[data-type=\"skin\"] [data-act=\"k.react|Redness\"]"

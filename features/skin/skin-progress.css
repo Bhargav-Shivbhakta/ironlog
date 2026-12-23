@@ -6,11 +6,11 @@
 [data-app="skin"] .sk-map{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 [data-app="skin"] .sk-map span{text-align:center;font-size:var(--type-footnote-size);color:var(--color-ink-2);font-weight:600}
 [data-app="skin"] .sk-map i{display:block;height:18px;border-radius:var(--radius-xs);background:var(--color-track)}
-[data-app="skin"] .sk-map i.l1{background:color-mix(in srgb,var(--color-graphic) 25%,var(--color-track))}
-[data-app="skin"] .sk-map i.l2{background:color-mix(in srgb,var(--color-graphic) 50%,var(--color-track))}
-[data-app="skin"] .sk-map i.l3{background:color-mix(in srgb,var(--color-graphic) 75%,var(--color-track))}
+[data-app="skin"] .sk-map i.l1{background:var(--color-graphic-step-1)}
+[data-app="skin"] .sk-map i.l2{background:var(--color-graphic-step-2)}
+[data-app="skin"] .sk-map i.l3{background:var(--color-graphic-step-3)}
 [data-app="skin"] .sk-map i.l4{background:var(--color-graphic)}
-[data-app="skin"] .sk-map i.today{box-shadow:0 0 0 2px var(--color-surface),0 0 0 4px var(--color-graphic)}
+[data-app="skin"] .sk-map i.today{box-shadow:0 0 0 var(--ring-base) var(--color-surface),0 0 0 var(--ring-halo) var(--color-graphic)}
 [data-app="skin"] .sk-chart{display:flex;gap:6px;align-items:stretch}
 [data-app="skin"] .sk-chart svg{flex:1;min-width:0;width:100%;height:auto}
 [data-app="skin"] .sk-chart .ax{fill:none;stroke:var(--color-line-strong)}
