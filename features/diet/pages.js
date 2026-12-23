@@ -27,8 +27,10 @@ export function openPage({ title = '', onClose = () => {}, host = document.body 
     el.style.setProperty('--d-side', r && r.width ? Math.round(r.right) + 'px' : '0px');
     // what the page hides: everything but the sidebar on a laptop, everything on a phone
     const hidden = app ? (r && r.width ? app.querySelectorAll('.shell-main, .shell-grid > .panel, .hn-bar') : [app]) : [];
-    for (const x of marked) if (![...hidden].includes(x)) { x.inert = false; marked.delete(x); }
+    for (const x of marked) if (![...hidden].includes(x)) { x.inert = false; x.style.visibility = ''; marked.delete(x); }
     for (const x of hidden) if (!x.inert) { x.inert = true; marked.add(x); }
+    // beside a sidebar the covered screen is not painted either: its text and links must not lie under this page's (the phone page is full screen)
+    for (const x of marked) x.style.visibility = r && r.width ? 'hidden' : '';
   };
   const key = (e) => {
     if (e.key !== 'Escape' || e.defaultPrevented || el.dataset.sheetName === 'dayp' || doc.querySelector('.sheet:not(.is-leaving), .su-overlay, [role="menu"]:not([hidden])')) return;
@@ -41,7 +43,7 @@ export function openPage({ title = '', onClose = () => {}, host = document.body 
   win.requestAnimationFrame(() => { if (!closed && !el.contains(doc.activeElement)) el.querySelector('h3').focus({ preventScroll: true }); });
   return { el, body: el.querySelector('.sheet-body'), isPage: true, close() {
     if (closed) return; closed = true; const had = el.contains(doc.activeElement), view = el.dataset.sheetName;
-    mo.disconnect(); win.clearTimeout(late); doc.removeEventListener('keydown', key); win.removeEventListener('resize', cover); for (const x of marked) x.inert = false; el.remove(); onClose();
+    mo.disconnect(); win.clearTimeout(late); doc.removeEventListener('keydown', key); win.removeEventListener('resize', cover); for (const x of marked) { x.inert = false; x.style.visibility = ''; } el.remove(); onClose();
     if (had) win.setTimeout(() => { const back = doc.querySelector(`#app-root a[href="#diet-${view}"]`) || doc.querySelector('#app-root [data-act="d.menu"]') || doc.getElementById('main'); if (back && !doc.querySelector('.d-page')) back.focus({ preventScroll: true }); }, 60);
   } };
 }
