@@ -1,0 +1,10 @@
+request: pf-tests-my0bmfp1 by builder
+PASS 139s #1 all node tests
+PASS 3s #2 functions tests
+PASS 8s #3 release build + budget
+PASS 48s #4 journeys
+FAIL 10s #5 cp functions/data-rights/export.js /tmp/new-export.js && git show HEAD~1:functions/data-rights/export.js > functions/data-rights/export.js && firebase emulators:exec --only firestore --project demo-export "cd functions && node --test test/emulator/export.test.js"; s=$?; cp /tmp/new-export.js functions/data-rights/export.js; echo "OLD export.js (main) on the emulator: exit $s (expected non-zero)"; exit $s
+    not ok 1 - export walks into parents with no fields, on the Firestore emulator
+    error: 'users/<uid>/diet/days/items/d1 in users/<uid>, users/<uid>/todo/t1'
+PASS 6s #6 firebase emulators:exec --only firestore --project demo-export "cd functions && node --test test/emulator/export.test.js"
+PASS 14s #7 npm ci --prefix tools/release --ignore-scripts --no-audit --no-fund && node tools/test/sdk-emulator.js
