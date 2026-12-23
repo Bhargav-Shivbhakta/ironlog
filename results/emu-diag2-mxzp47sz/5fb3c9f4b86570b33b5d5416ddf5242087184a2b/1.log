@@ -1,0 +1,26 @@
+$ cp tools/test/launch/emu-diag/zz-diag.test.js test/rules/ && cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf "{\"firestore\":{\"rules\":\"firestore.rules\"},\"storage\":{\"rules\":\"storage.rules\"},\"emulators\":{\"firestore\":{\"host\":\"127.0.0.1\",\"port\":8080},\"storage\":{\"host\":\"127.0.0.1\",\"port\":9199},\"ui\":{\"enabled\":false}}}" > firebase.ci.json && timeout 300 ./node_modules/.bin/firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub "node --test zz-diag.test.js" 2>&1 | grep -aE "DIAG|^(ok|not ok)"; cp firestore-debug.log $CI_SHOTS/ 2>/dev/null; true
+# DIAG denied permission-denied       get users/A
+# DIAG denied permission-denied       get users/A/workouts/w1
+# DIAG denied permission-denied       get users/A/diary/d1
+# DIAG denied permission-denied       get users/A/body/main
+# DIAG denied permission-denied       get users/A/private/aiKey
+# DIAG denied permission-denied       get users/A/inbox/m1
+# DIAG denied permission-denied       get users/A/changes/old1
+# DIAG denied permission-denied       get users/A/shares/workouts
+# DIAG denied permission-denied       get users/A/account/entitlement
+# DIAG denied permission-denied       get users/A/apps/hub/data/theme
+# DIAG denied permission-denied       get users/A/settings/appearance
+# DIAG denied permission-denied       get households/h1
+# DIAG denied permission-denied       get households/h1/members/A
+# DIAG denied permission-denied       get households/h1/chores/c1
+# DIAG denied permission-denied       list users
+# DIAG denied permission-denied       list users/A/workouts
+# DIAG denied permission-denied       list households
+# DIAG denied permission-denied       list households/h1/pantry
+# DIAG denied permission-denied       group diary
+# DIAG HANG                           set users/A/workouts/w9
+# DIAG denied permission-denied       delete users/A/workouts/w1
+# DIAG denied permission-denied       set households/h1/chores/c9
+ok 1 - each op alone
+
+
