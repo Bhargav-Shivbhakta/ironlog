@@ -15,6 +15,7 @@ import * as A from './adapt.js';
 import * as Sh from './share.js';
 import * as B from './backup.js';
 import * as St from './starters.js';
+import * as L from './layer.js';
 import { whatsMissing } from './missing.js';
 import * as Tips from './tips.js';
 import { createExtras } from './engine-more.js';
@@ -63,6 +64,9 @@ export function createSkin({ store, bus, today, now = Date.now, kv, uid = () => 
   };
   E.updateStep = async (routineId, id, patch) => { await ensure(); const plan = JSON.parse(JSON.stringify(memo.plan)), r = plan.routines.find((x) => x.id === routineId), s = r && r.steps.find((x) => x.id === id); if (!s) return null; Object.assign(s, patch); await E.savePlan(plan, 'Step changed'); return s; };
   E.removeStep = async (routineId, id) => { await ensure(); const plan = JSON.parse(JSON.stringify(memo.plan)), r = plan.routines.find((x) => x.id === routineId); if (!r) return false; r.steps = r.steps.filter((s) => s.id !== id); await E.savePlan(plan, 'Step removed'); return true; };
+  // the usual layering for one routine (layer.js): what would move, and the one change that puts it in that order, with Undo
+  E.layerOf = (routineId) => { const r = memo.plan && memo.plan.routines.find((x) => x.id === routineId); return r ? L.layerOrder(r.steps) : { order: [], changed: false, moved: [] }; };
+  E.orderSteps = async (routineId) => { await ensure(); const plan = JSON.parse(JSON.stringify(memo.plan)), r = plan.routines.find((x) => x.id === routineId); if (!r) return false; const o = L.layerOrder(r.steps); if (!o.changed) return false; const by = new Map(r.steps.map((x) => [x.id, x])); r.steps = o.order.map((id) => by.get(id)); await E.savePlan(plan, 'Steps put in the usual order'); return true; };
   E.moveStep = async (routineId, id, toIndex) => { await ensure(); const plan = JSON.parse(JSON.stringify(memo.plan)), r = plan.routines.find((x) => x.id === routineId); if (!r) return false; const i = r.steps.findIndex((s) => s.id === id); if (i < 0) return false; const [s] = r.steps.splice(i, 1); r.steps.splice(Math.max(0, Math.min(r.steps.length, toIndex)), 0, s); await E.savePlan(plan, 'Steps reordered'); return true; };
   E.addRoutine = async ({ name, slot = 'custom', time = '' }) => { await ensure(); const plan = JSON.parse(JSON.stringify(memo.plan)), id = stepId(name, plan.routines.map((r) => r.id)); plan.routines.push({ id, name, slot, time, steps: [] }); await E.savePlan(plan, 'Routine added'); return id; };
   E.removeRoutine = async (id) => { await ensure(); const plan = JSON.parse(JSON.stringify(memo.plan)); plan.routines = plan.routines.filter((r) => r.id !== id); return E.savePlan(plan, 'Routine removed'); };

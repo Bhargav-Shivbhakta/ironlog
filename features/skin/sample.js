@@ -18,11 +18,17 @@ export const PRODUCTS = [['cleanser', 'Gentle gel cleanser', '150 ml', 45, 40, 1
   ['scrub', 'Body scrub', '200 ml', 80, 20, 12], ['lotion', 'Body lotion', '250 ml', 25, 50, 12], ['retinol', 'Retinol serum', '30 ml', 12, 90, 6], ['balm', 'Lip balm', '10 g', 0, 120, 12], ['toner', 'Acid toner', '100 ml', 40, 250, 6]];
 
 // deps: {engine, store}; returns the key -> product id map
-export async function seedSample({ engine: E, store }, today, { long = false, empty = false } = {}) {
+// ?ing=1: printed ingredient lists on two products and two words on the avoid list (made up), for the ingredient check
+const ING = { moist: ['aqua', 'glycerin', 'isopropyl myristate', 'cetearyl alcohol', 'butyrospermum parkii butter', 'polysorbate 60', 'parfum', 'phenoxyethanol'],
+  lotion: ['aqua', 'glycerin', 'cocos nucifera oil', 'stearic acid', 'linalool', 'phenoxyethanol'], cleanser: ['aqua', 'sodium cocoyl glycinate', 'glycerin', 'panthenol', 'citric acid'] };
+export async function seedSample({ engine: E, store }, today, { long = false, empty = false, ing = false } = {}) {
   if (empty) return {};
   const start = addDays(today, -40), plan = { v: 1, start, templateStart: start, goal: null, routines: ROUTINES(today), phases: [] }; await E.savePlan(plan, 'seed');
   const ids = {};
-  for (const [key, name, size, pct, ago, pao] of PRODUCTS) { const r = await E.addProduct({ name: long ? name + ' with a very long descriptive name that keeps going for a while' : name, size, capacity: 100, opened: addDays(today, -ago), paoMonths: pao }); ids[key] = r.product.id; await E.updateProduct(r.product.id, { remaining: pct }); }
+  for (const [key, name, size, pct, ago, pao] of PRODUCTS) { const r = await E.addProduct({ name: long ? name + ' with a very long descriptive name that keeps going for a while' : name, size, capacity: 100, opened: addDays(today, -ago), paoMonths: pao }); ids[key] = r.product.id; await E.updateProduct(r.product.id, { remaining: pct, ...(ing && ING[key] ? { ingredients: ING[key] } : {}) }); }
+  if (ing) await E.setSettings({ avoid: ['parfum', 'coconut oil'] });
+  // and the morning moisturiser before the serum, so the routine offers the usual order
+  if (ing) { const pl = JSON.parse(JSON.stringify(await E.plan())), r = pl.routines.find((x) => x.id === 'morning'), i = r.steps.findIndex((x) => x.id === 'morning-moist'), [mv] = r.steps.splice(i, 1); r.steps.splice(r.steps.findIndex((x) => x.id === 'morning-vitc'), 0, mv); await E.savePlan(pl, 'seed'); }
   const p2 = JSON.parse(JSON.stringify(await E.plan())); for (const r of p2.routines) for (const s of r.steps) if (s.product) s.product = ids[s.product]; await E.savePlan(p2, 'seed');
   // last 21 days before the week: mostly complete; the week before today: complete except the alternate-night step and the scrub rule; today: the morning done and the cleanser tonight
   const seen = new Set(); for (let d = 1; d <= 27; d++) { const date = addDays(today, -d), secs = await E.sections(date), steps = {}, miss = d > 6 ? [1, 8, 15, 21].includes(d - 6) : false;

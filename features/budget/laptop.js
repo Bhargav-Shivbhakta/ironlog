@@ -4,6 +4,7 @@
 import { pageKit } from './subs.js';
 import { ic, page, seg, nav, b, ib, moreBtn, menu, bar, empty, sw } from '../pages-a.js';
 import { esc, money, niceDate, monthYear } from './html.js';
+import { hasCat, inCat } from '../../engines/budget/core.js';
 import { L, scoped, myShareOf, monthSpend, monthIncome, categorySpend, computeForecast, upcomingEvents, accountIncluded, catLookup } from '../../engines/budget/month.js';
 import { debtRows, payoffPlan, accountStats, investmentStats, accountsMaturingSoon, interestPreview } from '../../engines/budget/wealth.js';
 import { settledList } from '../../engines/budget/shared.js';
@@ -35,7 +36,7 @@ export function budgetPage(ctx) {
   const cats = scopes.flatMap((sc) => L(book, sc, 'categories').map((c) => ({ ...c, _scope: sc })));
   // a category that is in both books is one row in "Both"
   const catRows = Object.values(cats.reduce((o, c) => { const k = c.name.toLowerCase(), r = o[k] || (o[k] = { id: c.id, scope: c._scope, name: c.name, budget: 0, spent: 0 });
-    r.budget += n(c.budget); r.spent += txns.filter((t) => t._scope === c._scope && t.type === 'expense' && t.categoryId === c.id).reduce((s, t) => s + part(t), 0); return o; }, {})).filter((r) => r.budget || r.spent).sort((a, z) => z.spent - a.spent);
+    r.budget += n(c.budget); r.spent += txns.filter((t) => t._scope === c._scope && t.type === 'expense' && hasCat(t, c.id)).reduce((s, t) => s + part(t) * (n(t.amount) ? inCat(t, c.id) / n(t.amount) : 0), 0); return o; }, {})).filter((r) => r.budget || r.spent).sort((a, z) => z.spent - a.spent);
   const limit = P.scope === 'both' && cur ? (v.month.hasLimit ? v.month.limit : 0) : catRows.reduce((s, r) => s + r.budget, 0);
   const days = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5), 0)).getUTCDate(), left = cur ? days - +today.slice(8) : 0;
 
@@ -100,7 +101,7 @@ export function budgetPage(ctx) {
   function billsPage() {
     const bills = scoped(book, 'bills').filter((x) => scopes.includes(x._scope)), recur = scoped(book, 'recurring').filter((x) => scopes.includes(x._scope)), found = app.repeatsList();
     const still = v.coming.filter((c) => c.kind === 'bill' && !c.paid).reduce((s, c) => s + n(c.amount), 0), paid = bills.filter((x) => status(x, today) === 'paid').reduce((s, x) => s + n(x.amount), 0);
-    return `<div class="cols"><div class="col">${hh('Bills', 'b.lpadd|bills', 'Add a bill')}${bills.map((x) => { const st = status(x, today), done = st === 'paid'; return rowBtn(`b.lprow|bills|${x._scope}|${x.id}`, 'calendar-days', x.name, `${statusLabel(st, x, today)}${x._scope === 'shared' ? ', shared' : ''}${x.auto ? ', pays itself' : ''}`, amt(cents(n(x.amount))) + (done ? b(`b.bill|${x._scope}|${x.id}|un`, 'Undo paid', 'sm') : b(`b.bill|${x._scope}|${x.id}`, 'Pay', 'out sm')), done ? 'dim' : ''); }).join('') || '<p class="sub">No recurring bills yet.</p>'}
+    return `<div class="cols"><div class="col">${hh('Bills', 'b.lpadd|bills', 'Add a bill')}${bills.map((x) => { const st = status(x, today), done = st === 'paid'; return rowBtn(`b.lprow|bills|${x._scope}|${x.id}`, 'calendar-days', x.name, `${statusLabel(st, x, today).replace(/\b20\d\d-\d\d-\d\d\b/, (k) => niceDate(k, today))}${x._scope === 'shared' ? ', shared' : ''}${x.auto ? ', pays itself' : ''}`, amt(cents(n(x.amount))) + (done ? b(`b.bill|${x._scope}|${x.id}|un`, 'Undo paid', 'sm') : b(`b.bill|${x._scope}|${x.id}`, 'Pay', 'out sm')), done ? 'dim' : ''); }).join('') || '<p class="sub">No recurring bills yet.</p>'}
       <div class="blk">${hh('Repeats', 'b.new', 'Add a repeat')}${recur.map((r) => rowBtn(`b.lprow|recurring|${r._scope}|${r.id}`, 'repeat', r.note || cl.name(r._scope, r.categoryId), `${recurSummary(r)}${r.paused ? '' : ', next ' + niceDate(recurNext(r), today)}${r.endDate ? ' until ' + niceDate(r.endDate, today) : ''}`, (r.paused ? '<span class="pill">Paused</span>' : '') + amt(cents(n(r.amount))) + ib(`b.pause|${r._scope}|${r.id}`, r.paused ? 'play' : 'pause', r.paused ? 'Resume' : 'Pause'), r.paused ? 'dim' : '')).join('') || '<p class="sub">Nothing repeats yet.</p>'}</div></div>
       <div class="stack"><div class="card"><h2 class="hh">Still to pay</h2><div class="kv" style="--k:2"><div><b>${cents(still)}</b><span>This month</span></div><div><b>${cents(paid)}</b><span>Paid</span></div></div></div>
       ${found.length ? `<div><h2 class="hh">Subscriptions found</h2>${found.map((x) => `<div class="rw"><div class="tx"><b>${esc(x.note)}</b><span>${cents(x.amount)}, ${esc(String(x.freq))}</span></div>${b('b.rfound|' + x.merchant, 'Add as repeat', 'sm')}${ib('b.rno|' + x.merchant, 'x', 'Not a repeat: ' + x.note)}</div>`).join('')}</div>` : ''}</div></div>`;
@@ -197,7 +198,7 @@ export function budgetPage(ctx) {
   const over = P.menu ? menu([
     ['', [['settings', 'Budget settings', 'b.settings']]],
     ['Look back', [['chart-column', 'Month and year reviews', 'b.reviews'], ['lightbulb', 'Insights', 'b.sec|charts'], ['search', 'History and search', 'b.history'], ['sparkles', 'Recap and ask', 'b.sec|ai']]],
-    ['Plan', [['target', 'Goals', 'b.sec|goals'], ['utensils', 'Food limit', 'b.sec|food'], ['wand-sparkles', 'What if…', 'b.whatif'], ['repeat', 'Subscriptions', 'b.lptab|subs']]],
+    ['Plan', [['list-checks', 'Plan the budget', 'b.bplan'], ['target', 'Goals', 'b.sec|goals'], ['utensils', 'Food limit', 'b.sec|food'], ['wand-sparkles', 'What if…', 'b.whatif'], ['repeat', 'Subscriptions', 'b.lptab|subs']]],
     ['Bring in and out', [['inbox', 'New from bank or file', 'b.review'], ['upload', 'Import a file', 'b.import'], ['camera', 'Receipt photo', 'b.sec|receipts'], ['download', 'Export to a file', 'b.export']]],
     ['Share', [['users', 'Settle up', 'b.settleup'], ['users', 'Groups', 'b.groups'], ['link', 'Advisor link', 'b.advisor'], ['message-circle', 'Assistant connector', 'b.assistant']]],
     ['Set up', [['tag', 'Categories', 'b.sec|categories'], ['layout-grid', 'Everything in Budget', 'b.menu']]]]) : '';

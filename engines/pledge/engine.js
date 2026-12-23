@@ -8,6 +8,7 @@ import { evaluate, checkSource } from './sources.js';
 import { loadFacts, needsOf, earliest } from './readers.js';
 import { claimStep, confirmStep, rejectStep } from './share.js';
 import { createMore } from './engine-more.js';
+import { cleanSave } from './quit.js';
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const NEW = { why: '', kind: 'own', mode: 'days', days: [0, 1, 2, 3, 4, 5, 6], perWeek: 3, length: 28, misses: 0, log: {}, claimed: null, remind: { on: true, onlyIfNotDone: true, early: true } };
@@ -48,6 +49,8 @@ export function createPledge(deps) {
     if (p.mode === 'milestone') p.days = [0, 1, 2, 3, 4, 5, 6]; if (p.kind === 'own') { p.src = null; if (p.mode === 'milestone') p.mode = 'days'; }
     const pr = p.prize || {}, url = String(pr.url || '').trim(), link = url && !/^https?:\/\//i.test(url) ? 'https://' + url : url;
     p.prize = { name: String(pr.name || '').trim().slice(0, 80), url: /^https?:\/\//i.test(link) ? link : '', image: /^(data:image\/(jpeg|png|webp);base64,|https:\/\/)/i.test(pr.image || '') ? pr.image : '', imageRef: pr.imageRef || null, ...(+pr.amount > 0 ? { amount: Math.round(+pr.amount * 100) / 100 } : {}) };
+    const sv = p.quit ? cleanSave(p.save) : null; if (sv) p.save = sv; else if (base.save) p.save = null; else delete p.save;   // quit pledges: what the habit cost a day
+    if (p.kind === 'own' && !p.quit && p.timer && Number.isFinite(+p.timer.min)) p.timer = { min: Math.max(0, Math.min(600, Math.round(+p.timer.min))) }; else if (base.timer) p.timer = null; else delete p.timer;   // a countdown (min) or a stopwatch (0)
     return p;
   }
   function check(p, edit) {

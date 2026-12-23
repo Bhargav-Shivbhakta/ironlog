@@ -1,0 +1,15 @@
+[
+ {
+  "name": "Routine: put the steps in the usual order (Undo offered)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   { "click": "[data-act=\"k.pop|skin\"]" },
+   { "click": "[role=menuitem][data-act=\"k.sheet|routine\"]" },
+   { "click": ".sheet [data-act^=\"k.xlayer|\"]" },
+   { "expect": "Steps put in the usual order" },
+   { "toast": true },
+   { "expect": ".toast [data-act=\"undo\"]" }
+  ]
+ }
+]

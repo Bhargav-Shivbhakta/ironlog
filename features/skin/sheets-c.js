@@ -2,7 +2,8 @@
 // and the extra parts of the product and add-product sheets (product database, what my skin reacted to, similar products). State is app.A.x (extra.js).
 import { ic, esc, btn, plural } from './html.js';
 import { longDate } from './model-core.js';
-import { REACTIONS, notable } from '../../engines/skin/ingredients.js';
+import { REACTIONS } from '../../engines/skin/ingredients.js';
+import { checkList, shelfHits, LISTS } from '../../engines/skin/check.js';
 import { CREDIT } from '../../engines/skin/database.js';
 import { FACE_BOX } from './camera.js';
 
@@ -46,6 +47,23 @@ export function guide(m, D, app) {
       `<label class="btn btn--secondary btn--block" for="sk-file2">${ic('image')}<span>Choose a picture</span></label><input id="sk-file2" class="sr-only" type="file" accept="image/*" capture="user" data-chg="xfile">`,
     f: X.nocam ? '' : `<button type="button" class="btn btn--primary btn--block" data-act="k.xshot">${ic('camera', 'icon--s')}<span>Capture</span></button>` };
 }
+// ---------- ingredient check (rating gap 1): your avoid list and the lists people often look for, on the device, with no database needed ----------
+const avoidOf = (app) => (app.A.settings && app.A.settings.avoid) || [];
+// the findings for one ingredient list, in plain words; nothing found says what it is based on
+export function findings(ingredients, avoid) {
+  const c = checkList(ingredients, avoid); if (c.empty) return '';
+  const line = (label, found) => `<li class="sk-find"><b>${esc(label)}</b><span>${esc(found.slice(0, 5).join(', '))}${found.length > 5 ? ' and ' + (found.length - 5) + ' more' : ''}</span></li>`;
+  const rows = [...c.avoid.map((x) => line('On your avoid list: ' + x.word, x.found)), ...c.flags.map((f) => line(f.label, f.found)), ...c.notable.map((f) => line(f.label, f.found))];
+  return rows.length ? `<ul class="sk-finds">${rows.join('')}</ul><p class="basis">${ic('info', 'icon--s')}<span>${esc(LISTS.source)}</span></p>` : `<p class="d-line">${ic('check', 'icon--s')}<span>Nothing from these lists found. Based on the label we have. Check the pack.</span></p>`;
+}
+export function check(m, D, app) {
+  const X = app.A.x, av = avoidOf(app), hits = shelfHits(m.S.shelf, av);
+  return { t: 'Check ingredients', sub: 'On this device, nothing is sent',
+    b: `<div class="sgroup"><h4><label for="sk-paste">Paste an ingredient list</label></h4><textarea class="input sk-paste" id="sk-paste" data-chg="xpaste" rows="4" placeholder="Aqua, Glycerin, …">${esc(X.paste || '')}</textarea>${btn('xcheck', 'Check', 'btn--primary btn--block', 'search')}${X.checked ? `<div class="sk-res" role="status">${findings(X.checked, av) || '<p class="prose-2">No ingredients found in that text.</p>'}</div>` : ''}</div>` +
+      `<div class="sgroup"><h4><label for="sk-avoid">My avoid list</label></h4><div class="wrow">${input('sk-avoid', 'xavname', X.avname, 'An ingredient to avoid')}${btn('xavadd', 'Add', 'btn--secondary', 'plus')}</div>` +
+      (av.length ? `<ul class="list">${av.map((w, i) => `<li><div class="row d-static"><span class="row-text"><span class="row-title">${esc(w)}</span></span><button type="button" class="icon-btn" data-act="k.xavdel|${i}" aria-label="Remove ${esc(w)}">${ic('trash-2')}</button></div></li>`).join('')}</ul>` : '<p class="prose-2">Nothing on it yet.</p>') + '</div>' +
+      (hits.length ? `<div class="sgroup"><h4>On your shelf</h4><ul class="list">${hits.map((h) => `<li><button type="button" class="row" data-act="k.sheet|product~${esc(h.id)}"><span class="row-lead">${ic('triangle-alert')}</span><span class="row-text"><span class="row-title">${esc(h.name)}</span><span class="row-sub">Has ${esc(h.words.join(', '))}</span></span>${ic('chevron-right', 'icon--s chev')}</button></li>`).join('')}</ul></div>` : '') };
+}
 export function wish(m, D, app) {
   const list = app.A.x.wish;
   return { t: 'Wishlist', sub: 'Things to try later',
@@ -62,9 +80,9 @@ export function buddy(m, D, app) {
 // ---------- parts of older sheets ----------
 export function productMore(m, D, app) {
   const p = m.prodOf(D.product); if (!p) return '';
-  const X = app.A.x, mine = (p.reaction && p.reaction.what) || [], flags = notable(p.ingredients), d = X.dupes && X.dupes.id === p.id ? X.dupes : null;
+  const X = app.A.x, mine = (p.reaction && p.reaction.what) || [], found = findings(p.ingredients, avoidOf(app)), d = X.dupes && X.dupes.id === p.id ? X.dupes : null;
   return (m.E.community ? `<div class="sgroup">${btn('sheet|creviews~' + p.id, 'Reviews from others', 'btn--secondary btn--block', 'star')}</div>` : '') + `<div class="sgroup"><h4>My skin reacted</h4><div class="chips" role="group" aria-label="My skin reacted">${REACTIONS.map((r) => `<button type="button" class="chip" aria-pressed="${mine.includes(r)}" data-act="k.xreact|${esc(p.id)}~${r}">${r}</button>`).join('')}</div></div>` +
-    (flags.length ? `<div class="sgroup"><h4>In the ingredient list</h4>${flags.map((f) => `<p class="prose-2">${esc(f.label)}: ${esc(f.found.slice(0, 4).join(', '))}</p>`).join('')}</div>` : '') +
+    (found ? `<div class="sgroup"><h4>In the ingredient list</h4>${found}${btn('sheet|check', 'My avoid list', 'btn--plain btn--s', 'list-checks')}</div>` : '') +
     ((p.ingredients || []).length >= 3 ? `<div class="sgroup"><h4>Similar ingredient lists</h4>${d ? (d.list.length ? `<ul class="list">${d.list.map((c) => `<li><div class="row d-static"><span class="row-text"><span class="row-title">${esc(c.name)}</span><span class="row-sub">${c.mine ? 'On your shelf' : 'In the database'}${c.same.length ? ' · both have ' + esc(c.same.join(', ')) : ''}</span></span><span class="row-trail">${c.match}%</span></div></li>`).join('')}</ul>` : '<p class="prose-2">None found.</p>') : btn('xdupes|' + esc(p.id), 'Find similar products', 'btn--secondary btn--block', 'search')}</div>` : '');
 }
 export function addMore(m, D, app) {

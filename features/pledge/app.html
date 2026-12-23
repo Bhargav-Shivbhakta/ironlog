@@ -29,7 +29,8 @@ if (q.get('look')) document.documentElement.dataset.look = q.get('look');
 if (q.get('theme')) document.documentElement.dataset.theme = q.get('theme');
 if (q.get('text') === 'large') document.documentElement.dataset.textSize = 'large';
 const bus = createBus({ strict: false }), registry = createRegistry();
-const w = await registerPledge({ registry, bus, today: () => day, nowMin: () => hh * 60 + mm, dev: { long: q.get('long') === '1', many: +(q.get('many') || 0), empty: q.get('empty') === '1' } });
+try { localStorage.removeItem('pledge.timers'); } catch { /* the made-up pledges are new on every load, so a timer from an earlier load belongs to none of them */ }
+const w = await registerPledge({ registry, bus, today: () => day, nowMin: () => hh * 60 + mm, dev: { long: q.get('long') === '1', many: +(q.get('many') || 0), empty: q.get('empty') === '1', extra: q.get('extra') === '1' } });
 const root = document.getElementById('app-root'); root.dataset.app = 'pledge'; root.classList.add('papp');
 window.__pledge = w; await mountApp(root, { model: w.model, widget: w.widget, tab: q.get('tab') || 'today' });
 </script>

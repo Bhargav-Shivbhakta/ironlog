@@ -31,6 +31,7 @@ const SHEETS = { missed: missedSheet, custom: SH.custom, plan: SH.plan, days: SH
 const DETENT = { custom: 'large', plan: 'large', days: 'medium', day: 'large', pattern: 'medium', settings: 'large', insights: 'large', friends: 'large', year: 'medium', missed: 'medium' };
 // deps: {engine (engines/water), registry, look?, kv?, today, notify?: (title, body, {kind, at?, key?}) => void (the hub's h.notifier('water'): the one Notifications engine rings it; the widget never uses the browser's Notification itself), and notify.requestPermission: () => Promise<'granted'|'denied'|'none'>}
 export function installWater({ store = null, friends = null, bus = null, engine, registry, look = () => document.documentElement.dataset.look || 'precision', kv = null, today, notify = null }) {
+  let pq = null;
   const UI = { off: 0, sel: -1, pokes: [] }, LAST = { act: '', scope: null }, D = { drink: 'water', age: false, own: {}, ml: 150, cu: 150, at: '', atSet: false, date: null, day: null, info: null, pattern: null, plan: { t: '', ml: '' } }; let hhAt = 0, handle = null, name = null, ready = null, loadedFor = null; const notified = new Set();
   if (typeof document !== 'undefined' && !document.querySelector('link[data-water-css]')) for (const f of ['water-widget.css', 'water.css']) { if (document.querySelector(`link[href*="/${f}"]`)) continue; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./' + f, import.meta.url).href; l.dataset.waterCss = f; document.head.append(l); }
   const ensure = async () => { if (loadedFor === today() && ready) return ready; loadedFor = today(); ready = engine.load(); await ready; if (kv) D.ml = (await kv.get('water.lastCustom')) || D.ml; engine.applyWeather().then(() => engine.importHealth()).then(() => autos()).then(() => social()).then(() => refresh()).catch(() => {}); return ready; };
@@ -163,7 +164,10 @@ export function installWater({ store = null, friends = null, bus = null, engine,
     csv: async () => { await ensure(); save('water.csv', await engine.exportCSV(), 'text/csv'); toast({ message: 'Spreadsheet saved to your downloads' }); placeToast(); },
     friends: async () => { await ensure(); D.code = null; await show('friends'); await social(); redrawSheet(); },
     fage: (_, t) => { D.age = !!t.checked; },
-    poke: async (a) => { const [uid, cid] = a.split('~'), r = await friends.poke(uid, cid || null); toast({ message: r.ok ? 'Poke sent' : r.say, kind: r.ok ? 'ok' : 'error' }); placeToast(); },
+    // A8: the poke waits 5 s with Undo (poke-later.js); closing the app sends it at once. Same one tap.
+    poke: async (a) => { const [uid, cid] = a.split('~'); pq = pq || (await import('./poke-later.js')).createPokeQueue({ send: (u, c) => friends.poke(u, c) }); const p = pq.poke(uid, cid || null);
+      toast({ message: 'Poke sent', kind: 'ok', action: { label: 'Undo', run: () => { if (p.undo()) { toast({ message: 'Poke not sent' }); placeToast(); } } } }); placeToast();
+      p.sent.then((r) => { if (r && !r.ok && !r.undone) { toast({ message: r.say || 'Could not send the poke', kind: 'error' }); placeToast(); } }); },
     pokeseen: async () => { const seen = (kv && (await kv.get('water.pokesSeen'))) || {}; if (kv) await kv.set('water.pokesSeen', { date: today(), n: (seen.date === today() ? seen.n : 0) + UI.pokes.length }); UI.pokes = []; await refresh(); },
     fcreate: () => group(async () => friends.create(D.fname), () => { D.fname = ''; return 'Group created'; }),
     fjoin: () => group(async () => friends.join(D.fcode), () => { D.fcode = ''; return 'You joined the group'; }),

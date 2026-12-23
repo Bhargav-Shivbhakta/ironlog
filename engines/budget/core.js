@@ -16,6 +16,11 @@ export const INCLUDED_BY_DEFAULT = ['Checking', 'Savings', 'HYSA'];
 export const ordinal = (n) => { const v = n % 100; return n + ((v >= 11 && v <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')); };
 export const num = (v) => Number(v) || 0;
 export const round2 = (v) => Math.round(v * 100) / 100;
+// One transaction split across categories (rating gap 2): t.parts = [{categoryId, amount}] adding up to t.amount; t.categoryId stays the
+// biggest part so every older reader still sees one category. catParts gives the parts (or the one category); inCat the amount in one category.
+export const catParts = (t) => (Array.isArray(t.parts) && t.parts.length > 1 ? t.parts : [{ categoryId: t.categoryId, amount: Number(t.amount) || 0 }]);
+export const inCat = (t, catId) => (Array.isArray(t.parts) && t.parts.length > 1 ? t.parts.reduce((s, p) => s + (p.categoryId === catId ? Number(p.amount) || 0 : 0), 0) : t.categoryId === catId ? Number(t.amount) || 0 : 0);
+export const hasCat = (t, catId) => t.categoryId === catId || (Array.isArray(t.parts) && t.parts.some((p) => p.categoryId === catId));
 // ---- currency (one per household; formatting everywhere goes through here) ----
 // CURRENCIES: the choices on the Currency screen. `locale` only decides grouping and where the symbol goes; the words stay English.
 export const CURRENCIES = [['USD', 'US dollar', 'en-US'], ['EUR', 'Euro', 'en-IE'], ['GBP', 'British pound', 'en-GB'], ['CAD', 'Canadian dollar', 'en-CA'], ['AUD', 'Australian dollar', 'en-AU'], ['NZD', 'New Zealand dollar', 'en-NZ'], ['INR', 'Indian rupee', 'en-IN'],

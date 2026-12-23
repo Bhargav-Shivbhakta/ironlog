@@ -31,6 +31,7 @@ export function createModel({ engine, members = null }) {
   m.rowOf = rowOf;
   async function load() {
     const d = await engine.derived({ filter: m.state.filter, limit: 8 }), b = d.book, cl = catLookup(b), ids = engine.members();
+    m.catName = (sc, id) => cl.name(sc, id);          // a split's parts are kept by category id; the form shows names
     const sh = b.shared.transactions, unsettled = sh.filter((t) => t.type === 'expense' && t.who && t.owedAmount > 0 && !t.settled);
     const bal = sharedBalance(sh, me), mb = memberBalances(sh, me, ids).filter((x) => Math.abs(x.amount) > 0.004), names = [];
     [...b.personal.categories, ...b.shared.categories].forEach((c) => { if (!names.includes(c.name)) names.push(c.name); });
@@ -58,7 +59,7 @@ export function createModel({ engine, members = null }) {
   m.draftFor = (row) => { const t = row.raw, ids = engine.members(), shares = {}; ids.forEach((u) => { shares[u] = ''; });
     if (row.shared) { if (t.shares) Object.entries(t.shares).forEach(([k, v]) => { shares[k] = String(v); }); else { const other = ids.find((u) => u !== t.who), o = Number(t.owedAmount) || 0; if (other) shares[other] = String(o); shares[t.who] = String(Math.round((Number(t.amount) - o) * 100) / 100); } }
     return { id: t.id, scope: row.scope, cur: t.fx ? t.fx.currency : '', rate: t.fx ? String(t.fx.rate) : '', amt: String(t.fx ? t.fx.amount : row.amt), n: row.n === row.cat ? '' : row.n, cat: row.cat, inc: row.inc, shared: row.shared, payer: t.who || me, split: t.splitPct ? 'percent' : t.splitMethod === 'exact' || t.splitMethod === 'shares' ? 'exact' : 'half', shares, pct: Object.fromEntries(Object.entries(t.splitPct || {}).map(([k, v]) => [k, String(v)])),
-      date: t.date === today() ? 'Today' : t.date === addDays(today(), -1) ? 'Yesterday' : 'Other', dateOther: t.date, rep: 'Never', receipt: t.receipt || null }; };
+      date: t.date === today() ? 'Today' : t.date === addDays(today(), -1) ? 'Yesterday' : 'Other', dateOther: t.date, rep: 'Never', receipt: t.receipt || null, ...(Array.isArray(t.parts) && t.parts.length > 1 && m.catName ? { splitCats: true, parts: t.parts.map((p) => ({ cat: m.catName(row.scope, p.categoryId), amt: String(p.amount) })) } : {}) }; };
   // the shares for a draft: equal among every member, or the typed ones (the payer's part is whatever is left if only the others were typed)
   // by percent: each person's percent (two people: only yours is typed, the other covers the rest); the money is split in whole minor units, so the parts always add up
   function percentShares(d, v) {
@@ -93,10 +94,14 @@ export function createModel({ engine, members = null }) {
       const f = { amount: v, scope, type: d.inc ? 'income' : 'expense', categoryId: d.inc ? 'inc-other' : await catId(scope, d.cat), who: shared ? d.payer : null, note: d.n || (d.inc ? 'Income' : d.cat), split: 'half', date: dateOf(d), repeat: d.id ? 'none' : (REPEATS[d.rep] || 'none'), repeatEnd: d.id ? '' : (d.until || '') };
       if (sp.pct) f.splitPct = sp.pct;
       if (fx) f.fx = fx;
+      // one amount across categories (rating gap 2): the engine checks the parts add up; the note names them when nothing was typed
+      const parts = !d.inc && d.splitCats && Array.isArray(d.parts) ? d.parts.filter((p) => p.cat && parseAmt(p.amt) > 0) : null;
+      if (parts && parts.length > 1) { if (fx) return { error: 'Split it in the household currency' }; f.parts = []; for (const p of parts) f.parts.push({ categoryId: await catId(scope, p.cat), amount: parseAmt(p.amt) }); if (!d.n) f.note = [...new Set(parts.map((p) => p.cat))].join(' + '); }
+      else if (d.id && !d.splitCats) f.parts = null;
       if (sp.shares) { f.shares = sp.shares; if (engine.members().length === 2) { f.split = 'exact'; f.owed = Math.round((v - sp.shares[d.payer]) * 100) / 100; delete f.shares; } }
       const r = d.id ? await engine.editTxn(d.scope, d.id, f) : await engine.addTxn(f); if (r.ok === false) return { error: r.error };
       if (fx) await engine.settings({ rates: { ...((await engine.settings()).rates || {}), [fx.currency]: fx.rate } });
-      m.state.q.amt = ''; return { ok: true, ...res(r, d.id ? `Saved ${f.note}` : `${fm(v)}${d.inc ? ' income added' : ` added to ${d.cat}`}${f.repeat !== 'none' ? ` · repeats ${f.repeat === 'biweekly' ? 'every 2 weeks' : f.repeat === 'yearly' ? 'every year' : f.repeat}` : ''}`) };
+      m.state.q.amt = ''; return { ok: true, ...res(r, d.id ? `Saved ${f.note}` : `${fm(v)}${d.inc ? ' income added' : f.parts ? ` split across ${f.parts.length} categories` : ` added to ${d.cat}`}${f.repeat !== 'none' ? ` · repeats ${f.repeat === 'biweekly' ? 'every 2 weeks' : f.repeat === 'yearly' ? 'every year' : f.repeat}` : ''}`) };
     },
     async del(scope, id) { return res(await engine.deleteTxn(scope, id), 'Deleted'); },
     async again(scope, id) { return res(await engine.againTxn(scope, id), 'Added again for today'); },

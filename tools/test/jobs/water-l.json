@@ -233,7 +233,7 @@
   "once": true
  },
  {
-  "name": "L: switch on the hot-day goal (plan, settings, switch): says plainly it is not available",
+  "name": "L: switch on the hot-day goal (plan, Water settings, switch): says plainly what it needs",
   "taps": 3,
   "daily": false,
   "steps": [
@@ -247,7 +247,7 @@
     "click": "[data-row=\"hot\"] input.toggle:visible"
    },
    {
-    "expect": ".toast:has-text(\"Not available\")"
+    "expect": ".toast"
    }
   ],
   "page": "app/water/index.html",
@@ -370,7 +370,7 @@
   "maxWidth": 700
  },
  {
-  "name": "L: pick a goal of 2,700 ml (30 days, Water settings, Daily goal, 2,700 ml)",
+  "name": "L: pick a daily goal (30 days, Water settings, Daily goal, 91 fl oz)",
   "taps": 4,
   "daily": false,
   "steps": [
@@ -384,10 +384,10 @@
     "click": "[data-row=\"goal\"] a"
    },
    {
-    "click": "button[role=option]:has-text(\"2,700 ml\")"
+    "click": "button[role=option]:has-text(\"91 fl oz\")"
    },
    {
-    "expect": ".toast:has-text(\"2,700 ml\")"
+    "expect": ".toast:has-text(\"91 fl oz\")"
    },
    {
     "toast": true

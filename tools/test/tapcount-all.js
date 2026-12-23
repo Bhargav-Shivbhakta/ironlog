@@ -17,19 +17,23 @@ function plan() {
     const app = f.split('-')[0]; const sz = size(f); const lap = /wide|tall/.test(f) ? '1440' : '390';   // the tap count does not depend on width; one width keeps each run under the time limit
     let page;
     if (app === 'today') page = 'app/index.html';                                         // Today has no dev page: its jobs run on the real door (shell, profile menu, search)
+    else if (/^(training|diet|grocery|chores)-door\.json$/.test(f)) page = `app/${app}/index.html`;     // the app's real door on the phone (the app drawn as the page, rating gaps 2026-12-23)
     else if (app === 'training') page = `app/index.html?widgets=training:${L[sz] || 'L'}`;
     else if (app === 'water') page = dev('water', `water:${L[sz] || 'L'}`);
     else if (app === 'budget') page = `features/budget/preview.html?widgets=budget:L` + (/keys|finish/.test(f) ? '&keys=1&svc=advisor,assistant,aiRecap' : '');
     else if (app === 'todo') page = dev('todo', (/upnext/.test(f) ? 'upnext:' : 'todo:') + (L[sz] || 'L'));
     else if (app === 'grocery') page = dev('grocery', (/cook/.test(f) ? 'cook:' : 'grocery:') + (L[sz] || 'L'), /extras/.test(f) ? '&fake=1&on=receipts,ai,offers,photo' : /cook/.test(f) && !/cook-dinner/.test(f) ? '&hour=12' : '');   // extras need the paid services faked on; Cook jobs run at lunch (dinner has its own file)
     else if (/-streak/.test(f)) page = dev(app, 'skin-streak:S');
+    else if (/skin-layer/.test(f)) page = dev('skin', 'skin:L', '&ing=1&time=08:00');       // a morning routine with the moisturiser before the serum
+    else if (/skin-check/.test(f)) page = dev('skin', 'skin:L', '&app=shelf&ing=1');      // the Shelf with made-up ingredient lists and an avoid list
     else if (/skin-app/.test(f)) page = dev('skin', 'skin:L', '&app=today');
     else if (/chores-settings/.test(f)) page = 'app/chores/index.html';                  // Settings v2: Chores settings rows open these pages; only the real door draws Settings
     else if (/chores-page-/.test(f)) { const [, pg, on] = f.match(/chores-page-(\w+?)(-on)?\.json/); page = dev('chores', 'chores:L', `&history=1&svc=1${on ? '&svcon=1' : '&merge=1'}&page=${pg}`); }   // the page opened directly, with the dev page's service fakes
     else if (/chores-appon/.test(f)) page = dev('chores', 'chores:L', '&history=1&svc=1&svcon=1');   // the services are switched on first
     else if (/clock-m-running/.test(f)) page = dev('clock', 'clock:M', '&running=1');
     else if (/clock-ring/.test(f)) page = dev('clock', 'clock:L', '&ring=1&speed=60');    // a reminder rings about two seconds in
-    else if (/pledge-app/.test(f)) page = 'features/pledge/app.html';                     // the app screen, not the widget
+    else if (/pledge-app/.test(f)) page = 'features/pledge/app.html';
+    else if (/pledge-gaps/.test(f)) page = dev('pledge', 'pledge:L', '&extra=1');           // a quit pledge with money and time back, and a timer pledge                     // the app screen, not the widget
     else if (/chores-setup/.test(f)) page = dev('chores', 'chores:L', '&empty=1');
     else if (/chores-(extra|app)/.test(f)) page = dev('chores', 'chores:L', '&history=1&svc=1&merge=1');
     else if (/diet-keys/.test(f)) page = dev('diet', 'diet:L', '&keys=1');

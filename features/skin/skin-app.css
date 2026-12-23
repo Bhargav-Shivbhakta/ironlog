@@ -125,3 +125,15 @@
 .sk-ol{margin:0;padding-inline-start:1.4em}
 .sk-rev .row-text{display:grid;gap:4px;justify-items:start}
 .sheet textarea.input{width:100%;box-sizing:border-box;height:auto;min-height:88px;padding-block:var(--space-2)}
+/* ingredient check (sheets-c.js check, findings): one line per list, the words found under it */
+[data-app="skin"] .sk-finds{list-style:none;margin:0 0 var(--space-2);padding:0;display:grid;gap:var(--space-2)}
+[data-app="skin"] .sk-find{display:grid;gap:var(--space-half);padding:var(--space-3);border-radius:var(--radius-md);background:var(--color-fill);min-width:0}
+[data-app="skin"] .sk-find b{font-size:var(--type-label-s-size);line-height:var(--type-label-s-line);font-weight:var(--font-weight-semibold);color:var(--color-ink)}
+[data-app="skin"] .sk-find span{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line);color:var(--color-ink-2);overflow-wrap:anywhere}
+[data-app="skin"] .sk-paste{min-height:calc(var(--touch-min) * 2);resize:vertical;margin-bottom:var(--space-2);font:inherit}
+[data-app="skin"] .sk-res{margin-top:var(--space-3)}
+/* usual step order (sheets-a.js layerLine, pages-lap.js layerOffer) */
+[data-app="skin"] .notice-row.sk-layer{display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2) var(--space-3);margin-top:var(--space-3);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md);background:var(--color-fill);color:var(--color-ink);font-size:var(--type-footnote-size);line-height:var(--type-footnote-line)}
+[data-app="skin"] .notice-row.sk-layer .grow{flex:1 1 160px;min-width:0}
+[data-app="skin"] .notice-row.sk-layer .icon{flex:none;color:var(--color-accent-ink)}
+[data-app="skin"] .lp-row.sk-layer{margin-top:var(--space-2)}

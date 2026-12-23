@@ -272,3 +272,21 @@
 .pl-ask { padding: var(--space-4); margin-bottom: var(--space-3); }
 .pl-ask small, .pl-who small { color: var(--color-ink-2); }
 .pl-sent { margin: 0; color: var(--color-ink-2); }
+/* timer pledges (timer.js): the running clock, in place of the Start button */
+[data-app="pledge"] .pl-timer { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--color-accent-soft); }
+[data-app="pledge"] .pl-timer .grow { display: grid; gap: var(--space-half); min-width: 0; }
+[data-app="pledge"] .pl-clock { font: var(--font-weight-bold) var(--type-title-1-size)/var(--type-title-1-line) var(--font-display); font-variant-numeric: tabular-nums; color: var(--color-ink); }
+[data-app="pledge"] .pl-timer small { color: var(--color-ink-2); font-size: var(--type-footnote-size); line-height: var(--type-footnote-line); }
+/* phone (rating gap 2): one tab bar on screen. The app's sections sit at the top as tabs under the header, so they no longer stack
+   above the Hub's own tab bar at the bottom. Same buttons, same order, same aria-current; kit tokens only. */
+@media (max-width: 700px) {
+  .papp .pc-shell { padding-bottom: 0; }
+  .papp .pc-body { display: contents; }
+  .papp .pc-head { order: 0; }
+  .papp .pc-shell .pc-tabs { order: 1; position: sticky; top: 0; inset-inline: auto; bottom: auto; display: flex; justify-content: flex-start; gap: var(--space-1); padding: 0 var(--space-3); box-shadow: inset 0 calc(-1 * var(--layout-hairline)) 0 var(--color-line); }
+  .papp .pc-shell .pc-tabs { overflow-x: auto; scrollbar-width: none; }
+  .papp .pc-tab .icon { display: none; }
+  .papp .pc-tab { flex: 1 0 auto; min-height: var(--touch-min); display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); padding: 0 var(--space-2); position: relative; font-size: var(--type-label-s-size); line-height: var(--type-label-s-line); }
+  .papp .pc-tab[aria-current="page"]::after { content: ""; position: absolute; inset-inline: var(--space-2); bottom: 0; height: 3px; border-radius: var(--radius-full); background: var(--color-accent-ink); }
+  .papp .pc-main { order: 2; }
+}

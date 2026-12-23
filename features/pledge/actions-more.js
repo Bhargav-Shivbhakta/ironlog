@@ -4,6 +4,7 @@ import { autoData } from './prep.js';
 import { addDays } from '../../engines/time/civil.js';
 import { weekOf } from '../../engines/pledge/stats.js';
 import { timeText } from '../../core/ui/time-text.js';
+import * as timer from './timer.js';
 
 const fin = (ctx, r, ok) => { if (r.error) { ctx.say({ msg: r.message || 'Could not do that', noUndo: true, err: true }); return false; } if (ok) ctx.say({ msg: ok, undo: r.undo }); return true; };
 const download = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
@@ -16,7 +17,16 @@ export function makeActs(ctx) {
     fin(ctx, r.error === 'nothing' ? { ...r, message: 'Nothing is waiting any more' } : r, ok ? 'OK sent to ' + who : 'Sent: not yet');
     await (ctx.hasSheet() ? ctx.show('squad') : ctx.refresh());
   };
+  // timer pledges: a countdown that reaches zero ticks the pledge (once, and never unticks one already kept); a stopwatch ticks on Done
+  const tickNow = async (id, run) => { const r = m.row(id); if (!r || r.today || r.st !== 'active') { ctx.redraw(); return; }
+    const t = r.p.target, res = t && t.unit === 'min' && !run.min ? await eng.tick(id, undefined, { value: timer.minutesRun(run) }) : null;
+    if (res) { await m.load(); await ctx.refresh(); ctx.say(res.error ? { msg: res.message, noUndo: true } : { msg: res.short ? 'Not quite there yet · ' + res.value + ' of ' + res.need : 'Kept · ' + r.p.title, undo: res.undo }); }
+    else await ctx.run(m.check(id)); ctx.redraw(); };
+  timer.onFinish((id, run) => tickNow(id, run));
   return {
+    'timer.go': (id) => { const r = m.row(id); if (!r || !r.p.timer) return; timer.start(id, r.p.timer.min); ctx.redraw(); },
+    'timer.stop': (id) => { const run = timer.stop(id); ctx.redraw(); if (run) ctx.say({ msg: 'Timer stopped', undo: () => { timer.restore(id, run); ctx.redraw(); } }); },
+    'timer.done': async (id) => { const run = timer.stop(id); if (run) await tickNow(id, run); },
     'rm.on': (id) => R(eng.setRemind(id, { on: (m.row(id).p.remind || {}).on === false }), 'Reminder changed'),
     'rm.only': (id) => R(eng.setRemind(id, { onlyIfNotDone: (m.row(id).p.remind || {}).onlyIfNotDone === false }), 'Reminder changed'),
     'rm.early': (id) => R(eng.setRemind(id, { early: (m.row(id).p.remind || {}).early === false }), 'Reminder changed'),

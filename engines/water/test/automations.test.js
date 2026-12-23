@@ -28,7 +28,7 @@ test('follow in Do mode applies at once with one Undo; in Ask mode it waits; Off
 });
 test('replan: behind pace with a missed drink re-spreads what is left; says what it did; one Undo', async () => {
   const { w, now } = mk({ m: 900 }); await w.load(); await w.addPlan(480, 500); await w.addPlan(1020, 500);   // 15:00: the 8:00 drink is missed, nothing drunk, 2000 ml, 2 h to the pace line
-  const done = await w.evaluate(); assert.equal(done.length, 1); assert.match(done[0].text, /^Plan updated: 4 × 500 ml left$/);   // 16:00,18:00,20:00,22:00 of 2000/4
+  const done = await w.evaluate(); assert.equal(done.length, 1); assert.match(done[0].text, /^2,000 ml left: 4 drinks of 500 ml$/);   // 16:00,18:00,20:00,22:00 of 2000/4
   assert.deepEqual(w.plan().map((p) => p.time), [960, 1080, 1200, 1320]); assert.equal(await w.undoAuto(), true); assert.deepEqual(w.plan().map((p) => p.time), [480, 1020]);
   await w.setMode('replan', 'ask'); assert.deepEqual(w.proposals().map((p) => p.id), ['replan']); assert.equal((await w.evaluate()).length, 0, 'Ask does not apply');
   await w.setMode('replan', 'off'); assert.equal(w.proposals().length, 0);

@@ -10,7 +10,7 @@
 .sv .row-title{overflow:hidden;text-overflow:ellipsis}
 .sv .row{min-height:max(var(--layout-row),var(--touch-min))}
 .sv .row-lead{background:transparent;color:var(--color-ink-2);width:var(--space-6);height:var(--space-6)}
-.sv-v{color:var(--color-ink-2);font-size:var(--type-body-size);line-height:var(--type-body-line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%;flex:0 1 auto;text-align:end}
+.sv-v{color:var(--color-ink-2);font-size:var(--type-body-size);line-height:var(--type-body-line);white-space:normal;overflow-wrap:anywhere;text-wrap:balance;max-width:55%;flex:0 1 auto;text-align:end}          /* never clipped (CLAUDE.md): a long value wraps */
 .sv-tile{display:grid;place-items:center;width:var(--space-8);height:var(--space-8);border-radius:var(--radius-sm);background:var(--color-accent);color:var(--color-on-accent);flex:none}
 .sv-tile--l{width:calc(var(--space-12) + var(--space-4));height:calc(var(--space-12) + var(--space-4));border-radius:var(--radius-lg)}
 .sv-tile--l .icon{width:var(--space-8);height:var(--space-8)}

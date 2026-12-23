@@ -13,6 +13,6 @@ export function autoPlan(w, ctx) {
   const each = Math.max(RULES.minPlanMl, Math.round(left / times.length / RULES.planRoundMl) * RULES.planRoundMl);
   w.plans[d] = kept.concat(times.map((m) => ({ id: 'p' + ctx.id(), time: m, ml: each, remind: true })));
   remember(w, ctx);
-  return { count: times.length, each };
+  return { count: times.length, each, left, first: times[0] };
 }
 

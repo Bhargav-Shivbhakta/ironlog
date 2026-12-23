@@ -5,6 +5,7 @@ import { groups, totals } from '../../engines/clock/history.js';
 import { MODE_LABEL } from '../../engines/schedule/automations.js';
 import * as FL from '../../engines/clock/focuslog.js';
 import * as SL from '../../engines/clock/sleep.js';
+import { ambientList } from '../../engines/clock/sounds.js';
 import * as TG from '../../engines/clock/together.js';
 
 const A = (n, a) => 'ck.' + n + (a != null ? '|' + a : '');
@@ -29,7 +30,17 @@ export function sleep(v, D) {
     (bt ? `<div class="wl"><span class="lead">${ic('moon')}</span><span class="t"><span class="ell">Bed ${v.disp(bt.bed)}</span><small class="ell">${sl.goalHours} h of sleep \u00b7 reminder at ${v.disp(bt.nudge)}</small></span></div>${sw(A('sleep.bed'), !!sl.bedOn, 'Bedtime reminder')}` : '') +
     `<p class="wsec">Sleep goal</p>${seg('Sleep goal', [7, 7.5, 8, 9].map((h) => [h, h + ' h']), sl.goalHours, A('sleep.goal'))}` +
     `<p class="wsec">Last 7 nights</p><div class="bars7btn" role="img" aria-label="Hours slept, last 7 nights"><div class="bars7">${log.map((n) => `<span style="height:${n.hours ? Math.round((n.hours / 12) * 100) : 4}%;display:inline-block;background:var(--color-graphic);margin-inline:2px;border-radius:var(--radius-xs) var(--radius-xs) 0 0;width:12px"></span>`).join('')}</div><div class="lbls">${log.map((n) => `<span>${DAYN[n.weekday][0]}</span>`).join('')}</div></div><p class="foot-note">${avg ? 'Average ' + avg.hours + ' h over ' + avg.n + ' nights.' : 'No nights logged yet.'}</p>` +
-    `<div class="field"><span class="field-label">Log last night</span><div class="chips cgrid4">${[5, 6, 7, 8].map((h) => `<button type="button" class="chip" data-act="${A('sleep.log', h)}">${h} h</button>`).join('')}</div></div>`, f: btn(A('sheet', 'more'), 'Back', 'btn--neutral') + btn(A('sheet.close'), 'Done', 'btn--primary') };
+    `<div class="field"><span class="field-label">Log last night</span><div class="chips cgrid4">${[5, 6, 7, 8].map((h) => `<button type="button" class="chip" data-act="${A('sleep.log', h)}">${h} h</button>`).join('')}</div></div>`, f: btn(A('sheet', 'more'), 'Back', 'btn--neutral') + btn(A('night.open'), 'Bedtime mode', 'btn--neutral', 'moon') + btn(A('sheet.close'), 'Done', 'btn--primary') };
+}
+// Bedtime mode (rating gap 6): the screen stays on and dark, a big quiet clock, the next reminder, and a sound that stops by itself
+export function night(v, D) {
+  const n = D.night || { sound: '', minutes: 30 }, on = SL.nightOn(n, v.now), left = SL.nightLeftMin(n, v.now);
+  const chip = (act, l, sel) => `<button type="button" class="chip" role="radio" aria-checked="${!!sel}" data-act="${act}">${esc(l)}</button>`;
+  return { t: 'Bedtime', b: `<div class="night-c"><span class="big" data-live="clock">${esc(v.clock)}</span><span class="lbl">${esc(v.dateL)}</span><p>${esc(v.nextText)}</p></div>` +
+    `<div class="field"><span class="field-label" id="nt-s">Sound</span><div class="chips cgrid2" role="radiogroup" aria-labelledby="nt-s">${chip(A('night.snd', ''), 'Off', !n.sound)}${ambientList().map((a) => chip(A('night.snd', a.id), a.label, n.sound === a.id)).join('')}</div></div>` +
+    (n.sound ? `<div class="field"><span class="field-label" id="nt-l">Stop the sound after</span><div class="chips cgrid4" role="radiogroup" aria-labelledby="nt-l">${SL.NIGHT_LENGTHS.map((m) => chip(A('night.len', m), m ? m + ' min' : 'Morning', (n.minutes || 0) === m)).join('')}</div>${on ? `<p class="field-help" role="status">${esc('Stops in ' + dur(left * 60))}</p>` : ''}</div>` : '') +
+    `<p class="foot-note">${esc(D.lockMsg || 'The screen stays on while this is open.')}</p>`,
+    f: btn(A('night.end'), 'Done', 'btn--primary'), label: 'Bedtime mode' };
 }
 export function link(v, D) {
   const L = D.links || { blocks: [], tasks: [] }, cur = v.prefsFocus;

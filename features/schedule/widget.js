@@ -29,7 +29,7 @@ const parseRef = (a) => ({ date: a.slice(0, 10), id: a.slice(11) });
 
 export function installSchedule({ model: m, registry, today, look, deps = {} }) {
   let handle = null, name = null, D = {}, loading = null, menu = null, drag = null, draftReturn = null;
-  const editFields = (e) => JSON.stringify([e.activity.trim(), e.start, e.end, e.link || '', (e.url || '').trim(), e.category || '']);
+  const editFields = (e) => JSON.stringify([e.activity.trim(), e.start, e.end, e.link || '', (e.url || '').trim(), e.category || '', !!e.fixed, JSON.stringify(e.steps || [])]);
   const editDirty = () => !!(D.edit && D.edit0 != null && editFields(D.edit) !== D.edit0);
   // unsaved block edits, in the editor itself or parked while the person is in the categories sheets ("Edit categories")
   const pending = () => (name === 'routine' ? editDirty() : !!(draftReturn && draftReturn.edit && draftReturn.edit0 != null && editFields(draftReturn.edit) !== draftReturn.edit0));
@@ -115,7 +115,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     if (n === 'cats') { const { cats } = await S.categories(), week = b.days; D = { cats: cats.map((c) => ({ ...c, n: week.reduce((s, d) => s + d.items.filter((x) => x.cat === c.key && x.type !== 'travel').length, 0) })) }; }
     if (n === 'add') { const at = /~(\d\d:\d\d)$/.exec(arg || ''); if (at) arg = arg.slice(0, 10); const day = arg && /^\d{4}-/.test(arg) ? arg : arg !== undefined && arg !== '' && !isNaN(+arg) ? b.days[+arg].date : b.today, sl = day === b.today ? (b.free || []).map((q) => Math.ceil(Math.max(q.start, b.now + 10) / 15) * 15) : [540, 660, 840, 1080];
       D = { form: { kind: 'event', title: '', say: '', date: day, start: at ? at[1] : hmOf(sl[0] != null ? sl[0] : 660), len: 30, repeat: 'once', block: '', est: 20, trm: '' }, times: sl.map(hmOf), pv: null, err: '', blocks: b.days[0].blocks.filter((x) => ['work', 'chore'].includes(x.cat)) }; }
-    if (n === 'timeline') D = { i: arg !== undefined && arg !== '' ? +arg : 0, sel: D.sel && name === 'timeline' ? D.sel : null, warn: '' };
+    if (n === 'timeline') D = { i: arg !== undefined && arg !== '' ? +arg : 0, sel: D.sel && name === 'timeline' ? D.sel : null, warn: '', push: null };
     if (n === 'replan') D = { aiNote: '' };
     if (n === 'review') { const c = b.cards.find((x) => x.kind === arg); D = { kind: arg, card: arg === 'weekly' ? await S.weekly(b.today) : c }; }
     if (n === 'both') { const prev = D.f && name === 'both' ? D.f : null; D = { f: prev || { minutes: 60, prefer: '', days: 14, title: '' }, res: null }; }
@@ -228,7 +228,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     const r = await S.moveBlock(x.date, x.id, { start: d.a.start, end: d.a.end, count: !d.edge });
     if (r.error) { say({ msg: r.message || 'That did not work.', noUndo: true }); await refresh(); return; }
     await refresh(); const near = r.overlap && r.overlap.length ? nearestFree({ id: x.id, start: d.a.start, end: d.a.end }, tlItems().filter((q) => q.type !== 'travel'), { lo: m.b.days[D.i].bounds.dayStart, hi: m.b.days[D.i].bounds.dayEnd }) : null;
-    say({ msg: r.msg + (r.warning ? '. ' + r.warning : ''), undo: r.undo }); if (near != null && r.overlap.length) D.warn = (r.warning || '') + ' Free at ' + hmShow(near) + '.'; await redrawSheet();
+    say({ msg: r.msg + (r.warning ? '. ' + r.warning : ''), undo: r.undo }); if (near != null && r.overlap.length) D.warn = (r.warning || '') + ' Free at ' + hmShow(near) + '.'; D.push = r.overlap && r.overlap.length ? { date: x.date, id: x.id, start: d.a.start, end: d.a.end } : null; await redrawSheet();
   }
   let dragged = false, gridY = null;
   document.addEventListener('pointerdown', (e) => { const l = e.target.closest && e.target.closest('.wg-add'); gridY = l ? e.clientY : null; }, true);
@@ -285,7 +285,9 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     // timeline
     'tl.open': (i) => show('timeline', i), 'tl.day': async (i) => { D.i = +i; D.sel = null; await redrawSheet(); },
     'tl.sel': async () => {},
-    'tl.nudge': async (a) => { const p = a.split('~'), d = p[0].slice(0, 10), id = p[0].slice(11), s = +p[1], e = +p[2]; const r = await S.moveBlock(d, id, { start: s, end: e, count: false }); if (r.error) { say({ msg: r.message || 'That did not work.', noUndo: true }); return; } await refresh(); say({ msg: r.msg + (r.warning ? '. ' + r.warning : ''), undo: r.undo }); },
+    'tl.nudge': async (a) => { const p = a.split('~'), d = p[0].slice(0, 10), id = p[0].slice(11), s = +p[1], e = +p[2]; const r = await S.moveBlock(d, id, { start: s, end: e, count: false }); if (r.error) { say({ msg: r.message || 'That did not work.', noUndo: true }); return; } D.push = r.overlap && r.overlap.length ? { date: d, id, start: s, end: e } : null; await refresh(); say({ msg: r.msg + (r.warning ? '. ' + r.warning : ''), undo: r.undo }); },
+    // push later items back (rating gap 9): the blocks it now sits on slide later in a chain; locked ones and events stay put
+    'tl.push': async () => { const q = D.push; if (!q) return; D.push = null; const r = await S.moveAndPush(q.date, q.id, { start: q.start, end: q.end }); if (r.error) { say({ msg: r.message, noUndo: true }); return redrawSheet(); } D.warn = ''; await refresh(); say({ msg: r.msg, undo: r.undo }); },
     // replan
     'rp.open': () => show('replan'),
     'rp.apply': async () => { const r = await S.applyMoves(m.b.replan.moves); closeSheet(); await refresh(); say(r); },
@@ -309,16 +311,16 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     // routine
     'rt.open': () => show('routine'),
     'rt.day': async (v) => { D.day = v; D.alt = 0; D.edit = null; await redrawSheet(); },
-    'rt.new': async () => { D.edit = { id: '', activity: '', start: '09:00', end: '10:00', link: '', url: '', category: '' }; D.edit0 = editFields(D.edit); D.confirm = null; D.err = ''; await redrawSheet(); },
-    'rt.edit': async (id) => { const dd = D.week[D.day], list = D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks, b = list.find((x) => x.id === id); if (b) { D.edit = { id, activity: b.activity, start: b.start, end: b.end, link: (b.link && b.link.app !== 'url' && b.link.app) || '', url: (b.link && b.link.url) || '', category: b.category || '' }; D.edit0 = editFields(D.edit); D.confirm = null; D.err = ''; await redrawSheet(); } },
+    'rt.new': async () => { D.edit = { id: '', activity: '', start: '09:00', end: '10:00', link: '', url: '', category: '', fixed: false, steps: [] }; D.edit0 = editFields(D.edit); D.confirm = null; D.err = ''; await redrawSheet(); },
+    'rt.edit': async (id) => { const dd = D.week[D.day], list = D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks, b = list.find((x) => x.id === id); if (b) { D.edit = { id, activity: b.activity, start: b.start, end: b.end, link: (b.link && b.link.app !== 'url' && b.link.app) || '', url: (b.link && b.link.url) || '', category: b.category || '', fixed: !!b.fixed, steps: (b.steps || []).map((x) => ({ title: x.title || x.name || '', minutes: +x.minutes || 0 })) }; D.edit0 = editFields(D.edit); D.confirm = null; D.err = ''; await redrawSheet(); } },
     'rt.cat': async (v) => { D.edit.category = v; await redrawSheet(); },
     'rt.cats': async () => { draftReturn = D; await show('catedit'); D.ret = true; await redrawSheet(); },      // the draft stays; "Back to the block" returns to it
     'rt.keep': async () => { D.confirm = null; await redrawSheet(); },
     'rt.discard': async () => { const all = D.confirm && D.confirm.all; D.confirm = null; D.edit = null; D.edit0 = null; if (all) return closeSheet(); await redrawSheet(); },
-    'rt.link': async (v) => { D.edit.link = v; await redrawSheet(); }, 'rt.cancel': async () => { if (editDirty()) { D.confirm = { all: false }; return redrawSheet(); } D.edit = null; await redrawSheet(); },
+    'rt.link': async (v) => { D.edit.link = v; await redrawSheet(); }, 'rt.fixed': async (v) => { D.edit.fixed = v === '1'; await redrawSheet(); }, 'rt.step.add': async () => { (D.edit.steps = D.edit.steps || []).push({ title: '', minutes: 5 }); await redrawSheet(); const i = document.querySelector('[data-in="rt.step.' + (D.edit.steps.length - 1) + '.title"]'); if (i) i.focus(); }, 'rt.step.del': async (i) => { D.edit.steps.splice(+i, 1); await redrawSheet(); }, 'rt.cancel': async () => { if (editDirty()) { D.confirm = { all: false }; return redrawSheet(); } D.edit = null; await redrawSheet(); },
     'rt.save': async () => { const e = D.edit, tt = await typed(), st = tt(e.start), en = tt(e.end); if (!e.activity.trim() || !st || !en) { D.err = `Type a name and times like ${hmShow('09:00')}.`; return redrawSheet(); }
       const u = urlOk(e.url); if (u.error) { D.err = u.message; return redrawSheet(); }
-      const dd = D.week[D.day], list = (D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks).slice(), nb = { ...(list.find((x) => x.id === e.id) || {}), start: st, end: en, activity: e.activity.trim(), link: e.url && e.url.trim() ? { app: 'url', url: u.url, label: 'Link' } : e.link ? { app: e.link } : null }; if (e.category) nb.category = e.category; else delete nb.category; if (!e.id) delete nb.id;
+      const dd = D.week[D.day], list = (D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks).slice(), nb = { ...(list.find((x) => x.id === e.id) || {}), start: st, end: en, activity: e.activity.trim(), link: e.url && e.url.trim() ? { app: 'url', url: u.url, label: 'Link' } : e.link ? { app: e.link } : null }; if (e.category) nb.category = e.category; else delete nb.category; if (e.fixed) nb.fixed = true; else delete nb.fixed; { const st = (e.steps || []).filter((x) => String(x.title || '').trim()).map((x) => ({ title: String(x.title).trim().slice(0, 60), minutes: Math.max(0, Math.min(240, Math.round(+x.minutes || 0))) })); if (st.length) nb.steps = st; else delete nb.steps; } if (!e.id) delete nb.id;
       const next = e.id ? list.map((x) => (x.id === e.id ? nb : x)) : list.concat(nb); const bad = validateWeek({ [D.day]: next }, [D.day]); if (bad) { D.err = bad.message; return redrawSheet(); }
       return saveRoutine(next, e.id ? e.activity.trim() + ' saved' : e.activity.trim() + ' added'); },
     'rt.del': async () => { const e = D.edit, dd = D.week[D.day], list = (D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks).filter((x) => x.id !== e.id); return saveRoutine(list, e.activity + ' removed'); },
@@ -380,6 +382,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     if (e.key === 'Enter' && e.target.dataset && /^(add\.title|add\.say)$/.test(e.target.dataset.in)) { e.preventDefault(); addGo(); } }, true);
   document.addEventListener('input', (e) => { const t = e.target, k = t.dataset && t.dataset.in; if (!k) return;
     if (k === 'gt.date') { if (/^\d{4}-\d{2}-\d{2}$/.test(t.value)) act['gt.set'](t.value); return; }
+    if (k.startsWith('rt.step.') && D.edit) { const [, , i, f] = k.split('.'), st = (D.edit.steps || [])[+i]; if (st) st[f] = f === 'minutes' ? +t.value.replace(/\D/g, '') || 0 : t.value; return; }
     if (X.input(k, t.value, D)) return;
     if (k === 'srch') { D.q = t.value; clearTimeout(pvTimer); pvTimer = setTimeout(async () => { D.res = await S.search(D.q); const r = document.getElementById('srch-res'); if (r) r.innerHTML = A.searchRes(D); }, 80); }
     else if (k === 'add.title') D.form.title = t.value; else if (k === 'add.trm') D.form.trm = t.value;

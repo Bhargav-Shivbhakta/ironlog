@@ -38,7 +38,7 @@ if (q.get('theme')) document.documentElement.dataset.theme = q.get('theme');
 if (q.get('text') === 'large') document.documentElement.dataset.textSize = 'large';
 const ref = await (await fetch('../../reference/skin-clash.json')).json();
 const bus = createBus({ strict: false }), registry = createRegistry();
-const w = await registerSkin({ registry, bus, today: () => day, hhmm: () => time, kv: memoryKv(), ref, makeDev: createDevSkin, dev: { long: q.get('long') === '1', empty: q.get('empty') === '1', services: q.get('services') !== '0', hard: q.get('hard') !== '0', clash: q.get('clash') === '1' } });
+const w = await registerSkin({ registry, bus, today: () => day, hhmm: () => time, kv: memoryKv(), ref, makeDev: createDevSkin, dev: { long: q.get('long') === '1', empty: q.get('empty') === '1', ing: q.get('ing') === '1', services: q.get('services') !== '0', hard: q.get('hard') !== '0', clash: q.get('clash') === '1' } });
 if (q.get('vault') === '1' && crypto.subtle) { await w.engine.vaultCreate(); const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0)); for (let i = 0; i < 4; i++) await w.engine.photos.add({ bytes: png, thumb: png, date: '2026-12-0' + (i + 1) }); await w.app.load(); }
 window.__skin2 = w;
 const a = q.get('app');

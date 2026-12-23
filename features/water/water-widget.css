@@ -60,3 +60,8 @@
 .ic .qi{width:28px;height:28px;border-radius:var(--radius-full);background:var(--color-accent-soft);color:var(--color-accent-ink);display:grid;place-items:center;flex:none}
 .ic h3{margin:0;overflow-wrap:anywhere}
 .wdrop{position:fixed;z-index:50;width:8px;height:11px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--color-accent-ink);pointer-events:none}
+/* phone (rating gap 4): the week bars stay short, so today's total, the drink buttons and the plan lead the card */
+@media (max-width:700px){
+  .widget--L .bars7btn{flex:0 0 auto;min-height:0}
+  .widget--L .bars7btn .bars7{flex:none;height:calc(var(--touch-min) * 1.5);min-height:0;max-height:none}
+}

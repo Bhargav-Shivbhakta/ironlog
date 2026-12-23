@@ -1,0 +1,48 @@
+[
+ {
+  "name": "Shelf: check a pasted ingredient list (two taps)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   { "click": "Check ingredients" },
+   { "fill": ["#sk-paste", "Aqua, Isopropyl Myristate, Polysorbate 20, Parfum"] },
+   { "click": ".sheet [data-act=\"k.xcheck\"]" },
+   { "expect": "Often listed as pore-clogging" },
+   { "expect": "Often on fungal-acne avoid lists" }
+  ]
+ },
+ {
+  "name": "Shelf: add a word to my avoid list, then Undo",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   { "click": "Check ingredients" },
+   { "fill": ["#sk-avoid", "Lanolin"] },
+   { "click": ".sheet [data-act=\"k.xavadd\"]" },
+   { "expect": "on your avoid list" },
+   { "toast": true },
+   { "click": ".toast [data-act=\"undo\"]" },
+   { "expect": "Undone" }
+  ]
+ },
+ {
+  "name": "Shelf: the avoid list shows which products on the shelf have its words",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   { "click": "Check ingredients" },
+   { "expect": "On your shelf" },
+   { "expect": "Has parfum" }
+  ]
+ },
+ {
+  "name": "Shelf: a product shows what its label holds (one tap)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   { "click": "text=Barrier moisturiser" },
+   { "expect": "On your avoid list: parfum" },
+   { "expect": "Often listed as pore-clogging" }
+  ]
+ }
+]

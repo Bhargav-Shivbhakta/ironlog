@@ -6,6 +6,7 @@ import { search, groupByMonth, emptyFilter, activeCount } from '../../engines/bu
 import { monthReview, yearReview, aggregate } from '../../engines/budget/reviews.js';
 import * as NW from '../../engines/budget/networth.js';
 import * as WI from '../../engines/budget/whatif.js';
+import * as PL from '../../engines/budget/plan.js';
 import * as SU from '../../engines/budget/settleup.js';
 import * as AD from '../../engines/budget/advisor.js';
 import * as AS from '../../engines/budget/assistant.js';
@@ -15,7 +16,7 @@ import { investmentStats } from '../../engines/budget/wealth.js';
 import { addDays, ymAdd, pad2 } from '../../engines/budget/dates.js';
 
 const n = (v) => Number(v) || 0, num = (v) => { v = parseFloat(String(v || '').replace(/[^0-9.]/g, '')); return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0; };
-export const EXTRA_SHEETS = ['history', 'reviews', 'networth', 'whatif', 'settleup', 'advisor', 'assistant'];
+export const EXTRA_SHEETS = ['history', 'reviews', 'networth', 'whatif', 'bplan', 'settleup', 'advisor', 'assistant'];
 const inp = (id, label, bind, val, o = {}) => field(id, esc(label) + (o.opt ? ' <span class="ink-3">(optional)</span>' : ''), `<div class="input-wrap"><input class="input" id="${id}" ${o.type ? `type="${o.type}"` : 'inputmode="decimal" autocomplete="off"'} data-bind="${bind}" value="${esc(val == null ? '' : val)}" placeholder="${esc(o.ph || '')}">${o.sym ? `<span class="affix">${esc(o.sym)}</span>` : ''}</div>`);
 const errP = (e) => (e ? `<p class="ferr" role="alert">${ic('info', 'icon--s')}${esc(e)}</p>` : '');
 const cmpt = (head, rows, fm, cap) => `<table class="cmpt"><caption class="sr-only">${esc(cap)}</caption><thead><tr>${head.map((h, i) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${esc(r.name)}</th>${r.cells.map((c) => `<td>${c == null ? '–' : fm(c)}</td>`).join('')}${r.diff === undefined ? '' : `<td>${r.diff == null ? '–' : fm(r.diff, true)}</td>`}</tr>`).join('')}</tbody></table>`;
@@ -81,6 +82,21 @@ export function createExtras({ m, eng, D, services = null, done, show, redraw, r
     const pct = (v) => (v >= 0 ? 'up ' : 'down ') + Math.abs(Math.round(v)) + '%';
     return `<div class="frow"><span class="lab">Investments</span><div class="slist">${s.rows.map((h) => `<div class="wl"><span class="t">${esc(h.name)}<small>Cost ${$(n(h.basis), { round: 1 })}${h.basis > 0 ? ' · ' + pct(h.pct) : ''} · ${s.value > 0 ? Math.round(n(h.value) / s.value * 100) : 0}% of holdings</small></span><span class="v">${$(n(h.value), { round: 1 })}</span></div>`).join('')}<div class="wl"><span class="t"><b>All holdings</b><small>Cost ${$(s.basis, { round: 1 })}${s.basis > 0 ? ' · ' + pct(s.pct) : ''}</small></span><span class="v">${$(s.value, { round: 1 })}</span></div></div><div class="act">${btn('sec|investments', 'Update values', 'btn--secondary')}</div></div>`;
   }
+
+  // ---------- Plan the budget (rating gap 3): suggested from the last 3 months, fixed or flexible, flexible left, set aside for bills that are not monthly ----------
+  const KIND = { fixed: 'Fixed', flexible: 'Flexible', new: 'New' };
+  function plan() {
+    const b = book(), t = today(), s = PL.suggestBudgets(b, t), fl = PL.flexLeft(b, t, s), f = PL.sinkingFunds(b, t), ch = s.filter((x) => x.change !== 0 && x.suggested > 0), tot = PL.sinkingTotal(f);
+    const row = (x) => `<div class="wl"><span class="t">${esc(x.name)}${x.scope === 'shared' ? ' <span class="ink-3">(shared)</span>' : ''}<small>${KIND[x.kind]} · ${x.months.map((v) => $(v, { round: 1 })).join(' · ')}</small></span><span class="v">${x.budget && x.change ? `<s class="ink-3">${$(x.budget, { round: 1 })}</s> ` : ''}${$(x.suggested, { round: 1 })}</span>${x.change && x.suggested > 0 ? btn('pluse|' + x.scope + '|' + esc(x.id), 'Use', 'btn--secondary', null, `Use ${$(x.suggested, { round: 1 })} for ${x.name}`) : ''}</div>`;
+    const head = ch.length ? `${ch.length} ${ch.length === 1 ? 'budget' : 'budgets'} could match what you really spend` : s.length ? 'Your budgets match what you spend' : 'Nothing spent yet in the last 3 months';
+    return { t: 'Plan the budget', sub: 'From your last 3 months',
+      b: `<p class="t-subhead">${esc(head)}</p>` + (fl.budget > 0 || tot > 0 ? `<div class="slist">${fl.budget > 0 ? `<div class="wl"><span class="t">Flexible left this month</span><span class="v"><b>${$(fl.left, { round: 1 })}</b> of ${$(fl.budget, { round: 1 })}</span></div>` : ''}${tot > 0 ? `<div class="wl"><span class="t">Set aside each month<small>Bills that are not monthly</small></span><span class="v"><b>${$(tot, { round: 1 })}</b></span></div>` : ''}</div>` : '') +
+        (s.length ? `<div class="frow"><span class="lab">Budgets</span><div class="slist">${s.map(row).join('')}</div></div>` : '') +
+        (f.length ? `<div class="frow"><span class="lab">Set aside for bills that are not monthly</span><div class="slist">${f.map((x) => `<div class="wl"><span class="t">${esc(x.name)}<small>${$(x.amount, { round: 1 })} every ${x.cycle} months${x.nextDue ? ' · next ' + esc(niceDay(x.nextDue)) : ''}</small></span><span class="v">${$(x.perMonth, { round: 1 })} a month</span></div>`).join('')}<div class="wl"><span class="t"><b>Each month</b></span><span class="v"><b>${$(tot, { round: 1 })}</b></span></div></div></div>` : ''),
+      f: ch.length > 1 ? `<button type="button" class="btn btn--primary" data-act="b.plall">${ic('check', 'icon--s')}Use all ${ch.length}</button>` : '' };
+  }
+  const niceDay = (k) => new Date(k + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: k.slice(0, 4) === today().slice(0, 4) ? undefined : 'numeric', timeZone: 'UTC' });
+  const setBudget = async (sc, id, v) => { const c = L(book(), sc, 'categories').find((x) => x.id === id); if (!c) return null; const { _scope, ...rest } = c; return eng.put('categories', sc, { ...rest, budget: v }, id); };
 
   // ---------- What if ----------
   const WLEN = [['0', 'For good'], ['3', '3 months'], ['6', '6 months'], ['12', '12 months']], WSTART = [['0', 'Now'], ['1', 'Next month'], ['3', 'In 3 months']];
@@ -181,5 +197,10 @@ export function createExtras({ m, eng, D, services = null, done, show, redraw, r
     if (g === 'wi') { E.wi.draft[k] = v; E.wi.err = ''; } else if (g === 'su') { (E.su.edit = E.su.edit || {})[k] = v; E.su.err = ''; } else if (g === 'ad') E.ad.f[k] = v; else E.as.f[k] = v;
     return 'change-free';
   }
-  return { sheets: { history, reviews, networth, whatif, settleup, advisor, assistant }, acts, bind, E };
+  Object.assign(acts, {
+    bplan: () => show('bplan'),       // not 'plan': b.plan|<strategy> is the debt payoff plan
+    pluse: async (a) => { const [sc, id] = a.split('|'), x = PL.suggestBudgets(book(), today()).find((y) => y.scope === sc && y.id === id); if (!x) return; const r = await setBudget(sc, id, x.suggested); if (!r) return; await reload(); return done({ msg: `${x.name}: ${$(x.suggested, { round: 1 })} a month`, undo: async () => { await r.undo(); await reload(); } }); },
+    plall: async () => { const ch = PL.suggestBudgets(book(), today()).filter((x) => x.change !== 0 && x.suggested > 0), undos = []; for (const x of ch) { const r = await setBudget(x.scope, x.id, x.suggested); if (r) undos.push(r.undo); } await reload(); return done({ msg: `${undos.length} budgets set from your spending`, undo: async () => { for (const u of undos.reverse()) await u(); await reload(); } }); },
+  });
+  return { sheets: { history, reviews, networth, whatif, bplan: plan, settleup, advisor, assistant }, acts, bind, E };
 }

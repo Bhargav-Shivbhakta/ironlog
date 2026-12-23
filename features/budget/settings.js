@@ -43,6 +43,7 @@ export const SETTINGS = {
         opts: DAYS, value: (s) => +s.budget.set.monthStart || 1, rec: 1, set: (s, v) => setBudget(s, 'monthStart', +v === 1 ? null : +v) },
       { id: 'lock', kind: 'toggle', label: 'Lock with Face ID', owner: 'budget.lock', show: (s) => on(s) && (s.budget.lockOk || LOCK.isOn()), noReset: true, syn: 'face id touch id fingerprint passcode privacy lock',
         value: () => LOCK.isOn(), rec: false, set: async (s, v) => { const r = v ? await LOCK.enable() : await LOCK.disable(); if (!r.ok) throw new Error(r.error); return null; } },
+      { id: 'bills-day', kind: 'link', label: 'Bills due in your day', to: 'app:schedule', row: 'show-bills', where: 'Schedule', syn: 'schedule today timeline bills show' },          // its one home: Schedule › What your day shows
       { id: 'hide', kind: 'link', label: 'Hide amounts', to: 'privacy', row: 'hide', where: 'Privacy and data', value: (s) => (s.prefs.get('hidePrivate') === '1' ? 'On' : 'Off') },
     ] },
     // the outside services (bank, receipts, recap, advisor, assistant): their switches stay in Budget's own Connections sheet, which marks what has no server key yet

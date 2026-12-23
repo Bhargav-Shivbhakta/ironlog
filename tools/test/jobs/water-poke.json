@@ -1,0 +1,14 @@
+[
+ {
+  "name": "Poke a friend (two taps), with Undo while it waits",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   { "click": "[data-act=\"wt.friends\"]" },
+   { "click": ".sheet [data-act^=\"wt.poke|\"]" },
+   { "expect": "Poke sent" },
+   { "toast": true },
+   { "expect": ".toast [data-act=\"undo\"]" }
+  ]
+ }
+]

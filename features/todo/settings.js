@@ -44,6 +44,7 @@ export const SETTINGS = {
     { id: 'connections', title: 'Connections', rows: [{ id: 'services', kind: 'nav', label: 'Outside services', icon: 'link', open: open('td.sheet|settings'), syn: 'ai voice maps files push email' }] },
   ],
   make: [
+    { id: 'areas', kind: 'nav', label: 'Areas', icon: 'layers', open: open('td.sheet|filters'), syn: 'areas home work group lists' },
     { id: 'lists', kind: 'nav', label: 'Lists and filters', icon: 'list', open: open('td.sheet|filters'), syn: 'lists filters smart views' },
     { id: 'templates', kind: 'nav', label: 'Templates', icon: 'copy-plus', open: open('td.sheet|templates'), syn: 'reusable checklist' },
   ],

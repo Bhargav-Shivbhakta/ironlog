@@ -10,7 +10,7 @@ test('the form shows the photo with a Remove button, and none without a photo', 
   const d = await createDevPledge({ bus: createBus({ strict: false }), today: () => '2026-12-13', nowMin: () => 600 }), m = d.model;
   const f = { ...blank('2026-12-13'), title: 'Read' }; f.prize.image = IMG;
   const withPhoto = SHEETS.new(m, { form: f }).b; assert.match(withPhoto, /class="prize-img"/); assert.match(withPhoto, /p\.f\.rmphoto/); assert.match(withPhoto, /Change photo/);
-  f.prize.image = ''; const without = SHEETS.new(m, { form: f }).b; assert.ok(!/p\.f\.rmphoto/.test(without)); assert.match(without, /Add a photo/);
+  f.prize.image = ''; const without = SHEETS.new(m, { form: f, more: true }).b; assert.ok(!/p\.f\.rmphoto/.test(without)); assert.match(without, /Add a photo/);
 });
 test('Remove photo on a saved pledge clears it, and Undo brings it back', async () => {
   const d = await createDevPledge({ bus: createBus({ strict: false }), today: () => '2026-12-13', nowMin: () => 600 }), e = d.engine;

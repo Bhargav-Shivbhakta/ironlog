@@ -16,6 +16,11 @@ export function step(m, D) {
     b: (x.how ? `<p class="prose">${esc(x.how)}</p>` : '') + `<div class="kv" style="--n:3"><div><small>Amount</small><b class="kv-t">${esc(x.amount || '—')}</b></div><div><small>How often</small><b class="kv-t">${esc(x.freqLabel || FREQ[(x.freq || {}).t || 'daily'])}</b></div><div><small>Today</small><b class="kv-t">${x.due ? (on ? 'Done' : 'Due') : 'Not due'}</b></div></div>` + (x.note ? `<p class="prose-2">${esc(x.note)}.</p>` : '') + tim + prod,
     f: x.due ? (on ? `<button type="button" class="btn btn--neutral btn--block" data-act="k.tick|${esc(x.id)}~0">${ic('check', 'icon--s')}<span>Done · tap to untick</span></button>` : `<button type="button" class="btn btn--primary btn--block" data-act="k.tick|${esc(x.id)}~0">${ic('check', 'icon--s')}<span>Mark done</span></button>`) : `<p class="prose-2">Not due today. ${esc(x.note || '')}.</p>` };
 }
+// rating gap 5: the steps of this routine, out of the usual layering, can be put in order with one tap (Undo puts them back)
+function layerLine(m, sec) {
+  const o = m.E.layerOf ? m.E.layerOf(sec.key) : null; if (!o || !o.changed) return '';
+  return `<div class="notice-row sk-layer">${ic('list-ordered')}<span class="grow">Usual order: thinnest first, sunscreen last</span>${btn('xlayer|' + sec.key, 'Put in order', 'btn--secondary')}</div>`;
+}
 export function routine(m) {
   const S = m.S, off = S.off, day = S.days[off] || S.days[0], sec = day.sections.find((s) => s.key === S.rsec) || day.sections[0], date = m.dateOf(off), c = day.completion, comp = c.total > 0 && c.done === c.total;
   // any date: the arrows, the date field, and Today to come back (the live day picker)
@@ -25,7 +30,7 @@ export function routine(m) {
   const r = m.req(sec), dn = m.doneN(sec), due = sec.steps.filter((x) => x.due), all = due.length && due.every((x) => x.done);
   return { t: 'Routine', sub: (off === 0 ? 'Today, ' : '') + longDate(date),
     b: nav + seg('rsec', day.sections.map((s) => [s.key, s.name]), sec.key, 'Routine section', 'seg--fill') +
-    `<div class="sgroup"><div class="wrow"><h4 class="grow">${esc(sec.name)} · ${dn} of ${r.length} done</h4>${btn('all|' + sec.key + '~' + off, all ? 'Untick all' : 'Tick all', 'btn--plain', 'list-checks', ' style="margin:-8px -12px"')}</div><div class="sbox">${sec.steps.map((x) => stepRow(m, x, off, { notes: true })).join('')}</div></div>` +
+    `<div class="sgroup"><div class="wrow"><h4 class="grow">${esc(sec.name)} · ${dn} of ${r.length} done</h4>${btn('all|' + sec.key + '~' + off, all ? 'Untick all' : 'Tick all', 'btn--plain', 'list-checks', ' style="margin:-8px -12px"')}</div><div class="sbox">${sec.steps.map((x) => stepRow(m, x, off, { notes: true })).join('')}</div>${layerLine(m, sec)}</div>` +
     `<div class="kv" style="--n:2"><div><small>Streak</small><b>${plural(S.stats.streakShown, 'day')}</b></div><div><small>Days complete, last 90</small><b>${S.stats.days90}</b></div></div>` + map56(S.stats.heat) };
 }
 export function tonight(m) {

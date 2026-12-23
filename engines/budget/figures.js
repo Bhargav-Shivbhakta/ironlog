@@ -6,12 +6,13 @@ import { pace } from './pace.js';
 import { debtsDueSoon, accountsMaturingSoon } from './wealth.js';
 import { spendKey, spendRange, addDays, datesByDueDay, incomeDates } from './dates.js';
 import { carryIn } from './rollover.js';
+import { inCat, hasCat } from './core.js';
 
 const n = (v) => Number(v) || 0;
 // one category's "my share" this month: a shared expense counts only what you bear
 function mySpendIn(book, scope, cat, key, me) {
-  const t = L(book, scope, 'transactions').filter((x) => x.type === 'expense' && x.categoryId === cat.id && spendKey(x.date) === key);
-  return scope === 'shared' ? t.reduce((s, x) => s + myShareOf(x, me), 0) : t.reduce((s, x) => s + n(x.amount), 0);
+  const t = L(book, scope, 'transactions').filter((x) => x.type === 'expense' && hasCat(x, cat.id) && spendKey(x.date) === key), frac = (x) => (n(x.amount) ? inCat(x, cat.id) / n(x.amount) : 0);
+  return scope === 'shared' ? t.reduce((s, x) => s + myShareOf(x, me) * frac(x), 0) : t.reduce((s, x) => s + inCat(x, cat.id), 0);
 }
 export function monthFigures(book, today, me) {
   const key = spendKey(today), ov = overviewStats(book, today, me), rows = [];

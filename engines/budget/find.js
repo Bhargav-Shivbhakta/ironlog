@@ -15,7 +15,7 @@ export function search(book, f = {}, { limit = 40, offset = 0 } = {}) {
     const list = (book[sc] && book[sc].transactions) || [], names = new Map();
     for (let i = 0; i < list.length; i++) {
       const t = list[i];
-      if (cats && !cats.has(t.categoryId)) continue;
+      if (cats && !cats.has(t.categoryId) && !(Array.isArray(t.parts) && t.parts.some((p) => cats.has(p.categoryId)))) continue;
       if (f.type && t.type !== f.type) continue;
       if (f.from && (t.date || '') < f.from) continue;
       if (f.to && (t.date || '') > f.to) continue;

@@ -2,16 +2,17 @@
 // wishlist and routine buddy. Each returns {msg, undo?} like the rest; widget.js draws afterwards. Loaded with the screens, never with the first paint.
 import { createDatabase } from '../../engines/skin/database.js';
 import { dupes } from '../../engines/skin/ingredients.js';
+import { parseList, cleanAvoid } from '../../engines/skin/check.js';
 import { startScan, CAM_MESSAGES } from '../grocery/camera.js';
 import { startFront, grab, cropFace } from './camera.js';
 import { longDate } from './model-core.js';
 import { esc } from './html.js';
 import { communityActs, COMMUNITY_SHEETS } from './community-acts.js';
 
-export const EXTRA_SHEETS = ['scan', 'share', 'face', 'guide', 'wish', 'buddy', ...COMMUNITY_SHEETS];
+export const EXTRA_SHEETS = ['scan', 'share', 'face', 'guide', 'wish', 'buddy', 'check', ...COMMUNITY_SHEETS];
 export function createExtra({ m, app, services, show, redraw, database = null }) {
   const E = m.E, A = app.A, db = database || createDatabase({ enabled: () => !!(A.settings && A.settings.productDb) });
-  const X = (A.x = { found: [], code: '', say: '', one: false, live: false, results: [], q: '', qsay: '', picked: [], med: false, link: null, face: { id: null, url: '', notes: null, say: '' }, nocam: false, wish: [], wname: '', buddy: null, dupes: null });
+  const X = (A.x = { found: [], code: '', say: '', one: false, live: false, results: [], q: '', qsay: '', picked: [], med: false, link: null, face: { id: null, url: '', notes: null, say: '' }, nocam: false, wish: [], wname: '', buddy: null, dupes: null, paste: '', checked: null, avname: '' });
   let stopCam = null, camRun = 0;
   const stop = () => { camRun++; if (stopCam) stopCam(); stopCam = null; X.live = false; };
   const video = async (id) => { for (let i = 0; i < 40; i++) { const v = document.getElementById(id); if (v) return v; await new Promise((r) => requestAnimationFrame(r)); } return null; };
@@ -56,6 +57,7 @@ export function createExtra({ m, app, services, show, redraw, database = null })
     if (n === 'share') Object.assign(X, { say: '', picked: [] });
     if (n === 'face' && A.photos.length) await faceCrop(A.photos[0].id);
     if (n === 'wish') X.wish = await E.wishlist();
+    if (n === 'check') Object.assign(X, { checked: X.paste ? parseList(X.paste) : null });
     if (n === 'buddy') await loadBuddy();
   }
   async function opened(n) {
@@ -101,6 +103,10 @@ export function createExtra({ m, app, services, show, redraw, database = null })
     async xshot() { const v = document.getElementById('sk-guidev'); if (!v || !v.videoWidth) return msg('The camera is still starting'); return saveShot(await grab(v)); },
     async xwadd() { const name = String((document.getElementById('sk-wish') || {}).value || X.wname).trim(); if (!name) return null; X.wname = ''; X.wish = await E.setWish([...X.wish, name.slice(0, 80)]); return { msg: name + ' on the wishlist', undo: async () => { await E.undo(); X.wish = await E.wishlist(); } }; },
     async xwdel(i) { X.wish = await E.setWish(X.wish.filter((_, j) => j !== +i)); return { msg: 'Removed', undo: async () => { await E.undo(); X.wish = await E.wishlist(); } }; },
+    // ingredient check: the pasted list is read on the device; the avoid list lives in Skin's own settings document, with Undo
+    xcheck() { const v = String((document.getElementById('sk-paste') || {}).value ?? X.paste); X.paste = v; X.checked = parseList(v); return null; },
+    async xavadd() { const w = String((document.getElementById('sk-avoid') || {}).value || X.avname).trim(); if (!w) return null; const was = (A.settings && A.settings.avoid) || [], next = cleanAvoid([...was, w]); if (next.length === was.length) return msg('Already on your avoid list'); X.avname = ''; A.settings = await E.setSettings({ avoid: next }); return { msg: w + ' on your avoid list', undo: async () => { await E.undo(); A.settings = await E.settings(); } }; },
+    async xavdel(i) { const was = (A.settings && A.settings.avoid) || [], w = was[+i]; if (w == null) return null; A.settings = await E.setSettings({ avoid: was.filter((_, j) => j !== +i) }); return { msg: w + ' removed', undo: async () => { await E.undo(); A.settings = await E.settings(); } }; },
     async xnudge() { const r = await E.buddy.nudge(); await loadBuddy(); return msg(r.ok ? 'Nudge sent' : r.say); },
   };
   // the laptop pages: the step picked on Routine, the product opened from Shelf, the angle shown on Photos, and changes to a step
@@ -108,6 +114,7 @@ export function createExtra({ m, app, services, show, redraw, database = null })
   const after = async (text) => { await m.load(); if (m.S.off) await m.loadDay(m.S.off); return { msg: text, undo: async () => { await E.undo(); await m.load(); if (m.S.off) await m.loadDay(m.S.off); } }; };
   Object.assign(acts, {
     lstep: (id) => { A.lstep = id; return null; }, lprod: (id) => { A.lprod = id || null; X.dupes = null; return null; }, angle: (v) => { A.angle = v; return null; },
+    async xlayer(id) { const ok = await E.orderSteps(id); if (!ok) return msg('Already in the usual order'); return after('Steps put in the usual order'); },
     async lrm(arg) { const [r, id] = arg.split('~'); await E.removeStep(r, id); return after('Step removed'); },
     async lmove(r, id, to) { await E.moveStep(r, id, to); return after('Step moved'); },
     async lnew() { const name = String((document.getElementById('sk-newr') || {}).value || '').trim(); if (!name) return msg('Name the routine'); await E.addRoutine({ name: name.slice(0, 40) }); return after(name + ' added'); },
@@ -115,7 +122,7 @@ export function createExtra({ m, app, services, show, redraw, database = null })
   const chg = {
     async lstep(key, v) { const s = routineOf(A.lstep) || m.secs()[0]; if (!s) return null; const id = (s.steps.find((x) => x.id === A.lstep) || s.steps[0] || {}).id; if (!id) return null; await E.updateStep(s.key, id, key === 'freq' ? { freq: { t: v } } : key === 'wait' ? { wait: Math.max(0, Math.min(60, Math.round(+v) || 0)) } : { amount: String(v).slice(0, 40) }); return after('Step saved'); },
     async xdb(a, v) { await E.setSettings({ productDb: v === '1' }); A.settings = await E.settings(); redraw(); return msg(v === '1' ? 'Product database on' : 'Product database off'); },
-    xcode: (a, v) => { X.code = v; return null; }, xq: (a, v) => { X.q = v; return null; }, xwname: (a, v) => { X.wname = v; return null; },
+    xcode: (a, v) => { X.code = v; return null; }, xq: (a, v) => { X.q = v; return null; }, xwname: (a, v) => { X.wname = v; return null; }, xpaste: (a, v) => { X.paste = v; return null; }, xavname: (a, v) => { X.avname = v; return null; },
     xmed: (a, v) => { X.med = v === '1'; return null; },
     async xface(a, v) { await faceCrop(v); redraw(); return null; },
     async xexp(id, v) { if (v === '1') await E.restoreExpiry(id); else await E.dismissExpiry(id); await m.load(); redraw(); return msg(v === '1' ? 'Expiry reminder on' : 'Expiry reminder off'); },

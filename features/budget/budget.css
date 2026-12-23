@@ -155,3 +155,9 @@
 /* a category meter in the month sheet opens that category */
 :where([data-app="budget"]) .cmbtn{appearance:none;border:0;background:none;width:100%;min-height:44px;padding:0;text-align:start;color:inherit;font:inherit;cursor:pointer;display:block}
 :where([data-app="budget"]) .cmbtn .meter-top .chev{color:var(--color-ink-3);vertical-align:-3px;margin-inline-start:var(--space-1)}
+/* one amount split across categories (sheets.js splitRows) */
+.b-parts{display:grid;gap:var(--space-2);min-width:0}
+.b-part{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:var(--space-2);align-items:center}
+.b-part:not(:has(.icon-btn)){grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.b-left{margin:var(--space-2) 0 0;color:var(--color-ink-2);font-size:var(--type-footnote-size);line-height:var(--type-footnote-line)}
+.b-splitcat{margin-top:var(--space-2)}

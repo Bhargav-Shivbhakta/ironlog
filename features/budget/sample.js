@@ -15,6 +15,7 @@ export async function seedSample({ engine }, today) {
   await E.put('accounts', 'personal', { name: 'Checking', type: 'Checking', balance: 1840 });
   await E.put('bills', 'personal', { name: 'Internet', amount: 40, categoryId: cat.Home, dueDay: +d(-1).slice(8), freq: 'monthly', nextDue: null, auto: false, lastLoggedMonth: d(0).slice(0, 7) });
   await E.put('bills', 'personal', { name: 'Electricity', amount: 64, categoryId: cat.Home, dueDay: +d(1).slice(8), freq: 'monthly', nextDue: null, auto: false, lastLoggedMonth: null });
+  await E.put('bills', 'personal', { name: 'Car insurance', amount: 480, categoryId: cat.Transport || cat.Home, dueDay: null, freq: 'yearly', nextDue: d(130), auto: false, lastLoggedMonth: null });   // a yearly bill: Plan the budget sets money aside for it
   await E.put('recurring', 'personal', { amount: 25, type: 'expense', categoryId: cat.Health, who: null, note: 'Gym', freq: 'monthly', startDate: d(10), endDate: '', nextIndex: 0, paused: false, createdAt: 600 });
   // four more repeats, all starting later, so the Bills tab has more than fit at once
   for (const [k, [note, amount]] of [['Phone', 30], ['Music', 11], ['Insurance', 52], ['Cleaner', 40]].entries()) await E.put('recurring', 'personal', { amount, type: 'expense', categoryId: cat.Home, who: null, note, freq: 'monthly', startDate: d(12 + 2 * k), endDate: '', nextIndex: 0, paused: false, createdAt: 601 + k });

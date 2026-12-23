@@ -14,7 +14,8 @@ export function replanProposal(w, ctx) {
   if (p.kind !== 'behind' || p.ml < RULES.behindMinMl) return null;
   if (!planList(w, d, ctx).some((x) => status(w, x, d, ctx).s === 'missed')) return null;
   const copy = JSON.parse(JSON.stringify(w)), r = autoPlan(copy, ctx); if (!r) return null;
-  return { count: r.count, each: r.each, text: `Plan updated: ${r.count} × ${fmt(w, r.each)} left` };
+  // rating gap 4: plain words, what is left first ("1,250 ml left: one drink of 1,250 ml")
+  return { count: r.count, each: r.each, text: `${fmt(w, r.left)} left: ${r.count === 1 ? 'one drink' : r.count + ' drinks'} of ${fmt(w, r.each)}` };
 }
 export function eveningNudge(w, ctx) {
   if (ctx.now < RULES.nudgeFrom) return null;

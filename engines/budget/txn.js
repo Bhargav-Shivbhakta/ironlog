@@ -22,7 +22,9 @@ export function buildTxn(f, { today, id, now }) {
     base = { ...base, splitMethod: 'shares', shares: sh, owedAmount: Math.round((amount - sh[f.who]) * 100) / 100 };
   }
   if (repeat !== 'none') return { scope, series: newSeries(base, { id, freq: repeat, startDate: date, endDate: repeatEnd, nextIndex: 0, now }) };
-  const extra = {}; ['tripWeek', 'source', 'status', 'importKey', 'lines', 'splitPct', 'receipt', 'fx'].forEach((k) => { if (f[k] !== undefined) extra[k] = f[k]; });
+  const extra = {};
+  if (f.parts) { const sp = splitParts(f.parts, amount); if (sp.error) return sp; if (sp.parts) { base.categoryId = sp.top; extra.parts = sp.parts; } }
+  ['tripWeek', 'source', 'status', 'importKey', 'lines', 'splitPct', 'receipt', 'fx'].forEach((k) => { if (f[k] !== undefined) extra[k] = f[k]; });
   return { scope, txn: { id, ...base, date, createdAt: now, settled: sharedExp ? false : undefined, ...extra } };
 }
 // the list on the Transactions tab (and the widget's Recent): filters then newest first
@@ -37,11 +39,22 @@ export function listTxns(book, { scope = 'all', category = '', q = '' } = {}) {
   return rows;
 }
 // an existing transaction edited from a form (keeps id and createdAt; drops "settled" if it is no longer a shared expense)
+// rating gap 2: one amount split across categories. parts = [{categoryId, amount}]; empty rows dropped, the same category merged;
+// fewer than two parts left = no split. They must add up to the total. top = the biggest part (kept as the transaction's categoryId).
+export function splitParts(parts, amount) {
+  const by = new Map();
+  for (const p of parts || []) { const a = Math.round((parseFloat(p && p.amount) || 0) * 100) / 100; if (!p || !p.categoryId || a <= 0) continue; by.set(p.categoryId, Math.round(((by.get(p.categoryId) || 0) + a) * 100) / 100); }
+  const out = [...by].map(([categoryId, a]) => ({ categoryId, amount: a })); if (out.length < 2) return { parts: null };
+  const sum = out.reduce((s, p) => s + p.amount, 0); if (Math.abs(sum - amount) > 0.005) return { error: 'The parts must add up to the total' };
+  return { parts: out, top: out.reduce((b, p) => (p.amount > b.amount ? p : b)).categoryId };
+}
 export function applyEdit(t, f, { today }) {
   const r = buildTxn({ ...f, repeat: 'none' }, { today, id: t.id, now: t.createdAt });
   if (r.error) return r;
   const out = { ...t, ...r.txn, id: t.id, createdAt: t.createdAt }; if (!r.txn.shares) delete out.shares; if (f.splitPct === undefined && !('splitPct' in r.txn)) delete out.splitPct;
   if (!f.fx) delete out.fx;
+  // a split stays only while the total and the category it shows under are unchanged; a new split replaces it; parts: null removes it
+  if (f.parts === null || (f.parts === undefined && t.parts && (Math.abs((Number(out.amount) || 0) - (Number(t.amount) || 0)) > 0.005 || (f.categoryId && f.categoryId !== t.categoryId)))) delete out.parts;
   if (!(r.scope === 'shared' && out.type === 'expense') || t.settled === undefined) delete out.settled; else out.settled = t.settled;
   return { txn: out, scope: r.scope };
 }

@@ -1,0 +1,40 @@
+[
+ {
+  "name": "Plan the budget: see suggestions, set aside for yearly bills (two taps)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   { "click": "[data-act=\"b.month\"]" },
+   { "click": ".sheet [data-act=\"b.bplan\"]" },
+   { "expect": "could match what you really spend" },
+   { "expect": "Flexible left this month" },
+   { "expect": "Car insurance" },
+   { "expect": "a month" }
+  ]
+ },
+ {
+  "name": "Plan the budget: use one suggestion (three taps, Undo offered)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   { "click": "[data-act=\"b.month\"]" },
+   { "click": ".sheet [data-act=\"b.bplan\"]" },
+   { "click": ".sheet [data-act^=\"b.pluse|\"]" },
+   { "expect": "a month" },
+   { "toast": true },
+   { "expect": ".toast [data-act=\"undo\"]" }
+  ]
+ },
+ {
+  "name": "Plan the budget: use every suggestion at once (three taps)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   { "click": "[data-act=\"b.month\"]" },
+   { "click": ".sheet [data-act=\"b.bplan\"]" },
+   { "click": ".sheet [data-act=\"b.plall\"]" },
+   { "expect": "budgets set from your spending" },
+   { "toast": true }
+  ]
+ }
+]

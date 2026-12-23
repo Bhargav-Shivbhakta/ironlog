@@ -1,0 +1,67 @@
+[
+ {
+  "name": "Quit pledge: days since the last slip, money saved and time back (one tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   { "click": "text=No takeaway on weeknights" },
+   { "expect": "Since last slip" },
+   { "expect": "Saved" },
+   { "expect": "Time back" }
+  ]
+ },
+ {
+  "name": "Timer pledge: start the timer from the pledge (two taps)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   { "click": "text=Practise guitar" },
+   { "click": ".sheet [data-act^=\"p.timer.go|\"]" },
+   { "expect": ".sheet .pl-clock[role=\"timer\"]" }
+  ]
+ },
+ {
+  "name": "Timer pledge: Stop offers Undo",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   { "click": "text=Practise guitar" },
+   { "click": ".sheet [data-act^=\"p.timer.go|\"]" },
+   { "click": ".sheet [data-act^=\"p.timer.stop|\"]" },
+   { "expect": "Timer stopped" },
+   { "toast": true },
+   { "expect": ".toast [data-act=\"undo\"]" }
+  ]
+ },
+ {
+  "name": "Setup: a quit pledge that counts the money it saves",
+  "taps": 5,
+  "once": true,
+  "daily": false,
+  "steps": [
+   { "click": ".widget[data-type=\"pledge\"] [data-act=\"p.new\"]" },
+   { "click": ".sheet [data-act=\"p.use|own\"]" },
+   { "type": [".sheet [data-in=\"p.f.title\"]", "No energy drinks"] },
+   { "click": ".sheet [data-act=\"p.f.more\"]" },
+   { "click": ".sheet [data-chg=\"p.f.quit\"]" },
+   { "type": [".sheet [data-in=\"p.f.save.money\"]", "3"] },
+   { "click": ".sheet [data-act=\"p.f.save\"]" },
+   { "expect": "No energy drinks started" }
+  ]
+ },
+ {
+  "name": "Setup: a pledge with a 20-minute timer",
+  "taps": 5,
+  "once": true,
+  "daily": false,
+  "steps": [
+   { "click": ".widget[data-type=\"pledge\"] [data-act=\"p.new\"]" },
+   { "click": ".sheet [data-act=\"p.use|own\"]" },
+   { "type": [".sheet [data-in=\"p.f.title\"]", "Sketch every day"] },
+   { "click": ".sheet [data-act=\"p.f.more\"]" },
+   { "click": ".sheet [data-chg=\"p.f.timer\"]" },
+   { "click": ".sheet [data-act=\"p.f.save\"]" },
+   { "expect": "Sketch every day started" }
+  ]
+ }
+]

@@ -1,0 +1,34 @@
+[
+ {
+  "name": "Split one amount across two categories (more, split, save)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   { "click": "[data-act=\"b.more\"]" },
+   { "fill": ["#tx-amt", "90"] },
+   { "click": ".sheet [data-act=\"b.part|on\"]" },
+   { "fill": ["#tx-pa-0", "60"] },
+   { "fill": ["#tx-pa-1", "30"] },
+   { "expect": "Every part placed" },
+   { "click": ".sheet [data-act=\"b.save\"]" },
+   { "expect": "split across 2 categories" },
+   { "toast": true },
+   { "expect": ".toast [data-act=\"undo\"]" }
+  ]
+ },
+ {
+  "name": "Split: parts that do not add up say so in plain words",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   { "click": "[data-act=\"b.more\"]" },
+   { "fill": ["#tx-amt", "90"] },
+   { "click": ".sheet [data-act=\"b.part|on\"]" },
+   { "fill": ["#tx-pa-0", "50"] },
+   { "fill": ["#tx-pa-1", "10"] },
+   { "expect": "left to place" },
+   { "click": ".sheet [data-act=\"b.save\"]" },
+   { "expect": "The parts must add up to the total" }
+  ]
+ }
+]

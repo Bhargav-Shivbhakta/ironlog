@@ -10,14 +10,14 @@ import { fit } from './fit.js';
 import { parseAmt } from './model.js';
 import { niceDate, btn as bbtn, ic as bic } from './html.js';
 import * as LOCK from './lock.js';
-import { pctTotalText, importResult, importFoot } from './sheets.js';
+import { pctTotalText, importResult, importFoot, partsLeft } from './sheets.js';
 
-const DETENT = { subs: 'large', forecast: 'large', groups: 'large', alerts: 'large', history: 'large', reviews: 'large', networth: 'large', whatif: 'large', settleup: 'large', advisor: 'large', assistant: 'large', sec: 'large', form: 'large', menu: 'medium', tx: 'large', month: 'large', needs: 'medium', review: 'large', import: 'large', autos: 'large', services: 'medium' };
+const DETENT = { subs: 'large', forecast: 'large', groups: 'large', alerts: 'large', history: 'large', reviews: 'large', networth: 'large', whatif: 'large', bplan: 'large', settleup: 'large', advisor: 'large', assistant: 'large', sec: 'large', form: 'large', menu: 'medium', tx: 'large', month: 'large', needs: 'medium', review: 'large', import: 'large', autos: 'large', services: 'medium' };
 // deps: {model, registry, look?, ownerHousehold?, services?}  services = createServices(...) or null (the Connections sheet then shows every service as off)
 export function installBudget({ model: m, registry, look = () => document.documentElement.dataset.look || 'precision', services = null, ownerHousehold = false, bus = null, addTask = null, call = null }) {
   const eng = m.engine; m.ownerHousehold = ownerHousehold;
   const SHEETS = { ...BASE }; let appActsMap = null, appBox = null, lp = null, autos = null, extra = null;
-  const EXTRA = ['history', 'reviews', 'networth', 'whatif', 'settleup', 'advisor', 'assistant', 'forecast', 'groups', 'alerts'];
+  const EXTRA = ['history', 'reviews', 'networth', 'whatif', 'bplan', 'settleup', 'advisor', 'assistant', 'forecast', 'groups', 'alerts'];
   const lazy = () => (lp = lp || import('./lazy.js'));
   const APPSHEETS = ['menu', 'hub', 'sec', 'form', ...EXTRA];
   async function ensureApp() { if (appBox) return; const L = await lazy(); appBox = L.createBudgetApp({ m, eng, D, services }); Object.assign(SHEETS, appBox.sheets, { menu: appBox.sheets.hub }); appActsMap = L.appActs({ m, eng, D, app: appBox, services, show, redraw, reload, done, closeSheet: () => closeSheet() }); extra = L.createExtras({ m, eng, D, services, done, show, redraw, reload }); const more = L.createMore({ m, eng, D, done, show, redraw, call }); subs = L.createSubs({ m, eng, D, done, show, call, app: appBox, redraw: () => { drawPage(); return redraw(true); } }); Object.assign(extra.sheets, subs.sheets); Object.assign(extra.acts, subs.acts); const b1 = more.bind, bs = subs.bind; more.bind = (b, t) => bs(b, t) || b1(b, t); Object.assign(extra.sheets, more.sheets); Object.assign(extra.acts, more.acts); const b0 = extra.bind; extra.bind = (b, t) => more.bind(b, t) || b0(b, t); Object.assign(SHEETS, extra.sheets); }
@@ -164,7 +164,13 @@ export function installBudget({ model: m, registry, look = () => document.docume
     qcat: (v) => { m.state.q.cat = v; return refresh(); }, qwho: (v) => { m.state.q.who = v; return refresh(); },
     quick: () => m.act.quick().then(done), new: () => { D.tx = m.newDraft(); return show('tx'); }, more: () => { D.tx = m.newDraft(); return show('tx'); },
     edit: async (a) => { const [sc, id] = a.split('|'); await ensure(); const row = m.state.v.rows.find((r) => r.id === id && r.scope === sc); if (!row) return; D.tx = m.draftFor(row); return show('tx'); },
-    month: () => show('month'), needs: () => show('needs'), menu: () => { if (appBox) appBox.A.from = null; return show('menu'); }, review: () => show('review'), import: () => { D.imp = { text: '' }; return show('import'); }, autos: () => { location.hash = '#settings?p=auto:budget'; },          // Budget's rules have one place: Settings › Budget › Automations (A16) services: () => show('services'),
+    month: () => show('month'), needs: () => show('needs'), menu: () => { if (appBox) appBox.A.from = null; return show('menu'); }, review: () => show('review'), import: () => { D.imp = { text: '' }; return show('import'); }, autos: () => { location.hash = '#settings?p=auto:budget'; }, services: () => show('services'),          // autos: Budget's rules have one place, Settings › Budget › Automations (A16)
+    // a split across categories (rating gap 2): on (the chosen category and an empty part), add, remove, back to one category
+    part: (a) => { const d = D.tx; if (!d) return; const [k, i] = a.split('~'), names = m.state.v.catNames; D.err = '';
+      if (k === 'on') { d.splitCats = true; d.parts = [{ cat: d.cat, amt: d.amt ? String(d.amt).replace(/[^0-9.,]/g, '') : '' }, { cat: names.find((c) => c !== d.cat) || '', amt: '' }]; }
+      else if (k === 'add') (d.parts = d.parts || []).push({ cat: '', amt: '' }); else if (k === 'del') d.parts.splice(+i, 1);
+      else if (k === 'off') { const top = (d.parts || []).filter((p) => p.cat).sort((x, y) => (parseFloat(y.amt) || 0) - (parseFloat(x.amt) || 0))[0]; if (top) d.cat = top.cat; d.splitCats = false; d.parts = null; }
+      return redraw(true); },
     d: (a) => { const i = a.indexOf('|'), k = a.slice(0, i), v = a.slice(i + 1); D.tx[k] = k === 'inc' || k === 'shared' || k === 'usual' ? v === '1' : v; if (k === 'inc' && D.tx.inc) D.tx.shared = false; if (k === 'split') D.tx.splitPicked = true; if (k === 'cur') { if (v === 'more') { D.tx.other = true; D.tx.cur = D.tx.cur || ''; } else D.tx.rate = String(((D.set || {}).rates || {})[v] || ''); if (v === 'more') return redraw(true); } if (k === 'shared' || k === 'cat') applyUsual(D.tx);
       if ((k === 'split' && v === 'percent') || (k === 'cat' && D.tx.split === 'percent')) { const u = ((D.set || {}).splitUsual || {})[D.tx.cat]; if (u) D.tx.pct = Object.fromEntries(Object.entries(u).map(([x, y]) => [x, String(y)])); else if (k === 'split' && !Object.values(D.tx.pct || {}).some(Boolean)) D.tx.pct = {}; }
       return redraw(); },
@@ -202,7 +208,9 @@ export function installBudget({ model: m, registry, look = () => document.docume
   function onInput(e) {
     const t = e.target, b = t.dataset && t.dataset.bind; if (!b) return;
     { const h = (extra && extra.bind(b, t)) || (appActsMap && appActsMap.bind(b, t)); if (h) { if (h === 'change' && e.type === 'change') redrawSheet(true); return; } }
-    if (b.startsWith('share.')) { D.tx.shares[b.slice(6)] = t.value; D.err = ''; }
+    if (b === 'amt' && D.tx && D.tx.splitCats) queueMicrotask(() => { const el = handle && handle.el.querySelector('[data-parts-left]'); if (el) el.textContent = partsLeft(m, D.tx); });
+    if (b.startsWith('part.')) { const [, i, k] = b.split('.'), p = D.tx && (D.tx.parts || [])[+i]; if (p) p[k] = t.value; D.err = ''; const el = handle && handle.el.querySelector('[data-parts-left]'); if (el) el.textContent = partsLeft(m, D.tx); return; }
+        if (b.startsWith('share.')) { D.tx.shares[b.slice(6)] = t.value; D.err = ''; }
     else if (b.startsWith('pct.')) { (D.tx.pct = D.tx.pct || {})[b.slice(4)] = t.value; D.err = ''; D.errField = ''; const el = handle && handle.el.querySelector('[data-pct-total]'); if (el) el.textContent = pctTotalText(m, D.tx); const er = handle && handle.el.querySelector('[data-pct-err]'); if (er) er.remove(); }
     else if (b === 'cur') { D.tx.cur = t.value; D.tx.rate = String(((D.set || {}).rates || {})[t.value] || ''); D.tx.other = false; redraw(true); }
     else if (b === 'amt' || b === 'n' || b === 'dateOther' || b === 'until' || b === 'rate') { D.tx[b] = t.value.replace(/^[^0-9.]*/, (x) => (b === 'amt' ? '' : x)); D.err = ''; const er = handle && handle.el.querySelector('.ferr'); if (er) er.remove(); }

@@ -52,7 +52,8 @@ export const SETTINGS = {
     ] },
   ],
   make: [
-    { id: 'tags', kind: 'nav', label: 'Tags', icon: 'tag', open: open('nt.sheet|tags'), syn: 'labels folders' },
+    { id: 'folders', kind: 'nav', label: 'Folders', icon: 'folder', open: open('nt.sheet|folders'), syn: 'folders smart folders group organise' },
+    { id: 'tags', kind: 'nav', label: 'Tags', icon: 'tag', open: open('nt.sheet|tags'), syn: 'labels' },
   ],
   // Notes's own rules (engines/notes/automations.js): one home each, here (the old Notes settings sheet listed them too)
   automations: IDS.map((id) => { const a = AUTOMATIONS[id], modes = a.mode === 'show' ? ['show', 'off'] : ['do', 'ask', 'off'];

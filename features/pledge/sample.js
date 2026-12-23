@@ -15,8 +15,14 @@ const LIST = [
 const LONG = { sg: 'Skip the sugar in every single thing I drink and eat after eight in the evening, even at parties', up: 'Be out of bed and by the window before seven, with the phone left charging in the other room' };
 export const SAMPLE = LIST;
 // seed(engine, store, today, {long, empty, many}) -> makes the pledges and the facts the linked ones read
-export async function seedSample({ engine, store }, today, { long = false, many = 0, empty = false } = {}) {
+export async function seedSample({ engine, store }, today, { long = false, many = 0, empty = false, extra = false } = {}) {
   if (empty) return;
+  // ?extra=1: a quit pledge that counts money and time back, and a timer pledge (rating gaps 4 and 5), both made up
+  if (extra) {
+    const s = addDays(today, -9), log = {}; for (let i = 1; i <= 4; i++) log[addDays(today, -i)] = 1;
+    await engine.add({ title: long ? 'No takeaway on weeknights, cooking at home with whatever is in the fridge instead' : 'No takeaway on weeknights', kind: 'own', quit: true, length: 30, start: s, misses: 2, slips: { [addDays(today, -7)]: 1 }, save: { money: 12.5, minutes: 40 }, prize: { name: 'A good knife' } });
+    await engine.add({ title: 'Practise guitar', kind: 'own', length: 21, start: addDays(today, -4), misses: 2, timer: { min: 15 }, log, prize: { name: 'New strings' } });
+  }
   for (const s of LIST) {
     const start = addDays(today, -s.t), days = s.days || [0, 1, 2, 3, 4, 5, 6], log = {};
     const idx = s.ticked === 'weekdays-but-17' ? upTo(20).filter((i) => i !== 17) : s.ticked;

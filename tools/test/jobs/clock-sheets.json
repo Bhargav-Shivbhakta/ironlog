@@ -22,7 +22,7 @@
   ]
  },
  {
-  "name": "Settings: snooze length 15 min",
+  "name": "Settings: snooze length 15 min (Clock, Clock settings, 15 min)",
   "taps": 3,
   "daily": false,
   "steps": [
@@ -30,13 +30,13 @@
     "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.sheet|clock\"]"
    },
    {
-    "click": ".sheet [data-act=\"ck.sheet|settings\"]"
+    "click": ".sheet [data-act=\"ck.settings\"]"
    },
    {
-    "click": ".sheet [data-act=\"ck.set.snz|15\"]"
+    "click": "[data-row=\"snooze\"] [role=radio]:text-is(\"15 min\")"
    },
    {
-    "expect": "15 min"
+    "expect": "[data-row=\"snooze\"] [role=radio][aria-checked=\"true\"]:text-is(\"15 min\")"
    }
   ]
  },

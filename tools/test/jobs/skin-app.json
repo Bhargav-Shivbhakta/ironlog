@@ -109,15 +109,12 @@
   ]
  },
  {
-  "name": "App 8 Settings: Skin settings from the menu, outside services one row away",
-  "taps": 2,
+  "name": "App 8 Settings: Skin settings from the header gear, outside services one row away",
+  "taps": 1,
   "daily": true,
   "steps": [
    {
-    "click": ".widget[data-type=\"skin\"] [data-act=\"k.pop|skin\"]"
-   },
-   {
-    "click": ".sk-menu [data-act=\"k.settings\"]"
+    "click": "[data-act=\"k.settings\"]:visible"
    },
    {
     "expect": "[data-row=\"connections\"]"
