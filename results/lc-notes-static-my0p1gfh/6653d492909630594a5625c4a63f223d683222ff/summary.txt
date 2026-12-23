@@ -1,0 +1,34 @@
+request: lc-notes-static-my0p1gfh by builder
+PASS 0s #1 node tools/test/launch/a1-parity.js notes
+PASS 1s #2 node tools/test/launch/a12-safe.js notes
+FAIL 0s #3 node --test --test-name-pattern='^notes:|bug: notes ' test/migration/release-migrate.test.js > /tmp/a13.log 2>&1; s=$?; cat /tmp/a13.log; grep -q '^# pass [1-9]' /tmp/a13.log && [ $s = 0 ]
+    not ok 1 - notes: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+    error: |-
+    not ok 2 - verify bites a converter bug: notes with a wrong note text FAILS
+    error: |-
+    not ok 3 - verify bites a converter bug: notes with a wrong note pin FAILS
+    error: |-
+    not ok 4 - verify bites a converter bug: notes with a wrong note source FAILS
+    error: |-
+    not ok 5 - verify bites a converter bug: notes with a wrong binned note brought back FAILS
+    error: |-
+    not ok 6 - verify bites a converter bug: notes with a wrong list title FAILS
+    error: |-
+    not ok 7 - verify bites a converter bug: notes with a wrong list due day FAILS
+    error: |-
+    not ok 8 - verify bites a converter bug: notes with a wrong list colour FAILS
+    error: |-
+    not ok 9 - verify bites a converter bug: notes with a wrong template items FAILS
+    error: |-
+    not ok 10 - verify bites a converter bug: notes with a wrong item tick FAILS
+    error: |-
+    not ok 11 - verify bites a converter bug: notes with a wrong sub-item parent FAILS
+    error: |-
+    not ok 12 - verify bites a converter bug: notes with a wrong item assignee FAILS
+    error: |-
+    not ok 13 - verify bites a converter bug: notes with a wrong item order FAILS
+    error: |-
+    not ok 14 - verify bites a converter bug: notes with a wrong item words FAILS
+    error: |-
+PASS 17s #4 node tools/test/launch/a14-unit.js notes
+PASS 0s #5 node tools/test/launch/a17-tokens.js notes --verbose
