@@ -1,0 +1,134 @@
+$ for p in site/landing/mix/index.html site/landing/c2/index.html; do node tools/test/ui-check.js $p --widths 390,1440 --no-toast --max 40 || true; done
+page 390 | overlap:WARN(5) text13:FAIL(61) targets:FAIL(4) scroll:PASS tabbar:n/a contrast:FAIL(8/153) js:PASS
+  warn overlap: clipped Deep work at 09:00 79>68
+  warn overlap: clipped Lunch at 12:30 51>21
+  warn overlap: clipped Gym at 15:00 47>33
+  warn overlap: clipped Dinner at 19:30 53>27
+  warn overlap: clipped Bins outTonightSWater the pl 331>326
+  FAIL text13: 11.9px "6:29"
+  FAIL text13: 10.4px "Tuesday 22 December"
+  FAIL text13: 11.1px "Your day"
+  FAIL text13: 10.2px "1 of 6 done"
+  FAIL text13: 8.1px "Today"
+  FAIL text13: 8.1px "Apps"
+  FAIL text13: 8.1px "Search"
+  FAIL text13: 8.1px "Profile"
+  FAIL text13: 12.4px "Alarm"
+  FAIL text13: 12.4px "Snooze 9 min"
+  FAIL text13: 12.4px "Stop"
+  FAIL text13: 11.9px "5:10"
+  FAIL text13: 9.1px "Tacos"
+  FAIL text13: 9.1px "Dal"
+  FAIL text13: 9.1px "Pasta bake"
+  FAIL text13: 9.1px "Stir-fry"
+  FAIL text13: 11.3px "On the list"
+  FAIL text13: 10.2px "items"
+  FAIL text13: 10.2px "10"
+  FAIL text13: 9.0px "Produce"
+  FAIL text13: 10.7px "Onions"
+  FAIL text13: 8.6px "2 meals"
+  FAIL text13: 9.7px "3"
+  FAIL text13: 10.7px "Limes"
+  FAIL text13: 10.7px "Spinach"
+  FAIL text13: 9.7px "1 bag"
+  FAIL text13: 10.7px "Bell peppers"
+  FAIL text13: 9.0px "Dairy and bakery"
+  FAIL text13: 10.7px "Oat milk"
+  FAIL text13: 8.6px "From Wren"
+  FAIL text13: 9.7px "1"
+  FAIL text13: 10.7px "Tortillas"
+  FAIL text13: 9.7px "1 pack"
+  FAIL text13: 10.7px "Cheddar"
+  FAIL text13: 9.7px "8 oz"
+  FAIL text13: 10.7px "Greek yoghurt"
+  FAIL text13: 9.7px "2 tubs"
+  FAIL text13: 9.0px "Meat and pantry"
+  FAIL text13: 10.7px "Chicken thighs"
+  FAIL text13: 9.7px "2 lb"
+  ... 21 more text13
+  FAIL targets: 68x34 Deep work at N:N
+  FAIL targets: 21x34 Lunch at N:N
+  FAIL targets: 33x34 Gym at N:N
+  FAIL targets: 27x34 Dinner at N:N
+  FAIL contrast: 1.15:1 68px "6:30"
+  FAIL contrast: 1.15:1 18px "am"
+  FAIL contrast: 1.15:1 34px "The alarm hands you the day."
+  FAIL contrast: 1.15:1 17px "Stop it, and Schedule is already"
+  FAIL contrast: 1.31:1 68px "10:30"
+  FAIL contrast: 1.31:1 18px "pm"
+  FAIL contrast: 1.04:1 34px "The day closes on one screen."
+  FAIL contrast: 1.03:1 17px "What got done, what moves to tom"
+page 1440 | overlap:WARN(6) text13:FAIL(78) targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(2/175) js:PASS
+  warn overlap: clipped Deep work at 09:00 91>91
+  warn overlap: clipped Lunch at 12:30 51>29
+  warn overlap: clipped Gym at 15:00 47>44
+  warn overlap: clipped Dinner at 19:30 53>37
+  warn overlap: clipped 5:10 Wrenna 5:10pm, Tue 22 D 763>763
+  warn overlap: clipped Bins outTonightSWater the pl 256>251
+  FAIL text13: 11.2px "Today"
+  FAIL text13: 11.2px "Apps"
+  FAIL text13: 11.2px "Search"
+  FAIL text13: 11.2px "Profile"
+  FAIL text13: 12.5px "Wrenna"
+  FAIL text13: 9.8px "pm, Tue 22 Dec"
+  FAIL text13: 9.5px "Plan"
+  FAIL text13: 11.0px "To-Do"
+  FAIL text13: 11.0px "Schedule"
+  FAIL text13: 11.0px "Calendar"
+  FAIL text13: 11.0px "Clock"
+  FAIL text13: 11.0px "Notes"
+  FAIL text13: 9.5px "Health"
+  FAIL text13: 11.0px "Training"
+  FAIL text13: 11.0px "Diet"
+  FAIL text13: 11.0px "Water"
+  FAIL text13: 11.0px "Skin"
+  FAIL text13: 11.0px "Pledge"
+  FAIL text13: 9.5px "Home"
+  FAIL text13: 11.0px "Grocery"
+  FAIL text13: 11.0px "Chores"
+  FAIL text13: 11.0px "Budget"
+  FAIL text13: 8.2px "S"
+  FAIL text13: 10.3px "Sam Okafor"
+  FAIL text13: 9.2px "Home with Alex"
+  FAIL text13: 10.5px "Shared with Alex"
+  FAIL text13: 11.9px "From this week’s meals"
+  FAIL text13: 10.7px "Cook"
+  FAIL text13: 9.6px "Tacos"
+  FAIL text13: 8.0px "Tuesday"
+  FAIL text13: 9.8px "5 items"
+  FAIL text13: 9.6px "Dal"
+  FAIL text13: 8.0px "Wednesday"
+  FAIL text13: 9.8px "3 items"
+  FAIL text13: 9.6px "Pasta bake"
+  FAIL text13: 8.0px "Thursday"
+  FAIL text13: 9.8px "2 items"
+  FAIL text13: 9.6px "Stir-fry"
+  FAIL text13: 8.0px "Friday"
+  FAIL text13: 10.7px "Skipped 4 you have"
+  ... 38 more text13
+  FAIL contrast: 1.10:1 53px "The day closes on one screen."
+  FAIL contrast: 1.11:1 20px "What got done, what moves to tom"
+RESULT: FAIL (5 failing checks, 2 warnings)
+page 390 | overlap:WARN(5) text13:PASS targets:FAIL(8) scroll:PASS tabbar:n/a contrast:PASS(229) js:PASS
+  warn overlap: clipped Deep work at 09:00 79>68
+  warn overlap: clipped Lunch at 12:30 51>21
+  warn overlap: clipped Gym at 15:00 47>33
+  warn overlap: clipped Dinner at 19:30 53>27
+  warn overlap: clipped Bins outTonightSWater the pl 331>326
+  FAIL targets: 68x34 Deep work at N:N
+  FAIL targets: 21x34 Lunch at N:N
+  FAIL targets: 33x34 Gym at N:N
+  FAIL targets: 27x34 Dinner at N:N
+  FAIL targets: 23x84 Lunch at N:N
+  FAIL targets: 36x84 Gym at N:N
+  FAIL targets: 29x84 Dinner at N:N
+  FAIL targets: 52x32 Alarm at N:N
+page 1440 | overlap:WARN(5) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(251) js:PASS
+  warn overlap: clipped Deep work at 09:00 91>91
+  warn overlap: clipped Lunch at 12:30 51>29
+  warn overlap: clipped Gym at 15:00 47>44
+  warn overlap: clipped Dinner at 19:30 53>37
+  warn overlap: clipped Bins outTonightSWater the pl 256>251
+RESULT: FAIL (1 failing checks, 2 warnings)
+
+

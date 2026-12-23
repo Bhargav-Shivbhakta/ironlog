@@ -1,0 +1,61 @@
+$ (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/sections-check.mjs --widths 390 && node tools/landing/config-check.mjs
+PASS 390 alone: c1-nav
+PASS 390 alone: c1-day-story
+PASS 390 alone: c1-day-story-3h
+PASS 390 alone: c1-apps-table
+PASS 390 alone: c1-pricing
+PASS 390 alone: c1-footer
+PASS 390 alone: c2-nav
+PASS 390 alone: c2-hero-playground
+PASS 390 alone: c2-tiles
+PASS 390 alone: c2-two-screens
+PASS 390 alone: c2-vault
+PASS 390 alone: c2-pricing
+PASS 390 alone: c2-footer
+PASS 390 alone: c3-nav
+PASS 390 alone: c3-nest-film
+PASS 390 alone: c3-scenes
+PASS 390 alone: c3-hey-wren
+PASS 390 alone: c3-share
+PASS 390 alone: c3-pricing
+PASS 390 alone: c3-footer
+PASS 390 alone: pricing
+PASS 390 alone: faq
+PASS 390 alone: signup
+PASS 390 alone: footer
+PASS 390 shuffled 1 (20 sections)
+PASS 390 shuffled 2 (20 sections)
+PASS 390 shuffled 3 (20 sections)
+PASS banner: an end date in the past hides it
+PASS banner: a future end date shows it, with its link
+PASS preview=1: the draft shows, nothing counted c3-nav c3-hey-wren faq footer
+PASS c3 waitlist: the join buttons go to the sign-up card ["#join","#join"]
+RESULT: PASS
+PASS offline: the built-in mix (10 sections)
+PASS offline: the sections started: c2-hero-playground c1-day-story-3h c2-two-screens c3-hey-wren c2-vault signup
+PASS offline: no JS errors 
+PASS one view counted, variant and event only: {"variant":"mix","event":"view"}
+PASS no config document: the default
+PASS variant c1: its sections
+PASS variant c1: every section with a script started, no errors 
+PASS variant c2: its sections
+PASS variant c2: every section with a script started, no errors 
+PASS variant c3: its sections
+PASS variant c3: every section with a script started, no errors 
+PASS custom: unknown section dropped, the rest in order: c3-nav c2-vault c1-apps-table faq signup footer
+PASS custom: no errors 
+PASS footer: the link to a section not on the page hides itself (Pricing)
+PASS copy as text: the headline shows the HTML as text, no element made, nothing ran
+PASS copy over the limit: the section keeps its own text
+PASS prices as text: <b>$6.99</b>
+PASS banner: shown, its text as text, the javascript: link dropped
+PASS waitlist: the email form instead of the create link
+PASS waitlist: every create button goes to the form [["Join the waitlist","#signup"],["Join us","#signup"],["Join the waitlist","#signup"]]
+PASS waitlist: a bad email is caught here, nothing sent
+PASS waitlist: the email posted once, a sign-up counted
+PASS A/B: only the pick is kept: [["wrenna.landing.ab.check-1","c2"]]
+PASS A/B: sticky across visits: c2,c2,c2
+PASS preview ?variant=c1: shown, not counted
+RESULT: PASS
+
+
