@@ -1,0 +1,387 @@
+request: settings-v2-s1-my04e45e by builder
+PASS 109s #1 all node tests
+PASS 2s #2 functions tests
+PASS 6s #3 release build + budget
+FAIL 44s #4 node tools/test/ui-check.js 'app/index.html#settings' --widths 390,1440 --larger --no-toast
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: Privacy and data (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: Privacy and data (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: Privacy and data (top)
+    FAIL contrast: 2.35:1 34px "Settings"
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL contrast: 1.87:1 34px "Settings"
+    FAIL contrast: 2.49:1 23px "Notifications"
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+FAIL 44s #5 node tools/test/ui-check.js 'app/index.html#settings?p=region' --widths 390,1440 --larger --no-toast
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: °C (top)
+    FAIL tabbar: °F, recommended (top)
+    FAIL tabbar: km/h (top)
+    FAIL tabbar: mph, recommended (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: Choose unit by unit (top)
+    FAIL tabbar: °C (top)
+    FAIL tabbar: °F, recommended (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: °C (top)
+    FAIL tabbar: °F, recommended (top)
+    FAIL tabbar: km/h (top)
+    FAIL tabbar: mph, recommended (top)
+    FAIL contrast: 2.14:1 16px "Settings"
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL contrast: 1.89:1 34px "Settings"
+    FAIL contrast: 2.46:1 23px "Language and region"
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+FAIL 44s #6 node tools/test/ui-check.js 'app/index.html#settings?p=app:diet' --widths 390,1440 --larger --no-toast
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: Reset to recommended (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: Reset to recommended (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: Reset to recommended (top)
+    FAIL contrast: 2.00:1 16px "Settings"
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL contrast: 1.89:1 34px "Settings"
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+FAIL 44s #7 node tools/test/ui-check.js 'app/index.html#settings?p=notifications' --widths 390,1440 --larger --no-toast
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: ScheduleOn (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: WaterOn (top)
+    FAIL tabbar: SkinOn (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: ScheduleOn (top)
+    FAIL contrast: 2.09:1 16px "Settings"
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL contrast: 1.84:1 34px "Settings"
+    FAIL contrast: 2.46:1 23px "Notifications"
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+FAIL 45s #8 node tools/test/ui-check.js 'app/index.html#settings?p=appearance' --widths 390,1440 --larger --no-toast
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: People colours (top)
+    FAIL tabbar: WallpaperPlain (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: People colours (top)
+    FAIL tabbar: WallpaperPlain (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: People colours (top)
+    FAIL tabbar: WallpaperPlain (top)
+    FAIL contrast: 2.12:1 16px "Settings"
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL contrast: 1.86:1 34px "Settings"
+    FAIL contrast: 2.46:1 23px "Appearance"
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+FAIL 44s #9 node tools/test/ui-check.js 'app/index.html#settings?p=privacy' --widths 390,1440 --larger --no-toast
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL contrast: 2.15:1 16px "Settings"
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL contrast: 1.87:1 34px "Settings"
+    FAIL contrast: 2.49:1 23px "Privacy and data"
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+FAIL 45s #10 node tools/test/ui-check.js 'app/index.html#settings?p=app:today' --widths 390,1440 --larger --no-toast
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: Reset to recommended (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: Reset to recommended (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: Reset to recommended (top)
+    FAIL contrast: 2.12:1 16px "Settings"
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL contrast: 1.87:1 34px "Settings"
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+FAIL 44s #11 node tools/test/ui-check.js 'app/index.html#settings?p=automations' --widths 390,1440 --larger --no-toast
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: Schedule11 rules (top)
+    FAIL tabbar: Calendar1 rule (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL contrast: 2.14:1 16px "Settings"
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL contrast: 1.87:1 34px "Settings"
+    FAIL contrast: 2.50:1 23px "Automations"
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+FAIL 46s #12 THEME=dark node tools/test/ui-check.js 'app/index.html#settings' --widths 390,1440 --larger --no-toast
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: Privacy and data (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: Privacy and data (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: Privacy and data (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+FAIL 46s #13 THEME=dark node tools/test/ui-check.js 'app/index.html#settings?p=region' --widths 390,1440 --larger --no-toast
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: °C (top)
+    FAIL tabbar: °F, recommended (top)
+    FAIL tabbar: km/h (top)
+    FAIL tabbar: mph, recommended (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: °C (top)
+    FAIL tabbar: °F, recommended (top)
+    FAIL tabbar: km/h (top)
+    FAIL tabbar: mph, recommended (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+FAIL 46s #14 THEME=dark node tools/test/ui-check.js 'app/index.html#settings?p=app:diet' --widths 390,1440 --larger --no-toast
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: Reset to recommended (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: Reset to recommended (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL tabbar: Reset to recommended (top)
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+FAIL 4s #15 node tools/test/ui-check.js 'app/index.html#settings?p=region' --widths 390,1440 --looks precision
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+    FAIL js: Incorrect locale information provided
+FAIL 94s #16 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings.json --page app/index.html --widths 390,1440
+    FAIL precision 390 | daily  0 taps | add a task from Today, then Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | add a shared task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | dark appearance | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | turn Switch person on | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | switch to the other person | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | back to me | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | JS errors: Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided
+    FAIL precision 1440 | daily  0 taps | add a task from Today, then Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | add a shared task | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | dark appearance | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | turn Switch person on | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | switch to the other person | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | back to me | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | JS errors: Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided
+FAIL 69s #17 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-round.json --page app/index.html --widths 390,1440
+    FAIL precision 390 | weekly 0 taps | open Insights | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | export my data | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | sign out everywhere | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | turn AI on | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | JS errors: Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided
+    FAIL precision 1440 | weekly 0 taps | open Insights | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | export my data | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | sign out everywhere | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | turn AI on | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | JS errors: Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided
+FAIL 53s #18 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-v2.json --page app/index.html --widths 390,1440
+    FAIL precision 390 | weekly 0 taps | find a setting with Search in Settings | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | open an app's settings from Settings › Apps | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | change the time format, then Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | JS errors: Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided
+    FAIL precision 1440 | weekly 0 taps | find a setting with Search in Settings | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | open an app's settings from Settings › Apps | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | change the time format, then Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | JS errors: Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided

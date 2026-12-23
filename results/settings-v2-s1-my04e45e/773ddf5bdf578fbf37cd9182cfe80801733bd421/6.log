@@ -1,0 +1,51 @@
+$ node tools/test/ui-check.js 'app/index.html#settings?p=app:diet' --widths 390,1440 --larger --no-toast
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) js:FAIL(2)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:FAIL(1) contrast:PASS(23) js:FAIL(2)
+  warn overlap: ellipsis Household · View only 184>174
+  FAIL tabbar: Reset to recommended (top)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) js:FAIL(2)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(66) js:FAIL(2)
+  warn overlap: clipped Wrenna12:44PMWed Dec 23Set y 1812>1440
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) js:FAIL(2)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:FAIL(1) contrast:PASS(23) js:FAIL(2)
+  warn overlap: ellipsis Household · View only 184>178
+  FAIL tabbar: Reset to recommended (top)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) js:FAIL(2)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(66) js:FAIL(2)
+  warn overlap: clipped Wrenna12:44PMWed Dec 23Set y 1812>1440
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) js:FAIL(2)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:FAIL(1) contrast:FAIL(1/23) js:FAIL(2)
+  warn overlap: ellipsis Household · View only 184>182
+  FAIL tabbar: Reset to recommended (top)
+  FAIL contrast: 2.00:1 16px "Settings"
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) js:FAIL(2)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(1/66) js:FAIL(2)
+  warn overlap: clipped Wrenna12:44PMWed Dec 23Set y 1812>1440
+  FAIL contrast: 1.89:1 34px "Settings"
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+RESULT: FAIL (17 failing checks, 6 warnings)
+
+

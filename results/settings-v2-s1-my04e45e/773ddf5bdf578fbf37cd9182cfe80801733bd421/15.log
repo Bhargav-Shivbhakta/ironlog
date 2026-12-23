@@ -1,0 +1,10 @@
+$ node tools/test/ui-check.js 'app/index.html#settings?p=region' --widths 390,1440 --looks precision
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) toast:n/a js:FAIL(2)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) toast:n/a js:FAIL(2)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+RESULT: FAIL (2 failing checks, 0 warnings)
+
+

@@ -1,0 +1,57 @@
+$ node tools/test/ui-check.js 'app/index.html#settings?p=region' --widths 390,1440 --larger --no-toast
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) js:FAIL(2)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:FAIL(4) contrast:PASS(23) js:FAIL(2)
+  FAIL tabbar: °C (top)
+  FAIL tabbar: °F, recommended (top)
+  FAIL tabbar: km/h (top)
+  FAIL tabbar: mph, recommended (top)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) js:FAIL(2)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) js:FAIL(2)
+  warn overlap: clipped Wrenna12:43PMWed Dec 23Set y 1812>1440
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) js:FAIL(2)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:FAIL(3) contrast:PASS(22) js:FAIL(2)
+  FAIL tabbar: Choose unit by unit (top)
+  FAIL tabbar: °C (top)
+  FAIL tabbar: °F, recommended (top)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) js:FAIL(2)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) js:FAIL(2)
+  warn overlap: clipped Wrenna12:43PMWed Dec 23Set y 1812>1440
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) js:FAIL(2)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:FAIL(4) contrast:FAIL(1/23) js:FAIL(2)
+  FAIL tabbar: °C (top)
+  FAIL tabbar: °F, recommended (top)
+  FAIL tabbar: km/h (top)
+  FAIL tabbar: mph, recommended (top)
+  FAIL contrast: 2.14:1 16px "Settings"
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) js:FAIL(2)
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(2/71) js:FAIL(2)
+  warn overlap: clipped Wrenna12:44PMWed Dec 23Set y 1812>1440
+  FAIL contrast: 1.89:1 34px "Settings"
+  FAIL contrast: 2.46:1 23px "Language and region"
+  FAIL js: Incorrect locale information provided
+  FAIL js: Incorrect locale information provided
+RESULT: FAIL (17 failing checks, 3 warnings)
+
+

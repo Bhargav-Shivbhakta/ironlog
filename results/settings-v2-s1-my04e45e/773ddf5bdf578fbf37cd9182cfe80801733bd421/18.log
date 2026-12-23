@@ -1,0 +1,12 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-v2.json --page app/index.html --widths 390,1440
+FAIL precision 390 | weekly 0 taps | find a setting with Search in Settings | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | open an app's settings from Settings › Apps | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | change the time format, then Undo | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | JS errors: Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided
+FAIL precision 1440 | weekly 0 taps | find a setting with Search in Settings | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | open an app's settings from Settings › Apps | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | change the time format, then Undo | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | JS errors: Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided
+today-settings-v2.json: 6 job runs, 0 passed, 6 failed; 3 jobs (0 daily, max -Infinity taps; 3 weekly, max 3 taps)
+
+

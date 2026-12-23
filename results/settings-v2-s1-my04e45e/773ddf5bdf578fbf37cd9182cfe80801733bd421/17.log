@@ -1,0 +1,14 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-round.json --page app/index.html --widths 390,1440
+FAIL precision 390 | weekly 0 taps | open Insights | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | export my data | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | sign out everywhere | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | turn AI on | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | JS errors: Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided
+FAIL precision 1440 | weekly 0 taps | open Insights | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | export my data | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | sign out everywhere | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | turn AI on | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | JS errors: Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided | Incorrect locale information provided
+today-settings-round.json: 8 job runs, 0 passed, 8 failed; 4 jobs (0 daily, max -Infinity taps; 4 weekly, max 3 taps)
+
+
