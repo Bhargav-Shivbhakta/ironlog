@@ -1,0 +1,12 @@
+$ node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:L' --looks precision,almanac,daylight --widths 1440 --larger
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(38) toast:n/a js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(38) toast:n/a js:PASS
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(38) toast:n/a js:PASS
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(38) toast:n/a js:PASS
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(38) toast:n/a js:PASS
+  warn overlap: clipped Today, 14 December3:00 PMTea 429>429
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(37) toast:n/a js:PASS
+  warn overlap: clipped Today, 14 December3:00 PMTea 429>429
+RESULT: PASS (2 warnings)
+
+
