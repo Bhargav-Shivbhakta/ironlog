@@ -1,7 +1,7 @@
 // The actions of the sheets: the task sheet (ts.*), the date sheet (dt.*), paste or say a list, lists and filters, deleted tasks, import and export,
 // sharing, insights and settings. A task that is being made (id "new") is edited in a draft; one that exists is saved field by field.
 import { dateOf, offOf } from './model.js';
-import { ruleFor } from '../../engines/todo/repeat.js';
+import { ruleFor, ruleFromDraft, draftFromRule, describe as repWords } from '../../engines/todo/repeat.js';
 import { preview as capPreview, previewFromAi, pastedEmail, fromEmail } from '../../engines/todo/capture.js';
 import { parseChips } from './views.js';
 import { insightCards } from './insights.js';
@@ -20,6 +20,7 @@ export function makeActs2(ctx) {
   const setPlace = async (place) => { await put({ place }, { place }); if (!isNew()) { await refresh(); ctx.placesSoon(); } };
   const toggle = (arr, x) => (arr.includes(x) ? arr.filter((y) => y !== x) : [...arr, x]);
   const row = () => (isNew() ? draft() : V().byId(sh().id));
+  const setRep = (ch) => { const t = row(), d = { ...(t.repRule ? draftFromRule(t.repRule) : { unit: 'week', every: 1, on: '', fromDone: false }), ...ch }; if (d.unit !== 'month') d.on = ''; const rule = ruleFromDraft(d); sh().repMore = true; return put({ rep: rule ? repWords(rule) : '', repRule: rule }, { repeat: rule }); };
   const A = {
     'td.ts.n.in': (_, i) => { if (isNew()) draft().n = i.value; }, 'td.ts.n.chg': (_, i) => { const v = i.value.trim(); if (!v) return ctx.redraw(); return put({ n: v }, { title: v }, { typed: true }); },
     'td.ts.time.in': (_, i) => { if (isNew()) draft().time = i.value; },
@@ -40,7 +41,12 @@ export function makeActs2(ctx) {
     'td.ts.dep.chg': async (_, s) => { if (!s.value) return; const r = await run(engine.link(sh().id, s.value), { silent: true }); if (!r) ctx.redraw(); },
     'td.ts.block': (label) => (isNew() ? put({ blocks: toggle(draft().blocks, label) }, {}) : run(engine.block(sh().id, { label, weekday: new Date(V().today + 'T00:00:00Z').getUTCDay() }), { silent: true })),
     'td.ts.pri': (v) => put({ pri: +v }, { priority: +v }), 'td.ts.est': (v) => put({ est: +v }, { est: +v || null }),
-    'td.ts.rep': (v) => { const rule = v === 'other' ? row().repRule : ruleFor(v); return put({ rep: v, repRule: rule }, { repeat: rule }); },
+    'td.ts.rep': (v) => { const s = sh(); if (v === 'other') { s.repMore = true; return row().repRule ? ctx.redraw() : setRep({ unit: 'month', every: 1 }); } s.repMore = false; const rule = ruleFor(v); return put({ rep: rule ? repWords(rule) : '', repRule: rule }, { repeat: rule }); },
+    // the "More" panel: each change rebuilds the rule from the panel's fields
+    'td.ts.repu': (v) => setRep({ unit: v, on: '' }),
+    'td.ts.repn.in': () => {}, 'td.ts.repn.chg': (_, i) => { const n = Math.floor(Number(i.value)); if (!(n >= 1 && n <= 99)) { toastErr('Type a number from 1 to 99'); return ctx.redraw(); } return setRep({ every: n }); },
+    'td.ts.repon': (v) => setRep({ on: v }),
+    'td.ts.repdone.chg': (_, i) => setRep({ fromDone: !!i.checked }),
     'td.ts.sugrep': async () => { const s = sh(); const r = await run(engine.makeRepeat(s.id, s.sugRepeat.rule)); s.sugRepeat = null; ctx.redraw(); return r; },
     'td.ts.list': (id) => put({ listId: id || null, list: id ? engine.listName(id) : '' }, { listId: id || null }),
     'td.ts.tag': (g) => put({ tags: toggle(row().tags, g) }, { tags: toggle(row().tags, g) }),
@@ -77,6 +83,10 @@ export function makeActs2(ctx) {
     'td.tpl.save': async (_, f) => { const n = f.querySelector('input'), l = f.querySelector('textarea'), r = await run(engine.addTemplate(n.value, l.value.split('\n')), { silent: true }); if (r) { n.value = ''; l.value = ''; } else toastErr('Give it a name and at least one task.'); return r; },
     'td.tpl.del': (id) => run(engine.deleteTemplate(id)),
     'td.tag.list': (g) => run(engine.listFromTag(g)),
+    // areas (gap 4): make one, put a list in it (or take it out), remove one; each shows Undo
+    'td.area.add': async (_, f) => { const i = f.querySelector('input'), v = i.value.trim(); if (!v) return; i.value = ''; const r = await run(engine.addArea(v)); if (!r) toastErr('There is already an area called ' + v + '.'); },
+    'td.area.list': (v) => { const [id, ...a] = v.split('|'), name = a.join('|'), l = engine.lists().find((x) => x.id === id); return run(engine.setListArea(id, l && (l.area || '').toLowerCase() === name.toLowerCase() ? null : name)); },
+    'td.area.del': (name) => { for (const k of Object.keys(UI.filter)) if (UI.filter[k].area === name) delete UI.filter[k]; return run(engine.removeArea(name)); },
     'td.list.rename': async (id) => { const n = window.prompt('New name for the list', engine.listName(id)); if (n && n.trim()) return run(engine.renameList(id, n.trim()), { silent: true }); },
     'td.list.del': async (id) => { for (const k of Object.keys(UI.filter)) if (UI.filter[k].list === id) delete UI.filter[k]; return run(engine.removeList(id)); },
     'td.filter.save': async (_, f) => { const i = f.querySelector('input'), v = i.value.trim(); if (!v) return; const c = sh().current || {}; return run(engine.saveFilter(v, { list: c.list, tag: c.tag }), { silent: true }); },
@@ -104,6 +114,7 @@ export function makeActs2(ctx) {
       await engine.setSettings(patch); if (k === 'remind' || k === 'pushOn') await syncReminders(); await refresh(); },
     'td.share.pause.chg': async (id, t) => { const r = await engine.setListShare(id, { sharePaused: t.checked }); if (r) ctx.say(r.msg, r.undo); await refresh(); },
     'td.restore.saved': async () => { const s = sh(); const r = await engine.restoreSaved(); await refresh(); s.msg = r ? r.msg : engine.lastWhy() || 'Nothing was restored.'; ctx.redraw(); },
+    'td.settings': () => { ctx.closeMenu?.(); ctx.closeSheet?.(); return import('../settings/go.js').then((g) => g.openSettings('todo')); },          // the "…" first row (Settings v2)
     'td.setv': async (a) => { const [k, v] = a.split('|'); await engine.setSettings({ [k]: v }); UI.view = {}; await refresh(); },
     'td.info': async (k) => { UI.info = UI.info || {}; UI.info[k] = !UI.info[k]; return refresh(); },
     'td.auto': async (a) => { const [id, m] = a.split('|'); await engine.setAutoMode(id, m); await refresh(); },

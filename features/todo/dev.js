@@ -4,7 +4,7 @@ import { createMemoryServer, createMemoryBackend } from '../../data/store/memory
 import { createTodo } from '../../engines/todo/index.js';
 import { addDays } from '../../engines/todo/dates.js';
 import { taskSource, portSource } from '../../engines/todo/sources.js';
-import { PEOPLE, LISTS, TASKS, TEMPLATES, UP, BLOCKS, longen, manyTasks } from './sample.js';
+import { PEOPLE, LISTS, AREAS, TASKS, TEMPLATES, UP, BLOCKS, longen, manyTasks } from './sample.js';
 
 export async function createDevTodo({ bus, today, nowMin, kv, long = false, many = false, empty = false, keys = null, offlineSource = null }) {
   const server = createMemoryServer({}), backend = createMemoryBackend({ server }); let n = 0;
@@ -16,6 +16,7 @@ export async function createDevTodo({ bus, today, nowMin, kv, long = false, many
     const day = (o) => (o == null ? null : addDays(today(), o)), made = {}, items = many ? manyTasks(120) : TASKS;
     for (const l of LISTS) await todo.addList(long ? longen(l, 1).slice(0, 38) : l);
     const lid = (name) => (todo.lists().find((l) => l.name.startsWith(long ? longen(name, 1).slice(0, 38) : name)) || {}).id || null;
+    for (const [name, area] of AREAS) await todo.setListArea(lid(name), long ? longen(area, 2).slice(0, 30) : area);     // areas above lists (gap 4)
     for (const [i, [title, off, x]] of items.entries()) {
       const r = await todo.addFull({ title: long ? longen(title, i) : title, due: day(off), dueTime: x.dueTime || null, listId: x.list ? lid(x.list) : null, tags: x.tags || [], priority: x.priority || 0, repeat: x.repeat || null, link: x.link || '', notes: x.notes || '',
         subtasks: (x.steps || []).map(([t, d], j) => ({ id: 'st' + j, title: t, done: d })), blockRefs: (x.blocks || []).map((label) => ({ label })), ...(x.done && off < 0 ? { done: true, completedOn: day(off) } : {}), ...(x.from ? { assignees: ['alex'], givenBy: x.from } : {}), ...(x.to ? { assignees: [x.to], givenBy: 'alex' } : {}) }, x.to || x.from ? { household: true } : {});

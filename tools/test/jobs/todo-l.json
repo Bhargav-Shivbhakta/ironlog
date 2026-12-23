@@ -283,6 +283,44 @@
   ]
  },
  {
+  "name": "L: make a task repeat on the last weekday of the month (task, More, Last weekday)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:not(.done) .tb"
+   },
+   {
+    "click": "css=:is(.sheet,.t-page) [data-act=\"td.ts.rep|other\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.t-page) [data-act=\"td.ts.repon|nth:-1:w\"]"
+   },
+   {
+    "expect": "css=:is(.sheet,.t-page) [data-act=\"td.ts.repon|nth:-1:w\"][aria-pressed=\"true\"]"
+   }
+  ]
+ },
+ {
+  "name": "L: add a task that repeats 10 days after it is done (type, Return)",
+  "taps": 0,
+  "daily": false,
+  "steps": [
+   {
+    "type": [
+     ".widget[data-type=\"todo\"] [data-in=\"td.add|L\"]",
+     "Change the filter every 10 days after done\n"
+    ]
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
   "name": "L: add a step in the task (task, type, Return)",
   "taps": 1,
   "daily": false,
@@ -352,6 +390,22 @@
    },
    {
     "expect": "Renew the parking permit"
+   }
+  ]
+ },
+ {
+  "name": "L: show one area, every list in it (filter, area)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.menu|filter|L\"]"
+   },
+   {
+    "click": ".menu [data-act^=\"td.filter|L|area:\"]"
+   },
+   {
+    "expect": ".fchip"
    }
   ]
  },
@@ -445,7 +499,7 @@
   ]
  },
  {
-  "name": "L: turn reminders on (More, Settings, switch)",
+  "name": "L: turn reminders on (More, To-Do settings, switch)",
   "taps": 3,
   "daily": false,
   "steps": [
@@ -453,18 +507,18 @@
     "click": ".widget[data-type=\"todo\"] [data-act=\"td.menu|tmore|L\"]"
    },
    {
-    "click": ".menu [data-act=\"td.sheet|settings\"]"
+    "click": ".menu [data-act=\"td.settings\"]"
    },
    {
-    "click": "css=:is(.sheet,.t-page) [data-chg=\"td.set|remind.on\"]"
+    "click": "[data-row=\"remind\"] input.toggle"
    },
    {
-    "expect": "Reminders show while the app is open"
+    "expect": "[data-row=\"remind\"] input.toggle:checked"
    }
   ]
  },
  {
-  "name": "L: set an automation to Ask me (More, Settings, Ask me)",
+  "name": "L: set To-Do’s own rule to Ask me (More, To-Do settings, Ask me)",
   "taps": 3,
   "daily": false,
   "steps": [
@@ -472,13 +526,13 @@
     "click": ".widget[data-type=\"todo\"] [data-act=\"td.menu|tmore|L\"]"
    },
    {
-    "click": ".menu [data-act=\"td.sheet|settings\"]"
+    "click": ".menu [data-act=\"td.settings\"]"
    },
    {
-    "click": "css=:is(.sheet,.t-page) [data-act=\"td.auto|AUT-010|ask\"]"
+    "click": "[data-row=\"rule-AUT-017\"] [role=radio]:text-is(\"Ask me\")"
    },
    {
-    "expect": "css=:is(.sheet,.t-page) [data-act=\"td.auto|AUT-010|ask\"][aria-checked=\"true\"]"
+    "expect": "[data-row=\"rule-AUT-017\"] [role=radio][aria-checked=\"true\"]:text-is(\"Ask me\")"
    }
   ]
  },

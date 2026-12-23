@@ -34,18 +34,20 @@ export const snippet = (text, q, n = 80) => {
   const t = String(text || ''), i = q ? t.toLowerCase().indexOf(String(q).toLowerCase()) : -1; if (i < 0 || t.length <= n) return t.slice(0, n);
   const a = Math.max(0, i - 20); return (a ? '…' : '') + t.slice(a, a + n);
 };
-// lines of a note with a bold flag (the widget's note preview): a line that is only bold text is a heading; list items start with a bullet or a number
+// lines of a note with a bold flag (the widget's note preview): a line that is only bold text is a heading; list items start with a bullet or a number.
+// A heading line also carries its level (`h`: 1-3); a checklist line (<ul class="chk">) starts with "[ ] " or "[x] " (gap 2, 2026-12-23).
 export function noteLines(html) {
-  const out = [], stack = []; let buf = '', bold = 0, boldChars = 0, plain = 0;
-  const flush = () => { const t = buf.replace(/\s+/g, ' ').trim(); if (t) out.push({ t, b: plain === 0 && boldChars > 0 }); buf = ''; boldChars = 0; plain = 0; };
-  const re = /<(\/?)(ul|ol|li|div|p|br|b|strong|h[1-6])\b[^>]*>|<[^>]+>|([^<]+)/gi; let m;
+  const out = [], stack = []; let buf = '', bold = 0, boldChars = 0, plain = 0, head = 0, lineHead = 0;
+  const flush = () => { const t = buf.replace(/\s+/g, ' ').trim(); if (t) { const l = { t, b: plain === 0 && boldChars > 0 }; if (lineHead) l.h = lineHead; out.push(l); } buf = ''; boldChars = 0; plain = 0; lineHead = head; };
+  const re = /<(\/?)(ul|ol|li|div|p|br|b|strong|h[1-6])\b([^>]*)>|<[^>]+>|([^<]+)/gi; let m;
   const src = String(html || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, '');
   while ((m = re.exec(src))) {
-    if (m[3] != null) { const tx = m[3].replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (x) => ENT[x]); if (tx.trim()) { if (bold) boldChars += tx.trim().length; else plain += tx.trim().length; } buf += tx; continue; }
+    if (m[4] != null) { const tx = m[4].replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (x) => ENT[x]); if (tx.trim()) { if (bold) boldChars += tx.trim().length; else plain += tx.trim().length; } buf += tx; continue; }
     if (!m[2]) continue; const close = m[1] === '/', tag = m[2].toLowerCase();
-    if (tag === 'ul' || tag === 'ol') { flush(); if (close) stack.pop(); else stack.push({ tag, n: 0 }); }
-    else if (tag === 'li') { flush(); if (!close) { const top = stack[stack.length - 1]; if (top) { top.n++; buf = top.tag === 'ol' ? top.n + '. ' : '• '; } plain += 1; } }
-    else if (tag === 'b' || tag === 'strong' || /^h\d$/.test(tag)) bold += close ? -1 : 1;
+    if (tag === 'ul' || tag === 'ol') { flush(); if (close) stack.pop(); else stack.push({ tag, n: 0, chk: tag === 'ul' && /class\s*=\s*["']?[^"'>]*\bchk\b/i.test(m[3] || '') }); }
+    else if (tag === 'li') { flush(); if (!close) { const top = stack[stack.length - 1]; if (top) { top.n++; buf = top.chk ? (/class\s*=\s*["']?[^"'>]*\bdone\b/i.test(m[3] || '') ? '[x] ' : '[ ] ') : top.tag === 'ol' ? top.n + '. ' : '• '; } plain += 1; } }
+    else if (/^h\d$/.test(tag)) { flush(); bold += close ? -1 : 1; head = close ? 0 : Math.min(3, +tag[1]); lineHead = head; }
+    else if (tag === 'b' || tag === 'strong') bold += close ? -1 : 1;
     else flush();
   }
   flush(); return out;

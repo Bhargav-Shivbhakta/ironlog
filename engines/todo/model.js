@@ -2,7 +2,7 @@
 // Fields: title, listId, assignees[uid], due, dueTime, startDate, deadline, repeat{freq,every}, priority 0-3, tags[], est (minutes), dependsOn[], subtasks[{id,title,done}],
 // blockRefs[{label, weekday?, blockId?, uid?}], link, notes, done, doneAt (ISO), completedOn (date), doneBy (uid), givenBy (uid), spawnedFrom, spawnedId, order, addedOn (date),
 // section, remindMinutes, from {app, ref} (made by another app), comments[], attachments[], focusMin.
-import { nextDue, repeatOf, fromLive as repeatFromLive, ruleFor } from './repeat.js';
+import { nextAfterDone, repeatOf, fromLive as repeatFromLive, ruleFor, firstOn } from './repeat.js';
 import { parse } from './parse.js';
 
 export const CAPS = { title: 200, notes: 4000, comments: 50, subtasks: 60, tags: 12, attachments: 5 };
@@ -49,7 +49,9 @@ export function migrationCheck(oldTasks, newTasks) {
 export function newTask(p, o = {}) {
   const today = o.today; let due = p.due || null;
   if (!due && !p.nodate && !p.start && o.defaultToday) due = today;
-  const rule = p.repeat && p.repeat !== 'none' ? repeatFromLive(p.repeat, p.freqDays) : null;
+  const rule = p.repRule ? repeatOf({ repeat: p.repRule }) : p.repeat && p.repeat !== 'none' ? repeatFromLive(p.repeat, p.freqDays) : null;
+  if (rule && p.repAfterDone) rule.fromDone = true;
+  if (!due && rule && (rule.nth != null || rule.freq === 'yearly') && today) due = firstOn(today, rule);
   const t = {
     title: str(p.title, CAPS.title), listId: p.listId || o.listId || null, assignees: p.who ? [p.who] : o.assignee ? [o.assignee] : [], due, dueTime: p.time || null, startDate: p.start || null,
     deadline: !!p.deadline, repeat: rule, priority: p.pri || 0, tags: (p.tags || []).slice(0, CAPS.tags), est: p.est || null, dependsOn: (p.deps || []).slice(), subtasks: [], blockRefs: [], link: '', notes: '',
@@ -63,7 +65,7 @@ export const fromText = (text, ctx, o) => newTask(parse(text, ctx), { today: ctx
 // ticking. Pure: returns what to write. t = the task record, who = uid, o = {today, nowIso, newId}
 export function completion(t, { who, today, nowIso, newId = newTaskId }) {
   const patch = { done: true, completedOn: today, doneBy: who || null, doneAt: nowIso };
-  const rule = repeatOf(t), nd = rule && t.due ? nextDue(t.due, rule) : null;
+  const rule = repeatOf(t), nd = rule && (t.due || rule.fromDone) ? nextAfterDone(t.due, rule, today) : null;
   if (!nd) return { patch, spawn: null };
   const id = newId(), { id: _i, spawnedId, spawnedFrom, doneAt, completedOn, doneBy, deleted, ...rest } = t;
   const spawn = { ...rest, done: false, due: nd, completedOn: null, doneAt: null, doneBy: null, spawnedFrom: t.id, subtasks: (t.subtasks || []).map((s) => ({ ...s, done: false })), comments: [], order: Date.now() };

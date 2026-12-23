@@ -46,7 +46,7 @@ export function makeActs(ctx) {
       if (splitDump(r.text).length > 1) return ctx.show('capture', { text: r.text, preview: ctx.previewOf(r.text) }); UI.draft[size] = r.text; await refresh(); },
     // filters and selection
     'td.filter': (a) => { const [s, spec] = [a.slice(0, a.indexOf('|')), a.slice(a.indexOf('|') + 1)]; ctx.closeMenu(); if (!spec) delete UI.filter[s]; else { const [k, v] = [spec.slice(0, spec.indexOf(':')), spec.slice(spec.indexOf(':') + 1)];
-      UI.filter[s] = k === 'list' ? { list: v } : k === 'tag' ? { tag: v } : { saved: v, name: (engine.smartLists().concat(engine.settings().filters || []).find((x) => x.id === v) || {}).name }; } return refresh(); },
+      UI.filter[s] = k === 'list' ? { list: v } : k === 'tag' ? { tag: v } : k === 'area' ? { area: v, name: v, lists: engine.lists().filter((l) => (l.area || '').toLowerCase() === v.toLowerCase()).map((l) => l.id) } : { saved: v, name: (engine.smartLists().concat(engine.settings().filters || []).find((x) => x.id === v) || {}).name }; } return refresh(); },
     'td.waiting': (s) => { UI.filter[s] = { q: { blocked: true }, name: 'Waiting on a task' }; return refresh(); },
     'td.filter.clear': (s) => { delete UI.filter[s]; return refresh(); },
     'td.select': (size) => { ctx.closeMenu(); if (size === 'T') { UI.tsel = []; return refresh(); } return ctx.show('select', { sel: [] }); },

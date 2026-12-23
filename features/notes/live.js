@@ -11,16 +11,19 @@ import { itemKeys, itemDrag } from './keys.js';
 import { SHEETS2 } from './sheets2.js';
 import { SHEETS3 } from './sheets3.js';
 import { SHEETS4 } from './sheets4.js';
+import { SHEETS5 } from './sheets5.js';
+import { makeActs4 } from './acts4.js';
 import { makeActs3 } from './acts3.js';
 import { notesMenuHTML } from './menus.js';
 import { makeActs } from './acts.js';
 import { makeActs2 } from './acts2.js';
 import { sanitize } from './dom.js';
+import { wireEditor, toggleChecklist } from './md-keys.js';
 import { typed } from '../../engines/notes/sums.js';
 import { pause } from './widget.js';
 
-const ALL = { note: noteSheet, all: allSheet, new: newSheet, task: taskSheet, ...SHEETS2, ...SHEETS3, ...SHEETS4 };
-const DETENT = { note: 'large', all: 'large', new: 'large', share: 'large', lock: 'large', settings: 'large', history: 'medium', io: 'medium', attach: 'large', more: 'medium', reset: 'medium', tags: 'medium', insights: 'medium', section: 'medium', task: 'large', help: 'large', draw: 'large', voice: 'medium', place: 'large', pic: 'medium', shared: 'large', from: 'medium', due: 'medium', look: 'medium', folders: 'large', links: 'medium', ai: 'medium', report: 'large' };
+const ALL = { note: noteSheet, all: allSheet, new: newSheet, task: taskSheet, ...SHEETS2, ...SHEETS3, ...SHEETS4, ...SHEETS5 };
+const DETENT = { smart: 'large', folderpick: 'medium', note: 'large', all: 'large', new: 'large', share: 'large', lock: 'large', settings: 'large', history: 'medium', io: 'medium', attach: 'large', more: 'medium', reset: 'medium', tags: 'medium', insights: 'medium', section: 'medium', task: 'large', help: 'large', draw: 'large', voice: 'medium', place: 'large', pic: 'medium', shared: 'large', from: 'medium', due: 'medium', look: 'medium', folders: 'large', links: 'medium', ai: 'medium', report: 'large' };
 export function makeLive(ctx) {
   const { engine } = ctx; let handle = null, S = null, menu = null, ed = null, P = null, PH = null;
   // the laptop page (laptop.js) sets ctx.lap: the open list or note is then a pane of that page, not a sheet; every other sheet stays a (side) sheet over it
@@ -128,6 +131,7 @@ export function makeLive(ctx) {
   const frame = () => new Promise((r) => requestAnimationFrame(() => pause().then(r)));
   function wire(el) {
     el.addEventListener('input', typed);     // "2+3=" gets its answer before the text is saved
+    wireEditor(el);                          // Markdown shortcuts and paste, checklist ticks (md-keys.js)
     for (const ev of ['input', 'change', 'submit']) el.addEventListener(ev, onForm);
     el.addEventListener('click', onFmt); el.addEventListener('keydown', (e) => itemKeys(ctx, e)); itemDrag(ctx, el);
     el.addEventListener('mousedown', (e) => { if (e.target.closest('[data-fmt]')) e.preventDefault(); });   // the text keeps the cursor (and the toolbar stays)
@@ -208,9 +212,9 @@ export function makeLive(ctx) {
     const key = e.type === 'input' ? t.dataset && t.dataset.in : t.dataset && (t.dataset.chg || t.dataset.in); if (!key) return; const i = key.indexOf('|'), base = i < 0 ? key : key.slice(0, i), fn = acts[base + (e.type === 'input' ? '.in' : '.chg')] || acts[base + '.in'];
     if (fn) await call(fn, i < 0 ? '' : key.slice(i + 1), t, e);
   }
-  function onFmt(e) { const b = e.target.closest('[data-fmt]'); if (!b) return; e.preventDefault(); const el = e.currentTarget.querySelector('.nt-ed'); if (el) { el.focus(); document.execCommand(b.dataset.fmt); el.dispatchEvent(new Event('input', { bubbles: true })); } }
+  function onFmt(e) { const b = e.target.closest('[data-fmt]'); if (!b) return; e.preventDefault(); const el = e.currentTarget.querySelector('.nt-ed'); if (el && b.dataset.fmt === 'checklist') { toggleChecklist(el); return; } if (el) { el.focus(); document.execCommand(b.dataset.fmt); el.dispatchEvent(new Event('input', { bubbles: true })); } }
   ctx.sheet = () => S || (lapOn() ? P : null); ctx.sheetEl = () => (handle ? handle.el : lapOn() && PH ? PH.el : null); ctx.redrawSheet = redrawSheet;
-  const acts = { ...makeActs(ctx), ...makeActs2(ctx), ...makeActs3(ctx) };
+  const acts = { ...makeActs(ctx), ...makeActs2(ctx), ...makeActs3(ctx), ...makeActs4(ctx) };
   return { say, show: ctx.show, acts, ctx, openMenu: ctx.openMenu, redrawSheet,
     click(t, e) { const a = t.dataset.act, i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
       if (k === 'nt.menu') { const [ty, ar] = v.split('|'); ctx.openMenu(ty, ar, t); return; } const f = acts[k]; if (!f) return; if (lapOn() && t.closest('#notes-menu-root') && k !== 'nt.person') ctx.closeMenu(); if (t.matches('input.toggle')) { setTimeout(() => call(f, v, t, e), 0); return; } call(f, v, t, e); },

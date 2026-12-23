@@ -145,8 +145,8 @@ async function job(name, fn, q = '') {
     await esc(p); await openList(p, /^Packing/); const lst = await T(p, S + ' .sheet');
     ok('H-lcolour', /Colour/.test(lst), 'checklist colour dots (Hub list card)', 'no Colour section on a checklist');
     ok('CHK-030', await p.locator(S + ' .nt-prog').count() > 0, 'progress bar / count on the list', '');
-    await esc(p); await clk(p, '.widget [data-act^="nt.menu|more"]'); await clk(p, '[data-act="nt.settings"]', 1000); const st = await T(p, S + ' .sheet');
-    for (const [id, re, lab] of [['WID-141', /Both/, 'Show: Both / Notes / Lists'], ['WID-142', /Newest|Oldest|Order/, 'Order: Newest / Edited / Oldest'], ['WID-143', /Pinned first/, 'Pinned first'], ['WID-144', /Text size/, 'Text size S/M/L'], ['WID-145', /Columns/, 'Columns'], ['WID-146', /Formatting toolbar|toolbar/i, 'Formatting toolbar: When editing / Always']]) ok(id, re.test(st), 'Settings: ' + lab, 'not in Notes settings');
+    await esc(p); await clk(p, '.widget [data-act^="nt.menu|more"]'); await clk(p, '[data-act="nt.settings"]', 1500); const st = await T(p, '.sv-dev');          // Settings › Notes (features/settings/dev-mount.js on this page)
+    for (const [id, re, lab] of [['WID-141', /Both/, 'Show: Both / Notes / Lists'], ['WID-142', /Newest|Oldest|Order/, 'Order: Newest / Edited / Oldest'], ['WID-143', /Pinned first/, 'Pinned first'], ['WID-144', /Note text size/, 'Note text size Small/Medium/Large'], ['WID-145', /Columns/, 'Columns'], ['WID-146', /Formatting toolbar|toolbar/i, 'Formatting toolbar: When editing / Always']]) ok(id, re.test(st), 'Settings: ' + lab, 'not in Notes settings');
     await esc(p); await clk(p, '.widget [data-act^="nt.task"]', 900); ok('H-taskdlg', /When|How important|Whose/.test(await T(p, S)), 'Make a task asks When / How important / Whose / Notes (Hub dialog)', 'makes the task at once, no choices');
     await esc(p); await clk(p, '.widget [data-act^="nt.menu|more"]'); await clk(p, '[data-act="nt.sheet|help"]'); ok('H-help', /Backspace/.test(await T(p, S + ' .sheet')), 'Help ("What do the tools do?")', 'no help'); void all;
   });
@@ -168,14 +168,15 @@ async function job(name, fn, q = '') {
     ok('PASTE', /Belt/.test(await p.evaluate(() => document.querySelector('.sheet .nt-items').textContent)), 'the sheet shows them');
   });
   await job('settings', async p => {
-    const open = async () => { await esc(p); await clk(p, '.widget [data-act^="nt.menu|more"]'); await clk(p, '[data-act="nt.settings"]', 900); };
+    const open = async () => { await esc(p); await clk(p, '.widget [data-act^="nt.menu|more"]'); await clk(p, '[data-act="nt.settings"]', 1500); };          // Settings › Notes
+    const opt = (row, label) => `.sv-dev [data-row="${row}"] [role=radio]:text-is("${label}")`;
     const chips = () => p.evaluate(() => [...document.querySelectorAll('.widget [data-act^="nt.chip"]')].map(e => e.innerText.trim()));
-    await open(); await clk(p, S + ' [data-act="nt.set|show|notes"]'); ok('WID-141', JSON.stringify(await chips()) === '["Ideas"]', 'Show: Notes leaves only notes on the widget', await chips()); await clk(p, S + ' [data-act="nt.set|show|all"]');
-    await clk(p, S + ' input[data-act="nt.pinfirst"]'); await clk(p, S + ' [data-act="nt.set|sort|old"]'); const o = await chips(); ok('WID-142', o[0] === 'Packing' && o[o.length - 1] === 'Shopping', 'Order: Oldest', o); await clk(p, S + ' [data-act="nt.set|sort|new"]'); const nw = await chips(); ok('WID-143', nw[0] === 'Shopping', 'Pinned first off: Newest leads, not the pinned list', nw);
+    await open(); await clk(p, opt('show', 'Notes')); ok('WID-141', JSON.stringify(await chips()) === '["Ideas"]', 'Show: Notes leaves only notes on the widget', await chips()); await clk(p, opt('show', 'Both'));
+    await clk(p, '.sv-dev [data-row="pin"] input.toggle'); await clk(p, opt('sort', 'Oldest')); const o = await chips(); ok('WID-142', o[0] === 'Packing' && o[o.length - 1] === 'Shopping', 'Order: Oldest', o); await clk(p, opt('sort', 'Newest')); const nw = await chips(); ok('WID-143', nw[0] === 'Shopping', 'Pinned first off: Newest leads, not the pinned list', nw);
     const size = () => p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.widget[data-type="notes"] :is(.wl .tt, .nw-note .ln)')).fontSize));
-    await clk(p, S + ' [data-act="nt.set|sort|edit"]'); await clk(p, S + ' [data-act="nt.set|textSize|s"]'); const s = await size(); await clk(p, S + ' [data-act="nt.set|textSize|l"]'); const l = await size(); ok('WID-144', s >= 13 && l > s, 'Text size S < L, never under 13', s + ' ' + l);
-    await clk(p, S + ' [data-act="nt.set|cols|2"]'); ok('WID-145', await p.evaluate(() => document.documentElement.dataset.ntCols) === '2', 'Columns saved');
-    await clk(p, S + ' [data-act="nt.set|bar|edit"]'); await esc(p); await openList(p, /^Ideas/); const vis = () => p.locator(S + ' [data-fmt="bold"]').isVisible(); ok('WID-146', !(await vis()), 'toolbar hidden until writing'); await clk(p, S + ' .nt-ed'); ok('WID-146', await vis(), 'toolbar shows when writing');
+    await clk(p, opt('sort', 'Edited')); await clk(p, opt('text', 'Small')); const s = await size(); await clk(p, opt('text', 'Large')); const l = await size(); ok('WID-144', s >= 13 && l > s, 'Text size S < L, never under 13', s + ' ' + l);
+    await clk(p, opt('cols', '2')); ok('WID-145', await p.evaluate(() => document.documentElement.dataset.ntCols) === '2', 'Columns saved');
+    await clk(p, opt('bar', 'When editing')); await esc(p); await openList(p, /^Ideas/); const vis = () => p.locator(S + ' [data-fmt="bold"]').isVisible(); ok('WID-146', !(await vis()), 'toolbar hidden until writing'); await clk(p, S + ' .nt-ed'); ok('WID-146', await vis(), 'toolbar shows when writing');
   });
   await job('task', async p => {
     await clk(p, '.widget [data-act^="nt.task"]'); const t = await T(p, S + ' .sheet'); ok('H-taskdlg', /When/.test(t) && /How important/.test(t) && /Whose/.test(t) && /Notes/.test(t), 'asks When, How important, Whose, Notes', t.slice(0, 200));
@@ -189,14 +190,14 @@ async function job(name, fn, q = '') {
   });
   await job('person', async p => {
     ok('CHK-001', await p.locator('.widget .nw-person').count() === 0, 'Switch person is off by default');
-    await clk(p, '.widget [data-act^="nt.menu|more"]'); await clk(p, '[data-act="nt.settings"]', 900); await clk(p, S + ' input[data-act="nt.switchperson"]'); await esc(p);
+    await clk(p, '.widget [data-act^="nt.menu|more"]'); await clk(p, '[data-act="nt.settings"]', 1500); await clk(p, '.sv-dev [data-row="switch-person"] input.toggle'); await esc(p);
     ok('CHK-001', await p.locator('.widget .nw-person').count() === 1, 'the household turns it on in Settings');
     await clk(p, '.widget .nw-person'); await clk(p, '[data-act="nt.person|sam"]', 1200); const c = await T(p, '.widget'); ok('CHK-001', /errands/.test(c) && !/Gift ideas/.test(c), 'Sam: their lists and the shared ones, not my private ones', c.slice(0, 200));
     await p.locator('.widget [data-act^="nt.chip"]', { hasText: 'errands' }).click(); await p.waitForTimeout(800); ok('CHK-001', await p.locator('.widget .tick:disabled').count() === 2, 'view only without edit access');
     await clk(p, '.widget .nw-person'); await clk(p, '[data-act="nt.person|alex"]', 1200); ok('CHK-001', /Gift ideas/.test(await T(p, '.widget')), 'back to my own');
   });
   await job('person-edit', async p => {
-    await clk(p, '.widget [data-act^="nt.menu|more"]'); await clk(p, '[data-act="nt.settings"]', 900); await clk(p, S + ' input[data-act="nt.switchperson"]'); await esc(p); await clk(p, '.widget .nw-person'); await clk(p, '[data-act="nt.person|sam"]', 1200);
+    await clk(p, '.widget [data-act^="nt.menu|more"]'); await clk(p, '[data-act="nt.settings"]', 1500); await clk(p, '.sv-dev [data-row="switch-person"] input.toggle'); await esc(p); await clk(p, '.widget .nw-person'); await clk(p, '[data-act="nt.person|sam"]', 1200);
     await p.locator('.widget [data-act^="nt.chip"]', { hasText: 'errands' }).click(); await p.waitForTimeout(800); await clk(p, '.widget .tick'); ok('CHK-001', /Ticked/.test(await toast(p)), 'with edit access a tick is saved', await toast(p)); await clk(p, '.toast [data-act="undo"]'); ok('CHK-001', await p.locator('.widget .tick[aria-pressed="true"]').count() === 0, 'and Undo takes it back');
   }, '&partneredit=1');
   console.log('JS errors:', errs.length, JSON.stringify(errs.slice(0, 5)));

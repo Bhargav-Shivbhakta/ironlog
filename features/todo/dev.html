@@ -32,6 +32,7 @@ if (q.get('theme') === 'dark') { document.documentElement.dataset.theme = 'dark'
 const bus = createBus({ strict: false }), registry = createRegistry(), kv = memoryKv();
 const keys = q.get('keys') === '1' ? { ai: true, voice: true, maps: true, storage: true, emailin: true, push: true } : null;
 const d = await registerTodo({ registry, bus, today: () => day, nowMin: () => now, kv, dev: { long: q.get('long') === '1', many: q.get('many') === '1', empty: q.get('empty') === '1', keys, offlineSource: q.get('offline') } });
+import('../settings/dev-mount.js').then((m) => m.mountDevSettings({ app: 'todo', engine: d.engine, partner: 'Sam' }));          // Settings › To-Do on this page (no shell here)
 window.__todo = d;
 mountGrid(document.getElementById('app-root'), { layout: [{ id: type + '-1', type, size }], registry });
 </script>

@@ -1,6 +1,7 @@
 // Made-up data for the dev page and the tests (design/widgets/todo.html's sample day, Monday 14 December). No real names, emails or amounts.
 export const PEOPLE = [{ id: 'alex', name: 'Alex' }, { id: 'sam', name: 'Sam' }];
 export const LISTS = ['Home', 'Errands', 'Work', 'Travel'];
+export const AREAS = [['Home', 'Home'], ['Errands', 'Home'], ['Work', 'Work']];     // made-up areas above the lists
 export const BLOCKS = ['Breakfast', 'Deep work', 'Lunch with Sam', 'Team call', 'Gym, legs'];
 // [title, day offset|null, extra]
 export const TASKS = [

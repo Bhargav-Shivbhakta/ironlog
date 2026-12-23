@@ -37,6 +37,7 @@ export function installNotes(deps) {
     fit(); if (ctx.places) ctx.places.sync(); if (o.sheet === false && ctx.lap) ctx.lap.chrome(v); if (o.sheet !== false && L) { await pause(); L.redrawSheet(v); }
   }
   ctx.refresh = refresh; ctx.softRefresh = () => refresh({ sheet: false });
+  if (typeof addEventListener === 'function') addEventListener('hub:settings', (e) => { if (e.detail === 'notes' && ready) refresh({ sheet: false }).catch(() => {}); });          // a row changed in Settings › Notes
   document.addEventListener('click', (e) => { const t = e.target.closest('[data-act^="nt."]'); if (!t || t.closest('[data-own="shell"]')) return; e.stopPropagation(); if (t.tagName === 'A') e.preventDefault(); const go = () => live().then((l) => l.click(t, e));
     if (!t.matches('.tick') || t.disabled) return go(); const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on); const row = t.closest('.nt-it,.nw-it'); if (row) row.classList.toggle('done', on); requestAnimationFrame(() => setTimeout(go, 0)); }, true);
   // suggestions for the widget's add box (the browser's own list under the field), filled as the person types

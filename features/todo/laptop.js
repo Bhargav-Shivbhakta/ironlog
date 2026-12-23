@@ -155,7 +155,8 @@ export function createLaptop(ctx) {
       const side = (attr, lead, name, small, n) => `<button type="button" class="srow" ${attr}>${lead}<span class="tx"><b>${name}</b>${small ? `<span>${small}</span>` : ''}</span><span class="amt">${n == null ? '' : n}</span></button>`;
       const smart = [...V.engine.smartLists().filter((x) => x.n), ...(V.engine.settings().filters || []).map((x) => ({ ...x, n: V.engine.runFilter(V.engine.filterOf({ saved: x.id })).length }))];
       const tags = V.tags.map((g) => ({ g, n: open.filter((t) => t.tags.includes(g)).length })).filter((x) => x.n);
-      const aside = `<div class="stack"><div>${hh('Lists', btn('data-act="td.sheet|filters" aria-label="New list"', 'New list', 'lb-ghost lb-sm lb-flush', 'plus'))}${lists.map((l) => side(`data-act="td.filter|P|${f.list === l.id ? '' : 'list:' + esc(l.id)}" aria-pressed="${f.list === l.id}"`, dot(color(V, l.id)), esc(l.name), l.circleId && V.partner ? 'Shared with ' + esc(V.partnerName) : '', counts[l.id] || 0)).join('') || '<p class="lead">No lists yet</p>'}</div>`
+      const areas = V.engine.areas(), areaRows = areas.length ? `<div>${hh('Areas')}${areas.map((a) => side(`data-act="td.filter|P|${f.area === a.name ? '' : 'area:' + esc(a.name)}" aria-pressed="${f.area === a.name}"`, `<span class="ci">${ic('layers')}</span>`, esc(a.name), a.lists.length + (a.lists.length === 1 ? ' list' : ' lists'), a.open)).join('')}</div>` : '';
+      const aside = `<div class="stack">${areaRows}<div>${hh('Lists', btn('data-act="td.sheet|filters" aria-label="New list"', 'New list', 'lb-ghost lb-sm lb-flush', 'plus'))}${lists.map((l) => side(`data-act="td.filter|P|${f.list === l.id ? '' : 'list:' + esc(l.id)}" aria-pressed="${f.list === l.id}"`, dot(color(V, l.id)), esc(l.name), l.circleId && V.partner ? 'Shared with ' + esc(V.partnerName) : '', counts[l.id] || 0)).join('') || '<p class="lead">No lists yet</p>'}</div>`
         + `<div>${hh('Smart lists')}${smart.map((s) => side(`data-act="td.filter|P|${f.saved === s.id ? '' : 'saved:' + esc(s.id)}" aria-pressed="${f.saved === s.id}"`, `<span class="ci">${ic('list-filter')}</span>`, esc(s.name), '', s.n)).join('')}${tags.map((x) => side(`data-act="td.filter|P|${f.tag === x.g ? '' : 'tag:' + esc(x.g)}" aria-pressed="${f.tag === x.g}"`, `<span class="ci">${ic('list-filter')}</span>`, 'Tagged @' + esc(x.g), '', x.n)).join('')}</div></div>`;
       const chip = fil() ? `<div class="fline">Showing <button type="button" class="chip on" data-act="td.filter.clear|P" aria-label="Show all tasks again">${esc(fil().list ? V.engine.listName(fil().list) : fil().tag ? '@' + fil().tag : fil().name)}${ic('x')}</button></div>` : '';
       return cols(V, chip + (main || '<p class="lead pad">Nothing open</p>'), aside);
@@ -225,7 +226,7 @@ export function createLaptop(ctx) {
   // Escape closes the open task (menus and sheets take Escape first); Ctrl or Cmd with a comma opens the settings
   function keys(e) {
     if (!el) return; const busy = document.documentElement.dataset.sheet || document.querySelector('#todo-menu-root .menu,.t-page');
-    if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); if (!busy) ctx.loadUi().then(() => ctx.show('settings')); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); e.stopPropagation(); import('../settings/go.js').then((g) => g.openSettings('todo')); return; }          // Ctrl+, : To-Do settings (Settings v2), not a second settings screen
     if (e.key === 'Escape' && st.open && !busy) { e.preventDefault(); click({ target: el.querySelector('[data-lap="close"]') }); }
   }
   async function mount() {

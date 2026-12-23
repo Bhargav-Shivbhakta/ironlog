@@ -311,6 +311,54 @@
   ]
  },
  {
+  "name": "L: write a heading and a checklist line by typing (note chip, open it, type)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .chip:has-text(\"Ideas\"):not(:has-text(\"Gift\"))"
+   },
+   {
+    "click": ".widget[data-type=\"notes\"] .nw-note"
+   },
+   {
+    "type": [
+     ".sheet .nt-ed",
+     "## Plan\n[ ] call the bank"
+    ]
+   },
+   {
+    "expect": ".sheet .nt-ed h2"
+   },
+   {
+    "expect": ".sheet .nt-ed ul.chk"
+   }
+  ]
+ },
+ {
+  "name": "L: make a line a checklist (note chip, open it, Checklist)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .chip:has-text(\"Ideas\"):not(:has-text(\"Gift\"))"
+   },
+   {
+    "click": ".widget[data-type=\"notes\"] .nw-note"
+   },
+   {
+    "click": ".sheet .nt-ed",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-fmt=\"checklist\"]"
+   },
+   {
+    "expect": ".sheet .nt-ed ul.chk"
+   }
+  ]
+ },
+ {
   "name": "L: archive a list (item, Archive)",
   "taps": 2,
   "daily": false,
@@ -472,6 +520,98 @@
   ]
  },
  {
+  "name": "L: make a folder (more, Folders, type a name, Add)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] [data-act=\"nt.menu|more|L\"]"
+   },
+   {
+    "click": ".menu [data-act=\"nt.sheet|folders\"]"
+   },
+   {
+    "type": [
+     ".sheet [aria-label=\"Name a new folder\"]",
+     "Home"
+    ]
+   },
+   {
+    "click": ".sheet [data-form=\"nt.fold.new|\"] button[type=submit]"
+   },
+   {
+    "expect": ".toast:has-text(\"Made the folder Home\")"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "L: file a note in a new folder (note chip, open it, More, Move to a folder, type a name, Move)",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] .chip:has-text(\"Ideas\"):not(:has-text(\"Gift\"))"
+   },
+   {
+    "click": ".widget[data-type=\"notes\"] .nw-note"
+   },
+   {
+    "click": ".sheet [data-act^=\"nt.sheet|more|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"nt.sheet|folderpick|\"]"
+   },
+   {
+    "type": [
+     ".sheet [data-form^=\"nt.fold.newmove|\"] input",
+     "Home"
+    ]
+   },
+   {
+    "click": ".sheet [data-form^=\"nt.fold.newmove|\"] button[type=submit]"
+   },
+   {
+    "expect": ".toast:has-text(\"to Home\")"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "L: make a smart folder (more, Folders, New smart folder, name, switch, Save)",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] [data-act=\"nt.menu|more|L\"]"
+   },
+   {
+    "click": ".menu [data-act=\"nt.sheet|folders\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"nt.sheet|smart\"]"
+   },
+   {
+    "type": [
+     ".sheet [aria-label=\"Name of the smart folder\"]",
+     "Left to buy"
+    ]
+   },
+   {
+    "click": ".sheet [data-chg=\"nt.smart.f|left\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"nt.smart.save\"]"
+   },
+   {
+    "expect": ".toast:has-text(\"Made the smart folder\")"
+   }
+  ],
+  "once": true
+ },
+ {
   "name": "L: open the lock sheet (more, Locked notes)",
   "taps": 2,
   "daily": false,
@@ -488,7 +628,7 @@
   ]
  },
  {
-  "name": "L: open settings and automations (more, Notes settings)",
+  "name": "L: open Notes settings and its rules (more, Notes settings)",
   "taps": 2,
   "daily": false,
   "steps": [
@@ -499,7 +639,7 @@
     "click": ".menu [data-act=\"nt.settings\"]"
    },
    {
-    "expect": "Automations"
+    "expect": "[data-row=\"rule-AUT-016\"]"
    }
   ]
  }

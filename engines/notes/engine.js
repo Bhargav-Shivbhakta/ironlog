@@ -16,6 +16,7 @@ import { createLock } from './engine-lock.js';
 import { createAuto } from './engine-auto.js';
 import { createExtras } from './engine-extras.js';
 import { SEC } from './lazies.js';
+import { createFolders } from './engine-folders.js';
 
 const same = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
 // deps: {store, bus, today, nowMin?, nowMs?, me, people?: () => [{id,name}], partnerId?, hasHousehold?, ports?, call?, circles?, tz?, ids?, iter?, enabled?: {ai,storage,voice,push}, device?: {resize, listen}}
@@ -122,7 +123,7 @@ export function createNotes(deps) {
   c.touchHead = async () => {}; Object.assign(c, { put, putMany, addMany, delMany, undelMany, replay, change, why, take, reindex, rebuildSearch, mine, load, watch, tryQ, cutoff, reindexIf });
   c.settingsSave = async (fields) => { Object.assign(S.settings, fields); await store.create('settings', io.clean(S.settings), { id: 'notes' }); return S.settings; };
 
-  const parts = [createItems, createLife, createShare, createLock, createAuto, createExtras, createReads, createMore];
+  const parts = [createItems, createLife, createShare, createLock, createAuto, createExtras, createReads, createMore, createFolders];
   const api = { load, watch, state: mine, settings: () => mine().settings, lastWhy: () => S.why, head, itemsOf, search: idx, taskDocs: (tasks) => { for (const t of tasks) idx.add(taskDoc(t)); } };
   for (const f of parts) Object.assign(api, f(c, api));
   return api;

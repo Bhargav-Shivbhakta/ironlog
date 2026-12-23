@@ -56,7 +56,7 @@ export function createPushClient({ call, enabled = () => true, opts = {} } = {})
 }
 // ---- AI: break a task down, split a spoken or pasted dump, read an odd date or repeat. Always shown for review; names are not sent ----
 // The server answers {rules: [{freq: daily|weekly|monthly|yearly, interval, byDay?: ['mo'..'su'], dayOfMonth?, until?}]} (functions/ai/tasks.js 'schedule.parseRepeat'); the first rule is used.
-// The older flat shape {freq, every, weekday?} is still read. Returns {freq, every, weekday?, until?} for the engine, or null when it does not fit one of our five.
+// The older flat shape {freq, every, weekday?} is still read. Returns {freq, every, weekday?, nth?, workday?, until?} for the engine, or null when it does not fit our rules. Monthly may carry `nth` (1-4, -1) or `setPos` with one byDay (or Mon-Fri for "weekday").
 const DAYIDX = { su: 0, mo: 1, tu: 2, we: 3, th: 4, fr: 5, sa: 6 };
 export function ruleFromAnswer(data) {
   const d = data && Array.isArray(data.rules) ? data.rules[0] : data; if (!d || typeof d !== 'object') return null;
@@ -70,8 +70,10 @@ export function ruleFromAnswer(data) {
     if (set.size > 1) return null;                                    // "Tuesday and Thursday" is two repeats; the person picks one (the sheet says so)
     const w = d.weekday >= 0 && d.weekday <= 6 ? d.weekday : by.length ? DAYIDX[by[0]] : undefined; return { freq: 'weekly', every, ...(w != null ? { weekday: w } : {}), ...until };
   }
-  if (d.freq === 'monthly') return { freq: 'monthly', every, ...until };
-  if (d.freq === 'yearly') return every * 12 <= 366 ? { freq: 'monthly', every: every * 12, ...until } : null;
+  if (d.freq === 'monthly') { const nth = Number(d.nth != null ? d.nth : d.setPos); if ((nth === -1 || (nth >= 1 && nth <= 4)) && by.length === 1) return { freq: 'monthly', every, nth, weekday: DAYIDX[by[0]], ...until };
+    if ((nth === -1 || (nth >= 1 && nth <= 4)) && by.length === 5 && ['mo', 'tu', 'we', 'th', 'fr'].every((x) => by.includes(x))) return { freq: 'monthly', every, nth, workday: true, ...until };
+    return { freq: 'monthly', every, ...until }; }
+  if (d.freq === 'yearly') return every <= 99 ? { freq: 'yearly', every, ...until } : null;
   return null;
 }
 export function createAiClient({ call, enabled = () => true, opts = {} } = {}) {

@@ -8,7 +8,7 @@ const chipText = (s) => String(s).replace(/\b(\d{1,2}):(\d{2}) ([AP])M\b/g, (_, 
 
 const R = (V, list) => list.map((t) => V.row.get(t.id)).filter(Boolean);
 const fOf = (V, size) => V.ui.filter[size] || null;
-const eng = (f) => (f ? (f.list ? { list: f.list } : { tag: f.tag }) : null);
+const eng = (f) => (f ? (f.list ? { list: f.list } : f.lists ? { lists: f.lists } : { tag: f.tag }) : null);
 export const focusLeft = (V) => { const ms = V.engine.focusLeft(), s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); };
 
 function subline(V, t, view, first, short) {

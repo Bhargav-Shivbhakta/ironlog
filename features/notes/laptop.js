@@ -11,7 +11,7 @@ import { STARTERS, describeStarter } from '../../engines/notes/starters.js';
 import { REMIND } from '../../engines/notes/config.js';
 import { htmlToText } from '../../engines/notes/text.js';
 
-const TABS = [['all', 'All'], ['lists', 'Checklists'], ['notes', 'Notes'], '|', ['templates', 'Templates'], '|', ['archive', 'Archive'], ['deleted', 'Recently deleted']];
+const TABS = [['all', 'All'], ['lists', 'Checklists'], ['notes', 'Notes'], '|', ['templates', 'Templates'], '|', ['archive', 'Archive'], ['deleted', 'Recently deleted'], '|', ['settings', ic('settings') + '<span class="sr-only">Settings</span>']];     // the gear: Notes settings (Settings v2)
 const PANES = ['all', 'lists', 'notes'];
 const act = (a, label, icon, cls = '', extra = '') => `<button type="button" class="${cls}" data-act="nt.${a}"${extra}>${icon ? ic(icon, 'icon--s') : ''}${label}</button>`;
 const ib = (a, icon, label, extra = '') => `<button type="button" class="icon-btn" data-act="nt.${a}" aria-label="${esc(label)}" title="${esc(label)}"${extra}>${ic(icon)}</button>`;
@@ -105,11 +105,12 @@ export function createLaptop(ctx, live) {
         + `<div class="nfoot"><span class="lab">Ticked items</span>${seg('Ticked items', [['keep', 'Stay'], ['sink', 'Sink'], ['hide', 'Hide']], L.hide || 'sink', 'hide|' + L.id)}<span class="sp"></span>${btn('untick|' + L.id, 'Untick all', 'btn--neutral', '', c.ticked ? '' : ' disabled')}${btn('clear|' + L.id, 'Clear ticked', 'btn--neutral', '', c.ticked ? '' : ' disabled')}</div>`;
       return { b: h, rows: rowKeys(v, L, S) };
     }
-    const fmt = [['bold', 'Bold', 'bold'], ['italic', 'Italic', 'italic'], ['underline', 'Underline', 'underline'], ['|'], ['insertUnorderedList', 'Bulleted list', 'list'], ['insertOrderedList', 'Numbered list', 'list-ordered']];
+    const fmt = [['bold', 'Bold', 'bold'], ['italic', 'Italic', 'italic'], ['underline', 'Underline', 'underline'], ['|'], ['insertUnorderedList', 'Bulleted list', 'list'], ['insertOrderedList', 'Numbered list', 'list-ordered'], ['checklist', 'Checklist', 'list-checks']];
     const select = (k, label, opts) => `<span class="select-wrap input-wrap"><select class="input select nl-select" data-chg="nt.${k}" aria-label="${label}"${ro ? ' disabled' : ''}>${opts.map((o) => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>${ic('chevron-down', 'icon--s chev')}</span>`;
     const links = (label, l) => (l.length ? `<p class="sh-sub">${label}</p><div class="chips">${l.slice(0, 20).map((b) => act('pick|' + b.id, esc(b.title || 'Untitled'), 'notebook-pen', 'chip')).join('')}</div>` : '');
     const partner = v.partner && L.space === 'me' && !L.locked ? btn('sendcopy|' + L.id, 'Send a copy to ' + esc(v.partner.name), 'btn--neutral', 'send') : '';
     const h = `<div class="ned-in ned-note"><div class="nbar"><div class="fmt" role="toolbar" aria-label="Format">${fmt.map((b) => (b[0] === '|' ? '<span class="nl-dv" aria-hidden="true"></span>' : `<button type="button" class="icon-btn" data-fmt="${b[0]}" aria-label="${b[1]}" title="${b[1]}"${ro ? ' disabled' : ''}>${ic(b[2])}</button>`)).join('')}<span class="nl-dv" aria-hidden="true"></span>`
+      + select('textstyle', 'Text style', [['', 'Text style'], ['h1', 'Title'], ['h2', 'Heading'], ['h3', 'Subheading'], ['div', 'Body']])
       + select('font', 'Font', [['', 'Font'], ['Georgia, serif', 'Serif'], ["'Courier New', monospace", 'Mono'], ["'Caveat', cursive", 'Handwritten'], ["'Comic Sans MS', cursive", 'Casual']])
       + select('liststyle', 'List style', [['', 'List style'], ['decimal', '1, 2, 3'], ['lower-alpha', 'a, b, c'], ['upper-roman', 'I, II, III'], ['disc', '• Bullet'], ['circle', '○ Circle'], ['square', '▪ Square']])
       + `<span class="nl-dv" aria-hidden="true"></span><span class="nl-sw" role="radiogroup" aria-label="Note colour">${COLS.map((x) => `<button type="button" role="radio" aria-checked="${(L.col || '') === x[0]}" data-act="nt.col|${L.id}|${x[0]}" aria-label="${x[1]}" title="${x[1]}" style="--c:${x[2]};--cr:${x[3]}"><span></span></button>`).join('')}</span></div><span class="sp"></span>${tools}</div>`
@@ -153,6 +154,7 @@ export function createLaptop(ctx, live) {
     if (!el || !v) return;
     chrome(v);
     const body = el.querySelector('.nl-body');
+    if (st.tab === 'settings') { if (body.dataset.mode !== 'settings') { body.dataset.mode = 'settings'; body.innerHTML = '<div data-sv-tab="notes"></div>'; } return; }          // Settings › Notes in the tab
     const mode = st.tab === 'templates' ? 'templates' : st.tab === 'deleted' ? 'deleted' : st.tab === 'archive' ? (selected(v) ? 'panes' : 'archive') : none(v) ? 'empty' : st.tab === 'notes' && !st.q && !selected(v) ? 'grid' : 'panes';
     if (mode === 'panes') {
       if (body.dataset.mode !== 'panes') { body.dataset.mode = 'panes'; body.innerHTML = '<div class="npanes"><nav class="nl-col" aria-label="Notes and lists"></nav><article class="ned" data-nt-host data-app="notes"><h3 class="sr-only">Editor</h3><div class="ned-body"></div></article></div>'; }
@@ -184,7 +186,7 @@ export function createLaptop(ctx, live) {
     if (el.__left !== left) { el.__left = left; el.style.insetInlineStart = left + 'px'; el.classList.toggle('nt-lap--alone', !left); }
     const sheetOpen = !!document.documentElement.dataset.sheet; if (el.inert !== sheetOpen) el.inert = sheetOpen;
   }
-  const keys = (e) => { if (el && (e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); live.show('settings', {}); } };
+  const keys = (e) => { if (el && (e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); e.stopPropagation(); st.tab = 'settings'; redraw(true); } };          // Ctrl+, opens the gear tab (the shell's Ctrl+, is for all of Settings)
   function mount() {
     el = document.createElement('section'); el.className = 'nt-lap'; el.dataset.app = 'notes'; el.setAttribute('aria-label', 'Notes');
     el.innerHTML = `<header class="nl-hd">${ib('lapback', 'chevron-left', 'Back to Today')}<h1 tabindex="-1">Notes</h1><div class="nl-tools"><span class="nl-who"></span><label class="nl-search">${ic('search', 'icon--s')}<input type="search" placeholder="Search notes" aria-label="Search notes, lists, items and tasks" autocomplete="off"></label>${act('new', 'New', 'plus', 'btn btn--primary')}${ib('menu|lapmore|', 'ellipsis', 'More', ' aria-haspopup="menu"')}</div></header><nav class="nl-tabs" role="tablist" aria-label="Notes sections"></nav><div class="nl-body"></div>`;

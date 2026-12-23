@@ -4,11 +4,8 @@ import { ic, esc, btn, empty } from './html.js';
 import { trow } from './views.js';
 import { seg } from './sheets.js';
 import { SERVICES } from './services.js';
-import { MODES, MODE_LABEL } from '../../engines/todo/automations.js';
-import { cfg } from '../../engines/todo/reminders.js';
 import { ROLES, invitePreview, LIMITS } from '../../engines/todo/share.js';
-import { MESSAGES } from '../../engines/todo/adapters.js';
-import { timeShort, timesIn, whenWords } from '../../engines/todo/dates.js';
+import { whenWords } from '../../engines/todo/dates.js';
 import { cardHtml } from './insights.js';
 import { BRAND } from '../../core/brand.js';
 
@@ -18,7 +15,6 @@ const note = (t) => `<p class="pv-note" style="font-size:var(--type-subhead-size
 const info = (V, k, label, text) => `<button type="button" class="icon-btn" data-act="td.info|${esc(k)}" aria-expanded="${!!(V.ui.info && V.ui.info[k])}" aria-label="About ${esc(label)}">${ic('info', 'icon--s')}</button>`;
 const infoLine = (V, k, text) => (V.ui.info && V.ui.info[k] ? `<p class="wsub" role="note">${esc(text)}</p>` : '');
 const box = (inner) => `<div class="inlist" style="display:grid;border-radius:var(--radius-lg);background:var(--color-fill);padding:0 12px 0 16px">${inner}</div>`;
-const tog = (key, label, on, extra = '') => `<label class="toggle-row"><span>${label}</span><input type="checkbox" class="toggle" data-chg="td.set|${key}"${on ? ' checked' : ''} aria-label="${esc(label.replace(/<[^>]+>/g, ''))}"${extra}></label>`;
 
 export function cantdo(V, S) {
   const t = V.byId(S.id); if (!t) return { t: 'Can’t do it', b: empty('circle-check', 'This task is gone'), f: '' };
@@ -37,6 +33,9 @@ export function filters(V, S) {
   const E = V.engine, f = S.current || {}, saved = E.settings().filters || [];
   return { t: 'Lists and saved filters', b: sg('Lists', (E.lists().length ? box(E.listCounts().map((l) => `<div class="wl"><span class="t"><span class="tt">${esc(l.name)}</span><small style="display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size)">${l.open} open</small></span>${btn('td.list.rename|' + l.id, 'Rename', 'btn--plain btn--s')}${btn('td.list.del|' + l.id, 'Delete', 'btn--plain btn--s', 'trash-2')}</div>`).join('')) : note('No lists yet.'))
       + `<form class="input-wrap" data-form="td.list.add">${ic('plus', 'icon--s lead')}<input class="input" name="q" placeholder="New list" aria-label="New list" maxlength="40"></form>`)
+    + sg('Areas', E.areas().map((a) => `<div class="area-g"><div class="wl"><span class="t"><span class="tt">${esc(a.name)}</span><small style="display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size)">${a.open} open</small></span>${btn('td.area.del|' + a.name, 'Remove', 'btn--plain btn--s', 'trash-2')}</div>`
+      + `<div class="chips" role="group" aria-label="Lists in ${esc(a.name)}">${E.lists().map((l) => `<button type="button" class="chip" data-act="td.area.list|${esc(l.id)}|${esc(a.name)}" aria-pressed="${(l.area || '').toLowerCase() === a.name.toLowerCase()}">${esc(l.name)}</button>`).join('')}</div></div>`).join('')
+      + `<form class="input-wrap" data-form="td.area.add">${ic('layers', 'icon--s lead')}<input class="input" name="q" placeholder="New area, like Work or Home" aria-label="New area" maxlength="30"></form>`)
     + (E.tags().length ? sg('Tags', box(E.tags().map((g) => { const has = E.lists().some((l) => l.name.toLowerCase() === g.tag.toLowerCase()); return `<div class="wl"><span class="t"><span class="tt">@${esc(g.tag)}</span><small style="display:block;color:var(--color-ink-2);font-size:var(--type-footnote-size)">${g.open} open</small></span>${has ? '<span class="wsub">List exists</span>' : btn('td.tag.list|' + g.tag, 'Make a list', 'btn--plain btn--s', 'list-plus')}</div>`; }).join(''))) : '')
     + sg('Saved filters', (saved.length ? box(saved.map((s) => `<div class="wl"><span class="t"><span class="tt">${esc(s.name)}</span></span>${btn('td.filter.del|' + s.id, 'Delete', 'btn--plain btn--s', 'trash-2')}</div>`).join('')) : note('Nothing saved. Pick a list or a tag, then save it here.'))
       + (f.list || f.tag ? `<form class="input-wrap" data-form="td.filter.save">${ic('list-filter', 'icon--s lead')}<input class="input" name="q" placeholder="Name this filter" aria-label="Name this filter" maxlength="40"></form>` : ''), `${saved.length} of ${E.cap('maxFilters')}`), f: '' };
@@ -69,15 +68,14 @@ export function share(V, S) {
     + (() => { const sl = V.engine.lists().filter((l) => l.circleId); return sl.length ? sg('Lists you share', box(sl.map((l) => `<label class="toggle-row"><span>Pause sharing: ${esc(l.name)}</span><input type="checkbox" class="toggle" data-chg="td.share.pause|${esc(l.id)}"${l.sharePaused ? ' checked' : ''} aria-label="Pause sharing: ${esc(l.name)}"></label>`).join(''))) : ''; })()
     + sg('Join a list', `<form class="input-wrap" data-form="td.share.join">${ic('key-round', 'icon--s lead')}<input class="input" name="q" placeholder="Paste a code" aria-label="Invite code" maxlength="40"><button type="submit" class="btn btn--secondary btn--s">Join</button></form>`), f: '' };
 }
+// Settings v2: reminders, how it works and To-Do's own rules are rows of Settings › To-Do (one home each, A16); quiet hours are Settings › Notifications.
+// This sheet keeps the outside services that work here, what waits for an answer, what was done lately, and the way to the lists and files.
 export function settings(V) {
-  const E = V.engine, st = E.settings(), r = cfg(st.remind), keys = V.status.keys || {}, pend = E.pending(), act = E.activity();
-  const rem = sg('Reminders', box(tog('remind.on', 'Remind me when a task is due', r.on) + tog('remind.showTitle', 'Show the task title on the lock screen', r.showTitle) + tog('remind.quiet.on', 'Quiet hours ' + timeShort(r.quiet.from) + ' to ' + timeShort(r.quiet.to), r.quiet.on) + tog('remind.digest.on', 'Morning summary at ' + timeShort(r.digest.at), r.digest.on))
-    + (r.on && !V.status.push ? `<div class="notice">${ic('bell-off')}<div class="notice-text"><p class="notice-title">Reminders show while the app is open</p><p>${esc(keys.ok === false ? keys.message : 'To get reminders when the app is closed, allow notifications and add the app to your Home Screen.')}</p></div></div>` : ''));
-  const auto = sg('Things that happen by themselves', `<div class="inlist">${E.autos().map((a) => `<div class="auto"><p class="tt">${esc(a.name)}${info(V, 'a:' + a.id, a.name)}</p>${infoLine(V, 'a:' + a.id, timesIn(a.does))}${a.mode === 'show' ? '<p class="wsub">Always on</p>' : seg('td.auto', MODES.map((m) => [a.id + '|' + m, MODE_LABEL[m]]).map(([v, l]) => [v, l]), a.id + '|' + a.mode, a.name)}</div>`).join('')}</div>`
-    + (pend.length ? sg('Waiting for your answer', pend.map((p) => `<div class="wl"><span class="t"><span class="tt">${esc(p.text)}</span></span>${btn('td.auto.yes|' + esc(p.key), 'Yes', 'btn--primary btn--s')}${btn('td.auto.no|' + esc(p.key), 'No', 'btn--plain btn--s')}</div>`).join('')) : '')
-    + (act.length ? sg('Done lately', act.slice(0, 5).map((a) => `<p class="wsub">${esc(a.text)}</p>`).join('')) : ''));
-  const svc = sg('Outside services', (keys.ok === false ? note(esc(keys.message || MESSAGES['no-key'])) : '') + box(SERVICES.map(([k, label, key, icn, why]) => { const has = k === 'push' ? keys.push : keys[k]; return `<div class="toggle-row svc"><span>${ic(icn)}<label for="svc-${k}">${esc(label)}</label>${info(V, 's:' + k, label)}</span><input id="svc-${k}" type="checkbox" class="toggle" data-chg="td.set|${key}"${st[key] ? ' checked' : ''}${has ? '' : ' disabled'} aria-label="${esc(label)}"></div>${infoLine(V, 's:' + k, why + (has ? '' : ' Not set up yet.'))}`; }).join('')));
-  const gen = sg('How it works', box(tog('defaultToday', 'A task with no day goes to Today', st.defaultToday) + tog('showDoneToday', 'Show what I finished today', st.showDoneToday) + tog('cheer', 'A small cheer when I finish (no sound)', st.cheer) + tog('nightlyBackup', 'Keep a copy of my tasks every night', st.nightlyBackup)) + sg('Opens on', seg('td.setv', [['view|today', 'Today'], ['view|upcoming', 'Upcoming'], ['view|week', 'Week']], 'view|' + st.view, 'Opens on')));
-  return { t: 'To-Do settings', b: gen + rem + auto + svc + sg('More', `<div class="chips">${btn('td.sheet|filters', 'Lists and filters', 'btn--secondary btn--s', 'list')}${btn('td.sheet|share', 'Share a list', 'btn--secondary btn--s', 'users')}${btn('td.sheet|bin', 'Recently deleted', 'btn--secondary btn--s', 'trash-2')}${btn('td.sheet|exchange', 'Import and export', 'btn--secondary btn--s', 'file-spreadsheet')}${btn('td.sheet|insights', 'Insights', 'btn--secondary btn--s', 'lightbulb')}</div>`), f: '' };
+  const E = V.engine, st = E.settings(), keys = V.status.keys || {}, pend = E.pending(), act = E.activity();
+  const live = SERVICES.filter(([k]) => (k === 'push' ? keys.push : keys[k]));
+  const auto = (pend.length ? sg('Waiting for your answer', pend.map((p) => `<div class="wl"><span class="t"><span class="tt">${esc(p.text)}</span></span>${btn('td.auto.yes|' + esc(p.key), 'Yes', 'btn--primary btn--s')}${btn('td.auto.no|' + esc(p.key), 'No', 'btn--plain btn--s')}</div>`).join('')) : '')
+    + (act.length ? sg('Done lately', act.slice(0, 5).map((a) => `<p class="wsub">${esc(a.text)}</p>`).join('')) : '');
+  const svc = sg('Outside services', live.length ? box(live.map(([k, label, key, icn, why]) => `<div class="toggle-row svc"><span>${ic(icn)}<label for="svc-${k}">${esc(label)}</label>${info(V, 's:' + k, label)}</span><input id="svc-${k}" type="checkbox" class="toggle" data-chg="td.set|${key}"${st[key] ? ' checked' : ''} aria-label="${esc(label)}"></div>${infoLine(V, 's:' + k, why)}`).join('')) : note('Nothing to connect yet.'));
+  return { t: 'Outside services', b: svc + auto + sg('More', `<div class="chips">${btn('td.settings', 'To-Do settings', 'btn--primary btn--s', 'settings')}${btn('td.sheet|filters', 'Lists and filters', 'btn--secondary btn--s', 'list')}${btn('td.sheet|share', 'Share a list', 'btn--secondary btn--s', 'users')}${btn('td.sheet|bin', 'Recently deleted', 'btn--secondary btn--s', 'trash-2')}${btn('td.sheet|exchange', 'Import and export', 'btn--secondary btn--s', 'file-spreadsheet')}${btn('td.sheet|insights', 'Insights', 'btn--secondary btn--s', 'lightbulb')}</div>`), f: '' };
 }
 export const SHEETS2 = { cantdo, capture, filters, bin, exchange, board, insights, share, settings };

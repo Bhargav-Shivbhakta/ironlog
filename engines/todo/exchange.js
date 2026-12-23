@@ -2,6 +2,7 @@
 // Import columns were written from the products' documented exports, NOT checked against real files (README "Not tested"); a column we do not know is skipped, never guessed.
 import { normalize } from './model.js';
 import { toMin } from './dates.js';
+import { repeatOf } from './repeat.js';
 import { BRAND } from '../../core/brand.js';
 
 export function parseCSV(text) {
@@ -15,9 +16,17 @@ export function parseCSV(text) {
 }
 const csvCell = (v) => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) || /^[=+\-@]/.test(s) ? '"' + (/^[=+\-@]/.test(s) ? "'" : '') + s.replace(/"/g, '""') + '"' : s; };   // a leading = + - @ is made safe for spreadsheets
 export const COLUMNS = ['title', 'list', 'due', 'time', 'priority', 'repeat', 'tags', 'estimate_min', 'done', 'done_on', 'notes', 'link', 'steps'];
+// own CSV repeat cell: "weekly:1", plus ":nth=2:wd=3", ":nth=-1:work", ":done" (counted from when done), ":until=2027-06-30"
+export function repeatCell(r) { let c = r.freq + ':' + r.every; if (r.nth != null) c += ':nth=' + r.nth + (r.workday ? ':work' : ':wd=' + r.weekday); if (r.fromDone) c += ':done'; if (r.until) c += ':until=' + r.until; return c; }
+export function repeatFromCell(s) {
+  const p = String(s || '').trim().split(':'), m = /^(\w+)$/.test(p[0] || '') && /^\d+$/.test(p[1] || ''); if (!m) return null;
+  const r = { freq: p[0], every: +p[1] };
+  for (const x of p.slice(2)) { const [k, v] = x.split('='); if (k === 'nth') r.nth = +v; else if (k === 'wd') r.weekday = +v; else if (k === 'work') r.workday = true; else if (k === 'done') r.fromDone = true; else if (k === 'until' && /^\d{4}-\d{2}-\d{2}$/.test(v || '')) r.until = v; }
+  return repeatOf({ repeat: r });
+}
 export function exportCSV(tasks, listName = () => '') {
   const rows = [COLUMNS.join(',')];
-  for (const t of tasks.filter((x) => !x.deleted)) rows.push([t.title, listName(t.listId), t.due, t.dueTime, t.priority || 0, t.repeat ? t.repeat.freq + ':' + t.repeat.every : '', (t.tags || []).join(' '), t.est || '', t.done ? 1 : 0, t.completedOn || '', t.notes, t.link, (t.subtasks || []).map((s) => (s.done ? '[x] ' : '[ ] ') + s.title).join(' | ')].map(csvCell).join(','));
+  for (const t of tasks.filter((x) => !x.deleted)) rows.push([t.title, listName(t.listId), t.due, t.dueTime, t.priority || 0, t.repeat ? repeatCell(t.repeat) : '', (t.tags || []).join(' '), t.est || '', t.done ? 1 : 0, t.completedOn || '', t.notes, t.link, (t.subtasks || []).map((s) => (s.done ? '[x] ' : '[ ] ') + s.title).join(' | ')].map(csvCell).join(','));
   return rows.join('\n') + '\n';
 }
 export const exportJSON = (state, today) => JSON.stringify({ app: 'todo', version: 1, exportedOn: today, lists: state.lists || [], templates: state.templates || [], tasks: (state.tasks || []).filter((t) => !t.deleted) }, null, 1);
@@ -77,12 +86,22 @@ export function repeatFrom(s) {
     const g = (k) => (new RegExp('(?:^|;)' + k + '=([^;]+)', 'i').exec(x) || [])[1], f = (g('FREQ') || '').toUpperCase(), n = Math.max(1, +g('INTERVAL') || 1), by = (g('BYDAY') || '').toUpperCase().split(',').filter(Boolean);
     if (f === 'DAILY') return n === 1 ? { freq: 'daily', every: 1 } : { freq: 'days', every: n };
     if (f === 'WEEKLY') return by.length === 5 && !by.includes('SA') && !by.includes('SU') && n === 1 ? { freq: 'weekdays', every: 1 } : { freq: 'weekly', every: n };
-    if (f === 'MONTHLY') return { freq: 'monthly', every: n };
-    if (f === 'YEARLY') return { freq: 'monthly', every: 12 * n };
+    if (f === 'MONTHLY') { const pos = +g('BYSETPOS'), one = /^([+-]?\d)?(SU|MO|TU|WE|TH|FR|SA)$/.exec(by[0] || ''), nth = one && one[1] ? +one[1] : pos;
+      if (by.length === 1 && one && (nth === -1 || (nth >= 1 && nth <= 4))) return { freq: 'monthly', every: n, nth, weekday: RR.indexOf(one[2]) };
+      if (by.length === 5 && (pos === -1 || (pos >= 1 && pos <= 4)) && !by.includes('SA') && !by.includes('SU')) return { freq: 'monthly', every: n, nth: pos, workday: true };
+      return { freq: 'monthly', every: n }; }
+    if (f === 'YEARLY') return { freq: 'yearly', every: n };
     return null;
   }
-  const w = x.toLowerCase().replace(/^every!\s*/, 'every '), m = /^every\s+(?:(other|second)\s+|(\d+)\s*)?(day|days|week|weeks|month|months|year|years|weekday|weekdays|workday|workdays)\b/.exec(w);
-  if (m) { const n = m[1] ? 2 : +m[2] || 1, u = m[3].replace(/s$/, ''); return u === 'day' ? (n === 1 ? { freq: 'daily', every: 1 } : { freq: 'days', every: n }) : u === 'week' ? { freq: 'weekly', every: n } : u === 'month' ? { freq: 'monthly', every: n } : u === 'year' ? { freq: 'monthly', every: 12 * n } : { freq: 'weekdays', every: 1 }; }
+  const done = /^every!/i.test(x), r = wordsRule(x.toLowerCase().replace(/^every!\s*/, 'every '));
+  return r && done ? { ...r, fromDone: true } : r;
+}
+const RR = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], ORD = { first: 1, '1st': 1, second: 2, '2nd': 2, third: 3, '3rd': 3, fourth: 4, '4th': 4, last: -1 };
+function wordsRule(w) {
+  const o = /^every\s+(first|1st|second|2nd|third|3rd|fourth|4th|last)\s+(sun|mon|tue|wed|thu|fri|sat|weekday|workday)/.exec(w);   // Todoist: "every 3rd friday" is that day of each month
+  if (o) return o[2] === 'weekday' || o[2] === 'workday' ? { freq: 'monthly', every: 1, nth: ORD[o[1]], workday: true } : { freq: 'monthly', every: 1, nth: ORD[o[1]], weekday: DAYS.findIndex((d) => d.startsWith(o[2])) };
+  const m = /^every\s+(?:(other|second)\s+|(\d+)\s*)?(day|days|week|weeks|month|months|year|years|weekday|weekdays|workday|workdays)\b/.exec(w);
+  if (m) { const n = m[1] ? 2 : +m[2] || 1, u = m[3].replace(/s$/, ''); return u === 'day' ? (n === 1 ? { freq: 'daily', every: 1 } : { freq: 'days', every: n }) : u === 'week' ? { freq: 'weekly', every: n } : u === 'month' ? { freq: 'monthly', every: n } : u === 'year' ? { freq: 'yearly', every: n } : { freq: 'weekdays', every: 1 }; }
   if (/^every\s+(?:other\s+)?(mon|tue|wed|thu|fri|sat|sun)/.test(w)) return { freq: 'weekly', every: /other/.test(w) ? 2 : 1 };
   if (DAYS.some((d) => w.startsWith('every ' + d))) return { freq: 'weekly', every: 1 };
   return null;
@@ -107,7 +126,7 @@ export function importCSV(text, o = {}) {
     let priority = Number.isFinite(pr) ? (map[pr] != null ? map[pr] : Math.max(0, Math.min(3, pr))) : 0; if (fmt === 'reminders' && /^(1|true|yes)$/i.test(get('flagged')) && priority < 2) priority = 2;
     const t = { title: title.slice(0, 200), notes: get('notes').slice(0, 4000), due: dt.due, dueTime: dt.time || tm || null, priority, tags: get('tags').split(/[\s,;]+/).map((x) => x.replace(/^[#@]/, '')).filter(Boolean), done: isDoneStatus(fmt, get('done')), listName: get('list') || o.listName || null };
     if (est) t.est = Math.min(1440, est); if (get('link')) t.link = get('link').slice(0, 500);
-    const rep = fmt === 'own' ? (() => { const m = /^(\w+):(\d+)$/.exec(get('repeat')); return m ? { freq: m[1], every: +m[2] } : null; })() : repeatFrom(get('repeat') || (fmt === 'todoist' ? get('due') : ''));
+    const rep = fmt === 'own' ? repeatFromCell(get('repeat')) : repeatFrom(get('repeat') || (fmt === 'todoist' ? get('due') : ''));
     if (rep) t.repeat = rep;
     if (fmt === 'own') { const sub = get('steps'); if (sub) t.subtasks = sub.split(' | ').map((x, i) => ({ id: 'i' + i, title: x.replace(/^\[[ x]\]\s*/, ''), done: /^\[x\]/.test(x) })); }
     // a sub-task: Todoist INDENT 2+, TickTick parentId

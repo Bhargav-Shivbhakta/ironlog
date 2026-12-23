@@ -31,7 +31,7 @@ test('dates: odd ones are read or left empty, never guessed', () => {
 test('parseRepeat reads the server shape {rules:[...]} (first rule) and the old flat one', async () => {
   assert.deepEqual(ruleFromAnswer({ rules: [{ freq: 'weekly', interval: 2, byDay: ['tu'] }, { freq: 'daily', interval: 1 }] }), { freq: 'weekly', every: 2, weekday: 2 });
   assert.deepEqual(ruleFromAnswer({ rules: [{ freq: 'weekly', interval: 1, byDay: ['mo', 'tu', 'we', 'th', 'fr'] }] }), { freq: 'weekdays', every: 1 });
-  assert.deepEqual(ruleFromAnswer({ rules: [{ freq: 'daily', interval: 3, until: '2027-01-31' }] }), { freq: 'days', every: 3, until: '2027-01-31' }); assert.deepEqual(ruleFromAnswer({ rules: [{ freq: 'yearly', interval: 1 }] }), { freq: 'monthly', every: 12 });
+  assert.deepEqual(ruleFromAnswer({ rules: [{ freq: 'daily', interval: 3, until: '2027-01-31' }] }), { freq: 'days', every: 3, until: '2027-01-31' }); assert.deepEqual(ruleFromAnswer({ rules: [{ freq: 'yearly', interval: 1 }] }), { freq: 'yearly', every: 1 });   // yearly is its own rule now (gap 2)
   assert.deepEqual(ruleFromAnswer({ freq: 'monthly', every: 2 }), { freq: 'monthly', every: 2 }); assert.equal(ruleFromAnswer({ rules: [] }), null); assert.equal(ruleFromAnswer({ rules: [{ freq: 'weekly', interval: 1, byDay: ['tu', 'th'] }] }), null); assert.equal(ruleFromAnswer(null), null);
   const r = await createAiClient({ call: async () => ({ rules: [{ freq: 'monthly', interval: 1 }] }), opts: { online: () => true } }).parseRepeat('every month'); assert.deepEqual(r, { ok: true, rule: { freq: 'monthly', every: 1 } });
   assert.equal((await createAiClient({ call: async () => ({ rules: [] }), opts: { online: () => true } }).parseRepeat('hello')).code, 'bad-response');

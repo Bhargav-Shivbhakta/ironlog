@@ -14,6 +14,7 @@ export function createMore(c) {
   const kv = c.d.kv, FOCUS_KEY = 'todo.focus';
   const listRef = (l) => ({ kind: 'taskLists', id: l.id, owner: l.owner === undefined ? undefined : l.owner });
   const settingsSave = async (fields) => { Object.assign(S.settings, fields); await store.create('settings', clean(S.settings), { id: 'todo' }); return S.settings; };
+  const areaName = (s) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, 30) || null;
   const newId = (p) => p + nowMs().toString(36) + Math.random().toString(36).slice(2, 5);
 
   const reads = {
@@ -38,6 +39,19 @@ export function createMore(c) {
     renameList: (id, name) => change(async () => { const l = S.lists.find((x) => x.id === id), n = String(name).trim().slice(0, 40); if (!l || !n) return false; await store.update(listRef(l), { name: n }); l.name = n; return 'Renamed list'; }),
     removeList: (id) => change(async () => { const l = S.lists.find((x) => x.id === id); if (!l) return false; for (const t of live().filter((x) => x.listId === id)) await put(t, { listId: null }); await store.softDelete(listRef(l)); S.lists = S.lists.filter((x) => x.id !== id); return 'Deleted list "' + l.name + '"'; }),
     setLastList: (id) => settingsSave({ lastList: id || null }),
+    // areas (gap 4, 2026-12-23): a name above lists ("Work", "Home"). A list is in one area or none; saved names stay in settings.areas while no list has them.
+    areas: () => { const names = new Map(); for (const a of S.settings.areas || []) names.set(String(a).toLowerCase(), a); for (const l of S.lists) if (l.area && !names.has(l.area.toLowerCase())) names.set(l.area.toLowerCase(), l.area);
+      return [...names.values()].sort((a, b) => a.localeCompare(b)).map((name) => { const ls = S.lists.filter((l) => (l.area || '').toLowerCase() === name.toLowerCase()); return { name, lists: ls.map((l) => l.id), open: live().filter((t) => !t.done && ls.some((l) => l.id === t.listId)).length }; }); },
+    addArea: async (name) => { const n = areaName(name); if (!n) return null; const had = S.settings.areas || []; if (had.some((a) => a.toLowerCase() === n.toLowerCase()) || S.lists.some((l) => (l.area || '').toLowerCase() === n.toLowerCase())) return null; if (had.length >= RULES.maxLists) return null;
+      await settingsSave({ areas: [...had, n] }); return { msg: 'Made the area "' + n + '"', undo: async () => { await settingsSave({ areas: had }); emit('tasks.changed', { refs: [], source: 'undo' }); } }; },
+    setListArea: async (id, area) => { const l = S.lists.find((x) => x.id === id); if (!l) return null; const n = area ? areaName(area) : null, was = l.area || null; if ((was || '').toLowerCase() === (n || '').toLowerCase()) return null;
+      await store.update(listRef(l), { area: n }); l.area = n; emit('tasks.changed', { refs: [], source: 'local' });
+      return { msg: n ? 'Moved "' + l.name + '" to ' + n : 'Took "' + l.name + '" out of ' + was, undo: async () => { await store.update(listRef(l), { area: was }); l.area = was; emit('tasks.changed', { refs: [], source: 'undo' }); } }; },
+    // the area goes; its lists stay, in no area
+    removeArea: async (name) => { const key = String(name || '').toLowerCase(), ls = S.lists.filter((l) => (l.area || '').toLowerCase() === key), had = S.settings.areas || [], was = ls.map((l) => [l, l.area]);
+      if (!ls.length && !had.some((a) => a.toLowerCase() === key)) return null;
+      for (const l of ls) { await store.update(listRef(l), { area: null }); l.area = null; } await settingsSave({ areas: had.filter((a) => a.toLowerCase() !== key) }); emit('tasks.changed', { refs: [], source: 'local' });
+      return { msg: 'Removed the area "' + name + '"', undo: async () => { for (const [l, a] of was) { await store.update(listRef(l), { area: a }); l.area = a; } await settingsSave({ areas: had }); emit('tasks.changed', { refs: [], source: 'undo' }); } }; },
     // templates (T-10): save the open tasks of a list (or the chosen ones) as a reusable set; apply adds them
     saveTemplate: (name, ids, o = {}) => change(async () => { const list = ids.map(byId).filter(Boolean); const n = String(name).trim(); if (!n || !list.length || S.templates.length >= RULES.maxTemplates) return false;
       const tpl = A.templateFromTasks(n, list, { listId: o.listId, today: today() }), id = newId('tp'); await store.create('taskTemplates', tpl, { id }); S.templates.push({ id, ...tpl }); return 'Saved template "' + n + '"'; }),

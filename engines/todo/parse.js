@@ -86,6 +86,14 @@ function cleanChip(c) { return { ...c, icon: ICONS[c.k] || null, label: String(c
     eat(/\s(?:for|takes?|about|around|~|roughly|approx\w*)\s+(?:an?\s+|one\s+)?(\d+(?:\.\d+)?)?\s*(hours?|hrs?|h|minutes?|mins?|min)\b(?!\s*(?:from\s+now|later))/i,function(m){var n=m[1]?+m[1]:1;o.est=Math.round(n*(/^h/i.test(m[2])?60:1));chip('est','⏱ '+fmtEst(o.est),m[0],'est')});
 
     // ---- repeat
+    // new (gap 2, 2026-12-23; no live answer): "every last Friday", "every 2nd Wednesday of the month", "last weekday of the month", "every year", "every 3 days after done"
+    var ORD={first:1,'1st':1,second:2,'2nd':2,third:3,'3rd':3,fourth:4,'4th':4,last:-1},ORDW=Object.keys(ORD).join('|'),WDW=Object.keys(WD).join('|');
+    var MON_OF='(?:\\s+of\\s+(?:the|each|every)\\s+month|\\s+monthly|\\s+each\\s+month|\\s+every\\s+month)';
+    function nthRule(m,ofMonth){var n=ORD[m[1].toLowerCase()],w=m[2].toLowerCase(),work=!(w in WD);o.repeat='monthly';o.repRule={freq:'monthly',every:1,nth:n};if(work)o.repRule.workday=true;else o.repRule.weekday=WD[w];
+      chip('rep','↻ every '+(n===-1?'last':['','first','second','third','fourth'][n])+' '+(work?'weekday':DAYN[WD[w]])+' of the month',m[0],'rep')}
+    eat(new RegExp('\\s(?:every\\s+|on\\s+the\\s+|the\\s+)?('+ORDW+')\\s+('+WDW+'|week\\s*day|work\\s*day|working\\s+day|business\\s+day)'+MON_OF+'\\b','i'),function(m){nthRule(m,true)})||
+    eat(new RegExp('\\severy\\s+(first|1st|third|3rd|fourth|4th|last)\\s+('+WDW+'|week\\s*day|work\\s*day|working\\s+day|business\\s+day)\\b','i'),function(m){nthRule(m,false)})||
+    eat(/\s(?:every\s+(\d+)\s+years?|every\s+year|each\s+year|yearly|annually|once\s+a\s+year)\b/i,function(m){var n=m[1]?Math.max(1,+m[1]):1;o.repeat=n===1?'yearly':'monthly';if(n>1)o.repRule={freq:'yearly',every:n};chip('rep','↻ every '+(n>1?n+' years':'year'),m[0],'rep')});
     eat(new RegExp('\\severy\\s+(?:other|second|2nd)\\s+('+Object.keys(WD).join('|')+')\\b','i'),function(m){o.repeat='everyNDays';o.freqDays=14;o.repWd=WD[m[1].toLowerCase()];chip('rep','↻ every 2 weeks on '+DAYN[o.repWd],m[0],'rep')})||
     eat(/\severy\s+other\s+(day|week|month)\b/i,function(m){o.repeat='everyNDays';o.freqDays=m[1]==='day'?2:m[1]==='week'?14:60;chip('rep','↻ every other '+m[1],m[0],'rep')})||
     eat(/\severy\s+(\d+)\s*(days?|weeks?|months?)\b/i,function(m){var n=+m[1],u=m[2][0];if(u==='d'){o.repeat=n===1?'daily':'everyNDays';o.freqDays=n}else if(u==='w'){o.repeat=n===1?'weekly':'everyNDays';o.freqDays=7*n}else{o.repeat=n===1?'monthly':'everyNDays';o.freqDays=30*n}chip('rep','↻ every '+(n>1?n+' ':'')+m[2],m[0],'rep')})||
@@ -95,6 +103,7 @@ function cleanChip(c) { return { ...c, icon: ICONS[c.k] || null, label: String(c
     eat(/\s(?:every\s+month|monthly|each\s+month)\b/i,function(m){o.repeat='monthly';chip('rep','↻ monthly',m[0],'rep')})||
     eat(/\s(?:biweekly|bi-weekly|fortnightly|every\s+fortnight)\b/i,function(m){o.repeat='everyNDays';o.freqDays=14;chip('rep','↻ every 2 weeks',m[0],'rep')})||
     eat(new RegExp('\\severy\\s+('+Object.keys(WD).join('|')+')s?\\b','i'),function(m){o.repeat='weekly';o.repWd=WD[m[1].toLowerCase()];chip('rep','↻ every '+DAYN[o.repWd],m[0],'rep')});
+    if(o.repeat!=='none')eat(/\s*,?\s(?:after|from|once)\s+(?:when\s+)?(?:(?:it(?:'s|\s+is|\s+was|\s+gets)\s+|i'?m\s+|i\s+)?(?:done|finished|completed?|finish(?:\s+it)?)|completion|completing|finishing|the\s+last\s+one|last\s+time)\b/i,function(m){o.repAfterDone=true;chip('rep','↻ counted from when it is done',m[0],'rep')});
 
     // ---- time ranges and single times
     var deadline=false,after=false,timeSet=null,dateFromTime=null;

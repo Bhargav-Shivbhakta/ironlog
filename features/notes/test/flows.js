@@ -29,8 +29,9 @@ const srv = require('../../../tools/test/srv'); let fails = 0; const ok = (c, m)
   await p.evaluate((id) => window.__notes.widget.show('history', { id }), pack); await p.waitForTimeout(400); ok(await p.locator(S + '[data-act^="nt.undoact|"]').count() >= 1, 'History lists the change with Undo');
   await p.click(S + '[data-act^="nt.undoact|"]'); await p.waitForTimeout(600); ok(await p.evaluate((id) => !window.__notes.engine.itemsOf(id).some((i) => i.t === 'Torch'), pack), 'Undo from History takes the change back');
   // settings
-  await p.evaluate(() => window.__notes.widget.show('settings', {})); await p.waitForTimeout(300);
-  await p.click(S + '[data-act="nt.auto|NOTES-RESET|ask"]'); await p.waitForTimeout(400); ok(await p.evaluate(() => window.__notes.engine.autoMode('NOTES-RESET') === 'ask'), 'an automation can be set to Ask me');
-  ok(await p.locator(S + 'input[data-act="nt.svc|ai"]').count() === 1 && !(await p.locator(S + 'input[data-act="nt.svc|ai"]').isChecked()), 'the AI helper switch is off until turned on');
+  // settings: the rules and the services are rows of Settings › Notes (on this page: features/settings/dev-mount.js)
+  await p.evaluate(() => { location.hash = '#settings?p=' + encodeURIComponent('app:notes'); }); await p.waitForSelector('.sv-dev [data-row="rule-NOTES-RESET"]', { timeout: 8000 });
+  await p.click('.sv-dev [data-row="rule-NOTES-RESET"] [role=radio]:text-is("Ask me")'); await p.waitForTimeout(400); ok(await p.evaluate(() => window.__notes.engine.autoMode('NOTES-RESET') === 'ask'), 'an automation can be set to Ask me');
+  ok(await p.locator('.sv-dev [data-row="svc-ai"] input.toggle').count() === 1 && !(await p.locator('.sv-dev [data-row="svc-ai"] input.toggle').isChecked()), 'the AI helper switch is off until turned on');
   console.log(errs.length ? 'JS errors ' + JSON.stringify(errs) : 'no JS errors'); if (errs.length) fails++; await b.close(); console.log(fails ? fails + ' flow checks failed' : 'all flow checks passed'); process.exit(fails ? 1 : 0);
 })();

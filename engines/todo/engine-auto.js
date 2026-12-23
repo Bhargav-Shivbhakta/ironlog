@@ -12,6 +12,7 @@ import { suggestRepeat } from './repeat.js';
 import { daysBetween, whenWords, timeShort } from './dates.js';
 
 export function createAuto(c, more) {
+  const withQuiet = (r) => { const q = c.d && typeof c.d.quietHours === 'function' ? c.d.quietHours() : null; return q && q.from && q.to ? { ...(r || {}), quiet: { ...((r && r.quiet) || {}), on: q.on !== false, from: q.from, to: q.to } } : r; };
   const { S, store, today, nowMin, nowMs, me, emit, byId, put, add, change, live, d } = c, ports = d.ports || {}, pending = new Map(), activity = [];
   const mode = (id) => AU.modeOf(S.settings || {}, id), tz = d.tz || deviceZone();
   const note = (id, text, ref) => { activity.unshift({ id, text, at: c.nowMs() }); if (activity.length > 30) activity.pop(); emit('automation.ran', { ruleId: id, ref: String(ref || '') }); };
@@ -33,7 +34,8 @@ export function createAuto(c, more) {
     blockLabels: async (date = today()) => (ports.schedule && ports.schedule.blocks ? (await ports.schedule.blocks(date)).map((b) => b.label || b.name || String(b)) : []),
     agenda: (day = today()) => AU.agendaItems(live(), day),
     cantDo: async (id) => { const t = byId(id); if (!t) return []; const slots = ports.schedule && ports.schedule.freeSlots ? await ports.schedule.freeSlots(today()) : []; const p = d.partnerId && d.partnerId() ? (d.people() || []).find((x) => x.id === d.partnerId()) : null; return D.cantDo(t, { today: today(), nowMin: nowMin(), freeSlots: slots, partner: p, me: me() }); },
-    reminderPlan: () => R.plan(live(), { today: today(), nowMin: nowMin() }, S.settings.remind, tz), reminderMessage: (r) => R.message(r, byId(r.taskId), S.settings.remind, live().filter((t) => !t.done && t.due === today()).length),
+    // quiet hours have one home, Settings › Notifications (fix 5): when the shell gives them (d.quietHours), they replace To-Do's old copy (urgent ones still ring)
+    reminderPlan: () => R.plan(live(), { today: today(), nowMin: nowMin() }, withQuiet(S.settings.remind), tz), reminderMessage: (r) => R.message(r, byId(r.taskId), S.settings.remind, live().filter((t) => !t.done && t.due === today()).length),
   };
   const writes = {
     setAutoMode: (id, m) => more.settingsSave({ auto: { ...(S.settings.auto || {}), [id]: m } }),

@@ -14,6 +14,7 @@ export function smart(all) {
 export function passes(t, f) {
   if (!f) return true;
   if (f.list) return t.listId === f.list;
+  if (f.lists) return f.lists.includes(t.listId);     // an area: every list in it (gap 4)
   if (f.tag) return (t.tags || []).includes(f.tag);
   if (f.section) return (t.section || '') === f.section;
   return true;

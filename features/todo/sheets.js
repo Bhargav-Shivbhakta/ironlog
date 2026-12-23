@@ -6,7 +6,7 @@ import { urow } from './upviews.js';
 import { dLabel, dShort, longDay, VIEWN } from './model.js';
 import { addDays, weekday, MON3, timeShort } from '../../engines/todo/dates.js';
 import { APPS, ICONS } from '../../engines/todo/upnext.js';
-import { CHOICES } from '../../engines/todo/repeat.js';
+import { CHOICES, UNITS, choiceOf, draftFromRule, onChoices } from '../../engines/todo/repeat.js';
 import { PRIORITIES } from '../../engines/todo/model.js';
 import { ROLES, invitePreview } from '../../engines/todo/share.js';
 import { BRAND } from '../../core/brand.js';
@@ -16,6 +16,17 @@ const chip = (act, label, on, icn, extra) => `<button type="button" class="chip"
 const sg = (h, body, c) => `<div class="sg"><p class="sg-h">${h}${c ? ` <span class="c">${esc(c)}</span>` : ''}</p>${body}</div>`;
 const note = (text, extra) => `<p class="pv-note" style="font-size:var(--type-subhead-size)">${text}</p>${extra || ''}`;
 const box = (inner) => `<div class="inlist" style="display:grid;border-radius:var(--radius-lg);background:var(--color-fill);padding:0 12px 0 16px">${inner}</div>`;
+
+// the "More" repeat panel (gap 2): unit, every N, which day of the month, and "count from when it's done"
+const UNIT_WORD = { day: 'days', week: 'weeks', month: 'months', year: 'years' };
+function repMore(t, V) {
+  const due = t.raw ? t.raw.due : t.due == null ? null : addDays(V.today, t.due), d = t.repRule ? draftFromRule(t.repRule) : { unit: 'week', every: 1, on: '', fromDone: false };
+  const unit = d.unit || 'week';
+  return `<div class="rep-more"><div class="chips" role="group" aria-label="Repeat in">${UNITS.map((o) => chip('td.ts.repu|' + o[0], o[1], unit === o[0])).join('')}</div>`
+    + (unit === 'weekdays' ? '' : `<div class="input-wrap">${ic('repeat', 'icon--s lead')}<input class="input" inputmode="numeric" data-in="td.ts.repn" value="${esc(d.every)}" aria-label="Every how many ${UNIT_WORD[unit]}" maxlength="2"><span class="affix">${UNIT_WORD[unit]}</span></div>`)
+    + (unit === 'month' ? `<div class="chips" role="group" aria-label="Which day">${onChoices(due).map((o) => chip('td.ts.repon|' + o[0], esc(o[1]), d.on === o[0])).join('')}</div>` : '')
+    + `<label class="toggle-row"><span>Count from when it's done</span><input type="checkbox" class="toggle" data-chg="td.ts.repdone"${d.fromDone ? ' checked' : ''} aria-label="Count from when it's done"></label></div>`;
+}
 
 // ---------- the task sheet ----------
 export const PANEL_FIELDS = ['title', 'due', 'dueTime', 'priority', 'repeat', 'listId', 'tags', 'est', 'link', 'notes', 'remindMinutes', 'place'];
@@ -33,8 +44,8 @@ export function task(V, S) {
     + (others.length ? `<label class="input-wrap sel-wrap">${ic('lock', 'icon--s lead')}<select class="input" data-chg="td.ts.dep" aria-label="Do this after another task"><option value="">Do this after…</option>${others.map((x) => `<option value="${esc(x.id)}">${esc(x.n)}</option>`).join('')}</select></label>` : ''));
   const blocks = V.blocks.length ? sg('Do it during', `<div class="chips">${V.blocks.map((n) => chip(`td.ts.block|${esc(n)}`, esc(n), t.blocks.includes(n), null, ' data-app="schedule"')).join('')}</div>`, 'Schedule, today') : '';
   const pri = sg('Priority', seg('td.ts.pri', PRIORITIES.map((p) => [p[0], p[1]]), t.pri, 'Priority'));
-  const choice = !t.repRule ? '' : t.repRule.every === 1 && ['daily', 'weekly', 'monthly'].includes(t.repRule.freq) ? t.repRule.freq : 'other';
-  const rep = sg('Repeat', seg('td.ts.rep', CHOICES.concat(choice === 'other' ? [['other', t.rep]] : []), choice, 'Repeat') + (S.sugRepeat ? `<div class="notice">${ic('repeat')}<div class="notice-text"><p class="notice-title">${esc(S.sugRepeat.text)}</p>${btn('td.ts.sugrep', 'Make it repeat', 'btn--primary btn--s')}</div></div>` : ''));
+  const choice = choiceOf({ repeat: t.repRule });
+  const rep = sg('Repeat', seg('td.ts.rep', CHOICES.concat([['other', 'More']]), S.repMore || choice === 'other' ? 'other' : choice, 'Repeat') + (S.repMore || choice === 'other' ? repMore(t, V) : '') + (S.sugRepeat ? `<div class="notice">${ic('repeat')}<div class="notice-text"><p class="notice-title">${esc(S.sugRepeat.text)}</p>${btn('td.ts.sugrep', 'Make it repeat', 'btn--primary btn--s')}</div></div>` : ''));
   const list = sg('List', `<div class="chips">${chip('td.ts.list|', 'None', !t.listId)}${V.engine.lists().map((l) => chip(`td.ts.list|${l.id}`, esc(l.name), t.listId === l.id)).join('')}</div>`);
   const tags = V.tags.length || t.tags.length ? sg('Tags', `<div class="chips">${[...new Set([...V.tags, ...t.tags])].map((g) => chip(`td.ts.tag|${esc(g)}`, '@' + esc(g), t.tags.includes(g))).join('')}</div>`) : '';
   const est = sg('Time it takes', `<div class="chips">${[[0, 'None'], [15, '15 min'], [30, '30 min'], [60, '1 hour'], [120, '2 hours']].map((o) => chip(`td.ts.est|${o[0]}`, o[1], (t.est || 0) === o[0])).join('')}</div>`, t.focusMin ? t.focusMin + ' min focused' : '');

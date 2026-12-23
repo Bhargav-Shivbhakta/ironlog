@@ -186,3 +186,15 @@
 .nt-fold.nt-d1{padding-inline-start:var(--space-6)}
 .nt-fold.nt-d2{padding-inline-start:var(--space-10)}
 .nt-fold.nt-d3{padding-inline-start:var(--space-12)}
+/* headings and a checklist inside a note (gap 2, 2026-12-23): sheet editor, laptop editor and the note preview share these */
+.nt-ed h1,.ntext h1{font-size:var(--type-title-2-size);font-weight:var(--type-title-2-weight);line-height:1.25;margin:var(--space-2) 0 var(--space-1)}
+.nt-ed h2,.ntext h2{font-size:var(--type-title-3-size);font-weight:var(--type-title-3-weight);line-height:1.3;margin:var(--space-2) 0 var(--space-1)}
+.nt-ed h3,.ntext h3{font-size:var(--type-headline-size);font-weight:var(--type-headline-weight);line-height:1.3;margin:var(--space-2) 0 0}
+.nt-ed ul.chk,.ntext ul.chk{list-style:none;padding-inline-start:0}
+.nt-ed ul.chk>li,.ntext ul.chk>li{position:relative;padding-inline-start:var(--space-8);min-height:var(--space-6)}
+.nt-ed ul.chk>li::before,.ntext ul.chk>li::before{content:"";position:absolute;inset-inline-start:var(--space-1);top:.15em;width:1.1em;height:1.1em;border:2px solid var(--color-ink-3);border-radius:var(--radius-xs);cursor:pointer}
+.nt-ed ul.chk>li.done,.ntext ul.chk>li.done{color:var(--color-ink-2);text-decoration:line-through}
+.nt-ed ul.chk>li.done::before,.ntext ul.chk>li.done::before{background:var(--color-accent-ink);border-color:var(--color-accent-ink)}
+.nt-fmtbar .wrow2{flex-wrap:wrap}
+.nt-fmtbar .wrow2 .select-wrap{flex:1 1 7.5em}   /* Text style, Font and List style wrap to a second row before a name is cut (gap 2) */
+.nt-smart-sel .select-wrap{flex:1 1 9em;min-width:0}   /* the smart folder form: Date, Tag and Folder wrap before a word is cut (gap 3) */

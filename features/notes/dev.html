@@ -31,6 +31,7 @@ if (q.get('theme')) { document.documentElement.dataset.theme = q.get('theme'); d
 const bus = createBus({ strict: false }), registry = createRegistry();
 const keys = q.get('keys') === '1' ? { ai: true, voice: true, maps: true, storage: true, emailin: true, push: true, circles: true } : null;
 const d = await registerNotes({ registry, bus, today: () => day, nowMin: () => now, dev: { long: q.get('long') === '1', many: +q.get('many') || 0, empty: q.get('empty') === '1', keys, partnerEdit: q.get('partneredit') === '1', years: +q.get('years') || 0 } });
+import('../settings/dev-mount.js').then((m) => m.mountDevSettings({ app: 'notes', engine: d.engine, partner: 'Sam' }));          // Settings › Notes on this page (no shell here)
 window.__notes = d; window.__training = { model: { state: true } }; // the shared taps runner waits for this
 mountGrid(document.getElementById('app-root'), { layout: [{ id: type + '-1', type, size }], registry });
 </script>

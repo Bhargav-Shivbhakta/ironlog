@@ -216,3 +216,6 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 .share>.av-s{flex:0 0 20px}   /* the avatar keeps its round shape beside the words */
 .tpl-new{display:grid;gap:8px;justify-items:start}
 .tpl-new .input{width:100%}
+/* the "More" repeat panel in the task sheet (gap 2, 2026-12-23) */
+.rep-more{display:grid;gap:var(--space-2);margin-top:var(--space-2)}
+.area-g{display:grid;gap:var(--space-2);margin-bottom:var(--space-3)}   /* an area and the lists in it (gap 4, 2026-12-23) */

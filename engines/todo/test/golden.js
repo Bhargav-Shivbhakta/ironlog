@@ -14,6 +14,8 @@ const slim = (o) => ({ title: o.title, due: o.due, time: o.time, deadline: o.dea
 // the DST day with an "in N hours" phrase is the one place the new parser is right and the live one is an hour off (README "Differences")
 const HOURS = /\bin\s+(an?|one|two|three|four|five|six|\d+)\s*(hours?|hrs?|minutes?|mins?)\b/i;
 
+// new repeat words (gap 2, 2026-12-23) that the live parser never knew: "every year", "last Friday", "of the month", "after done"
+export const NEW_REPEAT = /\b(?:every\s+(?:\d+\s+)?years?|each\s+year|yearly|annually|once\s+a\s+year|(?:first|1st|second|2nd|third|3rd|fourth|4th|last)\s+\S+\s+of\s+(?:the|each|every)\s+month|every\s+(?:first|1st|third|3rd|fourth|4th|last)\s+\S+)\b/i;
 export function compareParse(parseFn, phrases = PHRASES.concat(ORDER_PHRASES), zones = ZONES, days = DAYS) {
   const L = live(), bad = []; let n = 0;
   for (const zone of zones) inZone(zone, () => {
@@ -21,6 +23,7 @@ export function compareParse(parseFn, phrases = PHRASES.concat(ORDER_PHRASES), z
       const now = new Date(y, m - 1, d, h, mi), key = `${y}-${pad(m)}-${pad(d)}`;
       for (const text of phrases) {
         if (HOURS.test(text) && (inDstShift(zone, now))) continue;
+        if (NEW_REPEAT.test(text)) continue;
         const a = slim(L.parse(text, { now, me: 'Bhargav', lists: LISTS, tasks: TASKS })), b = slim(parseFn(text, { today: key, nowMin: h * 60 + mi, me: 'Bhargav', people: LIVE_PEOPLE, lists: LISTS, tasks: TASKS }));
         n++; if (JSON.stringify(a) !== JSON.stringify(b)) bad.push({ zone, key, text, live: a, now: b });
       }
