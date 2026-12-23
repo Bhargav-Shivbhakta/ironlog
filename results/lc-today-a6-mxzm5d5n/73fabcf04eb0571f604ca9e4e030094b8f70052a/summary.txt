@@ -1,0 +1,13 @@
+request: lc-today-a6-mxzm5d5n by builder
+PASS 48s #1 node tools/test/launch/a6-keys.js today
+FAIL 805s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'app/index.html'
+    FAIL app/index.html 390 precision light rest default · button.btn.btn--s.btn--primary "New pledge" · icon #0F8F7F on #0C7568 1.4
+    FAIL app/index.html 390 precision light rest pressed · button.btn.btn--s.btn--primary "New pledge" · icon #0F8F7F on #0A6055 1.87
+    FAIL app/index.html 390 precision dark rest default · button.btn.btn--s.btn--primary "New pledge" · icon #0F8F7F on #319F91 1.24
+    FAIL app/index.html 390 precision dark rest pressed · button.btn.btn--s.btn--primary "New pledge" · icon #0F8F7F on #56B0A5 1.55
+    FAIL app/index.html 390 almanac dark rest default · button.btn.btn--s.btn--primary "New pledge" · icon #1F8F84 on #4CA59D 1.35
+    FAIL app/index.html 390 almanac dark rest pressed · button.btn.btn--s.btn--primary "New pledge" · icon #1F8F84 on #6CB5AF 1.67
+    FAIL app/index.html 390 daylight light rest default · button.btn.btn--s.btn--primary "New pledge" · icon #0C9684 on #097768 1.48
+    FAIL app/index.html 390 daylight light rest pressed · button.btn.btn--s.btn--primary "New pledge" · icon #0C9684 on #076255 1.98
+    FAIL app/index.html 390 daylight dark rest pressed · button.btn.btn--s.btn--primary "New pledge" · icon #0C9C89 on #44B3A4 1.34
+    FAIL app/index.html 1440 precision dark rest disabled · button.tick "Set 1 done" · icon #17181A on #595D63 2.68
