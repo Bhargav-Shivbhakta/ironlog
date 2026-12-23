@@ -1,0 +1,7 @@
+request: lc-grocery-a2-2-mxzm65uf by builder
+PASS 18s #1 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-tall.json --page "features/grocery/dev.html?widgets=cook:T&hour=12" --widths 1440
+PASS 21s #2 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-wide.json --page "features/grocery/dev.html?widgets=cook:W&hour=12" --widths 1440
+PASS 25s #3 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-extras.json --page "features/grocery/dev.html?widgets=grocery:L&fake=1&on=receipts,ai,offers,photo" --widths 390
+FAIL 23s #4 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-family.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390
+    FAIL precision 390 | weekly 2 taps | Family: approve an ask | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 2 taps | Family: mark who is a child (no share of the trip cost) | locator.click: Timeout 3000ms exceeded.
