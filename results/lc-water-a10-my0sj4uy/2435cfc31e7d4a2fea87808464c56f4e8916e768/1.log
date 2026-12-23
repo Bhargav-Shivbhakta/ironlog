@@ -1,0 +1,32 @@
+$ node tools/test/launch/a10-speed.js water
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| water | 711 | 284 | 97 | 87 | 1.20 | 0.20 | 0.61 | - | - | 1.23 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| water | 734 | 293 | 92 | 91 | 1.19 | 0.19 | 0.61 | - | - | 1.24 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+Worst frames, water phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 311ms  
+  1333 265ms  
+  1174 74ms  24 import.then  chunk-ZVCBQXLS.js -1
+
+Worst frames, water laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  177 311ms  
+  1184 73ms  24 import.then  chunk-ZVCBQXLS.js -1
+PASS water phone: ready cold 1.20 s, warm 0.20 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 97 KB gz by ready
+PASS water laptop: ready cold 1.19 s, warm 0.19 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 92 KB gz by ready
+ALL PASS
+water phone cold ready 1.20 warm 0.20
+water laptop cold ready 1.19 warm 0.19
+
+
