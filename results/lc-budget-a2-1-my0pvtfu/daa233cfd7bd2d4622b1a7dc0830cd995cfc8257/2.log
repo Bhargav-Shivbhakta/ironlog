@@ -1,0 +1,26 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-app.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+PASS precision 390 | weekly 4 taps | Add a category with a budget
+PASS precision 390 | weekly 3 taps | Add a bill
+PASS precision 390 | weekly 4 taps | Add an account
+PASS precision 390 | weekly 4 taps | Add income
+FAIL precision 390 | weekly 3 taps | Debt: change the payoff plan | locator.waitFor: Timeout 2500ms exceeded.
+PASS precision 390 | weekly 4 taps | Add a goal
+PASS precision 390 | weekly 3 taps | Set the food limit (Diet reads it)
+PASS precision 390 | weekly 2 taps | Tax estimate
+PASS precision 390 | weekly 2 taps | Subscriptions
+PASS precision 390 | weekly 3 taps | Insight cards: Why? shows the numbers
+PASS precision 390 | weekly 2 taps | Shared money: settle all
+PASS precision 390 | weekly 3 taps | Import a bank file
+PASS precision 390 | weekly 4 taps | Automations: set a rule to Off
+PASS precision 390 | weekly 3 taps | Connections: only what works shows
+PASS precision 390 | weekly 3 taps | Edit a category
+PASS precision 390 | weekly 3 taps | Edit a repeat
+PASS precision 390 | weekly 3 taps | Delete a repeat
+PASS precision 390 | weekly 4 taps | Change the currency
+PASS precision 390 | weekly 3 taps | Import an OFX file
+PASS precision 390 | weekly 3 taps | Percent split: live total and error beside the fields
+PASS precision 390 | weekly 7 taps | Percent split saved as the usual for the category
+PASS precision 390 | weekly 4 taps | Budget month starts on payday
+budget-app.json: 22 job runs, 21 passed, 1 failed; 22 jobs (0 daily, max -Infinity taps; 22 weekly, max 3 taps)
+
+
