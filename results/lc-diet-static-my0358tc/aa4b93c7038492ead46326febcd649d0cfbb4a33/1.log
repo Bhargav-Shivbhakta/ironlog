@@ -1,0 +1,9 @@
+$ node tools/test/launch/a1-parity.js diet
+info diet: 112 feature ids in docs/features, 112 home-map rows: {"App":49,"Widget":23,"Engine-only":9,"Sheet":31}
+PASS diet: the original's feature list has ids
+PASS diet: every feature id has a home-map row
+PASS diet: no feature UNHOMED
+PASS diet: features/diet/README.md has a control-by-control parity section
+ALL PASS
+
+
