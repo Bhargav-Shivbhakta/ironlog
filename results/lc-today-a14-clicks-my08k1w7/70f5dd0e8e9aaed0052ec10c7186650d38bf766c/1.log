@@ -1,0 +1,16 @@
+$ node tools/test/own-clicks.js
+FAIL 390: colour pair | "locator.click: Timeout 10000ms exceeded."
+PASS 390: colour pair: no JS errors
+FAIL 390: look | "locator.click: Timeout 10000ms exceeded."
+PASS 390: look: no JS errors
+FAIL 390: notifications | "locator.click: Timeout 10000ms exceeded."
+PASS 390: notifications: no JS errors
+FAIL 1440: colour pair | "locator.click: Timeout 10000ms exceeded."
+PASS 1440: colour pair: no JS errors
+FAIL 1440: look | "locator.click: Timeout 10000ms exceeded."
+PASS 1440: look: no JS errors
+FAIL 1440: notifications | "locator.click: Timeout 10000ms exceeded."
+PASS 1440: notifications: no JS errors
+6 FAILED
+
+
