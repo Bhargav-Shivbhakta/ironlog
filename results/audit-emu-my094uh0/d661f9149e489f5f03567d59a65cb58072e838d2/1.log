@@ -1,0 +1,302 @@
+$ bash tools/audit-tmp/emu.sh
+### 1. every callable/https, NO App Check, NO auth (real token verification)
+callable	aiRun	401	UNAUTHENTICATED Unauthenticated
+callable	byokSave	401	UNAUTHENTICATED Unauthenticated
+callable	byokRemove	401	UNAUTHENTICATED Unauthenticated
+callable	byokTest	401	UNAUTHENTICATED Unauthenticated
+callable	byokToggle	401	UNAUTHENTICATED Unauthenticated
+callable	receiptRead	401	UNAUTHENTICATED Unauthenticated
+callable	startTrial	401	UNAUTHENTICATED Unauthenticated
+callable	billingId	401	UNAUTHENTICATED Unauthenticated
+callable	billingPortal	401	UNAUTHENTICATED Unauthenticated
+callable	appleRefresh	401	UNAUTHENTICATED Unauthenticated
+callable	googleRefresh	401	UNAUTHENTICATED Unauthenticated
+https	paddleWebhook	503/405	POST {"code":"billing.off"} | GET {"code":"input.invalid"}
+https	appleNotifications	401/405	POST {"code":"billing.badSignature"} | GET {"code":"input.invalid"}
+https	googlePlayRtdn	503/405	POST {"code":"billing.off"} | GET {"code":"input.invalid"}
+callable	registerPush	401	UNAUTHENTICATED Unauthenticated
+callable	unregisterPush	401	UNAUTHENTICATED Unauthenticated
+callable	bankStatus	401	UNAUTHENTICATED Unauthenticated
+callable	bankLinkToken	401	UNAUTHENTICATED Unauthenticated
+callable	bankExchange	401	UNAUTHENTICATED Unauthenticated
+callable	bankSyncNow	401	UNAUTHENTICATED Unauthenticated
+callable	bankUnlink	401	UNAUTHENTICATED Unauthenticated
+callable	bankAuthLink	401	UNAUTHENTICATED Unauthenticated
+callable	bankAuthExchange	401	UNAUTHENTICATED Unauthenticated
+?	plaidWebhook	NO-OUTPUT	teStub (/home/runner/work/ironlog/ironlog/functions/node_modules/google-gax/build/src/grpc.js:429:32) Node.js v22.24.0 
+callable	healthWidget	401	UNAUTHENTICATED Unauthenticated
+callable	healthTokenCreate	401	UNAUTHENTICATED Unauthenticated
+callable	healthTokenRevoke	401	UNAUTHENTICATED Unauthenticated
+callable	healthTokenList	401	UNAUTHENTICATED Unauthenticated
+?	junctionWebhook	NO-OUTPUT	teStub (/home/runner/work/ironlog/ironlog/functions/node_modules/google-gax/build/src/grpc.js:429:32) Node.js v22.24.0 
+?	terraWebhook	NO-OUTPUT	teStub (/home/runner/work/ironlog/ironlog/functions/node_modules/google-gax/build/src/grpc.js:429:32) Node.js v22.24.0 
+https	healthIngest	401/405	POST {"code":"auth.required"} | GET {"code":"input.invalid"}
+callable	foodSearch	401	UNAUTHENTICATED Unauthenticated
+callable	foodBarcode	401	UNAUTHENTICATED Unauthenticated
+callable	mapsRoute	401	UNAUTHENTICATED Unauthenticated
+callable	mapsGeocode	401	UNAUTHENTICATED Unauthenticated
+callable	dietStatus	401	UNAUTHENTICATED Unauthenticated
+callable	weatherForecast	401	UNAUTHENTICATED Unauthenticated
+callable	createHousehold	401	UNAUTHENTICATED Unauthenticated
+callable	createInvite	401	UNAUTHENTICATED Unauthenticated
+callable	joinHousehold	401	UNAUTHENTICATED Unauthenticated
+callable	leaveHousehold	401	UNAUTHENTICATED Unauthenticated
+callable	removeMember	401	UNAUTHENTICATED Unauthenticated
+callable	addPerson	401	UNAUTHENTICATED Unauthenticated
+callable	renamePerson	401	UNAUTHENTICATED Unauthenticated
+callable	removePerson	401	UNAUTHENTICATED Unauthenticated
+callable	setPartnerEdit	401	UNAUTHENTICATED Unauthenticated
+callable	createCircle	401	UNAUTHENTICATED Unauthenticated
+callable	createCircleInvite	401	UNAUTHENTICATED Unauthenticated
+callable	previewCircleInvite	401	UNAUTHENTICATED Unauthenticated
+callable	acceptCircleInvite	401	UNAUTHENTICATED Unauthenticated
+callable	changeCircleRole	401	UNAUTHENTICATED Unauthenticated
+callable	leaveCircle	401	UNAUTHENTICATED Unauthenticated
+callable	removeCircleMember	401	UNAUTHENTICATED Unauthenticated
+callable	closeCircle	401	UNAUTHENTICATED Unauthenticated
+callable	transferCircle	401	UNAUTHENTICATED Unauthenticated
+callable	claimCircle	401	UNAUTHENTICATED Unauthenticated
+callable	myCircles	401	UNAUTHENTICATED Unauthenticated
+callable	completeSignup	401	UNAUTHENTICATED Unauthenticated
+callable	setConsent	401	UNAUTHENTICATED Unauthenticated
+callable	revokeSessions	401	UNAUTHENTICATED Unauthenticated
+callable	signupTicket	401	UNAUTHENTICATED Unauthenticated
+callable	requestExport	401	UNAUTHENTICATED Unauthenticated
+callable	requestDeletion	401	UNAUTHENTICATED Unauthenticated
+callable	cancelDeletion	401	UNAUTHENTICATED Unauthenticated
+callable	reportItem	401	UNAUTHENTICATED Unauthenticated
+callable	blockUser	401	UNAUTHENTICATED Unauthenticated
+callable	unblockUser	401	UNAUTHENTICATED Unauthenticated
+callable	krogerStatus	401	UNAUTHENTICATED Unauthenticated
+callable	krogerConnect	401	UNAUTHENTICATED Unauthenticated
+callable	krogerDisconnect	401	UNAUTHENTICATED Unauthenticated
+callable	krogerStores	401	UNAUTHENTICATED Unauthenticated
+callable	krogerMatch	401	UNAUTHENTICATED Unauthenticated
+callable	krogerAdd	401	UNAUTHENTICATED Unauthenticated
+callable	krogerOffers	401	UNAUTHENTICATED Unauthenticated
+callable	groceryStatus	401	UNAUTHENTICATED Unauthenticated
+callable	groceryRecipe	401	UNAUTHENTICATED Unauthenticated
+?	groceryKrogerCallback	NO-OUTPUT	teStub (/home/runner/work/ironlog/ironlog/functions/node_modules/google-gax/build/src/grpc.js:429:32) Node.js v22.24.0 
+callable	calendarSync	401	UNAUTHENTICATED Unauthenticated
+callable	calendarShare	401	UNAUTHENTICATED Unauthenticated
+https	calendarOauthCallback	400/400	POST "Not connected. Go back to the app and try again." | GET "Not connected. Go back to the app and t
+?	calendarPublic	NO-OUTPUT	teStub (/home/runner/work/ironlog/ironlog/functions/node_modules/google-gax/build/src/grpc.js:429:32) Node.js v22.24.0 
+callable	adapterSelfTest	401	UNAUTHENTICATED Unauthenticated
+callable	migrateR9	401	UNAUTHENTICATED Unauthenticated
+callable	setLanding	401	UNAUTHENTICATED Unauthenticated
+callable	restoreLanding	401	UNAUTHENTICATED Unauthenticated
+callable	setFlag	401	UNAUTHENTICATED Unauthenticated
+callable	setBudget	401	UNAUTHENTICATED Unauthenticated
+callable	setSupport	401	UNAUTHENTICATED Unauthenticated
+callable	getStats	401	UNAUTHENTICATED Unauthenticated
+callable	communityQueue	401	UNAUTHENTICATED Unauthenticated
+callable	communityReview	401	UNAUTHENTICATED Unauthenticated
+callable	waitlistList	401	UNAUTHENTICATED Unauthenticated
+callable	waitlistDelete	401	UNAUTHENTICATED Unauthenticated
+callable	notifyMember	401	UNAUTHENTICATED Unauthenticated
+callable	storagePut	401	UNAUTHENTICATED Unauthenticated
+callable	storageGet	401	UNAUTHENTICATED Unauthenticated
+callable	storageDrop	401	UNAUTHENTICATED Unauthenticated
+callable	voiceTranscribe	401	UNAUTHENTICATED Unauthenticated
+callable	choreProofPut	401	UNAUTHENTICATED Unauthenticated
+callable	choreProofDrop	401	UNAUTHENTICATED Unauthenticated
+callable	choreHelperCreate	401	UNAUTHENTICATED Unauthenticated
+callable	choreHelperRevoke	401	UNAUTHENTICATED Unauthenticated
+callable	skinStatus	401	UNAUTHENTICATED Unauthenticated
+callable	skinShareCreate	401	UNAUTHENTICATED Unauthenticated
+callable	skinShareRevoke	401	UNAUTHENTICATED Unauthenticated
+callable	skinShareOpens	401	UNAUTHENTICATED Unauthenticated
+?	choreHelperPage	NO-OUTPUT	teStub (/home/runner/work/ironlog/ironlog/functions/node_modules/google-gax/build/src/grpc.js:429:32) Node.js v22.24.0 
+?	choreHelperTick	NO-OUTPUT	teStub (/home/runner/work/ironlog/ironlog/functions/node_modules/google-gax/build/src/grpc.js:429:32) Node.js v22.24.0 
+https	skinShareData	404/405	POST {"code":"not.found"} | GET {"code":"input.invalid"}
+callable	stakeStatus	401	UNAUTHENTICATED Unauthenticated
+callable	stakeArm	401	UNAUTHENTICATED Unauthenticated
+callable	stakeCancel	401	UNAUTHENTICATED Unauthenticated
+callable	stravaConnect	401	UNAUTHENTICATED Unauthenticated
+callable	stravaExchange	401	UNAUTHENTICATED Unauthenticated
+callable	stravaDays	401	UNAUTHENTICATED Unauthenticated
+?	clientError	NO-OUTPUT	teStub (/home/runner/work/ironlog/ironlog/functions/node_modules/google-gax/build/src/grpc.js:429:32) Node.js v22.24.0 
+https	landingEvent	400/405	POST {"code":"input.invalid"} | GET {"code":"input.invalid"}
+https	landingWaitlist	400/405	POST {"code":"input.email"} | GET {"code":"input.invalid"}
+https	featureCount	400/405	POST {"code":"input.invalid"} | GET {"code":"input.invalid"}
+### 2. every callable/https, App Check present (unsigned, SDK debug skipTokenVerification), NO auth, Firestore emulator live
+callable	aiRun	400	INVALID_ARGUMENT input.invalid
+callable	byokSave	401	UNAUTHENTICATED auth.required
+callable	byokRemove	401	UNAUTHENTICATED auth.required
+callable	byokTest	401	UNAUTHENTICATED auth.required
+callable	byokToggle	401	UNAUTHENTICATED auth.required
+callable	receiptRead	400	INVALID_ARGUMENT input.invalid
+callable	startTrial	401	UNAUTHENTICATED auth.required
+callable	billingId	401	UNAUTHENTICATED auth.required
+callable	billingPortal	401	UNAUTHENTICATED auth.required
+callable	appleRefresh	401	UNAUTHENTICATED auth.required
+callable	googleRefresh	401	UNAUTHENTICATED auth.required
+https	paddleWebhook	503/405	POST {"code":"billing.off"} | GET {"code":"input.invalid"}
+https	appleNotifications	401/405	POST {"code":"billing.badSignature"} | GET {"code":"input.invalid"}
+https	googlePlayRtdn	503/405	POST {"code":"billing.off"} | GET {"code":"input.invalid"}
+callable	registerPush	401	UNAUTHENTICATED auth.required
+callable	unregisterPush	401	UNAUTHENTICATED auth.required
+callable	bankStatus	401	UNAUTHENTICATED auth.required
+callable	bankLinkToken	401	UNAUTHENTICATED auth.required
+callable	bankExchange	401	UNAUTHENTICATED auth.required
+callable	bankSyncNow	401	UNAUTHENTICATED auth.required
+callable	bankUnlink	401	UNAUTHENTICATED auth.required
+callable	bankAuthLink	401	UNAUTHENTICATED auth.required
+callable	bankAuthExchange	401	UNAUTHENTICATED auth.required
+https	plaidWebhook	503/405	POST {"code":"bank.off"} | GET {"code":"input.invalid"}
+callable	healthWidget	401	UNAUTHENTICATED auth.required
+callable	healthTokenCreate	401	UNAUTHENTICATED auth.required
+callable	healthTokenRevoke	401	UNAUTHENTICATED auth.required
+callable	healthTokenList	401	UNAUTHENTICATED auth.required
+https	junctionWebhook	503/405	POST {"code":"health.off"} | GET {"code":"input.invalid"}
+https	terraWebhook	503/405	POST {"code":"health.off"} | GET {"code":"input.invalid"}
+https	healthIngest	401/405	POST {"code":"auth.required"} | GET {"code":"input.invalid"}
+callable	foodSearch	401	UNAUTHENTICATED auth.required
+callable	foodBarcode	401	UNAUTHENTICATED auth.required
+callable	mapsRoute	401	UNAUTHENTICATED auth.required
+callable	mapsGeocode	401	UNAUTHENTICATED auth.required
+callable	dietStatus	401	UNAUTHENTICATED auth.required
+callable	weatherForecast	401	UNAUTHENTICATED auth.required
+callable	createHousehold	401	UNAUTHENTICATED auth.required
+callable	createInvite	401	UNAUTHENTICATED auth.required
+callable	joinHousehold	401	UNAUTHENTICATED auth.required
+callable	leaveHousehold	401	UNAUTHENTICATED auth.required
+callable	removeMember	401	UNAUTHENTICATED auth.required
+callable	addPerson	401	UNAUTHENTICATED auth.required
+callable	renamePerson	401	UNAUTHENTICATED auth.required
+callable	removePerson	401	UNAUTHENTICATED auth.required
+callable	setPartnerEdit	401	UNAUTHENTICATED auth.required
+callable	createCircle	401	UNAUTHENTICATED auth.required
+callable	createCircleInvite	401	UNAUTHENTICATED auth.required
+callable	previewCircleInvite	401	UNAUTHENTICATED auth.required
+callable	acceptCircleInvite	401	UNAUTHENTICATED auth.required
+callable	changeCircleRole	401	UNAUTHENTICATED auth.required
+callable	leaveCircle	401	UNAUTHENTICATED auth.required
+callable	removeCircleMember	401	UNAUTHENTICATED auth.required
+callable	closeCircle	401	UNAUTHENTICATED auth.required
+callable	transferCircle	401	UNAUTHENTICATED auth.required
+callable	claimCircle	401	UNAUTHENTICATED auth.required
+callable	myCircles	401	UNAUTHENTICATED auth.required
+callable	completeSignup	401	UNAUTHENTICATED auth.required
+callable	setConsent	401	UNAUTHENTICATED auth.required
+callable	revokeSessions	401	UNAUTHENTICATED auth.required
+callable	signupTicket	400	INVALID_ARGUMENT input.invalid
+callable	requestExport	401	UNAUTHENTICATED auth.required
+callable	requestDeletion	401	UNAUTHENTICATED auth.required
+callable	cancelDeletion	401	UNAUTHENTICATED auth.required
+callable	reportItem	401	UNAUTHENTICATED auth.required
+callable	blockUser	401	UNAUTHENTICATED auth.required
+callable	unblockUser	401	UNAUTHENTICATED auth.required
+callable	krogerStatus	401	UNAUTHENTICATED auth.required
+callable	krogerConnect	401	UNAUTHENTICATED auth.required
+callable	krogerDisconnect	401	UNAUTHENTICATED auth.required
+callable	krogerStores	401	UNAUTHENTICATED auth.required
+callable	krogerMatch	401	UNAUTHENTICATED auth.required
+callable	krogerAdd	401	UNAUTHENTICATED auth.required
+callable	krogerOffers	401	UNAUTHENTICATED auth.required
+callable	groceryStatus	401	UNAUTHENTICATED auth.required
+callable	groceryRecipe	401	UNAUTHENTICATED auth.required
+https	groceryKrogerCallback	400/400	POST "Kroger was not connected. Go back to the app and  | GET "Kroger was not connected. Go back to th
+callable	calendarSync	401	UNAUTHENTICATED auth.required
+callable	calendarShare	401	UNAUTHENTICATED auth.required
+https	calendarOauthCallback	400/400	POST "Not connected. Go back to the app and try again." | GET "Not connected. Go back to the app and t
+https	calendarPublic	404/404	POST "<!doctype html><html lang=\"en\"><meta charset=\" | GET "<!doctype html><html lang=\"en\"><meta 
+callable	adapterSelfTest	403	PERMISSION_DENIED entitlement.required
+callable	migrateR9	403	PERMISSION_DENIED entitlement.required
+callable	setLanding	401	UNAUTHENTICATED auth.required
+callable	restoreLanding	401	UNAUTHENTICATED auth.required
+callable	setFlag	401	UNAUTHENTICATED auth.required
+callable	setBudget	401	UNAUTHENTICATED auth.required
+callable	setSupport	401	UNAUTHENTICATED auth.required
+callable	getStats	401	UNAUTHENTICATED auth.required
+callable	communityQueue	401	UNAUTHENTICATED auth.required
+callable	communityReview	401	UNAUTHENTICATED auth.required
+callable	waitlistList	401	UNAUTHENTICATED auth.required
+callable	waitlistDelete	401	UNAUTHENTICATED auth.required
+callable	notifyMember	401	UNAUTHENTICATED auth.required
+callable	storagePut	400	INVALID_ARGUMENT input.invalid
+callable	storageGet	401	UNAUTHENTICATED auth.required
+callable	storageDrop	401	UNAUTHENTICATED auth.required
+callable	voiceTranscribe	401	UNAUTHENTICATED auth.required
+callable	choreProofPut	400	INVALID_ARGUMENT input.invalid
+callable	choreProofDrop	401	UNAUTHENTICATED auth.required
+callable	choreHelperCreate	400	INVALID_ARGUMENT input.invalid
+callable	choreHelperRevoke	400	INVALID_ARGUMENT input.invalid
+callable	skinStatus	401	UNAUTHENTICATED auth.required
+callable	skinShareCreate	401	UNAUTHENTICATED auth.required
+callable	skinShareRevoke	401	UNAUTHENTICATED auth.required
+callable	skinShareOpens	401	UNAUTHENTICATED auth.required
+https	choreHelperPage	503/405	POST {"code":"helper.off"} | GET {"code":"input.invalid"}
+https	choreHelperTick	503/405	POST {"code":"helper.off"} | GET {"code":"input.invalid"}
+https	skinShareData	404/405	POST {"code":"not.found"} | GET {"code":"input.invalid"}
+callable	stakeStatus	401	UNAUTHENTICATED auth.required
+callable	stakeArm	401	UNAUTHENTICATED auth.required
+callable	stakeCancel	401	UNAUTHENTICATED auth.required
+callable	stravaConnect	401	UNAUTHENTICATED auth.required
+callable	stravaExchange	401	UNAUTHENTICATED auth.required
+callable	stravaDays	401	UNAUTHENTICATED auth.required
+https	clientError	204/405	POST "" | GET {"code":"input.invalid"}
+https	landingEvent	400/405	POST {"code":"input.invalid"} | GET {"code":"input.invalid"}
+https	landingWaitlist	400/405	POST {"code":"input.email"} | GET {"code":"input.invalid"}
+https	featureCount	400/405	POST {"code":"input.invalid"} | GET {"code":"input.invalid"}
+### 3. deletion + export e2e, restore proxy pass 1 (export on exit)
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore, storage
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-audit", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode tools/audit-tmp/emu-e2e.js[22m
+PASS export: unverified account with a fresh sign-in can request an export (queued export_3da7c9c8-e72c-42bc-8412-f2c08d42cf03)
+PASS export: unverified + sign-in older than 10 min is refused (auth.recentLogin)
+(node:5509) MetadataLookupWarning: received unexpected error = All promises were rejected code = 404, ENOTFOUND
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS export: one JSON file written to exports/<uid>/ (1)
+FAIL export: file holds the nested user documents (4 docs, images listed: 1)
+PASS export: runExport stopped at the signed link: Could not load the default credentials. Browse to https://cloud.google.com/docs/authentication/getting-started for more  (emulator has no signing key; prod uses IAM signBlob: NOT proven here)
+FAIL deletion e2e threw: auth.revoked auth.revoked     at fail (/home/runner/work/ironlog/ironlog/functions/lib/errors.js:87:39)
+PASS restore proxy: recorded counts for 4 collections (written for the re-import pass)
+PASS restore drill compare(): identical counts PASS, a missing collection FAILS
+E2E: 2 FAIL
+[33m[1m⚠ [22m[39m Script exited unsuccessfully (code 1)
+[36m[1mi [22m[39m Automatically exporting data using --export-on-exit "/tmp/emu-export" please wait for the export to finish...
+[36m[1mi [22m[39m Found running emulator hub for project [1mdemo-audit[22m at http://127.0.0.1:4400
+[36m[1mi [22m[39m Creating export directory /tmp/emu-export
+[36m[1mi [22m[39m Exporting data to: /tmp/emu-export
+[36m[1mi  emulators:[22m[39m Received export request. Exporting data to /tmp/emu-export.
+[32m[1m✔  emulators:[22m[39m Export complete.
+[32m[1m✔ [22m[39m Export complete
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  storage:[22m[39m Stopping Storage Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+[1m[31mError:[39m[22m Script "[1mnode tools/audit-tmp/emu-e2e.js[22m" exited with code 1
+### 4. restore proxy pass 2 (import)
+auth_export
+firebase-export-metadata.json
+firestore_export
+storage_export
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-audit", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[36m[1mi  firestore:[22m[39m Importing data from /tmp/emu-export/firestore_export/firestore_export.overall_export_metadata
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi  auth:[22m[39m Importing config from /tmp/emu-export/auth_export/config.json
+[36m[1mi  auth:[22m[39m Importing accounts from /tmp/emu-export/auth_export/accounts.json
+[36m[1mi [22m[39m Running script: [1mnode tools/audit-tmp/restore-verify.js[22m
+collection entitlements want 2 got 2 same
+collection jobs want 3 got 3 same
+collection limits want 2 got 2 same
+collection users want 2 got 2 same
+DRILL PASS (emulator export -> import round trip; counted in 2367 ms)
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+

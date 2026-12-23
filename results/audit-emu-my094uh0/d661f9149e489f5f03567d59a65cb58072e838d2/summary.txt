@@ -1,0 +1,4 @@
+request: audit-emu-my094uh0 by builder
+PASS 140s #1 bash tools/audit-tmp/emu.sh
+    FAIL export: file holds the nested user documents (4 docs, images listed: 1)
+    FAIL deletion e2e threw: auth.revoked auth.revoked     at fail (/home/runner/work/ironlog/ironlog/functions/lib/errors.js:87:39)
