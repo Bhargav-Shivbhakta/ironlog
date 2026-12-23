@@ -1,0 +1,16 @@
+$ node tools/test/launch/a11-offline.js pledge
+build: To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json. | (Use `node --trace-warnings ...` to show where the warning was created)
+PASS pledge: the release build has app/index.html
+PASS the service worker controls the page after one visit (pledge, 390)
+PASS the door draws offline (pledge, 390)
+PASS pledge's own controls found to tap offline: p.settings (pledge, 390)
+PASS every file came from the device offline, after taps on p.settings (pledge, 390)
+PASS no JS errors offline (pledge, 390)
+PASS the service worker controls the page after one visit (pledge, 1440)
+PASS the door draws offline (pledge, 1440)
+PASS pledge's own controls found to tap offline: p.new, p.sheet|app, p.newFrom|walk8k, p.newFrom|stretch (pledge, 1440)
+PASS every file came from the device offline, after taps on p.new, p.sheet|app, p.newFrom|walk8k, p.newFrom|stretch (pledge, 1440)
+PASS no JS errors offline (pledge, 1440)
+ALL PASS
+
+
