@@ -1,0 +1,9 @@
+$ node tools/test/launch/a1-parity.js calendar
+info calendar: 44 feature ids in docs/features, 44 home-map rows: {"Widget":16,"Engine-only":4,"App":5,"Sheet":15,"Retired":4}
+PASS calendar: the original's feature list has ids
+PASS calendar: every feature id has a home-map row
+PASS calendar: no feature UNHOMED
+PASS calendar: features/calendar/README.md has a control-by-control parity section
+ALL PASS
+
+
