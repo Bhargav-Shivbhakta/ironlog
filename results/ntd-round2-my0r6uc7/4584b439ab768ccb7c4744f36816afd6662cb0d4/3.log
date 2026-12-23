@@ -1,0 +1,24 @@
+$ node features/notes/test/markdown.js
+PASS 390: "## " makes a heading
+PASS 390: "- " makes a bulleted list
+PASS 390: "[ ] " makes a checklist
+PASS 390: Ctrl+Enter ticks the checklist line
+PASS 390: a tap on the box unticks it
+PASS 390: Ctrl+Z steps back through the changes
+PASS 390: pasted Markdown becomes a heading, bold and a ticked line
+PASS 390: Text style, Title makes the line a heading
+PASS 390: the Checklist button makes the line a checklist
+PASS 390: no JS errors
+PASS 1440: "## " makes a heading
+PASS 1440: "- " makes a bulleted list
+PASS 1440: "[ ] " makes a checklist
+PASS 1440: Ctrl+Enter ticks the checklist line
+PASS 1440: a tap on the box unticks it
+PASS 1440: Ctrl+Z steps back through the changes
+PASS 1440: pasted Markdown becomes a heading, bold and a ticked line
+PASS 1440: Text style, Title makes the line a heading
+PASS 1440: the Checklist button makes the line a checklist
+PASS 1440: no JS errors
+ALL PASS
+
+

@@ -1,0 +1,7 @@
+request: ntd-round2-my0r6uc7 by builder
+PASS 17s #1 node features/todo/steps-check.js
+PASS 192s #2 V=1 node tools/test/training-taps.js tools/test/jobs/todo-l.json --page 'features/todo/dev.html?widgets=todo:L' --widths 390,1440
+PASS 24s #3 node features/notes/test/markdown.js
+PASS 20s #4 node features/notes/test/folders-ui.js
+PASS 6s #5 node --test engines/todo/test/*.test.js engines/notes/test/*.test.js features/notes/*.test.js features/todo/*.test.js
+PASS 0s #6 node tools/test/launch/a17-tokens.js notes && node tools/test/launch/a17-tokens.js todo

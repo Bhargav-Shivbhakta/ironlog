@@ -1,0 +1,20 @@
+$ node features/todo/steps-check.js
+PASS 390: the first step has no Indent (nothing above it)
+PASS 390: Indent puts the step inside the one above
+PASS 390: a step goes two levels in
+PASS 390: no third level is offered
+PASS 390: Outdent takes it out a level
+PASS 390: ticking a step ticks the steps inside it
+PASS 390: the deepest row stays on screen
+PASS 390: no JS errors
+PASS 1440: the first step has no Indent (nothing above it)
+PASS 1440: Indent puts the step inside the one above
+PASS 1440: a step goes two levels in
+PASS 1440: no third level is offered
+PASS 1440: Outdent takes it out a level
+PASS 1440: ticking a step ticks the steps inside it
+PASS 1440: the deepest row stays on screen
+PASS 1440: no JS errors
+ALL PASS
+
+

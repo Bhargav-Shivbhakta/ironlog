@@ -1,0 +1,24 @@
+$ node features/notes/test/folders-ui.js
+PASS 390: a new folder is listed
+PASS 390: Undo takes the new folder away
+PASS 390: the note is filed in a new folder inside a folder
+PASS 390: the folder and the one inside it are both listed
+PASS 390: opening the folder lists the note in it
+PASS 390: removing the folder leaves the note in no folder
+PASS 390: Undo puts the note back in its folder
+PASS 390: the smart folder opens with what it finds (4 found now)
+PASS 390: Undo removes the smart folder
+PASS 390: no JS errors
+PASS 1440: a new folder is listed
+PASS 1440: Undo takes the new folder away
+PASS 1440: the note is filed in a new folder inside a folder
+PASS 1440: the folder and the one inside it are both listed
+PASS 1440: opening the folder lists the note in it
+PASS 1440: removing the folder leaves the note in no folder
+PASS 1440: Undo puts the note back in its folder
+PASS 1440: the smart folder opens with what it finds (4 found now)
+PASS 1440: Undo removes the smart folder
+PASS 1440: no JS errors
+ALL PASS
+
+
