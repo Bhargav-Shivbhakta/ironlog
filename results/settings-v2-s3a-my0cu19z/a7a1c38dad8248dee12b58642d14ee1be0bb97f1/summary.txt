@@ -1,0 +1,14 @@
+request: settings-v2-s3a-my0cu19z by builder
+FAIL 130s #1 all node tests
+    not ok 2311 - brand: no user-facing "Home Hub" in the new app or the server (comments about the old Hub are fine)
+    error: |-
+PASS 3s #2 functions tests
+PASS 64s #3 node tools/test/ui-check.js 'app/budget/index.html#settings?p=app:budget' --widths 390,1440 --larger --no-toast
+PASS 64s #4 node tools/test/ui-check.js 'app/training/index.html#settings?p=app:training' --widths 390,1440 --larger --no-toast
+PASS 64s #5 node tools/test/ui-check.js 'app/index.html#settings?p=training-plates' --widths 390,1440 --larger --no-toast
+PASS 64s #6 node tools/test/ui-check.js 'app/diet/index.html#settings?p=app:diet' --widths 390,1440 --larger --no-toast
+PASS 64s #7 node tools/test/ui-check.js 'app/index.html#settings?p=auto:budget' --widths 390,1440 --larger --no-toast
+FAIL 154s #8 V=1 node tools/test/training-taps.js tools/test/jobs/budget-app.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390,1440
+    FAIL precision 390 | weekly 3 taps | Connections: only what works shows | locator.waitFor: Timeout 2500ms exceeded.
+PASS 162s #9 V=1 node tools/test/training-taps.js tools/test/jobs/diet-core.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440
+PASS 898s #10 V=1 node tools/test/training-taps.js tools/test/jobs/training-core.json --page 'app/index.html?widgets=training:L' --widths 390,1440
