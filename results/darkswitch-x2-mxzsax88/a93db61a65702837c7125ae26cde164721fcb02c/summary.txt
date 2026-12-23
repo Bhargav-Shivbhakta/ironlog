@@ -1,0 +1,2 @@
+request: darkswitch-x2-mxzsax88 by builder
+PASS 808s #1 node tools/release/build.js --no-budget --out /tmp/d > /tmp/b.log 2>&1; tail -1 /tmp/b.log; for i in 1 2; do echo "== run $i"; node tools/perf/shotdiff.js /tmp/d /tmp/d --doors today --themed today --shots $CI_SHOTS/run$i 2>&1 | grep -E 'switch-dark|differ|DIFF|same' | head -12; done

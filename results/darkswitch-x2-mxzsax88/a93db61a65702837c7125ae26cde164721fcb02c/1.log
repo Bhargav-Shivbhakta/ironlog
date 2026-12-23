@@ -1,0 +1,30 @@
+$ node tools/release/build.js --no-budget --out /tmp/d > /tmp/b.log 2>&1; tail -1 /tmp/b.log; for i in 1 2; do echo "== run $i"; node tools/perf/shotdiff.js /tmp/d /tmp/d --doors today --themed today --shots $CI_SHOTS/run$i 2>&1 | grep -E 'switch-dark|differ|DIFF|same' | head -12; done
+shell (a door's JS 5 files + kit CSS + Today CSS + icons; Today's code, 12 files, loads on the Today door): 306 KB raw / 77 KB gzip, 9 files + the page
+== run 1
+today-390-base same
+today-390-dark same
+today-390-auto same
+today-390-almanac same
+today-390-daylight same
+today-390-daylight-dark same
+today-390-switch-dark same
+today-390-switch-almanac same
+today-390-switch-back same
+today-390-sheet same
+today-390-sheet-dark same
+today-1440-base same
+== run 2
+today-390-base same
+today-390-dark same
+today-390-auto same
+today-390-almanac same
+today-390-daylight DIFF 3
+today-390-daylight-dark same
+today-390-switch-dark same
+today-390-switch-almanac same
+today-390-switch-back same
+today-390-sheet same
+today-390-sheet-dark same
+today-1440-base same
+
+
