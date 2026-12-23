@@ -1,0 +1,15 @@
+$ (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/a11y-check.mjs --base http://127.0.0.1:8941
+PASS site/index.html 390 keyboard: 83 stops, reaches the footer
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.addScriptTag: Refused to execute inline script because it violates the following Content Security Policy directive: "script-src 'self'". Either the 'unsafe-inline' keyword, a hash ('sha256-tRHNnewBx29LKtFyO2a22zfUwutO0ZkHbhgp2e57deM='), or a nonce ('nonce-...') is required to enable inline execution.
+
+    at /home/runner/work/ironlog/ironlog/tools/landing/a11y-check.mjs:57:15 {
+  name: 'Error'
+}
+
+Node.js v22.24.0
+
+

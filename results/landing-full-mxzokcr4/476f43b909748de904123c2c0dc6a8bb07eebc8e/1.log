@@ -1,0 +1,163 @@
+$ node --test site/landing/test/*.test.mjs tools/release/site.test.js functions/test/landing.test.js
+TAP version 13
+# Subtest: landingEvent counts per variant and event, per day, across shards; the admin view sums them
+ok 1 - landingEvent counts per variant and event, per day, across shards; the admin view sums them
+  ---
+  duration_ms: 7.113623
+  type: 'test'
+  ...
+# Subtest: landingEvent refuses anything but a known variant and event, as JSON, by POST, small
+ok 2 - landingEvent refuses anything but a known variant and event, as JSON, by POST, small
+  ---
+  duration_ms: 0.378882
+  type: 'test'
+  ...
+# Subtest: landingEvent: a flood is cut per instance
+ok 3 - landingEvent: a flood is cut per instance
+  ---
+  duration_ms: 0.320023
+  type: 'test'
+  ...
+# Subtest: landingWaitlist keeps one document per address (case does not matter), never logs the email, refuses bad input
+ok 4 - landingWaitlist keeps one document per address (case does not matter), never logs the email, refuses bad input
+  ---
+  duration_ms: 1.196474
+  type: 'test'
+  ...
+# Subtest: an empty or broken config gives the defaults, never a throw
+ok 5 - an empty or broken config gives the defaults, never a throw
+  ---
+  duration_ms: 2.04957
+  type: 'test'
+  ...
+# Subtest: variants and signup modes
+ok 6 - variants and signup modes
+  ---
+  duration_ms: 0.877513
+  type: 'test'
+  ...
+# Subtest: copy: known sections and fields only, within the section limit, as plain text
+ok 7 - copy: known sections and fields only, within the section limit, as plain text
+  ---
+  duration_ms: 0.3385
+  type: 'test'
+  ...
+# Subtest: prices: free, app and all, each an amount and a note
+ok 8 - prices: free, app and all, each an amount and a note
+  ---
+  duration_ms: 0.327303
+  type: 'test'
+  ...
+# Subtest: announcement: text, a safe link, an end time
+ok 9 - announcement: text, a safe link, an end time
+  ---
+  duration_ms: 0.670431
+  type: 'test'
+  ...
+# Subtest: A/B: valid tests only; the pick is sticky and follows the split
+ok 10 - A/B: valid tests only; the pick is sticky and follows the split
+  ---
+  duration_ms: 4.614286
+  type: 'test'
+  ...
+# Subtest: the schema says what the validator does
+ok 11 - the schema says what the validator does
+  ---
+  duration_ms: 0.542087
+  type: 'test'
+  ...
+# Subtest: every section has its folder, its CSS, and its script when the registry says it has one
+ok 12 - every section has its folder, its CSS, and its script when the registry says it has one
+  ---
+  duration_ms: 5.643607
+  type: 'test'
+  ...
+# Subtest: section CSS is scoped to the section root, kit CSS to the kit root
+ok 13 - section CSS is scoped to the section root, kit CSS to the kit root
+  ---
+  duration_ms: 23.10118
+  type: 'test'
+  ...
+# Subtest: ids never clash between sections (page anchors are the only shared names, and the assembler de-dupes them)
+ok 14 - ids never clash between sections (page anchors are the only shared names, and the assembler de-dupes them)
+  ---
+  duration_ms: 1.614634
+  type: 'test'
+  ...
+# Subtest: markup: no inline script or handler, assets through @root/, no link back to the old mockups
+ok 15 - markup: no inline script or handler, assets through @root/, no link back to the old mockups
+  ---
+  duration_ms: 1.878552
+  type: 'test'
+  ...
+# Subtest: the assembler: unknown and repeated ids dropped, roles in order, anchors de-duped, params applied
+ok 16 - the assembler: unknown and repeated ids dropped, roles in order, anchors de-duped, params applied
+  ---
+  duration_ms: 2.399197
+  type: 'test'
+  ...
+# Subtest: two sections from one folder (c1-day-story and c1-day-story-3h) share a page with no repeated id
+ok 17 - two sections from one folder (c1-day-story and c1-day-story-3h) share a page with no repeated id
+  ---
+  duration_ms: 1.627503
+  type: 'test'
+  ...
+# Subtest: the built pages: every label, description, control and \#link names an element on that page, and no id repeats
+ok 18 - the built pages: every label, description, control and \#link names an element on that page, and no id repeats
+  ---
+  duration_ms: 1.790579
+  type: 'test'
+  ...
+# Subtest: the brand name comes from core/brand.js: sections write @brand, the pages carry the name
+ok 19 - the brand name comes from core/brand.js: sections write @brand, the pages carry the name
+  ---
+  duration_ms: 2.743696
+  type: 'test'
+  ...
+# Subtest: search and sharing basics: the live page is indexable with Open Graph, the design pages are not; robots.txt and sitemap.xml agree
+ok 20 - search and sharing basics: the live page is indexable with Open Graph, the design pages are not; robots.txt and sitemap.xml agree
+  ---
+  duration_ms: 1.012426
+  type: 'test'
+  ...
+# Subtest: every footer links the legal pages, and the pages exist
+ok 21 - every footer links the legal pages, and the pages exist
+  ---
+  duration_ms: 0.644932
+  type: 'test'
+  ...
+# Subtest: the built pages are up to date with the sections (run tools/landing/build-pages.mjs)
+ok 22 - the built pages are up to date with the sections (run tools/landing/build-pages.mjs)
+  ---
+  duration_ms: 1.02794
+  type: 'test'
+  ...
+# Subtest: the CSS scoper
+ok 23 - the CSS scoper
+  ---
+  duration_ms: 0.994088
+  type: 'test'
+  ...
+# Subtest: addresses that leave site/ are rewritten for dist/, where site/ is the root; the rest stay
+ok 24 - addresses that leave site/ are rewritten for dist/, where site/ is the root; the rest stay
+  ---
+  duration_ms: 2.256852
+  type: 'test'
+  ...
+# Subtest: the copied site: index.html at the root, no tests or package.json, every page address resolves inside dist/
+ok 25 - the copied site: index.html at the root, no tests or package.json, every page address resolves inside dist/
+  ---
+  duration_ms: 23.100933
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 142.788487
+
+

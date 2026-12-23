@@ -1,0 +1,43 @@
+$ LOOK=precision WIDTHS=390,1440 node tools/test/buttons.js site/index.html site/landing/mix/index.html site/landing/c1/index.html site/landing/c2/index.html site/landing/c3/index.html
+buttons.js: 557 control-state measurements (523 labels, 300 icons) over site/index.html, site/landing/mix/index.html, site/landing/c1/index.html, site/landing/c2/index.html, site/landing/c3/index.html · looks precision · light · default/hover/pressed/disabled/selected
+below target: 69 (23 distinct)
+  FAIL site/index.html 390 precision light rest disabled · button.btn.btn-ghost "Try “Hey Wren”" · label #88827E on #231D1A 4.39
+  FAIL site/index.html 390 precision light rest hover · button.wbtn "Add" · label #00812F on #D4EAD6 3.96
+  FAIL site/index.html 390 precision light rest pressed · button.wbtn "Add" · label #00812F on #D4EAD6 3.96
+  FAIL site/index.html 390 precision light rest disabled · button.wbtn "Add" · label #6CB388 on #EEF4F0 2.23 · icon #6CB388 on #EEF4F0 2.23
+  FAIL site/index.html 390 precision light rest default · button.btn.btn-ghost "Play Tuesday, 18:10" · label #8C8580 on #27201C 4.41
+  FAIL site/index.html 390 precision light rest hover · button.btn.btn-ghost "Play Tuesday, 18:10" · label #8C8580 on #2D2521 4.14
+  FAIL site/index.html 390 precision light rest pressed · button.btn.btn-ghost "Play Tuesday, 18:10" · label #8C8580 on #2D2521 4.14
+  FAIL site/index.html 390 precision light rest disabled · button.btn.btn-ghost "Play Tuesday, 18:10" · label #8C8580 on #27201C 4.41
+  FAIL site/index.html 390 precision light rest disabled · button.btn.btn-primary "Lock" · label #1D1816 on #87553B 2.84 · icon #1D1816 on #87553B 2.84
+  FAIL site/index.html 1440 precision light rest hover · button.btn.btn-ghost "Play Tuesday, 18:10" · label #8C8580 on #2D2521 4.14
+  FAIL site/index.html 1440 precision light rest pressed · button.btn.btn-ghost "Play Tuesday, 18:10" · label #8C8580 on #2D2520 4.14
+  FAIL site/index.html 1440 precision light rest disabled · button.wbtn "Add" · label #6DB488 on #EEF4F0 2.21 · icon #6DB488 on #EEF4F0 2.21
+  FAIL site/landing/c2/index.html 390 precision light rest disabled · button.wbtn "Pasta, 9 min" · label #4B8497 on #262423 3.71
+  FAIL site/landing/c2/index.html 390 precision light rest selected · button. "Wed23" · label #F6EEE7 on #A7AAFF 1.86 WHITE-ON-LIGHT
+  FAIL site/landing/c2/index.html 390 precision light rest disabled · button.wbtn "Lock note" · label #826F58 on #2A231E 3.21
+  FAIL site/landing/c2/index.html 390 precision light rest disabled · button.wbtn "250 ml" · label #4B828B on #262422 3.58
+  FAIL site/landing/c2/index.html 390 precision light rest disabled · button.wbtn "Salmon bowl, 640" · label #9B643A on #2C221C 3.16
+  FAIL site/landing/c2/index.html 390 precision light rest disabled · button.chk "Done: Cleanser" · icon #221C19 on #915470 2.97
+  FAIL site/landing/c2/index.html 390 precision light rest disabled · button.wbtn "Mark today kept" · label #3D877B on #262521 3.62
+  FAIL site/landing/c2/index.html 390 precision light rest disabled · button.wbtn "Cook tacos" · label #388444 on #25241D 3.38
+  FAIL site/landing/c2/index.html 390 precision light rest disabled · button.wbtn "Coffee, $4.50" · label #9B8730 on #2B241C 4.3
+  FAIL site/landing/c2/index.html 1440 precision light rest disabled · button.wbtn "Cook tacos" · label #388444 on #25241D 3.38
+  FAIL site/landing/c2/index.html 1440 precision light rest hover · button.btn.btn-ghost "Play Tuesday, 18:10" · label #8C8580 on #2D2520 4.14
+auto-dark opt-out: MISSING site/index.html precision light: meta=only light css=normal; site/index.html precision light: meta=only light css=normal; site/landing/mix/index.html precision light: meta=only light css=normal; site/landing/mix/index.html precision light: meta=only light css=normal; site/landing/c1/index.html precision light: meta=only light css=normal; site/landing/c1/index.html precision light: meta=only light css=normal; site/landing/c2/index.html precision light: meta=only light css=normal; site/landing/c2/index.html precision light: meta=only light css=normal; site/landing/c3/index.html precision light: meta=only light css=normal; site/landing/c3/index.html precision light: meta=only light css=normal
+not shown (could not be brought into view uncovered): 128
+behind an open sheet (measured in the rest scene instead): 8
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+site/index.html 390 precision light  rest 0s 0
+site/index.html 1440 precision light  rest 16s 66
+site/landing/mix/index.html 390 precision light  rest 17s 135
+site/landing/mix/index.html 1440 precision light  rest 22s 201
+site/landing/c1/index.html 390 precision light  rest 17s 270
+site/landing/c1/index.html 1440 precision light  rest 4s 291
+site/landing/c2/index.html 390 precision light  rest 6s 315
+site/landing/c2/index.html 1440 precision light  rest 20s 438
+site/landing/c3/index.html 390 precision light  rest 24s 564
+site/landing/c3/index.html 1440 precision light  rest 7s 602
+
+

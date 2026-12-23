@@ -1,0 +1,14 @@
+$ node tools/landing/perf.mjs --runs 3
+FAIL site/index.html 390: LCP 0.98 s (c2-hero-playground h1), CLS 0.113, FCP 0.98 s, 303 KB over the wire
+PASS site/index.html 1440: LCP 1.04 s (c2-hero-playground h1), CLS 0.004, FCP 1.04 s, 307 KB over the wire
+FAIL site/landing/mix/ 390: LCP 1.00 s (c2-hero-playground h1), CLS 0.122, FCP 1.00 s, 292 KB over the wire
+PASS site/landing/mix/ 1440: LCP 1.06 s (c2-hero-playground h1), CLS 0.006, FCP 1.06 s, 292 KB over the wire
+FAIL site/landing/c1/ 390: LCP 0.65 s (c1-day-story h1), CLS 0.251, FCP 0.65 s, 244 KB over the wire
+PASS site/landing/c1/ 1440: LCP 0.75 s (c1-day-story h1), CLS 0.057, FCP 0.75 s, 248 KB over the wire
+FAIL site/landing/c2/ 390: LCP 0.65 s (c2-hero-playground h1), CLS 0.117, FCP 0.65 s, 119 KB over the wire
+PASS site/landing/c2/ 1440: LCP 0.66 s (c2-hero-playground h1), CLS 0.006, FCP 0.66 s, 119 KB over the wire
+PASS site/landing/c3/ 390: LCP 0.68 s (c3-nest-film h1), CLS 0.000, FCP 0.68 s, 251 KB over the wire
+PASS site/landing/c3/ 1440: LCP 0.73 s (c3-nest-film h1), CLS 0.005, FCP 0.73 s, 251 KB over the wire
+RESULT: FAIL (4 over budget)
+
+
