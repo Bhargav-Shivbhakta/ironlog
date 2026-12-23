@@ -1,0 +1,10 @@
+$ java -version 2>&1 | head -1; node tools/check/rules-check.js --only=K-1 --emulator
+openjdk version "25.0.5.1" 2026-11-17 LTS
+rules-check  base=HEAD~1  97 changed files
+
+PASS  K-1   Firestore rules tests (emulator): 266 pass, 0 fail (119s)
+
+1 PASS, 0 WARN, 0 SKIP, 0 FAIL in 120s
+RESULT: PASS
+
+
