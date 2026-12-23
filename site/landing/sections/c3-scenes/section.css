@@ -1,7 +1,7 @@
 /* c3-scenes: split from design/landing-c3.html by tools/landing/split.mjs (2026-12-22). Scoped: every selector starts at the section root. */
 .ls-c3-scenes .perch{position: absolute; width: 84px; height: 64px; top: -56px; right: 34px; overflow: visible; z-index: 2;}
 .ls-c3-scenes .scenario{margin: 0; font-family: var(--font-outlier);}
-.ls-c3-scenes .scenario blockquote{margin: 0; font-size: clamp(1.375rem, 1.1vw + 1rem, 1.875rem); line-height: 1.3; font-weight: 400; color: var(--color-ink); letter-spacing: -.005em;}
+.ls-c3-scenes .scenario .sc-t{margin: 0; font-size: clamp(1.375rem, 1.1vw + 1rem, 1.875rem); line-height: 1.3; font-weight: 400; color: var(--color-ink); letter-spacing: -.005em;}
 .ls-c3-scenes .scenario figcaption{font-family: var(--font-body); font-size: var(--text-sm); color: var(--color-ink-2); margin-top: 12px; display: flex; align-items: center; gap: 8px;}
 .ls-c3-scenes .scenario figcaption::before{content: ""; width: 28px; height: 2px; border-radius: 1px; background: var(--color-accent);}
 .ls-c3-scenes .gro-h{grid-column: 1 / span 7;}
@@ -59,7 +59,7 @@
 .ls-c3-scenes .settle{display: flex; align-items: center; gap: 12px; padding: 20px 20px; border-bottom: 1px solid var(--scr-line); flex-wrap: wrap;}
 .ls-c3-scenes .settle .tx{flex: 1; min-width: 150px;}
 .ls-c3-scenes .settle .tx b{font-size: 17px; display: block; line-height: 22px;}
-.ls-c3-scenes .settle .sbtn{height: 40px; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), transform 90ms var(--ease-out);}
+.ls-c3-scenes .settle .sbtn{height: 44px; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), transform 90ms var(--ease-out);}
 .ls-c3-scenes .settle .sbtn:hover{filter: brightness(.92);}
 .ls-c3-scenes .settle .sbtn:active{transform: scale(.96);}
 .ls-c3-scenes .settle .sbtn:focus-visible{outline: 2px solid var(--color-focus); outline-offset: 2px;}

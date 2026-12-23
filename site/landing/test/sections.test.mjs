@@ -68,6 +68,54 @@ test('the assembler: unknown and repeated ids dropped, roles in order, anchors d
   assert.deepEqual(styles(resolve(reg.sections, ['c2-nav', 'c1-day-story-3h', 'c2-vault']).list, reg.families), ['kits/c2/kit.css', 'kits/c1/kit.css', 'sections/c2-nav/section.css', 'sections/c1-day-story/section.css', 'sections/c2-vault/section.css']);
   assert.match(wrap(resolve(reg.sections, ['c1-nav']).list[0], '<b></b>'), /^<div class="ls lp-c1 ls-c1-nav" data-ls="c1-nav" data-ls-base="c1-nav" data-ls-js data-nav="dark">/);
 });
+test('two sections from one folder (c1-day-story and c1-day-story-3h) share a page with no repeated id', () => {
+  for (const order of [['c1-day-story', 'c1-day-story-3h'], ['c1-day-story-3h', 'c1-day-story']]) {
+    const html = body(resolve(reg.sections, order).list, (b) => read(`sections/${b}/section.html`));
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(ids.filter((x, i) => ids.indexOf(x) !== i), [], order.join(' then '));
+    assert.equal(ids.filter((x) => x === 'day').length, 1);
+    for (const m of html.matchAll(/aria-labelledby="([^"]+)"/g)) assert.ok(ids.includes(m[1]), 'label ' + m[1]);
+  }
+});
+test('the built pages: every label, description, control and #link names an element on that page, and no id repeats', () => {
+  for (const f of ['../index.html', ...Object.keys(reg.variants).map((v) => `${v}/index.html`)]) {
+    const h = read(f), all = [...h.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]), ids = new Set(all);
+    assert.deepEqual(all.filter((x, i) => all.indexOf(x) !== i), [], f + ' repeated ids');
+    const refs = [...h.matchAll(/(?:aria-labelledby|aria-describedby|aria-controls|\sfor)="([^"]+)"/g)].flatMap((m) => m[1].split(' ')).concat([...h.matchAll(/href="#([^"]+)"/g)].map((m) => m[1]));
+    assert.deepEqual(refs.filter((x) => !ids.has(x)), [], f);
+  }
+});
+test('the brand name comes from core/brand.js: sections write @brand, the pages carry the name', async () => {
+  const { BRAND } = await import('../../../core/brand.js');
+  const word = new RegExp(`\\b${BRAND.name}\\b`);
+  for (const base of folders) {
+    assert.doesNotMatch(read(`sections/${base}/section.html`), word, base + ': write @brand');
+    if (fs.existsSync(new URL(`sections/${base}/section.js`, L))) assert.doesNotMatch(read(`sections/${base}/section.js`).replace(/^\s*(\/\/|\/\*).*$/gm, ''), word, base + '.js: read the name from the page');
+  }
+  for (const f of ['../index.html', ...Object.keys(reg.variants).map((v) => `${v}/index.html`)]) {
+    const h = read(f);
+    assert.doesNotMatch(h, /@brand/, f); assert.match(h, new RegExp(`data-lp-brand="${BRAND.name}"`), f);
+    assert.match(h, new RegExp(`<title>[^<]*${BRAND.name}`), f);
+  }
+});
+test('search and sharing basics: the live page is indexable with Open Graph, the design pages are not; robots.txt and sitemap.xml agree', () => {
+  const live = read('../index.html'), site = reg.site;
+  for (const t of ['<link rel="canonical" href="' + site.origin + '/">', 'property="og:title"', 'property="og:description"', `property="og:image" content="${site.origin}/${site.ogImage}"`, 'name="twitter:card"', 'name="description"', 'name="theme-color"'])
+    assert.ok(live.includes(t), 'live page: ' + t);
+  assert.doesNotMatch(live, /name="robots"/);
+  assert.ok(fs.existsSync(new URL('../' + site.ogImage, L)), 'the Open Graph picture ' + site.ogImage);
+  for (const v of Object.keys(reg.variants)) assert.match(read(`${v}/index.html`), /<meta name="robots" content="noindex">/, v);
+  const robots = read('../robots.txt'), map = read('../sitemap.xml');
+  assert.match(robots, new RegExp(`Sitemap: ${site.origin}/sitemap.xml`)); assert.doesNotMatch(robots, /Disallow: \/\s*$/m);
+  assert.ok(map.includes(`<loc>${site.origin}/</loc>`) && map.includes('/app/legal/privacy.html'));
+});
+test('every footer links the legal pages, and the pages exist', () => {
+  for (const base of ['footer', 'c1-footer', 'c2-footer', 'c3-footer']) {
+    const h = read(`sections/${base}/section.html`);
+    for (const f of ['privacy', 'terms', 'cookies', 'accessibility']) assert.ok(h.includes(`href="@root/app/legal/${f}.html"`), `${base}: ${f}`);
+    for (const m of h.matchAll(/href="@root\/(app\/legal\/[\w-]+\.html)"/g)) assert.ok(fs.existsSync(new URL('../../' + m[1], L)), m[1]);
+  }
+});
 test('the built pages are up to date with the sections (run tools/landing/build-pages.mjs)', () => {
   for (const v of Object.keys(reg.variants)) {
     const page = read(`${v}/index.html`);

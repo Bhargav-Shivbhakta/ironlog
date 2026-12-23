@@ -2,6 +2,11 @@
 export default {
  "version": 1,
  "about": "Every landing section and every page made of them. The admin site lists sections from here; site/landing/config.js validates against it. A section is a folder sections/<base or id>/ with section.html, section.css and (if js) section.js exporting mount(root). copy: the texts a page config may replace (selector inside the section, longest length allowed).",
+ "site": {
+  "origin": "https://wrenna.app",
+  "ogImage": "landing/og.png",
+  "ogAlt": "Wrenna on a laptop: Today with the shared grocery list, the week's chores and the schedule"
+ },
  "families": {
   "c1": {
    "kit": "kits/c1/",
@@ -481,5 +486,6 @@ export default {
    ],
    "unify": true
   }
- }
+ },
+ "brand": "Wrenna"
 };

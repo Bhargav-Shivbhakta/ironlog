@@ -18,7 +18,7 @@ export function mount(root) {
       ok = r.ok;
     } catch (_) { ok = false; }
     btn.disabled = false;
-    if (ok) { say('You’re on the list. We’ll write once, when Wrenna opens.'); form.reset(); box.classList.add('done'); window.__landing && window.__landing.count && window.__landing.count('signup'); }
+    if (ok) { say(`You’re on the list. We’ll write once, when ${document.documentElement.dataset.lpBrand} opens.`); form.reset(); box.classList.add('done'); window.__landing && window.__landing.count && window.__landing.count('signup'); }
     else say('We couldn’t add you just now. Nothing was saved; try again in a minute.', true);
   });
 }

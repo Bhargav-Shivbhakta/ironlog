@@ -69,7 +69,7 @@ async function render(ids, { unify = false } = {}) {
   const want = [...styles(list, registry.families), ...(unify ? ['unify.css'] : [])].map((h) => new URL(h, HERE).href).filter((h) => !have.has(h));
   await Promise.all(want.map((href) => new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = ok; document.head.append(l); })));
   const anchors = new Set(), by = { banner: [], nav: [], main: [], footer: [] };
-  for (const s of list) by[ROLES.includes(s.entry.role) ? s.entry.role : 'main'].push(wrap(s, byBase[s.base], { rootPrefix: ROOT, anchors }));
+  for (const s of list) by[ROLES.includes(s.entry.role) ? s.entry.role : 'main'].push(wrap(s, byBase[s.base], { rootPrefix: ROOT, anchors, brand: registry.brand }));
   const tpl = document.createElement('template');
   tpl.innerHTML = [...by.banner, ...by.nav, `<main id="main">${by.main.join('\n')}</main>`, ...by.footer].join('\n');
   const ann = tpl.content.querySelector('[data-ls="announcement"]'); if (ann) ann.hidden = true;

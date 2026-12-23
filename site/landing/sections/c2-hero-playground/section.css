@@ -97,6 +97,8 @@ html.js .ls-c2-hero-playground .said span.on{opacity:1;transform:none}
 .ls-c2-hero-playground .mz.st-done .tail{animation:c2-wag 1.2s ease-in-out}
 .ls-c2-hero-playground .card-h button{position:relative}
 .ls-c2-hero-playground .nojs{display:block;padding:var(--space-lg);border-radius:var(--r-lg);background:var(--color-paper-2);color:var(--color-ink-2)}
+/* small laptops: the app gets the room it needs, so no row of its lists is cut short */
+@media (min-width:1181px) and (max-width:1400px){.ls-c2-hero-playground .hero{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:var(--space-xl)}}
 @media (max-width:1180px){
   .ls-c2-hero-playground .hero{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:var(--space-xl)}
   .ls-c2-hero-playground .hero .lede{max-width:40ch}
@@ -112,7 +114,7 @@ html.js .ls-c2-hero-playground .said span.on{opacity:1;transform:none}
   .ls-c2-hero-playground .strip::-webkit-scrollbar{display:none}
   .ls-c2-hero-playground .strip button{flex:none;display:flex;align-items:center;gap:var(--space-2xs);height:36px;padding:0 var(--space-sm);border-radius:var(--r-pill);border:0;background:var(--app-card);color:var(--app-ink);font-size:var(--text-xs);font-weight:500;scroll-snap-align:start;transition:background-color 120ms,color 120ms}
   .ls-c2-hero-playground .strip button .ic{width:15px;height:15px;color:var(--at)}
-  .ls-c2-hero-playground .strip button[aria-current="page"]{background:var(--a);color:var(--w-surface)}
+  .ls-c2-hero-playground .strip button[aria-current="page"]{background:var(--at);color:var(--w-surface)}
   .ls-c2-hero-playground .strip button[aria-current="page"] .ic{color:var(--w-surface)}
   .ls-c2-hero-playground .mh{padding:var(--space-sm) var(--space-md) var(--space-xs);flex-wrap:wrap}
   .ls-c2-hero-playground .mh .d{display:none}
@@ -130,3 +132,12 @@ html.js .ls-c2-hero-playground .said span.on{opacity:1;transform:none}
   .ls-c2-hero-playground .view.in{animation:c2-vfade 140ms linear both!important}
   .ls-c2-hero-playground .wa.listening .wa-ring{opacity:.7}
 }
+/* targets (2026-12-23): the card titles are at least 24 px tall with a mouse, 44 with a finger; the app strip is 44 on a phone */
+.ls-c2-hero-playground .card-h button{min-height:28px;margin-block:-2px}
+@media (pointer:coarse),(max-width:700px){.ls-c2-hero-playground .card-h button{min-height:44px;margin-block:-10px}}
+@media (max-width:700px){.ls-c2-hero-playground .strip button{height:44px}}
+/* the app is drawn by the script: its room is kept from the first paint, so nothing below it jumps when it arrives (CLS) */
+html.js .ls-c2-hero-playground #c2-hero-playground--wa-host{min-height:580px}
+@media (max-width:700px){html.js .ls-c2-hero-playground #c2-hero-playground--wa-host{min-height:748px}}
+/* targets on a phone: the bar's field and the Hey Wren button are 44 px tall */
+@media (max-width:700px){.ls-c2-hero-playground .wbar input,.ls-c2-hero-playground .heybtn{height:44px}.ls-c2-hero-playground .heybtn{min-width:44px;justify-content:center}}

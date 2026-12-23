@@ -2,11 +2,11 @@
 // the others still run. The modules load in parallel and mount in one task, so sections that share a kit see each other at once.
 export async function boot(doc = document) {
   const roots = [...doc.querySelectorAll('[data-ls]')];
-  const mods = await Promise.all(roots.map((r) => (r.hasAttribute('data-ls-js') ? import(`./sections/${r.dataset.lsBase}/section.js`).catch((e) => { console.error('landing: could not load ' + r.dataset.lsBase, e); return null; }) : null)));
+  const mods = await Promise.all(roots.map((r) => (r.hasAttribute('data-ls-js') ? import(`./sections/${r.dataset.lsBase}/section.js`).catch((e) => { console.error('landing: could not load ' + r.dataset.lsBase, e); r.dataset.lsFailed = ''; return null; }) : null)));
   const done = [];
   roots.forEach((r, i) => {
     const m = mods[i]; if (!m || typeof m.mount !== 'function') return;
-    try { m.mount(r); done.push(r.dataset.ls); } catch (e) { console.error('landing: ' + r.dataset.ls + ' failed to start', e); }
+    try { m.mount(r); done.push(r.dataset.ls); } catch (e) { console.error('landing: ' + r.dataset.ls + ' failed to start', e); r.dataset.lsFailed = ''; }
   });
   doc.documentElement.dataset.lpMounted = done.join(' ');
   return done;

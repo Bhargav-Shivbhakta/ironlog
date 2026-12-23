@@ -1,21 +1,21 @@
 /* c1-day-story: split from design/landing-c1.html by tools/landing/split.mjs (2026-12-22). Scoped: every selector starts at the section root. */
 .ls-c1-day-story .sky{display:none}
-.ls-c1-day-story.is-cine .sky{display:block; position:fixed; inset:0; z-index:0; pointer-events:none}
-.ls-c1-day-story.is-cine .sky i{position:absolute; inset:0; opacity:0}
-.ls-c1-day-story.is-cine .scenes > .scene{background:transparent}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .sky{display:block; position:fixed; inset:0; z-index:0; pointer-events:none}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .sky i{position:absolute; inset:0; opacity:0}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .scenes > .scene{background:transparent}
 .ls-c1-day-story .scenes{position:relative;z-index:var(--z-base)}
 .ls-c1-day-story .scene{position:relative}
 .ls-c1-day-story .pin{position:relative; display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); column-gap:var(--gap); align-items:center;
   max-width:var(--container); margin-inline:auto; padding:calc(var(--nav-h) + var(--space-2xl)) var(--gutter) var(--space-3xl)}
 .ls-c1-day-story .copy{grid-column:1 / span 5; display:grid; align-content:center; gap:var(--space-xl); position:relative; z-index:var(--z-raised)}
 .ls-c1-day-story .stage{grid-column:6 / span 7; height:min(84svh, 800px); container-type:size; display:grid; place-items:center; position:relative}
-.ls-c1-day-story.is-cine .scene{height:calc(var(--len, 260) * 1svh)}
-.ls-c1-day-story.is-cine .scene + .scene{margin-top:-100svh}
-.ls-c1-day-story.is-cine .pin{position:sticky; top:0; height:100svh; padding-block:calc(var(--nav-h) + var(--space-md)) var(--space-lg)}
-.ls-c1-day-story.is-cine .stage{height:100%}
-.ls-c1-day-story.is-cine .copy{align-self:stretch}
-.ls-c1-day-story.is-cine .copy > .blk{grid-area:1 / 1; align-self:center}
-.ls-c1-day-story.is-cine [data-ink="dawn"]{--ink:var(--ink-on-light); --ink-2:var(--ink2-on-light); --rule:var(--rule-on-light); --hour:var(--hour-on-light); --focus:var(--focus-on-light); color:var(--ink);
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .scene{height:calc(var(--len, 260) * 1svh)}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .scene + .scene{margin-top:-100svh}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .pin{position:sticky; top:0; height:100svh; padding-block:calc(var(--nav-h) + var(--space-md)) var(--space-lg)}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .stage{height:100%}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .copy{align-self:stretch}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .copy > .blk{grid-area:1 / 1; align-self:center}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) [data-ink="dawn"]{--ink:var(--ink-on-light); --ink-2:var(--ink2-on-light); --rule:var(--rule-on-light); --hour:var(--hour-on-light); --focus:var(--focus-on-light); color:var(--ink);
   --wr-bark:var(--wr-bark-l); --wr-body:var(--wr-body-l); --wr-belly:var(--wr-belly-l); --wr-signal:var(--wr-body-l)}
 .ls-c1-day-story .blk{display:grid; gap:var(--space-lg); justify-items:start}
 .ls-c1-day-story .hour{display:flex; align-items:flex-end; gap:var(--space-md); color:var(--hour)}
@@ -27,10 +27,10 @@
 .ls-c1-day-story .scene:first-child .copy{gap:var(--space-3xl)}
 .ls-c1-day-story .hero{padding-top:var(--space-xl)}
 .ls-c1-day-story .scene:first-child .stage{position:sticky; top:calc(var(--nav-h) + var(--space-lg)); align-self:start}
-.ls-c1-day-story.is-cine .hero{padding-top:0}
-.ls-c1-day-story.is-cine .scene:first-child .stage{position:relative; top:auto; align-self:stretch}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .hero{padding-top:0}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .scene:first-child .stage{position:relative; top:auto; align-self:stretch}
 .ls-c1-day-story .said-blk{display:none}
-.ls-c1-day-story.is-cine .said-blk{display:grid}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .said-blk{display:grid}
 .ls-c1-day-story .blk .bigq{font-size:clamp(2.25rem, 2.4vw + 1.1rem, 4rem); font-weight:700; line-height:1.06; letter-spacing:-0.032em; max-width:15ch; color:var(--ink); overflow-wrap:break-word}
 .ls-c1-day-story .bigq span{display:inline}
 .ls-c1-day-story .hero h1{font-size:var(--text-display); line-height:0.98; letter-spacing:-0.04em; max-width:11ch}
@@ -82,7 +82,7 @@
 .ls-c1-day-story .s-sched .tag{color:var(--a-train); background:var(--a-train-s)}
 .ls-c1-day-story .s-sched .tag.s{color:var(--a-sam); background:var(--a-todo-s)}
 .ls-c1-day-story .alarm{position:absolute; inset:0; z-index:22; background:var(--alarm-bg); color:var(--alarm-ink); display:none; border-radius:3em}
-.ls-c1-day-story.is-cine .alarm{display:block}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .alarm{display:block}
 .ls-c1-day-story .alarm .lbl{display:flex; align-items:center; gap:0.5em; font-size:1.1em; color:var(--alarm-ink2)}
 .ls-c1-day-story .alarm .big{font-size:7.6em; font-weight:400; letter-spacing:-0.045em; line-height:1; margin-top:0.12em; font-variant-numeric:tabular-nums}
 .ls-c1-day-story .alarm .sub{font-size:1.15em; color:var(--alarm-ink2)}
@@ -123,10 +123,10 @@
 .ls-c1-day-story .side .it{display:flex; align-items:center; gap:0.6em; height:1.95em; padding:0 0.75em; border-radius:0.5em; font-size:0.92em; position:relative; z-index:1}
 .ls-c1-day-story .side .it .ic{color:var(--ui-ink2)}
 .ls-c1-day-story .side .hl{position:absolute; top:0; left:0.7em; right:0.7em; height:1.95em; border-radius:0.5em; z-index:0; display:none}
-.ls-c1-day-story.is-cine [data-glide] .hl{display:block}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) [data-glide] .hl{display:block}
 .ls-c1-day-story .side .it.on-g{background:var(--a-groc-s)}
 .ls-c1-day-story .side .it.on-b{background:var(--a-budget-s)}
-.ls-c1-day-story.is-cine [data-glide] .it{background:transparent}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) [data-glide] .it{background:transparent}
 .ls-c1-day-story .side .hl.g1{background:var(--a-groc-s)}
 .ls-c1-day-story .side .hl.b1{background:var(--a-budget-s); opacity:0}
 .ls-c1-day-story .side .it.on-g{color:var(--a-groc); font-weight:600}
@@ -243,15 +243,18 @@
 .ls-c1-day-story .tmrw .tg{margin-left:auto; width:2.9em; height:1.75em; border-radius:1em; background:var(--ad-clock); position:relative}
 .ls-c1-day-story .tmrw .tg::after{content:""; position:absolute; right:0.17em; top:0.17em; width:1.41em; height:1.41em; border-radius:50%; background:var(--c-white)}
 .ls-c1-day-story .s-night .dim{position:absolute; inset:0; z-index:26; background:var(--c-night-lo); opacity:0; pointer-events:none}
-.ls-c1-day-story.is-cine .alarm.ringing .bell i{animation:c1-ring 1.6s var(--ease-out) infinite}
-.ls-c1-day-story.is-cine .alarm.ringing .bell i + i{animation-delay:0.8s}
-.ls-c1-day-story.is-cine .alarm.ringing .bell .ic{animation:c1-shake 1.6s ease-in-out infinite}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .alarm.ringing .bell i{animation:c1-ring 1.6s var(--ease-out) infinite}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .alarm.ringing .bell i + i{animation-delay:0.8s}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .alarm.ringing .bell .ic{animation:c1-shake 1.6s ease-in-out infinite}
 @media (max-width: 700px){
   .ls-c1-day-story .pin{grid-template-columns:minmax(0,1fr); padding-top:calc(var(--nav-h) + var(--space-lg)); row-gap:var(--space-xl)}
   .ls-c1-day-story .stage{height:min(78svh, 700px)}
-  .ls-c1-day-story.is-cine .pin{grid-template-rows:auto minmax(0,1fr); row-gap:var(--space-md); padding-bottom:var(--space-md)}
-  .ls-c1-day-story.is-cine .copy{align-self:start}
-  .ls-c1-day-story.is-cine .copy > .blk{align-self:start}
+  /* one column: the words, then the device under them (the wide and flipped scenes too) */
+  .ls-c1-day-story .copy,.ls-c1-day-story .stage{grid-column:1 / -1; grid-row:auto}
+  html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .stage{height:auto; min-height:0; align-self:stretch}
+  html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .pin{grid-template-rows:auto minmax(0,1fr); row-gap:var(--space-md); padding-bottom:var(--space-md)}
+  html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .copy{align-self:start}
+  html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .copy > .blk{align-self:start}
   .ls-c1-day-story .blk{gap:var(--space-sm)}
   .ls-c1-day-story .hour .mz{width:48px; height:48px}
   .ls-c1-day-story .blk p{font-size:1.0625rem}
@@ -286,7 +289,9 @@
   .ls-c1-day-story .s-bud .right .txs{background:var(--ui-card); border-radius:1.2em; padding:0.2em 0.9em}
 }
 @media (max-width: 700px) and (max-height: 700px){
-  .ls-c1-day-story.is-cine .hero p{display:none}
+  html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .hero p{display:none}
 }
+/* the pinned film is on from the first paint (head.js: .js, and .rm for reduced motion), not when the script starts, so nothing jumps;
+   a section whose script fails is marked data-ls-failed by boot.js and shows the still version */
 /* split: the sky is fixed to the screen; the section clips it to its own box, so it never shows over the sections around it */
 .ls-c1-day-story{clip-path:inset(0)}

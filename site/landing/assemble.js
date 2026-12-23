@@ -29,18 +29,25 @@ export function cutElement(html, start) {
 export function applyParams(html, params) {
   if (!params) return html;
   if (Array.isArray(params.hours)) html = html.replace(/<!--scene:(s-[a-z]+)-->[\s\S]*?<!--\/scene-->/g, (m, id) => (params.hours.includes(id) ? m : ''));
-  if (params.hero === false) { const i = html.indexOf('<div class="blk hero"'); if (i >= 0) html = cutElement(html, i); }
+  if (params.hero === false) {
+    const i = html.indexOf('<div class="blk hero"'); if (i >= 0) html = cutElement(html, i);
+    html = html.replace('aria-labelledby="c1-day-story--h-hero"', 'aria-labelledby="c1-day-story--h-dawn"');   // the 6:30 heading names the first scene
+  }
   return html;
 }
 
 const attr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 // one wrapped section. anchors: a Set of page anchors already used (a second section with the same anchor keeps its own, prefixed)
-export function wrap({ id, base, entry }, html, { rootPrefix = '', anchors = new Set() } = {}) {
+// brand: the product's name (core/brand.js BRAND.name, carried in registry.js as `brand`); sections write it as @brand
+export function wrap({ id, base, entry }, html, { rootPrefix = '', anchors = new Set(), brand = '' } = {}) {
   html = applyParams(html, entry.params).split('@root/').join(rootPrefix);
+  if (brand) html = html.split('@brand').join(brand);
+  // a section made from another one's folder (c1-day-story-3h) names its ids after itself, so both can share a page
+  if (id !== base) html = html.split(`${base}--`).join(`${id}--`);
   for (const a of entry.anchors || []) {
     if (!html.includes(`id="${a}"`)) continue;
-    if (anchors.has(a)) html = html.split(`id="${a}"`).join(`id="${base}--${a}"`);
+    if (anchors.has(a)) html = html.split(`id="${a}"`).join(`id="${id}--${a}"`);
     else anchors.add(a);
   }
   const extra = Object.entries(entry.attrs || {}).map(([k, v]) => ` ${k}="${attr(v)}"`).join('');

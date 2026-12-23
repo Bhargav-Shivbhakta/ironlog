@@ -4,7 +4,7 @@
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V5 · weakest: P and H, thirteen colours fight for the eye; each colour appears only inside its own app and only when touched, the page itself stays Night and Ember */
 /* the c2 kit: split from design/landing-c2.html by tools/landing/split.mjs (2026-12-22). Scoped: every selector starts at .lp-c2. */
 .lp-c2{--space-3xs:2px;--space-2xs:4px;--space-xs:8px;--space-sm:12px;--space-md:16px;--space-lg:24px;--space-xl:40px;--space-2xl:64px;--space-3xl:96px;--space-4xl:144px;
-  --text-2xs:0.75rem;--text-xs:0.8125rem;--text-sm:0.875rem;--text-md:1rem;--text-lg:1.1875rem;--text-xl:1.5rem;--text-2xl:2rem;
+  --text-2xs:0.8125rem;--text-xs:0.8125rem;--text-sm:0.875rem;--text-md:1rem;--text-lg:1.1875rem;--text-xl:1.5rem;--text-2xl:2rem;
   --text-display:clamp(2.6rem,4.5vw + .4rem,4.4rem);--text-section:clamp(2.1rem,2.6vw + 1rem,3.4rem);--text-big:clamp(2.75rem,4vw + 1rem,4.75rem);
   --ease-smooth:linear(0, 0.049, 0.156, 0.283, 0.408, 0.522, 0.62, 0.702, 0.769, 0.822, 0.864, 0.897, 0.922, 0.941, 0.956, 0.967, 0.976, 0.982, 0.987, 0.99, 0.993, 0.995, 0.996, 0.997, 1);
   --ease-snappy:linear(0, 0.044, 0.148, 0.278, 0.413, 0.54, 0.652, 0.745, 0.821, 0.88, 0.925, 0.957, 0.979, 0.994, 1.003, 1.008, 1.011, 1.011, 1.01, 1.009, 1.008, 1.006, 1.005, 1.004, 1);
@@ -60,7 +60,8 @@
 .lp-c2 .wrap{width:100%;max-width:var(--container);margin-inline:auto;padding-inline:var(--gutter)}
 .lp-c2 .btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-xs);min-height:48px;padding:0 var(--space-lg);border-radius:var(--r-pill);border:0;font-weight:600;font-size:var(--text-md);white-space:nowrap;text-decoration:none;transition:transform 90ms var(--ease-out),background-color 120ms var(--ease-out),opacity 120ms}
 .lp-c2 .btn:active{transform:scale(.96)}
-.lp-c2 .btn:disabled,.lp-c2 .btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed}
+/* disabled reads as quieter, never fainter than 4.5:1 (no opacity: it fades the label with the fill) */
+.lp-c2 .btn:disabled,.lp-c2 .btn[aria-disabled="true"]{cursor:not-allowed;background:var(--color-paper-4);color:var(--color-ink-2)}
 .lp-c2 .btn-primary{background:var(--color-accent);color:var(--color-accent-ink)}
 .lp-c2 .btn-primary:hover{background:var(--color-accent-hi)}
 .lp-c2 .btn-ghost{background:var(--color-paper-3);color:var(--color-ink)}
@@ -99,7 +100,7 @@
 .lp-c2 .on-light .c-budget{--a:var(--budget-l);--at:var(--budget-li)}
 .lp-c2 .on-dark .c-budget{--a:var(--budget-d);--at:var(--budget-d)}
 .lp-c2 [class*="c-"]{--as:color-mix(in oklab,var(--a) 10%,var(--w-surface))}
-.lp-c2 .av{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:600;color:var(--on-person);flex:none}
+.lp-c2 .av{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:13px;font-weight:600;color:var(--on-person);flex:none}
 .lp-c2 .av.alex{background:var(--person-alex)}
 .lp-c2 .av.sam{background:var(--person-sam)}
 .lp-c2 .avs{display:flex}
@@ -127,29 +128,30 @@
 .lp-c2 .wr.done .tx{color:var(--w-muted)}
 .lp-c2 .wr.done .tx::after{transform:scaleX(1)}
 .lp-c2 .wr .tx2{flex:1;min-width:0;display:flex;flex-direction:column;padding-block:var(--space-2xs)}
-.lp-c2 .wr .tx2 .tx{flex:none}
-.lp-c2 .wr .tx2 .mt{font-size:.86em}
-.lp-c2 .wr .mt{color:var(--w-muted);font-size:.92em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lp-c2 .wr .tx2 .tx{flex:none;white-space:normal;overflow:visible;text-overflow:clip}
+.lp-c2 .wr .tx2 .mt{font-size:max(.86em,13px)}
+.lp-c2 .wr .mt{color:var(--w-muted);font-size:max(.92em,13px);white-space:nowrap;font-variant-numeric:tabular-nums}
 .lp-c2 .wr .badge{font-size:var(--text-2xs);color:var(--at);background:var(--as);padding:var(--space-3xs) var(--space-xs);border-radius:var(--r-pill);white-space:nowrap}
 .lp-c2 .wr.enter{animation:c2-rin 420ms var(--ease-snappy) both}
 @keyframes c2-rin{from{opacity:0;transform:translateY(-10px) scale(.97)}}
 .lp-c2 .wr.ping{animation:c2-ping 900ms var(--ease-out)}
 @keyframes c2-ping{0%{background:var(--as)}100%{background:transparent}}
-.lp-c2 .chk{position:relative;flex:none;width:24px;height:24px;border-radius:50%;border:0;padding:0;background:none;display:grid;place-items:center;color:var(--w-surface)}
-.lp-c2 .chk::before{content:"";position:absolute;inset:1px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--w-muted);transition:box-shadow 160ms}
-.lp-c2 .chk::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--a);transform:scale(0);transition:transform 300ms var(--ease-snappy)}
+/* the tick: a 24 px circle in a 44 px box (the box is the target, the negative margin keeps the row as drawn) */
+.lp-c2 .chk{position:relative;flex:none;width:44px;height:44px;margin:-10px;border-radius:50%;border:0;padding:0;background:none;display:grid;place-items:center;color:var(--w-surface)}
+.lp-c2 .chk::before{content:"";position:absolute;inset:11px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--w-muted);transition:box-shadow 160ms}
+.lp-c2 .chk::after{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--a);transform:scale(0);transition:transform 300ms var(--ease-snappy)}
 html.js .lp-c2 .chk .ic{opacity:0;transform:scale(.6)}
 .lp-c2 .chk .ic{position:relative;z-index:1;width:14px;height:14px;stroke-width:2.6;transition:opacity 160ms,transform 300ms var(--ease-snappy)}
 .lp-c2 .done>.chk::after,.lp-c2 .chk[aria-pressed="true"]::after{transform:scale(1)}
 html.js .lp-c2 .done > .chk .ic,html.js .lp-c2 .chk[aria-pressed="true"] .ic{opacity:1;transform:none}
 .lp-c2 .chk:hover::before{box-shadow:inset 0 0 0 1.75px var(--a)}
-.lp-c2 .chk:disabled{cursor:not-allowed;opacity:.5}
+.lp-c2 .chk:disabled{cursor:not-allowed}
 .lp-c2 .chk::before{transition:box-shadow 120ms}
 .lp-c2 .chk:active{transform:scale(.92)}
 .lp-c2 .wbtn{display:inline-flex;align-items:center;gap:var(--space-2xs);height:32px;padding:0 var(--space-sm);border-radius:var(--r-pill);border:0;background:var(--as);color:var(--at);font-weight:600;font-size:var(--text-xs);white-space:nowrap;transition:transform 90ms var(--ease-out),background-color 120ms}
-.lp-c2 .wbtn:hover{background:color-mix(in oklab,var(--a) 22%,var(--w-surface))}
+.lp-c2 .wbtn:hover{box-shadow:inset 0 0 0 1.5px var(--at)}
 .lp-c2 .wbtn:active{transform:scale(.96)}
-.lp-c2 .wbtn:disabled{opacity:.55;cursor:not-allowed}
+.lp-c2 .wbtn:disabled{cursor:not-allowed;background:var(--w-fill);color:var(--w-ink2);box-shadow:none}
 .lp-c2 .wbtn .ic{width:14px;height:14px;stroke-width:2.2}
 .lp-c2 .wrow{display:flex;align-items:center;justify-content:space-between;gap:var(--space-sm);flex-wrap:wrap}
 .lp-c2 .big{font-size:var(--text-2xl);font-weight:650;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:var(--w-ink)}
@@ -184,6 +186,7 @@ html.js .lp-c2 .done > .chk .ic,html.js .lp-c2 .chk[aria-pressed="true"] .ic{opa
 .lp-c2 .wk button{position:relative;z-index:1;border:0;background:none;border-radius:var(--r-sm);height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-3xs);color:var(--w-ink2);font-size:var(--text-2xs);transition:color 120ms}
 .lp-c2 .wk button b{font-size:var(--text-md);font-weight:600;color:var(--w-ink);font-variant-numeric:tabular-nums;transition:color 120ms}
 .lp-c2 .wk button[aria-pressed="true"],.lp-c2 .wk button[aria-pressed="true"] b{color:var(--w-surface)}
+.lp-c2 .on-dark .wk button[aria-pressed="true"],.lp-c2 .on-dark .wk button[aria-pressed="true"] b{color:var(--color-paper);transition:none}
 .lp-c2 .wk button .ev{width:5px;height:5px;border-radius:50%;background:var(--a)}
 .lp-c2 .wk button[aria-pressed="true"] .ev{background:var(--w-surface)}
 .lp-c2 .wk button:not([aria-pressed="true"]):hover{background:color-mix(in oklab,var(--w-ink) 6%,transparent)}
@@ -219,7 +222,7 @@ html.js .lp-c2 .note.lk .lines{opacity:0;transform:translateY(-4px)}
 html.js .lp-c2 .note.lk .locked{opacity:1;transform:none}
 .lp-c2 .note .locked .ic{width:28px;height:28px;color:var(--at)}
 .lp-c2 .note .lines p{color:var(--w-ink2);font-size:var(--text-sm);padding:var(--space-3xs) 0}
-.lp-c2 .who{position:relative;border:0;padding:0;background:none;border-radius:50%}
+.lp-c2 .who{position:relative;border:0;padding:0;background:none;border-radius:50%;display:inline-grid;place-items:center;width:44px;height:44px;margin:-11px}
 .lp-c2 .who::after,.lp-c2 .card-h button::after,.lp-c2 .blk::after{content:"";position:absolute;inset:-10px}
 .lp-c2 .blk::after{inset:-6px 0}
 .lp-c2 .who .av{transition:transform 180ms var(--ease-in)}
@@ -248,3 +251,5 @@ html.js .lp-c2 .note.lk .locked{opacity:1;transform:none}
   @keyframes c2-vfade{from{opacity:0}}
   .lp-c2 .chip.show,.lp-c2 .toast.show{transition:opacity 140ms linear!important}
 }
+/* targets on a phone (2026-12-23): the tiles' action buttons are 44 px tall */
+@media (max-width:700px){.lp-c2 .wbtn{height:44px}.lp-c2 .set{min-height:44px}}

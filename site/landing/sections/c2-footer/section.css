@@ -2,4 +2,7 @@
 .ls-c2-footer footer{padding-block:var(--space-xl) var(--space-2xl)}
 .ls-c2-footer .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-md);color:var(--color-muted);font-size:var(--text-sm)}
 .ls-c2-footer .foot img{height:24px;width:auto}
-.ls-c2-footer .foot a{color:var(--color-ink-2)}
+.ls-c2-footer .legal{display:flex;flex-wrap:wrap;gap:var(--space-2xs) var(--space-lg);margin-top:var(--space-md);font-size:var(--text-sm)}
+.ls-c2-footer .legal a{color:var(--color-ink-2);padding-block:var(--space-xs)}
+.ls-c2-footer .foot a{color:var(--color-ink-2);display:inline-flex;align-items:center;min-height:44px}
+.ls-c2-footer .legal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding-block:0}

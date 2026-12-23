@@ -5,7 +5,9 @@
 .ls-c1-footer .foot img{height:34px; width:auto}
 .ls-c1-footer .foot p{color:var(--ink-2); font-size:var(--text-sm)}
 .ls-c1-footer .foot nav{margin-left:auto; display:flex; gap:var(--space-lg)}
-.ls-c1-footer .foot nav a{font-size:var(--text-sm); white-space:nowrap; padding:var(--space-xs) 0}
+.ls-c1-footer .foot nav a{font-size:var(--text-sm); white-space:nowrap; padding:var(--space-xs) 0; min-height:44px; display:inline-flex; align-items:center}
+.ls-c1-footer .foot nav.legal{flex-basis:100%; margin-left:0; flex-wrap:wrap; gap:var(--space-2xs) var(--space-lg)}
+.ls-c1-footer .foot nav.legal a{color:var(--ink-2)}
 @media (max-width: 700px){
   .ls-c1-footer .foot nav{margin-left:0}
 }

@@ -4,9 +4,10 @@ import { rm, $, $$, h, ic, esc, APPS, S, on, emit, spring, wren, setWren, seg, W
 
 /* ---------- the mini Wrenna ---------- */
 function mini(host, root){
+  const BRAND=document.documentElement.dataset.lpBrand||'';
   const order=Object.keys(APPS); let cur='today';
   const groups=['Plan','Health','Home'];
-  const wa=h(`<div class="wa c-today" aria-label="Wrenna, running on sample data" role="region">
+  const wa=h(`<div class="wa c-today" aria-label="${BRAND}, running on sample data" role="region">
     <div class="wa-ring" aria-hidden="true"></div>
     <nav class="side" aria-label="Apps"><div class="hl" aria-hidden="true"></div>
       <div class="hh"><span class="avs" aria-hidden="true"><span class="av alex">A</span><span class="av sam">S</span></span><b>Alex and Sam</b></div>
@@ -17,7 +18,7 @@ function mini(host, root){
       <div class="strip" role="navigation" aria-label="Apps"><button type="button" class="c-today" data-k="today">${ic('house')}Today</button>${order.map(k=>`<button type="button" class="c-${k}" data-k="${k}">${ic(APPS[k][1])}${APPS[k][0]}</button>`).join('')}</div>
       <div class="mh"><div class="t">${ic('house')}<h3>Today</h3></div><div class="share"><span class="d">Tuesday 22 December</span></div></div>
       <div class="view"></div>
-      <div class="wbar"><div class="sugg"><button class="chip" type="button" tabindex="-1"></button></div><div class="said" aria-live="polite"></div>${wren('idle')}<label class="vh" for="c2-hero-playground--wren-in">Tell Wren what to do</label><input id="c2-hero-playground--wren-in" autocomplete="off" placeholder="Type to Wren, like milk"><button class="heybtn" type="button">${ic('mic')}<span>Hey Wren</span></button></div>
+      <div class="wbar"><div class="sugg"><button class="chip" type="button" tabindex="-1" inert></button></div><div class="said" aria-live="polite"></div>${wren('idle')}<label class="vh" for="c2-hero-playground--wren-in">Tell Wren what to do</label><input id="c2-hero-playground--wren-in" autocomplete="off" placeholder="Type to Wren, like milk"><button class="heybtn" type="button" aria-label="Hey Wren">${ic('mic')}<span>Hey Wren</span></button></div>
     </div></div>`);
   host.append(wa);
   const view=$('.view',wa), mh=$('.mh',wa), hl=$('.hl',wa), mz=$('.wbar .mz',wa), input=$('#c2-hero-playground--wren-in',wa), chip=$('.chip',wa), said=$('.said',wa), heyB=$('.heybtn',wa);
@@ -53,7 +54,7 @@ function mini(host, root){
 
   /* suggestion as you type */
   let pending=null;
-  const showChip=(p)=>{ pending=p; if(!p){ chip.classList.remove('show'); return; }
+  const showChip=(p)=>{ pending=p; chip.inert=!p; if(!p){ chip.classList.remove('show'); return; }
     chip.className='chip show c-'+p.app; chip.innerHTML=`<span class="dot">${ic(APPS[p.app][1])}</span><span>${p.text.map(x=>Array.isArray(x)?`<b>${esc(x[0])}</b>`:esc(x)).join('')}</span><kbd>Enter</kbd>`; };
   input.addEventListener('input',()=>{ said.innerHTML=''; showChip(parse(input.value)); });
   input.addEventListener('keydown',(e)=>{ if(e.key==='Enter'){ e.preventDefault(); if(pending) commit(pending,chip); } if(e.key==='Escape'){ input.value=''; showChip(null);} });

@@ -37,7 +37,7 @@ export function mount(root) {
   const RUN = {
     's-morning'(s, p) {
       const hero = s.q1('hero'), ch = s.q1('ch');
-      const out = es(p, 0.05, 0.14), inn = s.noHero ? 1 : es(p, 0.2, 0.3);
+      const out = es(p, 0.05, 0.14), inn = s.noHero ? es(s.enter ?? 1, 0.4, 0.7) : es(p, 0.2, 0.3);
       put(hero, `translate3d(0,${-48 * out}px,0)`, 1 - out);
       if (hero) hero.style.visibility = out > 0.99 ? 'hidden' : '';
       ch.style.visibility = inn < 0.01 ? 'hidden' : '';
@@ -164,13 +164,18 @@ export function mount(root) {
     const pc = clamp((y - cur.top) / Math.max(1, cur.h - vh));
     const [t] = fmt(clockAt(cur.keys, pc));
     /* the sky: the section at mid-screen, blending into the next over the last screen of it */
-    let k = 0; pins.forEach((s, i) => { if (y >= s.top - vh * 0.5) k = i; });
+    /* the hour whose words are on screen: the next one takes over when its pin starts, the blend below covers the last screen of this one
+       (switching half a screen early left the 5:10 words on the night sky when hours are left out) */
+    let k = 0; pins.forEach((s, i) => { if (i === 0 || y >= s.top - 1) k = i; });
     const s = pins[k], n = pins[k + 1];
     const blend = n ? es(clamp((y - s.top) / Math.max(1, s.h - vh), 0, 1.4), 0.86, 1) : 0;
     pins.forEach((x, i) => put(x.sky, undefined, i === k ? 1 : (i === k + 1 ? blend : 0)));
     const p0 = clamp((y - pins[0].top) / Math.max(1, pins[0].h - vh));
-    if (pins[0].sky2) put(pins[0].sky2, undefined, k === 0 ? es(P0(pins[0], p0), 0.1, 0.24) : 0);
-    if (lead) put(lead, undefined, 1 - es(p0, 0, 0.1));
+    /* with no hero, the 6:30 words show at once: the sky turns to dawn while the section comes up the screen, before they reach the middle */
+    const enter = clamp((y + vh - pins[0].top) / vh), nh = pins[0].noHero;
+    if (nh && pins[0].enter !== enter) { pins[0].enter = enter; pins[0].ran = false; }
+    if (pins[0].sky2) put(pins[0].sky2, undefined, k === 0 ? (nh ? es(enter, 0.05, 0.5) : es(P0(pins[0], p0), 0.1, 0.24)) : 0);
+    if (lead) put(lead, undefined, nh ? 1 - es(enter, 0.05, 0.5) : 1 - es(p0, 0, 0.1));
     secs.forEach((x) => {
       const run = RUN[x.id];
       if (!run || !x.live) return;
@@ -191,6 +196,7 @@ export function mount(root) {
   function setMode() {
     cine = !rm.matches;
     root.classList.toggle('is-cine', cine);
+    document.documentElement.classList.toggle('rm', !cine);   // the CSS keys the film on html.js:not(.rm), set before paint by head.js
     if (!cine) { touched.forEach((el) => { el.style.transform = ''; el.style.opacity = ''; el.style.visibility = ''; el.__k = null; }); touched.clear(); $$('.alarm', root).forEach((a) => a.classList.remove('ringing')); }
     secs.forEach((s) => { s.ran = false; s.m = null; s.g = null; });
     measure(); frame();
@@ -203,7 +209,7 @@ export function mount(root) {
   new ResizeObserver(() => { measure(); secs.forEach((s) => (s.ran = false)); ask(); }).observe(document.body);
 
   /* "Watch one day" lands where the alarm has just been stopped */
-  const watch = $('#c1-day-story--watch', root);
+  const watch = $('[id$="--watch"]', root);
   if (watch) watch.addEventListener('click', (e) => {
     if (!cine) return;
     e.preventDefault();

@@ -21,7 +21,7 @@ async function open(config, { ctx, query = '', W = 1440 } = {}) {
   await p.route('**/api/landing-event', async (r) => { beacons.push(r.request().postData()); await r.fulfill({ status: 204 }); });
   await p.route('**/api/landing-waitlist', async (r) => { beacons.push('wait:' + r.request().postData()); await r.fulfill({ status: 204 }); });
   await p.goto(URL_ + query, { waitUntil: 'load' });
-  await p.waitForFunction(() => document.documentElement.dataset.lpMounted !== undefined, null, { timeout: 15000 }).catch(() => {});
+  for (let t = 0; t < 150 && !(await p.evaluate(() => document.documentElement.dataset.lpMounted !== undefined)); t++) await p.waitForTimeout(100);   // a poll, not waitForFunction: the page's CSP forbids eval
   await p.waitForTimeout(400);
   const st = await p.evaluate(() => ({ variant: document.documentElement.dataset.lpVariant, sections: [...document.querySelectorAll('[data-ls]')].filter((e) => !e.hidden).map((e) => e.dataset.ls), mounted: document.documentElement.dataset.lpMounted }));
   return { p, ctx, own, errs, beacons, st, close: () => (own ? ctx.close() : p.close()) };

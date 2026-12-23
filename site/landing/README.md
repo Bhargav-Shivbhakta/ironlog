@@ -58,6 +58,18 @@ Counting: one `view` per variant per visit, and a `signup` (create clicked in op
 `siteStats/<YYYY-MM-DD>_<0-9>` = `{day, shard, variants: {<variant>: {view, signup}}, updatedAt}`; the admin site reads and sums a day's
 shards (`sumDays` in the same file). No IP, user agent, cookie or id is read or kept. `?variant=c1` previews a variant without counting.
 
+## Name, search and sharing, legal
+
+- **The name** comes from `core/brand.js` (`BRAND.name`). Sections and `registry.json` write `@brand`; the assembler puts the name in
+  (`wrap(..., {brand})`), the build writes it into `registry.js` (`brand`) and on `<html data-lp-brand>`, where section scripts read it.
+  A test fails if a section spells the name out.
+- **Search and sharing**: the live page has a canonical address, Open Graph and Twitter tags and the picture `landing/og.png` (1200 x 630,
+  the mix's first screen, real app on sample data: `tools/landing/og-image.mjs`); the four design pages are `noindex`. `robots.txt` and
+  `sitemap.xml` (the live page and `app/legal/*`) are written by the build. The public address is `registry.json` `site.origin`
+  (wrenna.app until the domain is confirmed, LG-21). Every page opts out of forced dark mode (`color-scheme: only light`): each section
+  paints its own paper.
+- **Legal**: every footer links Privacy, Terms, Cookies, Accessibility, the health notice and Refunds (`app/legal/`).
+
 ## Working on it
 
 ```
@@ -65,6 +77,14 @@ node tools/landing/build-pages.mjs                 # after any section change: t
 node --test site/landing/test/*.test.mjs           # config, schema, registry, scoping, ids, assembler
 NODE_PATH=$(npm root -g) bash tools/ci/lock.sh node tools/landing/config-check.mjs --base http://127.0.0.1:8941   # the live page in a browser
 NODE_PATH=$(npm root -g) bash tools/ci/lock.sh node tools/landing/compare.mjs --pairs c1,c2,c3                    # originals vs sections, frame by frame
+```
+Heavier checks (run them on GitHub, `node tools/ci/submit.js`, with a static server on 8941 in the same command):
+```
+node tools/landing/sections-check.mjs --widths 390,1440   # every section alone and all of them shuffled: shown, started, no error, no repeated id, nothing wider than the screen; banner end date, ?preview=1, c3 waitlist
+node tools/landing/a11y-check.mjs                         # keyboard (every stop on screen with a ring, reaches the footer), reduced motion, axe WCAG 2.1 AA, dark setting changes nothing
+node tools/landing/perf.mjs --runs 3                      # LCP / CLS / FCP on slow 4G with a 4x slower CPU, gzipped, Firestore blocked (budget LCP 2.5 s, CLS 0.1)
+node tools/test/ui-check.js site/landing/mix/index.html --widths 390,1440 --no-toast   # overlap, text size, targets, contrast
+LOOK=precision node tools/test/buttons.js site/index.html site/landing/mix/index.html   # button colours from real pixels
 ```
 `tools/landing/split.mjs` is the one-time migration that made the c1/c2/c3 sections from the concept pages (markup and CSS); rerunning it
 overwrites their `section.html`/`section.css` (not the `section.js` files, which were rewritten by hand).

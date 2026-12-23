@@ -13,7 +13,7 @@
 .ls-c3-share .lv{display: flex; align-items: center; gap: 12px; padding: 8px 20px; min-height: 56px; border-bottom: 1px solid var(--scr-line);}
 .ls-c3-share .lv .nm{flex: 1; display: flex; align-items: center; gap: 12px; font-weight: 600;}
 .ls-c3-share .lv fieldset{border: 0; margin: 0; padding: 2px; display: inline-flex; background: var(--scr-fill); border-radius: 10px; gap: 2px;}
-.ls-c3-share .lv legend{position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);}
+.ls-c3-share .lv legend{position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; padding: 0;}
 .ls-c3-share .lv label{position: relative;}
 .ls-c3-share .lv input{position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer;}
 .ls-c3-share .lv label span{display: block; padding: 0 12px; height: 36px; line-height: 36px; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: var(--scr-ink-2); white-space: nowrap; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);}

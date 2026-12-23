@@ -1,6 +1,7 @@
 {
   "version": 1,
   "about": "Every landing section and every page made of them. The admin site lists sections from here; site/landing/config.js validates against it. A section is a folder sections/<base or id>/ with section.html, section.css and (if js) section.js exporting mount(root). copy: the texts a page config may replace (selector inside the section, longest length allowed).",
+  "site": { "origin": "https://wrenna.app", "ogImage": "landing/og.png", "ogAlt": "@brand on a laptop: Today with the shared grocery list, the week's chores and the schedule" },
   "families": {
     "c1": { "kit": "kits/c1/", "js": false, "page": { "bg": "oklch(26% 0.045 258)", "scrollPad": "72px" } },
     "c2": { "kit": "kits/c2/", "js": false, "page": { "bg": "#1A1614", "scrollPad": "96px" } },
@@ -51,13 +52,13 @@
     "footer": { "family": "sh", "role": "footer", "js": false, "title": "Footer (shared)" }
   },
   "variants": {
-    "c1": { "title": "Wrenna: one day in a home, from the 6:30 alarm to lights out", "description": "Wrenna is the life app for your household: plans, meals, money and chores for everyone you live with, in thirteen apps that share one day.",
+    "c1": { "title": "@brand: one day in a home, from the 6:30 alarm to lights out", "description": "@brand is the life app for your household: plans, meals, money and chores for everyone you live with, in thirteen apps that share one day.",
       "sections": ["c1-nav", "c1-day-story", "c1-apps-table", "c1-pricing", "c1-footer"] },
-    "c2": { "title": "Wrenna, the life app for your household", "description": "Wrenna is the life app for your household: 13 apps for lists, meals, chores, money and health, shared with the people you live with. Try it on this page.",
+    "c2": { "title": "@brand, the life app for your household", "description": "@brand is the life app for your household: 13 apps for lists, meals, chores, money and health, shared with the people you live with. Try it on this page.",
       "sections": ["c2-nav", "c2-hero-playground", "c2-tiles", "c2-two-screens", "c2-vault", "c2-pricing", "c2-footer"] },
-    "c3": { "title": "Wrenna, the life app for your household", "description": "Thirteen small apps for meals, chores, money and plans, shared by everyone who lives there.",
+    "c3": { "title": "@brand, the life app for your household", "description": "Thirteen small apps for meals, chores, money and plans, shared by everyone who lives there.",
       "sections": ["c3-nav", "c3-nest-film", "c3-scenes", "c3-hey-wren", "c3-share", "c3-pricing", "c3-footer"] },
-    "mix": { "title": "Wrenna, the life app for your household", "description": "Lists, meals, chores and money for the people you live with: thirteen apps that share one household. Try it on this page.",
+    "mix": { "title": "@brand, the life app for your household", "description": "Lists, meals, chores and money for the people you live with: thirteen apps that share one household. Try it on this page.",
       "sections": ["c2-nav", "c2-hero-playground", "c1-day-story-3h", "c2-two-screens", "c3-hey-wren", "c2-vault", "pricing", "faq", "signup", "footer"], "unify": true }
   }
 }

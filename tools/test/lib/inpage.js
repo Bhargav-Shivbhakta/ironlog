@@ -9,7 +9,8 @@ U.clip=(el,vp)=>{const r=el.getBoundingClientRect();let L=r.left,T=r.top,R=r.rig
  for(let a=el.parentElement;a&&a!==document.documentElement;a=a.parentElement){const s=getComputedStyle(a);if(a===document.body&&s.overflow==='visible')continue;if(s.overflowX==='visible'&&s.overflowY==='visible')continue;
   const ar=a.getBoundingClientRect();if(s.overflowX!=='visible'){L=Math.max(L,ar.left);R=Math.min(R,ar.right)}if(s.overflowY!=='visible'){T=Math.max(T,ar.top);B=Math.min(B,ar.bottom)}}
  return {L,T,R,B,w:R-L,h:B-T}};
-U.shown=el=>{const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none')return false;return U.opacity(el)>0.05};
+U.shown=el=>{const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.display==='none')return false;if(el.checkVisibility&&!el.checkVisibility())return false;   // not rendered at all (a closed <details>, display:none above it)
+ return U.opacity(el)>0.05};
 U.name=el=>{const n=(el.getAttribute('aria-label')||el.textContent||'').trim().replace(/\s+/g,' ').slice(0,28);const a=el.dataset&&el.dataset.act;return (n||el.id||el.className||el.tagName)+(a?' ['+a+']':'')};
 U.ownText=el=>[...el.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).map(n=>n.textContent.trim()).join(' ');
 U.hits=(el,x,y)=>{const h=document.elementFromPoint(x,y);return !!h&&(h===el||el.contains(h))};

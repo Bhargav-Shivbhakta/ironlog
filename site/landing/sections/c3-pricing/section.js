@@ -17,7 +17,7 @@ $('#c3-pricing--joinForm') && $('#c3-pricing--joinForm').addEventListener('submi
   if (mode === 'waitlist') {
     msg.textContent = 'Adding you…';
     fetch('/api/landing-waitlist', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'omit', body: JSON.stringify({ email: em.value.trim(), variant: (window.__landing || {}).variant || '' }) })
-      .then((r) => { if (!r.ok) throw new Error(); msg.textContent = 'You’re on the list. We’ll write once, when Wrenna opens.'; joinT = now(); window.__landing && window.__landing.count && window.__landing.count('signup'); })
+      .then((r) => { if (!r.ok) throw new Error(); msg.textContent = `You’re on the list. We’ll write once, when ${document.documentElement.dataset.lpBrand} opens.`; joinT = now(); window.__landing && window.__landing.count && window.__landing.count('signup'); })
       .catch(() => { msg.textContent = 'We couldn’t add you just now. Nothing was saved; try again in a minute.'; });
     return;
   }
