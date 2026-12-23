@@ -1,0 +1,5 @@
+request: lc-water-a8-my0o0eg9 by builder
+FAIL 168s #1 node tools/test/launch/a8-undo.js water
+    FAIL every change shows Undo or asks first: 11 of 15 controls change data (water 390) | ["wt.undoauto → create water, create waterPlan (no toast)","wt.poke|sam~ → update water (toast \"Poke sent\" has no Undo)"]
+    FAIL every change shows Undo or asks first: 23 of 43 controls change data (water 1440) | ["wt.gstep|-250 → create waterPlan (no toast)","wt.gstep|250 → create waterPlan (no toast)","wt.unit|oz → create waterPlan (no toast)","wt.set|match → create waterPlan (no toast)","wt.set|rem → create waterPlan (no toast)","wt.set|repeat → create waterPlan (toast \"Notifications were blocked\" has n
+    FAIL no JS errors (water 1440) | ["Cannot read properties of undefined (reading 'startsWith')","Cannot read properties of undefined (reading 'startsWith')"]
