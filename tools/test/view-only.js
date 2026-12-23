@@ -2,7 +2,7 @@
 // Switch person onto a partner who only lets me look (?partneredit=0): no app offers add, edit, tick or delete. Each app is opened on the laptop's Today, then everything
 // still clickable on it (and in what that opens) is clicked while every write to the data store is counted: there must be none. With edit, the same page has live controls.
 // Grocery and Chores are the household's: they are checked a third time on my own day ("own": I joined a household and was not given edit). The Sharing sheet is checked at the end.
-//   node tools/test/view-only.js [app ...] [lap | lap:app,app]       (lap: the laptop pages, #<app> at 1440)
+//   node tools/test/view-only.js [app ...] [lap | lap:app,app] [today]       (lap: the laptop pages, #<app> at 1440; today: Today's own parts on the partner's day)
 const srv = require('./srv');
 let bad = 0; const check = (ok, what, d) => { if (!ok) bad++; console.log((ok ? 'PASS ' : 'FAIL ') + what + (ok || !d ? '' : ' | ' + JSON.stringify(d))); };
 const APPS = ['todo', 'notes', 'calendar', 'diet', 'training', 'water', 'skin', 'pledge', 'chores', 'schedule', 'budget', 'grocery', 'clock'];
@@ -28,7 +28,7 @@ const spy = (p) => p.evaluate(() => { const s = window.__hub && window.__hub.sto
 const controls = (p) => p.evaluate((roots) => { const seen = new Set(); document.querySelectorAll(roots).forEach((r) => { if (r.matches('.widget') && r.dataset.type !== r.ownerDocument.body.dataset.want) return; r.querySelectorAll('[data-act],input:not([readonly]):not([disabled]):not([type="search"]),textarea:not([readonly]),form').forEach((x) => seen.add(x.dataset.act || (x.tagName + ' ' + (x.dataset.in || x.dataset.chg || x.dataset.form || '')))); }); return [...seen]; }, ROOTS);
 
 (async () => {
-  for (const app of WANT.length ? WANT.filter((a) => a !== 'sharing' && !a.startsWith('lap')) : APPS) {
+  for (const app of WANT.length ? WANT.filter((a) => a !== 'sharing' && a !== 'today' && !a.startsWith('lap')) : APPS) {
     for (const level of HOUSE.includes(app) || MIXED.includes(app) ? ['view', 'own', 'edit'] : ['view', 'edit']) {
       const { b, p, errs } = await open(app, level), tag = ` (${app}, ${level})`;
       await p.evaluate((a) => { document.body.dataset.want = a; }, app);
@@ -104,6 +104,36 @@ const controls = (p) => p.evaluate((roots) => { const seen = new Set(); document
       check(!errs.length, 'no JS errors' + tag, errs.slice(0, 3));
       await b.close();
     }
+  }
+  // Today on the partner's day without edit (LAUNCH A9 for Today, 2026-12-23): Today has no data of its own, but its hero, the day's cards
+  // (pick, needs you, review), the banner and Edit mode must offer nothing that changes the partner's day. Phone (every page) and laptop board.
+  if (!WANT.length || WANT.includes('today')) for (const [w, h] of [[390, 844], [1440, 900]]) {
+    const tag = ` (today ${w}, view)`, TROOTS = '.td-ah,.td-tools,.toolbar,.top-tools,.td-hero,.today,.day-card,.day-text,.tpage,.td-lap,.td-board,.ban,.banner,.sheet,.menu,.cm-menu';
+    const { b, p, errs } = await srv({ page: 'app/index.html?partneredit=0', viewport: { width: w, height: h }, touch: w <= 700, wait: 1500 });
+    await p.evaluate(() => { localStorage.setItem('hub.switchPerson', '1'); localStorage.setItem('hub.viewAs', 'sam'); }); await p.reload(); await p.waitForTimeout(5000);
+    check(await p.evaluate(() => !!document.querySelector('.view-bar')), 'the view bar says whose day it is' + tag);
+    check(!(await p.locator('[data-act="lay.edit"]:visible, [data-act="lay.add"]:visible, [data-act="lay.addpage"]:visible').count()), 'no Edit Today, no Add a widget or page' + tag);
+    check(await spy(p), 'the store can be watched' + tag);
+    const own = (p) => p.evaluate((r) => [...new Set([...document.querySelectorAll(r)].flatMap((x) => [...x.querySelectorAll('[data-act]'), x.matches('[data-act]') ? x : null]).filter((e) => e && e.getClientRects().length && !e.closest('.widget')).map((e) => e.dataset.act))], TROOTS);      // the widgets are their apps', checked per app above
+    const tried = new Set(); const pages = w <= 700 ? await p.evaluate(() => document.querySelectorAll('.tpage').length || 1) : 1;
+    for (let pg = 0; pg < pages; pg++) {
+      if (w <= 700) { await p.evaluate((i) => { const c = document.querySelector('.tpage')?.parentElement; if (c) c.scrollLeft = i * c.clientWidth; }, pg); await p.waitForTimeout(700); }
+      for (let n = 0; n < 60; n++) {
+        const next = (await own(p)).find((a) => !tried.has(a) && !/^(open\||nav\||view\.back|sheet\.close|stack\.go|quick\.open|person\.|search|hn\.|weather\.)/.test(a));
+        if (!next) { if (await p.locator('.sheet').count()) { await p.keyboard.press('Escape'); await p.waitForTimeout(400); if (await p.locator('.sheet').count()) break; continue; } break; }
+        tried.add(next);
+        await p.evaluate(([r, a]) => { const el = [...document.querySelectorAll(r)].flatMap((x) => [x, ...x.querySelectorAll('[data-act]')]).find((x) => x.dataset && x.dataset.act === a && x.getClientRects().length); el && el.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, [TROOTS, next]);
+        await p.waitForTimeout(400);
+        if (!/index\.html/.test(p.url()) || /#(?!$)/.test(new URL(p.url()).hash.replace('#today', ''))) { await p.goBack().catch(() => {}); await p.waitForTimeout(900); }
+      }
+    }
+    const wr = await p.evaluate(() => [window.__writes || [], window.__refused || []]);
+    check(!wr[0].length, `nothing written after ${tried.size} taps on Today's own parts` + tag, [...new Set(wr[0])].slice(0, 6));
+    check(!wr[1].length, 'nothing offered that the store has to refuse' + tag, [...new Set(wr[1])].slice(0, 6));
+    const fields = await p.evaluate((r) => [...document.querySelectorAll(r)].flatMap((x) => [...x.querySelectorAll('input:not([readonly]):not([disabled]):not([type="search"]),textarea:not([readonly]):not([disabled])')]).filter((e) => e.getClientRects().length && !e.closest('.widget-body')).map((e) => e.outerHTML.slice(0, 80)), TROOTS);
+    check(!fields.length, 'no field left to type a change into' + tag, fields.slice(0, 4));
+    check(!errs.length, 'no JS errors' + tag, errs.slice(0, 3));
+    await b.close();
   }
   if (!WANT.length || WANT.includes('sharing')) for (const [w, h] of [[390, 844], [1440, 900]]) {
     const { b, p, errs } = await srv({ page: 'app/index.html#settings', viewport: { width: w, height: h }, wait: 2500 }), tag = ` (sharing, ${w})`;

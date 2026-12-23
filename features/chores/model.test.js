@@ -97,6 +97,13 @@ test('kv outbox when no Grocery is connected', async () => {
   const { createModel } = await import('./model.js'); const d = await mk(); const kv = memoryKv(); const m = createModel({ engine: d.engine, who: () => 'alex', people: () => ['alex', 'sam'], nameOf: (x) => x, today: () => TODAY, kv }); await m.load();
   const r = await m.sup('c1'); assert.match(r.msg, /added to Grocery/); assert.deepEqual(await kv.get('chores.groceryOutbox'), ['Sponge', 'Dish soap', 'Cloth']); await r.undo(); assert.deepEqual(await kv.get('chores.groceryOutbox'), []);
 });
+// A8 2026-12-23: the Grocery port takes {name, qty} lines and gives back the token that removes them; names alone made nameless lines and an empty Undo
+test('Add to Grocery sends named lines, and Undo removes exactly those', async () => {
+  const { createModel } = await import('./model.js'); const d = await mk(); const kv = memoryKv(), list = [];
+  const grocery = { add: async (l) => l.map((x) => { assert.equal(typeof x.name, 'string'); assert.ok(x.name); list.push(x.name); return 'id-' + x.name; }), remove: async (t) => { for (const id of t) list.splice(list.indexOf(id.slice(3)), 1); }, onList: async () => list.slice() };
+  const m = createModel({ engine: d.engine, who: () => 'alex', people: () => ['alex', 'sam'], nameOf: (x) => x, today: () => TODAY, kv, grocery }); await m.load();
+  const r = await m.sup('c1'); assert.match(r.msg, /added to Grocery/); assert.deepEqual(list, ['Sponge', 'Dish soap', 'Cloth']); await r.undo(); assert.deepEqual(list, []);
+});
 test('edit a chore keeps its repeat rule valid; delete and restore', async () => {
   const { model: m, engine } = await mk();
   assert.deepEqual(await engine.edit('c1', { name: 'Clean the big fridge' }), { ok: true }); assert.equal((await engine.chore('c1')).name, 'Clean the big fridge');

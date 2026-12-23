@@ -14,7 +14,7 @@ export const longDate = (key) => { const p = dateParts(key); return WD[p.wd] + '
 export const dayName = (key, today) => { const d = Math.round((Date.parse(key) - Date.parse(today)) / 86400000); if (d === 0) return 'today'; if (d === 1) return 'tomorrow'; if (d > 1 && d < 7) return WD[dateParts(key).wd]; return fmtShort(key); };
 
 
-// deps: {engine, who: () => id, people: () => ids, nameOf, today, kv, grocery?: {add(lines), remove(lines), onList?()}}
+// deps: {engine, who: () => id, people: () => ids, nameOf, today, kv, grocery?: {add([{name, qty}]) -> token, remove(token), onList?()}}
 // blocks: () => [{profile, id, name}] the Schedule's blocks (Link to Schedule); identity: {invite?(), household?()} for People; both optional
 export function createModel({ engine, who, people, nameOf, today, kv, grocery = null, schedule = null, blocks = null, identity = null, hour24 }) {
   const R = createRead({ engine, who, people, nameOf, today, kv, hour24 }), { use24, fmtT, S, E, load, live, name, real, others, idx, me, sub, doneBy, doneTxt, mine, forPerson, doneRows, counts, rowOf, doneEntry, allList } = R;
@@ -47,9 +47,12 @@ export function createModel({ engine, who, people, nameOf, today, kv, grocery = 
   const suppliesOf = (r) => (r && r.supplies) || [];
   async function addToGrocery(lines) {
     if (!lines.length) return { msg: 'Already on the Grocery list', noUndo: true };
-    if (grocery) await grocery.add(lines); else await kv.set('chores.groceryOutbox', [...((await kv.get('chores.groceryOutbox')) || []), ...lines]);
+    // the Grocery port takes lines ({name, qty}) and hands back a token (the new lines' ids) that removes them again (integration/needs.js:
+    // grocery.addLines / removeLines). Plain names made nameless lines and an Undo that removed nothing (A8, 2026-12-23).
+    let token = null;
+    if (grocery) token = await grocery.add(lines.map((name) => ({ name, qty: 1 }))); else await kv.set('chores.groceryOutbox', [...((await kv.get('chores.groceryOutbox')) || []), ...lines]);
     lines.forEach((l) => S.groc.add(l));
-    return { lines, undo: async () => { if (grocery && grocery.remove) await grocery.remove(lines); else await kv.set('chores.groceryOutbox', ((await kv.get('chores.groceryOutbox')) || []).filter((l) => !lines.includes(l))); lines.forEach((l) => S.groc.delete(l)); } };
+    return { lines, undo: async () => { if (grocery && grocery.remove) await grocery.remove(token); else await kv.set('chores.groceryOutbox', ((await kv.get('chores.groceryOutbox')) || []).filter((l) => !lines.includes(l))); lines.forEach((l) => S.groc.delete(l)); } };
   }
   async function sup(id) {
     const r = rowOf(id), g = await addToGrocery(suppliesOf(r).filter((x) => !S.groc.has(x))); if (!g.lines) return g;

@@ -157,8 +157,9 @@ export function createMore(c, extraRules = []) {
       async apply(x) { const prev = []; for (const m of x.moves) { const ch = await c.chore(m.choreId); prev.push({ choreId: m.choreId, assignedTo: ch.assignedTo, passedBy: ch.passedBy || null }); await c.cantDo(m.choreId, { reason: 'Passing to someone else', assignee: m.to }); } return prev; },
       async undo(prev) { for (const p of prev) await store.update(c.ref(p.choreId), c.clean({ assignedTo: p.assignedTo, passedBy: p.passedBy })); } },
     { id: 'CHR-A05', title: 'Low supplies go to Grocery', mode: 'ask', async plan({ choreIds }) { const S = await c.load(), on = ext.grocery && ext.grocery.onList ? await ext.grocery.onList() : [], lines = groceryLines(S.chores, choreIds || [], on); return lines.length ? { ref: 'sup-' + lines.join('-').slice(0, 40), text: 'Add ' + lines.join(', ') + ' to Grocery?', data: { lines } } : null; },
-      async apply(x) { if (ext.grocery) await ext.grocery.add(x.lines); else await kv.set('chores.groceryOutbox', [...((await kv.get('chores.groceryOutbox')) || []), ...x.lines]); return x.lines; },
-      async undo(lines) { if (ext.grocery && ext.grocery.remove) await ext.grocery.remove(lines); else await kv.set('chores.groceryOutbox', ((await kv.get('chores.groceryOutbox')) || []).filter((l) => !lines.includes(l))); } },
+      // the Grocery port takes {name, qty} lines and hands back the token that removes them (plain names made nameless lines, A8 2026-12-23)
+      async apply(x) { if (ext.grocery) return { lines: x.lines, token: await ext.grocery.add(x.lines.map((name) => ({ name, qty: 1 }))) }; await kv.set('chores.groceryOutbox', [...((await kv.get('chores.groceryOutbox')) || []), ...x.lines]); return x.lines; },
+      async undo(r) { const lines = Array.isArray(r) ? r : (r && r.lines) || []; if (ext.grocery && ext.grocery.remove) await ext.grocery.remove(Array.isArray(r) ? r : r && r.token); else await kv.set('chores.groceryOutbox', ((await kv.get('chores.groceryOutbox')) || []).filter((l) => !lines.includes(l))); } },
     { id: 'CHR-A06', title: 'Cleaner visit cost goes to Budget', mode: 'off', stub: 'Needs Budget', lockedOff: async () => !!ext.budget, lockText: 'Needs Budget', plan: async () => null, apply: async () => null, undo: async () => {} },
   ];
   rules.push(...extraRules);

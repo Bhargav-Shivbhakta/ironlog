@@ -24,16 +24,16 @@ const MANUAL = {
   A5: ['Dark theme: ui-check has no dark mode; open the screen with the Dark look and check contrast by eye or with contrast.js', 'Long content (90-character names) does not clip'],
   A6: ['A real screen reader (VoiceOver / TalkBack) reads the controls in a sensible order'],
   A7: ['Scripted: one time format on the door (tools/test/time-format.js --page <door>, Auto/12/24 at 390 and 1440); sheets are not scanned, open the time sheets by eye', 'Every visible string is plain and short; no hint lines under options', 'No developer words (id, sync, null, kind, record)', 'Dates are friendly (Today, Tomorrow, Mon 3 Mar) per U-10'],
-  A8: ['Every change shows a toast with Undo, and Undo restores it exactly', 'A double tap on add/tick/delete makes one change, not two', 'Two changes in the same millisecond both survive (look at the store write path)'],
+  A8: ['Scripted (tools/test/launch/a8-undo.js): clicks every control two deep; typed changes (Enter, blur) and drag are not covered', 'Every change shows a toast with Undo, and Undo restores it exactly', 'A double tap on add/tick/delete makes one change, not two', 'Two changes in the same millisecond both survive (look at the store write path)'],
   A9: ['Partner without access sees nothing (level none: rules emulator only, the dev backend has no none)'],
-  A10: ['First paint <= 8 KB or its recorded debt (node tools/release/build.js budget line)', 'Door ready <= 1.5 s cold, <= 0.5 s warm at 4x CPU + slow 4G (tools/perf/profile.js)', 'No task over 50 ms on open, tap, scroll (tools/perf/longtasks.js)', 'Tap feedback <= 100 ms (tools/perf/taps.js)', '5 years of data stays fast (tools/perf/hotpaths.js)'],
+  A10: ['Scripted (tools/test/launch/a10-speed.js): ready cold/warm and long tasks on open; tap feedback and 5 years of data are not', 'First paint <= 8 KB or its recorded debt (node tools/release/build.js budget line)', 'Door ready <= 1.5 s cold, <= 0.5 s warm at 4x CPU + slow 4G (tools/perf/profile.js)', 'No task over 50 ms on open, tap, scroll (tools/perf/longtasks.js)', 'Tap feedback <= 100 ms (tools/perf/taps.js)', '5 years of data stays fast (tools/perf/hotpaths.js)'],
   A11: ['A11b: a change made offline reaches the server after reconnecting (needs a Firestore emulator test with disableNetwork / enableNetwork)'],
   A12: ['No "safe" or medical claim in AI answers or server text (functions/) for this app'],
   A14: ['3 deliberate breaks caught by the golden tests (tools/mutation/<app>-*.mjs where it exists, or the verifier breaks 3 functions)'],
   A15: ['Every Must and Should in docs/product/<app>-ten.md is built', 'Every gap from the competitor research is closed (docs/ratings/market/)', 'A fresh rater scores 10 on every measure in docs/ratings/METRICS.md', 'Side by side against EVERY competing app in the category'],
-  A16: ['Scripted for Today only (tools/test/a16-today.js: the day\'s pick vs widgets, Calendar M vs Schedule); other apps: on every screen, each fact, person, control and number appears once', 'The profile is only in the nav, never in a header', 'A banner never repeats what a widget below it shows'],
+  A16: ['Scripted: Today by tools/test/a16-today.js (the day\'s pick vs widgets, Calendar M vs Schedule); other apps by tools/test/launch/a16-dupes.js on the door (facts with a number, the profile in a header); sheets and words without numbers are by eye', 'The profile is only in the nav, never in a header', 'A banner never repeats what a widget below it shows'],
 };
-const AUTO = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A9', 'A11', 'A11s', 'A12', 'A13', 'A14', 'A16', 'A17'];
+const AUTO = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A11s', 'A12', 'A13', 'A14', 'A16', 'A17'];
 const q = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'";
 const L = (line, run) => ({ line, run });
 
@@ -62,6 +62,14 @@ function jobsFor(app, only) {
   if (want('A5')) J.push({ key: `${app}-a5-scopes`, app, minutes: 10, cmds: [L('A5', `node tools/test/contrast-scopes.js ${app}`)] });
   if (want('A6')) J.push({ key: `${app}-a6`, app, minutes: 45, cmds: [L('A6', `node tools/test/launch/a6-keys.js ${app}`), L('A6', `THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js ${q(scr)}`)] });
   if (want('A9') && app !== 'today') J.push({ key: `${app}-a9`, app, minutes: 20, cmds: [L('A9', `node tools/test/view-only.js ${app}`)] });
+  // Today on the partner's day: its own parts (day cards, layout, Add a widget) offer nothing
+  if (want('A9') && app === 'today') J.push({ key: 'today-a9', app, minutes: 15, cmds: [L('A9', 'node tools/test/view-only.js today')] });
+  // every change has Undo or asks first, Undo writes it back, a double tap makes one record, two changes in one millisecond both land
+  if (want('A8')) J.push({ key: `${app}-a8`, app, minutes: 30, cmds: [L('A8', `node tools/test/launch/a8-undo.js ${app}`)] });
+  // ready cold/warm and long tasks on open, on the release build, on this runner
+  if (want('A10')) J.push({ key: `${app}-a10`, app, minutes: 25, cmds: [L('A10', `node tools/test/launch/a10-speed.js ${app}`)] });
+  // no fact shown twice and no profile outside the nav, on the door at 390 and 1440 (Today: its own check below)
+  if (want('A16') && app !== 'today') J.push({ key: `${app}-a16`, app, minutes: 10, cmds: [L('A16', `node tools/test/launch/a16-dupes.js ${app}`)] });
   // the laptop page (#<app> at 1440) seen by a partner without edit: everything still offered is clicked, nothing may be written
   if (want('A9') && app !== 'today') J.push({ key: `${app}-a9-lap`, app, minutes: 20, cmds: [L('A9', `node tools/test/view-only.js lap:${app}`)] });
   // one time format on the app's door: Auto, 12 and 24 hour at 390 and 1440
@@ -163,7 +171,7 @@ function report(state) {
     const lines = Object.keys(LINES);
     table[app] = {};
     for (const line of lines) {
-      const runs = []; for (const j of mine) j.cmds.forEach((c, i) => { if (c.line === line && !(app === 'today' && line === 'A9')) runs.push({ j, c, i: i + 1 }); });
+      const runs = []; for (const j of mine) j.cmds.forEach((c, i) => { if (c.line === line && !(app === 'today' && line === 'A9' && j.app === '*')) runs.push({ j, c, i: i + 1 }); });
       let status, why = [], ev = [];
       if (!auto.includes(line) || !runs.length) status = state.only && !state.only.includes(line) ? null : 'MANUAL';
       else {

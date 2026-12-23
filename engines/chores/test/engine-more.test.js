@@ -94,7 +94,7 @@ test('automation can\'t do it: three choices, accepted one at a time, one Undo',
 });
 test('automations from other apps: block tick, trip hold, hard day, supplies to Grocery (stubs stand in for the other apps)', async () => {
   const ticks = [], added = [], routines = { tick: async (l, d) => { ticks.push([l, d]); return 't1'; }, untick: async () => { ticks.pop(); } };
-  const { chores, store, state, bus } = setup({ deps: { routines, calendar: { trips: async () => [{ from: '2026-12-26', to: '2026-12-31', title: 'Trip' }] }, training: { isHeavyDay: async () => true }, grocery: { add: async (l) => added.push(...l), remove: async (l) => { l.forEach((x) => added.splice(added.indexOf(x), 1)); }, onList: async () => ['soap'] } } });
+  const { chores, store, state, bus } = setup({ deps: { routines, calendar: { trips: async () => [{ from: '2026-12-26', to: '2026-12-31', title: 'Trip' }] }, training: { isHeavyDay: async () => true }, grocery: { add: async (l) => { assert.ok(l.every((x) => x && typeof x.name === 'string' && x.qty === 1), 'the port gets {name, qty} lines'); const ids = l.map((x) => 'line-' + x.name); added.push(...l.map((x) => x.name)); return ids; }, remove: async (t) => { (t || []).forEach((id) => added.splice(added.indexOf(id.slice(5)), 1)); }, onList: async () => ['soap'] } } });
   await seed(store, [['w', chore('W', { estimatedMinutes: 40, effort: 3, links: [{ profile: 'alex', scheduleChoreId: 'o1' }], suppliesList: ['Soap', 'Bleach'] })]]);
   const A = chores.automations;
   await chores.done('w'); await settle(); await bus.idle(); await settle();

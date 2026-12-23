@@ -13,7 +13,8 @@ export async function createDevChores({ bus, today, hhmm = () => '09:40', now = 
   store.plug({ session: () => ({ uid, hid: 'home' }), permit: () => false });
   for (const k of ['chores', 'choreLog']) store.watch(k, [], () => {}); store.watch('settings', [], () => {}, { owner: null }); store.watch('settings', [], () => {});
   const ids = PEOPLE.slice(0, people), groc = []; let tick = 5000;
-  const grocery = { add: async (l) => { groc.push(...l); }, remove: async (l) => { l.forEach((x) => { const i = groc.indexOf(x); if (i >= 0) groc.splice(i, 1); }); }, onList: async () => groc.slice() };
+  // the real port's shape (integration/needs.js: grocery.addLines / removeLines): lines in, a token out, the token removes them
+  const grocery = { add: async (l) => { const names = l.map((x) => (typeof x === 'string' ? x : x.name)); groc.push(...names); return names; }, remove: async (t) => { (t || []).forEach((x) => { const i = groc.indexOf(x); if (i >= 0) groc.splice(i, 1); }); }, onList: async () => groc.slice() };
   const engine = createChores({ store, bus, today, hhmm, now: () => tick++, me: () => uid, people: () => ids, nameOf: (x) => names[x] || x, kv, deps: { grocery }, ...(call ? { call } : {}), ...(flags ? { flags } : {}) });
   if (!empty) await seedSample({ engine, store }, today(), { long, big, robin: people > 2 });
   if (history) await seedHistory({ store }, today());
