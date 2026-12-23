@@ -1,0 +1,11 @@
+request: pf2-checks-my0ch27s by builder
+PASS 18s #1 NODE_PATH=$(npm root -g) node tools/check/all.js --static --baseline=tools/check/baseline.json
+PASS 56s #2 NODE_PATH=$(npm root -g) node tools/check/all.js --quick --only=Q-3 --baseline=tools/check/baseline.json
+PASS 1s #3 set -e; tmp=$(mktemp -d); cp package.json "$tmp/"; (cd "$tmp" && npm i --package-lock-only --ignore-scripts --no-audit --no-fund && npm audit --omit=dev --audit-level=high)
+PASS 1s #4 cd functions && npm audit --omit=dev --audit-level=high
+PASS 0s #5 cd tools/release && npm audit --audit-level=high
+PASS 1s #6 cd test/rules && npm audit --audit-level=high
+PASS 53s #7 node tools/release/sdk-audit.js
+PASS 0s #8 node --test tools/check/rc-scanners.test.js
+PASS 103s #9 node tools/check/rules-check.js --base=HEAD~1 --json=rules-check.json
+PASS 107s #10 node tools/check/rules-check.js --only=K-1 --emulator

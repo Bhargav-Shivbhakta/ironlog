@@ -1,0 +1,115 @@
+$ node --test tools/check/rc-scanners.test.js
+TAP version 13
+# Subtest: P-9 email: flags a real-looking address, allows the documented ones
+ok 1 - P-9 email: flags a real-looking address, allows the documented ones
+  ---
+  duration_ms: 2.386147
+  type: 'test'
+  ...
+# Subtest: P-9 never returns the value, only kind, line and length
+ok 2 - P-9 never returns the value, only kind, line and length
+  ---
+  duration_ms: 0.278832
+  type: 'test'
+  ...
+# Subtest: P-9 weights: body-weight range counts, loads and small numbers do not
+ok 3 - P-9 weights: body-weight range counts, loads and small numbers do not
+  ---
+  duration_ms: 0.575851
+  type: 'test'
+  ...
+# Subtest: P-9 weight keys and seed shape; zero is a neutral default
+ok 4 - P-9 weight keys and seed shape; zero is a neutral default
+  ---
+  duration_ms: 0.157253
+  type: 'test'
+  ...
+# Subtest: P-9 body fat percent
+ok 5 - P-9 body fat percent
+  ---
+  duration_ms: 0.180347
+  type: 'test'
+  ...
+# Subtest: P-9 money only counts with personal words and no price words
+ok 6 - P-9 money only counts with personal words and no price words
+  ---
+  duration_ms: 0.945858
+  type: 'test'
+  ...
+# Subtest: P-9 surname: hashed list, allowed inside the repo URL only
+ok 7 - P-9 surname: hashed list, allowed inside the repo URL only
+  ---
+  duration_ms: 1.539125
+  type: 'test'
+  ...
+# Subtest: P-9 seed and sample files are WARN, emails and surnames never are
+ok 8 - P-9 seed and sample files are WARN, emails and surnames never are
+  ---
+  duration_ms: 0.474191
+  type: 'test'
+  ...
+# Subtest: git: parseAdded reads line numbers of added lines only
+ok 9 - git: parseAdded reads line numbers of added lines only
+  ---
+  duration_ms: 0.450576
+  type: 'test'
+  ...
+# Subtest: A-2 sizeVerdict: new or crossing = FAIL, already-over growing = WARN, shrinking = fine
+ok 10 - A-2 sizeVerdict: new or crossing = FAIL, already-over growing = WARN, shrinking = fine
+  ---
+  duration_ms: 0.337529
+  type: 'test'
+  ...
+# Subtest: C-1 dates: toISOString used as a date is flagged; utc-ok and plain stamps are not
+ok 11 - C-1 dates: toISOString used as a date is flagged; utc-ok and plain stamps are not
+  ---
+  duration_ms: 0.285763
+  type: 'test'
+  ...
+# Subtest: R-1 assetList reads the sw.js ASSETS array
+ok 12 - R-1 assetList reads the sw.js ASSETS array
+  ---
+  duration_ms: 0.226404
+  type: 'test'
+  ...
+# Subtest: gates: security, compliance and design files are routed to their reviewer
+ok 13 - gates: security, compliance and design files are routed to their reviewer
+  ---
+  duration_ms: 0.756187
+  type: 'test'
+  ...
+# Subtest: O-1 links: broken, fine, external, anchors, code and fences
+ok 14 - O-1 links: broken, fine, external, anchors, code and fences
+  ---
+  duration_ms: 0.543053
+  type: 'test'
+  ...
+# Subtest: P-1 feature ids, home rows and verdict
+ok 15 - P-1 feature ids, home rows and verdict
+  ---
+  duration_ms: 0.390777
+  type: 'test'
+  ...
+# Subtest: K-2 test fixtures: only the listed value, in the listed test file, of the password kind
+ok 16 - K-2 test fixtures: only the listed value, in the listed test file, of the password kind
+  ---
+  duration_ms: 0.597213
+  type: 'test'
+  ...
+# Subtest: K-5 reviewed sites: one entry clears one write, and only while the statement is unchanged
+ok 17 - K-5 reviewed sites: one entry clears one write, and only while the statement is unchanged
+  ---
+  duration_ms: 1.627576
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 73.112115
+
+

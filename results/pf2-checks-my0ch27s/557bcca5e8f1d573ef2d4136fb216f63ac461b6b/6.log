@@ -1,0 +1,45 @@
+$ cd test/rules && npm audit --audit-level=high
+# npm audit report
+
+glob  9.0.0 - 13.0.7
+Severity: moderate
+Glob: AbortSignal cancellation bypass allows post-timeout filesystem traversal - https://github.com/advisories/GHSA-3g3m-2fjr-6pw4
+Depends on vulnerable versions of minimatch
+fix available via `npm audit fix --force`
+Will install firebase-tools@13.11.2, which is a breaking change
+node_modules/glob
+  archiver-utils  >=5.0.1
+  Depends on vulnerable versions of glob
+  node_modules/archiver-utils
+    archiver  7.0.0 - 7.0.1
+    Depends on vulnerable versions of archiver-utils
+    Depends on vulnerable versions of zip-stream
+    node_modules/archiver
+    zip-stream  6.0.0 - 6.0.1
+    Depends on vulnerable versions of archiver-utils
+    node_modules/zip-stream
+  exegesis  >=4.1.2
+  Depends on vulnerable versions of glob
+  node_modules/exegesis
+    firebase-tools  >=13.11.3
+    Depends on vulnerable versions of archiver
+    Depends on vulnerable versions of exegesis
+    node_modules/firebase-tools
+
+minimatch  7.0.0 - 11.0.7
+Severity: moderate
+minimatch has potential denial of service via globparts amplification - https://github.com/advisories/GHSA-g3hv-75wg-m249
+minimatch: minimatch.escape() output matches more or less than the literal input - https://github.com/advisories/GHSA-c859-jr93-m5j4
+fix available via `npm audit fix --force`
+Will install firebase-tools@13.11.2, which is a breaking change
+node_modules/glob/node_modules/minimatch
+
+7 moderate severity vulnerabilities
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+
