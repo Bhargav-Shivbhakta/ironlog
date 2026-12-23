@@ -1,0 +1,14 @@
+$ node tools/test/launch/a6-keys.js calendar
+PASS labels: every control has a name (calendar, 390)
+FAIL tab: Tab reaches the controls (2 distinct) and only leaves them when it wraps (13 of 40 on <body>, 21 allowed) (calendar, 390)
+FAIL enter: no action control found on the page (calendar, 390)
+info escape: no control of the first 0 opened a sheet by keyboard (calendar, 390) (MANUAL)
+PASS motion: no animation over 1 ms with reduced motion on (0 taps) (calendar, 390)
+PASS labels: every control has a name (calendar, 1440)
+FAIL tab: Tab reaches the controls (2 distinct) and only leaves them when it wraps (13 of 40 on <body>, 21 allowed) (calendar, 1440)
+FAIL enter: no action control found on the page (calendar, 1440)
+info escape: no control of the first 0 opened a sheet by keyboard (calendar, 1440) (MANUAL)
+PASS motion: no animation over 1 ms with reduced motion on (0 taps) (calendar, 1440)
+4 FAILED
+
+
