@@ -1,0 +1,52 @@
+request: verify-landing-mxzvjlxd by builder
+PASS 0s #1 node --test site/landing/test/*.test.mjs tools/release/site.test.js functions/test/landing.test.js functions/test/admin.test.js
+PASS 13s #2 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/config-check.mjs --base http://127.0.0.1:8941
+PASS 79s #3 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/sections-check.mjs --base http://127.0.0.1:8941 --widths 390,1440
+PASS 130s #4 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/a11y-check.mjs --base http://127.0.0.1:8941
+PASS 150s #5 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/perf.mjs --runs 3
+PASS 73s #6 for p in site/index.html site/landing/mix/index.html site/landing/c1/index.html site/landing/c2/index.html site/landing/c3/index.html; do echo "== $p"; node tools/test/ui-check.js $p --widths 390,1440 --no-toast --max 60 || echo "UI-FAIL $p"; done
+    FAIL text13: 11.9px "6:29"
+    FAIL text13: 10.4px "Tuesday 22 December"
+    FAIL text13: 11.1px "Your day"
+    FAIL text13: 10.2px "1 of 6 done"
+    FAIL text13: 8.1px "Today"
+    FAIL text13: 8.1px "Apps"
+    FAIL text13: 8.1px "Search"
+    FAIL text13: 8.1px "Profile"
+    FAIL text13: 12.4px "Alarm"
+    FAIL text13: 12.4px "Snooze 9 min"
+    FAIL text13: 12.4px "Stop"
+    FAIL text13: 11.9px "5:10"
+    FAIL text13: 9.1px "Tacos"
+    FAIL text13: 9.1px "Dal"
+    FAIL text13: 9.1px "Pasta bake"
+    FAIL text13: 9.1px "Stir-fry"
+    FAIL text13: 11.3px "On the list"
+    FAIL text13: 10.2px "items"
+    FAIL text13: 10.2px "10"
+    FAIL text13: 9.0px "Produce"
+    FAIL text13: 10.7px "Onions"
+    FAIL text13: 8.6px "2 meals"
+    FAIL text13: 9.7px "3"
+    FAIL text13: 10.7px "Limes"
+    FAIL text13: 10.7px "Spinach"
+    FAIL text13: 9.7px "1 bag"
+    FAIL text13: 10.7px "Bell peppers"
+    FAIL text13: 9.0px "Dairy and bakery"
+    FAIL text13: 10.7px "Oat milk"
+    FAIL text13: 8.6px "From Wren"
+    FAIL text13: 9.7px "1"
+    FAIL text13: 10.7px "Tortillas"
+    FAIL text13: 9.7px "1 pack"
+    FAIL text13: 10.7px "Cheddar"
+    FAIL text13: 9.7px "8 oz"
+    FAIL text13: 10.7px "Greek yoghurt"
+    FAIL text13: 9.7px "2 tubs"
+    FAIL text13: 9.0px "Meat and pantry"
+    FAIL text13: 10.7px "Chicken thighs"
+    FAIL text13: 9.7px "2 lb"
+FAIL 139s #7 LOOK=precision node tools/test/buttons.js site/index.html site/landing/mix/index.html site/landing/c1/index.html site/landing/c2/index.html site/landing/c3/index.html
+    FAIL site/landing/c2/index.html 390 precision light rest selected · button. "Wed23" · label #F6EEE7 on #A7AAFF 1.86 WHITE-ON-LIGHT
+PASS 134s #8 node tools/test/admin-landing.js
+PASS 13s #9 node tools/test/admin-community.js
+PASS 2s #10 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/shots.mjs --base http://127.0.0.1:8941 --out $CI_SHOTS 2>&1 | tail -20

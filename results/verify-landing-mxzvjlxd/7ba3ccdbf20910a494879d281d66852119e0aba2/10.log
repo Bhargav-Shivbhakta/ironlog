@@ -1,0 +1,11 @@
+$ (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/shots.mjs --base http://127.0.0.1:8941 --out $CI_SHOTS 2>&1 | tail -20
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.goto: url: expected string, got undefined
+    at /home/runner/work/ironlog/ironlog/tools/landing/shots.mjs:19:11
+
+Node.js v22.24.0
+
+
