@@ -1,0 +1,33 @@
+$ node tools/test/launch/a10-speed.js budget
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| budget | 609 | 239 | 99 | 60 | 1.21 | 0.21 | 0.39 | - | - | 1.24 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| budget | 639 | 252 | 101 | 65 | 1.23 | 0.23 | 0.53 | - | - | 1.29 | 1 / 56 | 2 / 59 | 0 | 0 | BYTES LONGTASK |
+
+Worst frames, budget phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  183 322ms  
+  1199 67ms  28 import.then  chunk-ZVCBQXLS.js -1
+
+Worst frames, budget laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  177 314ms  
+  1205 98ms  27 import.then  chunk-ZVCBQXLS.js -1
+  1992 78ms  
+  1403 60ms  
+PASS budget phone: ready cold 1.21 s, warm 0.21 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 99 KB gz by ready
+FAIL budget laptop: ready cold 1.23 s, warm 0.23 s; long tasks cold 1 (worst 56 ms), warm 2 (worst 59 ms); 101 KB gz by ready | long task on a cold open 56 ms (1); long task on a warm open 59 ms (2)
+1 FAILED
+budget phone cold ready 1.21 warm 0.21
+budget laptop cold ready 1.23 warm 0.23
+
+
