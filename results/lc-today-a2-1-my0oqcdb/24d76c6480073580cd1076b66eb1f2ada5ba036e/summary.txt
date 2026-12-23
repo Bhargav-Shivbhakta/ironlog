@@ -1,0 +1,7 @@
+request: lc-today-a2-1-my0oqcdb by builder
+FAIL 36s #1 V=1 node tools/test/training-taps.js tools/test/jobs/today-firstpage.json --page "app/index.html" --widths 390,1440
+    FAIL precision 1440 | daily  0 taps | First page: Needs you shows on Today without a swipe | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  0 taps | First page: mark the chore in Needs you done | locator.click: Timeout 3000ms exceeded.
+PASS 110s #2 V=1 node tools/test/training-taps.js tools/test/jobs/today-new.json --page "app/index.html" --widths 390,1440
+PASS 86s #3 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-laptop.json --page "app/index.html" --widths 390,1440
+PASS 37s #4 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-round.json --page "app/index.html" --widths 390,1440

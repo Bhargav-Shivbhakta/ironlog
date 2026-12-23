@@ -1,0 +1,8 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/today-firstpage.json --page "app/index.html" --widths 390,1440
+PASS precision 390 | daily  0 taps | First page: Needs you shows on Today without a swipe
+PASS precision 390 | daily  1 tap  | First page: mark the chore in Needs you done
+FAIL precision 1440 | daily  0 taps | First page: Needs you shows on Today without a swipe | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | daily  0 taps | First page: mark the chore in Needs you done | locator.click: Timeout 3000ms exceeded.
+today-firstpage.json: 4 job runs, 2 passed, 2 failed; 2 jobs (2 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
