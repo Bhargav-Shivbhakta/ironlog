@@ -1,0 +1,7 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/grocery-products.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390
+PASS precision 390 | weekly 4 taps | L: delete a product and Undo it (More, Products, Edit, Delete)
+PASS precision 390 | weekly 4 taps | L: add a product (More, Products, Add product, Save)
+PASS precision 390 | weekly 4 taps | L: search past trips says nothing matches (Finish, Complete, More, Trips, search)
+grocery-products.json: 3 job runs, 3 passed, 0 failed; 3 jobs (0 daily, max -Infinity taps; 3 weekly, max 0 taps)
+
+

@@ -1,0 +1,24 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390
+PASS precision 390 | daily  2 taps | shop: start shopping (list, Start shopping)
+PASS precision 390 | daily  1 tap  | shop: tick into the cart
+PASS precision 390 | daily  2 taps | shop: tick, then Undo
+PASS precision 390 | daily  1 tap  | shop: why this total
+PASS precision 390 | weekly 2 taps | shop: item amount and price, back to shopping
+PASS precision 390 | weekly 3 taps | finish trip from the widget, then Undo
+PASS precision 390 | weekly 3 taps | finish trip: Why, Drop all, Finish
+PASS precision 390 | weekly 2 taps | finish trip: Move all, Finish
+PASS precision 390 | weekly 3 taps | capture: type several, Check, Add
+PASS precision 390 | weekly 4 taps | capture: paste a list, Check, Add (pasting itself needs no Check tap)
+PASS precision 390 | weekly 2 taps | capture: recipe link or caption opens
+PASS precision 390 | weekly 2 taps | capture: photo of a list opens
+PASS precision 390 | weekly 2 taps | capture: screenshot opens
+PASS precision 390 | weekly 2 taps | capture: barcode opens
+PASS precision 390 | weekly 2 taps | capture: receipt opens
+PASS precision 390 | daily  2 taps | capture: you often buy or running low, one tap
+PASS precision 390 | weekly 3 taps | send: More, Send to my store, Copy
+PASS precision 390 | weekly 3 taps | send: share as a picture
+PASS precision 390 | weekly 3 taps | send: Kroger is off until switched on
+PASS precision 390 | weekly 3 taps | send: Kroger switch on, pick store, find, add
+grocery-shop.json: 20 job runs, 20 passed, 0 failed; 20 jobs (5 daily, max 2 taps; 15 weekly, max 3 taps)
+
+
