@@ -1,0 +1,12 @@
+$ node tools/test/launch/break.js today A16 && node tools/test/a16-today.js
+break.js: A16 broken for today
+PASS 390 page 1/6: 0 pick rows shown; widgets 
+PASS 390 page 2/6: 0 pick rows shown; widgets upnext:M
+PASS 390 page 3/6: 0 pick rows shown; widgets diet:S water:S todo:M training:S grocery:S
+PASS 390 page 4/6: 0 pick rows shown; widgets schedule:M chores:S calendar:M notes:S
+PASS 390 page 5/6: 0 pick rows shown; widgets budget:S pledge:S clock:S ticks:S skin:S cook:S
+PASS 390 page 6/6: 0 pick rows shown; widgets photos:S insights:S
+PASS 1440 board: 0 pick rows shown; widgets diet:L schedule:L training:L todo:M water:S grocery:S calendar:M chores:M budget:M notes:M cook:M ticks:M skin:M pledge:S clock:S photos:S insights:S upnext:M
+ALL PASS
+
+
