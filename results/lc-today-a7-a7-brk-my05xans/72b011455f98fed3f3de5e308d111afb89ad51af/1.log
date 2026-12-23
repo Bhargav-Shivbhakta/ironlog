@@ -1,0 +1,51 @@
+$ node tools/test/launch/break.js today A7 && node tools/test/time-format.js --page 'app/index.html'
+break.js: A7 broken for today
+FAIL hours=auto 390: 12 times, want 12-hour like "07:05" | {"today":7,"water":1,"schedule":3,"clock":1}
+  stray 24-hour "17:30" in today: Next · 17:30
+  stray 24-hour "17:30" in today: 17:30 to 18:30
+  stray 24-hour "18:30" in today: 17:30 to 18:30
+  stray 24-hour "18:45" in today: 18:45
+  stray 24-hour "19:30" in today: 19:30
+  stray 24-hour "21:30" in today: 21:30
+  stray 24-hour "22:00" in today: 22:00
+  stray 24-hour "12:30" in water: Next at 12:30
+  stray 24-hour "17:30" in schedule: 17:30
+  stray 24-hour "18:00" in schedule: 18:00
+  stray 24-hour "17:30" in schedule: Next 17:30
+  stray 24-hour "13:33" in clock: 13:33
+FAIL hours=auto 1440: 9 times, want 12-hour like "07:05" | {"diet":2,"schedule":4,"water":1,"chores":1,"clock":1}
+  stray 24-hour "07:00" in diet: Breakfast · 07:00
+  stray 24-hour "12:30" in diet: Lunch · 12:30
+  stray 24-hour "17:30" in schedule: Next 17:30
+  stray 24-hour "12:30" in schedule: 12:30
+  stray 24-hour "17:30" in schedule: 17:30
+  stray 24-hour "18:00" in schedule: 18:00
+  stray 24-hour "12:30" in water: Next at 12:30
+  stray 24-hour "13:33" in clock: 13:33
+FAIL hours=12 390: 12 times, want 12-hour like "07:05" | {"today":7,"water":1,"schedule":3,"clock":1}
+  stray 24-hour "17:30" in today: Next · 17:30
+  stray 24-hour "17:30" in today: 17:30 to 18:30
+  stray 24-hour "18:30" in today: 17:30 to 18:30
+  stray 24-hour "18:45" in today: 18:45
+  stray 24-hour "19:30" in today: 19:30
+  stray 24-hour "21:30" in today: 21:30
+  stray 24-hour "22:00" in today: 22:00
+  stray 24-hour "12:30" in water: Next at 12:30
+  stray 24-hour "17:30" in schedule: 17:30
+  stray 24-hour "18:00" in schedule: 18:00
+  stray 24-hour "17:30" in schedule: Next 17:30
+  stray 24-hour "13:34" in clock: 13:34
+FAIL hours=12 1440: 9 times, want 12-hour like "07:05" | {"diet":2,"schedule":4,"water":1,"chores":1,"clock":1}
+  stray 24-hour "07:00" in diet: Breakfast · 07:00
+  stray 24-hour "12:30" in diet: Lunch · 12:30
+  stray 24-hour "17:30" in schedule: Next 17:30
+  stray 24-hour "12:30" in schedule: 12:30
+  stray 24-hour "17:30" in schedule: 17:30
+  stray 24-hour "18:00" in schedule: 18:00
+  stray 24-hour "12:30" in water: Next at 12:30
+  stray 24-hour "13:34" in clock: 13:34
+PASS hours=24 390: 12 times, want 24-hour like "07:05" | {"today":7,"water":1,"schedule":3,"clock":1}
+PASS hours=24 1440: 9 times, want 24-hour like "07:05" | {"diet":2,"schedule":4,"water":1,"chores":1,"clock":1}
+40 FAILED
+
+
