@@ -1,0 +1,30 @@
+request: settings-v2-s2-my097u9t by builder
+PASS 93s #1 all node tests
+PASS 2s #2 functions tests
+PASS 5s #3 release build + budget
+PASS 62s #4 node tools/test/ui-check.js 'app/budget/index.html#settings?p=app:budget' --widths 390,1440 --larger --no-toast
+PASS 63s #5 node tools/test/ui-check.js 'app/chores/index.html#settings?p=app:chores' --widths 390,1440 --larger --no-toast
+PASS 63s #6 node tools/test/ui-check.js 'app/diet/index.html#settings?p=app:diet' --widths 390,1440 --larger --no-toast
+PASS 63s #7 node tools/test/ui-check.js 'app/training/index.html#settings?p=app:training' --widths 390,1440 --larger --no-toast
+PASS 65s #8 THEME=dark node tools/test/ui-check.js 'app/index.html#settings?p=app:budget' --widths 390,1440 --larger --no-toast
+PASS 14s #9 node tools/test/ui-check.js 'app/index.html#settings?p=setup:chores' --widths 390,1440 --no-toast
+FAIL 116s #10 V=1 node tools/test/training-taps.js tools/test/jobs/chores-extra.json --page 'features/chores/dev.html?widgets=chores:L&history=1&svc=1&merge=1' --widths 390,1440
+    FAIL precision 1440 | weekly 0 taps | Reminders: switch off the reminder before due | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Reminders: change to remind 1 h before | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Automations: change a rule to Ask me | locator.click: Timeout 3000ms exceeded.
+FAIL 170s #11 V=1 node tools/test/training-taps.js tools/test/jobs/budget-app.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390,1440
+    FAIL precision 1440 | weekly 0 taps | Automations: set a rule to Off | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Connections: off until a key exists | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Change the currency | locator.click: Timeout 3000ms exceeded.
+PASS 166s #12 V=1 node tools/test/training-taps.js tools/test/jobs/diet-core.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440
+FAIL 82s #13 V=1 node tools/test/training-taps.js tools/test/jobs/diet-history.json --page 'features/diet/dev.html?widgets=diet:L' --widths 390,1440
+    FAIL precision 1440 | weekly 0 taps | R1 Restore original plans after changing a meal, with Undo | locator.click: Timeout 3000ms exceeded.
+PASS 48s #14 V=1 node tools/test/training-taps.js tools/test/jobs/diet-keys.json --page 'features/diet/dev.html?widgets=diet:L&keys=1' --widths 390,1440
+FAIL 1294s #15 V=1 node tools/test/training-taps.js tools/test/jobs/training-core.json --page 'app/index.html?widgets=training:L' --widths 390,1440
+    FAIL precision 1440 | weekly 0 taps | 30 Move the programme start date | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | 70 Create a programme day (set-up, once) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | 74 Export my workouts as a file | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | 75 Turn on Strava import (off until keys) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | 72 See my circle | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | 210 Back up everything | locator.click: Timeout 3000ms exceeded.
+PASS 26s #16 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-v2.json --page 'app/index.html' --widths 390,1440
