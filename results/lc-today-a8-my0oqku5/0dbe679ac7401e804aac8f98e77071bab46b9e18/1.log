@@ -1,0 +1,15 @@
+$ node tools/test/launch/a8-undo.js today
+PASS every change shows Undo or asks first: 2 of 5 controls change data (today 390)
+PASS Undo writes the change back (today 390)
+PASS no JS errors (today 390)
+PASS a double tap makes one new record, not two (2 controls tried) (today 390)
+PASS two changes in the same millisecond both reach the store (day.skip + day.done|chore:c1) (today 390)
+PASS every change shows Undo or asks first: 1 of 4 controls change data (today 1440)
+PASS Undo writes the change back (today 1440)
+WARN writes when a sheet or menu opens (not a change the person made; check they are setup only) (today 1440): day.onboard → update settings
+PASS no JS errors (today 1440)
+PASS a double tap makes one new record, not two (1 controls tried) (today 1440)
+WARN same millisecond: no two controls that change data on the first screen (today 1440)
+ALL PASS (2 warnings)
+
+
