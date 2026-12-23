@@ -1,0 +1,14 @@
+$ node tools/test/view-only.js clock
+PASS the widget is drawn (clock, view)
+PASS no Today edit mode (clock, view)
+PASS says it is view only (clock, view)
+PASS the store can be watched (clock, view)
+PASS nothing written after 7 taps (clock, view)
+PASS no field left to type a change into (clock, view)
+PASS nothing offered that the store has to refuse (clock, view)
+PASS no JS errors (clock, view)
+PASS the widget is drawn (clock, edit)
+PASS with edit the controls stay (clock, edit)
+ALL PASS
+
+
