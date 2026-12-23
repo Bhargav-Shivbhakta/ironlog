@@ -1,0 +1,8 @@
+request: lc-schedule-a2-1-mxzm6z43 by builder
+PASS 8s #1 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-banner.json --page "features/schedule/dev.html?widgets=schedule:L&banner=1" --widths 390
+FAIL 185s #2 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-l.json --page "features/schedule/dev.html?widgets=schedule:L" --widths 390
+    FAIL precision 390 | daily  0 taps | L: 1 See today with now, done and missed | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | L: 29 Focus on a block (open the block, Focus) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: 30 Pause the focus session (block, Focus, Pause) | locator.click: Timeout 3000ms exceeded.
+PASS 16s #3 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-m.json --page "features/schedule/dev.html?widgets=schedule:M" --widths 390
+PASS 5s #4 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-review.json --page "features/schedule/dev.html?widgets=schedule:L&time=06:50" --widths 390
