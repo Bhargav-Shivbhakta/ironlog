@@ -1,0 +1,36 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/notes-l.json --page "features/notes/dev.html?widgets=notes:L" --widths 390
+PASS precision 390 | daily  1 tap  | L: tick an item
+PASS precision 390 | daily  2 taps | L: undo a tick from the toast
+PASS precision 390 | daily  1 tap  | L: jot a note (note chip, type, Return)
+PASS precision 390 | daily  0 taps | L: start a checklist (type [ ] name, Return)
+PASS precision 390 | daily  1 tap  | L: open another list (chip)
+PASS precision 390 | daily  0 taps | L: add an item (type, Return)
+PASS precision 390 | daily  1 tap  | L: clear ticked
+PASS precision 390 | weekly 2 taps | L: untick all (item, Untick all)
+PASS precision 390 | daily  1 tap  | L: edit an item's text (item, type)
+PASS precision 390 | daily  2 taps | L: delete an item, with Undo (item, delete)
+PASS precision 390 | weekly 2 taps | L: indent an item (item, Indent)
+PASS precision 390 | weekly 2 taps | L: move an item later (item, Move later)
+PASS precision 390 | weekly 2 taps | L: give an item to a person (item, Sam)
+PASS precision 390 | weekly 2 taps | L: make a list private (item, Only me)
+PASS precision 390 | weekly 3 taps | L: set a due date and a reminder (item, Tomorrow, 9:00 on the day)
+PASS precision 390 | weekly 1 tap  | L: rename a list (item, type in the title)
+PASS precision 390 | weekly 2 taps | L: write a rich note (note chip, open it)
+PASS precision 390 | weekly 2 taps | L: write a heading and a checklist line by typing (note chip, open it, type)
+PASS precision 390 | weekly 3 taps | L: make a line a checklist (note chip, open it, Checklist)
+PASS precision 390 | weekly 2 taps | L: archive a list (item, Archive)
+PASS precision 390 | weekly 2 taps | L: delete a list, with Undo (item, Delete)
+PASS precision 390 | weekly 3 taps | L: restore a deleted list (search, Deleted, Restore)
+PASS precision 390 | weekly 2 taps | L: start from a starter (plus, Use)
+PASS precision 390 | daily  1 tap  | L: jot a new note (plus, type, Return)
+PASS precision 390 | daily  2 taps | L: make a task from the list (Make a task, Add task)
+PASS precision 390 | daily  1 tap  | L: search notes, lists and tasks (search, type)
+PASS precision 390 | weekly 1 tap  | L: add a tag (item, type, Return)
+PASS precision 390 | weekly 3 taps | L: make a folder (more, Folders, type a name, Add)
+PASS precision 390 | weekly 5 taps | L: file a note in a new folder (note chip, open it, More, Move to a folder, type a name, Move)
+PASS precision 390 | weekly 5 taps | L: make a smart folder (more, Folders, New smart folder, name, switch, Save)
+PASS precision 390 | weekly 2 taps | L: open the lock sheet (more, Locked notes)
+PASS precision 390 | weekly 2 taps | L: open Notes settings and its rules (more, Notes settings)
+notes-l.json: 32 job runs, 32 passed, 0 failed; 32 jobs (12 daily, max 2 taps; 20 weekly, max 3 taps)
+
+
