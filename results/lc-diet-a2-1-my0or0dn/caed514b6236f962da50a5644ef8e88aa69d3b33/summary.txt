@@ -1,0 +1,6 @@
+request: lc-diet-a2-1-my0or0dn by builder
+PASS 45s #1 V=1 node tools/test/training-taps.js tools/test/jobs/diet-cook.json --page "features/diet/dev.html?widgets=diet:L&partner=1&hour=12" --widths 390
+PASS 84s #2 V=1 node tools/test/training-taps.js tools/test/jobs/diet-core.json --page "features/diet/dev.html?widgets=diet:L" --widths 390
+FAIL 15s #3 V=1 node tools/test/training-taps.js tools/test/jobs/diet-door.json --page "app/diet/index.html" --widths 390
+    FAIL precision 390 | daily  1 tap  | Door (phone): Undo the eaten lunch, the ring is a plan again | locator.waitFor: Timeout 2500ms exceeded.
+PASS 43s #4 V=1 node tools/test/training-taps.js tools/test/jobs/diet-history.json --page "features/diet/dev.html?widgets=diet:L" --widths 390
