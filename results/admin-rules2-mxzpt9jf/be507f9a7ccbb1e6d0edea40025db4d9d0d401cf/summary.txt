@@ -1,0 +1,4 @@
+request: admin-rules2-mxzpt9jf by builder
+FAIL 11s #1 cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub 'node --test --test-concurrency=1 landing.test.js'
+    not ok 5 - the landing history and the admin log stay closed to admins too: restore and Undo go through the functions
+    error: 'Firestore has already been started and its settings can no longer be changed. You can only modify settings before calling any other methods on a Firestore object.'
