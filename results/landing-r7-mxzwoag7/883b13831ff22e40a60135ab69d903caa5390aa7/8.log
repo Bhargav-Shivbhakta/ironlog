@@ -1,0 +1,168 @@
+$ node tools/test/admin-landing.js
+PASS 390-light: Publish is off with nothing changed
+PASS 390-light: custom shows the section list; the first row cannot move earlier
+PASS 390-light: Earlier moves a section up one
+PASS 390-light: focus stays on the row (the partner button when it reaches the top)
+PASS 390-light: Later moves it back
+PASS 390-light: keyboard pick-up, two arrows down, drop
+PASS 390-light: the move is announced
+PASS 390-light: the headline stops at its limit (50)
+PASS 390-light: both preview frames show the new headline
+PASS 390-light: < and > are refused before Publish
+PASS 390-light: a split of 110% keeps Publish off and says so
+PASS 390-light: digits only; three designs at 100%
+PASS 390-light: Publish is on once the config passes
+PASS 390-light: results by day, per design (7 days x 2 designs)
+PASS 390-light: landing fits, targets big enough, no spinners
+PASS 390-light: the confirm says what goes live
+PASS 390-light: Cancel publishes nothing
+PASS 390-light: Publish makes version 4 live
+PASS 390-light: Undo puts the old config back (as version 5)
+PASS 390-light: Roll back is one tap
+PASS 390-light: and can be undone
+PASS 390-light: only the last 10 versions are listed
+PASS 390-light: the waitlist lists every address
+PASS 390-light: search narrows the list
+PASS 390-light: CSV export, one row per address
+PASS 390-light: waitlist fits, targets big enough
+PASS 390-light: Cancel keeps the address
+PASS 390-light: delete says it is for good
+PASS 390-light: delete removes one address
+PASS 390-light: focus lands on the list after a delete
+PASS 390-light: the activity log names waitlist actions
+PASS 390-light: landing opens and fits
+PASS 390-light: waitlist opens and fits
+PASS 390-light: flags opens and fits
+PASS 390-light: costs opens and fits
+PASS 390-light: health opens and fits
+PASS 390-light: community opens and fits
+PASS 390-light: users opens and fits
+PASS 390-light: support opens and fits
+PASS 390-light: activity opens and fits
+PASS 390-light: no JS errors
+PASS 390-dark: Publish is off with nothing changed
+PASS 390-dark: custom shows the section list; the first row cannot move earlier
+PASS 390-dark: Earlier moves a section up one
+PASS 390-dark: focus stays on the row (the partner button when it reaches the top)
+PASS 390-dark: Later moves it back
+PASS 390-dark: keyboard pick-up, two arrows down, drop
+PASS 390-dark: the move is announced
+PASS 390-dark: the headline stops at its limit (50)
+PASS 390-dark: both preview frames show the new headline
+PASS 390-dark: < and > are refused before Publish
+PASS 390-dark: a split of 110% keeps Publish off and says so
+PASS 390-dark: digits only; three designs at 100%
+PASS 390-dark: Publish is on once the config passes
+PASS 390-dark: results by day, per design (7 days x 2 designs)
+PASS 390-dark: landing fits, targets big enough, no spinners
+PASS 390-dark: the confirm says what goes live
+PASS 390-dark: Cancel publishes nothing
+PASS 390-dark: Publish makes version 4 live
+PASS 390-dark: Undo puts the old config back (as version 5)
+PASS 390-dark: Roll back is one tap
+PASS 390-dark: and can be undone
+PASS 390-dark: only the last 10 versions are listed
+PASS 390-dark: the waitlist lists every address
+PASS 390-dark: search narrows the list
+PASS 390-dark: CSV export, one row per address
+PASS 390-dark: waitlist fits, targets big enough
+PASS 390-dark: Cancel keeps the address
+PASS 390-dark: delete says it is for good
+PASS 390-dark: delete removes one address
+PASS 390-dark: focus lands on the list after a delete
+PASS 390-dark: the activity log names waitlist actions
+PASS 390-dark: landing opens and fits
+PASS 390-dark: waitlist opens and fits
+PASS 390-dark: flags opens and fits
+PASS 390-dark: costs opens and fits
+PASS 390-dark: health opens and fits
+PASS 390-dark: community opens and fits
+PASS 390-dark: users opens and fits
+PASS 390-dark: support opens and fits
+PASS 390-dark: activity opens and fits
+PASS 390-dark: no JS errors
+PASS 1440-light: Publish is off with nothing changed
+PASS 1440-light: custom shows the section list; the first row cannot move earlier
+PASS 1440-light: Earlier moves a section up one
+PASS 1440-light: focus stays on the row (the partner button when it reaches the top)
+PASS 1440-light: Later moves it back
+PASS 1440-light: keyboard pick-up, two arrows down, drop
+PASS 1440-light: the move is announced
+PASS 1440-light: the headline stops at its limit (50)
+PASS 1440-light: both preview frames show the new headline
+PASS 1440-light: < and > are refused before Publish
+PASS 1440-light: a split of 110% keeps Publish off and says so
+PASS 1440-light: digits only; three designs at 100%
+PASS 1440-light: Publish is on once the config passes
+PASS 1440-light: results by day, per design (7 days x 2 designs)
+PASS 1440-light: landing fits, targets big enough, no spinners
+PASS 1440-light: the confirm says what goes live
+PASS 1440-light: Cancel publishes nothing
+PASS 1440-light: Publish makes version 4 live
+PASS 1440-light: Undo puts the old config back (as version 5)
+PASS 1440-light: Roll back is one tap
+PASS 1440-light: and can be undone
+PASS 1440-light: only the last 10 versions are listed
+PASS 1440-light: the waitlist lists every address
+PASS 1440-light: search narrows the list
+PASS 1440-light: CSV export, one row per address
+PASS 1440-light: waitlist fits, targets big enough
+PASS 1440-light: Cancel keeps the address
+PASS 1440-light: delete says it is for good
+PASS 1440-light: delete removes one address
+PASS 1440-light: focus lands on the list after a delete
+PASS 1440-light: the activity log names waitlist actions
+PASS 1440-light: landing opens and fits
+PASS 1440-light: waitlist opens and fits
+PASS 1440-light: flags opens and fits
+PASS 1440-light: costs opens and fits
+PASS 1440-light: health opens and fits
+PASS 1440-light: community opens and fits
+PASS 1440-light: users opens and fits
+PASS 1440-light: support opens and fits
+PASS 1440-light: activity opens and fits
+PASS 1440-light: no JS errors
+PASS 1440-dark: Publish is off with nothing changed
+PASS 1440-dark: custom shows the section list; the first row cannot move earlier
+PASS 1440-dark: Earlier moves a section up one
+PASS 1440-dark: focus stays on the row (the partner button when it reaches the top)
+PASS 1440-dark: Later moves it back
+PASS 1440-dark: keyboard pick-up, two arrows down, drop
+PASS 1440-dark: the move is announced
+PASS 1440-dark: the headline stops at its limit (50)
+PASS 1440-dark: both preview frames show the new headline
+PASS 1440-dark: < and > are refused before Publish
+PASS 1440-dark: a split of 110% keeps Publish off and says so
+PASS 1440-dark: digits only; three designs at 100%
+PASS 1440-dark: Publish is on once the config passes
+PASS 1440-dark: results by day, per design (7 days x 2 designs)
+PASS 1440-dark: landing fits, targets big enough, no spinners
+PASS 1440-dark: the confirm says what goes live
+PASS 1440-dark: Cancel publishes nothing
+PASS 1440-dark: Publish makes version 4 live
+PASS 1440-dark: Undo puts the old config back (as version 5)
+PASS 1440-dark: Roll back is one tap
+PASS 1440-dark: and can be undone
+PASS 1440-dark: only the last 10 versions are listed
+PASS 1440-dark: the waitlist lists every address
+PASS 1440-dark: search narrows the list
+PASS 1440-dark: CSV export, one row per address
+PASS 1440-dark: waitlist fits, targets big enough
+PASS 1440-dark: Cancel keeps the address
+PASS 1440-dark: delete says it is for good
+PASS 1440-dark: delete removes one address
+PASS 1440-dark: focus lands on the list after a delete
+PASS 1440-dark: the activity log names waitlist actions
+PASS 1440-dark: landing opens and fits
+PASS 1440-dark: waitlist opens and fits
+PASS 1440-dark: flags opens and fits
+PASS 1440-dark: costs opens and fits
+PASS 1440-dark: health opens and fits
+PASS 1440-dark: community opens and fits
+PASS 1440-dark: users opens and fits
+PASS 1440-dark: support opens and fits
+PASS 1440-dark: activity opens and fits
+PASS 1440-dark: no JS errors
+all pass
+
+

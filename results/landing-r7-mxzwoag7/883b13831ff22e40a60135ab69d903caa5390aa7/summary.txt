@@ -1,0 +1,50 @@
+request: landing-r7-mxzwoag7 by builder
+PASS 1s #1 node --test site/landing/test/*.test.mjs tools/release/site.test.js admin/pages/waitlist.test.mjs && cd functions && node --test test/landing.test.js test/admin.test.js
+PASS 30s #2 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/config-check.mjs --base http://127.0.0.1:8941
+PASS 89s #3 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/sections-check.mjs --base http://127.0.0.1:8941 --widths 390,1440
+PASS 132s #4 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/a11y-check.mjs --base http://127.0.0.1:8941
+PASS 150s #5 node tools/landing/perf.mjs --runs 3
+PASS 84s #6 for p in site/index.html site/landing/mix/index.html site/landing/c1/index.html site/landing/c2/index.html site/landing/c3/index.html; do echo "== $p"; node tools/test/ui-check.js $p --widths 390,1440 --no-toast --max 40 || echo "UI-FAIL $p"; done
+    FAIL text13: 11.4px "6:29"
+    FAIL text13: 10.0px "Tuesday 22 December"
+    FAIL text13: 10.6px "Your day"
+    FAIL text13: 9.8px "1 of 6 done"
+    FAIL text13: 7.8px "Today"
+    FAIL text13: 7.8px "Apps"
+    FAIL text13: 7.8px "Search"
+    FAIL text13: 7.8px "Profile"
+    FAIL text13: 11.9px "Alarm"
+    FAIL text13: 12.4px "Gym day, Alex"
+    FAIL text13: 11.9px "Snooze 9 min"
+    FAIL text13: 11.9px "Stop"
+    FAIL text13: 11.4px "5:10"
+    FAIL text13: 8.7px "Tacos"
+    FAIL text13: 8.7px "Dal"
+    FAIL text13: 8.7px "Pasta bake"
+    FAIL text13: 8.7px "Stir-fry"
+    FAIL text13: 10.8px "On the list"
+    FAIL text13: 9.7px "items"
+    FAIL text13: 9.7px "10"
+    FAIL text13: 8.7px "Produce"
+    FAIL text13: 10.3px "Onions"
+    FAIL text13: 8.2px "2 meals"
+    FAIL text13: 9.3px "3"
+    FAIL text13: 10.3px "Limes"
+    FAIL text13: 10.3px "Spinach"
+    FAIL text13: 9.3px "1 bag"
+    FAIL text13: 10.3px "Bell peppers"
+    FAIL text13: 8.7px "Dairy and bakery"
+    FAIL text13: 10.3px "Oat milk"
+    FAIL text13: 8.2px "From Wren"
+    FAIL text13: 9.3px "1"
+    FAIL text13: 10.3px "Tortillas"
+    FAIL text13: 9.3px "1 pack"
+    FAIL text13: 10.3px "Cheddar"
+    FAIL text13: 9.3px "8 oz"
+    FAIL text13: 10.3px "Greek yoghurt"
+    FAIL text13: 9.3px "2 tubs"
+    FAIL text13: 8.7px "Meat and pantry"
+    FAIL text13: 10.3px "Chicken thighs"
+FAIL 198s #7 LOOK=precision WIDTHS=390,1440 node tools/test/buttons.js site/index.html site/landing/mix/index.html site/landing/c1/index.html site/landing/c2/index.html site/landing/c3/index.html
+PASS 154s #8 node tools/test/admin-landing.js
+PASS 50s #9 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; for v in mix c1 c2 c3; do node tools/landing/shots.mjs --url http://127.0.0.1:8941/site/landing/$v/ --out $CI_SHOTS/$v --widths 1440,390 --step 1; done
