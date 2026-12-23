@@ -1,0 +1,4 @@
+request: lc-schedule-a7-my037wpp by builder
+FAIL 30s #1 node tools/test/time-format.js --page 'app/schedule/index.html'
+    FAIL app/schedule/index.html hours=auto 1440: 44 times, want 12-hour like "7:05 AM" | {"tm":12,"tx":28,"sub":1,"stack":3}
+    FAIL app/schedule/index.html hours=12 1440: 44 times, want 12-hour like "7:05 AM" | {"tm":12,"tx":28,"sub":1,"stack":3}
