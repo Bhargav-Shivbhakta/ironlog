@@ -1,0 +1,26 @@
+$ npm ci --prefix tools/release --ignore-scripts --no-audit --no-fund && node tools/test/sdk-emulator.js
+
+added 86 packages in 3s
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-sdk", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode "/home/runner/work/ironlog/ironlog/tools/test/sdk-emulator.js"[22m
+PASS browser: no error
+PASS browser: the five vendored files match their SHA-384 and report SDK 10.14.1 (pin 10.14.1)
+PASS browser: sign-up, sign-out and sign-in with email and password on the Auth emulator
+PASS browser: a Firestore write and read back as the signed-in user
+PASS browser: signed out, the same read is refused (rules apply)
+PASS browser: no page errors 
+WARNING: You are using the Auth Emulator, which is intended for local testing only.  Do not use with production credentials.
+PASS node: release tools SDK 10.14.1 signs in and reads its write on the emulators
+SDK EMULATOR: ALL PASS
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+

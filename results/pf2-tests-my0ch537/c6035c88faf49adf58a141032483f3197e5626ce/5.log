@@ -1,0 +1,48 @@
+$ cp functions/data-rights/export.js /tmp/new-export.js && git show HEAD~1:functions/data-rights/export.js > functions/data-rights/export.js && firebase emulators:exec --only firestore --project demo-export "cd functions && node --test test/emulator/export.test.js"; s=$?; cp /tmp/new-export.js functions/data-rights/export.js; echo "OLD export.js (main) on the emulator: exit $s (expected non-zero)"; exit $s
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-export", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mcd functions && node --test test/emulator/export.test.js[22m
+TAP version 13
+# Subtest: export walks into parents with no fields, on the Firestore emulator
+not ok 1 - export walks into parents with no fields, on the Firestore emulator
+  ---
+  duration_ms: 3621.038958
+  type: 'test'
+  location: '/home/runner/work/ironlog/ironlog/functions/test/emulator/export.test.js:13:1'
+  failureType: 'testCodeFailure'
+  error: 'users/<uid>/diet/days/items/d1 in users/<uid>, users/<uid>/todo/t1'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/ironlog/ironlog/functions/test/emulator/export.test.js:28:134)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3861.492335
+[33m[1m⚠ [22m[39m Script exited unsuccessfully (code 1)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+[1m[31mError:[39m[22m Script "[1mcd functions && node --test test/emulator/export.test.js[22m" exited with code 1
+OLD export.js (main) on the emulator: exit 1 (expected non-zero)
+
+
+
