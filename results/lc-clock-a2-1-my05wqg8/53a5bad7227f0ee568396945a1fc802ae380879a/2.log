@@ -1,0 +1,13 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/clock-m-running.json --page "features/clock/dev.html?widgets=clock:M&running=1" --widths 390
+PASS precision 390 | daily  1 tap  | Turn a reminder off and Undo (M)
+PASS precision 390 | weekly 2 taps | Edit a reminder from M: tap it, Save
+PASS precision 390 | weekly 2 taps | Delete a reminder and Undo (M)
+PASS precision 390 | daily  1 tap  | Start a focus session from M
+PASS precision 390 | daily  2 taps | Pause the running timer, then delete it (M; the x shows while paused)
+PASS precision 390 | daily  2 taps | New timer with the + beside the running one (M)
+PASS precision 390 | daily  1 tap  | Turn a reminder off with a timer and a focus running (M)
+PASS precision 390 | daily  1 tap  | Open the running focus when two things run (M)
+PASS precision 390 | daily  2 taps | Pause the focus when a timer also runs: tap it, Pause (M)
+clock-m-running.json: 9 job runs, 9 passed, 0 failed; 9 jobs (7 daily, max 2 taps; 2 weekly, max 2 taps)
+
+
