@@ -1,0 +1,3 @@
+request: audit-emu2-my09hfki by builder
+PASS 12s #1 bash tools/audit-tmp/emu2.sh
+    FAIL export: holds a document whose parent document does not exist (users/<uid>/diet/days/items/d1; "days" has no fields of its own)
