@@ -56,7 +56,7 @@
 .fchip .chip::after{content:"";position:absolute;inset:-4px 0}
 .fchip .chip .icon{width:16px;height:16px}
 .wempty{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--color-ink-2);font-size:var(--type-subhead-size)}
-.wempty .icon{color:var(--color-graphic);width:20px;height:20px}
+.wempty>.icon{color:var(--color-graphic);width:20px;height:20px}
 .wfoot2{margin-top:auto;display:flex;align-items:center;gap:8px;flex:none;padding-top:2px}
 .wfoot2 .btn--plain{padding:0 10px;margin-inline-start:-10px;font-weight:600}
 .wfoot2 .wsub{flex:1;min-width:0}
