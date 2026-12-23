@@ -1,0 +1,7 @@
+$ node tools/test/ui-check.js 'app/index.html#settings?p=privacy' --widths 390,1440 --looks precision --no-toast
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(17) js:PASS
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(59) js:PASS
+  warn overlap: clipped Wrenna1:42PMWed Dec 23Set yo 1812>1440
+RESULT: PASS (1 warnings)
+
+

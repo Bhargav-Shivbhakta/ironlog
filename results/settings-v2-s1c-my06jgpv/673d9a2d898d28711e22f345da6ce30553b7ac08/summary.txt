@@ -1,0 +1,13 @@
+request: settings-v2-s1c-my06jgpv by builder
+FAIL 63s #1 node tools/test/ui-check.js 'app/index.html#settings?p=notifications' --widths 390,1440 --larger --no-toast
+    FAIL tabbar: NotesOn (top)
+    FAIL tabbar: NotesOn (top)
+    FAIL tabbar: NotesOn (top)
+    FAIL tabbar: TrainingOn (top)
+    FAIL tabbar: DietOn (top)
+    FAIL tabbar: NotesOn (top)
+    FAIL tabbar: NotesOn (top)
+PASS 11s #2 node tools/test/ui-check.js 'app/index.html#settings?p=privacy' --widths 390,1440 --looks precision --no-toast
+PASS 71s #3 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings.json --page app/index.html --widths 390,1440
+PASS 27s #4 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-v2.json --page app/index.html --widths 390,1440
+PASS 0s #5 node --test features/settings/settings.test.js core/region/region.test.js

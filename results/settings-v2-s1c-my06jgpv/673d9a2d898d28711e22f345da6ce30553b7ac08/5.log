@@ -1,0 +1,113 @@
+$ node --test features/settings/settings.test.js core/region/region.test.js
+TAP version 13
+# Subtest: every region has its own recommended choices; unknown saved values fall back to them
+ok 1 - every region has its own recommended choices; unknown saved values fall back to them
+  ---
+  duration_ms: 2.206225
+  type: 'test'
+  ...
+# Subtest: unit by unit: a chosen unit wins over the measurement system; a new system without choices sets every unit
+ok 2 - unit by unit: a chosen unit wins over the measurement system; a new system without choices sets every unit
+  ---
+  duration_ms: 0.228579
+  type: 'test'
+  ...
+# Subtest: dates in each format, from a date key or a Date, never from toISOString
+ok 3 - dates in each format, from a date key or a Date, never from toISOString
+  ---
+  duration_ms: 10.176629
+  type: 'test'
+  ...
+# Subtest: numbers, money and units follow the person; nothing is converted on a currency change
+ok 4 - numbers, money and units follow the person; nothing is converted on a currency change
+  ---
+  duration_ms: 3.720439
+  type: 'test'
+  ...
+# Subtest: the device copy: keep() saves, read() follows it, and the locale is written for the first paint
+ok 5 - the device copy: keep() saves, read() follows it, and the locale is written for the first paint
+  ---
+  duration_ms: 0.265248
+  type: 'test'
+  ...
+# (node:5201) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/settings/settings.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every page and row is well formed (kinds, ids, owners, what each opens)
+ok 6 - every page and row is well formed (kinds, ids, owners, what each opens)
+  ---
+  duration_ms: 3.219327
+  type: 'test'
+  ...
+# Subtest: no setting key is owned twice (A16): each has one home, every other place is a link
+ok 7 - no setting key is owned twice (A16): each has one home, every other place is a link
+  ---
+  duration_ms: 0.364106
+  type: 'test'
+  ...
+# Subtest: every link lands on a page that exists and a row that is there
+ok 8 - every link lands on a page that exists and a row that is there
+  ---
+  duration_ms: 0.281249
+  type: 'test'
+  ...
+# Subtest: no greyed or dead row anywhere, with everything on and with nothing set up
+ok 9 - no greyed or dead row anywhere, with everything on and with nothing set up
+  ---
+  duration_ms: 6.761301
+  type: 'test'
+  ...
+# Subtest: the three ways into an app’s settings open the same page: Settings › Apps, Ctrl , (and the profile menu) inside the app, and its route
+ok 10 - the three ways into an app’s settings open the same page: Settings › Apps, Ctrl , (and the profile menu) inside the app, and its route
+  ---
+  duration_ms: 0.333285
+  type: 'test'
+  ...
+# Subtest: each app’s "…" menu has "<App> settings" as its first row (stages 2 and 3)
+ok 11 - each app’s "…" menu has "<App> settings" as its first row (stages 2 and 3) # TODO
+  ---
+  duration_ms: 0.073158
+  type: 'test'
+  ...
+# Subtest: each app’s laptop page has a Settings tab drawing the same page (stages 2 and 3)
+ok 12 - each app’s laptop page has a Settings tab drawing the same page (stages 2 and 3) # TODO
+  ---
+  duration_ms: 0.131396
+  type: 'test'
+  ...
+# Subtest: Search golden: "week", "kg", "quiet", "remind"
+ok 13 - Search golden: "week", "kg", "quiet", "remind"
+  ---
+  duration_ms: 8.382339
+  type: 'test'
+  ...
+# Subtest: Search: a setting that does not work yet is not found; results group as Top hit, Wrenna, then the apps in order
+ok 14 - Search: a setting that does not work yet is not found; results group as Top hit, Wrenna, then the apps in order
+  ---
+  duration_ms: 1.351983
+  type: 'test'
+  ...
+# Subtest: Reset to recommended lists only the rows that differ
+ok 15 - Reset to recommended lists only the rows that differ
+  ---
+  duration_ms: 0.423428
+  type: 'test'
+  ...
+# Subtest: the old per-app values are copied into Language and region once, and nothing old is changed (A13)
+ok 16 - the old per-app values are copied into Language and region once, and nothing old is changed (A13)
+  ---
+  duration_ms: 9.858289
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 2
+# duration_ms 91.397793
+
+
