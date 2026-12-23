@@ -1,0 +1,14 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-finish.json --page "features/budget/preview.html?widgets=budget:L&keys=1&svc=advisor,assistant,aiRecap" --widths 390
+PASS precision 390 | weekly 1 tap  | Search every transaction
+PASS precision 390 | weekly 3 taps | Filter by category and month
+PASS precision 390 | weekly 3 taps | Repeat every 2 weeks until a date
+PASS precision 390 | weekly 3 taps | What if I spend less
+PASS precision 390 | weekly 3 taps | Month review with Why?
+PASS precision 390 | weekly 3 taps | Year review
+PASS precision 390 | weekly 3 taps | Net worth line and save
+PASS precision 390 | weekly 3 taps | Settle up with a payment link
+PASS precision 390 | weekly 5 taps | Advisor link
+PASS precision 390 | weekly 4 taps | Connect an assistant
+budget-finish.json: 10 job runs, 10 passed, 0 failed; 10 jobs (0 daily, max -Infinity taps; 10 weekly, max 3 taps)
+
+
