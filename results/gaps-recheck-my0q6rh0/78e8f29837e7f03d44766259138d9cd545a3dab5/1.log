@@ -1,0 +1,6 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/diet-door.json --page "app/diet/index.html" --widths 390
+PASS precision 390 | daily  1 tap  | Door (phone): eat lunch, the ring draws that meal as eaten
+FAIL precision 390 | daily  0 taps | Door (phone): Undo the eaten lunch, the ring is a plan again | locator.waitFor: Timeout 2500ms exceeded.
+diet-door.json: 2 job runs, 1 passed, 1 failed; 2 jobs (2 daily, max 1 taps; 0 weekly, max 0 taps)
+
+

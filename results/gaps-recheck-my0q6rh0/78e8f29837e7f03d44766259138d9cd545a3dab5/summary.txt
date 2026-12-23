@@ -1,0 +1,8 @@
+request: gaps-recheck-my0q6rh0 by builder
+FAIL 16s #1 V=1 node tools/test/training-taps.js tools/test/jobs/diet-door.json --page "app/diet/index.html" --widths 390
+    FAIL precision 390 | daily  0 taps | Door (phone): Undo the eaten lunch, the ring is a plan again | locator.waitFor: Timeout 2500ms exceeded.
+PASS 9s #2 node tools/test/today-first-page.js --widths 390,430
+PASS 33s #3 node tools/test/launch/a6-keys.js training
+PASS 1980s #4 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'app/index.html?widgets=training:L'
+PASS 36s #5 node tools/test/ui-check.js 'app/training/index.html' --widths 390 --larger
+PASS 14s #6 node tools/test/ui-check.js 'app/grocery/index.html' --widths 390 --larger
