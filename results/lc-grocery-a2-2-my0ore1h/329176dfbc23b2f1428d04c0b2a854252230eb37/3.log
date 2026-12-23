@@ -1,0 +1,6 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/grocery-door.json --page "app/grocery/index.html" --widths 390
+PASS precision 390 | daily  0 taps | Door (phone): a new list says it is empty, not all bought
+PASS precision 390 | daily  2 taps | Door (phone): add the first item (Add, type, Add)
+grocery-door.json: 2 job runs, 2 passed, 0 failed; 2 jobs (2 daily, max 2 taps; 0 weekly, max 0 taps)
+
+
