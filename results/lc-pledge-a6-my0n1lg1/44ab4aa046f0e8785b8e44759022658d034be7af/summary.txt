@@ -1,0 +1,4 @@
+request: lc-pledge-a6-my0n1lg1 by builder
+FAIL 32s #1 node tools/test/launch/a6-keys.js pledge
+    FAIL enter: focus stays on a control after Enter on p.settings (pledge, 390)
+PASS 40s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/pledge/dev.html?widgets=pledge:L'
