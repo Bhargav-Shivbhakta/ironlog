@@ -1,0 +1,11 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/schedule-wide.json --page "features/schedule/dev.html?widgets=schedule:W" --widths 1440
+PASS precision 1440 | daily  0 taps | Wide: 1 See the whole week at a glance
+PASS precision 1440 | daily  1 tap  | Wide: 2 Open an item from the week (one tap)
+PASS precision 1440 | daily  1 tap  | Wide: 3 Open an event from the week (one tap)
+PASS precision 1440 | daily  1 tap  | Wide: 4 Hide a category with its chip (one tap)
+PASS precision 1440 | daily  1 tap  | Wide: 5 Add to a day from its column (one tap)
+PASS precision 1440 | daily  1 tap  | Wide: 6 Show all of a day (one tap)
+PASS precision 1440 | weekly 2 taps | Wide: 7 Find free time (menu, Find free time)
+schedule-wide.json: 7 job runs, 7 passed, 0 failed; 7 jobs (6 daily, max 1 taps; 1 weekly, max 2 taps)
+
+
