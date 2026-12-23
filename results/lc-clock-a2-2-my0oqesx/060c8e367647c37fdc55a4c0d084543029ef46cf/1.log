@@ -1,0 +1,9 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/clock-s.json --page "features/clock/dev.html?widgets=clock:S" --widths 390
+PASS precision 390 | daily  0 taps | See the time and the next reminder (S)
+PASS precision 390 | daily  1 tap  | Start a focus session (S)
+PASS precision 390 | daily  1 tap  | Pause focus (S)
+PASS precision 390 | daily  1 tap  | Resume focus (S)
+PASS precision 390 | daily  1 tap  | Tap the time: Clock sheet opens (S)
+clock-s.json: 5 job runs, 5 passed, 0 failed; 5 jobs (5 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
