@@ -1,0 +1,20 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/skin-app.json --page 'features/skin/dev.html?app=today' --widths 390,1440
+PASS precision 390 | daily  1 tap  | App 1 Accept a change to tonight (Accept)
+PASS precision 390 | daily  1 tap  | App 2 Why? opens the numbers
+PASS precision 390 | daily  2 taps | App 3 Start the routine player and go to the next step
+PASS precision 390 | daily  2 taps | App 4 Shelf: Add to Grocery for a low product
+PASS precision 390 | daily  2 taps | App 5 Shelf: filter to ending soon
+PASS precision 390 | daily  1 tap  | App 6 Photos tab shows the vault
+PASS precision 390 | daily  1 tap  | App 7 Insights tab: a card and Why?
+FAIL precision 390 | daily  0 taps | App 8 Settings: Skin settings from the menu, outside services one row away | locator.click: Timeout 3000ms exceeded.
+PASS precision 1440 | daily  1 tap  | App 1 Accept a change to tonight (Accept)
+PASS precision 1440 | daily  1 tap  | App 2 Why? opens the numbers
+PASS precision 1440 | daily  2 taps | App 3 Start the routine player and go to the next step
+PASS precision 1440 | daily  2 taps | App 4 Shelf: Add to Grocery for a low product
+PASS precision 1440 | daily  2 taps | App 5 Shelf: filter to ending soon
+PASS precision 1440 | daily  1 tap  | App 6 Photos tab shows the vault
+PASS precision 1440 | daily  1 tap  | App 7 Insights tab: a card and Why?
+SKIP precision 1440 | App 8 Settings: Skin settings from the menu, outside services one row away | not for this width
+skin-app.json: 15 job runs, 14 passed, 1 failed; 8 jobs (8 daily, max 2 taps; 0 weekly, max 0 taps)
+
+

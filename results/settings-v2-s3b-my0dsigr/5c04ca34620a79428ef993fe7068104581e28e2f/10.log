@@ -1,0 +1,36 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/pledge-setup.json --page 'features/pledge/dev.html?widgets=pledge:L' --widths 390,1440
+PASS precision 390 | weekly 3 taps | Setup: new pledge from an idea (plus, idea, start)
+PASS precision 390 | weekly 3 taps | Setup: write my own pledge
+PASS precision 390 | weekly 3 taps | Setup: an empty name says so in plain words
+PASS precision 390 | weekly 2 taps | Setup: reminders and rest days
+PASS precision 390 | weekly 3 taps | Setup: a rest day and its Undo
+PASS precision 390 | weekly 3 taps | Setup: partner (ask Sam to cheer me on)
+PASS precision 390 | weekly 3 taps | Setup: If I miss (pick a small job)
+PASS precision 390 | weekly 2 taps | Setup: how it is going (numbers behind Why?)
+PASS precision 390 | weekly 2 taps | Setup: weekly recap
+FAIL precision 390 | weekly 0 taps | Setup: automations (mode in Settings › Pledge › Automations) | locator.click: Timeout 3000ms exceeded.
+PASS precision 390 | weekly 3 taps | Setup: pause everything
+PASS precision 390 | weekly 3 taps | Setup: delete and bring back
+PASS precision 390 | weekly 2 taps | Setup: recently deleted
+PASS precision 390 | weekly 2 taps | Setup: save a backup
+FAIL precision 390 | weekly 1 tap  | Setup: settings (options that need a key or the phone app are not shown) | locator.click: Timeout 3000ms exceeded.
+PASS precision 390 | weekly 2 taps | Setup: people and cheers
+PASS precision 1440 | weekly 3 taps | Setup: new pledge from an idea (plus, idea, start)
+PASS precision 1440 | weekly 3 taps | Setup: write my own pledge
+PASS precision 1440 | weekly 3 taps | Setup: an empty name says so in plain words
+PASS precision 1440 | weekly 2 taps | Setup: reminders and rest days
+PASS precision 1440 | weekly 3 taps | Setup: a rest day and its Undo
+PASS precision 1440 | weekly 3 taps | Setup: partner (ask Sam to cheer me on)
+PASS precision 1440 | weekly 3 taps | Setup: If I miss (pick a small job)
+PASS precision 1440 | weekly 2 taps | Setup: how it is going (numbers behind Why?)
+PASS precision 1440 | weekly 2 taps | Setup: weekly recap
+SKIP precision 1440 | Setup: automations (mode in Settings › Pledge › Automations) | not for this width
+PASS precision 1440 | weekly 3 taps | Setup: pause everything
+PASS precision 1440 | weekly 3 taps | Setup: delete and bring back
+PASS precision 1440 | weekly 2 taps | Setup: recently deleted
+PASS precision 1440 | weekly 2 taps | Setup: save a backup
+FAIL precision 1440 | weekly 1 tap  | Setup: settings (options that need a key or the phone app are not shown) | locator.click: Timeout 3000ms exceeded.
+PASS precision 1440 | weekly 2 taps | Setup: people and cheers
+pledge-setup.json: 31 job runs, 28 passed, 3 failed; 16 jobs (0 daily, max -Infinity taps; 16 weekly, max 3 taps)
+
+

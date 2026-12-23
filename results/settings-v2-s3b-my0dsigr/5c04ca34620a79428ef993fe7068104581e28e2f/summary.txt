@@ -1,0 +1,42 @@
+request: settings-v2-s3b-my0dsigr by builder
+PASS 64s #1 node tools/test/ui-check.js 'app/water/index.html#settings?p=app:water' --widths 390,1440 --larger --no-toast
+PASS 63s #2 node tools/test/ui-check.js 'app/skin/index.html#settings?p=app:skin' --widths 390,1440 --larger --no-toast
+PASS 62s #3 node tools/test/ui-check.js 'app/pledge/index.html#settings?p=app:pledge' --widths 390,1440 --larger --no-toast
+PASS 62s #4 node tools/test/ui-check.js 'app/grocery/index.html#settings?p=app:grocery' --widths 390,1440 --larger --no-toast
+PASS 7s #5 node tools/test/ui-check.js 'app/notes/index.html#settings?p=app:notes' --widths 390,1440 --larger --no-toast
+PASS 64s #6 THEME=dark node tools/test/ui-check.js 'app/index.html#settings?p=app:water' --widths 390,1440 --larger --no-toast
+FAIL 126s #7 V=1 node tools/test/training-taps.js tools/test/jobs/water-l.json --page 'features/water/dev.html?widgets=water:L' --widths 390,1440
+    FAIL precision 390 | weekly 3 taps | L: switch on the hot-day goal (plan, settings, switch): says plainly it is not available | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 3 taps | L: pick a goal of 2,700 ml (30 days, Water settings, Daily goal, 2,700 ml) | locator.click: Timeout 3000ms exceeded.
+FAIL 48s #8 V=1 node tools/test/training-taps.js tools/test/jobs/skin-app.json --page 'features/skin/dev.html?app=today' --widths 390,1440
+    FAIL precision 390 | daily  0 taps | App 8 Settings: Skin settings from the menu, outside services one row away | locator.click: Timeout 3000ms exceeded.
+FAIL 165s #9 V=1 node tools/test/training-taps.js tools/test/jobs/pledge-app.json --page 'features/pledge/dev.html?widgets=pledge:L' --widths 390,1440
+    FAIL precision 390 | daily  0 taps | App: Today tab shows the ring and every pledge | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | App: check in from the Today tab (one tap) and Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | App: a past day ticks from the pledge's sheet (two taps) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | App: New pledge from the Today tab (one tap) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | App: Pledges tab lists active pledges and New pledge opens the form | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | App: Recap tab shows the recap and Why? opens the full recap | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | App: Partner tab and People | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | App: Pledge settings from the menu | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | App: Claim a kept pledge from the Today tab | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | App: Remind me at 8 pm from the Recap tab (two taps) and Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | App: change a pledge from the Today list (pencil, a field, Save) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | App: Today tab shows the ring and every pledge | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  0 taps | App: check in from the Today tab (one tap) and Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | App: a past day ticks from the pledge's sheet (two taps) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | App: New pledge from the Today tab (one tap) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | App: Pledges tab lists active pledges and New pledge opens the form | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | App: Recap tab shows the recap and Why? opens the full recap | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | App: Partner tab and People | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | daily  0 taps | App: Claim a kept pledge from the Today tab | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | App: Remind me at 8 pm from the Recap tab (two taps) and Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | App: change a pledge from the Today list (pencil, a field, Save) | locator.click: Timeout 3000ms exceeded.
+FAIL 120s #10 V=1 node tools/test/training-taps.js tools/test/jobs/pledge-setup.json --page 'features/pledge/dev.html?widgets=pledge:L' --widths 390,1440
+    FAIL precision 390 | weekly 0 taps | Setup: automations (mode in Settings › Pledge › Automations) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | Setup: settings (options that need a key or the phone app are not shown) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | Setup: settings (options that need a key or the phone app are not shown) | locator.click: Timeout 3000ms exceeded.
+PASS 94s #11 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page 'features/grocery/dev.html?widgets=grocery:L' --widths 390,1440
+FAIL 53s #12 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-laptop.json --page 'features/grocery/dev.html?widgets=grocery:L#grocery-list' --widths 390,1440
+    FAIL precision 1440 | weekly 2 taps | Laptop: Grocery settings from More (the gear tab) | locator.waitFor: Timeout 2500ms exceeded.
+PASS 38s #13 node features/skin/test/parity.js
