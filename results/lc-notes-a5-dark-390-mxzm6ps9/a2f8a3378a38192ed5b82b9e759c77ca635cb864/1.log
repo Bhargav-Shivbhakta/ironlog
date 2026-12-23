@@ -1,0 +1,10 @@
+$ NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L' --looks precision,almanac,daylight --widths 390 --larger
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS js:PASS
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS js:PASS
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS js:PASS
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(12) toast:PASS js:PASS
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(10) toast:PASS js:PASS
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:PASS js:PASS
+RESULT: PASS (0 warnings)
+
+
