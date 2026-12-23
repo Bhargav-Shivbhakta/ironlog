@@ -1,0 +1,14 @@
+$ node tools/test/view-only.js pledge
+PASS the widget is drawn (pledge, view)
+PASS no Today edit mode (pledge, view)
+PASS says it is view only (pledge, view)
+PASS the store can be watched (pledge, view)
+PASS nothing written after 3 taps (pledge, view)
+PASS no field left to type a change into (pledge, view)
+PASS nothing offered that the store has to refuse (pledge, view)
+PASS no JS errors (pledge, view)
+PASS the widget is drawn (pledge, edit)
+PASS with edit the controls stay (pledge, edit)
+ALL PASS
+
+
