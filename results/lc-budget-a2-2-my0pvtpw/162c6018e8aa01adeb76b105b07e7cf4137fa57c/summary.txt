@@ -1,0 +1,4 @@
+request: lc-budget-a2-2-my0pvtpw by builder
+PASS 12s #1 V=1 node tools/test/training-taps.js tools/test/jobs/budget-plan.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+PASS 21s #2 V=1 node tools/test/training-taps.js tools/test/jobs/budget-polish.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+PASS 10s #3 V=1 node tools/test/training-taps.js tools/test/jobs/budget-split.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
