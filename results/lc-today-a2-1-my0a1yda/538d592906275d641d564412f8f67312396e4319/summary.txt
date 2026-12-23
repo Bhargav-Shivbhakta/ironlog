@@ -1,0 +1,7 @@
+request: lc-today-a2-1-my0a1yda by builder
+FAIL 115s #1 V=1 node tools/test/training-taps.js tools/test/jobs/today-new.json --page "app/index.html" --widths 390,1440
+    FAIL precision 390 | weekly 4 taps | Settings: Today › Banner opens the banner options (phone; Today has its own 1-tap Banner button) | weekly job needs 4 taps (max 3); declared 4
+    FAIL precision 1440 | weekly 4 taps | Settings: Today › Banner opens the banner options (laptop: the only way in) | weekly job needs 4 taps (max 3); declared 4
+PASS 38s #2 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-round.json --page "app/index.html" --widths 390,1440
+PASS 29s #3 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-v2.json --page "app/index.html" --widths 390,1440
+PASS 73s #4 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings.json --page "app/index.html" --widths 390,1440
