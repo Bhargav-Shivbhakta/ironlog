@@ -1,0 +1,15 @@
+$ npm ci --prefix tools/release >/dev/null; export NODE_PATH=$(npm root -g); node tools/release/build.js --out /tmp/dn --no-budget --no-minify >/dev/null 2>&1; for v in phone laptop phone laptop phone laptop; do echo "=== $v"; node tools/perf/_b_lt.js /tmp/dn $v; done
+=== phone
+events 9885 own 2531 tasks>50 0 all>50 0 /app/index.html 0 true
+=== laptop
+events 9833 own 2530 tasks>50 0 all>50 0 /app/index.html 0 true
+=== phone
+events 9925 own 2539 tasks>50 0 all>50 0 /app/index.html 0 true
+=== laptop
+events 9867 own 2518 tasks>50 0 all>50 0 /app/index.html 0 true
+=== phone
+events 9800 own 2522 tasks>50 0 all>50 0 /app/index.html 0 true
+=== laptop
+events 9838 own 2524 tasks>50 0 all>50 0 /app/index.html 0 true
+
+
