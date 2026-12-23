@@ -1,0 +1,5 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/grocery-g10-cook.json --page "features/grocery/dev.html?widgets=cook:L&hour=12" --widths 390
+PASS precision 390 | weekly 2 taps | Cook L: the recipes of each meal show in Cooking, remove one and Undo
+grocery-g10-cook.json: 1 job runs, 1 passed, 0 failed; 1 jobs (0 daily, max -Infinity taps; 1 weekly, max 2 taps)
+
+
