@@ -1,0 +1,7 @@
+$ node tools/test/launch/a17-tokens.js training --verbose
+info training: 528 kit tokens; 102 files scanned
+info training: live old-Hub files, not counted (untouchable): gym/gym-v2.css gym/gym-v2.js
+info training: var(--x) names not in design/tokens.css (app-local or kit-component vars; check they map to a token): a ab ao fill red g ok btn ai as line edge hy hx hr
+PASS training: hand-written design values 0 {}
+
+
