@@ -1,0 +1,17 @@
+$ node tools/test/view-only.js grocery
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForSelector: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.widget[data-type="grocery"]')
+
+    at open (/home/runner/work/ironlog/ironlog/tools/test/view-only.js:20:11)
+    at /home/runner/work/ironlog/ironlog/async /home/runner/work/ironlog/ironlog/tools/test/view-only.js:33:30 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
+
+
