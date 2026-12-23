@@ -1,0 +1,6 @@
+request: lc-grocery-a2-4-mxzm66tp by builder
+PASS 25s #1 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-m.json --page "features/grocery/dev.html?widgets=grocery:M" --widths 390
+PASS 15s #2 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-products.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390
+PASS 16s #3 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-s.json --page "features/grocery/dev.html?widgets=grocery:S" --widths 390
+FAIL 74s #4 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390
+    FAIL precision 390 | weekly 0 taps | send: Kroger switch on, pick store, find, add | locator.fill: Timeout 3000ms exceeded.
