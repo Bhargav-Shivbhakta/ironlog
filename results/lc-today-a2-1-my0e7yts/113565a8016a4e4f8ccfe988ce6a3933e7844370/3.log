@@ -1,0 +1,12 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-round.json --page "app/index.html" --widths 390,1440
+PASS precision 390 | weekly 3 taps | open Insights
+PASS precision 390 | weekly 4 taps | export my data
+PASS precision 390 | weekly 4 taps | sign out everywhere
+PASS precision 390 | weekly 6 taps | turn AI on
+PASS precision 1440 | weekly 3 taps | open Insights
+PASS precision 1440 | weekly 4 taps | export my data
+PASS precision 1440 | weekly 4 taps | sign out everywhere
+PASS precision 1440 | weekly 6 taps | turn AI on
+today-settings-round.json: 8 job runs, 8 passed, 0 failed; 4 jobs (0 daily, max -Infinity taps; 4 weekly, max 3 taps)
+
+
