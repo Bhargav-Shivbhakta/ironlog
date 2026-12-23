@@ -1,0 +1,16 @@
+Landing system + mix page builder (Wrenna, repo ironlog, /home/claude/ironlog).
+Read CLAUDE.md, site/landing/README.md, docs/DECISIONS.md (landing entries), design/landing-c1/c2/c3.html (approved concepts).
+CEO: keep all 3 concepts plus one MIX page, all controllable from the admin site. The landing must NOT look like AI slop: show real
+product, real screens, a distinct point of view, calm Apple-like motion, the wren mascot, the brand name from core/brand.js.
+Goal: finish and prove the landing system to launch quality.
+1. Audit what exists: every section mounts alone and in any order, the config validator, A/B split, copy overrides, announcement,
+   signup open/waitlist, counting (no personal data), ?variant preview. Fix every gap.
+2. The MIX page: the best sections of c1/c2/c3 in one page that reads as one design (unify.css). Make it the strongest page of the four.
+   Show the CEO before/after screenshots at 390 and 1440.
+3. Quality bar: phone 390 and laptop 1440, light and dark, contrast and tap targets (tools/test ui-check, buttons.js), reduced motion,
+   keyboard, no JS errors, first paint fast (measure LCP/CLS on slow 4G), CSP on site/index.html, SEO basics (title, description, OG image,
+   sitemap, robots), real icons, no emojis, no hint lines, legal links (app/legal), no fake reviews/testimonials or fabricated numbers.
+4. Tests on GitHub through node tools/ci/submit.js (never on the 2-core box for heavy runs; bash tools/ci/lock.sh for local browsers; never pkill).
+Rules: never touch live files (index.html at repo root, sw.js, apps/*.html, gym/, budget.html). No personal data in files (public repo).
+Before reporting run bash tools/release/head-check.sh and check its exit status. Don't commit. Report: what changed, file list, every new
+import, screenshots path, what was not tested.

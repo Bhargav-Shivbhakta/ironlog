@@ -1,0 +1,19 @@
+Admin site builder (Wrenna, repo ironlog, /home/claude/ironlog).
+Read CLAUDE.md, admin/ (index.html, app.js, backend.js, pages/landing.js, pages/ops.js, pages/community.js), site/landing/README.md,
+functions/ (admin, ops/landing.js), firestore.rules, docs/DECISIONS.md.
+CEO: control the landing page (3 concepts + mix) from an admin website. Goal: a launch-quality owner admin site.
+1. Landing control (pages/landing.js): pick variant c1/c2/c3/mix/custom, build a custom section order (drag or move buttons, keyboard
+   accessible), edit copy within registry limits with live preview, prices text, announcement with until-date, signup open/waitlist,
+   A/B test set-up (2-4 variants, split sums to 100), results per variant per day (views, signups, rate) from siteStats shards,
+   publish with confirm and Undo (keep the last 10 published configs; one-tap roll back). Validate with site/landing/config.js; never
+   write an invalid config.
+2. Waitlist: list, export CSV, delete one (data rights).
+3. Ops (pages/ops.js) and Community (pages/community.js): check they work, consistent design.
+4. Access: admin only (custom claim admin:true), checked on the server for every write; sign-in with the existing auth; nothing for
+   other users. Rules tests for allow and deny (test/rules), functions tests.
+5. Design: kit tokens and components only (design/kit), phone 390 and laptop 1440, light and dark, contrast, keyboard, no hint lines,
+   real icons. Demo mode (admin/demo.js) works offline for review.
+6. Tests on GitHub through node tools/ci/submit.js; bash tools/ci/lock.sh for local browsers; never pkill.
+Rules: never touch live files (repo-root index.html, sw.js, apps/*.html, gym/, budget.html). No personal data in files (public repo).
+Coordinate with the landing builder on config shape changes (the schema is shared). Before reporting run bash tools/release/head-check.sh
+and check its exit status. Don't commit. Report: what changed, file list, new imports, screenshots path, what was not tested.

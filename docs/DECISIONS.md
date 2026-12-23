@@ -254,3 +254,4 @@ Skin builder's record for LAUNCH A1 (table: features/skin/README.md, "Control by
   - Cook: the step timer button.
   - Today: the old-settings mapping and drops in features/today/README.md (banner scenes, character banners, focus words, list reminder hour fixed at 09:00, meal reminders, fixed times for bills/grocery/birthdays/nudges/skin stock, trip log location).
   - Still open: where the 7 old Appearance settings (HUB-052–058) go.
+- 2026-12-23 (CEO): RESUME landing system, mix page and admin site while the app launch check runs (briefs: docs/briefs/landing-brief.txt, admin-brief.txt).
