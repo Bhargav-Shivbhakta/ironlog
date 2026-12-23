@@ -48,6 +48,7 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   const shellMod = Promise.all([import('../features/app.js'), import('../features/integration/lazy.js')]);
   const hubMod = import('../features/integration/hub-core.js');       // starts loading now, in parallel; the first paint does not wait for it
   // the first Intl call loads the zone data (about 40 ms on a phone): it gets a task of its own, so the boot is not one long task
+  if (win.__warm) await Promise.race([win.__warm, new Promise((r) => setTimeout(r, 100))]);      // doors/warm-intl.js has the data loading: a short wait, never a stall
   await yieldToMain(); deviceZone(); await yieldToMain();
   const bus = createBus({ strict: false }), time = createTime({ bus }); time.start();
   // a sign-up whose server step (age and consents, functions/account/account.js) could not run waits in this tab's session only, then runs at the next start
@@ -109,7 +110,7 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   const [{ createApp }, { createLazyRegistry, PEEKS, APP_OF }] = await shellMod;
   const registry = createLazyRegistry(hubP, { router: routerRef, link, who: () => identity.me()?.displayName || 'You', call: bk.call, server: bk.server, household: () => (identity.household() || {}).hid, peeks: PEEKS, upgraded: (a) => { win.document.dispatchEvent(new win.CustomEvent('hub:upgraded', { detail: a })); upgraded.add(a); clearTimeout(upg); upg = setTimeout(redrawUpgraded, 200); } });
   // Today redraws only that app's widgets; other screens redraw whole
-  const upgraded = new Set(), redrawUpgraded = () => { const types = Object.keys(APP_OF).filter((t) => upgraded.has(APP_OF[t])); upgraded.clear(); if (app.today && (router.current() || { name: door.landing }).name === 'today') app.today.refill(types); else app.render(); };
+  const upgraded = new Set(), redrawUpgraded = () => { const types = Object.keys(APP_OF).filter((t) => upgraded.has(APP_OF[t])); upgraded.clear(); if (app.today && (router.current() || { name: door.landing }).name === 'today') app.today.refill(types); else app.redrawWhenIdle(); };
   let upg = 0, hub = null, stopAuto = () => {}, tick = 0;
   hubP.then((h) => { hub = h; win.__hub = h; });
   const check = () => (hub ? hub.automations.checkNow().catch(() => {}) : null);            // time-based rules: each minute, when the page shows again, and at midnight
@@ -143,14 +144,14 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   // the kept screen belongs to one account: signing out, or a different account signing in on this device, deletes it (checked above before the first paint too; doors/snap.js checks the owner before painting)
   switched(uidNow());
   bus.on('session.changed', (env) => { const uid = env && env.data && env.data.uid; switched(uid || null); if (!uid) writer.stop(); });
-  bus.on('share.levels', () => app.render());       // what I may change arrived or changed
+  bus.on('share.levels', () => app.redrawWhenIdle());       // what I may change arrived or changed
   // coming back to the app is a new visit (CEO 2026-12-22): the store asks the server again on each first read (data/store/store.js), time rules catch up
   let away = false;
   win.document.addEventListener('visibilitychange', () => {
     if (win.document.hidden) { away = true; bus.emit('app.hidden', {}); } else if (away) { away = false; bus.emit('app.visible', {}); if (!sheetCount()) registry.refreshAll(); }       // an open sheet is left alone
   });
-  time.onDayChange(() => { check(); app.render(); });
-  for (const t of ['profile.changed', 'household.changed']) bus.on(t, () => app.render());
+  time.onDayChange(() => { check(); app.redrawWhenIdle(); });
+  for (const t of ['profile.changed', 'household.changed']) bus.on(t, () => app.redrawWhenIdle());
   registerSw({ win, onUpdate: (apply) => { win.__applyUpdate = apply; win.dispatchEvent(new win.CustomEvent('hub:update-ready')); } });
   win.__today = { app, router, store, kv, bus, registry, get hub() { return hub; }, stop: () => { stopAuto(); win.clearInterval(tick); } };          // development hook for tools/test
   return { app, router, identity, time, bus, kv };

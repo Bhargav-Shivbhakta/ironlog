@@ -243,8 +243,8 @@ test('pledgeShares: the partner reads the redacted record at view and, named on 
   await assertSucceeds(as('A').doc('users/A/pledgeShares/p1').set(stamp('A', { owner: 'A', active: true, title: 'A pledge', status: 'active', streak: 3, supporter: { uid: 'B', role: 'supporter', state: 'invited' } })));
   await shareDoc('pledgeShares', 'none'); await assertFails(as('B').doc('users/A/pledgeShares/p1').get());
   await shareDoc('pledgeShares', 'view'); await assertSucceeds(as('B').doc('users/A/pledgeShares/p1').get());
-  await assertSucceeds(partnerWrite('B', 'A', 'pledgeShares', 'p1', 'update', { reply: null }));   // named on it: answers at view
-  await shareDoc('pledgeShares', 'edit'); await assertSucceeds(partnerWrite('B', 'A', 'pledgeShares', 'p1', 'update', { reply: 'yes' }));
+  await assertSucceeds(partnerWrite('B', 'A', 'pledgeShares', 'p1', 'update', { reply: 'no', replyBy: 'B' }));   // named on it: answers at view
+  await shareDoc('pledgeShares', 'edit'); await assertSucceeds(partnerWrite('B', 'A', 'pledgeShares', 'p1', 'update', { reply: 'yes', replyBy: 'B' }));
   await assertFails(as('X').doc('users/A/pledgeShares/p1').get());
 });
 

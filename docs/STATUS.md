@@ -11,23 +11,29 @@ Last updated: 2026-12-17. Live version: `fit-hub-v125`.
 - Personal plan moved to private Firestore (release 1 live). Panchang retired.
 - Native iOS personal app code written (JS tests pass; Swift not built).
 
-## Checks on main: plan to green (written 2026-12-22)
+## Checks on main: plan to green (updated 2026-12-22, lead decision)
 
-K-2, K-5 and K-6 are back within the baseline. Four checks stay red on purpose; the baseline is not raised.
+A-2, C-1, U-2, D-2, K-5 and K-6 now measure the **new app only** (`tools/check/config.json` `scope`: not the live old Hub, tests and test tools, design
+mockups, generated or vendored files, or the paused landing site; each check lists what it left out). They ratchet from the numbers of 2026-12-22
+(`tools/check/baseline.json`, scope id in the file): any increase fails. After a pay-down, run
+`node tools/check/all.js --static --baseline=tools/check/baseline.json --tighten` and commit the file, so the number can only go down.
+The old whole-repo baseline (2026-12-13) was almost all the live old Hub; measured the same way, the new app had 0 of everything then.
 
-| Check | Now / baseline | Why it is red | Fix | Target |
+| Check | New app 2026-12-22 | Target | By | How |
 |---|---|---|---|---|
-| D-2 | 745 / 721 | `app/old-writes*.js` (16 calls, the old Hub writing into new apps) and the two seed loaders in `assets/` (8) | Move the bridge behind `data/`; remove the seed loaders with Release 2 (LEG-003) | 2026-12-29, after Release 2 |
-| A-2 | 53 / 21 files | Design mockups and mockup sources; `vendor/`; `design/tokens.css`, `features/today/today.css`, `test/migration/release-migrate.test.js` | Split the last three; lead decides whether mockups and `vendor/` are out of scope | 2026-12-29 |
-| U-2 | 7077 / 6670 | Colour palettes and font sizes in `features/today` and other new code, some in tests | Palettes to a token file, font sizes to type tokens | 2027-01-05 |
-| C-1 | 1941 / 502 | The script counts any repeated function name (`row`, `load`, `run`), not only shared helpers | Lead decides: count the helper families C-1 names; then replace the remaining copies | 2027-01-05 |
+| A-2 files over 400 lines | 0 | 0 | done 2026-12-22 | today.css split (today-layout.css, imported first, same rule order) |
+| D-2 Firestore outside data/ | 0 | 0 | done 2026-12-22 | `app/old-writes-*.js` exempt as the named release bridge (reason in config `D-2.bridges`); goes with the old Hub |
+| K-5 unescaped HTML writes | 0 | 0 | done 2026-12-22 | Training set-row value escaped; the rest reviewed with reasons (`k5-reviewed.json`) |
+| K-6 pages without CSP | 0 | 0 | done 2026-12-22 | every new-app page has one; landing fragments use their host page's |
+| U-2 hand-written values | 151 | 0 | 2027-01-05 | nav.css and sky.js done (kit tokens, sky palette generated from tokens.json). Next: `engines/budget/core.js` 16, `doors/signin.js` 13, `helper/index.html` 12. nav.css keeps 14, 24 and 52 px: no type token has those sizes (a new token or the nearest size is a design decision, mockup first) |
+| C-1 duplicate names | 1039 | helper families first | 2027-01-05 | done: one `escHtml`/`escIcs` in `core/text/escape.js` (server: `functions/lib/html.js`). Next: the date helpers (`day` 20 files, `week` 13, `fmt` 12, `dayName` 11, `dayOf` 8) into `engines/time`, then `who` (10) |
 
 ## Do these first
 
 1. Finish the B1 visual parity re-check, then B3 Training widget and B5 Diet engine (B6 to B8 follow).
 2. CEO: check Firebase so Release 2 and 2b can go, then the history rewrite. Push the personal values release.
-3. Fix R-1 (add `apps/*-v2.css` to `sw.js`).
-4. Run the Firestore rules tests (K-1) on a machine with internet.
+3. R-1 is a commit gate now (2026-12-22): the 8 `apps/*-v2.css` entries missing from the live `sw.js` are known debt (WARN); a push that deletes a listed file, or edits `sw.js` and leaves missing entries, FAILs.
+4. K-1 Firestore rules tests run in the GitHub job again (263 pass, 2026-12-22).
 5. Build the native iPhone app on the CEO's Mac.
 6. The two missing files `apps/diet-habits.js` and `assets/ink.js` never existed (T-001): the dead links are removed. Diet's Habits page is rebuilt in the Diet phase.
 

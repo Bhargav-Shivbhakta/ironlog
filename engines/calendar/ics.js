@@ -1,5 +1,6 @@
 // iCalendar (RFC 5545): read a feed or a file into events, and write events out. No library; unfolding, escapes, DATE and DATE-TIME (UTC, floating, TZID), RRULE (DAILY..YEARLY,
 // INTERVAL, COUNT, UNTIL, BYDAY with ordinals, BYMONTHDAY), EXDATE, RECURRENCE-ID changes, VALARM, ATTENDEE, CANCELLED. Used for subscribed calendars, imports, "add to my calendar" and the private feed.
+import { escIcs as esc } from '../../core/text/escape.js';
 import { addDays, toZone, zonedToEpoch, isZone } from '../time/civil.js';
 import { toMin, fromMin } from './dates.js';
 import { BRAND } from '../../core/brand.js';
@@ -9,7 +10,6 @@ const DAY = { SU: 0, MO: 1, TU: 2, WE: 3, TH: 4, FR: 5, SA: 6 }, DAYC = ['SU', '
 export const LIMITS = { bytes: 5 * 1024 * 1024, events: 5000 };
 export const unfold = (t) => String(t).replace(/\r\n/g, '\n').replace(/\r/g, '\n').replace(/\n[ \t]/g, '');
 const unesc = (s) => String(s).replace(/\\n/gi, '\n').replace(/\\([,;\\])/g, '$1');
-const esc = (s) => String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 function line(l) { const i = (() => { let q = false; for (let k = 0; k < l.length; k++) { if (l[k] === '"') q = !q; else if (l[k] === ':' && !q) return k; } return -1; })(); if (i < 0) return null; const head = l.slice(0, i), value = l.slice(i + 1), parts = head.split(';'), name = parts[0].toUpperCase(), params = {}; for (const p of parts.slice(1)) { const e = p.indexOf('='); if (e > 0) params[p.slice(0, e).toUpperCase()] = p.slice(e + 1).replace(/^"|"$/g, ''); } return { name, params, value }; }
 export function components(text) {
   const root = { type: 'ROOT', props: [], kids: [] }, stack = [root];

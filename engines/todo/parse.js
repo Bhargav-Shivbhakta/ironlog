@@ -29,7 +29,6 @@ function cleanChip(c) { return { ...c, icon: ICONS[c.k] || null, label: String(c
   var parseYmd=function(s){return new Date(s+'T00:00:00')};
   var addDays=function(s,n){var d=parseYmd(s);d.setDate(d.getDate()+n);return ymd(d)};
   var addMonths=function(s,n){var d=parseYmd(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);var last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return ymd(d)};
-  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
   function f12(h,m){return ((h+11)%12+1)+':'+pad(m)+' '+(h<12?'AM':'PM')}
   function time12(t){if(!t)return'';var p=String(t).split(':');return f12(+p[0],+p[1]||0)}
   function dayLabel(date,today){
@@ -216,4 +215,5 @@ function cleanChip(c) { return { ...c, icon: ICONS[c.k] || null, label: String(c
     return o;
   }
 function fmtEst(m){if(!m)return'';if(m<60)return m+'m';var h=Math.floor(m/60),r=m%60;return h+'h'+(r?' '+r+'m':'')}
+import { escHtml as esc } from '../../core/text/escape.js';
 export { parse, fmtEst, f12, time12, dayLabel, DAYN, MON3 };

@@ -67,6 +67,7 @@ function scopeOf(f) {
   if (matches(f, SC.tests)) return 'tests and test tools';
   if (matches(f, SC.mockups)) return 'design mockups';
   if (matches(f, SC.generated)) return 'generated or vendored';
+  if (SC.paused && matches(f, SC.paused)) return 'paused (landing site)';
   if (SC.generatedHeader && /\.(js|css|html|mjs)$/.test(f)) { genRe = genRe || new RegExp(SC.generatedHeader, 'i'); try { const fd = fs.openSync(path.join(ROOT, f), 'r'), b = Buffer.alloc(400), n = fs.readSync(fd, b, 0, 400, 0); fs.closeSync(fd); if (genRe.test(b.slice(0, n).toString('utf8'))) return 'generated or vendored'; } catch (e) { } }
   return '';
 }

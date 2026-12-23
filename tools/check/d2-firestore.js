@@ -14,7 +14,7 @@ module.exports = {
     const c = cfg.checks['D-2'];
     const rows = [];
     for (const f of L.newAppCode()) {
-      if (!/\.(js|html)$/.test(f) || L.matches(f, c.allowed) || c.localReaders[f]) continue;
+      if (!/\.(js|html)$/.test(f) || L.matches(f, c.allowed) || c.localReaders[f] || (c.bridges || {})[f]) continue;
       const t = L.read(f);
       const n = { collection: 0, collectionGroup: 0, doc: 0 };
       for (const m of t.matchAll(CALL)) {
@@ -31,6 +31,7 @@ module.exports = {
       pass: total === 0, total,
       summary: `${total} Firestore path calls in ${rows.length} files outside data/`,
       head: ['file', 'collection(', 'doc(', 'total'], rows,
+      notes: Object.entries(L.cfg.checks['D-2'].bridges || {}).map(([f, why]) => `not counted, ${f}: ${why}`),
     });
   },
 };

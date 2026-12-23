@@ -26,3 +26,13 @@ test('schedule: a chore added from Schedule is in Chores, in its block, and Undo
   assert.ok(!(await has()));
   h.stop();
 });
+
+test('schedule: a focus session started from Schedule runs in Clock, pauses and ends', async () => {
+  const h = await makeHousehold({ hhmm: '08:00' }), c = shimsFor(h).schedule().clock;
+  assert.ok(await c.startFocus({ label: 'Parity', work: 25 }));
+  assert.equal(c.focus().label, 'Parity');
+  await c.pauseFocus(); assert.equal(!!c.focus().paused, true);
+  await c.resumeFocus(); assert.equal(!!c.focus().paused, false);
+  await c.endFocus(); assert.equal(c.focus().phase, 'idle');
+  h.stop();
+});

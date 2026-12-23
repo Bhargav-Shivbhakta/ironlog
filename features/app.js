@@ -11,6 +11,7 @@ import { sheetCount } from '../core/ui/sheet.js';
 import { icon as ic } from '../core/ui/icon.js';
 import { placeToast } from './toast-place.js';
 import { yieldToMain } from '../core/ui/yield.js';
+import { whenNotTyping } from '../core/ui/typing.js';
 
 export function createApp({ root, door, router, registry, owned, store, time, identity, doorUrl, hub = null, signOut = null, account = identity, people = null }) {
   const doc = root.ownerDocument, win = doc.defaultView;
@@ -79,6 +80,8 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     busy = true;
     try { do { dirty = false; await draw(); } while (dirty); } finally { busy = false; }
   }
+  // a redraw nobody asked for (an app finished loading, the profile arrived, a new day): not while someone is typing on the screen
+  const redrawWhenIdle = () => whenNotTyping('screen', () => root, () => render());
   async function draw() {
     const route = router.current() || { name: door.landing }, name = route.name;
     const keep = document.activeElement?.dataset?.act, content = root.querySelector('.content'), scroll = content ? +content.dataset.last || 0 : 0;      // the place kept by the scroll listener below: reading scrollTop would force the whole layout inside this task
@@ -175,5 +178,5 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   voice();
   const navCtx = { root, router, owned, hub, people, account, identity, notify, act: (k, v, el) => act(k, v, el), sheets: withSheets, signOut, render: () => render(), refresh, nameOf, today: todayKey, search: (q) => { search = q; } };
   nav().catch(() => {});       // the sidebar's tools and shortcuts, after the first screen
-  return { render, get today() { return today; }, ensureToday, notify, destroy() { stopGuard?.(); mo.disconnect(); clearInterval(minute); clearTimeout(dayTimer); today && today.destroy(); } };
+  return { render, redrawWhenIdle, get today() { return today; }, ensureToday, notify, destroy() { stopGuard?.(); mo.disconnect(); clearInterval(minute); clearTimeout(dayTimer); today && today.destroy(); } };
 }

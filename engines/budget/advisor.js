@@ -1,6 +1,7 @@
 // Advisor link (budget-ten #22): a read-only page for an accountant or a friend, with only the categories you pick, an optional tax summary, and an end date
 // (7 days by default, at most 30). The link holds a long random token; only its SHA-256 is kept by us and by the server. One tap revokes it.
 // The server (adapter `advisor`) hosts the snapshot and answers by token; the pure parts (what goes in, the token, the expiry, the page) live here.
+import { escHtml as esc } from '../../core/text/escape.js';
 import { aggregate } from './reviews.js';
 import { catLookup } from './month.js';
 import { monthKey, ymAdd, pad2 } from './dates.js';
@@ -38,7 +39,6 @@ export function check(link, tokenHash, now) {
   return { ok: true, daysLeft: Math.max(0, Math.ceil((link.expiresAt - now) / DAY)) };
 }
 export const state = (link, now) => (link.revoked ? 'revoked' : now >= link.expiresAt ? 'expired' : 'live');
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // the read-only page body the server serves (escaped; no script, no links out)
 export function viewHtml(s, fmt = (v) => String(v)) {
   const ids = Object.keys(s.names), head = `<tr><th scope="col">Month</th>${ids.map((c) => `<th scope="col">${esc(s.names[c])}</th>`).join('')}</tr>`;

@@ -25,23 +25,23 @@
   {
    "rule": "A-2",
    "title": "Line cap",
-   "pass": false,
-   "total": 21,
-   "summary": "21 of 91 files over 400 lines (43664 lines in them)"
+   "pass": true,
+   "total": 0,
+   "summary": "0 of 1258 files over 400 lines (0 lines in them)"
   },
   {
    "rule": "C-1",
    "title": "Duplicate helpers",
    "pass": false,
-   "total": 502,
-   "summary": "502 function names defined in 2+ files outside core/ (130 look like shared helpers)"
+   "total": 1039,
+   "summary": "1039 function names defined in 2+ files outside core/ (100 look like shared helpers)"
   },
   {
    "rule": "U-2",
    "title": "Design tokens",
    "pass": false,
-   "total": 6670,
-   "summary": "6670 hand-written values in 43 files (hex 3610, rgb/hsl 601, px font sizes 2459)"
+   "total": 151,
+   "summary": "151 hand-written values in 48 files (hex 131, rgb/hsl 2, px font sizes 18)"
   },
   {
    "rule": "U-6",
@@ -53,9 +53,9 @@
   {
    "rule": "D-2",
    "title": "Firestore access outside data/",
-   "pass": false,
-   "total": 721,
-   "summary": "721 Firestore path calls in 25 files outside data/"
+   "pass": true,
+   "total": 0,
+   "summary": "0 Firestore path calls in 0 files outside data/"
   },
   {
    "rule": "K-2",
@@ -67,16 +67,16 @@
   {
    "rule": "K-5",
    "title": "Unsafe patterns",
-   "pass": false,
-   "total": 273,
-   "summary": "273 flagged (eval/new Function 0, unescaped HTML writes 273); 791 innerHTML-style writes in all"
+   "pass": true,
+   "total": 0,
+   "summary": "0 flagged (eval/new Function 0, unescaped HTML writes 0); 257 innerHTML-style writes in all"
   },
   {
    "rule": "K-6",
    "title": "Outside scripts pinned",
-   "pass": false,
-   "total": 28,
-   "summary": "5 of 11 outside URLs have problems; 23 of 23 pages have no content security policy"
+   "pass": true,
+   "total": 0,
+   "summary": "0 of 1 outside URLs have problems; 0 of 35 pages have no content security policy"
   },
   {
    "rule": "S-1",
@@ -134,5 +134,8 @@
    "total": 2,
    "summary": "2 of 5 pages over 20 reads on open (empty test database)"
   }
- ]
+ ],
+ "scope": "new-app 8abbe52a",
+ "scopeNote": "A-2, C-1, U-2, D-2, K-5 and K-6 are measured on the new-app scope (tools/check/config.json scope) and ratchet from the numbers of 2026-12-22 (lead decision): any increase fails. The other rules keep the whole-repo baseline of 2026-12-13. A change to the scope changes the id, so these six are judged on their targets until the baseline is measured again.",
+ "scopedDate": "2026-12-22"
 }

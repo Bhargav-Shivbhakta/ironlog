@@ -156,7 +156,7 @@ One row per id in `docs/features/schedule.md`. An action name means the code has
 | SCH-006 | Load-error banner when Firebase is unreachable | offline and error states | same |
 | SCH-007 | Theme follows the Hub | theme follows the app | same |
 | SCH-008 | Toast messages for actions and validation | toast with Undo | same |
-| SCH-020 | Step to previous/next day, jump to today, or pick a date | `s.wk.day`, `s.v.day`, `s.gt.open`, `s.gt.step` | `s.lpd`, `s.gt.open` |
+| SCH-020 | Step to previous/next day, jump to today, or pick a date | `s.v.day`, `s.gt.open`, `s.gt.step` | `s.lpd`, `s.gt.open` |
 | SCH-021 | Follow the real date: "now" highlight moves block to block each minute | now marker and day roll-over | same |
 | SCH-022 | Day summary: routine progress ring and percentage, next block, tasks l | `s.day.open` | `s.lpd` |
 | SCH-023 | "Up next" card with the next routine block or event | next block on the card | side column |
@@ -212,3 +212,6 @@ One row per id in `docs/features/schedule.md`. An action name means the code has
 | SCH-160 | Diet meal blocks: Diet reads template names; Schedule ticks Diet entri | Diet meal blocks | same |
 | SCH-161 | Skin steps attach to blocks and are ticked here | Skin steps on blocks | same |
 | SCH-162 | Calendar reads Schedule events and writes native meeting events | Calendar reads Schedule events | same |
+
+## Missed blocks on the card (2026-12-22)
+The card is one line (count and Review) and the block on now plus the next two always show; the look-back row is left out while it is up. Check: `node features/schedule/missed-check.js`.

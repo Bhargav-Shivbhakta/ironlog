@@ -84,11 +84,19 @@ test('pledge answer at view: the named partner writes reply and claimReply on th
   });
   const write = (id, data, u = 'B') => partnerWrite(u, 'A', 'pledgeShares', id, 'update', data);
   await level('view');
-  await assertSucceeds(write('mine', { reply: 'yes' }));
-  await assertSucceeds(write('mine', { claimReply: 'ok' }));
-  await assertSucceeds(write('mine', { claimReply: null }));
+  await assertSucceeds(write('mine', { reply: 'yes', replyBy: 'B' }));
+  await assertSucceeds(write('mine', { claimReply: 'ok', claimReplyBy: 'B' }));
+  await assertSucceeds(write('mine', { claimReply: null, claimReplyBy: null }));
   for (const d of [{ status: 'done' }, { title: 'Renamed', reply: 'yes' }, { supporter: { uid: 'B', role: 'supporter' } }, { active: false }, { claimReply: 'maybe' }]) await assertFails(write('mine', d));
-  for (const id of ['other', 'nobody', 'ended']) await assertFails(write(id, { reply: 'yes' }));
+  for (const id of ['other', 'nobody', 'ended']) await assertFails(write(id, { reply: 'yes', replyBy: 'B' }));
+  await assertFails(write('mine', { reply: 'no' }));                                             // unsigned
+  await assertFails(write('mine', { reply: 'no', replyBy: 'Z' }));                               // signed as someone else
+  await assertFails(write('mine', { replyBy: null }));                                           // the name cannot be taken off an answer
+  // edit sharing does not let an unnamed partner answer either
+  await level('edit');
+  for (const id of ['other', 'nobody', 'ended']) { await assertFails(write(id, { reply: 'yes', replyBy: 'B' })); await assertFails(write(id, { claimReply: 'ok', claimReplyBy: 'B' })); }
+  await assertSucceeds(write('mine', { reply: null }));
+  await level('view');
   await assertFails(write('mine', { reply: 'no' }, 'K'));                                       // a coach grant is not a household partner
   await assertFails(partnerWrite('B', 'A', 'pledgeShares', 'new', 'create', { supporter: { uid: 'B' } }));
   await assertFails(partnerWrite('B', 'A', 'pledgeShares', 'mine', 'softDelete', { deleted: true }));
@@ -106,8 +114,8 @@ test('M1 a pledge coach or viewer reads pledgeShares, never pledges (even with a
 
 // ---------- L9: the partner writes only their answer on pledgeShares ----------
 test('L9 the partner writes reply and claimReply only, with known values; never creates a pledgeShares record', async () => {
-  await assertSucceeds(partnerWrite('B', 'A', 'pledgeShares', 'p1', 'update', { reply: 'yes' }));
-  await assertSucceeds(partnerWrite('B', 'A', 'pledgeShares', 'p1', 'update', { claimReply: 'ok' }));
+  await assertSucceeds(partnerWrite('B', 'A', 'pledgeShares', 'p1', 'update', { reply: 'yes', replyBy: 'B' }));
+  await assertSucceeds(partnerWrite('B', 'A', 'pledgeShares', 'p1', 'update', { claimReply: 'ok', claimReplyBy: 'B' }));
   await assertSucceeds(partnerWrite('B', 'A', 'pledgeShares', 'p1', 'update', { reply: null }));
   await assertFails(partnerWrite('B', 'A', 'pledgeShares', 'p1', 'update', { status: 'done' }));
   await assertFails(partnerWrite('B', 'A', 'pledgeShares', 'p1', 'update', { title: 'Renamed', reply: 'yes' }));

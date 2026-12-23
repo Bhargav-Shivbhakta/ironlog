@@ -13,11 +13,11 @@ export function parseCSV(text) {
   }
   row.push(cell); if (row.some((x) => x !== '')) rows.push(row); return rows;
 }
-const esc = (v) => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) || /^[=+\-@]/.test(s) ? '"' + (/^[=+\-@]/.test(s) ? "'" : '') + s.replace(/"/g, '""') + '"' : s; };   // a leading = + - @ is made safe for spreadsheets
+const csvCell = (v) => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) || /^[=+\-@]/.test(s) ? '"' + (/^[=+\-@]/.test(s) ? "'" : '') + s.replace(/"/g, '""') + '"' : s; };   // a leading = + - @ is made safe for spreadsheets
 export const COLUMNS = ['title', 'list', 'due', 'time', 'priority', 'repeat', 'tags', 'estimate_min', 'done', 'done_on', 'notes', 'link', 'steps'];
 export function exportCSV(tasks, listName = () => '') {
   const rows = [COLUMNS.join(',')];
-  for (const t of tasks.filter((x) => !x.deleted)) rows.push([t.title, listName(t.listId), t.due, t.dueTime, t.priority || 0, t.repeat ? t.repeat.freq + ':' + t.repeat.every : '', (t.tags || []).join(' '), t.est || '', t.done ? 1 : 0, t.completedOn || '', t.notes, t.link, (t.subtasks || []).map((s) => (s.done ? '[x] ' : '[ ] ') + s.title).join(' | ')].map(esc).join(','));
+  for (const t of tasks.filter((x) => !x.deleted)) rows.push([t.title, listName(t.listId), t.due, t.dueTime, t.priority || 0, t.repeat ? t.repeat.freq + ':' + t.repeat.every : '', (t.tags || []).join(' '), t.est || '', t.done ? 1 : 0, t.completedOn || '', t.notes, t.link, (t.subtasks || []).map((s) => (s.done ? '[x] ' : '[ ] ') + s.title).join(' | ')].map(csvCell).join(','));
   return rows.join('\n') + '\n';
 }
 export const exportJSON = (state, today) => JSON.stringify({ app: 'todo', version: 1, exportedOn: today, lists: state.lists || [], templates: state.templates || [], tasks: (state.tasks || []).filter((t) => !t.deleted) }, null, 1);

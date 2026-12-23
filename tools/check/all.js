@@ -1,6 +1,6 @@
 // Runs every check in tools/check/ and prints a pass/fail table. Exits 1 if any check fails, 2 if one crashed.
 //   NODE_PATH=$(npm root -g) node tools/check/all.js [--quick] [--static] [--only=A-2,K-2] [--verbose]
-//     [--md=docs/CHECKS-BASELINE.md] [--json=tools/check/baseline.json] [--baseline=tools/check/baseline.json]
+//     [--md=docs/CHECKS-BASELINE.md] [--json=tools/check/baseline.json] [--baseline=tools/check/baseline.json [--tighten]] [--scope=all]
 // --quick     fewer widths in the sweep (quickStep) and Q-3 at 1440 only
 // --static    skip the browser checks (L-3, X-1, X-3, Q-3, S-4)
 // --md/--json write the results to a file; --baseline judges each check against a saved --json run instead of the
@@ -79,6 +79,13 @@ function md(results, meta) {
   let commit = '';
   try { commit = cp.execSync('git rev-parse --short HEAD', { cwd: L.ROOT, encoding: 'utf8' }).trim(); } catch (e) { }
   const meta = { date: new Date().toISOString().slice(0, 10), commit, quick: L.flags.quick, staticOnly, files };
+  // --tighten (with --baseline): the ratchet only goes down. A scoped check that is now below its saved number gets the new, lower number
+  // written into the baseline file; a higher number is never written (that is a FAIL above). Run it after a pay-down and commit the file.
+  if (process.argv.includes('--tighten') && baseline && arg('baseline') && baseline.scope === SCOPE_ID) {
+    let n = 0;
+    for (const r of results) { const b = SCOPED.includes(r.rule) && (baseline.results || []).find((x) => x.rule === r.rule); if (b && r.total < b.total) { console.log(`tighten ${r.rule}: ${b.total} -> ${r.total}`); b.total = r.total; b.summary = r.summary.replace(/ \[.*$/, ''); n++; } }
+    if (n) fs.writeFileSync(path.resolve(arg('baseline')), JSON.stringify(baseline, null, 1) + '\n'); else console.log('tighten: nothing lower than the baseline');
+  }
   if (arg('json')) {
     fs.writeFileSync(path.resolve(arg('json')), JSON.stringify({ ...meta, scope: SCOPE_ID, results: results.map(r => ({ rule: r.rule, title: r.title, pass: r.targetPass ?? r.pass, total: r.total, summary: r.summary })) }, null, 1) + '\n');
     console.log('wrote', arg('json'));

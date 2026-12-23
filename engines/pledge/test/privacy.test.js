@@ -45,3 +45,16 @@ test('migration: a pledge shared before the share record existed gets its record
   assert.equal(await shareOf(bo, 'old1'), undefined); await ann.engine.load(); const r = await shareOf(bo, 'old1'); assert.equal(r.title, 'A pledge'); assert.equal(r.supporter.state, 'agreed'); assert.equal(r.squad, true);
   assert.equal((await bo.engine.supporting()).length, 1); assert.equal((await bo.engine.squad()).find((x) => x.uid === 'ann').due, 1);
 });
+test('only the person a pledge names is heard: an answer written by anyone else is cleared, not applied', async () => {
+  const { ann, bo } = pair(); await ann.engine.load(); const a = await ann.engine.add(mk({ length: 2, start: '2026-12-13', misses: 0 }));
+  await ann.engine.tick(a.id, '2026-12-13'); await ann.engine.tick(a.id, '2026-12-14'); await ann.engine.invite(a.id, 'bo', 'referee');
+  for (const forged of [{ reply: 'yes' }, { reply: 'yes', replyBy: 'cy' }]) {
+    await bo.store.update({ kind: 'pledgeShares', id: a.id, owner: 'ann' }, forged); await ann.engine.load();
+    assert.equal(ann.engine.raw(a.id).supporter.state, 'invited'); const r = await shareOf(bo, a.id); assert.equal(r.reply, null); assert.equal(r.replyBy, null);
+  }
+  await bo.engine.answer(a.id, 'ann', true); await ann.engine.load(); assert.equal(ann.engine.raw(a.id).supporter.state, 'agreed');
+  assert.equal((await ann.engine.claim(a.id)).waiting, true);
+  await bo.store.update({ kind: 'pledgeShares', id: a.id, owner: 'ann' }, { claimReply: 'ok', claimReplyBy: 'cy' }); await ann.engine.load();
+  assert.equal(ann.engine.calc(ann.engine.raw(a.id)).status, 'earned');
+  assert.equal((await bo.engine.confirm(a.id, true, 'ann')).ok, true); await ann.engine.load(); assert.equal(ann.engine.calc(ann.engine.raw(a.id)).status, 'claimed');
+});

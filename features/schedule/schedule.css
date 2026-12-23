@@ -269,3 +269,7 @@
 .sheet[data-app="schedule"] .sheet-foot{flex-wrap:wrap}
 .sheet[data-app="schedule"] .sheet-foot .btn{flex:1 1 auto}
 .sheet[data-app="schedule"] .sheet-foot .foot-msg{flex:1 1 100%;font-weight:600;color:var(--color-ink)}
+/* missed blocks: one line, so what comes next stays on the card */
+[data-app="schedule"] .scard.scard--one.scard--missed{padding-block:0}
+[data-app="schedule"] .scard.scard--one.scard--missed .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-app="schedule"] :is(.sumline,.lsub,.meter)[hidden]{display:none!important}

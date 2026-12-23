@@ -1,5 +1,6 @@
 // Widget frames for the Today board: the kit's frame (core/widgets/frame.js) plus the mockup's edit design (a remove badge
 // outside the top-left corner, and the whole widget is one button that opens its sheet), then bodies loaded through the registry.
+import { typingIn, whenNotTyping } from '../../core/ui/typing.js';
 import { frameHTML } from '../../core/widgets/frame.js';
 import { icon } from '../../core/ui/icon.js';
 import { SHORT, SHORT_S } from './catalog.js';
@@ -30,6 +31,8 @@ export async function fillBodies(root, items, { registry, owned, edit, partner =
     catch (e) { if (globalThis.__hubDebug) console.error('widget ' + item.type + ': ' + (e && e.stack || e)); html = widgetHTML(item, { registry, owned, edit, state: 'error', size: sz }); }
     await yieldFrame(); if (!current()) return;
     const live = root.querySelector(`.widget[data-id="${CSS.escape(item.id)}"]`); if (!live) return;
+    // never swap a widget someone is typing in: filled again (fresh) once they leave it
+    if (typingIn(live)) { whenNotTyping('widget:' + item.id, () => root.querySelector(`.widget[data-id="${CSS.escape(item.id)}"]`), () => fillBodies(root, [item], { registry, owned, edit, partner, size, current })); return; }
     const t = document.createElement('template'); t.innerHTML = html; live.replaceWith(t.content.firstElementChild);
   }));
 }

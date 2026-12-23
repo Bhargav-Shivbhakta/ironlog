@@ -8,7 +8,8 @@ const { useRules, as, stamp, partnerWrite, H, getEnv } = require('./helpers');
 useRules('demo-hub-kinds');
 
 const SPECIAL = ['shares', 'changes', 'inbox', 'healthInbox', 'pushSubscriptions'];  // own match blocks, tested in personal.test.js (healthInbox, pushSubscriptions: functions-only.test.js)
-const PATCH = { pledgeShares: { reply: 'yes' } };                                         // a partner may only write the reply fields of a shared pledge (rules: partnerUpdateOk)
+const PATCH = { pledgeShares: { reply: 'yes', replyBy: 'B' } };                           // a partner may only write their answer on a pledge that names them (rules)
+const NAMED = { pledgeShares: { active: true, supporter: { uid: 'B' } } };
 const SEEDED = ['workouts', 'diary', 'trainingPlan', 'body', 'checkins', 'water'];   // helpers.js already gives A's share docs for these
 const setShare = (kind, level) => getEnv().withSecurityRulesDisabled(async ctx => {
   const t = new Date(), by = { createdBy: 'A', createdAt: t, updatedBy: 'A', updatedAt: t };
@@ -22,7 +23,7 @@ test('every registry kind: the owner (or a household member) writes; a stranger 
     await t.test(kind, async () => {
       if (k.scope !== 'H') {                                       // personal copy: users/A/<kind>/<id>
         const p = 'users/A/' + kind + '/reg1';
-        await assertSucceeds(as('A').doc(p).set(stamp('A', { owner: 'A' })));
+        await assertSucceeds(as('A').doc(p).set(stamp('A', { owner: 'A', ...NAMED[kind] })));
         await assertSucceeds(as('A').doc(p).get());
         await assertFails(as('X').doc(p).get());                   // stranger
         await assertFails(as(null).doc(p).get());                  // signed out
@@ -31,7 +32,7 @@ test('every registry kind: the owner (or a household member) writes; a stranger 
           if (!SEEDED.includes(kind)) await assertFails(as('B').doc(p).get());          // no share doc = not shared
           await setShare(kind, 'view');
           await assertSucceeds(as('B').doc(p).get());
-          await assertFails(partnerWrite('B', 'A', kind, 'reg1', 'update', PATCH[kind] || { note: 'x' }));   // view: no write
+          if (!NAMED[kind]) await assertFails(partnerWrite('B', 'A', kind, 'reg1', 'update', PATCH[kind] || { note: 'x' }));   // view: no write
           await setShare(kind, 'edit');
           await assertSucceeds(partnerWrite('B', 'A', kind, 'reg1', 'update', PATCH[kind] || { note: 'x' })); // edit: write + history entry
           await setShare(kind, 'none');

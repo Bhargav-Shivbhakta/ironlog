@@ -17,7 +17,7 @@ export const missingShares = (owner, existing, level = PARTNER_DEFAULT) => {
 };
 
 // The answer fields of a shared pledge: the named supporter or referee writes them with view only (the rules check who is named; the engine does too).
-const REPLY_FIELDS = new Set(['reply', 'claimReply']);
+const REPLY_FIELDS = new Set(['reply', 'claimReply', 'replyBy', 'claimReplyBy']);
 const pledgeAnswer = (kind, change) => kind === 'pledgeShares' && change?.op === 'update' && Object.keys(change.fields || {}).every((f) => REPLY_FIELDS.has(f));
 
 // permit(action, kind, ownerUid, change) for the store's plug. Fails closed on anything it cannot prove.

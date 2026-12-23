@@ -102,7 +102,7 @@ export function createPledge(deps) {
   }
   // the owner confirms (or turns down) their own claim; a referee answers through the share record and the owner's app applies it on its next load
   async function confirm(id, ok, owner) {
-    if (owner && owner !== (deps.me ? deps.me() : store.me && store.me())) { const r = await store.get({ kind: 'pledgeShares', id, owner }).catch(() => null); if (!r || !r.active || !r.claim || r.claim !== 'awaiting' || !r.supporter || r.supporter.uid !== me()) return { error: 'nothing' }; await store.update({ kind: 'pledgeShares', id, owner }, { claimReply: ok ? 'ok' : 'no' }); return { ok: true, undo: () => store.update({ kind: 'pledgeShares', id, owner }, { claimReply: null }) }; }
+    if (owner && owner !== (deps.me ? deps.me() : store.me && store.me())) { const r = await store.get({ kind: 'pledgeShares', id, owner }).catch(() => null); if (!r || !r.active || !r.claim || r.claim !== 'awaiting' || !r.supporter || r.supporter.uid !== me()) return { error: 'nothing' }; await store.update({ kind: 'pledgeShares', id, owner }, { claimReply: ok ? 'ok' : 'no', claimReplyBy: r.supporter.uid }); return { ok: true, undo: () => store.update({ kind: 'pledgeShares', id, owner }, { claimReply: null, claimReplyBy: null }) }; }
     const p = row(id); if (!p || !p.claim || p.claim.state !== 'awaiting') return { error: 'nothing' }; const step = ok ? confirmStep(p, now()) : rejectStep(p, now()), r = await write(id, { claim: step.claim, claimed: step.claimed || undefined }); if (r.error) return r; if (ok) { await more.release(id); emit('pledge.claimed', { pledgeId: id, date: T() }); } return { ok: true };
   }
   async function restart(id) {

@@ -15,7 +15,7 @@ const { NAME } = require('../config/brand');
 
 const SECRETS = ['RESEND_API_KEY', 'MAIL_FROM'];
 const URL_OK = /^https:\/\/[^\s<>"']{10,2000}$/;
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const { escHtml: esc } = require('../lib/html');
 const count = (n, one, many) => (n > 0 ? `${Math.floor(n)} ${n === 1 ? one : many}` : '');
 const TEMPLATES = {
   brief: ({ counts = {} }) => {

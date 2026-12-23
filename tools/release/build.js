@@ -114,6 +114,8 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
     ...outs.map((o) => o.file).filter((f) => f.endsWith('.js')), ...Object.values(assets).filter((f) => f.endsWith('.css'))])];
   const version = 'r' + crypto.createHash('sha1').update(shell.join('|') + ['features/grocery/family-helper.html', 'features/grocery/family-helper.js', 'features/grocery/family-share-sw.js', 'features/notes/share-sw.js'].map((f) => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('') + [...eager, ...Object.values(assets)].sort().join('|')).digest('hex').slice(0, 8);
   const snapJs = esbuild.transformSync(fs.readFileSync(path.join(ROOT, 'doors/snap.js'), 'utf8').replace(/'__SNAP_V__'/, JSON.stringify(version)), { minify: MIN }).code.trim();       // the snapshot reader, inlined in every page
+  put('assets/warm-intl.js', esbuild.transformSync(fs.readFileSync(path.join(ROOT, 'doors/warm-intl.js'), 'utf8'), { minify: MIN }).code);
+  shell.push('assets/warm-intl.js');
   const lookTag = (up) => `<link rel="stylesheet" href="${up(assets['look:precision'])}">`;
   const bootJs = esbuild.transformSync(fs.readFileSync(path.join(ROOT, 'doors/look-boot.js'), 'utf8'), { minify: MIN }).code.trim();       // saved theme and look, before the first paint
   // The common kit sheet and, right after it, the one extra sheet this person's saved theme or look needs (doors/door.js does the same later). Both are
@@ -135,7 +137,7 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
   for (const f of pages) {
     const dir = path.dirname(f); let h = fs.readFileSync(f, 'utf8');
     const up = (t) => path.relative(dir, path.join(ROOT, t)).split(path.sep).join('/') || '.';
-    h = h.replace(/<script src="[^"]*doors\/look-boot\.js"><\/script>/, () => `<script>${bootJs}</script>`);
+    h = h.replace(/<script src="[^"]*doors\/look-boot\.js"><\/script>/, () => `<script>${bootJs.replace(/(["'])warm-intl\.js\1/, JSON.stringify(up('assets/warm-intl.js')))}</script>`);
     h = h.replace(/<script src="[^"]*doors\/snap\.js"><\/script>/, () => `<script>${snapJs}</script>`);
     h = h.replace(/<link rel="stylesheet" href="([^"]+\.css)">/g, (all, href) => { if (/^https?:/.test(href)) return all; const k = rel(path.resolve(dir, href)); return assets[k] ? (k === 'design/kit/index.css' ? kitTag(up, `<link rel="stylesheet" href="${up(assets[k])}">`) + (assets['look:precision'] ? lookTag(up) : '') : `<link rel="stylesheet" href="${up(assets[k])}">` + (k === 'features/today/today.css' && rel(f) === 'app/index.html' && assets['today:board'] ? `<link rel="stylesheet" href="${up(assets['today:board'])}">` : '')) : all; });
     const todayLate = rel(f) === 'app/index.html' && todayOnly.size ? `;if(!/^#(?!today\\b)./.test(location.hash))document.write(${JSON.stringify([...todayOnly].filter((e) => !eager.has(e) && !hubSet.has(e)).map((e) => `<link rel="modulepreload" href="${up(e)}">`).join(''))})` : '';

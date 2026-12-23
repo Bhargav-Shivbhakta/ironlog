@@ -10,6 +10,24 @@ const sig = (p) => p.evaluate(() => location.hash + '|' + document.body.innerHTM
 const shown = (p) => p.evaluate(() => { const top = [...document.querySelectorAll('.sheet,.pop,.menu')].filter((e) => e.getBoundingClientRect().height > 0).pop(); const out = {}; (top || document).querySelectorAll('[data-act]').forEach((x) => { const r = x.getBoundingClientRect(); if (r.width > 0 && r.height > 0) out[x.dataset.act] = 1; }); return Object.keys(out); });
 const OPENER = /^s\.(b\.open|lpsel|lpday|lpopen|tk\.open|v|add\.open|add\.kind|day\.open|rt\.open)$/;
 
+const MORE = 's.menu|more', DAY = 's.day.open', TK = 's.tk.open';
+const FLOWS = {
+  phone: [
+    ['s.srch.open', 'fill:input[data-in="srch"]=Parity', 's.srch.go'],
+    [DAY, 's.lk.tick'], [DAY, TK, 's.tk.app'], [DAY, TK, 'fill:#tk-n=Parity task 2', 's.tk.save'], [DAY, TK, 's.tk.move'], [DAY, TK, 's.tk.del'],
+    [DAY, 's.t.focus', 'esc', 's.f.pause', 's.f.end'],
+    ['s.b.open~Parity event', 'fill:#ev-n=Parity event 2', 's.ev.save'], ['s.b.open~Parity event', 's.ev.del'],
+    ['s.b.open~Parity event', 'fill:#ev-s=@soon', 's.ev.save', 'esc', 's.bn.done'],
+    ['s.add.open', 's.add.kind|task', 'fill:#add-title=Parity free', 's.add.block|', 's.add.est|10', 's.add.go', MORE, 's.ft.open', 's.ft.fit'],
+    [MORE, 's.rt.open', 's.rt.edit', 'fill:#rt-n=Parity block', 's.rt.cancel', 's.rt.keep', 's.rt.cancel', 's.rt.discard'],
+    [MORE, 's.rt.open', 's.rt.copyday', 's.rt.cp', 's.rt.cpgo'],
+    [MORE, 's.cat.open', 's.ce.open', 's.ce.edit'],
+    [MORE, 's.rt.open', 's.rt.edit', 'fill:#rt-n=Parity block', 's.rt.save'], [MORE, 's.rt.open', 's.rt.edit', 's.rt.del'], [MORE, 's.rt.open', 's.rt.edit', 's.rt.cats'],
+  ],
+  laptop: [
+    ['s.lpsel~Parity event', 's.lpclose'], ['s.lpsel', 's.b.focus', 's.f.pause', 's.f.end'], ['s.lpsel', 's.lk.tick'], ['s.lpsel~Tidy up', 's.lk.tick'], [TK], ['s.lpmore', 's.rem.open', 's.rem.phone'],
+  ],
+};
 async function run(width) {
   const phone = width < 700, col = phone ? 'phone' : 'laptop';
   const wanted = new Set(rows.flatMap((r) => names(r[col])));
@@ -31,7 +49,6 @@ async function run(width) {
   const result = {}, seen = new Set(), queue = [];
   const starts = phone ? [''] : ['#schedule-today', '#schedule-week', '#schedule-routine', '#schedule-insights'];
   // the second walk starts with an event, a task and a chore made through the add sheet: the edit, move, focus and tick controls need something to work on
-  let seeded = false;
   const seed = async () => {
     for (const kind of ['event', 'task', 'chore']) {
       await act('s.add.open'); await act('s.add.kind|' + kind);
@@ -41,7 +58,7 @@ async function run(width) {
       if (await p.locator('.sheet').count()) throw new Error('adding a ' + kind + ' did not close the sheet: ' + (await p.locator('.sheet .note').allInnerTexts()).join(' '));
     }
   };
-  const replay = async (start, way) => { await fresh(); if (seeded) await seed(); if (start) { await p.evaluate((h) => { location.hash = h; }, start); await p.waitForTimeout(700); } for (const n of way) if (!(await act(n))) return false; return true; };
+  const replay = async (start, way) => { await fresh(); if (start) { await p.evaluate((h) => { location.hash = h; }, start); await p.waitForTimeout(700); } for (const n of way) if (!(await act(n))) return false; return true; };
   const ways = new Map();      // opener name -> how many different values were queued
   const offer = (start, way, full) => {
     const name = full.split('|')[0]; if (!/^(s\.|person\.|sheet\.)/.test(name)) return;
@@ -62,8 +79,28 @@ async function run(width) {
   }
   queue.length = 0; };
   await walk(6);
-  seeded = true; seen.clear(); ways.clear();
-  try { for (const st of starts) { await replay(st, []); for (const full of await shown(p)) offer(st, [], full); } await walk(7); } catch (e) { errs.push('made items: ' + e.message.split('\n')[0]); }
+  // then the longer ways, written out: they start with an event, a task and a chore made through the add sheet
+  const soon = () => p.evaluate(() => { const d = new Date(Date.now() + 8 * 60e3); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); });
+  for (const flow of FLOWS[phone ? 'phone' : 'laptop']) {
+    let at = '';
+    try {
+      await fresh(); await seed(); await p.waitForTimeout(6000);      // the toast of the last add covers a sheet's foot until it goes
+      for (const step of flow) {
+        at = step;
+        if (step === 'esc') { await p.keyboard.press('Escape'); await p.waitForTimeout(700); continue; }
+        if (step.startsWith('fill:')) { const k = step.lastIndexOf('='), v = step.slice(k + 1); await p.locator(step.slice(5, k)).filter({ visible: true }).first().fill(v === '@soon' ? await soon() : v, { timeout: 3000 }); await p.waitForTimeout(600); continue; }
+        const [name, text] = step.split('~'), before = await sig(p);
+        if (text) { const t = p.locator(`[data-act^="${name}|"]`).filter({ visible: true, hasText: text }).first(); await t.click({ timeout: 4000 }); await p.waitForTimeout(900); }
+        else if (!(await act(name))) { if (result[name] !== 'ok') result[name] = 'not on screen after ' + flow.join(' > '); break; }
+        const n = name.split('|')[0]; if ((await sig(p)) !== before) result[n] = 'ok'; else if (result[n] !== 'ok') result[n] = 'no visible change';
+      }
+    } catch (e) { console.log('  info: flow stopped at ' + at + ' (' + flow.join(' > ') + '): ' + e.message.split('\n')[0].slice(0, 120)); }
+  }
+  // the reminder banner needs a delivered notification: the dev page makes one (?banner=1)
+  if (wanted.has('s.bn.done')) {
+    try { await p.goto(home.replace(/app\/schedule\/.*$/, 'features/schedule/dev.html?widgets=schedule:L&day=2026-12-15&time=12:20&banner=1')); await p.waitForTimeout(2500); const before = await sig(p); await p.locator('[data-act^="s.bn.done"]').first().click({ timeout: 4000 }); await p.waitForTimeout(900); result['s.bn.done'] = (await sig(p)) !== before ? 'ok' : 'no visible change'; }
+    catch (e) { console.log('  info: banner: ' + e.message.split('\n')[0]); }
+  }
   await b.close();
   console.log(`\n== ${width}: ${Object.values(result).filter((v) => v === 'ok').length} actions clicked with a response; ${wanted.size} named in the table`);
   const bad = [...wanted].filter((n) => result[n] !== 'ok').map((n) => `${n} (${result[n] || 'never shown'}) rows ${rows.filter((r) => names(r[col]).includes(n)).map((r) => r.id).join(' ')}`);

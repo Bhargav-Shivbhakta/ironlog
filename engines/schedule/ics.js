@@ -1,8 +1,8 @@
 // Export a day, a week or everything as an .ics file (S-29) and the whole plan as JSON (S-30). Times stay "floating" (the wall clock where you are) unless an item has a zone.
+import { escIcs as esc } from '../../core/text/escape.js';
 import { toMin, isoOf } from './clock.js';
 import { addDays } from '../time/civil.js';
 import { BRAND } from '../../core/brand.js';
-const esc = (s) => String(s == null ? '' : s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
 const fold = (l) => { const out = []; let s = l; while (s.length > 74) { out.push(s.slice(0, 74)); s = ' ' + s.slice(74); } out.push(s); return out.join('\r\n'); };
 const stamp = (date, m) => date.replace(/-/g, '') + 'T' + String(Math.floor(m / 60) % 24).padStart(2, '0') + String(m % 60).padStart(2, '0') + '00';
 const RR = { daily: 'DAILY', weekly: 'WEEKLY', monthly: 'MONTHLY', yearly: 'YEARLY' };

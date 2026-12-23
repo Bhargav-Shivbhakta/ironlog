@@ -64,7 +64,7 @@ async function run(ctx, req) {
 }
 
 // ---- the public page ----
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const { escHtml: esc } = require('../lib/html');
 const nice = (s) => new Date(s.date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }) + ', ' + s.time;
 const HEADERS = { 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff', 'x-robots-tag': 'noindex', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" };
 const doc = (title, body) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>body{font:18px/1.5 system-ui,sans-serif;max-width:30rem;margin:0 auto;padding:1.5rem;color:#16161a;background:#fff}h1{font-size:1.5rem}label{display:flex;gap:.6rem;align-items:center;min-height:48px}input[type=text],input[type=email]{width:100%;font:inherit;padding:.6rem;border:1px solid #777;border-radius:8px;box-sizing:border-box}input[type=radio],input[type=checkbox]{width:22px;height:22px}button{font:inherit;font-weight:700;min-height:48px;width:100%;margin-top:1rem;border:0;border-radius:10px;background:#3f35c4;color:#fff}@media(prefers-color-scheme:dark){body{background:#121214;color:#f2f2f5}}</style><h1>${esc(title)}</h1>${body}</html>`;

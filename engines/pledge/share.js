@@ -10,7 +10,7 @@ export function view(p, T, { level = 'view', titles = false } = {}) {
   return { id: p.id, title: open ? p.title : 'A pledge', status: c.status, streak: c.streak, daysLeft: c.daysLeft, missed: c.missed, allowed: c.allowed, prize: open ? (p.prize && p.prize.name) || '' : '', tickedToday: !!(p.log && p.log[T]), dueToday: dueToday(p, T), claim: p.claim ? p.claim.state : null, level };
 }
 // The ONE record a partner may read (kind `pledgeShares`, id = the pledge id). Built here from what the owner chose; the pledge itself stays owner-only.
-// It never holds notes, numbers, source data, the why, the photo or the link. `reply` and `claimReply` are written by the partner, never by this function.
+// It never holds notes, numbers, source data, the why, the photo or the link. `reply` and `claimReply` (each with its writer, `replyBy` / `claimReplyBy`) are written by the partner, never by this function.
 export function shareRecord(p, T, { titles = false } = {}) {
   const v = view(p, T, { titles }), s = p && p.supporter;
   if (!v || !(s || p.squad)) return { active: false, title: '', prize: '', status: 'stopped', streak: 0, daysLeft: 0, missed: 0, allowed: 0, tickedToday: false, dueToday: false, claim: null, supporter: null, squad: false, day: T };

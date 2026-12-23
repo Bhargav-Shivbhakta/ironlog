@@ -16,7 +16,7 @@ export function shimsFor(h) {
       pantry: { names: call('grocery', 'pantryNames') },
     }),
     // Schedule: the apps whose items sit under a block, and the training pattern
-    schedule: () => ({ tz: Intl.DateTimeFormat().resolvedOptions().timeZone, calendar: () => h.engine('calendar'), ...(h.notify ? { notify: scheduleNotify(h) } : {}), apps: {
+    schedule: () => ({ clock: clockPort(h), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, calendar: () => h.engine('calendar'), ...(h.notify ? { notify: scheduleNotify(h) } : {}), apps: {
       tasks: { forBlock: call('todo', 'forBlock'), tick: call('todo', 'tick'), timed: call('todo', 'timed'), unplaced: call('todo', 'unplaced'), get: call('todo', 'get'), edit: call('todo', 'edit'), remove: call('todo', 'remove'),
         add: async ({ title, date, blockId, minutes }) => { const b = blockId && (await (await A('schedule')).blocks(date)).find((x) => x.id === blockId); return (await (await A('todo')).add({ title, due: date, est: minutes || 0, blockRefs: blockId ? [{ label: b ? b.label : '', blockId }] : [] })).id; } },
       chores: { forBlock: call('chores', 'forBlock'), tick: call('chores', 'tick'), add: async (v) => (await (await A('chores')).add(v)).id, remove: call('chores', 'remove') },
@@ -60,4 +60,11 @@ function calendarAlerts(h) {
     async schedule(list) { if (!list.length) return { ok: true }; const { delivery, Z } = await channel(); for (const r of list) await delivery.schedule({ id: idOf(r.id), fireAt: Z.zonedToEpoch(r.date, r.time, r.tz || h.tz), title: r.title, body: r.body, urgent: false, bundle: false, items: [], actions: [], link: '#calendar', tag: idOf(r.id) }); return { ok: true }; },
     async cancel(ids) { if (!ids.length) return { ok: true }; const { delivery } = await channel(); for (const id of ids) await delivery.cancel(idOf(id)); return { ok: true }; },
   };
+}
+
+// Schedule's focus pill and Focus buttons: the Clock owns the session, and its engine is loaded the first time it is asked for
+function clockPort(h) {
+  let C = null, p = null; const load = () => p || (p = h.engine('clock').then((e) => (C = e), (err) => { p = null; throw err; }));
+  const run = (name) => async (...a) => (await load())[name](...a);
+  return { focus: () => { if (C) return C.focus(); load().catch(() => {}); return null; }, startFocus: run('startFocus'), pauseFocus: run('pauseFocus'), resumeFocus: run('resumeFocus'), endFocus: run('endFocus') };
 }

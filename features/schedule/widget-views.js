@@ -34,7 +34,7 @@ export function row(m, x, o = {}) {
   const s = x.state, ev = isEv(x), when = x.startHM;
   const lead = ev ? `<span class="mk" aria-hidden="true">${ic(x.type === 'travel' ? 'footprints' : x.type === 'source' ? 'link' : 'calendar-days')}</span>` : tk('b.tick|' + ref(x), x.done, (x.done ? 'Untick ' : 'Tick ') + x.title);
   const lk = o.link && ((urlOf(x) && s !== 'past') || (s === 'now' && x.link && x.link.app !== 'url'));
-  return `<div class="wl ${({ done: 'done', now: 'now', missed: 'missed', past: 'past' })[s] || ''}${ev ? ' ev' : ''}${o.fit ? ' fitrow' : ''}${o.lead ? ' fitlead' : ''}">${lead}<button type="button" class="rowbtn" data-act="s.b.open|${ref(x)}" ><span class="t"><span class="tt">${esc(x.title)}</span>${o.bare ? '' : sub(m, x)}</span><span class="v">${when}</span><span class="sr-only">${ev ? ', event. ' : '. '}Open</span></button>` +
+  return `<div class="wl ${({ done: 'done', now: 'now', missed: 'missed', past: 'past' })[s] || ''}${ev ? ' ev' : ''}${o.fit ? ' fitrow' : ''}${o.lead ? ' fitlead' : ''}${o.keep ? ' keep' : ''}">${lead}<button type="button" class="rowbtn" data-act="s.b.open|${ref(x)}" ><span class="t"><span class="tt">${esc(x.title)}</span>${o.bare ? '' : sub(m, x)}</span><span class="v">${when}</span><span class="sr-only">${ev ? ', event. ' : '. '}Open</span></button>` +
     (lk ? `<button type="button" class="icon-btn lk" data-act="s.b.link|${ref(x)}" aria-label="Open ${esc(linkName(x))}">${ic(urlOf(x) ? 'video' : 'external-link')}</button>` : o.link ? '<span class="lk-sp" aria-hidden="true"></span>' : '') + '</div>';
 }
 export const focusPill = (m) => { const f = m.focus && m.focus(); if (!f) return ''; return `<div class="fpill" role="group" aria-label="Focus session">${ic('timer', 'icon--s')}<span class="ft"><b data-focus-left>${f.left}</b><small>${esc(f.label)}</small></span>${ibtn('f.pause', f.paused ? 'play' : 'pause', f.paused ? 'Resume focus' : 'Pause focus')}${ibtn('f.end', 'x', 'End focus')}</div>`; };
@@ -62,7 +62,7 @@ export function cardsHTML(m, size) {
   if (size === 'S' || size === 'M') return '';
   const b = m.b, bn = bannerHTML(m); if (bn) return bn;                      // one compact card at a time: a reminder, else missed blocks, else a review
   const rp = b.replan && b.replan.card;
-  if (rp && b.replan.moves.length) return `<div class="scard scard--one" role="group" aria-label="Missed blocks"><span class="t"><b>${esc(rp.title)}</b></span><span class="sc-b">${btn('rp.open', 'See', 'btn--secondary')}</span></div>`;
+  if (rp && b.replan.moves.length) return `<div class="scard scard--one scard--missed" role="group" aria-label="Missed blocks"><span class="t"><b>${esc(rp.title)}</b></span><span class="sc-b">${btn('rp.open', 'Review', 'btn--plain')}</span></div>`;
   const c = b.cards[0]; if (!c) return '';
   return `<div class="scard scard--one" role="group" aria-label="${esc(c.title)}"><span class="t"><button type="button" class="scard-t" data-act="s.rv.open|${esc(c.kind)}"><b>${esc(reviewLine(c.text))}</b></button></span><span class="sc-b">${c.yes ? btn('rv.yes|' + c.kind, esc(c.yes), 'btn--primary') : btn('rv.open|' + c.kind, c.no ? esc(c.no) : 'Open', 'btn--secondary')}</span></div>`;
 }
@@ -81,14 +81,18 @@ export function dayList(m, d, n, o) {
   let its = m.items(d).filter((x) => x.cat !== 'sleep' || x.type !== 'block');
   if (!its.length) return `<p class="empty-s">${(m.b.settings.hidden || []).length ? 'Nothing to show: some categories are hidden.' : 'Nothing planned.'}</p>`;
   let look = false;
-  if (n) { const f = its.findIndex((x) => x.end > m.b.now); let i = d === 0 ? Math.max(0, f - 1) : 0; if (i < 0) i = Math.max(0, its.length - n); look = d === 0 && f > 0; its = its.slice(i, i + n); }
-  return its.map((x, k) => row(m, x, { link: o && o.link, fit: (n && k >= 1) || (look && k === 0) || (o && o.fitAll), lead: look && k === 0 })).join('');
+  if (n) { const f = its.findIndex((x) => x.end > m.b.now), back = o && o.noLook ? 0 : 1; let i = d === 0 ? Math.max(0, f - back) : 0; if (f < 0 && d === 0) i = Math.max(0, its.length - n); look = d === 0 && f > 0 && !!back; its = its.slice(i, i + n); }
+  // what must stay on the card however little room there is: the block that is on now and the next two
+  let next = 0; const keep = d === 0 && n ? new Set(its.filter((x) => x.state === 'now' || (x.start > m.b.now && !x.done && next++ < 2))) : new Set();
+  return its.map((x, k) => row(m, x, { link: o && o.link, fit: (n && k >= 1) || (look && k === 0) || (o && o.fitAll), lead: look && k === 0, keep: keep.has(x) })).join('');
 }
 export function wL(m) {
   const v = m.ui.view, body = `<div class="vrow">${viewSeg(m)}</div>${dayHead(m)}${focusPill(m)}`;
   if (v === 'week') return body + weekTiles(m);
   const k = m.counts(v), sub2 = v === 0 ? sumLine(m) : `<p class="wsub lsub">${m.b.days[v].progress.total} blocks · ${k.tasks} tasks · ${k.chores} chores</p>`;
-  return cardsHTML(m, 'L') + body + (v === 0 ? meterLine(m, 0) : '') + dayList(m, v, 8, { link: 1 }) + sub2;
+  // with missed blocks waiting, the card stands for them: the list starts at what is on now or next
+  const cards = cardsHTML(m, 'L'), missed = v === 0 && cards.includes('scard--missed');
+  return cards + body + (v === 0 ? meterLine(m, 0) : '') + dayList(m, v, 8, { link: 1, noLook: missed }) + sub2;
 }
 export function wW(m) {
   const cats = m.b.days[0].cats.filter((c) => !['sleep', 'free', 'other'].includes(c.key)).slice(0, 8), hid = m.hidden();

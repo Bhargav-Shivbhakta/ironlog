@@ -2,6 +2,10 @@
    page before the first paint (no flash) and keeps the browser's install offer for Settings > Install app. The keys are
    written by features/today/settings-prefs.js. */
 (function () {
+  try {      // warm-intl.js: started with the page, so its answer is in before the app's modules are
+    var at = new URL('warm-intl.js', (document.currentScript && document.currentScript.src) || location.href);
+    window.__warm = new Promise(function (ok) { var w = new Worker(at); w.onmessage = w.onerror = function () { w.terminate(); ok(); }; });
+  } catch (e) {}
   try {
     var de = document.documentElement, get = function (k) { return localStorage.getItem('hub.' + k); };
     var t = get('theme'), l = get('look');

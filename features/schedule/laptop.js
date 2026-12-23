@@ -61,10 +61,12 @@ export async function schedulePage(ctx) {
     const meta = m.catMeta(x.cat), day = DAY_LONG[weekday(d.date)], travel = d.items.find((q) => q.type === 'travel' && q.forId === x.id);
     const days = WEEK_ORDER.filter((k) => ((routine[k] || {}).blocks || []).some((q) => q.activity === x.title)).map((k) => k.slice(0, 3));
     const linked = m.linkedList(x.date, x.id);
-    const dl = [['Category', meta.label], ...(x.link ? [['Links to', LINK_LABEL[x.link.app] || x.link.label || x.link.url || '']] : []), ...(days.length && x.type === 'block' ? [['Repeats', days.join(', ')]] : []), ...(travel ? [['Travel', `${travel.minutes} min, leave at ${travel.startHM}`]] : []), ...linked.map(([app, l]) => [LINK_LABEL[app] || app, l.map((q) => q.title || q.name).join(', ')])];
+    const dl = [['Category', meta.label], ...(x.link ? [['Links to', LINK_LABEL[x.link.app] || x.link.label || x.link.url || '']] : []), ...(days.length && x.type === 'block' ? [['Repeats', days.join(', ')]] : []), ...(travel ? [['Travel', `${travel.minutes} min, leave at ${travel.startHM}`]] : [])];
+    // what sits under the block is ticked right here, as on the phone
+    const under = linked.map(([app, l]) => `<div><div class="blkh"><h2 class="hh">${esc(LINK_LABEL[app] || app)}</h2></div>${l.map((q) => { const t = q.title || q.name; return `<div class="rw t">${tick(`s.lk.tick|${app}~${q.id}~${q.done ? 0 : 1}`, q.done, (q.done ? 'Untick ' : 'Tick ') + t)}<div class="tx"><b>${esc(t)}</b></div></div>`; }).join('')}</div>`).join('');
     const block = x.type === 'block';
     return `<aside class="insp" aria-label="${esc(x.title)}"><div class="top"><span class="ci" style="${catStyle(m, x)};background:color-mix(in srgb,var(--c) 18%,var(--color-surface))">${ic(x.link && x.link.app === 'training' ? 'dumbbell' : x.link && x.link.app === 'diet' ? 'utensils' : 'calendar-clock')}</span><div class="tx"><h2>${esc(x.title)}</h2><span class="sub">${d.date === today ? 'Today' : esc(longDate(d.date))}, ${x.startHM} to ${x.endHM}, ${dur(x.end - x.start)}</span></div>${ib('s.lpclose', 'x', 'Close')}</div>${'' /* token-ok: tint mixed from token colours */}
-      <dl class="dl">${dl.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+      <dl class="dl">${dl.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>${under}
       <div class="acts">${block ? b('s.b.tick|' + ref(x), x.done ? 'Mark not done' : 'Mark block done', 'pri', 'check') + b('s.b.focus|' + ref(x), 'Focus', '', 'target') : ''}${x.link ? b('s.b.link|' + ref(x), 'Open ' + (LINK_LABEL[x.link.app] || 'link'), '', 'external-link') : ''}</div>
       <div class="acts">${block ? b('s.b.skip|' + ref(x), 'Skip today') : ''}${b('s.b.open|' + ref(x), 'Move and more', '', 'clock')}</div>
       <div class="foot">${block ? b(`s.lpedit|${day}|${x.id}`, 'Edit block', '', 'pencil') : b('s.b.open|' + ref(x), 'Edit', '', 'pencil')}</div></aside>`;

@@ -21,11 +21,11 @@ const SETTINGS = { grocery: 'grocery', chores: 'chores', budget: 'transactions',
 test('every personal app: view = the partner reads and cannot add, change or delete; edit = can', async () => {
   const { APP_KINDS, HOUSEHOLD_APPS } = await import('../../data/sharing-choice.js');
   for (const [app, kinds] of Object.entries(APP_KINDS).filter(([a]) => !HOUSEHOLD_APPS[a])) for (const kind of kinds) {
-    const path = `users/A/${kind}/lv1`, patch = kind === 'pledgeShares' ? { reply: 'yes' } : { note: 'x' };
-    await admin((db) => db.doc(path).set({ owner: 'A', ...by('A') }));
+    const path = `users/A/${kind}/lv1`, pledge = kind === 'pledgeShares', patch = pledge ? { reply: 'yes', replyBy: 'B' } : { note: 'x' };
+    await admin((db) => db.doc(path).set({ owner: 'A', ...(pledge ? { active: true, supporter: { uid: 'B' } } : {}), ...by('A') }));
     await level('A', [kind], 'view');
     await assertSucceeds(as('B').doc(path).get());
-    await assertFails(partnerWrite('B', 'A', kind, 'lv1', 'update', patch));
+    if (!pledge) await assertFails(partnerWrite('B', 'A', kind, 'lv1', 'update', patch));      // the named supporter answers at view (security.test.js)
     await assertFails(partnerWrite('B', 'A', kind, 'lv1', 'softDelete', { deleted: true }));
     await assertFails(partnerWrite('B', 'A', kind, 'lv2', 'create', {}));
     await assertFails(as('B').doc(path).delete());

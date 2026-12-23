@@ -32,9 +32,11 @@ export function createExtra(c) {
     await cfgReady(); const rs = await store.query('pledgeShares', []).catch(() => []); pub.known = new Set(rs.filter((r) => r.active).map((r) => r.id));
     for (const r of rs) {
       const p = row(r.id); if (!p || !r.active) continue; let did = false;
-      if (r.reply && p.supporter && p.supporter.state === 'invited') { await write(r.id, { supporter: r.reply === 'yes' ? SH.accept(p.supporter, now()) : undefined }); did = true; }
-      if (r.claimReply && p.claim && p.claim.state === 'awaiting' && p.supporter && p.supporter.role === 'referee' && p.supporter.state === 'agreed') { const st = r.claimReply === 'ok' ? SH.confirmStep(p, now()) : SH.rejectStep(p, now()); await write(r.id, { claim: st.claim, claimed: st.claimed || undefined }); if (r.claimReply === 'ok') { await release(r.id); emit('pledge.claimed', { pledgeId: r.id, date: T() }); } did = true; }
-      if (did || r.reply || r.claimReply) { try { await store.create('pledgeShares', { reply: null, claimReply: null }, { id: r.id }); } catch { /* next load */ } pub.last.delete(r.id); }
+      // only what the person the pledge names wrote counts; anything else is just cleared
+      const named = (by) => !!p.supporter && by === p.supporter.uid;
+      if (r.reply && named(r.replyBy) && p.supporter.state === 'invited') { await write(r.id, { supporter: r.reply === 'yes' ? SH.accept(p.supporter, now()) : undefined }); did = true; }
+      if (r.claimReply && named(r.claimReplyBy) && p.claim && p.claim.state === 'awaiting' && p.supporter && p.supporter.role === 'referee' && p.supporter.state === 'agreed') { const st = r.claimReply === 'ok' ? SH.confirmStep(p, now()) : SH.rejectStep(p, now()); await write(r.id, { claim: st.claim, claimed: st.claimed || undefined }); if (r.claimReply === 'ok') { await release(r.id); emit('pledge.claimed', { pledgeId: r.id, date: T() }); } did = true; }
+      if (did || r.reply || r.claimReply) { try { await store.create('pledgeShares', { reply: null, replyBy: null, claimReply: null, claimReplyBy: null }, { id: r.id }); } catch { /* next load */ } pub.last.delete(r.id); }
     }
     await publishAll();
   }
@@ -75,12 +77,13 @@ export function createExtra(c) {
   async function nudge(id) { const p = row(id); if (!p || !p.supporter) return { error: 'nothing' }; await send(p.supporter.uid, { type: 'pledge.nudge', pledgeId: id, misses: 2 }); return { ok: true }; }
   // pledges where the person is the supporter: only the redacted record the owner chose to share
   const theirs = async (uid) => (await store.query('pledgeShares', [], { owner: uid, source: 'server' }).catch(() => store.query('pledgeShares', [], { owner: uid })).catch(() => [])).filter((r) => r.active && r.supporter && r.supporter.uid === me());
-  async function supporting() { const out = []; for (const m of others()) for (const r of await theirs(m.uid)) if (r.supporter.state === 'agreed' || (r.reply === 'yes')) out.push({ owner: m, view: { id: r.id, title: r.title, status: r.status, streak: r.streak, daysLeft: r.daysLeft, missed: r.missed, allowed: r.allowed, prize: r.prize, tickedToday: r.day === T() && !!r.tickedToday, dueToday: !!r.dueToday, claim: r.claim, level: r.supporter.role, cheers: r.supporter.cheer !== false, reply: r.claimReply || null, since: r.supporter.since || null, day: r.day } }); return out; }
+  const signed = (answer, by) => (by === me() ? answer || null : null);   // an answer counts only when I wrote it
+  async function supporting() { const out = []; for (const m of others()) for (const r of await theirs(m.uid)) if (r.supporter.state === 'agreed' || (signed(r.reply, r.replyBy) === 'yes')) out.push({ owner: m, view: { id: r.id, title: r.title, status: r.status, streak: r.streak, daysLeft: r.daysLeft, missed: r.missed, allowed: r.allowed, prize: r.prize, tickedToday: r.day === T() && !!r.tickedToday, dueToday: !!r.dueToday, claim: r.claim, level: r.supporter.role, cheers: r.supporter.cheer !== false, reply: signed(r.claimReply, r.claimReplyBy), since: r.supporter.since || null, day: r.day } }); return out; }
   // invitations to me (someone asked me to cheer them on or give the OK) and my answer; either side can stop at any time
-  async function invites() { const out = []; for (const m of others()) for (const r of await theirs(m.uid)) if (r.supporter.state !== 'agreed' && !r.reply) out.push({ id: r.id, owner: m, role: r.supporter.role, title: r.title }); return out; }
+  async function invites() { const out = []; for (const m of others()) for (const r of await theirs(m.uid)) if (r.supporter.state !== 'agreed' && !signed(r.reply, r.replyBy)) out.push({ id: r.id, owner: m, role: r.supporter.role, title: r.title }); return out; }
   async function answer(id, owner, yes) {
     const r = (await store.get({ kind: 'pledgeShares', id, owner }).catch(() => null)); if (!r || !r.active || !r.supporter || r.supporter.uid !== me()) return { error: 'nothing' };
-    await store.update({ kind: 'pledgeShares', id, owner }, { reply: yes ? 'yes' : 'no' }); return { undo: () => store.update({ kind: 'pledgeShares', id, owner }, { reply: null }) };
+    await store.update({ kind: 'pledgeShares', id, owner }, { reply: yes ? 'yes' : 'no', replyBy: me() }); return { undo: () => store.update({ kind: 'pledgeShares', id, owner }, { reply: null, replyBy: null }) };
   }
   async function squad() { const members = [{ uid: me(), name: 'You' }, ...others()]; await cfgReady(); const by = { [me()]: list().map((p) => SH.shareRecord(view(p), T(), { titles: !!cfg.shareTitles })) }; for (const m of others()) by[m.uid] = (await store.query('pledgeShares', [], { owner: m.uid, source: 'server' }).catch(() => store.query('pledgeShares', [], { owner: m.uid })).catch(() => [])); return SH.squadRow(members, by, T()); }
   // ---- numbers and words ----
