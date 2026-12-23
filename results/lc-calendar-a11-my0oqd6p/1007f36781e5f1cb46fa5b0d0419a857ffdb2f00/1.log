@@ -1,0 +1,16 @@
+$ node tools/test/launch/a11-offline.js calendar
+build: To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json. | (Use `node --trace-warnings ...` to show where the warning was created)
+PASS calendar: the release build has app/index.html
+PASS the service worker controls the page after one visit (calendar, 390)
+PASS the door draws offline (calendar, 390)
+PASS calendar's own controls found to tap offline: cal.wk|-1, cal.wk|1, cal.menu|more|L, cal.view|L|list (calendar, 390)
+PASS every file came from the device offline, after taps on cal.wk|-1, cal.wk|1, cal.menu|more|L, cal.view|L|list (calendar, 390)
+PASS no JS errors offline (calendar, 390)
+PASS the service worker controls the page after one visit (calendar, 1440)
+PASS the door draws offline (calendar, 1440)
+PASS calendar's own controls found to tap offline: cal.mo|-1, cal.mo|1, cal.today, cal.who|both (calendar, 1440)
+PASS every file came from the device offline, after taps on cal.mo|-1, cal.mo|1, cal.today, cal.who|both (calendar, 1440)
+PASS no JS errors offline (calendar, 1440)
+ALL PASS
+
+
