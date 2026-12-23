@@ -1,0 +1,10 @@
+$ node tools/test/time-format.js
+PASS hours=auto 390: 5 times, want 12-hour like "7:05 AM" | {"today":5}
+PASS hours=auto 1440: 13 times, want 12-hour like "7:05 AM" | {"diet":2,"schedule":4,"water":1,"calendar":2,"chores":1,"clock":1,"today":2}
+PASS hours=12 390: 5 times, want 12-hour like "7:05 AM" | {"today":5}
+PASS hours=12 1440: 13 times, want 12-hour like "7:05 AM" | {"diet":2,"schedule":4,"water":1,"calendar":2,"chores":1,"clock":1,"today":2}
+PASS hours=24 390: 5 times, want 24-hour like "07:05" | {"today":5}
+PASS hours=24 1440: 13 times, want 24-hour like "07:05" | {"diet":2,"schedule":4,"water":1,"calendar":2,"chores":1,"clock":1,"today":2}
+ALL PASS
+
+
