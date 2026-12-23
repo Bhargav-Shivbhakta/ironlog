@@ -1,0 +1,14 @@
+$ node tools/test/time-format.js --page 'app/chores/index.html'
+PASS app/chores/index.html hours=auto 390: 4 times, want 12-hour like "7:05 AM" | {"chores":4}
+PASS app/chores/index.html hours=auto 1440: 4 times, want 12-hour like "7:05 AM" | {"?":2,"lp-tx":2}
+PASS app/chores/index.html hours=12 390: 4 times, want 12-hour like "7:05 AM" | {"chores":4}
+PASS app/chores/index.html hours=12 1440: 4 times, want 12-hour like "7:05 AM" | {"?":2,"lp-tx":2}
+FAIL app/chores/index.html hours=24 390: 4 times, want 24-hour like "07:05" | {"chores":4}
+  stray 12-hour "6:00 PM" in chores: Utility · 20 min · Past 6:00 PM
+  stray 12-hour "6:00 PM" in chores: Past 6:00 PM
+  stray 12-hour "8:00 PM" in chores: Hall · 5 min · Past 8:00 PM
+  stray 12-hour "8:00 PM" in chores: Past 8:00 PM
+PASS app/chores/index.html hours=24 1440: 4 times, want 24-hour like "07:05" | {"?":2,"lp-tx":2}
+4 FAILED
+
+

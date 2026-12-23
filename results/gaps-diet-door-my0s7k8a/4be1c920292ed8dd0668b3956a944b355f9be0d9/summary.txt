@@ -1,0 +1,6 @@
+request: gaps-diet-door-my0s7k8a by builder
+PASS 13s #1 V=1 node tools/test/training-taps.js tools/test/jobs/diet-door.json --page "app/diet/index.html" --widths 390
+FAIL 31s #2 node tools/test/time-format.js --page 'app/chores/index.html'
+    FAIL app/chores/index.html hours=24 390: 4 times, want 24-hour like "07:05" | {"chores":4}
+FAIL 38s #3 node tools/test/time-format.js --page 'app/index.html'
+    FAIL hours=24 1440: 9 times, want 24-hour like "07:05" | {"diet":2,"schedule":3,"water":1,"chores":2,"clock":1}
