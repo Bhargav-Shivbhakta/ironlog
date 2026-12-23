@@ -1,0 +1,11 @@
+$ npm ci --prefix tools/release >/dev/null; export NODE_PATH=$(npm root -g); node tools/release/build.js --out /tmp/d --no-budget >/dev/null 2>&1; node tools/perf/_b_warm.js /tmp/d
+phone todo/index.html with first Intl ms med 1 max 1 | ready ms med 803 | long tasks total 0
+phone todo/index.html without first Intl ms med 44 max 46 | ready ms med 838 | long tasks total 0
+phone index.html with first Intl ms med 1 max 1 | ready ms med 650 | long tasks total 0
+phone index.html without first Intl ms med 45 max 49 | ready ms med 695 | long tasks total 0
+laptop todo/index.html with first Intl ms med 1 max 1 | ready ms med 802 | long tasks total 0
+laptop todo/index.html without first Intl ms med 46 max 48 | ready ms med 847 | long tasks total 0
+laptop index.html with first Intl ms med 1 max 2 | ready ms med 648 | long tasks total 0
+laptop index.html without first Intl ms med 45 max 48 | ready ms med 693 | long tasks total 0
+
+
