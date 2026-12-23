@@ -1,0 +1,16 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/skin-progress.json --page "features/skin/dev.html?widgets=skin:L" --widths 390
+FAIL precision 390 | daily  0 taps | Today 1 Accept one change from the grouped card | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Today 2 Not today, for all changes | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Today 3 Why? shows every reason | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Today 4 Photos row | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Today 5 Pattern row | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Progress 1 Tick a milestone (added first) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Progress 2 Add a milestone | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Progress 3 Month review: Save | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Progress 4 Move the programme start date | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Progress 5 Symptom trend: pick a measure | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Progress 6 Product: change size and amount left | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Progress 7 Undo an edited amount | locator.click: Timeout 3000ms exceeded.
+skin-progress.json: 12 job runs, 0 passed, 12 failed; 12 jobs (5 daily, max 1 taps; 7 weekly, max 3 taps)
+
+
