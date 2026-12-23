@@ -1,0 +1,3 @@
+request: settings-v2-s3e-my0qu8tw by builder
+PASS 64s #1 node tools/test/ui-check.js 'app/index.html#settings?p=app:calendar' --widths 390,1440 --larger --no-toast
+PASS 66s #2 THEME=dark node tools/test/ui-check.js 'app/index.html#settings?p=app:todo' --widths 390,1440 --larger --no-toast
