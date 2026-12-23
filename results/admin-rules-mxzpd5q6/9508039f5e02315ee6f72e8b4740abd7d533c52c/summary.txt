@@ -1,0 +1,3 @@
+request: admin-rules-mxzpd5q6 by builder
+TIMEOUT 540s #1 cd test/rules && npm ci --silent && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}' > firebase.ci.json && npx firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub 'node --test --test-concurrency=1 landing.test.js admin.test.js'
+PASS 2s #2 cd functions && npm test

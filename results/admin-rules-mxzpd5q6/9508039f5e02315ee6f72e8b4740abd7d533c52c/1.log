@@ -1,0 +1,112 @@
+$ cd test/rules && npm ci --silent && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}' > firebase.ci.json && npx firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub 'node --test --test-concurrency=1 landing.test.js admin.test.js'
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: firestore, storage
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Storage Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  storage:[22m[39m downloading cloud-storage-rules-runtime-v1.1.3.jar...
+[36m[1mi [22m[39m Running script: [1mnode --test --test-concurrency=1 landing.test.js admin.test.js[22m
+TAP version 13
+# Subtest: anyone may get the two public documents, signed in or not
+ok 1 - anyone may get the two public documents, signed in or not
+  ---
+  duration_ms: 2444.158217
+  type: 'test'
+  ...
+# [2026-12-23T05:41:28.200Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a42 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# [2026-12-23T05:41:28.211Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a43 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L594
+# [2026-12-23T05:41:28.216Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a44 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L594
+# [2026-12-23T05:41:28.224Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a45 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# [2026-12-23T05:41:28.232Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a46 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L594
+# [2026-12-23T05:41:28.238Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a47 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L594
+# [2026-12-23T05:41:28.246Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a48 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# [2026-12-23T05:41:28.297Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a4a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# [2026-12-23T05:41:28.307Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a4b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L594
+# [2026-12-23T05:41:28.313Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a4c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L594
+# [2026-12-23T05:41:28.320Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a4d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# [2026-12-23T05:41:28.326Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a4e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L594
+# [2026-12-23T05:41:28.332Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a4f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L594
+# [2026-12-23T05:41:28.338Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a50 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# [2026-12-23T05:41:28.371Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a52 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# [2026-12-23T05:41:28.377Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a53 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L594
+# [2026-12-23T05:41:28.383Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a54 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L594
+# [2026-12-23T05:41:28.392Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a55 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# [2026-12-23T05:41:28.398Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a56 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L594
+# [2026-12-23T05:41:28.404Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a57 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L594
+# [2026-12-23T05:41:28.410Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a58 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L594, false for 'update' @ L594
+# Subtest: nobody writes, deletes or lists them from a client, admin included; no other site document is readable
+ok 2 - nobody writes, deletes or lists them from a client, admin included; no other site document is readable
+  ---
+  duration_ms: 414.416182
+  type: 'test'
+  ...
+# [2026-12-23T05:41:28.562Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a5c error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.566Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a5d error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.583Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a5f error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.587Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a60 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.604Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a62 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.609Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a63 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.626Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a65 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.631Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a66 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.659Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a68 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.664Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a69 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.707Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a6b error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.714Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a6c error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.743Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a6e error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.749Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a6f error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.776Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a71 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.781Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a72 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.808Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a74 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.815Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a75 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-23T05:41:28.844Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a77 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# Subtest: history, admin log, config, ops and server records: no client access, admin included (the log is append-only by the server)
+ok 3 - history, admin log, config, ops and server records: no client access, admin included (the log is append-only by the server)
+  ---
+  duration_ms: 423.899677
+  type: 'test'
+  ...
+# [2026-12-23T05:41:29.407Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a8c error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:41:29.422Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a8d error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:41:30.198Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a8e error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:41:31.500Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a8f error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:41:32.988Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a90 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:41:37.022Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a91 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:41:44.256Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a92 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:41:52.063Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a93 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:41:59.693Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a94 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:42:09.843Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a95 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:42:42.560Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a96 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:43:11.309Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a97 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:44:19.498Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a98 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:45:19.085Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a99 error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:46:32.104Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a9a error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:47:22.586Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a9b error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+# [2026-12-23T05:48:45.073Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x74114a9c error. Code: 2 Message: 2 UNKNOWN: Application error processing RPC
+
+
+
+ERROR spawnSync bash ETIMEDOUT
