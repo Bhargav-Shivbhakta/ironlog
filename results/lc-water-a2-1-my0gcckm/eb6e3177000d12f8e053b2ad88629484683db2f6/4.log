@@ -1,0 +1,14 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/water-tall.json --page "features/water/dev.html?widgets=water:T" --widths 1440
+PASS precision 1440 | daily  1 tap  | Tall: log a drink with a named button
+PASS precision 1440 | daily  2 taps | Tall: log a custom amount (+, then Log)
+PASS precision 1440 | daily  1 tap  | Tall: mark the planned drink drunk (Drank it)
+PASS precision 1440 | daily  1 tap  | Tall: tick a planned drink in the list
+PASS precision 1440 | daily  1 tap  | Tall: untick a drunk drink
+PASS precision 1440 | weekly 2 taps | Tall: plan a drink (Plan a drink, Add to plan)
+PASS precision 1440 | daily  0 taps | Tall: see the household total (no tap)
+PASS precision 1440 | daily  1 tap  | Tall: move the next drink later
+PASS precision 1440 | weekly 1 tap  | Tall: auto-plan
+PASS precision 1440 | weekly 1 tap  | Tall: reminders (bell)
+water-tall.json: 10 job runs, 10 passed, 0 failed; 10 jobs (7 daily, max 2 taps; 3 weekly, max 2 taps)
+
+
