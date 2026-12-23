@@ -1,0 +1,7 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/todo-m.json --page "features/todo/dev.html?widgets=todo:M" --widths 390
+PASS precision 390 | daily  0 taps | M: see what is left today, with the first thing marked (no tap)
+PASS precision 390 | daily  1 tap  | M: tick a task (Done)
+PASS precision 390 | daily  2 taps | M: undo a tick from the toast
+todo-m.json: 3 job runs, 3 passed, 0 failed; 3 jobs (3 daily, max 2 taps; 0 weekly, max 0 taps)
+
+
