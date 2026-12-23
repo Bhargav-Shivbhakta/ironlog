@@ -30,7 +30,9 @@ const put = (to, data) => { fs.mkdirSync(path.dirname(path.join(OUT, to)), { rec
   // 1a. One shell chunk. esbuild puts two modules in one file only when the same entry points reach them; the shell was 38 files, and each was compressed
   //     alone (about 10 KB more on every door) and waited for its own request. Every other module also imports a virtual barrel of the shell, so all of the
   //     shell has the same reach and lands in one chunk. Importing what is already loaded runs nothing again. (tools/release/shell-chunk.js)
-  const shellChunk = await require('./shell-chunk.js')(esbuild, ROOT, ['doors/boot.js', 'features/app.js', 'features/shell.js', 'features/integration/lazy.js', 'features/integration/hub-core.js', 'doors/app-entry.js']);
+  // 1b. Each listed app's peek (its first paint) as one chunk too (shell-chunk.js `peeks`)
+  const PEEK_GROUPS = (arg('peek-groups', process.env.PEEK_GROUPS || 'training,diet')).split(',').filter(Boolean);
+  const shellChunk = await require('./shell-chunk.js')(esbuild, ROOT, ['doors/boot.js', 'features/app.js', 'features/shell.js', 'features/integration/lazy.js', 'features/integration/hub-core.js', 'doors/app-entry.js'], { peeks: PEEK_GROUPS });
   // 1. JavaScript: one entry, code splitting
   const js = await esbuild.build({ ...common, plugins: [shellChunk, ...common.plugins], entryPoints: { boot: 'doors/boot.js' }, format: 'esm', splitting: true, target: 'es2022', outdir: path.join(OUT, 'assets'), entryNames: '[name]-[hash]', chunkNames: 'chunk-[hash]' });
   const outs = Object.entries(js.metafile.outputs).map(([f, m]) => ({ file: rel(path.resolve(ROOT, f)).replace(/^.*?(?=assets\/)/, ''), m }));

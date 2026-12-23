@@ -46,9 +46,11 @@
 .dr .dr-track{stroke:var(--color-ink-2);stroke-width:2;opacity:.45}
 .dr-seg{stroke:var(--color-graphic);cursor:pointer;outline:none}
 .dr .dr-hit{pointer-events:stroke}
-.dr-seg.plan,.dr-seg.skip{stroke:var(--color-ink-3)}
-.dr-seg.next{stroke-opacity:.55}
-.dr .next circle{stroke-width:18}
+/* planned and skipped are a thin outline arc, so a full plan never reads as a full day eaten; the next meal's outline is the app colour */
+.dr-seg.plan,.dr-seg.skip{stroke:var(--color-line-strong)}
+.dr .dr-seg.plan circle:first-child,.dr .dr-seg.skip circle:first-child{stroke-width:5}
+.dr-seg.plan.next{stroke:var(--color-graphic)}
+.dr .dr-seg.plan.next circle:first-child{stroke-width:7}
 .dr .dr-seg .dr-hit{stroke-width:41;stroke:transparent}
 .dr-seg.skip{stroke-opacity:.35}
 .dr-seg.extra{stroke-opacity:.75}

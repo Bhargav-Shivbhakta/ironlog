@@ -164,3 +164,11 @@
 [data-app="chores"] .seg{max-width:100%}
 [data-app="chores"] .seg button{min-width:0;white-space:normal;overflow-wrap:anywhere;padding-inline:var(--space-2);line-height:1.2}
 [data-app="chores"] .c-chat{overflow-wrap:anywhere}
+/* a chore marked done answers the tap (widget.js celebrate): the circle fills, a ring goes out from it and the check grows in, the row settles; Reduce motion: none of it */
+:is([data-app="chores"],.widget[data-type="chores"]) .tick.c-pop>span{position:relative}
+:is([data-app="chores"],.widget[data-type="chores"]) .tick.c-pop>span::after{content:"";position:absolute;inset:-2px;border-radius:var(--radius-full);border:2px solid var(--color-accent-ink);pointer-events:none;animation:c-ring var(--motion-slow) var(--ease-enter) forwards}
+:is([data-app="chores"],.widget[data-type="chores"]) .tick.c-pop>span .icon{animation:c-check var(--motion-base) var(--ease-enter)}
+:is([data-app="chores"],.widget[data-type="chores"]) .c-settle>:not(.tick){opacity:.6;transition:opacity var(--motion-slow) var(--ease-standard)}
+@keyframes c-ring{from{transform:scale(1);opacity:.9}to{transform:scale(1.9);opacity:0}}
+@keyframes c-check{from{transform:scale(.4)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){:is([data-app="chores"],.widget[data-type="chores"]) .tick.c-pop>span::after,:is([data-app="chores"],.widget[data-type="chores"]) .tick.c-pop>span .icon{animation:none}}

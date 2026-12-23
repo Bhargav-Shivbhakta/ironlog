@@ -40,6 +40,9 @@
 .lp[data-app="training"] .cols{display:grid;gap:32px;align-items:start}
 .lp[data-app="training"] .stack{display:flex;flex-direction:column;gap:24px}
 .lp[data-app="training"] .hr{display:flex;align-items:center;gap:10px}
+/* the exercise name keeps its own line length: the tools beside it move under it when both do not fit, so a short name never breaks in two */
+.lp[data-app="training"] .exh{flex-wrap:wrap;row-gap:var(--space-2)}
+.lp[data-app="training"] .exh>:first-child{flex:1 1 max-content}
 .lp[data-app="training"] .sp-a{margin-left:auto}
 .lp[data-app="training"] .cd{background:var(--card);border-radius:var(--radius-lg);padding:18px 20px}
 .lp[data-app="training"] .cd.tight{padding:14px 16px}

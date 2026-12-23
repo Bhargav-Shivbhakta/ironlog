@@ -13,7 +13,7 @@
 .rchip i,.tone{width:8px;height:8px;border-radius:50%;background:var(--tone,var(--color-graphic));flex:none;display:inline-block}
 .rchip small{color:var(--color-ink-2);font-weight:500;font-size:inherit}
 .t-ready{--tone:var(--color-graphic)}.t-moderate{--tone:var(--color-warning)}.t-recovery{--tone:var(--color-danger)}
-.cichip{min-height:44px;padding:0 16px}
+.cichip{flex:none}
 .exrow{display:flex;align-items:center;gap:0;min-height:52px;margin:0 -10px}
 .exname{flex:1;min-width:0;appearance:none;border:0;background:none;color:inherit;cursor:pointer;border-radius:var(--radius-md);padding:3px 4px;display:grid;justify-items:center;gap:1px;min-height:48px;align-content:center}
 .exname:hover{background:var(--color-fill)}

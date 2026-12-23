@@ -1,0 +1,44 @@
+[
+ {
+  "name": "Door (phone): mark a chore done, the circle answers the tap",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "wait": 2500
+   },
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .tick"
+   },
+   {
+    "expect": ".widget[data-type=\"chores\"] .tick.c-pop"
+   },
+   {
+    "expect": "done"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Door (phone): Undo the chore just done",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "wait": 2500
+   },
+   {
+    "click": ".widget[data-type=\"chores\"] .wl:not(.done) .tick",
+    "setup": true
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ }
+]

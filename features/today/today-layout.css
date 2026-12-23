@@ -118,6 +118,10 @@
 .thr li.cur::before{bottom:auto;height:22px}
 .thr li.cur::after{content:"";position:absolute;left:11px;width:2px;top:30px;bottom:0;background:repeating-linear-gradient(var(--c) 0 4px,transparent 4px 8px)}
 .thr li.cur:last-child::after{display:none}
+/* a row with no block is not drawn ("Free —" rows read as empty slots); the thread ends at the last row that is drawn */
+.thr li[hidden]{display:none}
+.thr li:not(:has(~ li:not([hidden])))::before{bottom:50%}
+.thr li.cur:not(:has(~ li:not([hidden])))::after{display:none}
 .thr .nd{position:absolute;left:6px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--color-surface);box-shadow:inset 0 0 0 var(--ring-base) var(--c)}
 .thr li.past .nd{background:var(--c);box-shadow:none}
 .thr li.past .nm{color:var(--color-ink-2)}

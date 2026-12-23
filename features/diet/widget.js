@@ -10,6 +10,7 @@ import { REF, TAGS } from './ref.js';
 import { esc, ic, meter } from './html.js';
 import { openPage, pageStyles, PAGE_VIEWS, routeOf, viewOf } from './pages.js';
 import { timeText } from '../../core/ui/time-text.js';
+const PARTS = [() => import('./sheets-day.js'), () => import('./sheets-log.js'), () => import('./sheets-plan.js'), () => import('./sheets-app.js'), () => import('./why.js'), () => import('./insights.js'), () => import('./actions-log.js'), () => import('./cook-app.js'), () => import('./meals-app.js'), () => import('./actions-app.js'), () => import('./more.js'), () => import('./desktop.js'), () => import('./desk-views.js')];   // the sheets, pages and actions, in this order (parts() below)
 
 // The sheet views, actions, setup and insights load the first time they are needed (the widget on Today stays small).
 const buildSheets = (P) => ({ day: P.SD.day, meal: P.SD.meal, week: P.SD.week, habits: P.SD.habits, menu: P.SD.menu, log: P.SL.log, check: P.SL.check, pantry: P.SP.pantry, low: P.SP.low, plan: P.SP.plan, weekly: P.SP.weekly, settings: P.SP.settings, services: P.SP.services, insights: P.INS.insightsSheet,
@@ -167,7 +168,8 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   // the first time a sheet, page, setup or the insights are needed: load their files, build the views and add their actions
   const parts = () => (P ? Promise.resolve() : (loadingParts = loadingParts || (async () => {
     // one file at a time, with a breath between them, so no single task parses more than one module (no task over 50 ms on a phone)
-    const got = []; for (const f of ['sheets-day', 'sheets-log', 'sheets-plan', 'sheets-app', 'why', 'insights', 'actions-log', 'cook-app', 'meals-app', 'actions-app', 'more', 'desktop', 'desk-views']) { got.push(await import('./' + f + '.js')); await new Promise((r) => setTimeout(r, 0)); }
+    // literal paths: an import of a path built from a name makes the release build treat every file of this folder as an entry, which splits the first-paint chunk (tools/release/shell-chunk.js peeks)
+    const got = []; for (const f of PARTS) { got.push(await f()); await new Promise((r) => setTimeout(r, 0)); }
     const [SD, SL, SP, SA, W, INS, AL, CK, MS, AA, MO, DK, DV] = got;
     P = { SD, SL, SP, SA, W, INS, CK, MS, MO, DK, DV }; pageStyles(); SHEETS = buildSheets(P); LG = AL.logActions(ctx);
   AP = AA.appActions({ m, D, engine, services, kv, ports, today, show: (n, a) => show(n, a), reload: () => refresh(), done: (r) => done(r), redraw: () => draw(), say, root: () => (handle && handle.body) || null, name: () => name, render: () => bodyOf(name, SHEETS[name](m, D), !!(handle && handle.isPage)) });

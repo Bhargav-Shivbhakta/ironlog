@@ -61,7 +61,7 @@ function fillThread(el, s) {
   set(li.querySelector('.s'), cur ? `${left(cur.end - s.now)} · until ${timeText(cur.endHM)}${cur.done ? ' · done' : ''}` : head ? `${timeText(head.startHM)} to ${timeText(head.endHM)}` : n ? 'No more blocks today.' : 'Add a block in Schedule.');
   const bar = li.querySelector('.bar6 i'); if (bar) bar.style.width = cur ? `${Math.round(fr(s.now - cur.start, cur.end - cur.start) * 100)}%` : '0%';
   const rest = next.filter((b) => b !== head);
-  el.querySelectorAll('ol.thr li.fut').forEach((f, i) => { const b = rest[i]; f.toggleAttribute('aria-hidden', !b); set(f.querySelector('.nm'), b ? b.title : 'Free'); set(f.querySelector('.tm'), b ? timeText(b.startHM) : '—'); });
+  el.querySelectorAll('ol.thr li.fut').forEach((f, i) => { const b = rest[i]; f.toggleAttribute('aria-hidden', !b); f.hidden = !b; set(f.querySelector('.nm'), b ? b.title : 'Free'); set(f.querySelector('.tm'), b ? timeText(b.startHM) : '—'); });
 }
 function fillNow(el, s) {
   const { cur, next } = placeInDay(s), head = cur || next[0];

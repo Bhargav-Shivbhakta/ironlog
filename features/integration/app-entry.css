@@ -9,6 +9,11 @@ html[data-app-door="skin"] .content>.lt,html[data-app-door="skin"] .content>.lt:
 .door-screen .scr[data-app="skin"]{border:0;border-radius:0;box-shadow:none;overflow:visible}
 @media (max-width:700px){
   html[data-app-door] .door-pages{display:none}
+  /* Training, Diet, Grocery and Chores on the phone: the app is the page, not a card on it. No card edge, and the head's name link (it opens this same page and
+     repeats the page title) is left out; the head's tools stay at the top. */
+  :is(html[data-app-door="training"],html[data-app-door="diet"],html[data-app-door="grocery"],html[data-app-door="chores"]) .wgrid-wrap[data-app-page] .wgrid>.widget{background:transparent;border:0;box-shadow:none;border-radius:0;padding-inline:0;overflow:visible}
+  :is(html[data-app-door="training"],html[data-app-door="diet"],html[data-app-door="grocery"],html[data-app-door="chores"]) .wgrid-wrap[data-app-page] .wgrid>.widget>.whrow>.widget-head{display:none}
+  :is(html[data-app-door="training"],html[data-app-door="diet"],html[data-app-door="grocery"],html[data-app-door="chores"]) .wgrid-wrap[data-app-page] .wgrid>.widget>.whrow{justify-content:flex-end;margin-inline-end:0}
   .door-screen .scr[data-app="skin"]{min-height:calc(100dvh - 110px)}
   .door-screen .d-ptabs{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:5}
   .door-screen .pc-tabs{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px))}

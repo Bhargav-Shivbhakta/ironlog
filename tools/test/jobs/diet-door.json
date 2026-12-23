@@ -1,0 +1,41 @@
+[
+ {
+  "name": "Door (phone): eat lunch, the ring draws that meal as eaten",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "wait": 2500
+   },
+   {
+    "click": ".widget[data-type=\"diet\"] [aria-label=\"Ate lunch\"]"
+   },
+   {
+    "expect": ".widget[data-type=\"diet\"] .dr-seg.eaten"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Door (phone): Undo the eaten lunch from its row, the ring is a plan again",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "wait": 2500
+   },
+   {
+    "click": ".widget[data-type=\"diet\"] [aria-label=\"Ate lunch\"]",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"diet\"] .dw-mrow:has-text(\"Lunch\") button:has-text(\"Undo\")"
+   },
+   {
+    "expect": ".widget[data-type=\"diet\"] [aria-label=\"Ate lunch\"]"
+   }
+  ]
+ }
+]

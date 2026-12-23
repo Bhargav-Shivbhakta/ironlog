@@ -1,6 +1,6 @@
 // Today as pages (phone and tablet): units are dealt onto screens in order and anything that does not fit moves to the next page,
 // so no page scrolls. Ported from design/today-mockup.html paginate(); the unit order is the mockup's:
-//   page 1 the banner and Now; page 2 the day rings and Smart Stack (data-u="pri"); then the widgets; added empty pages;
+//   page 1 the banner and Now, then the day's cards, the day rings and Smart Stack (data-u="pri") while they fit; then the widgets; added empty pages;
 //   last the shared strip and the week (data-u="rest").
 // `src` is the staging element (.tp-src) that holds every unit; the result is the dealt pages inside `box`.
 import { yieldToMain, yieldFrame } from '../../core/ui/yield.js';
@@ -21,9 +21,8 @@ export async function paginate(box, { xpages = 0, page = 0, tabletEditBar = fals
   const src = box.querySelector('.tp-src'); if (!src) return { count: 0, map: [], current: 0 };
   const all = [...src.children];
   const tail = all.filter((u) => u.dataset.u === 'rest');
-  // page 1 is the banner and Now; the day's cards and the stack ('pri') follow from page 2, as many pages as they need
+  // page 1 is the banner and Now; the day's cards and the stack ('pri') follow at once, on page 1 while they fit (no half-empty first page), then as many pages as they need
   const top = all.filter((u) => u.dataset.u === 'top'), pri = all.filter((u) => u.dataset.u === 'pri');
-  if (pri.length) pri[0].dataset.br = '1';
   const units = [...top, ...pri, ...all.filter((u) => !['top', 'pri', 'rest'].includes(u.dataset.u))];
   src.remove();
   box.style.visibility = 'hidden';                 // no half-dealt pages on screen between the slices

@@ -1,0 +1,46 @@
+[
+ {
+  "name": "Door (phone): a new list says it is empty, not all bought",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "wait": 2500
+   },
+   {
+    "expect": "Nothing on the list yet"
+   },
+   {
+    "expect": "Trip budget"
+   }
+  ]
+ },
+ {
+  "name": "Door (phone): add the first item (Add, type, Add)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "wait": 2500
+   },
+   {
+    "click": ".widget[data-type=\"grocery\"] [data-act=\"g.add\"]"
+   },
+   {
+    "fill": [
+     "css=:is(.sheet,.g-page,.g-lap) #ga-q",
+     "Dragon fruit"
+    ]
+   },
+   {
+    "click": "css=:is(.sheet,.g-page,.g-lap) [data-act=\"g.addnew\"]"
+   },
+   {
+    "expect": "Added Dragon fruit"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

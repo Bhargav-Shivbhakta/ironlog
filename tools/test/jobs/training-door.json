@@ -1,0 +1,40 @@
+[
+ {
+  "name": "Door (phone): the header's tools sit alone at the top, Check in is a small tinted button",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] .whrow .wtools .cichip.btn--secondary"
+   }
+  ]
+ },
+ {
+  "name": "Door (phone): Check in from the header, then Save",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "click": ".widget[data-type=\"training\"] .cichip"
+   },
+   {
+    "expect": "#ck-w"
+   },
+   {
+    "click": ".sheet [data-act=\"t.ck.save\"]"
+   },
+   {
+    "expect": "Checked in"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

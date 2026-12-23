@@ -10,6 +10,19 @@ import { decorate as decorateFor } from './decorate.js';
 import { installKeepFocus } from '../keep-focus-apps.js';
 
 
+// Marking a chore done answers the tap: the circle fills, a ring goes out from it and the row settles, then the list redraws (design/motion.md: motion answers an action).
+// Only a tick from not done to done plays it; with Reduce motion on, nothing moves and the list redraws at once. Resolves when the list may redraw.
+export const DONE_MS = 360;
+export function celebrate(t, reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!t || !t.closest || t.getAttribute('aria-pressed') === 'true' || (!t.classList.contains('tick') && !t.closest('.lp-rw'))) return Promise.resolve(false);
+  const row = t.closest('.wl, .lp-rw'); if (t.classList.contains('tick')) t.setAttribute('aria-pressed', 'true');
+  if (reduce) return Promise.resolve(false);
+  t.classList.add('c-pop'); if (row) row.classList.add('c-settle');
+  return new Promise((ok) => setTimeout(() => ok(true), DONE_MS));
+}
+// nothing late and nothing left due today for me: the toast says so
+export const allClear = (m) => { try { const k = m.counts(); return !k.left && !k.late && k.done > 0; } catch { return false; } };
+
 // deps: {model, registry, today, look?, kv?, router?}
 export function installChores({ model: m, registry, today, look = () => document.documentElement.dataset.look || 'precision', router = null }) {
   let loading = null, host = null, hostP = null, page = null;
@@ -53,7 +66,8 @@ export function installChores({ model: m, registry, today, look = () => document
 
   // a tick, the plan-my-time chips, the tabs and the filter run at once; every other control waits for the host (and shows it is working)
   const core = {
-    done: (id) => run(m.tick(id), { close: false }),
+    done: (id, t) => { const show = celebrate(t);       // the write starts at once; the row redraws when the short "done" motion has played
+      return run(Promise.all([m.tick(id), show]).then(([r]) => (r && r.msg && !r.confirm && allClear(m) ? { ...r, msg: r.msg + '. All done for today' } : r)), { close: false }); },
     fit: async (v) => { await m.setFit(v); await refresh(); },
     tab: async (t) => { m.ui.tab = t; await refresh(); },
     filt: async (f) => { m.ui.filt = f; await refresh(); },
