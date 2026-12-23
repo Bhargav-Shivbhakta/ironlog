@@ -378,6 +378,18 @@
    "code": ".innerHTML = `<div class=\"td-dh\"><span class=\"td-tile\">${ic('calendar-clock', 'icon--s')}<",
    "sha": "1a908ab76c47b2c0",
    "why": "title and state through esc(); the rest are fixed icons and labels"
+  },
+  {
+   "file": "admin/pages/landing.js",
+   "code": ".innerHTML = `<div class=\"adm-head\"><h1 tabindex=\"-1\">Landing</h1><div class=\"adm-actions\"",
+   "sha": "cd8fe91059e174eb",
+   "why": "admin landing editor: fixed header; card(), seg(), text() and words() escape every label and value (text() runs esc on the value and the path)"
+  },
+  {
+   "file": "admin/pages/waitlist.js",
+   "code": ".innerHTML = `<div class=\"adm-head\"><h1 tabindex=\"-1\">Waitlist</h1><div class=\"adm-actions",
+   "sha": "11eb68f3a7fccc4b",
+   "why": "admin waitlist: fixed header and icon; the public emails go through line() and esc() in rows(), the search box value through esc(), counts through num()"
   }
  ]
 }

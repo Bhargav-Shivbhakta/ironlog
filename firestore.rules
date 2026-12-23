@@ -355,10 +355,10 @@ service cloud.firestore {
         && request.resource.data.get('docId', '').size() < 200
         && stampedNew() && smallDoc()
         && (me() == uid
-            || ((request.resource.data.get('kind', '') == 'pledgeShares'
-                   ? request.resource.data.get('op', '') == 'update'
-                     && pledgeReplier(uid, get(/databases/$(database)/documents/users/$(uid)/pledgeShares/$(request.resource.data.docId)).data)
-                   : canWrite(uid, request.resource.data.get('kind', '')))
+            || (((request.resource.data.get('kind', '') == 'pledgeShares'
+                   && request.resource.data.get('op', '') == 'update'
+                   && pledgeReplier(uid, get(/databases/$(database)/documents/users/$(uid)/pledgeShares/$(request.resource.data.docId)).data))
+                 || (request.resource.data.get('kind', '') != 'pledgeShares' && canWrite(uid, request.resource.data.get('kind', ''))))
                 && entryMatchesRecord(uid, cid)));
       allow update: if false;
     }
@@ -422,6 +422,8 @@ service cloud.firestore {
     }
 
     // ---------- personal records ----------
+    // No `c ? a : b` with a record read in it (2026-12-23): a `set` also evaluates the update rule with resource == null, and that ternary crashed
+    // the emulator's rules engine (IllegalStateException "ternary operator predicate is always boolean"); the client retried forever. Same logic in && / ||.
     // Self first, so the share lookup is skipped when the reader or writer is the owner.
     match /users/{uid}/{kind}/{id} {
       allow read: if signedIn() && !specialKind(kind)
@@ -437,7 +439,7 @@ service cloud.firestore {
         && (stampedUpdate()                                            // normal update
             || (dayKind(kind) && stampedNew())                         // late create of a day record (offline)
             || (me() == uid && ownerFixedKind(kind) && stampedNew()))  // late create of an owner-only fixed doc
-        && (me() == uid || (!privateDoc(kind, id) && partnerUpdateOk(kind) && (kind == 'pledgeShares' ? pledgeReplier(uid, resource.data) : canWrite(uid, kind)) && partnerLoggedUpdate(uid, kind, id)))
+        && (me() == uid || (!privateDoc(kind, id) && partnerUpdateOk(kind) && ((kind == 'pledgeShares' && pledgeReplier(uid, resource.data)) || (kind != 'pledgeShares' && canWrite(uid, kind))) && partnerLoggedUpdate(uid, kind, id)))
         && paidWriteOk(uid, kind);
       // Hard delete: the owner only (the app soft-deletes; the purge removes). A partner "delete" is a soft delete.
       allow delete: if signedIn() && me() == uid && !specialKind(kind);
