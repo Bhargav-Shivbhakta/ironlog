@@ -1,0 +1,10 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/skin-m.json --page "features/skin/dev.html?widgets=skin:M" --widths 390
+PASS precision 390 | daily  1 tap  | M: 1 Tick one of the next two steps (one tap)
+PASS precision 390 | daily  1 tap  | M: 1 Undo from the toast
+PASS precision 390 | daily  0 taps | M: 2 See product and amount under a step
+PASS precision 390 | daily  1 tap  | M: 3 Read a step's instructions
+PASS precision 390 | daily  0 taps | M: 16 See streak and night progress
+PASS precision 390 | daily  1 tap  | M: 6 Wait timer starts on the tick
+skin-m.json: 6 job runs, 6 passed, 0 failed; 6 jobs (6 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
