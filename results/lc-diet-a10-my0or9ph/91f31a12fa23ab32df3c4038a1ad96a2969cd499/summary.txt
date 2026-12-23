@@ -1,0 +1,4 @@
+request: lc-diet-a10-my0or9ph by builder
+FAIL 29s #1 node tools/test/launch/a10-speed.js diet
+    FAIL diet phone: ready cold 1.28 s, warm 0.27 s; long tasks cold 1 (worst 51 ms), warm 0 (worst 0 ms); 92 KB gz by ready | long task on a cold open 51 ms (1)
+    FAIL diet laptop: ready cold 1.29 s, warm 0.28 s; long tasks cold 2 (worst 91 ms), warm 1 (worst 85 ms); 92 KB gz by ready | long task on a cold open 91 ms (2); long task on a warm open 85 ms (1)
