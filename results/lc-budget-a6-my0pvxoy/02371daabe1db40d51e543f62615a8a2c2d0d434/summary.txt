@@ -1,0 +1,3 @@
+request: lc-budget-a6-my0pvxoy by builder
+PASS 33s #1 node tools/test/launch/a6-keys.js budget
+PASS 40s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/budget/preview.html?widgets=budget:L'
