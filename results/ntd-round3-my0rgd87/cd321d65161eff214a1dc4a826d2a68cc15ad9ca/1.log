@@ -1,0 +1,18 @@
+$ node features/notes/test/remind-versions.js
+PASS 390: the reminder time field shows with a reminder on
+PASS 390: the reminder is at 18:30
+PASS 390: Undo puts 9:00 back
+PASS 390: History lists the earlier text
+PASS 390: Bring back puts the earlier text in the note
+PASS 390: Undo goes back to the newer text
+PASS 390: no JS errors
+PASS 1440: the reminder time field shows with a reminder on
+PASS 1440: the reminder is at 18:30
+PASS 1440: Undo puts 9:00 back
+PASS 1440: History lists the earlier text
+PASS 1440: Bring back puts the earlier text in the note
+PASS 1440: Undo goes back to the newer text
+PASS 1440: no JS errors
+ALL PASS
+
+

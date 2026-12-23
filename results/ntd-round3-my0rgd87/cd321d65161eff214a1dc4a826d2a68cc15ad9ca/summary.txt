@@ -1,0 +1,9 @@
+request: ntd-round3-my0rgd87 by builder
+PASS 14s #1 node features/notes/test/remind-versions.js
+PASS 17s #2 node features/todo/steps-check.js
+PASS 201s #3 V=1 node tools/test/training-taps.js tools/test/jobs/todo-l.json --page 'features/todo/dev.html?widgets=todo:L' --widths 390,1440
+PASS 209s #4 V=1 node tools/test/training-taps.js tools/test/jobs/notes-l.json --page 'features/notes/dev.html?widgets=notes:L' --widths 390,1440
+PASS 9s #5 node --test engines/todo/test/*.test.js engines/notes/test/*.test.js features/notes/*.test.js features/todo/*.test.js && node --test --test-name-pattern='^notes:|^todo:|bug: notes |bug: todo ' test/migration/release-migrate.test.js
+PASS 0s #6 node tools/test/launch/a17-tokens.js notes && node tools/test/launch/a17-tokens.js todo
+PASS 10s #7 node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:L' --looks precision --widths 390,1440 --larger
+PASS 18s #8 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L' --looks precision --widths 390,1440 --larger
