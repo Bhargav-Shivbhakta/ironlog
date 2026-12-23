@@ -1,0 +1,14 @@
+$ node tools/test/gaps-tmp/shots.js
+clock-bedtime-390 errs []
+clock-bedtime-1440 errs []
+clock-nudge-again-1440 errs []
+schedule-steps-editor-390 miss fill:[data-in="rt.step.0.title"]=Shower
+schedule-steps-editor-390 miss fill:[data-in="rt.step.0.minutes"]=10
+schedule-steps-editor-390 miss fill:[data-in="rt.step.1.title"]=Get dressed
+schedule-steps-editor-390 errs []
+schedule-steps-editor-1440 miss fill:[data-in="rt.step.0.title"]=Shower
+schedule-steps-editor-1440 miss fill:[data-in="rt.step.0.minutes"]=10
+schedule-steps-editor-1440 errs []
+calendar-print-1440 errs []
+
+
