@@ -3,7 +3,7 @@
 // timeline scrolls and never moves a block (50 swipes), while a press-and-hold then drag lifts and moves it.
 //   NODE_PATH=$(npm root -g) node features/schedule/drag-check.js
 const srv = require('../../tools/test/srv');
-const open = async (touch) => srv({ page: 'features/schedule/dev.html?widgets=schedule:L', viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 }, touch, wait: 700 });
+const open = async (touch) => srv({ page: 'features/schedule/dev.html?widgets=schedule:L', viewport: touch ? { width: 390, height: 844 } : { width: 1440, height: 900 }, touch, wait: 700, init: () => localStorage.setItem('hub.hours', '24') });   // times read as 09:00 (the drag is checked here; the format by tools/test/time-format.js)
 const go = async (p) => { await p.evaluate(() => { const e = document.createElement('button'); e.dataset.act = 's.tl.open|0'; document.body.append(e); e.click(); e.remove(); }); await p.waitForSelector('.tl-it', { timeout: 4000 }); await p.waitForTimeout(700); };
 const times = (p, t) => p.evaluate((t) => { const e = [...document.querySelectorAll('.tl-it')].find((x) => x.textContent.includes(t)); return e ? e.querySelector('small').textContent : null; }, t);
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };

@@ -1,9 +1,11 @@
 // Settings > Automations (HUB-062..066): master switch, pause for today, each rule's mode, what needs you, reminders coming up,
 // Check now and recent activity with Undo. The engine is the shell's one (features/integration/hub-rules.js).
-import { esc, say, formSheet, head, list, seg, sw, button, info } from './settings-ui.js';
+import { say, formSheet, head, list, button, info } from './settings-ui.js';
+import { dateText } from '../../core/region/region.js';
 import { APPS } from '../chrome.js';
+import { timeText } from '../../core/ui/time-text.js';
 
-const when = (ms) => { const d = new Date(ms); return `${d.getDate()}/${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const when = (ms) => { const d = new Date(ms); return `${dateText(d, { year: false })} ${timeText(d.getHours() * 60 + d.getMinutes())}`; };      // the person's date format (Language and region)
 const appName = (a) => APPS[a]?.[0] || (a ? a[0].toUpperCase() + a.slice(1) : '');
 async function engine(ctx) {
   const hub = await ctx.hub();
@@ -15,16 +17,14 @@ async function engine(ctx) {
 export function open(ctx) {
   let sheet = null;
   const draw = () => sheet?.draw();
-  return (sheet = formSheet('Automations', async () => {
+  return (sheet = formSheet('Needs you and recent activity', async () => {
     const { hub, A } = await engine(ctx), [props, runs, notices] = await Promise.all([A.proposals(), A.recent(), hub.notify().catch(() => null)]);
     const upcoming = notices ? Object.values(notices.state.q || {}).filter((x) => x.at > hub.now()).sort((a, b) => a.at - b.at).slice(0, 8) : [];
-    const rules = A.rules(), apps = [...new Set(rules.map((r) => r.app))];
-    return list(sw('Automatic links', '', 'au.master', A.master()) + sw('Pause for today', '', 'au.pause', A.paused())) +
-      head('Needs you') + list(props.length ? props.map((p) => info(p.text, appName(p.app), button('au.yes|' + p.id, 'Do it', 'btn--primary btn--s') + button('au.no|' + p.id, 'Dismiss', 'btn--neutral btn--s'))).join('') : info('Nothing is waiting for you')) +
+    // Settings v2: Automatic links and Pause for today are rows of Settings › Automations; each rule lives in its app's Automations page
+    return head('Needs you') + list(props.length ? props.map((p) => info(p.text, appName(p.app), button('au.yes|' + p.id, 'Do it', 'btn--primary btn--s') + button('au.no|' + p.id, 'Dismiss', 'btn--neutral btn--s'))).join('') : info('Nothing is waiting for you')) +
       head('Reminders coming up') + list(upcoming.length ? upcoming.map((x) => info(x.title, when(x.at))).join('') : info('No reminders are set')) +
       button('au.check', 'Check now') +
-      head('Recent activity') + list(runs.length ? runs.slice(0, 15).map((r) => info(r.text, `${appName(r.app)} · ${when(r.at)}${r.undone ? ' · undone' : ''}`, r.status === 'done' && !r.undone ? button('au.undo|' + r.runId, 'Undo', 'btn--neutral btn--s') : '')).join('') : info('Nothing yet')) +
-      apps.map((a) => head(appName(a) + ' rules') + list(rules.filter((r) => r.app === a).map((r) => `<li><div class="row row--static"><span class="row-text"><span class="row-title">${esc(r.title)}</span>${r.locked ? `<span class="row-sub">${esc('Needs ' + r.needs.map(appName).join(', '))}</span>` : ''}</span>${seg(r.title, r.modes.map((m) => [m, { do: 'Do it', ask: 'Ask me', off: 'Off', on: 'On', show: 'On' }[m] || m]), r.mode, 'au.mode|' + r.id)}</div></li>`).join(''))).join('');
+      head('Recent activity') + list(runs.length ? runs.slice(0, 15).map((r) => info(r.text, `${appName(r.app)} · ${when(r.at)}${r.undone ? ' · undone' : ''}`, r.status === 'done' && !r.undone ? button('au.undo|' + r.runId, 'Undo', 'btn--neutral btn--s') : '')).join('') : info('Nothing yet'));
   }, async (k, v, el) => {
     const { A } = await engine(ctx);
     const undo = (message, back) => say(message, async () => { await back(); ctx.refresh(); draw(); });

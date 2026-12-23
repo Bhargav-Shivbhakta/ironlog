@@ -11,6 +11,9 @@
 #   GCP_WIF_PROVIDER       projects/<number>/locations/global/workloadIdentityPools/github/providers/github
 #   GCP_DEPLOY_SA          the deploy service account's email
 #   SITE_URL               https://<the site> (checked after the deploy)
+#   LIVE_URL               optional: the address the smoke test probes, if not SITE_URL (a custom domain in front of the Hosting site)
+# After the deploy, the smoke test (door-probe --live, live-probe --hosting) runs against LIVE_URL (or SITE_URL); if it fails, an issue is opened.
+# Roll back: run this workflow again with "ref" = the last good commit (docs/runbooks/outage.md); Hosting's own Release history -> Rollback also works.
 name: Deploy (manual)
 on:
   workflow_dispatch:
@@ -20,6 +23,10 @@ on:
         type: choice
         options: [staging, production]
         default: staging
+      ref:
+        description: 'Commit, tag or branch to build and deploy (empty = the branch above). Roll back = the last good commit'
+        type: string
+        default: ''
       parts:
         description: 'What to deploy (backend = rules, indexes, storage and functions: staging only; production backend stays the RELEASE.md A3 steps)'
         type: choice
@@ -36,7 +43,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
-        with: { persist-credentials: false }
+        with: { persist-credentials: false, ref: "${{ inputs.ref || github.sha }}" }
       - uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
         with: { node-version: '22' }
       - name: Install tools
@@ -48,6 +55,7 @@ jobs:
         run: |
           node tools/release/hosting-config.js check
           node tools/release/help-pages.js --check
+          node tools/release/error-pages.js --check
       - name: Node tests
         run: NODE_PATH=$(npm root -g) node --test --test-concurrency=2 $(git ls-files "*.test.js" "*.test.mjs" | grep -v "^test/rules/" | grep -v "^functions/" | grep -v "^tools/mutation/")
       - name: Functions tests
@@ -64,6 +72,7 @@ jobs:
     permissions:
       contents: read
       id-token: write          # the OIDC token Google's sign-in exchanges; nothing else can be written
+      issues: write            # the smoke test opens an issue when the live site fails it
     env:
       TARGET: ${{ inputs.target }}
       PARTS: ${{ inputs.parts }}
@@ -73,7 +82,7 @@ jobs:
       SITE_URL: ${{ vars.SITE_URL }}
     steps:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
-        with: { persist-credentials: false }
+        with: { persist-credentials: false, ref: "${{ inputs.ref || github.sha }}" }
       - uses: actions/setup-node@60edb5dd545a775178f52524783378180af0d1f8 # v4.0.2
         with: { node-version: '22' }
       - uses: actions/download-artifact@c850b930e6ba138125429b7e5c93fc707a7f8427 # v4.1.4
@@ -111,12 +120,26 @@ jobs:
           ONLY="hosting:$TARGET"
           if [ "$PARTS" = "hosting+backend" ]; then (cd functions && npm ci --ignore-scripts --no-audit --no-fund); ONLY="$ONLY,firestore:rules,firestore:indexes,storage,functions"; fi
           firebase deploy --config firebase.deploy.json --only "$ONLY" --project "$PROJECT" --non-interactive --message "deploy ${GITHUB_SHA::7} by ${GITHUB_ACTOR}"
-      - name: Check the live site
-        if: ${{ vars.SITE_URL != '' }}
+      - name: Smoke test the live site (door-probe, live-probe)
+        id: smoke
+        env:
+          LIVE_URL: ${{ vars.LIVE_URL || vars.SITE_URL }}
         run: |
-          set -e
-          h=$(curl -fsS -D - -o /tmp/page.html "$SITE_URL/app/")
-          echo "$h" | grep -qi "^content-security-policy:.*frame-ancestors 'none'" || { echo "no frame-ancestors header"; exit 1; }
-          echo "$h" | grep -qi "^strict-transport-security:" || { echo "no HSTS"; exit 1; }
-          grep -q 'id="app-root"' /tmp/page.html || { echo "door page not served"; exit 1; }
-          echo "live: $SITE_URL/app/ answers with the headers"
+          set -euo pipefail
+          [ -n "$LIVE_URL" ] || { echo "::warning::Set SITE_URL (or LIVE_URL) in the $TARGET environment: the live site was not checked"; exit 0; }
+          npm i -g --ignore-scripts playwright@1.49.1 && npx playwright install --with-deps chromium
+          export NODE_PATH=$(npm root -g)
+          node tools/release/live-probe.js --site "$LIVE_URL" --hosting --minutes 5 | tee "$RUNNER_TEMP/smoke.txt"
+          node tools/release/door-probe.js --live "$LIVE_URL" --browser --minutes 5 | tee -a "$RUNNER_TEMP/smoke.txt"
+          { echo "### Smoke test: PASS"; echo "$LIVE_URL"; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Open an issue (smoke test failed)
+        if: ${{ always() && steps.smoke.outcome == 'failure' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "The smoke test after deploy run [$GITHUB_RUN_NUMBER]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) to **$TARGET** failed (commit ${GITHUB_SHA::7})."
+            echo; echo "Failed checks:"; echo '```'; grep '^FAIL' "$RUNNER_TEMP/smoke.txt" 2>/dev/null | head -40 || echo "(see the run log)"; echo '```'
+            echo; echo "Roll back: run *Deploy (manual)* with ref = the last good commit, or Hosting -> Release history -> Rollback (docs/runbooks/outage.md)."
+          } > "$RUNNER_TEMP/issue.md"
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Smoke test failed after deploy to $TARGET (run $GITHUB_RUN_NUMBER)" --body-file "$RUNNER_TEMP/issue.md"

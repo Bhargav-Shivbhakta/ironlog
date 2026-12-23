@@ -13,6 +13,12 @@ const BRAND = /name: '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'core/brand
 const SUPPORT = 'support@wrenna.example', PRIVACY = 'privacy@wrenna.example', SECURITY = 'security@wrenna.example';
 const CSP = /<meta http-equiv="Content-Security-Policy" content="([^"]+)">/.exec(fs.readFileSync(path.join(ROOT, 'app/index.html'), 'utf8'))[1];
 const mail = (a) => `<a href="mailto:${a}">${a}</a>`;
+// search and share previews (launch ops 2026-12-23, MK-2/MK-3): the public address and preview image of the landing (site/landing/sections/registry.json site)
+const SITE = JSON.parse(fs.readFileSync(path.join(ROOT, 'site/landing/sections/registry.json'), 'utf8')).site;
+const escA = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const plain = (h) => h.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+// the description: the page's first paragraph, cut at a word before 160 characters
+const descOf = (p) => { const t = plain((/<p>([\s\S]*?)<\/p>/.exec(p.body) || [0, p.title])[1]); return t.length <= 160 ? t : t.slice(0, 157).replace(/\s+\S*$/, '') + '…'; };
 const B = BRAND;
 
 const PAGES = [
@@ -110,6 +116,15 @@ function page(p) {
 <meta name="color-scheme" content="only light">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>${p.title} · ${B} Help</title>
+<meta name="description" content="${escA(descOf(p))}">
+<link rel="canonical" href="${SITE.origin}/app/help/${p.file}.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${B}">
+<meta property="og:title" content="${escA(p.title + ' · ' + B + ' Help')}">
+<meta property="og:description" content="${escA(descOf(p))}">
+<meta property="og:url" content="${SITE.origin}/app/help/${p.file}.html">
+<meta property="og:image" content="${SITE.origin}/${SITE.ogImage}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../design/brand/wrenna/favicon/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../../design/kit/index.css">
 <link rel="stylesheet" href="help.css">

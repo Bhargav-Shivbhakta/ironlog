@@ -3,13 +3,17 @@
 // date of birth (18 and over, DECISIONS 2026-12-17; under 13 can never make an account) and three separate, unticked boxes: the terms and the
 // privacy policy, "not medical advice" (W1) and storing health information (C1) (LAUNCH-READINESS LG-5, LG-6; health-compliance §2.4, §4.3, §6.3).
 // The legal pages (app/legal/, drafts for lawyer review) are linked under the form in both modes.
+// The landing's links say which screen to open: app/?screen=create opens on "Create your account", app/?screen=signin on Sign in (the default).
 import { BRAND, pair } from '../core/brand.js';
 
 // app/legal/ from here: doors/ in the source tree and assets/ in the built site are both one folder below the root
 export const legalUrl = (name) => new URL(`../app/legal/${name}.html`, import.meta.url).href;
 const AGE_STOP = 'hub.ageStop';      // health-compliance §6.3 step 2: this tab does not offer sign-up again after an under-age answer (nothing else is kept)
 
-export function signInScreen({ root, identity, doc = root.ownerDocument }) {
+// ?screen= from the address: 'create' or 'signin' (anything else: signin)
+export const screenOf = (search) => { try { return new URLSearchParams(search || '').get('screen') === 'create' ? 'create' : 'signin'; } catch { return 'signin'; } };
+
+export function signInScreen({ root, identity, doc = root.ownerDocument, screen = screenOf(doc.defaultView?.location?.search) }) {
   return new Promise((resolve) => {
     // the approved sign-in (design/nav-mockup-v2.html P0): the logo slot and the name, one inset group for email and password, one big button
     const field = 'display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;font-size:17px', input = 'flex:1;min-width:0;height:48px;border:0;background:none;font:inherit;color:inherit;outline-offset:-2px';
@@ -48,14 +52,15 @@ export function signInScreen({ root, identity, doc = root.ownerDocument }) {
       form.querySelector('[name=email]').focus();
     };
     forgot.addEventListener('click', () => resetMode(true));
-    mode?.addEventListener('click', () => {
-      if (reset) return resetMode(false);
-      create = !create; err.textContent = ''; forgot.hidden = create; onlyCreate.forEach((x) => { x.hidden = !create; });
+    const createMode = (on) => {
+      create = on; err.textContent = ''; forgot.hidden = create; onlyCreate.forEach((x) => { x.hidden = !create; });
       root.querySelector('h1').textContent = create ? 'Create your account' : 'Sign in';
       form.querySelector('[type=submit]').textContent = create ? 'Create account' : 'Sign in'; mode.textContent = create ? 'I already have an account' : 'Create an account';
       form.querySelector('[name=password]').autocomplete = create ? 'new-password' : 'current-password';
       if (create && stopped()) say(TOO_YOUNG);
-    });
+    };
+    mode?.addEventListener('click', () => (reset ? resetMode(false) : createMode(!create)));
+    if (screen === 'create') createMode(true);
     form.addEventListener('submit', async (e) => {
       e.preventDefault(); const f = new doc.defaultView.FormData(form), email = String(f.get('email') || '').trim(), password = String(f.get('password') || '');
       if (reset) {

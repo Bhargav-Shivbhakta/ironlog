@@ -21,6 +21,7 @@ export const ROUTES = {
   skin: { door: 'skin', title: 'Skin', needs: [] },
   chores: { door: 'chores', title: 'Chores', needs: [] },
   pledge: { door: 'pledge', title: 'Pledge', needs: [] },
+  notfound: { door: 'today', title: 'Page not found', needs: [] },    // an unknown #name, shown in whichever door it was opened in (router.js; features/not-found.js draws it)
 };
 // Diet's app pages (features/diet/pages.js PAGE_VIEWS): routed pages of the Diet door, same names as Diet's own `routeOf`.
 const DIET_PAGES = { library: 'Recipes and more', recipes: 'Recipes', foods: 'Ingredients', slots: 'Meals of the day', history: 'History', progress: 'Progress', goals: 'Daily goals', cook: 'Cook together', programme: 'Programme menu', backup: 'Save or restore' };

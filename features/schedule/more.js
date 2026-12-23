@@ -1,6 +1,6 @@
 // Three screens: Calendars (Google and Outlook, through the Calendar engine's sync), Plan my tasks (open tasks into free time, shown before anything changes)
 // and Reminders (what rings, and this phone). Same shape as extras.js: SHEETS, prep, acts(ctx).
-import { ic, esc, btn, toggle, hmOf, dur } from './html.js';
+import { ic, esc, btn, toggle, hmOf, hmShow, dur } from './html.js';
 import { autoPlan } from '../../engines/schedule/autoplan.js';
 
 const h = (icon, t) => `<h4>${ic(icon)}${t}</h4>`;
@@ -16,7 +16,7 @@ export function calendars(m, D) {
 }
 export function plan(m, D) {
   const p = D.plan || { plan: [], left: [] };
-  const b = (p.plan.length ? `<ul class="shl" role="list">${p.plan.map((x) => `<li><span class="t"><span>${esc(x.title)}</span><small>${esc(m.dayName(x.date))} ${hmOf(x.start)} · ${dur(x.minutes)}${x.late ? ' · after its due day' : ''}</small></span></li>`).join('')}</ul>` : `<p class="note">${ic('info', 'icon--s')}No tasks to place. A task needs a length and no time yet.</p>`) +
+  const b = (p.plan.length ? `<ul class="shl" role="list">${p.plan.map((x) => `<li><span class="t"><span>${esc(x.title)}</span><small>${esc(m.dayName(x.date))} ${hmShow(x.start)} · ${dur(x.minutes)}${x.late ? ' · after its due day' : ''}</small></span></li>`).join('')}</ul>` : `<p class="note">${ic('info', 'icon--s')}No tasks to place. A task needs a length and no time yet.</p>`) +
     (p.left.length ? `<div class="shs">${h('clock', 'No room this week')}<ul class="shl" role="list">${p.left.map((x) => `<li><span class="t"><span>${esc(x.title)}</span></span></li>`).join('')}</ul></div>` : '');
   return { t: 'Plan my tasks', sub: 'Into free time, next 7 days', b, f: p.plan.length ? btn('plan.apply', `Place ${p.plan.length} task${p.plan.length > 1 ? 's' : ''}`, 'btn--primary', 'check') : '' };
 }

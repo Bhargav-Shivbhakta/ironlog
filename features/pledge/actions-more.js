@@ -3,6 +3,7 @@ import { toast } from '../../core/ui/toast.js';
 import { autoData } from './prep.js';
 import { addDays } from '../../engines/time/civil.js';
 import { weekOf } from '../../engines/pledge/stats.js';
+import { timeText } from '../../core/ui/time-text.js';
 
 const fin = (ctx, r, ok) => { if (r.error) { ctx.say({ msg: r.message || 'Could not do that', noUndo: true, err: true }); return false; } if (ok) ctx.say({ msg: ok, undo: r.undo }); return true; };
 const download = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
@@ -22,7 +23,7 @@ export function makeActs(ctx) {
     auto: (id) => R(eng.edit(id, { auto: m.row(id).p.auto === 'manual' ? 'auto' : 'manual' }).then(async (r) => r), 'Saved'),
     rest: async (a) => { const [id, w] = a.split('~'), r = await eng.rest(id, w === 'today' ? m.T() : addDays(m.T(), -1)); ctx.D.rests = eng.restsLeft(id); await m.load(); fin(ctx, r, 'Rest day set · the streak keeps going'); await ctx.refresh(); },
     newFrom: async (id) => { await ctx.show('new'); await (await ctx.mod('edit')).acts(ctx).use('t~' + id); },
-    'remind.recap': async () => { const r = await eng.remindRecap(); fin(ctx, r, 'Reminder set for 8 pm'); await ctx.refresh(); },
+    'remind.recap': async () => { const r = await eng.remindRecap(); fin(ctx, r, 'Reminder set for ' + timeText('20:00')); await ctx.refresh(); },
     unrest: async (a) => { const [id, d] = a.split('~'); const r = await eng.unrest(id, d); await m.load(); fin(ctx, r, 'Rest day taken back'); ctx.D.rests = eng.restsLeft(id); await ctx.refresh(); },
     pause: async (id) => { const r = await eng.pause(id, ctx.D.pf || m.T(), ctx.D.pt || m.T(), ctx.D.pr || ''); if (r.error) { ctx.D.err = r.message; return ctx.redraw(); } ctx.D.err = ''; await m.load(); fin(ctx, r, 'Paused · it ends ' + r.end); await ctx.refresh(); },
     unpause: async (a) => { const [id, i] = a.split('~'); await R(eng.unpause(id, +i), 'Pause removed'); },

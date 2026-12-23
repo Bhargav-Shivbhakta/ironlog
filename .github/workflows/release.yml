@@ -59,6 +59,7 @@ jobs:
       contents: write          # only the turn-on step pushes (app/config.js, cache versions, the routing change) to main
       pages: write             # asks GitHub Pages to publish that commit at once
       id-token: write          # the OIDC token Google's keyless sign-in exchanges
+      issues: write            # the smoke test opens an issue when the live site fails it
     steps:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
         with: { persist-credentials: false }
@@ -321,6 +322,31 @@ jobs:
           NODE_PATH=$(npm root -g) node tools/release/live-probe.js --site "$LIVE_URL" --minutes 15 --browser | tee "$RUNNER_TEMP/probe.txt"
           { echo "### 9 Live checks"; sed 's/^/    /' "$RUNNER_TEMP/probe.txt"; } >> "$GITHUB_STEP_SUMMARY"
 
+      # 10. Smoke test after every applied run (launch ops 2026-12-23): the live site serves this main and every door answers; an issue if not
+      - name: 10 Smoke test (door-probe, live-probe)
+        id: smoke
+        if: ${{ always() && inputs.mode == 'apply' && vars.LIVE_URL != '' }}
+        env:
+          LIVE_URL: ${{ vars.LIVE_URL }}
+        run: |
+          set -euo pipefail
+          export NODE_PATH=$(npm root -g)
+          browser=(); node -e "require('playwright')" 2>/dev/null && browser=(--browser)
+          node tools/release/live-probe.js --site "$LIVE_URL" --minutes 15 | tee "$RUNNER_TEMP/smoke.txt"
+          node tools/release/door-probe.js --live "$LIVE_URL" --github-pages --minutes 5 "${browser[@]}" | tee -a "$RUNNER_TEMP/smoke.txt"
+          echo "### Smoke test: PASS" >> "$GITHUB_STEP_SUMMARY"
+      - name: Open an issue (smoke test failed)
+        if: ${{ always() && steps.smoke.outcome == 'failure' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "The smoke test after release run [$GITHUB_RUN_NUMBER]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) (release) failed (commit ${GITHUB_SHA::7})."
+            echo; echo "Failed checks:"; echo '```'; grep '^FAIL' "$RUNNER_TEMP/smoke.txt" 2>/dev/null | head -40 || echo "(see the run log)"; echo '```'
+            echo; echo "Roll back: run *Release (manual)* with action rollback-apps (or rollback-routing) in apply mode (docs/RELEASE-BROWSER.md, docs/RELEASE.md C)."
+          } > "$RUNNER_TEMP/issue.md"
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Smoke test failed after a release run ($GITHUB_RUN_NUMBER)" --body-file "$RUNNER_TEMP/issue.md"
+
   rollback:
     if: ${{ inputs.action != 'release' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
@@ -329,6 +355,7 @@ jobs:
     permissions:
       contents: write
       pages: write
+      issues: write            # the smoke test opens an issue when the live site fails it
     steps:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11 # v4.1.1
         with: { persist-credentials: false, fetch-depth: 0 }
@@ -382,7 +409,23 @@ jobs:
           curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null || echo "(Pages builds on its own from the push)"
           echo "Committed $(git rev-parse --short HEAD) to main." >> "$GITHUB_STEP_SUMMARY"
       - name: Live checks
+        id: smoke
         if: ${{ inputs.mode == 'apply' && vars.LIVE_URL != '' }}
         env:
           LIVE_URL: ${{ vars.LIVE_URL }}
-        run: NODE_PATH=$(npm root -g) node tools/release/live-probe.js --site "$LIVE_URL" --minutes 15 --browser
+        run: |
+          set -euo pipefail
+          export NODE_PATH=$(npm root -g)
+          node tools/release/live-probe.js --site "$LIVE_URL" --minutes 15 --browser | tee "$RUNNER_TEMP/smoke.txt"
+          node tools/release/door-probe.js --live "$LIVE_URL" --github-pages --minutes 5 --browser | tee -a "$RUNNER_TEMP/smoke.txt"
+      - name: Open an issue (smoke test failed)
+        if: ${{ always() && steps.smoke.outcome == 'failure' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "The live checks after rollback run [$GITHUB_RUN_NUMBER]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID) failed (commit ${GITHUB_SHA::7})."
+            echo; echo "Failed checks:"; echo '```'; grep '^FAIL' "$RUNNER_TEMP/smoke.txt" 2>/dev/null | head -40 || echo "(see the run log)"; echo '```'
+            echo; echo "See docs/runbooks/outage.md."
+          } > "$RUNNER_TEMP/issue.md"
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Live checks failed after a rollback run ($GITHUB_RUN_NUMBER)" --body-file "$RUNNER_TEMP/issue.md"

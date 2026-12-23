@@ -138,7 +138,7 @@
 [data-look="almanac"] [data-app="schedule"] .tile3 b{font:400 var(--type-title-3-size)/1.2 var(--font-serif)}
 [data-app="schedule"] .tile3 span{font-size:var(--type-footnote-size);line-height:1.25;color:var(--color-ink-2);overflow-wrap:anywhere}
 [data-app="schedule"] button.tile3 span{color:var(--color-accent-ink);font-weight:600}
-[data-app="schedule"] .wv{min-width:44px}
+[data-app="schedule"] .wv{min-width:4.9em}   /* fits "12:30 PM" (12-hour) as well as "09:00", so every row starts its title in line */
 [data-app="schedule"] .wkd{color:var(--color-ink)}
 [data-app="schedule"] .shl .lnk{margin-inline-start:-10px}
 [data-app="schedule"] .fwin .btn{flex:none}
@@ -192,7 +192,7 @@
 [data-app="schedule"] .input--s{width:72px;min-height:44px}
 [data-app="schedule"] .tl{position:relative;margin-top:6px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 [data-app="schedule"] .tl-h{position:absolute;left:0;right:0;border-top:1px solid var(--color-line)}
-[data-app="schedule"] .tl-h span{position:absolute;top:-9px;left:0;width:40px;font-size:var(--type-footnote-size);color:var(--color-ink-2);background:var(--color-surface);font-variant-numeric:tabular-nums}
+[data-app="schedule"] .tl-h span{position:absolute;top:-9px;left:0;width:40px;white-space:nowrap;font-size:var(--type-footnote-size);color:var(--color-ink-2);background:var(--color-surface);font-variant-numeric:tabular-nums}
 [data-app="schedule"] .tl-now{position:absolute;left:44px;right:0;border-top:2px solid var(--color-danger);z-index:3;pointer-events:none}
 [data-app="schedule"] .tl-it{position:absolute;box-sizing:border-box;border-radius:var(--radius-md);background:color-mix(in srgb,var(--c) 16%,var(--color-surface));box-shadow:inset 3px 0 0 var(--c),inset 0 0 0 1px var(--color-line);padding:2px 8px 2px 10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-start;z-index:2;min-height:26px} /* token-ok: hairline or focus ring in a token colour, not elevation; tint mixed from token colours */
 [data-app="schedule"] .tl-it.ev{background:var(--color-surface)}

@@ -17,6 +17,7 @@ const safety = require('./safety');
 const prompt = require('./prompt');
 const anthropic = require('./anthropic');
 const byok = require('./byok');
+const budget = require('./budget');
 
 const rules = (reason, extra = {}) => ({ ok: true, source: 'rules', reason, fallback: 'rules', ...extra });
 const nextMidnightUtc = (ms) => { const d = new Date(ms); return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1); };
@@ -68,6 +69,10 @@ async function execute(ctx, { uid, task, input: asked, useOwn, plan, flags }) {
     const p = await task.prepare(ctx, { uid, input }); if (p.reason) { log('nothing-to-read'); return rules(p.reason); }
     input = safety.sanitize(p.input, p.shape);
   }
+  // the input budget (ai/budget.js): trimmed to the task's cap before anything is reserved or sent; still too big = no call, no charge
+  const fitted = budget.fit(task, input, (x) => ({ system: prompt.system(task), tool: task.tool, messages: [prompt.userMessage(task, x)] }));
+  if (fitted.over) { log('too-large', { tokensEst: fitted.tokens }); return rules('ai.tooLarge'); }
+  input = fitted.input; const trimmed = fitted.dropped + fitted.cut;
   let caps = null; let reserved = 0;
   if (!useOwn) {
     const base = ctx.plans.AI_CAPS[plan]; const half = (flags.degradeStep || 0) >= 2 ? 0.5 : 1;
@@ -79,8 +84,9 @@ async function execute(ctx, { uid, task, input: asked, useOwn, plan, flags }) {
   const apiKey = useOwn ? await byok.load(ctx, uid) : ctx.secret('ANTHROPIC_API_KEY');
   const model = ctx.plans.MODELS[(flags.models && flags.models[task.name]) || task.model] || ctx.plans.MODELS[task.model];
   const first = prompt.userMessage(task, input); const system = prompt.system(task);
-  const call = (msgs) => anthropic.messages(ctx, { apiKey, own: useOwn, model: model.id, system, messages: msgs, tool: task.tool, maxTokens: task.maxOut, toolChoice: ctx.secret('AI_TOOL_CHOICE') === 'tool' ? { type: 'tool', name: 'answer' } : undefined });
-  let usage = { in: 0, out: 0, cached: 0, cost: 0 }; const meter = (r) => { const u = r.usage || {}; usage.in += u.input_tokens || 0; usage.out += u.output_tokens || 0; usage.cached += u.cache_read_input_tokens || 0; usage.cost += anthropic.costMicro(model, u); };
+  const cap = budget.capOf(task);
+  const call = (msgs) => budget.estimate({ system, tool: task.tool, messages: msgs }) > cap ? Promise.resolve({ ok: false, code: 'ai.tooLarge', ours: false }) : anthropic.messages(ctx, { apiKey, own: useOwn, model: model.id, system, messages: msgs, tool: task.tool, maxTokens: task.maxOut, toolChoice: ctx.secret('AI_TOOL_CHOICE') === 'tool' ? { type: 'tool', name: 'answer' } : undefined });
+  let usage = { in: 0, out: 0, cached: 0, written: 0, cost: 0 }; const meter = (r) => { const u = r.usage || {}; usage.in += u.input_tokens || 0; usage.out += u.output_tokens || 0; usage.cached += u.cache_read_input_tokens || 0; usage.written += u.cache_creation_input_tokens || 0; usage.cost += anthropic.costMicro(model, u); };
   const giveBack = async () => { if (reserved) await limit.release(ctx, uid, 'ai', reserved).catch(() => {}); };
   const fallback = async (r) => { await giveBack(); await onProviderError(ctx, uid, useOwn, r, task, log); return rules(r.code, { retryAfterSec: r.retryAfterSec || undefined, ...(useOwn && ['ai.keyInvalid', 'ai.outOfCredit', 'ai.keyNoAccess'].includes(r.code) ? { offerPlan: true } : {}) }); };
 
@@ -103,7 +109,7 @@ async function execute(ctx, { uid, task, input: asked, useOwn, plan, flags }) {
   if (task.finish) out = task.finish(out, input);                                                  // server-set fields the model must not decide (estimate flags, allergens unverified)
   const left = useOwn ? null : await limit.usage(ctx, uid, 'ai', caps);
   if (left) await ctx.db.doc(`users/${uid}/account/usage`).set({ ai: left, at: ctx.now() }, { merge: true }); // mirror for "12 of 20 left today"
-  log(repaired ? 'repaired' : 'ok', { model: model.id, tokensIn: usage.in, tokensCached: usage.cached, tokensOut: usage.out, costMicro: usage.cost, cacheHit, latencyMs: ctx.now() - t0, repaired });
+  log(repaired ? 'repaired' : 'ok', { model: model.id, tokensIn: usage.in, tokensCached: usage.cached, tokensCacheWrite: usage.written, tokensEst: fitted.tokens, trimmed, tokensOut: usage.out, costMicro: usage.cost, cacheHit, latencyMs: ctx.now() - t0, repaired });
   return { ok: true, source: 'ai', task: task.name, proposal: out, result: out, usage: left, ...(repaired ? { repaired: true } : {}) };
 }
 

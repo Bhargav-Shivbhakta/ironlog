@@ -8,6 +8,7 @@ import * as M from '../../engines/calendar/model.js';
 import { addDays } from '../../engines/time/civil.js';
 import { shiftMonth, monthFirst } from '../../engines/calendar/dates.js';
 import { t } from '../../engines/calendar/strings.js';
+import { timesIn } from '../../core/ui/times-in.js';
 import { overlayRoot } from '../../core/ui/root.js';
 
 export const TABS = ['month', 'week', 'day', 'list'];
@@ -68,7 +69,7 @@ function list(V, x) {
   const main = days.length ? days.map((d) => `<div class="lday"><div class="ldh"><h2>${esc(d.date === V.today ? t('Today') : d.date === addDays(V.today, 1) ? t('Tomorrow') : WD[dow(d.date)])}</h2><span>${dn(d.date)} ${MO[mon(d.date)]}</span></div>${d.items.map((it) => `<button type="button" class="rw lr${it.done ? ' done' : ''}${V.settings.filters.show.dim && V.past(it) ? ' past' : ''}" data-act="cal.p.pop|${esc(it.id)}"><i class="dot" data-tint="${tint(it)}" data-app="${esc(appOf(it))}"${colorStyle(it)}></i><span class="ltime">${it.t == null ? esc(t('All day')) : hm(it.t)}</span><span class="tx"><b>${esc(it.title)}</b>${subOf(V, it) ? `<span>${esc(subOf(V, it))}</span>` : ''}</span></button>`).join('')}</div>`).join('') : `<p class="cl-note">${esc(t('Nothing in the next {n} days.', { n: 30 }))}</p>`;
   const occ = V.E.upcomingOccasions(120).slice(0, 3), slot = x.slot;
   return `<div class="cl-cols"><div>${main}</div><div class="stack"><section><h2>${esc(t('Birthdays and yearly days'))}</h2>${occ.map((o) => rw('gift', o.title, shortDay(o.date) + ' ' + MS[mon(o.date)])).join('') || `<p class="cl-note">${esc(t('None yet.'))}</p>`}${b('cal.sheet|yearly', esc(t('See all')), 'cl-ghost cl-sm')}</section>`
-    + `<section class="card"><h2>${esc(V.partner ? t('Find a time for both') : t('Find a time'))}</h2>${slot ? `<p>${esc(V.partner ? t('You and {name} are both free on {d}, {time}.', { name: V.partnerName, d: shortDay(slot.date) + ' ' + MS[mon(slot.date)], time: slot.text }) : t('You are free on {d}, {time}.', { d: shortDay(slot.date) + ' ' + MS[mon(slot.date)], time: slot.text }))}</p>${b('cal.p.book', esc(t('Book it')))} ` : slot === null ? `<p>${esc(t('No free time. Try shorter, or look further ahead.'))}</p>` : '<p aria-busy="true">&nbsp;</p>'}${b('cal.sheet|find', esc(t('Other times')), 'cl-ghost')}</section></div></div>`;
+    + `<section class="card"><h2>${esc(V.partner ? t('Find a time for both') : t('Find a time'))}</h2>${slot ? `<p>${esc(V.partner ? t('You and {name} are both free on {d}, {time}.', { name: V.partnerName, d: shortDay(slot.date) + ' ' + MS[mon(slot.date)], time: timesIn(slot.text) }) : t('You are free on {d}, {time}.', { d: shortDay(slot.date) + ' ' + MS[mon(slot.date)], time: timesIn(slot.text) }))}</p>${b('cal.p.book', esc(t('Book it')))} ` : slot === null ? `<p>${esc(t('No free time. Try shorter, or look further ahead.'))}</p>` : '<p aria-busy="true">&nbsp;</p>'}${b('cal.sheet|find', esc(t('Other times')), 'cl-ghost')}</section></div></div>`;
 }
 
 export function page(V, tab, x = {}) {

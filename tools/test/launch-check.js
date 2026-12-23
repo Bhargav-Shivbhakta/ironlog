@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // ONE command for every automatable line of docs/LAUNCH.md (A1-A17) for an app, run on GitHub (tools/ci/submit.js, one parallel job per
 // app and line), with an evidence table per app in /home/claude/work/launch/<app>.md (PASS / FAIL / MANUAL per line, links to logs and
-// screenshots). Lines a script cannot judge (A7 words, A8 undo audit, A10 timing, A15 best in class, A16 double information) are MANUAL
-// with a checklist. It reuses the existing checks; the new ones live in tools/test/launch/.
+// screenshots). Lines a script cannot judge (A8 undo audit, A10 timing, A15 best in class) are MANUAL with a checklist; A7 (one time format
+// on the door), A16 (Today: no repeat between the day's pick, Calendar and Schedule) are scripted in part and keep their checklist. It reuses the existing checks; the new ones live in tools/test/launch/.
 //   node tools/test/launch-check.js <app> [<app> ...]      submit, wait, write the reports
 //   node tools/test/launch-check.js --all                  every app in one submit round
 //   node tools/test/launch-check.js <app> --break A5[,A9|all]   the same lines with a deliberate break applied on the runner (must turn FAIL)
@@ -23,7 +23,7 @@ const MANUAL = {
   A3: ['Laptop page looks like the approved mockup (compare the 1024/1440 screenshots below)'],
   A5: ['Dark theme: ui-check has no dark mode; open the screen with the Dark look and check contrast by eye or with contrast.js', 'Long content (90-character names) does not clip'],
   A6: ['A real screen reader (VoiceOver / TalkBack) reads the controls in a sensible order'],
-  A7: ['Every visible string is plain and short; no hint lines under options', 'No developer words (id, sync, null, kind, record)', 'Dates are friendly (Today, Tomorrow, Mon 3 Mar) per U-10'],
+  A7: ['Scripted: one time format on the door (tools/test/time-format.js --page <door>, Auto/12/24 at 390 and 1440); sheets are not scanned, open the time sheets by eye', 'Every visible string is plain and short; no hint lines under options', 'No developer words (id, sync, null, kind, record)', 'Dates are friendly (Today, Tomorrow, Mon 3 Mar) per U-10'],
   A8: ['Every change shows a toast with Undo, and Undo restores it exactly', 'A double tap on add/tick/delete makes one change, not two', 'Two changes in the same millisecond both survive (look at the store write path)'],
   A9: ['Partner without access sees nothing (level none: rules emulator only, the dev backend has no none)'],
   A10: ['First paint <= 8 KB or its recorded debt (node tools/release/build.js budget line)', 'Door ready <= 1.5 s cold, <= 0.5 s warm at 4x CPU + slow 4G (tools/perf/profile.js)', 'No task over 50 ms on open, tap, scroll (tools/perf/longtasks.js)', 'Tap feedback <= 100 ms (tools/perf/taps.js)', '5 years of data stays fast (tools/perf/hotpaths.js)'],
@@ -31,9 +31,9 @@ const MANUAL = {
   A12: ['No "safe" or medical claim in AI answers or server text (functions/) for this app'],
   A14: ['3 deliberate breaks caught by the golden tests (tools/mutation/<app>-*.mjs where it exists, or the verifier breaks 3 functions)'],
   A15: ['Every Must and Should in docs/product/<app>-ten.md is built', 'Every gap from the competitor research is closed (docs/ratings/market/)', 'A fresh rater scores 10 on every measure in docs/ratings/METRICS.md', 'Side by side against EVERY competing app in the category'],
-  A16: ['No scan exists yet: on every screen, each fact, person, control and number appears once', 'The profile is only in the nav, never in a header', 'A banner never repeats what a widget below it shows'],
+  A16: ['Scripted for Today only (tools/test/a16-today.js: the day\'s pick vs widgets, Calendar M vs Schedule); other apps: on every screen, each fact, person, control and number appears once', 'The profile is only in the nav, never in a header', 'A banner never repeats what a widget below it shows'],
 };
-const AUTO = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A9', 'A11', 'A11s', 'A12', 'A13', 'A14', 'A17'];
+const AUTO = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A9', 'A11', 'A11s', 'A12', 'A13', 'A14', 'A16', 'A17'];
 const q = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'";
 const L = (line, run) => ({ line, run });
 
@@ -58,8 +58,17 @@ function jobsFor(app, only) {
   // one job per width: 3 looks x Larger text in each keeps a job under GitHub's 60-minute limit
   // dark: the same run with tools/test/launch/dark.js preloaded (prefers-color-scheme dark, hub.theme and data-theme dark)
   if (want('A5')) for (const dark of [false, true]) for (const w of [390, 820, 1440]) J.push({ key: `${app}-a5-${dark ? 'dark-' : ''}${w}`, app, minutes: 45, cmds: [L('A5', `${dark ? 'NODE_OPTIONS=--require=./tools/test/launch/dark.js ' : ''}node tools/test/ui-check.js ${q(scr)} --looks precision,almanac,daylight --widths ${w} --larger`)] });
+  // the kit's own colours for this app (secondary text, switch track and knob) in every look x theme x more contrast
+  if (want('A5')) J.push({ key: `${app}-a5-scopes`, app, minutes: 10, cmds: [L('A5', `node tools/test/contrast-scopes.js ${app}`)] });
   if (want('A6')) J.push({ key: `${app}-a6`, app, minutes: 45, cmds: [L('A6', `node tools/test/launch/a6-keys.js ${app}`), L('A6', `THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js ${q(scr)}`)] });
   if (want('A9') && app !== 'today') J.push({ key: `${app}-a9`, app, minutes: 20, cmds: [L('A9', `node tools/test/view-only.js ${app}`)] });
+  // the laptop page (#<app> at 1440) seen by a partner without edit: everything still offered is clicked, nothing may be written
+  if (want('A9') && app !== 'today') J.push({ key: `${app}-a9-lap`, app, minutes: 20, cmds: [L('A9', `node tools/test/view-only.js lap:${app}`)] });
+  // one time format on the app's door: Auto, 12 and 24 hour at 390 and 1440
+  if (want('A7')) J.push({ key: `${app}-a7`, app, minutes: 15, cmds: [L('A7', `node tools/test/time-format.js --page ${q(door)}`)] });
+  // Today only: Settings and Notifications taps are not swallowed by app widgets (A14 no JS errors, controls work), and no double information
+  if (want('A14') && app === 'today') J.push({ key: 'today-a14-clicks', app, minutes: 15, cmds: [L('A14', 'node tools/test/own-clicks.js')] });
+  if (want('A16') && app === 'today') J.push({ key: 'today-a16', app, minutes: 15, cmds: [L('A16', 'node tools/test/a16-today.js')] });
   if (want('A11')) J.push({ key: `${app}-a11`, app, minutes: 15, cmds: [L('A11', `node tools/test/launch/a11-offline.js ${app}`)] });
   return J;
 }
@@ -224,7 +233,7 @@ async function waitAll(state, file, limitMin) {
   else { const ln = val('--lines') ? val('--lines').split(',') : null, kf = val('--keys') ? new RegExp(val('--keys')) : null;
     for (const a of apps) jobs.push(...jobsFor(a, ln)); jobs.push(...sharedJobs(ln)); if (kf) jobs = jobs.filter((j) => kf.test(j.key)); only = ln; }
   if (argv.includes('--plan')) { for (const j of jobs) { console.log(`# ${j.key} (${j.minutes} min)`); j.cmds.forEach((c) => console.log(`  ${c.line}  ${c.run}`)); } console.log(`${jobs.length} jobs`); return; }
-  const id = (brk ? 'brk-' : '') + new Date().toISOString().replace(/[-:]/g, '').slice(0, 13);
+  const id = (brk ? 'brk-' + apps[0] + '-' : '') + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15);   // seconds and the app: two rounds in one minute never share a state file
   const state = { id, at: new Date().toISOString(), apps, only, brk, jobs: [] };
   fs.mkdirSync(path.join(OUT, 'runs'), { recursive: true }); const file = path.join(OUT, 'runs', id + '.json');
   console.log(`submitting ${jobs.length} jobs ...`);

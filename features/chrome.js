@@ -6,15 +6,17 @@ import { icon as ic } from '../core/ui/icon.js';
 import { escapeHTML as esc } from '../core/widgets/frame.js';
 import { BRAND, pair } from '../core/brand.js';
 import { hour24 } from '../core/ui/time-text.js';
+import { locale, shortDate } from '../core/region/now.js';
 
-let fmt = null, fmtH = null;
+let fmt = null, fmtH = null, fmtL = null;
 // '9:41' + 'AM' and 'Tue 22 Dec' in the person's own locale and Time setting (core/ui/time-text.js, the one format every widget uses;
 // it sits in the shell, so widgets get it without paying for it on first paint). Ticked by shell.js.
 export const clockWords = (d = new Date()) => {
   const h = hour24(); if (h !== fmtH) { fmt = null; fmtH = h; }
-  fmt = fmt || [new Intl.DateTimeFormat([], { hour: h ? '2-digit' : 'numeric', minute: '2-digit', hourCycle: h ? 'h23' : 'h12' }), new Intl.DateTimeFormat([], { weekday: 'short', day: 'numeric', month: 'short' })];
-  const p = fmt[0].formatToParts(d), ap = (p.find((x) => x.type === 'dayPeriod') || {}).value || '';
-  return { time: p.filter((x) => x.type !== 'dayPeriod').map((x) => x.value).join('').trim(), ap, date: fmt[1].format(d).replace(',', '') };
+  const l = locale(); if (l !== fmtL) { fmt = null; fmtL = l; }
+  fmt = fmt || new Intl.DateTimeFormat(l || [], { hour: h ? '2-digit' : 'numeric', minute: '2-digit', hourCycle: h ? 'h23' : 'h12' });
+  const p = fmt.formatToParts(d), ap = (p.find((x) => x.type === 'dayPeriod') || {}).value || '';
+  return { time: p.filter((x) => x.type !== 'dayPeriod').map((x) => x.value).join('').trim(), ap, date: shortDate(d) };     // the date in the person's format (Language and region)
 };
 export const APPS = {
   todo: ['To-Do', 'circle-check-big'], schedule: ['Schedule', 'calendar-clock'], calendar: ['Calendar', 'calendar-days'], clock: ['Clock', 'alarm-clock'], notes: ['Notes', 'notebook-pen'],

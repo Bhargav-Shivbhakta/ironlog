@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 // Every look x theme x "more contrast", on the kit's own stylesheets: secondary text stays readable (4.5:1) and the kit switch's track and knob
-// stay visible (3:1), off and on, in every app colour.   node tools/test/contrast-scopes.js        exit 1 on any FAIL
+// stay visible (3:1), off and on, in every app colour.   node tools/test/contrast-scopes.js [app ...]       exit 1 on any FAIL
+// With apps named, only those app colours (launch-check A5 runs it once per app); the FAIL lines then name the app.
 const srv = require('./srv');
-const APPS = ['today', 'training', 'diet', 'todo', 'schedule', 'grocery', 'budget', 'skin', 'chores', 'pledge', 'calendar', 'clock', 'notes', 'water'];
+const ALL = ['today', 'training', 'diet', 'todo', 'schedule', 'grocery', 'budget', 'skin', 'chores', 'pledge', 'calendar', 'clock', 'notes', 'water'];
+const WANT = process.argv.slice(2), APPS = WANT.length ? ALL.filter((a) => WANT.includes(a)) : ALL;
+if (WANT.length && APPS.length !== WANT.length) { console.log('unknown app: ' + WANT.filter((a) => !ALL.includes(a)).join(' ')); process.exit(2); }
 (async () => {
   const { b, p } = await srv({ page: 'design/preview.html', wait: 500 });
   await p.setContent(['design/tokens.css', 'design/looks.css', 'design/kit/controls.css', 'design/kit/dark.css'].map((f) => `<link rel="stylesheet" href="http://hub.test/${f}">`).join('') + '<style>*,*::before,*::after{transition:none!important}</style><div id="box"></div>', { waitUntil: 'load' });
@@ -25,7 +28,7 @@ const APPS = ['today', 'training', 'diet', 'todo', 'schedule', 'grocery', 'budge
       }
       return out;
     }, APPS);
-    for (const r of rows) { n++; if (r.r < r.need) { bad++; const key = `${media === 'more' ? 'system-more ' : ''}${r.k} ${r.what.split(',')[0]}`; if (!low[key] || r.r < low[key]) low[key] = r.r; } }
+    for (const r of rows) { n++; if (r.r < r.need) { bad++; const key = `${WANT.length ? APPS.join(',') + ': ' : ''}${media === 'more' ? 'system-more ' : ''}${r.k} ${r.what.split(',')[0]}`; if (!low[key] || r.r < low[key]) low[key] = r.r; } }
   }
   for (const [k, v] of Object.entries(low)) console.log('FAIL', k, v);
   console.log(bad ? `${bad} of ${n} FAILED` : `ALL PASS (${n} pairs)`); await b.close(); process.exit(bad ? 1 : 0);

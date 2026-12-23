@@ -598,6 +598,10 @@ service cloud.firestore {
     match /siteStats/{doc} {
       allow get, list: if landingAdmin();
     }
+    // featureStats/{doc}: anonymous screen counts by name (LAUNCH-READINESS MK-5), written only by the featureCount function; admins may read them.
+    match /featureStats/{doc} {
+      allow get, list: if landingAdmin();
+    }
 
     // ---------- Skin community (engines/skin/community.js, data/store/firestore-backend.js) ----------
     // Shared routines and product reviews. Signed-in people read an item once a moderator has set state 'live' (admin SDK:

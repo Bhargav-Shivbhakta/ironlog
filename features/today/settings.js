@@ -1,4 +1,4 @@
-// The Settings screen and its sheets. Every row does something (review 12-21 High 4). ctx: {root, identity, hub(), owned, render, today(), signOut()}
+// The sheets Settings opens (Settings v2, features/settings: the rows and pages). Every row does something (review 12-21 High 4). ctx: {root, identity, hub(), owned, render, today(), signOut()}
 import { APPS } from '../chrome.js';
 import { ic, esc, say, formSheet, head, list, seg, sw, button, note, info } from './settings-ui.js';
 import * as P from './settings-prefs.js';
@@ -10,28 +10,14 @@ import { openAiSheet, consentScreen } from './settings-ai.js';      // with Sett
 export const LEGAL = [['privacy', 'Privacy policy'], ['terms', 'Terms'], ['health-disclaimer', 'Health disclaimer'], ['cookies', 'Cookies and storage'], ['refunds', 'Refunds'], ['accessibility', 'Accessibility']];
 const legalRows = () => LEGAL.map(([f, t]) => `<li><a class="row" href="${esc(legalUrl(f))}" target="_blank" rel="noopener"><span class="row-text"><span class="row-title">${t}</span></span>${ic('chevron-right', 'icon--s chev')}</a></li>`).join('');
 
-export function settingsView({ name, partnerName, switchOn = false, showing = name }) {
-  const row = (icon, title, sub, app, act) => `<li><button type="button" class="row" data-app="${app}" data-act="${act}"><span class="row-lead">${ic(icon, 'icon--s')}</span><span class="row-text"><span class="row-title">${esc(title)}</span>${sub ? `<span class="row-sub">${esc(sub)}</span>` : ''}</span>${ic('chevron-right', 'icon--s chev')}</button></li>`;
-  const theme = P.get('tint') ? tintName(P.get('tint')) : P.THEMES.find((t) => t[0] === P.get('theme', document.documentElement.dataset.theme || 'light'))?.[1] || 'Light';
-  const paper = WALLPAPERS.find((w) => w[0] === P.get('wallpaper', 'none'))?.[1] || 'Your photo';
-  return `<div class="lt"><h1>Settings</h1></div><ul class="list" role="list"><li><button type="button" class="row row--me" data-act="set.account"><span class="avatar avatar--xl" aria-hidden="true">${esc(name[0] || '?')}</span><span class="row-text"><span class="row-title">${esc(name)}</span></span>${ic('chevron-right', 'icon--s chev')}</button></li></ul>` +
-    `<p class="list-head">Household</p>` + list(row('users', partnerName ? 'Sharing with ' + partnerName : 'Sharing', '', 'schedule', 'set.sharing') + `<li><label class="row" data-app="today"><span class="row-lead">${ic('user-check', 'icon--s')}</span><span class="row-text"><span class="row-title">Switch person</span>${partnerName ? '' : '<span class="row-sub">Needs someone in your household</span>'}</span><input type="checkbox" class="toggle" role="switch" data-act="set.switch" aria-label="Switch person"${switchOn ? ' checked' : ''}${partnerName ? '' : ' disabled'}></label></li>` +
-      (switchOn && partnerName ? row('users', 'Who is showing', showing, 'today', 'person.menu') : '') +
-      `<li><label class="row" data-app="today"><span class="row-lead">${ic('lock', 'icon--s')}</span><span class="row-text"><span class="row-title">Hide private details</span></span><input type="checkbox" class="toggle" role="switch" data-act="set.private" aria-label="Hide private details"${P.get('hidePrivate') === '1' ? ' checked' : ''}></label></li>`) +
-    `<p class="list-head">Today</p>` + list(row('image', 'Banner', '', 'diet', 'banner.menu') + row('cloud-sun', 'Weather', '', 'today', 'weather.open') + row('layout-grid', 'Edit Today', '', 'grocery', 'you.edit') +
-      `<li><label class="row" data-app="schedule"><span class="row-lead">${ic('calendar-clock', 'icon--s')}</span><span class="row-text"><span class="row-title">Scroll Schedule to now</span></span><input type="checkbox" class="toggle" role="switch" data-act="set.autoscroll" aria-label="Scroll Schedule to now"${P.get('autoscroll') === '1' ? ' checked' : ''}></label></li>`) +
-    `<p class="list-head">General</p>` + list(row('palette', 'Appearance', theme, 'chores', 'set.display') + row('droplet', 'Colours', '', 'chores', 'set.colours') + row('image', 'Wallpaper', paper, 'schedule', 'set.wallpaper') + row('zap', 'Automations', '', 'training', 'set.automations') + row('bell', 'Notifications', '', 'todo', 'set.notify') +
-      row('mic', 'Voice', '', 'skin', 'set.voice') + row('sparkles', 'AI help', '', 'skin', 'set.ai') + row('chart-column', 'Insights', '', 'training', 'set.insights') + row('layout-grid', 'App icons', '', 'pledge', 'set.icons') + row('download', 'Install app', '', 'budget', 'set.install') + row('info', 'About and licences', '', 'calendar', 'set.about'));
-}
+// The Settings screen itself is Settings v2 (features/settings/page.js); this module keeps the sheets its rows open.
 
 // Undo for the choices that throw something away: puts the named device settings back as they were
 function undoable(ctx, s, names, message, change) {
   const was = names.map((n) => P.get(n)); change(); P.apply(); ctx.render();
   say(message, () => { names.forEach((n, i) => P.set(n, was[i])); P.apply(); ctx.render(); s.draw(); });
 }
-const LOOK_NAMES = ['theme', 'look', 'textSize', 'contrast', 'transparency', 'tint', 'glass', 'wallpaper', 'photo', 'hours'];
-const HOURS = [['auto', 'Auto'], ['12', '12-hour'], ['24', '24-hour']];     // the one Time setting (core/ui/time-text.js reads hub.hours)
-const timeSeg = () => head('Time') + seg('Time', HOURS, P.get('hours', 'auto'), 'd.hours');
+const LOOK_NAMES = ['theme', 'look', 'textSize', 'contrast', 'transparency', 'tint', 'glass', 'wallpaper', 'photo'];     // the time format's one home is Language and region (Settings v2)
 // a choice already made: offer the way back (the attributes of an unset choice are restored with their defaults)
 const DEFAULTS = { theme: 'light', look: 'precision', textSize: 'normal', contrast: 'normal', transparency: 'normal' };
 function changed(ctx, s, was, message = 'Changed') {
@@ -63,22 +49,21 @@ function displaySheet(ctx, part) {
   const reset = () => button('d.reset', 'Reset to defaults', 'btn--neutral', 'rotate-ccw');
   const draw = {
     look: () => head('Look') + looks() + head('Theme') + theme() + head('Tint') + tints() + head('Background') + button('d.wallpaper', 'Wallpaper', 'btn--neutral', 'image'),
-    text: () => head('Text') + toggles() + timeSeg() + head('Today') + list(sw('Scroll Schedule to now', '', 'd.autoscroll', P.get('autoscroll') === '1')) + reset(),
+    text: () => head('Text') + toggles() + reset(),
+    glass: () => glass(),              // Settings v2 › Appearance › Glass colours (the Tint row there picks Glass)
   };
-  return formSheet(part === 'text' ? 'Display and text' : 'Appearance', draw[part] || (() => head('Theme') + theme() + head('Tint') + tints() +
-    head('Look') + seg('Look', P.LOOKS, P.get('look', de.dataset.look || 'precision'), 'd.look') + head('Background') + button('d.wallpaper', 'Wallpaper', 'btn--neutral', 'image') + toggles() + timeSeg() + reset()),
+  return formSheet(part === 'text' ? 'Display and text' : part === 'glass' ? 'Glass colours' : 'Appearance', draw[part] || (() => head('Theme') + theme() + head('Tint') + tints() +
+    head('Look') + seg('Look', P.LOOKS, P.get('look', de.dataset.look || 'precision'), 'd.look') + head('Background') + button('d.wallpaper', 'Wallpaper', 'btn--neutral', 'image') + toggles() + reset()),
   (k, v, el, s) => {
     const was = LOOK_NAMES.map((n) => P.get(n));
     if (k === 'd.theme') { P.set('tint', null); P.set('theme', v); } else if (k === 'd.look') P.set('look', v);
     else if (k === 'd.tint') { toMode(v); if (!v) P.set('theme', 'light'); }
     else if (k === 'd.gallery') { gallery = !gallery; return true; }
-    else if (k === 'd.hours') P.set('hours', v === 'auto' ? null : v);
     else if (k === 'd.wallpaper') { wallpaperSheet(ctx); return false; }
-    else if (k === 'd.autoscroll') { P.set('autoscroll', el.checked ? '1' : '0'); ctx.render(); return true; }
     else if (k === 'g.set') P.setJSON('glass', { ...P.getJSON('glass', {}), [v]: el.type === 'range' ? Number(el.value) : el.value });
     else if (k === 'g.reset') return void undoable(ctx, s, ['glass'], 'Glass colours reset', () => P.set('glass', null));
     else if (k === 'd.text') P.set('textSize', el.checked ? 'large' : 'normal'); else if (k === 'd.contrast') P.set('contrast', el.checked ? 'more' : 'normal'); else if (k === 'd.transparency') P.set('transparency', el.checked ? 'reduce' : 'normal');
-    else if (k === 'd.reset') return void undoable(ctx, s, LOOK_NAMES, 'Reset to defaults', () => { P.set('theme', 'light'); P.set('look', 'precision'); P.set('textSize', 'normal'); P.set('contrast', 'normal'); P.set('transparency', 'normal'); for (const n of ['tint', 'glass', 'wallpaper', 'photo', 'hours']) P.set(n, null); });
+    else if (k === 'd.reset') return void undoable(ctx, s, LOOK_NAMES, 'Reset to defaults', () => { P.set('theme', 'light'); P.set('look', 'precision'); P.set('textSize', 'normal'); P.set('contrast', 'normal'); P.set('transparency', 'normal'); for (const n of ['tint', 'glass', 'wallpaper', 'photo']) P.set(n, null); });
     P.apply(); ctx.render(); changed(ctx, s, was);
   });
 }
@@ -104,7 +89,7 @@ function wallpaperSheet(ctx) {
     const cur = P.get('wallpaper', 'none'), mine = P.get('photo');
     return list(WALLPAPERS.map(([id, label, css, live]) => `<li><button type="button" class="row" data-act="w.pick|${id}" aria-pressed="${cur === id}"><span class="set-paper" aria-hidden="true" style="background:${css || 'var(--color-bg)'}"></span><span class="row-text"><span class="row-title">${label}</span></span>${cur === id ? ic('check', 'icon--s') : ''}</button></li>`).join('') +
         (mine ? `<li><button type="button" class="row" data-act="w.pick|custom" aria-pressed="${cur === 'custom'}"><img class="set-paper" alt="" src="${esc(mine)}"><span class="row-text"><span class="row-title">Your photo</span></span>${cur === 'custom' ? ic('check', 'icon--s') : ''}</button></li>` : '')) +
-      `<label class="set-field"><span>${mine ? 'Change your photo' : 'Upload your own photo'}</span><input class="input" type="file" accept="image/*" data-act="w.upload"></label>` + (mine ? button('w.remove', 'Remove your photo', 'btn--neutral', 'trash-2') : '');
+      `<label class="btn btn--secondary ph-add">${ic('image', 'icon--s')}${mine ? 'Choose another photo…' : 'Choose photo…'}<input type="file" accept="image/*" data-act="w.upload" aria-label="${mine ? 'Choose another photo' : 'Choose photo'}"></label>` + (mine ? button('w.remove', 'Remove your photo', 'btn--neutral', 'trash-2') : '');
   }, async (k, v, el, s) => {
     const was = LOOK_NAMES.map((n) => P.get(n));
     if (k === 'w.pick') P.set('wallpaper', v);
@@ -163,7 +148,7 @@ function aboutSheet() {
 
 export async function openSetting(name, ctx) {
   if (name === 'display') return displaySheet(ctx);
-  if (name === 'display-look' || name === 'display-text') return displaySheet(ctx, name.slice(8));
+  if (name === 'display-look' || name === 'display-text' || name === 'display-glass') return displaySheet(ctx, name.slice(8));
   if (name === 'window') return (await import('./settings-window.js')).openSettingsWindow(ctx);
   if (name === 'wallpaper') return wallpaperSheet(ctx);
   if (name === 'colours') return (await import('./settings-colours.js')).coloursSheet(ctx);

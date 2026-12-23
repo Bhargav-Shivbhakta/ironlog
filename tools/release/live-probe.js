@@ -2,6 +2,7 @@
 'use strict';
 // After a release (or a rollback): does the LIVE old Hub site serve what main says? (release workflow step 9; docs/RELEASE-BROWSER.md)
 //   node tools/release/live-probe.js --site https://<owner>.github.io/<repo>/ [--minutes 15] [--browser]
+//   node tools/release/live-probe.js --site https://<the Hosting site>/ --hosting [--minutes 5]   (the release build: deploy.yml; compareHosting)
 // 1. waits until the live app/config.js has the same RELEASED list as this checkout (GitHub Pages takes a minute or two; its cache 10 min)
 // 2. the live sw.js has this checkout's CACHE_NAME, the Hub page loads app/config.js and app/old-routing.js with this checkout's ?v=
 // 3. every door page answers (app/<door>/ with its data-door)
@@ -33,12 +34,40 @@ function compare(exp, live) {
   return rows;
 }
 
+// --hosting: the release build on Firebase Hosting (deploy.yml): no old Hub there, so its own checks instead of 1-2 (pure: tools/release/door-live.test.js)
+function compareHosting(exp, live) {
+  const rows = [];
+  const got = (() => { try { return releasedOf(live.config || '').sort(); } catch (e) { return null; } })();
+  rows.push([JSON.stringify(got) === JSON.stringify(exp.released), 'live app/config.js RELEASED = ' + (exp.released.join(', ') || 'none')]);
+  rows.push([live.landing && live.landing.status === 200 && /data-lp-brand=/.test(live.landing.text), 'the landing page answers at /']);
+  const h = live.appHeaders || {};
+  rows.push([/frame-ancestors 'none'/.test(h['content-security-policy'] || ''), '/app/ sends CSP frame-ancestors']);
+  rows.push([/max-age=\d+/.test(h['strict-transport-security'] || ''), '/app/ sends HSTS']);
+  rows.push([/noindex/.test(h['x-robots-tag'] || ''), '/app/ is not indexed (X-Robots-Tag)']);
+  rows.push([live.robots && /^Sitemap: https:\/\/\S+\/sitemap\.xml$/m.test(live.robots.text) && live.robots.status === 200, 'robots.txt names the sitemap']);
+  rows.push([live.sitemap && live.sitemap.status === 200 && /<urlset/.test(live.sitemap.text), 'sitemap.xml answers']);
+  rows.push([live.sw && live.sw.status === 200 && /const PRECACHE = \[/.test(live.sw.text), 'app/sw.js is the built worker (PRECACHE list)']);
+  return rows;
+}
+async function hostingMain(site, minutes, ok) {
+  const exp = expected();
+  const get = async (u) => { try { const r = await fetch(site + u + (u.includes('?') ? '&' : '?') + 'probe=' + Date.now(), { cache: 'no-store' }); return { status: r.status, text: await r.text(), headers: Object.fromEntries(r.headers) }; } catch (_) { return { status: 0, text: '', headers: {} }; } };
+  const until = Date.now() + minutes * 60000; let rows;
+  for (;;) {
+    const app = await get('app/');
+    const live = { config: (await get('app/config.js')).text, landing: await get(''), appHeaders: app.headers, robots: await get('robots.txt'), sitemap: await get('sitemap.xml'), sw: await get('app/sw.js') };
+    rows = compareHosting(exp, live); if (rows.every((r) => r[0]) || Date.now() > until) break;
+    console.log('waiting for Hosting to serve this build …'); await new Promise((r) => setTimeout(r, 20000));
+  }
+  for (const [c, m] of rows) ok(c, m);
+}
 async function main(argv) {
   const get = (k, dflt) => { const i = argv.indexOf(k); return i > -1 ? argv[i + 1] : dflt; };
   let site = get('--site'); if (!site || !/^https:\/\/[^/]+\//.test(site + '/')) throw new Error('--site https://<the live Hub>/ is required');
   if (!site.endsWith('/')) site += '/';
   const minutes = Number(get('--minutes', '15')), exp = expected(), fails = [];
   const ok = (c, m) => { if (!c) fails.push(m); console.log((c ? 'PASS ' : 'FAIL ') + m); };
+  if (argv.includes('--hosting')) { await hostingMain(site, minutes, ok); console.log(fails.length ? `\n${fails.length} FAILED` : '\nLIVE PROBE PASS'); return fails.length ? 1 : 0; }
   const fetchText = async (u) => { const r = await fetch(u, { cache: 'no-store', headers: { 'cache-control': 'no-cache' } }); return { status: r.status, text: r.status === 200 ? await r.text() : '' }; };
   const bust = () => '?probe=' + Date.now();
   // 1. wait for Pages
@@ -74,4 +103,4 @@ async function main(argv) {
   console.log(fails.length ? `\n${fails.length} FAILED` : '\nLIVE PROBE PASS'); return fails.length ? 1 : 0;
 }
 if (require.main === module) main(process.argv.slice(2)).then((c) => process.exit(c), (e) => { console.error('error: ' + e.message); process.exit(2); });
-module.exports = { expected, compare, OLD_PAGE, DOOR_PATH };
+module.exports = { expected, compare, compareHosting, OLD_PAGE, DOOR_PATH };

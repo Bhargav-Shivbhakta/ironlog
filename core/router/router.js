@@ -1,4 +1,5 @@
-// Hash router (architecture 6.5): plain `#name` routes, optional `?key=value` params. Unknown names go to the door's landing (K-7).
+// Hash router (architecture 6.5): plain `#name` routes, optional `?key=value` params. An unknown `#app-page` goes to that app's home; any other
+// unknown name to the `notfound` screen when the table has one (features/not-found.js), else to the door's landing. An empty hash: the landing.
 // `back()` closes the top sheet first, then goes back in history, then to the app's home (`#chores-history` -> `#chores`), then to the landing.
 // Everything outside is injected so node can test it:
 //   loc {get(), set(hash), replace(hash), mark?(), canBack?(), back?()}   win {on(fn) -> off}   closeSheet() -> true when it closed one   can(needs) -> boolean
@@ -22,7 +23,15 @@ export function createRouter({ table, landing = 'today', loc, win, closeSheet = 
   function resolve(hash) {
     const p = parseHash(hash);
     const def = table[p.name];
-    if (!def) return { name: landing, params: {}, redirected: !!p.name };                 // unknown -> landing
+    if (!def) {
+      if (!p.name) return { name: landing, params: {}, redirected: false };
+      // an app's page this build does not know (an old link, #budget-x): that app's home; a name nobody knows: the "doesn't exist" screen,
+      // when the table has one (routes.js notfound; the address is kept, so Back leaves it), else the landing as before
+      const home = p.name.split('-')[0];
+      if (home !== p.name && table[home] && can(table[home].needs || [])) return { name: home, params: {}, redirected: true };
+      if (table.notfound) return { name: 'notfound', params: { path: p.name.slice(0, 80) }, redirected: false };
+      return { name: landing, params: {}, redirected: true };
+    }
     if (!can(def.needs || [])) return { name: landing, params: {}, redirected: true };      // guard: flag off or feature missing
     return { name: p.name, params: p.params, redirected: false };
   }

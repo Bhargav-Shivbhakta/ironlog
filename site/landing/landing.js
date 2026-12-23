@@ -148,3 +148,7 @@ async function start() {
   document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[data-cta="create"]'); if (a && config.signup === 'open') count('signup'); });
 }
 start().catch((e) => { console.error('landing:', e); boot(); });
+// the site's own small worker (site/site-sw.js): a page that cannot load shows the offline or 500 page. After the page has loaded, never on the way.
+if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window && !document.documentElement.hasAttribute('data-lp-static')) {
+  addEventListener('load', () => setTimeout(() => navigator.serviceWorker.register(new URL('../site-sw.js', import.meta.url), { scope: new URL('../', import.meta.url).pathname }).catch(() => {}), 3000), { once: true });
+}

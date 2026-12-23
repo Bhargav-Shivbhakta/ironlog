@@ -14,7 +14,7 @@ import { setIconBase, setIconMap } from '../core/ui/icon.js';
 import { watchSize } from '../core/ui/size.js';
 import { closeTopSheet, sheetCount } from '../core/ui/sheet.js';
 import { createTodayStore } from '../features/today/store.js';
-import { idle, yieldToMain } from '../core/ui/yield.js';
+import { idle, yieldToMain, yieldFrame } from '../core/ui/yield.js';
 import { saveSnapshot, clearSnapshots, clearPeeks, snapshotWriter } from '../core/kv/snapshot.js';
 import { installPress } from '../core/ui/press.js';
 import { registerSw } from './register-sw.js';
@@ -50,7 +50,10 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   // the first Intl call loads the zone data (about 40 ms on a phone): it gets a task of its own, so the boot is not one long task
   if (win.__warm) await Promise.race([win.__warm, new Promise((r) => setTimeout(r, 100))]);      // doors/warm-intl.js has the data loading: a short wait, never a stall
   await yieldToMain(); deviceZone(); await yieldToMain();
-  const bus = createBus({ strict: false }), time = createTime({ bus }); time.start();
+  // Language and region (core/region): a time zone chosen by hand and the first day of the week, read before the first "today"
+  const rg = (() => { try { return JSON.parse(win.localStorage.getItem('hub.region') || '{}') || {}; } catch { return {}; } })(), tzOk = (z) => { try { return !!z && !!dateKey(Date.now(), z); } catch { return false; } };
+  const bus = createBus({ strict: false }), time = createTime({ bus, zone: rg.tzAuto === false && tzOk(rg.tz) ? rg.tz : undefined, weekStart: ['sun', 'mon', 'sat'].includes(rg.weekStart) ? rg.weekStart : 'mon' }); time.start();
+  win.addEventListener('hub:region', (e) => { const r = e.detail || {}; try { if (r.tzAuto === false && tzOk(r.tz)) time.setZone(r.tz); else { time.followDevice(true); time.check(); } } catch { /* the zone stays */ } });
   // a sign-up whose server step (age and consents, functions/account/account.js) could not run waits in this tab's session only, then runs at the next start
   const pendingSignup = { save: (x) => { try { win.sessionStorage.setItem('hub.pendingSignup', JSON.stringify(x)); } catch {} }, load: () => { try { return JSON.parse(win.sessionStorage.getItem('hub.pendingSignup') || 'null'); } catch { return null; } }, clear: () => { try { win.sessionStorage.removeItem('hub.pendingSignup'); } catch {} } };
   const bk = await createBackends({ win, bus }), identity = createIdentity({ ...bk.identityParts, bus, allowSignUp: true, pending: pendingSignup }); bk.plug(identity); await identity.ready;
@@ -139,7 +142,7 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   // keep the first screen for the next visit: saved after the page has been quiet (and every widget in view has its body), and when the page is hidden
   const root = win.document.getElementById('app-root'), version = win.__snapV || 'dev';
   const loadingInView = () => [...root.querySelectorAll('.widget[data-state="loading"]')].some((w) => { const r = w.getBoundingClientRect(); return r.bottom > 0 && r.top < win.innerHeight && r.right > 0 && r.left < win.innerWidth; });
-  writer = snapshotWriter({ win, save: async () => { if (viewing || (door.id !== 'today' && router.current()?.name === 'today')) return; if (loadingInView()) return writer.touch(); await saveSnapshot({ kv, root, door: door.id, width: win.innerWidth, look: html.dataset.look, version, owner: ownerNow() }); } });
+  writer = snapshotWriter({ win, save: async () => { if (viewing || (door.id !== 'today' && router.current()?.name === 'today')) return; if (!win.document.hidden) await Promise.race([yieldFrame(), new Promise((r) => setTimeout(r, 120))]);      /* reading boxes below is then free: the frame has laid them out (a hidden page has no frames, and saves at once) */ if (loadingInView()) return writer.touch(); await saveSnapshot({ kv, root, door: door.id, width: win.innerWidth, look: html.dataset.look, version, owner: ownerNow() }); } });
   new win.MutationObserver(() => { if (!root.dataset.snapshot) writer.touch(); }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state'] }); writer.touch();
   // the kept screen belongs to one account: signing out, or a different account signing in on this device, deletes it (checked above before the first paint too; doors/snap.js checks the owner before painting)
   switched(uidNow());

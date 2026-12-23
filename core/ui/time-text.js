@@ -2,14 +2,15 @@
 // language, and the Hub's Time setting (localStorage hub.hours: 'auto' | '12' | '24'; Settings > Display and text, and the
 // Clock's 24-hour switch write it). Every app and widget shows times through timeText / timesIn, so one screen shows one format.
 import { clockText, uses24 } from '../../engines/time/clock-text.js';
+import { locale } from '../region/now.js';
 
 const KEY = 'hub.hours';
 let memo = null;
 const read = () => { try { return globalThis.localStorage?.getItem(KEY) || 'auto'; } catch { return 'auto'; } };
-const lang = () => (typeof navigator !== 'undefined' && (navigator.languages?.[0] || navigator.language)) || undefined;
+const lang = () => locale();          // the region chosen in Language and region, else the browser's language
 export function timeOptions() {
   const h = read();                                             // read each time: Settings writes hub.hours through the prefs store
-  if (!memo || memo.hours !== h) memo = { locale: lang(), hours: h };
+  const l = lang(); if (!memo || memo.hours !== h || memo.locale !== l) memo = { locale: l, hours: h };
   return memo;
 }
 export const hours = () => timeOptions().hours;                 // 'auto' | '12' | '24'

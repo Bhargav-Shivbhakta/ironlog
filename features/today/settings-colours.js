@@ -45,7 +45,8 @@ export function coloursSheet(ctx) {
   return formSheet('Colours', async () => {
     const { c, may, mineShared } = await state(), name = c.partner?.displayName;
     if (!c.me) return note('Sign in to choose colours.');
-    return picker('mine', 'Your colour', c.mine) + (c.partner ? picker('theirs', `${name}’s colour`, c.theirs, !may) + (may ? '' : note(`Only ${name} can change this.`)) +
+    // Settings v2: no greyed choices. When only they may change their colour, it shows as it is, without chips
+    return picker('mine', 'Your colour', c.mine) + (c.partner ? (may ? picker('theirs', `${name}’s colour`, c.theirs) : list(`<li><div class="row row--static">${dot(c.theirs)}<span class="row-text"><span class="row-title">${esc(name)}’s colour</span></span><span class="sv-v">${esc((NAMED.find((x) => x[1] === c.theirs) || [''])[0].replace(/^./, (x) => x.toUpperCase()))}</span></div></li>`)) +
       list(sw(`Let ${name} change my colour`, '', 'c.let', mineShared, !!ctx.people?.viewing)) : '') +
       head('Or start from a matched pair') + list(PAIRS.map(([n, a, b]) => `<li><button type="button" class="row" data-act="c.pair|${n}"><span class="set-pair">${dot(a)}${dot(b)}</span><span class="row-text"><span class="row-title">${esc(n)}</span>${c.partner && !may ? '<span class="row-sub">Changes your colour only</span>' : ''}</span>${c.mine === a && (!c.partner || c.theirs === b) ? ic('check', 'icon--s') : ''}</button></li>`).join(''));
   }, async (k, v, el, s) => {

@@ -9,7 +9,7 @@ export const ACTIONS = Object.freeze(['done', 'snooze', 'later']);
 export const APPS = Object.freeze({
   training: { name: 'Training', private: true }, diet: { name: 'Diet', private: true }, budget: { name: 'Budget', private: true }, skin: { name: 'Skin', private: true },
   todo: { name: 'To-do' }, schedule: { name: 'Schedule' }, calendar: { name: 'Calendar' }, clock: { name: 'Clock' }, chores: { name: 'Chores' },
-  grocery: { name: 'Grocery' }, water: { name: 'Water' }, pledge: { name: 'Pledge' }, checklists: { name: 'Checklists' }, insights: { name: 'Tips' },
+  grocery: { name: 'Grocery' }, water: { name: 'Water' }, pledge: { name: 'Pledge' }, notes: { name: 'Notes' }, insights: { name: 'Tips' },     // Settings v2: Notes added; "Checklists" is not an app (its notices are Notes lists; a device that learned one still lists it)
 });
 export const HOME = BRAND.name;
 

@@ -52,6 +52,13 @@
             "functionId": "landingWaitlist",
             "region": "us-central1"
           }
+        },
+        {
+          "source": "/api/feature-count",
+          "function": {
+            "functionId": "featureCount",
+            "region": "us-central1"
+          }
         }
       ],
       "headers": [
@@ -98,6 +105,33 @@
             {
               "key": "X-Frame-Options",
               "value": "SAMEORIGIN"
+            }
+          ]
+        },
+        {
+          "regex": "^/(app/)?(404|500|offline)\\.html$",
+          "headers": [
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex"
+            }
+          ]
+        },
+        {
+          "regex": "^/app/((training|diet|todo|schedule|grocery|budget|skin|chores|pledge|water|clock)/)?(index\\.html)?$",
+          "headers": [
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex"
+            }
+          ]
+        },
+        {
+          "source": "/admin/**",
+          "headers": [
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow"
             }
           ]
         },
@@ -160,6 +194,13 @@
             "functionId": "landingWaitlist",
             "region": "us-central1"
           }
+        },
+        {
+          "source": "/api/feature-count",
+          "function": {
+            "functionId": "featureCount",
+            "region": "us-central1"
+          }
         }
       ],
       "headers": [
@@ -210,6 +251,33 @@
             {
               "key": "X-Frame-Options",
               "value": "SAMEORIGIN"
+            }
+          ]
+        },
+        {
+          "regex": "^/(app/)?(404|500|offline)\\.html$",
+          "headers": [
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex"
+            }
+          ]
+        },
+        {
+          "regex": "^/app/((training|diet|todo|schedule|grocery|budget|skin|chores|pledge|water|clock)/)?(index\\.html)?$",
+          "headers": [
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex"
+            }
+          ]
+        },
+        {
+          "source": "/admin/**",
+          "headers": [
+            {
+              "key": "X-Robots-Tag",
+              "value": "noindex, nofollow"
             }
           ]
         },

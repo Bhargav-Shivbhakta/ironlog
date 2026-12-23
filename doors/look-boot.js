@@ -4,7 +4,7 @@
 (function () {
   try {      // warm-intl.js: started with the page, so its answer is in before the app's modules are
     var at = new URL('warm-intl.js', (document.currentScript && document.currentScript.src) || location.href);
-    window.__warm = new Promise(function (ok) { var w = new Worker(at); w.onmessage = w.onerror = function () { w.terminate(); ok(); }; });
+    window.__warm = new Promise(function (ok) { try { var w = new Worker(at); w.onmessage = w.onerror = function () { w.terminate(); ok(); }; } catch (e) { ok(); } });      // a refused worker never stops the boot
   } catch (e) {}
   try {
     var de = document.documentElement, get = function (k) { return localStorage.getItem('hub.' + k); };

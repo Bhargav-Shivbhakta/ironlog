@@ -22,7 +22,10 @@ test('firebase.json hosting is the generated config: production and staging targ
     assert.equal(hdr(all, 'Referrer-Policy'), 'strict-origin-when-cross-origin'); assert.match(hdr(all, 'Permissions-Policy'), /camera=\(self\).*payment=\(\)/);
     assert.equal(hdr(all, 'X-Content-Type-Options'), 'nosniff'); assert.equal(hdr(all, 'Cache-Control'), 'no-cache');
     assert.deepEqual(t.rewrites, [{ source: '/api/client-error', function: { functionId: 'clientError', region: 'us-central1' } },
-      { source: '/api/landing-event', function: { functionId: 'landingEvent', region: 'us-central1' } }, { source: '/api/landing-waitlist', function: { functionId: 'landingWaitlist', region: 'us-central1' } }]);
+      { source: '/api/landing-event', function: { functionId: 'landingEvent', region: 'us-central1' } }, { source: '/api/landing-waitlist', function: { functionId: 'landingWaitlist', region: 'us-central1' } },
+      { source: '/api/feature-count', function: { functionId: 'featureCount', region: 'us-central1' } }]);
+    const err = t.headers.find((b) => b.regex && new RegExp(b.regex).test('/404.html')); assert.ok(err && new RegExp(err.regex).test('/app/offline.html') && !new RegExp(err.regex).test('/index.html'));
+    assert.equal(hdr(err, 'X-Robots-Tag'), 'noindex', 'the error pages are never indexed');
     assert.ok(!(t.redirects || []).some((r) => r.source === '/' || r.source === '/index.html'), 'the root is the landing page (site/index.html), not a redirect to the app');
   }
   assert.equal(hdr(fj.hosting.find((t) => t.target === 'staging').headers[0], 'X-Robots-Tag'), 'noindex, nofollow');
@@ -45,7 +48,7 @@ function fakeDist() {
 test('deploy config: one block per built page with that page\'s own CSP plus frame-ancestors; a page without a CSP stops the deploy', () => {
   const d = fakeDist(); const c = H.deployConfig({ name: 'staging', dist: d });
   assert.equal(c.hosting.length, 1); assert.equal(c.hosting[0].target, 'staging'); assert.ok(c.functions, 'functions, rules and storage stay in the deploy config');
-  const pages = c.hosting[0].headers.filter((b) => b.regex && b.regex.startsWith('^/app'));
+  const pages = c.hosting[0].headers.filter((b) => b.regex && b.regex.startsWith('^/app') && hdr(b, 'Content-Security-Policy'));
   assert.deepEqual(pages.map((b) => b.regex).sort(), ['^/app/(index\\.html)?$', '^/app/diet/(index\\.html)?$', '^/app/help/billing\\.html$']);
   for (const b of pages) { const v = hdr(b, 'Content-Security-Policy'); assert.match(v, /script-src 'self' 'sha256-AAA='/); assert.match(v, /frame-ancestors 'none'; upgrade-insecure-requests$/); }
   assert.ok(new RegExp(pages.find((b) => b.regex.includes('diet')).regex).test('/app/diet/'));

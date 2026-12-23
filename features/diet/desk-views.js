@@ -1,6 +1,7 @@
 // The laptop screens of Diet (701 px and up), after design/laptop-pages-b.html: Day, Meals, Recipes, a recipe, Cook together, Progress and the empty day.
 // Each returns {b (the screen), r (the header's right side)}. They draw the same data as the sheets and use the same data-act controls.
 import { ic, esc, fmt, btn, tk, amt } from './html.js';
+import { timeText } from '../../core/ui/time-text.js';
 import { dayShort, dayLong } from './widget-views.js';
 import { sum, recipeServingN, potPlateG, isPot, ALLERGENS, netCarbs, trendLine } from '../../engines/diet/index.js';
 import { addDays, weekday } from '../../engines/time/civil.js';
@@ -48,7 +49,7 @@ export function dayScreen(m, D) {
   const low = (v.lows || []).filter((x) => !x.listed).slice(0, 3);
   const pantry = `<div>${head('Running low', pl('sheet|pantry', 'Pantry'))}${low.length ? group(low.map((x) => gr(esc(x.name), x.status === 'finished' ? 'None left' : 'Low', btn('x.addlow|' + x.pid, 'Add to list', 'btn--neutral', 'shopping-basket', 'Add ' + x.name + ' to my list')))) : '<p class="dk-p">Nothing is running low.</p>'}</div>`;
   const b = `<div class="dk-cols"><div class="dk-col">
-    <div class="dk-hero"><button type="button" class="dw-tap" data-act="d.sheet|day" aria-label="Show the whole day">${ring(t.calories / g.calories, 132, fmt(t.calories) + ' of ' + fmt(g.calories) + ' kcal eaten')}</button><div class="dk-grow"><p class="dk-hn">${fmt(Math.abs(left))}<small>${left < 0 ? 'kcal over' : 'kcal left'}</small></p><p class="dk-sub">${fmt(t.calories)} eaten of ${fmt(g.calories)}.${next ? ` ${esc(next.slot)} is next${next.time ? ', at ' + esc(next.time) : ''}.` : ''}</p>
+    <div class="dk-hero"><button type="button" class="dw-tap" data-act="d.sheet|day" aria-label="Show the whole day">${ring(t.calories / g.calories, 132, fmt(t.calories) + ' of ' + fmt(g.calories) + ' kcal eaten')}</button><div class="dk-grow"><p class="dk-hn">${fmt(Math.abs(left))}<small>${left < 0 ? 'kcal over' : 'kcal left'}</small></p><p class="dk-sub">${fmt(t.calories)} eaten of ${fmt(g.calories)}.${next ? ` ${esc(next.slot)} is next${next.time ? ', at ' + esc(timeText(next.time) || next.time) : ''}.` : ''}</p>
       <div class="dk-mac">${mac.map(([l, a, b2]) => `<div><b>${l}</b><span>${fmt(a)}<small> of ${fmt(b2)} g</small></span>${bar(a / b2, l + ' ' + fmt(a) + ' of ' + fmt(b2) + ' g')}</div>`).join('')}</div></div></div>
     ${head('Meals', pl('wcopy', 'Copy yesterday', 'copy-plus'))}<ul class="dk-cd dk-meals" role="list">${v.rows.map(meal).join('')}</ul>
     <div class="dk-row">${v.hasWhey ? sec('whey', esc(v.pinName), 'pin') : ''}${pl('sheet|log', 'Log food', 'plus')}${pl('x.open|photo', 'Photo of a meal', 'camera')}${pl('x.open|scan', 'Scan a barcode', 'scan-barcode')}${v.planned.length ? pl('logall', `Log ${v.planned.length} planned`, 'list-checks') : ''}</div>

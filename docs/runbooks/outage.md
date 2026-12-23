@@ -2,7 +2,9 @@
 
 **How you know:** `[Wrenna ops] A check failed` (the 15-minute `uptimeCheck`, `functions/ops/uptime.js`: each key callable, the error
 endpoint, the site's `/app/` page and one Firestore read; it mails after two failed runs in a row and again when it is back), users,
-or the deploy workflow's last step "Check the live site" failing.
+or a GitHub issue **"Smoke test failed after deploy to …"** / **"… after a release run"**: the deploy and release workflows run
+`door-probe.js --live` and `live-probe.js` against `LIVE_URL` after every applied run and open that issue when a check fails (the issue lists
+the failed checks and links the run).
 
 ## First 15 minutes
 1. Open the email: which checks are down and the last HTTP status.
@@ -11,9 +13,15 @@ or the deploy workflow's last step "Check the live site" failing.
 2. Check Google's status first: https://status.firebase.google.com and https://status.cloud.google.com. If Google is down: tell users
    (see [incident.md](incident.md)) and wait; nothing to fix on our side. The app keeps working offline on phones that opened it before.
 3. **Was there a release in the last hours?** Actions → *Deploy (manual)* history, `git log -5`.
-   - Yes → **roll back first**: Firebase console → Hosting → Release history → the release before → *Rollback*. For functions: redeploy
-     the previous commit (`git checkout <good-sha> -- functions && firebase deploy --only functions --project <P>`, then restore your tree),
-     or delete the one failing function.
+   - Yes → **roll back first**, whichever is quicker:
+     - Hosting, from the browser: Firebase console → Hosting → Release history → the release before → *Rollback* (seconds; no build).
+     - Hosting, from GitHub: Actions → *Deploy (manual)* → Run workflow with **ref** = the last good commit (or tag), same target. It builds
+       and tests that commit, deploys it and runs the smoke test again.
+     - The new apps on the old Hub (GitHub Pages): Actions → *Release (manual)* → action **rollback-apps** (or **rollback-routing**), mode
+       apply ([RELEASE-BROWSER.md](../RELEASE-BROWSER.md), [RELEASE.md](../RELEASE.md) C). Its live checks run after it.
+     - Functions: redeploy the previous commit (`git checkout <good-sha> -- functions && firebase deploy --only functions --project <P>`, then
+       restore your tree), or delete the one failing function.
+   - After a rollback, close the smoke-test issue with the run that passed.
 4. Still down: Logging → `severity>=ERROR` around the start time; Cloud Functions → the function → Logs and Metrics (instances at
    `maxInstances`? memory? cold starts?). Firestore → Usage (quota hit?). Billing (a hard budget action or an unpaid account stops everything).
 

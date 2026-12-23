@@ -22,7 +22,7 @@ export function createAutomations({ bus, store = null, kv = null, today, now = D
 
   function describe(r) {
     const locked = (r.needs || []).filter((a) => !owns(a)), m = modeSync(r);
-    return { id: r.id, app: r.app, kind: r.kind, title: r.title, modes: okModes(r), needs: r.needs || [], locked: locked.length ? 'Needs ' + locked.join(', ') : null, mode: m, label: MODE_LABEL[m] };
+    return { id: r.id, app: r.app, kind: r.kind, title: r.title, modes: okModes(r), needs: r.needs || [], locked: locked.length ? 'Needs ' + locked.join(', ') : null, mode: m, label: MODE_LABEL[m], def: r.default || okModes(r)[0] };
   }
   // the app's own setting wins (its screen writes there), then the person's choice here, then the default
   function modeSync(r) {

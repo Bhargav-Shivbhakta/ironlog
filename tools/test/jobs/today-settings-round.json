@@ -1,10 +1,6 @@
 [
- {"name":"open Insights","taps":3,"steps":[
-   {"click":"[data-act=\"hn.me\"]:visible"},{"click":"button:has-text(\"Settings\"):visible"},{"click":"[data-act=\"set.insights\"]:visible, [data-tw=\"go:nav|insights\"]:visible"},{"expect":"Apps counted"}]},
- {"name":"export my data","once":true,"taps":4,"steps":[
-   {"click":"[data-act=\"hn.me\"]:visible"},{"click":"button:has-text(\"Settings\"):visible"},{"click":"[data-act=\"set.account\"]:visible, [data-tw=\"account\"]:visible"},{"click":"[data-act=\"a.export\"]"},{"expect":"Export works once"}]},
- {"name":"sign out everywhere","once":true,"taps":5,"steps":[
-   {"click":"[data-act=\"hn.me\"]:visible"},{"click":"button:has-text(\"Settings\"):visible"},{"click":"[data-act=\"set.account\"]:visible, [data-tw=\"account\"]:visible"},{"click":"[data-act=\"acc.everywhere\"]"},{"click":"[data-act=\"acc.everywhere.yes\"]"}]},
- {"name":"turn AI on","once":true,"taps":5,"steps":[
-   {"click":"[data-act=\"hn.me\"]:visible"},{"click":"button:has-text(\"Settings\"):visible"},{"click":"[data-act=\"set.ai\"]:visible, [data-tw=\"ai\"]:visible"},{"click":"input[data-act=\"ai.switch\"]"},{"click":"[data-act=\"ai.yes\"]"},{"expect":"AI is on"}]}
+ {"name": "open Insights", "taps": 3, "steps": [{"click": "[data-act=\"hn.me\"]:visible"}, {"click": "button:has-text(\"Settings\"):visible"}, {"click": ".sv button:has-text(\"Insights\"):visible"}, {"expect": "Apps counted"}]},
+ {"name": "export my data", "once": true, "taps": 4, "steps": [{"click": "[data-act=\"hn.me\"]:visible"}, {"click": "button:has-text(\"Settings\"):visible"}, {"click": ".sv a:has-text(\"Privacy and data\"):visible"}, {"click": "[data-row=\"export\"] button"}, {"expect": "Export works once"}]},
+ {"name": "sign out everywhere", "once": true, "taps": 4, "steps": [{"click": "[data-act=\"hn.me\"]:visible"}, {"click": ".nm-head:visible, .sheet .row--me:visible"}, {"click": "[data-act=\"acc.everywhere\"]"}, {"click": "[data-act=\"acc.everywhere.yes\"]"}]},
+ {"name": "turn AI on", "once": true, "taps": 6, "steps": [{"click": "[data-act=\"hn.me\"]:visible"}, {"click": "button:has-text(\"Settings\"):visible"}, {"click": ".sv a:has-text(\"Wren and voice\"):visible"}, {"click": "[data-row=\"ai\"] button"}, {"click": "input[data-act=\"ai.switch\"]"}, {"click": "[data-act=\"ai.yes\"]"}, {"expect": "AI is on"}]}
 ]

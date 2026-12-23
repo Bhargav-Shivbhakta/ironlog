@@ -133,3 +133,18 @@ test('a second name (ALIASES, written by the release build) is cached from the o
   const off = site(() => true), res = await self.__sw.handle(get('assets/today.css'), caches, off.f);
   assert.equal(res.status, 200); assert.match(await res.text(), /\.wgrid/);
 });
+test('error pages (tools/release/error-pages.js): precached; a 404 goes to app/404.html, a 5xx to the kept copy or app/500.html, no page at all offline to app/offline.html', async () => {
+  const sw = loadSw(), caches = memCaches(), up = site(); const files = await sw.precache(caches, up.f);
+  for (const p of ['app/404.html', 'app/500.html', 'app/offline.html']) assert.ok(files.includes(BASE + p), p + ' precached');
+  const status = (n) => async () => new Response('x', { status: n });
+  const r404 = await sw.handle(nav('app/nothing-here/'), caches, status(404)); assert.equal(r404.status, 302); assert.equal(r404.headers.get('location'), BASE + 'app/404.html');
+  const loop = await sw.handle(nav('app/404.html'), caches, status(404)); assert.equal(loop.status, 404, 'the error page itself is never redirected (no loop)');
+  const kept = await sw.handle(nav('app/budget/index.html'), caches, status(503)); assert.equal(kept.status, 200, 'a 5xx: the kept copy of the page'); assert.match(await kept.text(), /data-door="budget"/);
+  const r500 = await sw.handle(nav('app/never-kept/'), caches, status(502)); assert.equal(r500.status, 302); assert.equal(r500.headers.get('location'), BASE + 'app/500.html');
+  const ok = await sw.handle(nav('app/budget/index.html'), caches, up.f); assert.equal(ok.status, 200, 'a normal answer is passed through');
+  // offline with no copy of the page: Today first (as before); only when even that is gone, the offline page
+  const off = site(() => true); const shell = caches.stores.get('hub-app-shell-' + sw.VERSION);
+  shell.delete(BASE + 'app/index.html');
+  const r = await sw.handle(nav('app/never-kept/'), caches, off.f); assert.equal(r.status, 302); assert.equal(r.headers.get('location'), BASE + 'app/offline.html');
+  const page = await sw.handle(nav('app/offline.html'), caches, off.f); assert.equal(page.status, 200); assert.match(await page.text(), /data-error="offline"/);
+});

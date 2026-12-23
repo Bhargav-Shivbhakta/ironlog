@@ -5,6 +5,7 @@ import { prow, stamps, moments, srcTag } from './widget-views.js';
 import { SRC } from '../../engines/pledge/index.js';
 import { TEMPLATES } from '../../engines/pledge/more.js';
 import { plural, dayName } from './model.js';
+import { timeText } from '../../core/ui/time-text.js';
 
 import { header, waiting, answerButtons, askLine, about, recent } from './partner-bits.js';
 const TABS = [['today', 'Today', 'flag'], ['pledges', 'Pledges', 'list-checks'], ['recap', 'Recap', 'chart-column'], ['partner', 'Partner', 'users']];
@@ -22,7 +23,7 @@ function recapCard(m, S, { full }) {
   const r = m.engine.recap(); if (!r) return '<p class="prose-2">Nothing to show yet.</p>'; const open = S.why;
   const rows = r.per.map((x) => `<li class="d-rw"><span class="d-rn">${esc(x.title)}</span><span class="d-week" role="img" aria-label="${esc(x.title)}, ${x.kept} of ${x.total}">${Array.from({ length: Math.min(x.total, 7) }, (_, i) => `<i class="${i < Math.round(x.kept * Math.min(x.total, 7) / Math.max(1, x.total)) ? 'k' : ''}"></i>`).join('')}</span><span class="d-rc">${x.kept} of ${x.total}</span></li>`).join('');
   return `<article class="card pc-card" aria-label="Your week"><div class="d-q">${ic('trophy', 'icon--s')}<span>Your week</span></div><h3 class="t-title-2">${esc(r.headline)}</h3>${r.line ? `<p class="wsub">${esc(r.line)}</p>` : ''}` +
-    `<div class="btnrow">${m.engine.canRemind() ? btn('remind.recap', 'Remind me at 8 pm', 'btn--primary', 'bell') : ''}${full ? '' : btn('sheet|recap', 'Open this week’s recap', m.engine.canRemind() ? 'btn--secondary' : 'btn--primary', 'chart-column')}<button type="button" class="btn btn--plain btn--s" data-app-why aria-expanded="${!!open}" aria-controls="rc-why"><span>Why?</span></button></div>` +
+    `<div class="btnrow">${m.engine.canRemind() ? btn('remind.recap', 'Remind me at ' + timeText('20:00'), 'btn--primary', 'bell') : ''}${full ? '' : btn('sheet|recap', 'Open this week’s recap', m.engine.canRemind() ? 'btn--secondary' : 'btn--primary', 'chart-column')}<button type="button" class="btn btn--plain btn--s" data-app-why aria-expanded="${!!open}" aria-controls="rc-why"><span>Why?</span></button></div>` +
     `<div class="d-whyp" id="rc-why"${open ? '' : ' hidden'}><div class="d-big"><b>${r.kept} of ${r.total}</b><span>ticks kept</span></div>${rows ? `<ul class="d-rws">${rows}</ul>` : ''}${full ? `<div class="btnrow">${btn('sheet|recap', 'More about this week', 'btn--secondary', 'chart-column')}</div>` : ''}</div></article>`;
 }
 // New pledge ideas beside the recap (mockup: Recap, second column): the first few ideas not already a pledge, each with the app that would tick it

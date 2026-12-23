@@ -27,3 +27,20 @@ jobs:
         run: NODE_PATH=$(npm root -g) node tools/check/all.js --static --baseline=tools/check/baseline.json
       - name: No JS errors (quick browser run)
         run: NODE_PATH=$(npm root -g) node tools/check/all.js --quick --only=Q-3 --baseline=tools/check/baseline.json
+  # Dependency safety (launch ops 2026-12-23): what ships (no dev tools) must have no high or critical advisory. Strict: never a ratchet.
+  # Root has no lockfile (one dev tool), so one is made in a scratch folder first; functions/ audits its own package-lock.json.
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: npm audit (root, production dependencies)
+        run: |
+          set -e
+          tmp=$(mktemp -d); cp package.json "$tmp/"
+          (cd "$tmp" && npm i --package-lock-only --ignore-scripts --no-audit --no-fund && npm audit --omit=dev --audit-level=high)
+      - name: npm audit (functions, production dependencies)
+        run: cd functions && npm audit --omit=dev --audit-level=high

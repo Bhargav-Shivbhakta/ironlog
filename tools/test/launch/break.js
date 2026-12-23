@@ -37,6 +37,10 @@ const B = {
   A13: () => { const w = require(R('tools/release/apps')).APPS[app].writes; sub('src/migration/util.js', 'out[path] = Object.assign({ owner, createdBy: by, createdAt: t, updatedBy: by, updatedAt: t, migratedFrom: oldRef }, data);', `out[path] = Object.assign({ owner, createdBy: by, createdAt: t, updatedBy: by, updatedAt: t, migratedFrom: oldRef }, data); if (${w}.test(path)) { const k = Object.keys(data || {})[0]; if (k) out[path][k] = 'lc-break'; }`); },
   // a golden test fails and the door throws
   A14: () => { const d = A.exists(`engines/${app}`) ? `engines/${app}` : `features/${app}`; fs.writeFileSync(R(d + '/zz-lc-break.test.js'), "const { test } = require('node:test'); const assert = require('node:assert'); test('launch-check deliberate break', () => assert.equal(1 + 1, 3));\n"); },
+  // every time on the screens written 24-hour, whatever the setting (Auto in en-US is 12-hour: strays)
+  A7: () => sub('core/ui/time-text.js', 'export const timeText = (t) => clockText(t, timeOptions());', "export const timeText = (t) => clockText(t, { ...timeOptions(), hours: '24' });"),
+  // Today stops removing what a widget below already shows
+  A16: () => sub('features/today/dedupe.js', 'export function dedupeScreen(root) {', 'export function dedupeScreen(root) { return;'),
   // hand-written values in the app's CSS
   A17: () => append(cssOf(`features/${app}`).slice(0, 1).concat(cssOf(`features/${app}`).length ? [] : ['design/kit/base.css']), '.lc-break { color: #123456; border-radius: 7px; transition: opacity 230ms cubic-bezier(.2,.8,.2,1); }'),
 };

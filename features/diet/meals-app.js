@@ -1,6 +1,7 @@
 // Meals of the day (yours, and those of anyone you have the Diet edit right for): name, time, rule, icon, Schedule link and recipes.
 // Also the cooking-yield calculator of a recipe.
 import { ic, esc, btn } from './html.js';
+import { timeText } from '../../core/ui/time-text.js';
 import { fld, row, chip, note, back, tmin } from './sheets-app.js';
 import { cookingYield } from '../../engines/diet/index.js';
 import { addDays, weekday } from '../../engines/time/civil.js';
@@ -31,7 +32,7 @@ export function slots(m, D) {
   }
   const list = [...listFor(m, a)].sort((x, y) => tmin(x.time) - tmin(y.time)), who = (a.house || []).filter((x) => x.canEdit);
   const pick = who.length ? `<div class="chips" role="group" aria-label="Whose meals">${chip('a.who|', 'You', !a.who)}${who.map((x) => chip('a.who|' + x.id, x.name, a.who === x.id)).join('')}</div>` : '';
-  const items = list.map((x) => row('a.slot|' + x.id, x.name, `${x.time} · ${(x.recipeIds || []).length === 1 ? '1 recipe' : (x.recipeIds || []).length + ' recipes'}${x.rule ? ' · ' + x.rule : ''}`, ICONS.some(([k]) => k === x.icon) ? x.icon : 'clock')).join('');
+  const items = list.map((x) => row('a.slot|' + x.id, x.name, `${esc(timeText(x.time) || x.time)} · ${(x.recipeIds || []).length === 1 ? '1 recipe' : (x.recipeIds || []).length + ' recipes'}${x.rule ? ' · ' + x.rule : ''}`, ICONS.some(([k]) => k === x.icon) ? x.icon : 'clock')).join('');
   return { t: 'Meals of the day', sub: (whose ? whose + ' · ' : '') + list.length + ' a day', b: pick + (items ? `<ul class="list" role="list">${items}</ul>` : note('No meals yet.')), f: back('library') + btn('a.slot|', 'New meal', 'btn--primary', 'plus') };
 }
 

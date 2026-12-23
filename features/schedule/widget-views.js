@@ -58,7 +58,7 @@ export const tools = () => ibtn('srch.open', 'search', 'Search Schedule') + ibtn
 
 // the cards on top: a replan proposal (always a tap), the morning and evening review, waiting automations
 // "Your day: Deep work 09:00, Team call 14:00. Looks right?" -> the question first, then the blocks
-const reviewLine = (t) => { const b = String(t).replace(/^Your day: /, ''), q = /\s*(Looks right\?)\s*$/.exec(b); return q ? q[1] + ' ' + b.slice(0, q.index) : b; };
+const reviewLine = (t) => { const b = String(t).replace(/^Your day: /, '').replace(/(^|[^\d:])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])/g, (x, pre, h, mi) => pre + (timeText(h + ':' + mi) || h + ':' + mi)), q = /\s*(Looks right\?)\s*$/.exec(b); return q ? q[1] + ' ' + b.slice(0, q.index) : b; };
 export function cardsHTML(m, size) {
   if (size === 'S' || size === 'M') return '';
   const b = m.b, bn = bannerHTML(m); if (bn) return bn;                      // one compact card at a time: a reminder, else missed blocks, else a review

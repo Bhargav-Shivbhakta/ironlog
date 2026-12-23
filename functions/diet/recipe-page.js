@@ -17,4 +17,4 @@ async function prepare(ctx, { input }, get) {
   const servings = /"recipeYield"\s*:\s*\[?\s*"?(\d{1,2})/.exec(html);
   return { input: { title: x.title, ...(servings ? { servings: +servings[1] } : {}), ingredients: x.ingredients.slice(0, 60), text }, shape: SHAPE };
 }
-module.exports = { prepare };
+module.exports = { prepare, SHAPE };

@@ -6,6 +6,7 @@ import { TEMPLATES } from '../../engines/pledge/more.js';
 import { SRC } from '../../engines/pledge/sources.js';
 import { srcTag } from './widget-views.js';
 import { plural, dayName } from './model.js';
+import { timeText } from '../../core/ui/time-text.js';
 import { dayNo } from './widget-views.js';
 import { remind, stats } from '../../engines/pledge/more.js';
 import { FORFEIT_APPS } from '../../engines/pledge/engine-extra.js';
@@ -15,7 +16,7 @@ import { addDays } from '../../engines/time/civil.js';
 const tick = (r) => (r.linked || r.quit ? `<span class="lp-tick auto${r.today ? ' on' : ''}" role="img" aria-label="${r.today ? 'Kept today' : r.linked ? 'Ticks itself' : 'Kept unless you slip'}">${ic(r.today ? 'check' : r.linked ? 'zap' : 'shield-check')}</span>`
   : `<button type="button" class="lp-tick${r.today ? ' on' : ''}" data-act="p.check|${esc(r.id)}" aria-label="${r.today ? 'Undo check-in: ' : 'Check in: '}${esc(r.p.title)}"${r.dueToday ? '' : ' disabled'}>${r.today ? ic('check') : ''}</button>`);
 const src = (r) => (r.p.src && SRC[r.p.src.type] ? srcTag(r.p.src.type) : '<span class="d-src" data-app="pledge">You tick it</span>');
-const recapCard = (m) => { const r = m.engine.recap(); return r ? `<div class="lp-card"><p class="lp-lead">${ic('trophy')} Last week</p><h2 class="lp-hh">${esc(r.headline)}</h2><div class="lp-row" style="margin:8px 0 0">${m.engine.canRemind() ? btn('p.remind.recap', 'Remind me at 8 pm', 'sec', 'bell') : ''}${btn('p.sheet|recap', 'This week', 'ghost')}</div></div>` : ''; };
+const recapCard = (m) => { const r = m.engine.recap(); return r ? `<div class="lp-card"><p class="lp-lead">${ic('trophy')} Last week</p><h2 class="lp-hh">${esc(r.headline)}</h2><div class="lp-row" style="margin:8px 0 0">${m.engine.canRemind() ? btn('p.remind.recap', 'Remind me at ' + timeText('20:00'), 'sec', 'bell') : ''}${btn('p.sheet|recap', 'This week', 'ghost')}</div></div>` : ''; };
 const ideas = (m) => { const have = new Set(m.rows().map((r) => r.p.title.toLowerCase())), seen = new Set();
   return TEMPLATES.filter((t) => { const k = (t.src && SRC[t.src.type] && SRC[t.src.type].app) || 'own'; if (have.has(t.title.toLowerCase()) || seen.has(k)) return false; seen.add(k); return true; }).slice(0, 5)
     .map((t) => `<button type="button" class="lp-fr" data-act="p.newFrom|${t.id}"><span>${esc(t.title)}</span><span class="v">${t.src ? srcTag(t.src.type) : 'You tick it'}</span>${ic('chevron-right')}</button>`).join(''); };
@@ -75,7 +76,7 @@ const pages = {
   recap(m, U) {
     const r = m.engine.recap(weekOf(addDays(m.T(), -7 * U.back))); if (!r) return '<p class="lp-lead">Nothing to show yet.</p>';
     const rows = r.per.map((x) => `<div class="lp-fr"><span>${esc(x.title)}</span><span class="lp-dots" role="img" aria-label="${x.kept} of ${x.total}">${Array.from({ length: Math.min(x.total, 7) }, (_, i) => `<i class="${i < Math.round(x.kept * Math.min(x.total, 7) / Math.max(1, x.total)) ? 'k' : ''}"></i>`).join('')}</span><span class="v">${x.kept} of ${x.total}</span></div>`).join('');
-    return `<div class="lp-cols"><div><p class="lp-total"><b>${r.kept}</b> of ${r.total} ticks kept</p><p class="lp-lead">${esc(r.headline)}</p><div class="lp-row" style="margin:12px 0">${U.back === 1 && m.engine.canRemind() ? btn('p.remind.recap', 'Remind me at 8 pm', 'pri', 'bell') : ''}${(U.back === 1 ? btn('p.sheet|recap', 'Why?', 'ghost') : '')}</div><div class="lp-form">${rows}</div>${r.line ? `<p class="lp-lead" style="margin-top:12px">${ic('info')} ${esc(r.line)}</p>` : ''}</div>` +
+    return `<div class="lp-cols"><div><p class="lp-total"><b>${r.kept}</b> of ${r.total} ticks kept</p><p class="lp-lead">${esc(r.headline)}</p><div class="lp-row" style="margin:12px 0">${U.back === 1 && m.engine.canRemind() ? btn('p.remind.recap', 'Remind me at ' + timeText('20:00'), 'pri', 'bell') : ''}${(U.back === 1 ? btn('p.sheet|recap', 'Why?', 'ghost') : '')}</div><div class="lp-form">${rows}</div>${r.line ? `<p class="lp-lead" style="margin-top:12px">${ic('info')} ${esc(r.line)}</p>` : ''}</div>` +
       `<div><div class="lp-blkh"><h2 class="lp-hh">New pledge ideas</h2></div><div class="lp-form">${ideas(m)}</div></div></div>`;
   },
   // as drawn (pledge-partner): what people ask of me, their pledges I help with, then mine that they help with

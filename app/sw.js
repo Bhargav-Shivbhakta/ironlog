@@ -1,12 +1,12 @@
 // The new app's own service worker (NOT the live /sw.js: that one keeps serving the old app). Scope /app/.
 //   install   precaches the shell: the door pages, the boot module and every module it imports statically (found by reading the files, so the list
 //             can't go stale), the kit CSS, icons. A failed file fails the install, so a half-cached shell never goes live.
-//   fetch     navigations: network first, the cached door page when offline. Everything else same-origin GET: cache first; a miss is fetched and kept
+//   fetch     navigations: network first, the cached door page when offline; a 404, a 5xx or no page at all goes to app/404.html, 500.html, offline.html. Everything else same-origin GET: cache first; a miss is fetched and kept
 //             (feature files, engines and CSS are cached the first time an app opens: "lazy"). Other origins and non-GET go straight to the network.
 //   push      an alert with the app closed (Calendar, Schedule, To-Do, Water, Clock …): shown as sent by the notify engine; a tap opens its page
 //   update    a new VERSION installs beside the old worker and WAITS; the page shows "Update ready" and posts {type:'SKIP_WAITING'}; activate removes old caches.
 // Bump VERSION in the same commit as any change to a cached file (cache names are versioned: hub-app-<VERSION>).
-const VERSION = 'a11';
+const VERSION = 'a12';
 const PRECACHE = null;       // tools/release/build.js writes the exact shell file list here (dist/app/sw.js); null = the dev tree: the list is found by reading the imports
 const ALIASES = {};          // tools/release/build.js: second names of precached files ({ 'assets/x.css': 'features/…/x-HASH.css' }), stored from the one download
 const SHELL_CACHE = 'hub-app-shell-' + VERSION, LAZY_CACHE = 'hub-app-lazy-' + VERSION, PREFIX = 'hub-app-';
@@ -14,7 +14,7 @@ const ROOT = new URL('../', self.location.href);
 if (typeof importScripts === 'function') importScripts('../features/grocery/family-share-sw.js');     // self.hhShare: the Grocery share target
 if (typeof importScripts === 'function') importScripts('../features/notes/share-sw.js');               // self.ntShare: Share to Home Hub (the Notes chooser)
 const url = (p) => new URL(p, ROOT).href;
-const ENTRIES = ['app/index.html', 'app/training/index.html', 'app/diet/index.html', 'app/todo/index.html', 'app/schedule/index.html', 'app/grocery/index.html', 'app/budget/index.html', 'app/chores/index.html', 'app/skin/index.html', 'app/pledge/index.html', 'app/water/index.html', 'app/clock/index.html',
+const ENTRIES = ['app/index.html', 'app/404.html', 'app/500.html', 'app/offline.html', 'app/training/index.html', 'app/diet/index.html', 'app/todo/index.html', 'app/schedule/index.html', 'app/grocery/index.html', 'app/budget/index.html', 'app/chores/index.html', 'app/skin/index.html', 'app/pledge/index.html', 'app/water/index.html', 'app/clock/index.html',
   'app/config.js', 'assets/firebase-config.js', 'doors/boot.js', 'features/app.js', 'features/integration/lazy.js', 'features/integration/hub-core.js', 'features/integration/hub-rules.js', 'features/today/today.js', 'design/kit/index.css', 'design/kit/icons.svg', 'features/today/today.css', 'features/today/today-layout.css'];       // hub.js and today.js are import()ed by the boot (loaded in parallel with the first paint), so they are part of the shell
 
 // "import x from './y.js'", "export … from './y.js'", "import './y.js'" (static, so the shell needs them); dynamic import('./y.js') is lazy
@@ -45,8 +45,16 @@ async function handle(req, caches, fetchFn) {
   const u = new URL(req.url), same = u.origin === new URL(ROOT).origin;
   if (req.method !== 'GET' || !same) return fetchFn(req);
   if (req.mode === 'navigate') {
-    try { const res = await fetchFn(req); if (res.ok) (await caches.open(SHELL_CACHE)).put(req, res.clone()); return res; }
-    catch { return (await caches.match(req, { ignoreSearch: true })) || (await caches.match(url('app/index.html'))) || Response.error(); }
+    // the error pages (tools/release/error-pages.js) by a redirect, so their relative links hold: a 404 -> app/404.html; a 5xx -> the kept copy,
+    // else app/500.html; no network -> the kept copy, else Today, else app/offline.html
+    const errorPage = (name) => (u.pathname.endsWith('/app/' + name) ? null : Response.redirect(url('app/' + name), 302));
+    let res;
+    try { res = await fetchFn(req); }
+    catch { return (await caches.match(req, { ignoreSearch: true })) || (await caches.match(url('app/index.html'))) || (await caches.match(url('app/offline.html')) ? errorPage('offline.html') : null) || Response.error(); }
+    if (res.ok) { (await caches.open(SHELL_CACHE)).put(req, res.clone()); return res; }
+    if (res.status === 404) return errorPage('404.html') || res;
+    if (res.status >= 500) return (await caches.match(req, { ignoreSearch: true })) || errorPage('500.html') || res;
+    return res;
   }
   // the release switch (app/config.js) and the Firebase settings it reads: network first, so taking an app off the list (roll back) applies
   // at the next online open; the last copy is kept for offline use

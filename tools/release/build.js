@@ -58,8 +58,8 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
   ...fs.readdirSync(path.join(ROOT, 'features/integration/adapters')).filter((f) => f.endsWith('.js') && !f.endsWith('.test.js')).map((f) => `features/integration/adapters/${f}`),
   // and the engines Today's widgets and Quick add load on demand, so a first visit is enough to work offline
   ...['budget/engine', 'calendar/index', 'chores/index', 'clock/engine', 'diet/index', 'grocery/index', 'notes/index', 'pledge/index', 'schedule/index', 'skin/engine', 'todo/index', 'training/cardio', 'training/index', 'water/index'].map((e) => `engines/${e}.js`)].flatMap((ep) => [...part(ep)]));
-  // A11: every screen of Clock, Pledge, Chores, Notes and Calendar (sheets, tool pages, sounds, automations) opens offline on first use: every chunk their code can ask for, however late
-  const OFFLINE = /^(features|engines)\/(clock|pledge|chores|laptop|notes|calendar)\//, follow = (f) => { if (laterSet.has(f)) return; const o = outs.find((x) => x.file === f); if (!o) return; laterSet.add(f); for (const i of o.m.imports) if (i.kind === 'import-statement' || i.kind === 'dynamic-import') follow(i.path.replace(/^.*?(?=assets\/)/, '')); };
+  // A11: every screen of Clock, Pledge, Chores, Notes and Calendar (sheets, tool pages, sounds, automations), and Settings v2 (features/settings: every app's settings rows), opens offline on first use: every chunk their code can ask for, however late
+  const OFFLINE = /^(features|engines)\/(clock|pledge|chores|laptop|notes|calendar|settings)\//, follow = (f) => { if (laterSet.has(f)) return; const o = outs.find((x) => x.file === f); if (!o) return; laterSet.add(f); for (const i of o.m.imports) if (i.kind === 'import-statement' || i.kind === 'dynamic-import') follow(i.path.replace(/^.*?(?=assets\/)/, '')); };
   for (const o of outs) if (o.m.entryPoint && OFFLINE.test(o.m.entryPoint) && !/\/(dev|sample)\.js$/.test(o.m.entryPoint)) follow(o.file);
   const eagerAll = () => [...eager, ...hubSet, ...todaySet];          // another door's page does not preload Today's code (loaded when needed)
   // 2. CSS: the kit, Today's and every feature's (each its own file, minified, hashed)
@@ -130,10 +130,6 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
   const devSet = [...laterSet].filter((e) => { const o = outs.find((x) => x.file === e); return o && o.m.entryPoint === 'doors/dev-backends.js'; });
   const withDeps = (l) => { const s = new Set(); const add = (f) => { if (s.has(f) || eager.has(f)) return; s.add(f); for (const i of outs.find((x) => x.file === f).m.imports) if (i.kind === 'import-statement') add(i.path.replace(/^.*?(?=assets\/)/, '')); }; l.forEach(add); return [...s]; };
   const devPre = withDeps(devSet);
-  // a released door starts on the Firebase SDK (doors/backends.js imports it only after the config and two module levels): ask for it with the page.
-  // The pinned hash goes on the tag, so what the browser keeps for the later import() is checked too, not only the copy verifySdk reads.
-  const pins = await import(require('url').pathToFileURL(path.join(ROOT, 'doors/sdk-pins.js')).href);
-  const sdkTags = (up) => Object.entries(pins.SDK_HASHES).map(([f, h]) => `<link rel="modulepreload" href="${up(`vendor/firebase/${pins.SDK_VERSION}/${f}`)}" integrity="${h}">`);
   for (const f of pages) {
     const dir = path.dirname(f); let h = fs.readFileSync(f, 'utf8');
     const up = (t) => path.relative(dir, path.join(ROOT, t)).split(path.sep).join('/') || '.';
@@ -141,8 +137,7 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
     h = h.replace(/<script src="[^"]*doors\/snap\.js"><\/script>/, () => `<script>${snapJs}</script>`);
     h = h.replace(/<link rel="stylesheet" href="([^"]+\.css)">/g, (all, href) => { if (/^https?:/.test(href)) return all; const k = rel(path.resolve(dir, href)); return assets[k] ? (k === 'design/kit/index.css' ? kitTag(up, `<link rel="stylesheet" href="${up(assets[k])}">`) + (assets['look:precision'] ? lookTag(up) : '') : `<link rel="stylesheet" href="${up(assets[k])}">` + (k === 'features/today/today.css' && rel(f) === 'app/index.html' && assets['today:board'] ? `<link rel="stylesheet" href="${up(assets['today:board'])}">` : '')) : all; });
     const todayLate = rel(f) === 'app/index.html' && todayOnly.size ? `;if(!/^#(?!today\\b)./.test(location.hash))document.write(${JSON.stringify([...todayOnly].filter((e) => !eager.has(e) && !hubSet.has(e)).map((e) => `<link rel="modulepreload" href="${up(e)}">`).join(''))})` : '';
-    const isReleased = released.includes((/data-door="([a-z]+)"/.exec(h) || [])[1]);
-    h = h.replace(/<script type="module" src="[^"]*doors\/boot\.js"><\/script>/, `<script>window.__assets=${mapJson};window.__icons=${JSON.stringify(iconMap)}${todayLate}</script>\n` + [...eager, ...hubSet, ...(rel(f) === 'app/index.html' ? [...todaySet].filter((e) => !todayOnly.has(e)) : []), ...(isReleased ? [] : devPre)].filter((e, i, a) => e !== entry && a.indexOf(e) === i).map((e) => `<link rel="modulepreload" href="${up(e)}">`).concat(isReleased ? sdkTags(up) : []).join('\n') + `\n<script type="module" src="${up(entry)}"></script>`);
+    h = h.replace(/<script type="module" src="[^"]*doors\/boot\.js"><\/script>/, `<script>window.__assets=${mapJson};window.__icons=${JSON.stringify(iconMap)}${todayLate}</script>\n` + [...eager, ...hubSet, ...(rel(f) === 'app/index.html' ? [...todaySet].filter((e) => !todayOnly.has(e)) : []), ...(released.includes((/data-door="([a-z]+)"/.exec(h) || [])[1]) ? [] : devPre)].filter((e, i, a) => e !== entry && a.indexOf(e) === i).map((e) => `<link rel="modulepreload" href="${up(e)}">`).join('\n') + `\n<script type="module" src="${up(entry)}"></script>`);
     // the page's CSP (review M7) allows scripts from 'self' only: the scripts the build inlines (snapshot reader, asset map) are added by their sha256
     const inl = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`);
     h = h.replace(/(<meta http-equiv="Content-Security-Policy" content="[^"]*script-src 'self')/, (m) => m + (inl.length ? ' ' + inl.join(' ') : ''));

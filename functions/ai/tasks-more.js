@@ -70,7 +70,7 @@ module.exports = ({ S, N, I, A, O, HM, IMAGE }) => {
     'notes.tags': { bundle: 'h', model: 'haiku', maxOut: 200, units: 1,
       instruction: 'Suggest up to 5 short lowercase tags for the note. Prefer tags from the known list when they fit. Never use a person\'s name as a tag.',
       input: O({ title: S(80), text: S(2000), known: A(S(30), 30) }, ['text']), output: O({ tags: A(S(30), 5) }) },
-    'notes.summarise': { bundle: 'h', model: 'haiku', maxOut: 800, units: 1, maxBytes: 70 * 1024,
+    'notes.summarise': { bundle: 'h', model: 'haiku', maxOut: 800, units: 1, maxBytes: 70 * 1024, inBudget: 9000,      // a whole 20,000-character note fits (ai/budget.js)
       instruction: 'Summarise the note in at most two sentences, then list up to 8 short bullet points of the key facts, decisions or to-dos. Use only what the note says.',
       input: O({ text: S(20000) }), output: O({ summary: S(600), bullets: A(S(200), 8) }) },
 

@@ -24,6 +24,8 @@ export function createSheets({ root, account, people, owned, style, refresh, tod
       try {
         if (prefs.get('css') || prefs.get('tint') || prefs.get('wallpaper')) await lookAgain();
         const h = hub && await hub(); if (!h || !h.store) return;
+        // Language and region: the old per-app units and currency copied once (A13), then the account's copy onto this device
+        Promise.all([import('./settings/region-store.js'), import('../core/region/region.js')]).then(async ([r, R]) => { const was = JSON.stringify(R.read()); await r.copyOld(h.store); if (JSON.stringify(await r.loadRegion(h.store)) !== was) (await import('../core/ui/typing.js')).whenNotTyping('screen', () => root, () => render()); }).catch(() => {});      // never under someone typing
         const uid = account.me()?.uid;
         if (uid) {          // theme, wallpaper and icons are the account's (look-sync.js)
           const s = await (await import('./today/look-sync.js')).startLookSync({ store: h.store, uid });

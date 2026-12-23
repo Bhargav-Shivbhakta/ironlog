@@ -10,12 +10,9 @@ const MENU = (ctx) => {
   const me = ctx.account.me() || {}, partner = ctx.account.partner?.()?.displayName || '', full = !!document.fullscreenElement;
   return {
     me, partner, groups: [
-      [['users', 'Household', () => ctx.sheets((x) => x.setting('sharing')), partner ? `${String(me.displayName || 'You').split(' ')[0]} and ${partner.split(' ')[0]}` : ''],
-        ...(ctx.people && ctx.people.on ? [['user-check', 'Switch person', () => ctx.sheets((x) => x.setting('person')), ctx.nameOf()]] : []),
-        // off: one press turns it on from here (profile, then this: two taps)
-        ...(ctx.people && !ctx.people.on && partner ? [['user-check', 'Turn on Switch person', () => Promise.resolve(ctx.people.setOn(true)).then(() => ctx.render()).then(() => ctx.notify('Switch person is on')), '']] : []),
-        ['palette', 'Appearance', () => ctx.sheets((x) => x.setting('display')), ''], ['bell', 'Notifications', () => ctx.sheets((x) => x.setting('notify')), '']],
-      [['settings', 'Settings…', () => (innerWidth >= 701 ? ctx.sheets((x) => x.setting('window')) : ctx.router.go('settings')), '', keyName(',')], ['circle-help', 'Help', () => openHelp(ctx), '']],
+      // Settings v2 (SPEC §3): Household, Appearance, Notifications and Voice left this menu (each has one home in Settings); Switch person stays while it is on
+      [...(ctx.people && ctx.people.on ? [['user-check', 'Switch person', () => ctx.sheets((x) => x.setting('person')), ctx.nameOf()]] : [])],
+      [['settings', 'Settings…', () => import('./settings/here.js').then((h) => ctx.router.go('settings', h.settingsHere(ctx.router))), '', keyName(',')], ['circle-help', 'Help', () => openHelp(ctx), '']],
       [[full ? 'minimize-2' : 'maximize-2', full ? 'Exit full screen' : 'Full screen', null, '', '', 'full'], ['x', 'Close window', null, '', '', 'close']],
       [['log-out', 'Sign out', () => (ctx.signOut ? ctx.signOut() : ctx.account.signOut().then(() => location.reload())), '']],
     ],
@@ -32,7 +29,7 @@ function menu(ctx, btn) {
   const all = [[null, 'Account', () => ctx.sheets((x) => x.setting('account'))], ...m.groups.flat()];
   host.innerHTML = `<div class="nm-scrim" data-nm-close></div><div class="nm-pop" role="menu" aria-label="Account" style="inset-inline-start:${Math.round(rail ? r.right + 8 : r.left)}px;bottom:${Math.round(innerHeight - (rail ? r.bottom : r.top - 6))}px">` +
     `<button type="button" class="nm-i nm-head" role="menuitem" tabindex="-1" data-nm="${n++}"><span class="hn-av nm-av" aria-hidden="true">${esc(initials(m.me.displayName))}</span><span><b>${esc(m.me.displayName || 'You')}</b><small>${esc(m.me.email || 'Your account')}</small></span></button>` +
-    m.groups.map((g) => '<div class="nm-sep" role="separator"></div>' + g.map(item).join('')).join('') + '</div>';
+    m.groups.filter((g) => g.length).map((g) => '<div class="nm-sep" role="separator"></div>' + g.map(item).join('')).join('') + '</div>';
   document.body.append(host); btn.setAttribute('aria-expanded', 'true');
   const items = [...host.querySelectorAll('.nm-i')];
   const close = (back = true) => { if (!open) return; open = null; btn.setAttribute('aria-expanded', 'false'); host.classList.add('is-out'); document.removeEventListener('keydown', keys, true); const gone = () => host.remove(); host.addEventListener('animationend', gone, { once: true }); setTimeout(gone, 220); if (back && btn.isConnected) btn.focus({ preventScroll: true }); };
@@ -57,10 +54,9 @@ function menu(ctx, btn) {
 function sheet(ctx) {
   const m = MENU(ctx), row = (i, label, value, k) => `<li><button type="button" class="row" data-nm="${k}"><span class="row-lead">${ic(i, 'icon--s')}</span><span class="row-text"><span class="row-title">${esc(label)}</span></span>${value ? `<span class="row-sub nm-v">${esc(value)}</span>` : ''}${ic('chevron-right', 'icon--s chev')}</button></li>`;
   const run = [() => ctx.sheets((x) => x.setting('account'))]; const rows = (g) => g.filter((x) => !x[5]).map((x) => { run.push(x[2]); return row(x[0], x[1].replace('…', ''), x[3], run.length - 1); }).join('');
-  const voice = ['mic', 'Voice', () => ctx.sheets((x) => x.setting('voice')), ''];
   const [care, more, , out] = m.groups; run.length = 1;
   const body = `<ul class="list" role="list"><li><button type="button" class="row row--me" data-nm="0"><span class="hn-av nm-av-l" aria-hidden="true">${esc(initials(m.me.displayName))}</span><span class="row-text"><span class="row-title">${esc(m.me.displayName || 'You')}</span>${m.me.email ? `<span class="row-sub">${esc(m.me.email)}</span>` : ''}</span>${ic('chevron-right', 'icon--s chev')}</button></li></ul>` +
-    `<ul class="list" role="list">${rows([...care, voice])}</ul><ul class="list" role="list">${rows(more)}</ul>` +
+    (care.length ? `<ul class="list" role="list">${rows(care)}</ul>` : '') + `<ul class="list" role="list">${rows(more)}</ul>` +
     `<ul class="list" role="list"><li><button type="button" class="row nm-out" data-nm="${run.length}"><span class="row-text"><span class="row-title">Sign out</span></span></button></li></ul>`;
   run.push(out[0][2]);
   const s = openSheet({ title: 'Account', body, detent: 'large' });

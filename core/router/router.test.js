@@ -15,9 +15,17 @@ test('parse and build plain #name hashes with params', () => {
   assert.equal(buildHash('diet', { date: '2026-12-17' }), '#diet?date=2026-12-17');
   assert.equal(buildHash('today'), '#today');
 });
-test('empty hash lands on the landing; unknown names go to the landing and the address is corrected', () => {
-  const { r, f } = mk(); assert.equal(r.start().name, 'today');
+test('empty hash lands on the landing; without a notfound route, unknown names go to the landing and the address is corrected', () => {
+  const { notfound, ...table } = ROUTES; const f = fake(), r = createRouter({ table, loc: f.loc, win: f.win }); assert.equal(r.start().name, 'today');
   f.put('#nonsense'); f.fire(); assert.equal(r.current().name, 'today'); assert.equal(f.hash, '#today');
+});
+test('an unknown name shows the notfound screen and keeps the address (Back leaves it); an unknown page of an app goes to that app', () => {
+  const { r, f } = mk(); assert.equal(r.start().name, 'today'); assert.equal(f.hash, '', 'an empty hash is not "not found"');
+  f.put('#nonsense'); f.fire(); assert.equal(r.current().name, 'notfound'); assert.equal(r.current().params.path, 'nonsense'); assert.equal(f.hash, '#nonsense'); assert.equal(r.current().title, 'Page not found');
+  f.put('#budget-gone'); f.fire(); assert.equal(r.current().name, 'budget'); assert.equal(f.hash, '#budget', 'an old page of an app: its home, address corrected');
+  f.put('#diet-recipes'); f.fire(); assert.equal(r.current().name, 'diet-recipes', 'known pages are untouched');
+  f.put('#' + 'x'.repeat(300)); f.fire(); assert.equal(r.current().params.path.length, 80, 'the name kept is short');
+  assert.equal(r.back(), 'screen', 'Back leaves the screen for the one before');
 });
 test('go changes the hash and notifies once; the same route twice does not notify twice', () => {
   const { r, f } = mk(); r.start(); let n = 0; r.on(() => n++);

@@ -62,7 +62,15 @@ export async function healthPage(el, app) {
   const errs = h.errors.map((x) => `<details class="adm-line"><summary><b>${esc(x.message)}</b> <small>${num(x.count)} times, ${esc(x.door)}, last ${esc(at(x.last))}</small></summary><p class="adm-note">${esc([x.kind, x.browser, x.route, 'version ' + x.v].filter(Boolean).join(', '))}</p>${x.frames.map((f) => `<p class="adm-note">${esc(f)}</p>`).join('')}</details>`).join('');
   el.innerHTML = head('Health') + card('Uptime', up, h.uptime ? `Checked ${at(h.uptime.at)}` : '') +
     card('Backups', last ? line('Last export', `${last.day}, started ${at(last.startedAt)}`) + table([{ t: 'Day' }, { t: 'Documents' }], h.backups.map((b) => [b.day, counts(b.counts)])) : '<p class="adm-note">No backup has run yet.</p>') +
-    card('Errors from the apps', errs || '<p class="adm-note">No errors reported.</p>');
+    card('Errors from the apps', errs || '<p class="adm-note">No errors reported.</p>') +
+    featureCard(h.features);
+}
+// anonymous screen counts (functions/ops/feature-count.js, MK-5): a name and a number, nothing about who
+const FEATURE_NAME = (n) => { const r = String(n).replace(/^open\./, ''); const [app, page] = r.split('-'); return (app[0].toUpperCase() + app.slice(1)) + (page ? ' › ' + page : ''); };
+function featureCard(f) {
+  const rows = f && f.top ? f.top : [];
+  return card('Screens opened, last 30 days', rows.length ? table([{ t: 'Screen' }, { t: 'Times', num: true }], rows.map((r) => [FEATURE_NAME(r.name), num(r.count)])) : '<p class="adm-note">No counts yet.</p>',
+    'Counts only: no account, device or time is kept. Off switch in Flags.');
 }
 
 export async function usersPage(el, app) {

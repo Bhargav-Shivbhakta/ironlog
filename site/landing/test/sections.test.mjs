@@ -107,7 +107,10 @@ test('search and sharing basics: the live page is indexable with Open Graph, the
   for (const v of Object.keys(reg.variants)) assert.match(read(`${v}/index.html`), /<meta name="robots" content="noindex">/, v);
   const robots = read('../robots.txt'), map = read('../sitemap.xml');
   assert.match(robots, new RegExp(`Sitemap: ${site.origin}/sitemap.xml`)); assert.doesNotMatch(robots, /Disallow: \/\s*$/m);
-  assert.ok(map.includes(`<loc>${site.origin}/</loc>`) && map.includes('/app/legal/privacy.html'));
+  assert.ok(map.includes(`<loc>${site.origin}/</loc>`) && map.includes('/app/help/index.html'));
+  // a legal page is listed once it may be indexed: a draft says noindex, and a sitemap must not list a noindex page (tools/landing/structured-data.test.mjs)
+  const privacyDraft = /<meta name="robots" content="noindex">/.test(fs.readFileSync(new URL('../../app/legal/privacy.html', L), 'utf8'));
+  assert.equal(map.includes('/app/legal/privacy.html'), !privacyDraft);
 });
 test('every footer links the legal pages, and the pages exist', () => {
   for (const base of ['footer', 'c1-footer', 'c2-footer', 'c3-footer']) {

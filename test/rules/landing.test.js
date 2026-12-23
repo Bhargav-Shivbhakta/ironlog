@@ -11,6 +11,7 @@ useRules('demo-hub-landing', async (db) => {
   await db.doc('site/landing').set(cfg());
   await db.doc('site/other').set({ x: 1 });
   await db.doc('siteStats/landing').set({ variants: { mix: { view: 12, signup: 1 } } });
+  await db.doc('featureStats/2026-12-23_0').set({ day: '2026-12-23', shard: 0, counts: { 'open.today': 3 } });
   await db.doc('waitlist/abc').set({ email: 'someone@example.test', variant: 'mix' });
 });
 
@@ -37,6 +38,15 @@ test('the counters: admins read them; no client writes them, admin or not', asyn
   for (const who of [as(null), as('A'), as('Z', ADMIN)]) {
     await assertFails(who.doc('siteStats/landing').set({ variants: { mix: { view: 1e9 } } }));
     await assertFails(who.doc('siteStats/landing').delete());
+  }
+});
+test('the screen counts (featureStats, MK-5): admins read them; no client writes them, admin or not', async () => {
+  await assertSucceeds(as('Z', ADMIN).doc('featureStats/2026-12-23_0').get());
+  await assertSucceeds(as('Z', ADMIN).collection('featureStats').get());
+  for (const who of [as(null), as('A'), as('A', FAKE)]) { await assertFails(who.doc('featureStats/2026-12-23_0').get()); await assertFails(who.collection('featureStats').get()); }
+  for (const who of [as(null), as('A'), as('Z', ADMIN)]) {
+    await assertFails(who.doc('featureStats/2026-12-23_0').set({ counts: { 'open.today': 1e9 } }));
+    await assertFails(who.doc('featureStats/2026-12-23_0').delete());
   }
 });
 test('the waitlist is closed to every client, admins too: no get, list, query, create, update or delete', async () => {

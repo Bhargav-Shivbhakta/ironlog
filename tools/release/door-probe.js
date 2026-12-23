@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 'use strict';
+// --live <url>: the same doors on a LIVE site, signed out (post-deploy smoke test): tools/release/door-live.js. Everything below is the emulator run.
+if (process.argv.includes('--live')) { require('./door-live').main(process.argv.slice(2)).then((c) => process.exit(c), (e) => { console.error('error: ' + e.message); process.exit(2); }); return; }
 // Opens each Release 1 door in a real browser on the Auth + Firestore emulators AFTER the copy (run it in the same
 // `firebase emulators:exec` as e2e-emulator.js, right after it) and looks for copied (made-up) data on the screen.
 // The repo is served from 127.0.0.1 with four files changed in memory only: the release list and project id (app/config.js), made-up

@@ -27,6 +27,10 @@ const NO_CACHE = 'no-cache';
 const YEAR = 'public, max-age=31536000, immutable';
 const HASHED = '^/(assets|design|features)/.+-[A-Z0-9]{8}\\.(js|css|svg)$';
 const LANDING = '^/(index\\.html)?$';
+const ERROR_PAGES = '^/(app/)?(404|500|offline)\\.html$';
+// the app's door pages (its sign-in and shell) and the admin site are not pages to index; the help centre and legal pages under /app/ are
+// (Hosting's regex is RE2: no look-ahead, so the doors are named; tools/release/release-ops.js DOORS)
+const DOOR_PAGES = '^/app/((training|diet|todo|schedule|grocery|budget|skin|chores|pledge|water|clock)/)?(index\\.html)?$';
 
 function target(name) {
   const common = [
@@ -49,11 +53,16 @@ function target(name) {
       { source: '/api/client-error', function: { functionId: 'clientError', region: REGION } },
       { source: '/api/landing-event', function: { functionId: 'landingEvent', region: REGION } },
       { source: '/api/landing-waitlist', function: { functionId: 'landingWaitlist', region: REGION } },
+      { source: '/api/feature-count', function: { functionId: 'featureCount', region: REGION } },      // anonymous screen counts (MK-5)
     ],
+    // a path with no file gets /404.html (site/404.html, Hosting's own rule, status 404); the error pages are never indexed (tools/release/error-pages.js)
     headers: [
       { source: '**', headers: common },
       // the landing page alone may be framed, by this site only: the admin site previews it (admin/pages/landing.js)
       { regex: LANDING, headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
+      { regex: ERROR_PAGES, headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
+      { regex: DOOR_PAGES, headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] },
+      { source: '/admin/**', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] },
       { regex: HASHED, headers: [{ key: 'Cache-Control', value: YEAR }] },
       { source: '/vendor/**', headers: [{ key: 'Cache-Control', value: YEAR }] },
       { source: '/design/kit/fonts/**', headers: [{ key: 'Cache-Control', value: 'public, max-age=2592000' }] },

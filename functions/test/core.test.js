@@ -108,7 +108,7 @@ test('callable wrapper: AppError becomes a coded HttpsError; unknown errors leak
 });
 test('log scrubbing: only allow-listed, safe-looking values reach the log', () => {
   const out = scrub({ uid: 'abc123', email: 'a@example.test', prompt: 'eat 500 kcal', code: 'ai.capped', token: 'tok', tokensIn: 10, outcome: 'user@example.org', fn: 'ai' });
-  assert.deepEqual(out, { uid: 'abc123', code: 'ai.capped', tokensIn: 10, outcome: '[dropped]', fn: 'ai' });
+  assert.deepEqual(out, { code: 'ai.capped', tokensIn: 10, outcome: '[dropped]', fn: 'ai' }, 'the uid is never written (no LOG_SALT: no user hash either; test/log.test.js)');
   const lines = []; makeLogger((l) => lines.push(l)).info('hello person@example.org', { uid: 'u1', email: 'a@example.test' }); assert.ok(!lines[0].includes('@example.test'));
 });
 test('catalog: every kind in data/kinds.js is classified (free or a bundle), no drift with the registry', async () => {

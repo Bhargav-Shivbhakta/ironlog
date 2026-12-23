@@ -12,6 +12,7 @@ const v1 = require('firebase-functions/v1');
 const { REGION, SECRETS, OPTIONS, warmOf } = require('./runtime/groups');
 const { build } = require('./runtime/ctx');
 const { callable, httpResult } = require('./lib/callable');
+const { withRequest, ridOf } = require('./lib/log');
 const { requireEntitled } = require('./lib/entitled');
 const { fail } = require('./lib/errors');
 
@@ -237,8 +238,12 @@ exports.clientError = onRequest({ ...opts('ops'), secrets: [defined.ERROR_SALT],
 const landingMod = lazy('./ops/landing');
 const landingHttp = (name, fn) => onRequest({ ...opts('ops'), timeoutSeconds: 10, concurrency: 80 }, async (req, res) => {
   res.set('cache-control', 'no-store');
-  const out = await fn(opsCtx(), { method: req.method, rawBody: req.rawBody ? req.rawBody.toString('utf8') : '' }).catch(() => ({ status: 500, body: { code: 'server.error' } }));
+  const c = opsCtx(), r = ridOf(req, c.id);
+  const out = await withRequest(r.rid, () => fn(c, { method: req.method, rawBody: req.rawBody ? req.rawBody.toString('utf8') : '' }), r.trace).catch(() => ({ status: 500, body: { code: 'server.error' } }));
   if (out.body) res.status(out.status).json(out.body); else res.status(out.status).end();
 });
 exports.landingEvent = landingHttp('landingEvent', (c, r) => landingMod.handleEvent(c, r));
 exports.landingWaitlist = landingHttp('landingWaitlist', (c, r) => landingMod.handleWaitlist(c, r));
+// anonymous screen counts (LAUNCH-READINESS MK-5), through the hosting rewrite /api/feature-count (ops/feature-count.js): names and numbers only
+const featureMod = lazy('./ops/feature-count');
+exports.featureCount = landingHttp('featureCount', (c, r) => featureMod.handle(c, r));

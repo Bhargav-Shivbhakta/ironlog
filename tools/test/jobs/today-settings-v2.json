@@ -1,0 +1,5 @@
+[
+ {"name": "find a setting with Search in Settings", "taps": 3, "steps": [{"click": "[data-act=\"hn.me\"]:visible"}, {"click": "button:has-text(\"Settings\"):visible"}, {"type": ["#sv-q", "quiet"]}, {"click": "[data-sv-top]"}, {"expect": "[data-row=\"quiet\"].sv-flash"}]},
+ {"name": "open an app's settings from Settings › Apps", "taps": 3, "steps": [{"click": "[data-act=\"hn.me\"]:visible"}, {"click": "button:has-text(\"Settings\"):visible"}, {"click": ".sv a:has-text(\"Diet\"):visible, .sv-sec:has-text(\"Diet\"):visible"}, {"expect": "h1:has-text(\"Diet settings\")"}]},
+ {"name": "change the time format, then Undo", "once": true, "taps": 4, "steps": [{"click": "[data-act=\"hn.me\"]:visible"}, {"click": "button:has-text(\"Settings\"):visible"}, {"click": ".sv a:has-text(\"Language and region\"):visible"}, {"click": "[data-row=\"hours\"] button:has-text(\"24-hour\")"}, {"expect": "Time format: 24-hour"}, {"toast": true}, {"click": ".toast [data-act=\"undo\"]", "undo": true}]}
+]

@@ -14,7 +14,7 @@ import { WEEK_ORDER, validateWeek } from '../../engines/schedule/blocks.js';
 import { widgetBody, headTools, headMeta } from './widget-views.js';
 import * as A from './sheets.js';
 import * as B from './sheets2.js';
-import { ic, esc, hmOf } from './html.js';
+import { ic, esc, hmOf, hmShow } from './html.js';
 import { longDate, DAY_SHORT } from './model.js';
 import { fit } from './fit.js';
 import * as X from './extras.js';
@@ -86,8 +86,10 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
   if (deps.bus) for (const t of ['block.ticked', 'event.saved', 'event.removed', 'agenda.changed', 'routine.changed', 'chore.done', 'chore.undone', 'task.done', 'task.reopened', 'meal.logged', 'workout.finished', 'time.dayChanged']) deps.bus.on(t, () => { clearTimeout(refresh.t); refresh.t = setTimeout(() => { if (!drag) refresh(); }, 60); });
 
   // ---------- toast with Undo ----------
+  // a toast's times in the person's format (the engines write "14:30"); times-in.js loads on the first toast, not on the widget's first paint
+  let TI = null;
   const say = (r) => { if (!r || !r.msg) return;
-    const show = () => { toast({ message: r.msg, action: r.undo && !r.noUndo ? { label: 'Undo', run: async () => { await r.undo(); await refresh(); toast({ message: 'Undone' }); placeToast(); } } : null }); placeToast(); };
+    const show = async () => { const msg = await (TI ||= import('../../core/ui/times-in.js')).then((x) => x.timesIn(r.msg), () => r.msg); toast({ message: msg, action: r.undo && !r.noUndo ? { label: 'Undo', run: async () => { await r.undo(); await refresh(); toast({ message: 'Undone' }); placeToast(); } } : null }); placeToast(); };
     const t0 = performance.now(), wait = () => (document.querySelector('.sheet.is-leaving') && performance.now() - t0 < 700 ? requestAnimationFrame(wait) : show()); wait(); };
   async function run(p, { close = false } = {}) {
     const r = await p;
@@ -200,7 +202,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
   function lift(el, e) { drag.lifted = true; el.classList.add('lifted'); try { el.setPointerCapture(e.pointerId); } catch { /* fine */ } if (navigator.vibrate) navigator.vibrate(8); }
   function apply(el, a) {
     const tl = el.closest('.tl'), lo = +tl.dataset.lo, px = +tl.dataset.px, self = drag.self;
-    el.style.top = (a.start - lo) * px + 'px'; el.style.height = Math.max(26, (a.end - a.start) * px) + 'px'; el.querySelector('small').textContent = hmOf(a.start) + '–' + hmOf(a.end);
+    el.style.top = (a.start - lo) * px + 'px'; el.style.height = Math.max(26, (a.end - a.start) * px) + 'px'; el.querySelector('small').textContent = hmShow(a.start) + '–' + hmShow(a.end);
     const names = overlapping(a, tlItems().filter((x) => x.type !== 'travel'), self.id); const w = document.getElementById('tl-warn'); if (w) w.innerHTML = names.length ? ic('triangle-alert', 'icon--s') + esc(warning(names)) : ''; drag.warn = names.length ? warning(names) : '';
   }
   function onDown(e) {
@@ -224,7 +226,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     const r = await S.moveBlock(x.date, x.id, { start: d.a.start, end: d.a.end, count: !d.edge });
     if (r.error) { say({ msg: r.message || 'That did not work.', noUndo: true }); await refresh(); return; }
     await refresh(); const near = r.overlap && r.overlap.length ? nearestFree({ id: x.id, start: d.a.start, end: d.a.end }, tlItems().filter((q) => q.type !== 'travel'), { lo: m.b.days[D.i].bounds.dayStart, hi: m.b.days[D.i].bounds.dayEnd }) : null;
-    say({ msg: r.msg + (r.warning ? '. ' + r.warning : ''), undo: r.undo }); if (near != null && r.overlap.length) D.warn = (r.warning || '') + ' Free at ' + hmOf(near) + '.'; await redrawSheet();
+    say({ msg: r.msg + (r.warning ? '. ' + r.warning : ''), undo: r.undo }); if (near != null && r.overlap.length) D.warn = (r.warning || '') + ' Free at ' + hmShow(near) + '.'; await redrawSheet();
   }
   let dragged = false, gridY = null;
   document.addEventListener('pointerdown', (e) => { const l = e.target.closest && e.target.closest('.wg-add'); gridY = l ? e.clientY : null; }, true);

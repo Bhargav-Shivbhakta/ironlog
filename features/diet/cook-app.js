@@ -1,6 +1,7 @@
 // Cook together: the screen and its actions. A meal is picked (by the time of day), each person's recipes for it can be changed here,
 // every recipe is checked against everyone's allergies, and the chosen one shows what each person gets and a tickable ingredient list.
 import { ic, esc, fmt, btn } from './html.js';
+import { timeText } from '../../core/ui/time-text.js';
 import { fld, row, chip, note, back, tmin } from './sheets-app.js';
 import { ALLERGENS, cookTogether, portionsFor, shoppingFor, setAllergy, recipeServingN, potPlateG, isPot } from '../../engines/diet/index.js';
 
@@ -67,7 +68,7 @@ function mealSection(m, C) {
       const ids = (x.recipeIds || []).filter(name), more = R.filter((r) => !ids.includes(r.id)), open = (C.more || {})[x.id];
       const taken = ids.map((id) => (can ? `<button type="button" class="chip" data-act="d.a.co|${esc(uid)}|${esc(x.id)}|${esc(id)}" aria-pressed="true" aria-label="Take ${esc(name(id))} out of this meal">${esc(name(id))} ${ic('x', 'icon--s')}</button>` : `<span class="chip">${esc(name(id))}</span>`)).join('');
       const add = can ? (open ? more : more.slice(0, SHOW)).map((r) => `<button type="button" class="chip" data-act="d.a.ci|${esc(uid)}|${esc(x.id)}|${esc(r.id)}" aria-pressed="false" aria-label="Add ${esc(r.name)} to this meal">${ic('plus', 'icon--s')} ${esc(r.name)}</button>`).join('') + (more.length > SHOW && !open ? chip('a.cmore|' + x.id, (more.length - SHOW) + ' more') : '') : '';
-      return `<p class="wsub"><b>${esc(who)}</b> · ${esc(x.name)} · ${esc(x.time)}</p>${taken || add ? `<div class="chips" role="group" aria-label="Recipes in ${esc(x.name)} of ${esc(who)}">${taken}${add}</div>` : note('No recipes yet. Make one under Recipes.')}`;
+      return `<p class="wsub"><b>${esc(who)}</b> · ${esc(x.name)} · ${esc(timeText(x.time) || x.time)}</p>${taken || add ? `<div class="chips" role="group" aria-label="Recipes in ${esc(x.name)} of ${esc(who)}">${taken}${add}</div>` : note('No recipes yet. Make one under Recipes.')}`;
     }).join('');
   }).join('');
 }

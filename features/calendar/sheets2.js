@@ -3,6 +3,7 @@ import { ic, esc, ibtn, btn, kv, notice, chips, chip, seg, tog, sg } from './htm
 import { hm, dn, mon, longDay, shortDay, dayName, MO, whenTxt } from './model.js';
 import { row } from './views.js';
 import { t } from '../../engines/calendar/strings.js';
+import { timesIn } from '../../core/ui/times-in.js';
 import * as IV from '../../engines/calendar/invites.js';
 import * as O from '../../engines/calendar/occasions.js';
 import { MONTHS } from '../../engines/calendar/views.js';
@@ -13,7 +14,7 @@ export const find = (V, S) => {
   const res = S.res || { slots: [], people: 1 }, mins = S.minutes || 60, days = S.days || 7;
   const b = sg(t('How long'), seg('cal.find.set|minutes', [[30, '30 min'], [60, '1 h'], [90, '1\u00bd h'], [120, '2 h']], mins, t('How long'))) + sg(t('Look ahead'), seg('cal.find.set|days', [[7, t('1 week')], [14, t('2 weeks')]], days, t('Look ahead')))
     + (V.partner ? `<ul class="list" role="list"><li>${tog('cal.find.both', t('Free for both of us ({name})', { name: V.partnerName }), S.both !== false)}</li></ul>` : '')
-    + sg(t('Times that work'), res.slots.length ? `<div class="who-list">${res.slots.map((s, i) => `<div class="slot"><span><b>${esc(dayName(V, s.date) === longDay(s.date) ? longDay(s.date) : dayName(V, s.date) + ', ' + dn(s.date) + ' ' + MO[mon(s.date)])}</b><br><small class="wsub">${esc(s.text)} \u00b7 ${esc(s.why || '')}</small></span><button type="button" class="btn btn--primary btn--s" data-act="cal.find.use|${i}">${esc(t('Use this'))}</button></div>`).join('')}</div>` : `<p class="empty">${esc(t('No free time. Try shorter, or look further ahead.'))}</p>`);
+    + sg(t('Times that work'), res.slots.length ? `<div class="who-list">${res.slots.map((s, i) => `<div class="slot"><span><b>${esc(dayName(V, s.date) === longDay(s.date) ? longDay(s.date) : dayName(V, s.date) + ', ' + dn(s.date) + ' ' + MO[mon(s.date)])}</b><br><small class="wsub">${esc(timesIn(s.text))} \u00b7 ${esc(s.why || '')}</small></span><button type="button" class="btn btn--primary btn--s" data-act="cal.find.use|${i}">${esc(t('Use this'))}</button></div>`).join('')}</div>` : `<p class="empty">${esc(t('No free time. Try shorter, or look further ahead.'))}</p>`);
   return { t: t('Find a time'), b };
 };
 export const plan = (V, S) => {
@@ -22,12 +23,12 @@ export const plan = (V, S) => {
 };
 export const suggest = (V, S) => {
   const l = S.list || [];
-  return { t: t('Suggested times'), b: (l.length ? `<div class="who-list">${l.map((s, i) => `<div class="auto-row"><p class="tt"><b>${esc(s.title)}</b></p><p class="wsub">${esc(dayName(V, s.date, true))}, ${esc(s.text)} \u00b7 ${esc(t(s.why || 'Before it is due'))}</p><div class="rsvp"><button type="button" class="btn btn--primary btn--s" data-act="cal.sug.accept|${i}">${esc(t('Accept'))}</button><button type="button" class="btn btn--secondary btn--s" data-act="cal.sug.move|${i}">${esc(t('Move'))}</button><button type="button" class="btn btn--plain btn--s" data-act="cal.sug.remove|${i}">${esc(t('Remove'))}</button></div></div>`).join('')}</div>` : `<p class="empty">${esc(t('No suggestions right now.'))}</p>`) };
+  return { t: t('Suggested times'), b: (l.length ? `<div class="who-list">${l.map((s, i) => `<div class="auto-row"><p class="tt"><b>${esc(s.title)}</b></p><p class="wsub">${esc(dayName(V, s.date, true))}, ${esc(timesIn(s.text))} \u00b7 ${esc(t(s.why || 'Before it is due'))}</p><div class="rsvp"><button type="button" class="btn btn--primary btn--s" data-act="cal.sug.accept|${i}">${esc(t('Accept'))}</button><button type="button" class="btn btn--secondary btn--s" data-act="cal.sug.move|${i}">${esc(t('Move'))}</button><button type="button" class="btn btn--plain btn--s" data-act="cal.sug.remove|${i}">${esc(t('Remove'))}</button></div></div>`).join('')}</div>` : `<p class="empty">${esc(t('No suggestions right now.'))}</p>`) };
 };
 export const capture = (V, S) => {
   const st = V.status, props = S.props;
   let b = ''
-    + `<div class="f-grp"><label class="f-lab" for="cap-text">${esc(t('Words'))}</label><textarea class="input" id="cap-text" data-in="cal.cap.in" rows="3" placeholder="${esc(t('Parents evening Monday 18:30 at the school hall'))}">${esc(S.text || '')}</textarea><button type="button" class="btn btn--secondary btn--s" data-act="cal.cap.text">${ic('sparkles')}${esc(t('Read it'))}</button></div>`;
+    + `<div class="f-grp"><label class="f-lab" for="cap-text">${esc(t('Words'))}</label><textarea class="input" id="cap-text" data-in="cal.cap.in" rows="3" placeholder="${esc(timesIn(t('Parents evening Monday 18:30 at the school hall')))}">${esc(S.text || '')}</textarea><button type="button" class="btn btn--secondary btn--s" data-act="cal.cap.text">${ic('sparkles')}${esc(t('Read it'))}</button></div>`;
   b += st.ai ? `<div class="f-grp"><span class="f-lab">${esc(t('Screenshot or photo'))}</span><div class="notice" role="note">${ic('info')}<div>${esc(t('The picture is sent to be read, not kept.'))}</div></div><label class="btn btn--secondary btn--s file-btn">${ic('camera')}${esc(t('Choose a picture'))}<input type="file" accept="image/png,image/jpeg,image/webp" data-chg="cal.cap.file" class="sr-only"></label></div>` : off(V, 'ai', t(V.settings.toggles.ai ? 'Reading pictures needs a key on the server first. You can still paste words above.' : 'Reading pictures is off. You can still paste words above.'));
   if (S.err) b += notice('triangle-alert', esc(S.err));
   if (props) b += sg(t('Found'), props.length ? `<div class="who-list">${props.map((p, i) => `<label class="slot"><input type="checkbox" class="toggle" data-chg="cal.cap.pick|${i}"${p._on !== false ? ' checked' : ''} aria-label="${esc(p.title)}"><span><b>${esc(p.title)}</b><br><small class="wsub">${esc(longDay(p.date))}${p.time ? ', ' + esc(p.time) : ''}${p.place ? ' \u00b7 ' + esc(p.place) : ''}${p.confidence != null && p.confidence < 0.6 ? ' \u00b7 ' + esc(t('Check this one')) : ''}</small></span></label>`).join('')}</div>` : `<p class="empty">${esc(t('No event found.'))}</p>`);

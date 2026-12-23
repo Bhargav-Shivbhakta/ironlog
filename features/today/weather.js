@@ -9,6 +9,7 @@ import { openSheet } from '../../core/ui/sheet.js';
 import { getHub } from '../hub-ref.js';
 import { sunTimes } from './sun.js';
 import { arcHTML } from './units.js';
+import * as R from '../../core/region/region.js';
 
 const TTL = 20 * 60000;
 // today's sunrise and sunset at the chosen (or found) place; null while there is none, and the banner then shows no times
@@ -45,7 +46,10 @@ async function settings() {
   const h = await hub(), r = await h.store.get({ kind: 'settings', id: 'weather' }).catch(() => null);
   return (state = state || clean(r, lang()));
 }
-async function save() { const h = await hub(); await h.store.create('settings', { on: state.on, unit: state.unit, places: state.places }, { id: 'weather' }); }
+async function save() { const h = await hub(); await h.store.create('settings', { on: state.on, places: state.places }, { id: 'weather' }); }      // units: Language and region (core/region), the old unit field is kept as it was
+// Today settings › Weather › Show weather on Today (the one switch; the weather sheet no longer has its own)
+export async function isOn() { return (await settings()).on; }
+export async function setOn(on) { await settings(); state.on = !!on; await save(); draw(); if (on) await refresh(); }
 
 // the device's position, only when the person already allowed it (a first load never asks)
 const gps = () => new Promise((ok, no) => (navigator.geolocation ? navigator.geolocation.getCurrentPosition((p) => ok({ lat: Math.round(p.coords.latitude * 100) / 100, lon: Math.round(p.coords.longitude * 100) / 100, label: 'Your location' }), no, { timeout: 8000, maximumAge: 600000 }) : no(new Error('This device cannot find its place.'))));
@@ -86,7 +90,7 @@ const lineText = () => {
   if (!state) return { icon: 'cloud-sun', html: '<b>Weather</b>', label: 'Weather' };
   if (!s) return { icon: 'map-pin', html: '<u>Set your place</u>', label: 'Weather: set your place' };
   if (s.error) return { icon: 'cloud', html: '<b>Weather</b> unavailable', label: s.error };
-  const c = s.data.current, t = temp(c.tempC, state.unit), words = codeOf(c.code)[1];
+  const c = s.data.current, t = R.tempText(c.tempC), words = codeOf(c.code)[1];
   return { icon: codeOf(c.code)[0], html: `<b>${t}</b> ${esc(words)} · ${esc(s.place.label)}`, label: `Weather: ${t} ${words}, ${s.place.label}` };
 };
 const lineInner = () => { const l = lineText(); return { l, html: `${ic(l.icon)}<span>${l.html}</span>` }; };
@@ -122,10 +126,10 @@ function slotHTML(i) {
   const s = slots[i];
   if (!s) return `<p class="wsub">${i ? 'No second city yet.' : 'No place yet. Use your location or search for a city.'}</p>`;
   if (s.error) return `<p class="t-subhead semibold">${esc(s.place.label)}</p><p class="wsub" role="status">${esc(s.error)}</p>`;
-  const c = s.data.current, d = s.data.days, u = state.unit, day = (k) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(k + 'T00:00:00Z').getUTCDay()];
-  return `<div class="wx-now">${ic(codeOf(c.code)[0])}<b>${temp(c.tempC, u)}</b><span><span class="semibold">${esc(s.place.label)}</span><span class="wsub">${esc(codeOf(c.code)[1])}${Number.isFinite(c.feelsC) ? ' · feels ' + temp(c.feelsC, u) : ''}${s.stale ? ' · saved reading' : ''}</span></span></div>` +
-    `<p class="wsub">H ${temp(d[0]?.maxC, u)} · L ${temp(d[0]?.minC, u)} · Wind ${wind(c.windKmh, u)}${Number.isFinite(d[0]?.humidityPct) ? ` · Humidity ${d[0].humidityPct}\u00a0%` : ''}${Number.isFinite(d[0]?.rainPct) ? ` · Rain ${d[0].rainPct}\u00a0%` : ''}</p>` +
-    `<ul class="wx-days" role="list">${d.slice(1, 6).map((x) => `<li><span>${day(x.date)}</span>${ic(codeOf(x.code)[0], 'icon--s')}<span class="sr-only">${esc(codeOf(x.code)[1])}</span><b>${temp(x.maxC, u)}</b><span>${temp(x.minC, u)}</span></li>`).join('')}</ul>`;
+  const c = s.data.current, d = s.data.days, day = (k) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(k + 'T00:00:00Z').getUTCDay()];
+  return `<div class="wx-now">${ic(codeOf(c.code)[0])}<b>${R.tempText(c.tempC)}</b><span><span class="semibold">${esc(s.place.label)}</span><span class="wsub">${esc(codeOf(c.code)[1])}${Number.isFinite(c.feelsC) ? ' · feels ' + R.tempText(c.feelsC) : ''}${s.stale ? ' · saved reading' : ''}</span></span></div>` +
+    `<p class="wsub">H ${R.tempText(d[0]?.maxC)} · L ${R.tempText(d[0]?.minC)} · Wind ${R.windText(c.windKmh)}${Number.isFinite(d[0]?.humidityPct) ? ` · Humidity ${d[0].humidityPct}\u00a0%` : ''}${Number.isFinite(d[0]?.rainPct) ? ` · Rain ${d[0].rainPct}\u00a0%` : ''}</p>` +
+    `<ul class="wx-days" role="list">${d.slice(1, 6).map((x) => `<li><span>${day(x.date)}</span>${ic(codeOf(x.code)[0], 'icon--s')}<span class="sr-only">${esc(codeOf(x.code)[1])}</span><b>${R.tempText(x.maxC)}</b><span>${R.tempText(x.minC)}</span></li>`).join('')}</ul>`;
 }
 const b = (act, label, icon = '', cls = 'btn--neutral') => `<button type="button" class="btn btn--s ${cls}" data-act="${act}">${icon ? ic(icon, 'icon--s') : ''}${label}</button>`;
 
@@ -133,8 +137,8 @@ export function weatherSheet() {
   let edit = null, q = '', results = null, msg = '', off = false;      // edit: the slot whose place is being changed
   const body = () => {
     if (!state) return '<p class="wsub">Loading…</p>';
-    const toggle = `<ul class="list" role="list"><li><label class="row"><span class="row-text"><span class="row-title">Show weather on Today</span></span><input type="checkbox" class="toggle" role="switch"${state.on ? ' checked' : ''} data-act="wx.on"></label></li></ul>`;
-    if (!state.on) return toggle;
+    const toggle = '';          // Show weather on Today: its one home is Today settings › Weather (Settings v2)
+    if (!state.on) return '<p class="wsub" role="status">Weather is off.</p>';
     if (edit != null) {
       return `<p class="list-head">${edit ? 'Second city' : 'Your place'}</p><form class="wx-search" data-wx-form><input class="input" aria-label="Search a city" placeholder="Search a city" value="${esc(q)}" autocomplete="off" data-wx-q><button type="submit" class="btn btn--secondary">Search</button></form>` +
         (msg ? `<p class="wsub" role="status">${esc(msg)}</p>` : '') +
@@ -144,8 +148,7 @@ export function weatherSheet() {
     }
     return toggle + (msg ? `<p class="wsub" role="status">${esc(msg)}</p>` : '') +
       `<section class="wx-slot">${slotHTML(0)}<div class="wrow2">${b('wx.edit|0', 'Change location', 'map-pin', 'btn--secondary')}${slots[0] && !slots[0].error ? b('wx.default', 'Set as default location') : ''}${slots[0] ? b('wx.again', 'Refresh', 'refresh-cw') : ''}</div></section>` +
-      `<section class="wx-slot">${slotHTML(1)}<div class="wrow2">${b('wx.edit|1', state.places[1] ? 'Change second city' : 'Add a second city', state.places[1] ? 'map-pin' : 'plus', 'btn--secondary')}</div></section>` +
-      `<div class="seg seg--block" role="radiogroup" aria-label="Units">${[['C', '°C, km/h'], ['F', '°F, mph']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${state.unit === k}" data-act="wx.unit|${k}">${l}</button>`).join('')}</div>`;
+      `<section class="wx-slot">${slotHTML(1)}<div class="wrow2">${b('wx.edit|1', state.places[1] ? 'Change second city' : 'Add a second city', state.places[1] ? 'map-pin' : 'plus', 'btn--secondary')}</div></section>` ;
   };
   const s = openSheet({ title: 'Weather', body: `<div class="set-form wx">${body()}</div>`, detent: 'large' });
   if (innerWidth >= 701 && s.el.classList.contains('sheet')) { overlayCss(); s.el.dataset.shape = 'wxpop'; }      // beside the sidebar's weather (today-weather)
@@ -153,8 +156,6 @@ export function weatherSheet() {
   const choose = async (place) => { state.places[edit] = okPlace(place); edit = null; results = null; q = ''; msg = ''; await save(); redraw(); await refresh(true); redraw(); };
   const offerUndo = (message, n, was) => { if (was) say(message, async () => { state.places[n] = was; await save(); await refresh(true); redraw(); }); };
   const acts = {
-    async 'wx.on'(v, el) { state.on = el.checked; await save(); draw(); redraw(); await refresh(); },
-    async 'wx.unit'(v) { state.unit = v; await save(); draw(); },
     'wx.edit'(v) { edit = +v; q = ''; results = null; msg = ''; off = false; redraw(); s.body.querySelector('[data-wx-q]')?.focus(); },
     'wx.cancel'() { edit = null; msg = ''; },
     async 'wx.pick'(v) { const r = results[+v]; await choose({ lat: r.lat, lon: r.lng ?? r.lon, label: r.name }); },

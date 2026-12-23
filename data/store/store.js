@@ -6,9 +6,11 @@ import { splitBatches } from './batch.js';
 import { newId } from './ids.js';
 import { createBudget } from './budget.js';
 import { locate } from './paths.js';
+import { createSlicer } from './slice.js';
 import { checkFields, createStamps, updateStamps, err } from './stamps.js';
 
 const MAX_LISTENERS = 20;
+const breathe = createSlicer();
 const HISTORY_FIELDS = 60;
 const SYSTEM_DOC = /^(users\/[^/]+|households\/[^/]+|households\/[^/]+\/members\/[^/]+|users\/[^/]+\/account\/deletion)$/;
 const rec = (d) => ({ id: d.id, ...d.data });
@@ -138,6 +140,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
   // ---- reads ---------------------------------------------------------------------------------------------------
   const toQuery = (where, o) => ({ where: o.includeDeleted ? where : [...where, ['deleted', '==', false]], orderBy: o.orderBy, limit: o.limit, after: o.after });
   async function get(r, o = {}) {
+    const wait = breathe(); if (wait) await wait;
     const s = session(); const loc = locate(r.kind, r.id, r.owner, s); allow('read', loc, r.kind);
     const found = (d) => (d.exists ? mark(r.kind, loc.owner, [rec(d)])[0] : null);
     const key = `${s.uid}|${loc.path}`;
@@ -155,6 +158,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
     return found(await local());
   }
   async function query(kind, where = [], o = {}) {
+    const wait = breathe(); if (wait) await wait;
     const s = session(); const loc = locate(kind, null, o.owner, s); allow('read', loc, kind);
     const q = toQuery(where, o);
     const out = (rows) => mark(kind, loc.owner, rows.map(rec));
