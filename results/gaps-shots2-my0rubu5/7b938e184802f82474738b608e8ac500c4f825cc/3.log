@@ -1,0 +1,27 @@
+$ node features/calendar/check/taps.js --runs 3
+laptop page not drawn: Wrenna 11:39PM Wed Dec 23 Set your place Today Search Ctrl K Plan To-Do Schedule Calendar Clock Notes Health Training Diet Water Skin Pledge Home Grocery Chores Budget A Alex Home with Sam Calendar Ca
+laptop page not drawn: Wrenna 11:41PM Wed Dec 23 Set your place Today Search Ctrl K Plan To-Do Schedule Calendar Clock Notes Health Training Diet Water Skin Pledge Home Grocery Chores Budget A Alex Home with Sam Calendar Ca
+laptop page not drawn: Wrenna 11:42PM Wed Dec 23 Set your place Today Search Ctrl K Plan To-Do Schedule Calendar Clock Notes Health Training Diet Water Skin Pledge Home Grocery Chores Budget A Alex Home with Sam Calendar Ca
+Calendar taps, median of 3, CPU 4x, dev tree
+
+| Where | Tap | Event ms (<= 100) | Longest task ms (<= 50) |
+|---|---|--:|--:|
+| phone | view: Day | 16 | 0 |
+| phone | view: Week | 16 | 0 |
+| phone | view: Month | 16 | 0 |
+| phone | view: List | 16 | 0 |
+| phone | next day on the strip | 16 | 0 |
+| phone | open a row | no control | |
+| phone | close the sheet | no control | |
+| phone | Both / Me | 32 | 0 |
+| laptop | tab: Week | no control | |
+| laptop | tab: Day | no control | |
+| laptop | tab: List | no control | |
+| laptop | tab: Month | no control | |
+| laptop | next month | no control | |
+| laptop | Today | no control | |
+| laptop | pick a day | no control | |
+| laptop | open an item | no control | |
+10 taps miss a target
+
+

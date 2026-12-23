@@ -1,0 +1,15 @@
+$ node features/schedule/gaps-check.js
+PASS @390 the timeline has a "To place" tray (2 tasks)
+PASS @390 picking a task marks it and the timeline
+PASS @390 Next free time places it, with a toast (Book flights for March at 11:00 AMUndo)
+PASS @390 the task leaves the tray
+FAIL @390 after a move onto Deep work: "Push the rest later"
+page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('[data-act="s.tl.push"]')
+
+    at /home/runner/work/ironlog/ironlog/features/schedule/gaps-check.js:30:13 {
+  name: 'TimeoutError'
+}
+
+

@@ -1,0 +1,57 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/schedule-l.json --page 'features/schedule/dev.html?widgets=schedule:L' --widths 390
+PASS precision 390 | daily  0 taps | L: 1 See today: now, what is next, and that blocks were missed
+PASS precision 390 | daily  0 taps | L: 2 Day summary: tasks, chores, open time, focus
+PASS precision 390 | daily  1 tap  | L: 3 Tick a block (one tap)
+PASS precision 390 | daily  1 tap  | L: 4 Undo from the toast
+PASS precision 390 | daily  1 tap  | L: 5 Open a block (tasks, chores, skin steps, meals)
+PASS precision 390 | daily  2 taps | L: 6 Tick a task linked to the block (tap block, tap task)
+PASS precision 390 | daily  1 tap  | L: 7 Step to tomorrow
+PASS precision 390 | daily  1 tap  | L: 8 Step to the week
+PASS precision 390 | weekly 2 taps | L: 9 Open a day from the week (two taps)
+PASS precision 390 | daily  2 taps | L: 10 Add an event by typing a sentence
+PASS precision 390 | daily  2 taps | L: 11 Add an event with travel time (sentence with a place)
+PASS precision 390 | daily  2 taps | L: 12 Move a block later (tap it, tap +15 min)
+PASS precision 390 | daily  2 taps | L: 13 Skip a block for today (tap it, Skip today)
+PASS precision 390 | weekly 3 taps | L: 14 Missed blocks: see the plan, move them, Undo (three taps)
+PASS precision 390 | weekly 3 taps | L: 16 Find free time and fit a task (three taps)
+PASS precision 390 | weekly 3 taps | L: 17 Find a time for both (three taps)
+PASS precision 390 | weekly 2 taps | L: 18 Show the timeline (two taps)
+PASS precision 390 | daily  2 taps | L: 19 Search (tap, type, tap the result)
+PASS precision 390 | weekly 3 taps | L: 20 Hide a category (menu, Categories, switch)
+PASS precision 390 | daily  1 tap  | L: 21 Show Your day: tasks, chores, open time, focus
+PASS precision 390 | weekly 2 taps | L: 22 Insights (menu, Insights)
+PASS precision 390 | weekly 3 taps | L: 23 Automations: change a rule to Do it (menu, Automations, tap)
+PASS precision 390 | weekly 3 taps | L: 24 Sharing: busy times only (menu, Sharing, Busy)
+PASS precision 390 | weekly 2 taps | L: 25 Settings: travel times stay hidden until the map service exists; places can be added (menu, Your places and travel)
+PASS precision 390 | weekly 4 taps | L: 26 Edit the routine: add a block (menu, Routine, Add, type, Save)
+PASS precision 390 | weekly 4 taps | L: 27 Start from a template (menu, Routine, template, pick)
+PASS precision 390 | weekly 3 taps | L: 28 Export the calendar file (menu, Schedule settings, .ics)
+PASS precision 390 | daily  2 taps | L: 29 Focus on a block (open the block, Focus)
+PASS precision 390 | weekly 3 taps | L: 30 Pause the focus session (block, Focus, Pause)
+PASS precision 390 | weekly 3 taps | L: 31 Go to any day (menu, Go to a day, Next day)
+PASS precision 390 | weekly 3 taps | L: 32 Go to any day, then tick a block there (menu, day, tick)
+PASS precision 390 | weekly 5 taps | L: 33 Add my own category (menu, Categories, Edit, New, name, Save)
+PASS precision 390 | weekly 4 taps | L: 34 Put a link on a routine block (menu, Routine, block, type, Save)
+PASS precision 390 | daily  1 tap  | L: 35 Meals sit under their own block (Lunch shows the lentil soup)
+PASS precision 390 | weekly 2 taps | L: 36 Automations names every rule and every shown source
+PASS precision 390 | weekly 4 taps | L: 37 A routine block whose end equals its start is refused (menu, Routine, block, times, Save)
+PASS precision 390 | daily  2 taps | L: 38 Add a task by typing it (2 taps: +, type "task ...", Add)
+PASS precision 390 | daily  2 taps | L: 39 Add a chore by typing it (2 taps: +, type "chore ...", Add)
+PASS precision 390 | weekly 3 taps | L: 40 Missed blocks come first, then the morning review: See, Move, Yes (3 taps)
+PASS precision 390 | weekly 2 taps | L: 41 Your places and travel (add), no hint lines or dead switches (menu, Your places and travel)
+PASS precision 390 | weekly 4 taps | L: 42 Categories from the block editor and from This week (SCH-069)
+PASS precision 390 | weekly 3 taps | L: 43 Categories from This week (menu, This week, Categories)
+PASS precision 390 | weekly 5 taps | L: 44 Discard prompt: type a name, close, Keep editing (menu, Routine, Add, type, close)
+PASS precision 390 | weekly 6 taps | L: 45 Edit categories keeps the draft (menu, Routine, Add, type, Edit categories, Back to the block)
+PASS precision 390 | weekly 5 taps | L: 46 Pick a category for a block (menu, Routine, Add, type, Training, Save)
+PASS precision 390 | weekly 6 taps | L: 47 Edit categories then close asks before losing the block draft
+PASS precision 390 | weekly 3 taps | L: 48 Rename a task from Schedule (Your day, task, type, Save)
+PASS precision 390 | weekly 3 taps | L: 49 Move a task to tomorrow, then Undo (Your day, task, Move)
+PASS precision 390 | weekly 3 taps | L: 50 Delete a task, then Undo (Your day, task, Delete)
+PASS precision 390 | weekly 4 taps | L: 51 Tap empty grid space: Add opens with day and time (menu, This week, Grid, tap)
+PASS precision 390 | daily  0 taps | L: see the block on now, how far it has gone and the time left (no tap)
+PASS precision 390 | weekly 2 taps | L: timeline shows each block's icon, and a short block's name and time on one line (two taps)
+PASS precision 390 | weekly 2 taps | L: 44 Schedule settings from the menu: reviews, what your day shows, calendars (menu, Schedule settings)
+schedule-l.json: 53 job runs, 53 passed, 0 failed; 53 jobs (19 daily, max 2 taps; 34 weekly, max 3 taps)
+
+

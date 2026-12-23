@@ -1,0 +1,8 @@
+request: gaps-shots2-my0rubu5 by builder
+PASS 54s #1 node tools/test/gaps-tmp/shots.js
+FAIL 36s #2 node features/schedule/gaps-check.js
+    FAIL @390 after a move onto Deep work: "Push the rest later"
+FAIL 280s #3 node features/calendar/check/taps.js --runs 3
+PASS 136s #4 V=1 node tools/test/training-taps.js tools/test/jobs/clock-l.json --page 'features/clock/dev.html?widgets=clock:L' --widths 390,1440
+PASS 181s #5 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-l.json --page 'features/schedule/dev.html?widgets=schedule:L' --widths 390
+PASS 179s #6 V=1 node tools/test/training-taps.js tools/test/jobs/calendar-l.json --page 'features/calendar/dev.html?widgets=calendar:L' --widths 390
