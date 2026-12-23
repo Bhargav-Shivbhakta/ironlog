@@ -1,0 +1,4 @@
+request: lc-chores-a8-my0n2fym by builder
+FAIL 196s #1 node tools/test/launch/a8-undo.js chores
+    FAIL two changes in the same millisecond both reach the store (c.done|c1 + c.done|c2) (chores 390) | {"missing":["create automations","create proposals","create automations","create proposals"]}
+    FAIL Undo writes the change back (chores 1440) | ["c.sup|c10","c.sup|c1","c.sup|c2","c.sup|c5","c.sup|c4"]
