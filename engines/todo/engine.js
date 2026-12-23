@@ -187,7 +187,10 @@ export function createTodo(d) {
       return false;
     }),
     // steps, links, blocks
-    addStep: (id, title) => change(async () => { const t = byId(id); if (!t || !String(title).trim()) return false; await put(t, { subtasks: A.addStep(t.subtasks, title, 's' + nowMs().toString(36) + (t.subtasks.length)) }); return 'Added step to "' + t.title + '"'; }),
+    addStep: (id, title, parent = null) => change(async () => { const t = byId(id); if (!t || !String(title).trim()) return false; await put(t, { subtasks: A.addStep(t.subtasks, title, 's' + nowMs().toString(36) + (t.subtasks.length), parent) }); return 'Added step to "' + t.title + '"'; }),
+    // steps inside steps: Indent puts a step inside the one above, Outdent takes it out a level (Undo for both)
+    indentStep: (id, stepId) => change(async () => { const t = byId(id); const n = t && A.indentStep(t.subtasks, stepId); if (!n) return false; await put(t, { subtasks: n }); return 'Moved the step inside the one above'; }),
+    outdentStep: (id, stepId) => change(async () => { const t = byId(id); const n = t && A.outdentStep(t.subtasks, stepId); if (!n) return false; await put(t, { subtasks: n }); return 'Moved the step out a level'; }),
     tickStep: (id, stepId) => change(async () => { const t = byId(id); if (!t) return false; await put(t, { subtasks: A.tickStep(t.subtasks, stepId) }); return 'Saved changes to "' + t.title + '"'; }),
     delStep: (id, stepId) => change(async () => { const t = byId(id); if (!t) return false; const s = t.subtasks.find((x) => x.id === stepId); await put(t, { subtasks: A.delStep(t.subtasks, stepId) }); return 'Deleted step "' + (s ? s.title : '') + '"'; }),
     link: (id, needsId) => change(async () => { const r = A.linkDep(live(), id, needsId); if (!r.ok) { api._why = r.why; return false; } const t = byId(id); await put(t, { dependsOn: r.dependsOn }); return 'Linked "' + t.title + '"'; }),

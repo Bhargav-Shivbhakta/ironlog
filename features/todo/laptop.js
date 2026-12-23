@@ -11,7 +11,7 @@ import { PRIORITIES } from '../../engines/todo/model.js';
 import { weekStartOf } from '../../engines/time/civil.js';
 import { yieldToMain, yieldFrame } from '../../core/ui/yield.js';
 
-export const TABS = [['today', 'Today'], ['upcoming', 'Upcoming'], ['week', 'This week'], ['someday', 'Someday'], ['all', 'All'], ['done', 'Done'], ['board', 'Board']];
+export const TABS = [['today', 'Today'], ['upcoming', 'Upcoming'], ['week', 'This week'], ['someday', 'Someday'], ['all', 'All'], ['done', 'Done'], ['board', 'Board'], ['settings', ic('settings') + '<span class="sr-only">Settings</span>']];     // the gear: To-Do settings (Settings v2)
 export const tabHash = (k) => (k === 'today' ? '#todo' : '#todo?tab=' + k);
 const COLORS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `var(--color-list-${n})`);      // list dots, from the kit (design/tokens.css)
 const WD3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -113,7 +113,7 @@ export function createLaptop(ctx) {
       + `<div class="fgrp"><span class="fl">When</span><div class="chips">${chip(`data-act="td.move|${esc(t.id)}|0"`, 'Today', t.due === 0)}${chip(`data-act="td.move|${esc(t.id)}|1"`, 'Tomorrow', t.due === 1)}${other ? chip(`data-act="td.date|${esc(t.id)}"`, esc(day(t.raw.due)), true) : ''}${chip(`data-act="td.date|${esc(t.id)}"`, 'Pick a date', false, 'calendar-days')}</div></div>`
       + `<div class="fgrp"><span class="fl">Priority</span><div class="chips">${PRIORITIES.map(([v, l]) => chip(`data-act="td.lapdo|pri|${esc(t.id)}|${v}"`, l, t.pri === v)).join('')}</div></div>`
       + `<dl>${dd('List', t.list || 'None', t.list ? dot(c) + esc(t.list) : 'None')}${dd('Whose', whose)}${dd('Repeat', t.rep || 'Never')}${dd('Takes about', est)}${dd('Reminder', rem)}</dl>`
-      + (t.subs.length ? `<div class="fl">Steps</div>${t.subs.map((s) => `<div class="srw${s.d ? ' done' : ''}"><button type="button" class="chk${s.d ? ' on' : ''}" data-act="td.lapdo|step|${esc(t.id)}|${esc(s.id)}" aria-pressed="${s.d}" aria-label="${s.d ? 'Untick ' : 'Tick '}${esc(s.n)}"><i>${ic('check')}</i></button><span>${esc(s.n)}</span></div>`).join('')}` : '')
+      + (t.subs.length ? `<div class="fl">Steps</div>${t.subs.map((s) => `<div class="srw${s.d ? ' done' : ''}${s.lv ? ' st-l' + s.lv : ''}"><button type="button" class="chk${s.d ? ' on' : ''}" data-act="td.lapdo|step|${esc(t.id)}|${esc(s.id)}" aria-pressed="${s.d}" aria-label="${s.d ? 'Untick ' : 'Tick '}${esc(s.n)}"><i>${ic('check')}</i></button><span>${esc(s.n)}</span></div>`).join('')}` : '')
       + `<div class="foot">${btn(`data-act="td.del|${esc(t.id)}"`, 'Delete', 'lb-dng', 'trash-2')}<span class="sp"></span>${t.done ? '' : btn(V.focus && V.focus.taskId === t.id ? 'data-act="td.focus.end"' : `data-act="td.lapdo|focus|${esc(t.id)}"`, V.focus && V.focus.taskId === t.id ? 'End focus' : 'Focus', 'lb-sec', 'target') + btn(`data-act="td.cant|${esc(t.id)}"`, 'Can’t do it…')}</div></aside>`;
   }
   const cols = (V, main, aside) => { const t = st.open && V.byId(st.open); if (st.open && !t) st.open = null; const a = t ? inspector(V, t) : aside; return `<div class="cols${a ? '' : ' one'}"><div class="main1">${main}</div>${a || ''}</div>`; };
@@ -121,6 +121,7 @@ export function createLaptop(ctx) {
   // ---------- the tabs ----------
   const empty = () => `<div class="empty"><div class="eic">${ic('circle-check-big')}</div><h2>Nothing left for today</h2><p>Add a task, or look ahead at what is coming.</p><div class="eacts">${btn('data-act="td.new|P"', 'New task', 'lb-pri', 'plus')}${btn('data-lap="tab|upcoming"', 'See upcoming')}</div></div>`;
   const PAGES = {
+    settings: () => '<div data-sv-tab="todo"></div>',          // Settings › To-Do, drawn in the tab (features/settings/page.js mountTab)
     today(V) {
       const all = view(V, 'today'), open = all.filter((t) => !t.done), done = all.filter((t) => t.done);
       if (!open.length && done.length && !fil() && !st.open && !(UI.draft.P || '')) return empty();                // all done for today
@@ -181,7 +182,7 @@ export function createLaptop(ctx) {
   function page(V) {
     const n = view(V, 'today').filter((t) => !t.done).length, f = fil();
     return `<header class="hd"><h1>To-Do</h1><div class="tools"><button type="button" class="ibtn" data-act="td.sheet|search" aria-label="Search tasks">${ic('search')}</button>${btn('data-act="td.menu|filter|P" aria-haspopup="menu"', esc(!f ? 'Every list' : f.list ? V.engine.listName(f.list) : f.tag ? '@' + f.tag : f.name), 'lb-sec', 'list-filter')}${btn('data-act="td.new|P"', 'New task', 'lb-pri', 'plus')}<button type="button" class="ibtn" data-act="td.menu|lapmore|${st.tab}" aria-label="More To-Do actions" aria-haspopup="menu">${ic('ellipsis')}</button></div></header>`
-      + `<nav class="tdtabs" aria-label="To-Do views">${TABS.map(([k, l]) => `${k === 'board' ? '<i class="dv" aria-hidden="true"></i>' : ''}<button type="button" data-lap="tab|${k}"${st.tab === k ? ' aria-current="page"' : ''}>${l}${k === 'today' && n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}</nav>`
+      + `<nav class="tdtabs" aria-label="To-Do views">${TABS.map(([k, l]) => `${k === 'board' || k === 'settings' ? '<i class="dv" aria-hidden="true"></i>' : ''}<button type="button" data-lap="tab|${k}"${st.tab === k ? ' aria-current="page"' : ''}>${l}${k === 'today' && n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}</nav>`
       + `<div class="body1">${PAGES[st.tab](V)}</div>`;
   }
 
@@ -189,6 +190,7 @@ export function createLaptop(ctx) {
   async function draw(v) {
     if (!el) return; const mine = ++seq, V = v || await ctx.build(); if (mine !== seq || !el) return;
     ctx.setV(V);
+    if (st.tab === 'settings' && el.dataset.tab === 'settings' && el.querySelector('[data-sv-on]')) return;          // the settings tab draws itself
     // The first draw of a page stays under 50 ms: nothing here forces layout (no scroll read or write, the sidebar is measured while the page is still clean),
     // building the page and drawing it are two tasks, and the side column follows a frame later.
     const first = !el.firstChild; if (first) place();
@@ -226,7 +228,7 @@ export function createLaptop(ctx) {
   // Escape closes the open task (menus and sheets take Escape first); Ctrl or Cmd with a comma opens the settings
   function keys(e) {
     if (!el) return; const busy = document.documentElement.dataset.sheet || document.querySelector('#todo-menu-root .menu,.t-page');
-    if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); e.stopPropagation(); import('../settings/go.js').then((g) => g.openSettings('todo')); return; }          // Ctrl+, : To-Do settings (Settings v2), not a second settings screen
+    if ((e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); e.stopPropagation(); go('settings'); return; }          // Ctrl+, : To-Do settings (Settings v2), not a second settings screen
     if (e.key === 'Escape' && st.open && !busy) { e.preventDefault(); click({ target: el.querySelector('[data-lap="close"]') }); }
   }
   async function mount() {

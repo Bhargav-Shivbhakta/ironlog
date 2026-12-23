@@ -1,5 +1,5 @@
 // The task record (DATA-MODEL §3.3), one per task. Builders and the pure parts of ticking, so the engine only reads and writes.
-// Fields: title, listId, assignees[uid], due, dueTime, startDate, deadline, repeat{freq,every}, priority 0-3, tags[], est (minutes), dependsOn[], subtasks[{id,title,done}],
+// Fields: title, listId, assignees[uid], due, dueTime, startDate, deadline, repeat{freq,every}, priority 0-3, tags[], est (minutes), dependsOn[], subtasks[{id,title,done,parent?}],
 // blockRefs[{label, weekday?, blockId?, uid?}], link, notes, done, doneAt (ISO), completedOn (date), doneBy (uid), givenBy (uid), spawnedFrom, spawnedId, order, addedOn (date),
 // section, remindMinutes, from {app, ref} (made by another app), comments[], attachments[], focusMin.
 import { nextAfterDone, repeatOf, fromLive as repeatFromLive, ruleFor, firstOn } from './repeat.js';
@@ -18,7 +18,7 @@ export function normalize(r) {
   t.title = str(t.title, CAPS.title); t.notes = str(t.notes, CAPS.notes); t.link = str(t.link, 500);
   t.priority = Math.max(0, Math.min(3, Math.floor(Number(t.priority)) || 0));
   t.tags = arr(t.tags).map((x) => String(x).toLowerCase()).slice(0, CAPS.tags);
-  t.dependsOn = arr(t.dependsOn); t.subtasks = arr(t.subtasks).map((s, i) => ({ id: s.id || 's' + i, title: str(s.title != null ? s.title : s.n, 200), done: !!(s.done != null ? s.done : s.d) }));
+  t.dependsOn = arr(t.dependsOn); t.subtasks = arr(t.subtasks).map((s, i) => ({ id: s.id || 's' + i, title: str(s.title != null ? s.title : s.n, 200), done: !!(s.done != null ? s.done : s.d), ...(s.parent ? { parent: String(s.parent) } : {}) }));
   t.blockRefs = arr(t.blockRefs); t.comments = arr(t.comments); t.attachments = arr(t.attachments);
   t.assignees = arr(t.assignees); t.done = !!t.done; t.due = t.due || null; t.dueTime = t.dueTime || null; t.startDate = t.startDate || null;
   const rule = repeatOf(t); t.repeat = rule; delete t.freqDays;
@@ -29,7 +29,7 @@ export function fromLive(o, ctx = {}) {
   const uid = (n) => (n && ctx.people && ctx.people[n]) || null, t = {
     title: o.title, listId: o.listId || null, assignees: o.assignees || (o.a ? [uid(o.a)].filter(Boolean) : []), due: o.due || null, dueTime: o.dueTime || null, startDate: o.startDate || null,
     repeat: typeof o.repeat === 'object' && o.repeat ? o.repeat : repeatFromLive(o.repeat, o.freqDays), priority: o.priority || 0, tags: o.tags || [], est: o.est || null, dependsOn: o.dependsOn || [],
-    subtasks: (o.subtasks || []).map((s) => ({ id: s.id, title: s.title, done: !!s.done })), blockRefs: (o.blockRefs || [].concat(o.scheduleBlock ? [o.scheduleBlock] : [], o.scheduleBlocks || [])).map((b) => (b.label ? { label: b.label, weekday: b.weekday != null ? b.weekday : b.wd } : b)),
+    subtasks: (o.subtasks || []).map((s) => ({ id: s.id, title: s.title, done: !!s.done, ...(s.parent ? { parent: s.parent } : {}) })), blockRefs: (o.blockRefs || [].concat(o.scheduleBlock ? [o.scheduleBlock] : [], o.scheduleBlocks || [])).map((b) => (b.label ? { label: b.label, weekday: b.weekday != null ? b.weekday : b.wd } : b)),
     link: o.link || '', notes: o.notes || '', done: !!o.done, doneAt: o.doneAt || o.completedAt || null, completedOn: o.completedOn || null, doneBy: o.doneBy ? uid(o.doneBy) || o.doneBy : null, givenBy: o.by ? uid(o.by) || o.by : null,
     spawnedId: o.spawnedId || null, order: o.order || 0, addedOn: o.createdAt ? String(o.createdAt).slice(0, 10) : null,
   };

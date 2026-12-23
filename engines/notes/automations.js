@@ -8,7 +8,7 @@ import { isTrip, packingList } from '../calendar/trips.js';
 export const MODES = ['do', 'ask', 'off'];
 export const MODE_LABEL = { do: 'Do it', ask: 'Ask me', off: 'Off', show: 'On' };
 export const AUTOMATIONS = {
-  'AUT-016': { name: 'List due reminder', does: 'At 09:00 on the due day (or the day before), one reminder that opens the list. Only when items are left for you or for nobody.', mode: 'do', app: 'notes', undo: null },
+  'AUT-016': { name: 'List due reminder', does: 'At the time you pick (09:00 unless changed) on the due day (or the day before), one reminder that opens the list. Only when items are left for you or for nobody.', mode: 'do', app: 'notes', undo: null },
   'AUT-035N': { name: 'Bought items go to Grocery stock', does: 'When a shopping list is finished, the ticked items go into your Grocery stock.', mode: 'do', app: 'grocery', undo: 'Take them out of stock again' },
   'NOTES-TRIP': { name: 'Packing list for a trip', does: 'Three days before a trip on your Calendar, a packing list appears with starter items and a reminder the day before.', mode: 'do', app: 'calendar', undo: 'Delete the list' },
   'NOTES-RESET': { name: 'Weekly reset', does: 'A list with a repeat unticks itself on its day and gets its next due date.', mode: 'do', app: 'notes', undo: 'Put the ticks back' },

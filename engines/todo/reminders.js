@@ -19,6 +19,7 @@ export function afterQuiet(fire, quiet, priority) {
   return m >= a && a > b ? { date: addDays(fire.date, 1), time: quiet.to } : { date: fire.date, time: quiet.to };
 }
 const key = (id, kind) => 'task:' + id + ':' + kind;
+export const NAG = [15, 30, 60], NAG_MAX = 8;     // "keep reminding" every 15, 30 or 60 minutes after the due time
 // the reminders that should exist, for open tasks with a time, from now to `days` ahead
 export function plan(tasks, { today, nowMin }, settings, tz) {
   const s = cfg(settings); if (!s.on) return [];
@@ -30,6 +31,9 @@ export function plan(tasks, { today, nowMin }, settings, tz) {
     const lead = leadFor(t, s), due = toMin(t.dueTime);
     const fire = afterQuiet(at(t.due, due - lead), s.quiet, t.priority || 0), late = afterQuiet(at(t.due, due + s.overdueAfter), s.quiet, t.priority || 0);
     for (const [kind, f] of [['due', fire], ['overdue', late]]) { if (f.date < today || (f.date === today && toMin(f.time) < nowMin)) continue; out.push(make(t, kind, f, tz)); }
+    // "keep reminding" (gap 10, 2026-12-23): after the due time, again every `nag` minutes until it is done, at most NAG_MAX times, and never in quiet hours
+    if (NAG.includes(t.nag)) for (let k = 1; k <= NAG_MAX; k++) { const m = due + k * t.nag; if (m >= 1440) break; const f = at(t.due, m); if (inQuiet(f.time, s.quiet) && !(s.quiet.urgent && (t.priority || 0) >= 3)) break;
+      if (f.date < today || (f.date === today && toMin(f.time) < nowMin)) continue; out.push(make(t, 'nag' + k, f, tz)); }
   }
   if (s.digest.on) for (let i = 0; i < 2; i++) { const d = addDays(today, i); if (i === 0 && toMin(s.digest.at) <= nowMin) continue; out.push({ id: 'digest:' + d, kind: 'digest', date: d, time: s.digest.at, tz, taskId: null, ref: null, priority: 1 }); }
   return out.sort((a, b) => (a.date + a.time < b.date + b.time ? -1 : 1));
@@ -47,8 +51,8 @@ export function message(r, task, settings, count = 0) {
   if (r.kind === 'digest') return { title: 'Today', body: count ? count + (count === 1 ? ' task today' : ' tasks today') : 'Your day is clear', tag: r.id, data: { kind: 'digest' }, actions: [] };
   if (r.kind === 'nudge') return { title: 'Still open today', body: 'Some tasks for today are not done yet', tag: r.id, data: { kind: r.kind }, actions: [] };
   const shown = s.showTitle && task ? task.title : null;
-  const body = r.kind === 'overdue' ? (shown ? shown + ' is overdue' : 'A task is overdue') : (shown ? shown : 'A task is due soon');
-  return { title: r.kind === 'overdue' ? 'Overdue' : 'Due soon', body, tag: r.id, data: { kind: r.kind, ref: r.ref }, actions, urgent: (task && task.priority) >= 3 };
+  const nag = /^nag\d+$/.test(r.kind), body = r.kind === 'overdue' ? (shown ? shown + ' is overdue' : 'A task is overdue') : nag ? (shown ? shown + ' is still not done' : 'A task is still not done') : (shown ? shown : 'A task is due soon');
+  return { title: r.kind === 'overdue' ? 'Overdue' : nag ? 'Still to do' : 'Due soon', body, tag: r.id, data: { kind: r.kind, ref: r.ref }, actions, urgent: (task && task.priority) >= 3 };
 }
 // a button on the notification: done or snooze (the engine applies it)
 export function snoozeTo({ today, nowMin }, minutes) { const x = at(today, nowMin + minutes); return x; }

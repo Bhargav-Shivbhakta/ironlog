@@ -321,6 +321,41 @@
   ]
  },
  {
+  "name": "L: put a step inside the one above (Upcoming, task, Indent)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] [data-act=\"td.view|L|upcoming\"]"
+   },
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:has-text(\"Book flights\") .tb"
+   },
+   {
+    "click": "css=:is(.sheet,.t-page) .wl:has-text(\"Check passport dates\") [data-act^=\"td.ts.subin|\"]"
+   },
+   {
+    "expect": "css=:is(.sheet,.t-page) .wl.st-l1:has-text(\"Check passport dates\")"
+   }
+  ]
+ },
+ {
+  "name": "L: keep reminding every 30 min until done (task, Every 30 min)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"todo\"] .wl:has-text(\"Call the dentist\") .tb"
+   },
+   {
+    "click": "css=:is(.sheet,.t-page) [data-act=\"td.ts.nag|30\"]"
+   },
+   {
+    "expect": "css=:is(.sheet,.t-page) [data-act=\"td.ts.nag|30\"][aria-pressed=\"true\"]"
+   }
+  ]
+ },
+ {
   "name": "L: add a step in the task (task, type, Return)",
   "taps": 1,
   "daily": false,
@@ -518,7 +553,7 @@
   ]
  },
  {
-  "name": "L: set To-Do’s own rule to Ask me (More, To-Do settings, Ask me)",
+  "name": "L: set To-Do\u2019s own rule to Ask me (More, To-Do settings, Ask me)",
   "taps": 3,
   "daily": false,
   "steps": [

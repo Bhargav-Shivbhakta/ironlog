@@ -20,6 +20,10 @@ export function makeActs4(ctx) {
     'nt.smart.edit': (v) => show('smart', { edit: v }),
     'nt.smart.save': async () => { const S = sh(), d = S && S.draft; if (!d) return; const rule = { ...d, id: S.edit || undefined, name: String(d.name || '').trim() || String(d.q || '').trim() || 'Smart folder', shared: d.shared ? 'household' : '' };
       const r = await ctx.run(E.saveSmart(rule), { noSheet: true }); if (r) await show('folders', { smart: r.id }); },
+    // version history of a note's text (gap 12): bring back an earlier text, Undo on the toast
+    'nt.verback': async (v) => { const [id, vid] = P(v); await ctx.run(E.restoreVersion(id, vid), { noSheet: true }); await show('history', { id }); },
+    // today's note (gap 10): opens it, making it the first time each day (Undo on the toast)
+    'nt.daily': async () => { ctx.closeMenu?.(); const r = await E.dailyNote(); if (!r) return; if (r.made) await ctx.run(Promise.resolve(r.made), { noSheet: true }); if (ctx.UI) ctx.UI.cur = ctx.UI.peek = r.id; await show('note', { id: r.id }); },
     'nt.smart.del': async (v) => { await ctx.run(E.removeSmart(v), { noSheet: true }); await show('folders', {}); },
   };
 }

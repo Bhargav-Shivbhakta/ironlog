@@ -520,6 +520,28 @@
   ]
  },
  {
+  "name": "L: open today's note (more, Today's note)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"notes\"] [data-act=\"nt.menu|more|L\"]"
+   },
+   {
+    "click": ".menu [data-act=\"nt.daily\"]"
+   },
+   {
+    "expect": ".sheet .nt-ed"
+   },
+   {
+    "expect": ".toast:has-text(\"Made today\")"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
   "name": "L: make a folder (more, Folders, type a name, Add)",
   "taps": 3,
   "daily": false,

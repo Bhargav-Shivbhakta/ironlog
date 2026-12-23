@@ -1,6 +1,8 @@
 // The actions of the sheets: the task sheet (ts.*), the date sheet (dt.*), paste or say a list, lists and filters, deleted tasks, import and export,
 // sharing, insights and settings. A task that is being made (id "new") is edited in a draft; one that exists is saved field by field.
 import { dateOf, offOf } from './model.js';
+import * as A_ from '../../engines/todo/actions.js';
+import { stepDepth } from '../../engines/todo/actions.js';
 import { ruleFor, ruleFromDraft, draftFromRule, describe as repWords } from '../../engines/todo/repeat.js';
 import { preview as capPreview, previewFromAi, pastedEmail, fromEmail } from '../../engines/todo/capture.js';
 import { parseChips } from './views.js';
@@ -20,6 +22,10 @@ export function makeActs2(ctx) {
   const setPlace = async (place) => { await put({ place }, { place }); if (!isNew()) { await refresh(); ctx.placesSoon(); } };
   const toggle = (arr, x) => (arr.includes(x) ? arr.filter((y) => y !== x) : [...arr, x]);
   const row = () => (isNew() ? draft() : V().byId(sh().id));
+  // Indent / Outdent a step: on the saved task through the engine (Undo), on a new task's draft with the same rules
+  const moveStep = async (id, how) => { if (!isNew()) { const r = await run(engine[how](sh().id, id), { silent: true }); if (!r) toastErr(how === 'indentStep' ? 'That step cannot go in further.' : 'That step is already at the top level.'); return r; }
+    const d = draft(), n = A_[how](d.subs.map((x) => ({ id: x.id, title: x.n, done: x.d, ...(x.parent ? { parent: x.parent } : {}) })), id); if (!n) return;
+    d.subs = n.map((x) => ({ id: x.id, n: x.title, d: x.done, parent: x.parent || null, lv: stepDepth(n, x) })); ctx.redraw(); };
   const setRep = (ch) => { const t = row(), d = { ...(t.repRule ? draftFromRule(t.repRule) : { unit: 'week', every: 1, on: '', fromDone: false }), ...ch }; if (d.unit !== 'month') d.on = ''; const rule = ruleFromDraft(d); sh().repMore = true; return put({ rep: rule ? repWords(rule) : '', repRule: rule }, { repeat: rule }); };
   const A = {
     'td.ts.n.in': (_, i) => { if (isNew()) draft().n = i.value; }, 'td.ts.n.chg': (_, i) => { const v = i.value.trim(); if (!v) return ctx.redraw(); return put({ n: v }, { title: v }, { typed: true }); },
@@ -36,7 +42,8 @@ export function makeActs2(ctx) {
     'td.ts.focus': async () => { const r = await engine.focusStart(sh().id); await refresh(); if (r) say(r.msg, null); },
     'td.ts.sub': (id) => run(engine.tickStep(sh().id, id), { silent: true }),
     'td.ts.subdel': (id) => run(engine.delStep(sh().id, id), { silent: true }),
-    'td.ts.subadd': async (_, f) => { const i = f.querySelector('input'), v = i.value.trim(); if (!v) return; i.value = ''; if (isNew()) { draft().subs.push({ id: 's' + draft().subs.length, n: v, d: false }); return ctx.redraw(); } await run(engine.addStep(sh().id, v), { silent: true }); ctx.sheetEl().querySelector('[data-form="td.ts.subadd"] input').focus(); },
+    'td.ts.subin': (id) => moveStep(id, 'indentStep'), 'td.ts.subout': (id) => moveStep(id, 'outdentStep'),
+    'td.ts.subadd': async (_, f) => { const i = f.querySelector('input'), v = i.value.trim(); if (!v) return; i.value = ''; if (isNew()) { draft().subs.push({ id: 's' + draft().subs.length + Date.now().toString(36), n: v, d: false, lv: 0, parent: null }); return ctx.redraw(); } await run(engine.addStep(sh().id, v), { silent: true }); ctx.sheetEl().querySelector('[data-form="td.ts.subadd"] input').focus(); },
     'td.ts.unlink': (id) => run(engine.unlink(sh().id, id), { silent: true }), 'td.ts.unlinkb': (id) => run(engine.unlink(id, sh().id), { silent: true }),
     'td.ts.dep.chg': async (_, s) => { if (!s.value) return; const r = await run(engine.link(sh().id, s.value), { silent: true }); if (!r) ctx.redraw(); },
     'td.ts.block': (label) => (isNew() ? put({ blocks: toggle(draft().blocks, label) }, {}) : run(engine.block(sh().id, { label, weekday: new Date(V().today + 'T00:00:00Z').getUTCDay() }), { silent: true })),
@@ -50,6 +57,7 @@ export function makeActs2(ctx) {
     'td.ts.sugrep': async () => { const s = sh(); const r = await run(engine.makeRepeat(s.id, s.sugRepeat.rule)); s.sugRepeat = null; ctx.redraw(); return r; },
     'td.ts.list': (id) => put({ listId: id || null, list: id ? engine.listName(id) : '' }, { listId: id || null }),
     'td.ts.tag': (g) => put({ tags: toggle(row().tags, g) }, { tags: toggle(row().tags, g) }),
+    'td.ts.nag': (v) => put({ nag: +v || null }, { nag: +v || null }),
     'td.ts.remind': (v) => put({ remind: v === '' ? null : +v }, { remindMinutes: v === '' ? null : +v }),
     'td.ts.cal': async () => { const { addToCalendar } = await import('../../engines/todo/calendar-link.js'); const r = await addToCalendar({ engine, store: ctx.deps.store, id: sh().id }); if (r.error) return toastErr(r.error); say(r.msg, r.undo); },
     'td.ts.place': (v) => { const p = v === 'none' ? null : (engine.settings().places || [])[+v]; return setPlace(p ? makePlace(p.name, p.lat, p.lon, (row().place || {}).when) : null); },
@@ -64,7 +72,7 @@ export function makeActs2(ctx) {
     'td.ts.detach': (p) => run(engine.detach(sh().id, p), { silent: true }),
     'td.ts.breakdown': async () => { const t = row(), r = await services.clients.ai.breakDown(t.n); if (!r.ok) return toastErr(r.message + (r.fallback ? ' ' + r.fallback : '')); const s = sh(); s.aiSteps = r.steps;
       return ctx.show('capture', { text: r.steps.join('\n'), preview: ctx.previewOf(r.steps.join('\n')), stepsFor: s.id, msg: 'These are suggestions. Check them, then add them as steps.' }); },
-    'td.ts.add': async () => { const d = draft(); if (!d.n.trim()) return toastErr('Give the task a name first.'); const f = { title: d.n.trim(), due: dayOf(d.due), dueTime: d.time || null, priority: d.pri, repeat: d.repRule, listId: d.listId, tags: d.tags, est: d.est || null, link: d.link, ...(d.place ? { place: d.place } : {}), notes: d.notes, subtasks: d.subs.map((s) => ({ id: s.id, title: s.n, done: false })), blockRefs: d.blocks.map((label) => ({ label })) };
+    'td.ts.add': async () => { const d = draft(); if (!d.n.trim()) return toastErr('Give the task a name first.'); const f = { title: d.n.trim(), due: dayOf(d.due), dueTime: d.time || null, priority: d.pri, repeat: d.repRule, listId: d.listId, tags: d.tags, est: d.est || null, link: d.link, ...(d.place ? { place: d.place } : {}), notes: d.notes, subtasks: d.subs.map((s) => ({ id: s.id, title: s.n, done: false, ...(s.parent ? { parent: s.parent } : {}) })), blockRefs: d.blocks.map((label) => ({ label })) };
       ctx.closeSheet(); return run(engine.addFull(f)); },
     // the date sheet
     'td.dt.time': (v) => { sh().time = v; ctx.redraw(); },
@@ -114,7 +122,7 @@ export function makeActs2(ctx) {
       await engine.setSettings(patch); if (k === 'remind' || k === 'pushOn') await syncReminders(); await refresh(); },
     'td.share.pause.chg': async (id, t) => { const r = await engine.setListShare(id, { sharePaused: t.checked }); if (r) ctx.say(r.msg, r.undo); await refresh(); },
     'td.restore.saved': async () => { const s = sh(); const r = await engine.restoreSaved(); await refresh(); s.msg = r ? r.msg : engine.lastWhy() || 'Nothing was restored.'; ctx.redraw(); },
-    'td.settings': () => { ctx.closeMenu?.(); ctx.closeSheet?.(); return import('../settings/go.js').then((g) => g.openSettings('todo')); },          // the "…" first row (Settings v2)
+    'td.settings': () => { ctx.closeMenu?.(); ctx.closeSheet?.(); const tab = document.querySelector('[data-lap="tab|settings"]'); if (tab && tab.offsetParent) { tab.click(); return null; } return import('../settings/go.js').then((g) => g.openSettings('todo')); },          // laptop: the gear tab          // the "…" first row (Settings v2)
     'td.setv': async (a) => { const [k, v] = a.split('|'); await engine.setSettings({ [k]: v }); UI.view = {}; await refresh(); },
     'td.info': async (k) => { UI.info = UI.info || {}; UI.info[k] = !UI.info[k]; return refresh(); },
     'td.auto': async (a) => { const [id, m] = a.split('|'); await engine.setAutoMode(id, m); await refresh(); },

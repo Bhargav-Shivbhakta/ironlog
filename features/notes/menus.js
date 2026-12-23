@@ -2,14 +2,14 @@
 import { ic } from './html2.js';
 const mi = (act, label, icon) => `<button type="button" role="menuitem" data-act="${act}">${ic(icon)}<span>${label}</span></button>`;
 export function notesMenuHTML(V, m) {
-  const h = mi('nt.settings', 'Notes settings', 'settings') + '<hr>' + mi('nt.all', 'All notes and lists', 'list') + mi('nt.sheet|folders', 'Folders', 'inbox') + mi('nt.sheet|tags', 'Tags', 'tag') + (V.who ? '' : mi('nt.new|tpl', 'From a template', 'copy-plus')) + '<hr>' + mi('nt.sheet|lock|', 'Locked notes', 'lock') + mi('nt.sheet|history|', 'Recent activity', 'history') + mi('nt.sheet|io', 'Import or export', 'download') + mi('nt.sheet|insights', 'Insights', 'sparkles') + '<hr>' + mi('nt.sheet|help', 'Help', 'book-open') + mi('nt.arrange', 'Arrange widgets', 'layout-grid');
+  const h = mi('nt.settings', 'Notes settings', 'settings') + '<hr>' + mi('nt.all', 'All notes and lists', 'list') + (V.who ? '' : mi('nt.daily', "Today's note", 'notebook-pen')) + mi('nt.sheet|folders', 'Folders', 'folder') + mi('nt.sheet|tags', 'Tags', 'tag') + (V.who ? '' : mi('nt.new|tpl', 'From a template', 'copy-plus')) + '<hr>' + mi('nt.sheet|lock|', 'Locked notes', 'lock') + mi('nt.sheet|history|', 'Recent activity', 'history') + mi('nt.sheet|io', 'Import or export', 'download') + mi('nt.sheet|insights', 'Insights', 'sparkles') + '<hr>' + mi('nt.sheet|help', 'Help', 'book-open') + mi('nt.arrange', 'Arrange widgets', 'layout-grid');
   const body = m.type === 'lapmore' ? lapMore(V) : m.type === 'listact' ? listAct(V, m.arg) : m.type === 'listmore' ? listMore(V, m.arg) : m.type === 'person' ? V.people.map((p) => mi('nt.person|' + p.id, p.name.replace(/[&<>"]/g, (c) => '&#' + c.charCodeAt(0) + ';'), (V.who || V.me) === p.id ? 'check' : 'user')).join('') : h;
   return `<div class="nmenu-scrim" data-act="nt.menu.close"></div><div class="menu nmenu" role="menu" data-app="notes" style="left:${m.x}px;top:${m.y}px">${body}</div>`;
 }
 // The laptop page's two menus (design/laptop-pages-a.html: notes-more and notes-listmenu)
 const hr = '<hr>';
 function lapMore(V) {
-  return mi('nt.settings', 'Notes settings', 'settings') + hr + mi('nt.sheet|history|', 'Recent activity', 'history') + mi('nt.sheet|folders', 'Folders', 'inbox') + mi('nt.sheet|tags', 'Tags', 'tag') + mi('nt.sheet|lock|', 'Locked notes', 'lock') + (V.who ? '' : mi('nt.new|tpl', 'From a template', 'layers')) + hr
+  return mi('nt.settings', 'Notes settings', 'settings') + hr + mi('nt.sheet|history|', 'Recent activity', 'history') + (V.who ? '' : mi('nt.daily', "Today's note", 'notebook-pen')) + mi('nt.sheet|folders', 'Folders', 'folder') + mi('nt.sheet|tags', 'Tags', 'tag') + mi('nt.sheet|lock|', 'Locked notes', 'lock') + (V.who ? '' : mi('nt.new|tpl', 'From a template', 'layers')) + hr
     + mi('nt.sheet|io', 'Import or export', 'file-spreadsheet') + mi('nt.sheet|insights', 'Insights', 'chart-column') + (V.switchOn ? mi('nt.menu|person|', 'Switch person', 'users') : '') + hr
     + mi('nt.sheet|help', 'Help', 'info');
 }
@@ -17,7 +17,7 @@ function lapMore(V) {
 function listAct(V, id) {
   const L = V.by.get(id); if (!L) return '';
   const c = L.kind === 'check', ro = !L.canWrite, sh = (k) => 'nt.sheet|' + k + '|' + id, a = (name) => 'nt.' + name + '|' + id;
-  return (ro ? '' : mi(sh('folderpick'), 'Move to a folder', 'inbox')) + (c && !V.who ? mi(a('tpl.save'), 'Save as a template', 'layers') : '') + (ro ? '' : mi('nt.kind|' + id + '|' + (c ? 'note' : 'check'), c ? 'Change to a note' : 'Change to a checklist', c ? 'notebook-pen' : 'list-checks'))
+  return (ro ? '' : mi(sh('folderpick'), 'Move to a folder', 'folder')) + (c && !V.who ? mi(a('tpl.save'), 'Save as a template', 'layers') : '') + (ro ? '' : mi('nt.kind|' + id + '|' + (c ? 'note' : 'check'), c ? 'Change to a note' : 'Change to a checklist', c ? 'notebook-pen' : 'list-checks'))
     + mi(sh('history'), 'History', 'history') + (c ? mi(sh('reset'), 'Repeat and reset…', 'repeat') : '') + mi(sh('attach'), 'Files and photos', 'paperclip') + mi(sh('lock'), L.locked ? 'Locked' : 'Lock', 'lock')
     + mi('nt.menu|listmore|' + id, 'More options', 'ellipsis') + hr
     + (L.archived ? mi(a('unarchive'), 'Restore', 'rotate-ccw') : mi(a('archive'), 'Archive', 'archive')) + mi(a('del'), 'Delete', 'trash-2');

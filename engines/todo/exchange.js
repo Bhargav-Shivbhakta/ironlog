@@ -3,6 +3,7 @@
 import { normalize } from './model.js';
 import { toMin } from './dates.js';
 import { repeatOf } from './repeat.js';
+import { stepDepth, STEP_DEPTH } from './actions.js';
 import { BRAND } from '../../core/brand.js';
 
 export function parseCSV(text) {
@@ -26,7 +27,7 @@ export function repeatFromCell(s) {
 }
 export function exportCSV(tasks, listName = () => '') {
   const rows = [COLUMNS.join(',')];
-  for (const t of tasks.filter((x) => !x.deleted)) rows.push([t.title, listName(t.listId), t.due, t.dueTime, t.priority || 0, t.repeat ? repeatCell(t.repeat) : '', (t.tags || []).join(' '), t.est || '', t.done ? 1 : 0, t.completedOn || '', t.notes, t.link, (t.subtasks || []).map((s) => (s.done ? '[x] ' : '[ ] ') + s.title).join(' | ')].map(csvCell).join(','));
+  for (const t of tasks.filter((x) => !x.deleted)) rows.push([t.title, listName(t.listId), t.due, t.dueTime, t.priority || 0, t.repeat ? repeatCell(t.repeat) : '', (t.tags || []).join(' '), t.est || '', t.done ? 1 : 0, t.completedOn || '', t.notes, t.link, (t.subtasks || []).map((s) => (s.done ? '[x] ' : '[ ] ') + '> '.repeat(stepDepth(t.subtasks, s)) + s.title).join(' | ')].map(csvCell).join(','));
   return rows.join('\n') + '\n';
 }
 export const exportJSON = (state, today) => JSON.stringify({ app: 'todo', version: 1, exportedOn: today, lists: state.lists || [], templates: state.templates || [], tasks: (state.tasks || []).filter((t) => !t.deleted) }, null, 1);
@@ -128,10 +129,13 @@ export function importCSV(text, o = {}) {
     if (est) t.est = Math.min(1440, est); if (get('link')) t.link = get('link').slice(0, 500);
     const rep = fmt === 'own' ? repeatFromCell(get('repeat')) : repeatFrom(get('repeat') || (fmt === 'todoist' ? get('due') : ''));
     if (rep) t.repeat = rep;
-    if (fmt === 'own') { const sub = get('steps'); if (sub) t.subtasks = sub.split(' | ').map((x, i) => ({ id: 'i' + i, title: x.replace(/^\[[ x]\]\s*/, ''), done: /^\[x\]/.test(x) })); }
+    if (fmt === 'own') { const sub = get('steps'); if (sub) { const at = []; t.subtasks = sub.split(' | ').map((x, i) => { const body = x.replace(/^\[[ x]\]\s*/, ''), d = Math.min(STEP_DEPTH - 1, (/^(?:>\s)*/.exec(body)[0].match(/>/g) || []).length), st = { id: 'i' + i, title: body.replace(/^(?:>\s)*/, ''), done: /^\[x\]/.test(x) };
+      if (d && at[d - 1]) st.parent = at[d - 1]; at[d] = st.id; at.length = d + 1; return st; }); } }
     // a sub-task: Todoist INDENT 2+, TickTick parentId
     const parent = fmt === 'ticktick' && get('parent') ? byId.get(get('parent')) : fmt === 'todoist' && +get('indent') > 1 ? lastTop : null;
-    if (parent) { (parent.subtasks = parent.subtasks || []).push({ id: 'i' + parent.subtasks.length, title: t.title, done: t.done }); continue; }
+    if (parent) { const subs = (parent.subtasks = parent.subtasks || []), st = { id: 'i' + subs.length, title: t.title, done: t.done }, ind = fmt === 'todoist' ? +get('indent') : 2;
+      if (ind > 2) { const mum = [...subs].reverse().find((x) => (x._ind || 2) === Math.min(ind, STEP_DEPTH + 1) - 1); if (mum) st.parent = mum.id; }   // Todoist INDENT 3, 4: a step inside a step
+      Object.defineProperty(st, '_ind', { value: st.parent ? Math.min(ind, STEP_DEPTH + 1) : 2, enumerable: false }); subs.push(st); continue; }
     if (fmt === 'ticktick' && get('id')) byId.set(get('id'), t); if (!(+get('indent') > 1)) lastTop = t; out.push(t);
   }
   return { ok: true, format: fmt, label: FORMATS[fmt] || fmt, tasks: out, skipped, sections, lists: [...new Set(out.map((t) => t.listName).filter(Boolean))] };

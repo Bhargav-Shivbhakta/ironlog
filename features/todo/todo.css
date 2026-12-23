@@ -219,3 +219,6 @@ body.is-dragging{user-select:none;-webkit-user-select:none}
 /* the "More" repeat panel in the task sheet (gap 2, 2026-12-23) */
 .rep-more{display:grid;gap:var(--space-2);margin-top:var(--space-2)}
 .area-g{display:grid;gap:var(--space-2);margin-bottom:var(--space-3)}   /* an area and the lists in it (gap 4, 2026-12-23) */
+/* steps inside steps (gap 4): each level sits one step further in */
+.wl.st-l1,.srw.st-l1{padding-inline-start:var(--space-6)}
+.wl.st-l2,.srw.st-l2{padding-inline-start:var(--space-12)}

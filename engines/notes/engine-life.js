@@ -9,10 +9,13 @@ import { addTag, removeTag, learnTag, suggestTags } from './tags.js';
 import { htmlToText, noteLines, esc } from './text.js';
 import { resetDue, resetFields } from './reset.js';
 import { fireDate } from './reminders.js';
-import { msOf } from './dates.js';
+import { msOf, parseKey, weekday } from './dates.js';
 import { SEC } from './lazies.js';
 
 export function createLife(c, api) {
+  const VERSION_GAP = 10;          // minutes between two kept versions of a note's text
+  const versionDue = (id) => { const h = c.head(id); if (!h || h.type !== 'note' || h.locked || c.S.settings.history === false || String(h.html || '').length > 200000) return false;
+    const last = [...c.S.recs.values()].filter((r) => r.type === 'hist' && r.listId === id && r.k === 'text').reduce((m, r) => Math.max(m, r.at || 0), 0); return c.nowMs() - last >= VERSION_GAP * 60000; };
   const { S, change, put, putMany, addMany, delMany, undelMany, why, ids, me, head, itemsOf, today, nowMin, nowMs, liveHeads } = c;
   const mk = () => ids('i'), secOf = (t) => { const r = SEC.sync().sectionOf(t, S.settings.learnedSections || {}); return r.how === 'unknown' || r.how === 'none' ? null : r.section; };
   const guard = (id) => { const h = head(id); return c.guard(h) ? h : null; };
@@ -38,10 +41,24 @@ export function createLife(c, api) {
     useTemplate: (id, o = {}) => { const t = head(id); if (!t || !t.template) return Promise.resolve(null); return api.newList({ title: t.title, items: fromTemplate(t.tpl, mk).map((x) => ({ id: x.id, t: x.t, parent: x.parent, section: x.section })), shopping: t.shopping, ...o }); },
     deleteTemplate: (id) => change(async () => { const t = head(id); if (!t || !t.template) return false; await delMany([t]); return 'Template deleted'; }),
     rename: (id, title) => { const t = String(title || '').trim().slice(0, LIM.title); return t ? edit(id, { title: t }, 'Renamed to "' + t + '"', 'rename') : Promise.resolve(null); },
-    setHtml: (id, html) => change(async () => { const h = guard(id); if (!h || h.type !== 'note') return false; if (String(html).length > LIM.noteChars) return why('This note is too long (' + LIM.noteChars.toLocaleString('en') + ' characters at most).'); if (h.locked) return c.lockedNote(h, (p) => ({ ...p, html })); await put(h, { html }); return 'Saved'; }),
+    setHtml: (id, html) => change(async () => { const h = guard(id); if (!h || h.type !== 'note') return false; if (String(html).length > LIM.noteChars) return why('This note is too long (' + LIM.noteChars.toLocaleString('en') + ' characters at most).'); if (h.locked) return c.lockedNote(h, (p) => ({ ...p, html })); await put(h, { html }); return 'Saved'; }, versionDue(id) ? { log: { listId: id, k: 'text', t: 'Edited the text' } } : {}),
+    // version history of a note's text (gap 12, 2026-12-23): the text as it was before an edit, kept at most every VERSION_GAP minutes in the
+    // History records (30 days, like every other history row). Locked notes keep none. Bring one back with Undo.
+    versions: (id) => { const h = head(id); if (!h || h.type !== 'note' || h.locked) return [];
+      return [...S.recs.values()].filter((r) => r.type === 'hist' && r.listId === id && r.k === 'text').sort((a, b) => b.at - a.at).map((r) => { const e = (r.u || []).find((x) => x.op === 'update' && x.id === id && x.old && typeof x.old.html === 'string');
+        return e ? { id: r.id, at: r.at, by: r.by, html: e.old.html, text: htmlToText(e.old.html).slice(0, 120) } : null; }).filter((v) => v && v.html !== h.html); },
+    // the daily note (gap 10, 2026-12-23): one note a day, made the first time it is opened, titled with the date ("Wed 23 Dec 2026")
+    dailyNote: async () => { const day = today(), have = liveHeads().find((h) => h.type === 'note' && h.daily === day); if (have) return { id: have.id, made: null };
+      const { y, m, d } = parseKey(day), title = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][weekday(day)] + ' ' + d + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1] + ' ' + y;
+      const r = await api.newList({ title, type: 'note', html: '' }); if (!r) return null; const id = r.ids.find((x) => head(x)), r2 = await change(async () => { await put(head(id), { daily: day }); return 'x'; });
+      return { id, made: { msg: 'Made today\'s note', ids: r.ids, undo: async () => { if (r2) await r2.undo(); await r.undo(); } } }; },
+    restoreVersion: async (id, vid) => { const v = api.versions(id).find((x) => x.id === vid); if (!v) { S.why = 'That version is gone.'; return null; } const r = await api.setHtml(id, v.html); if (r) r.msg = 'Brought back the earlier text'; return r; },
     setColor: (id, color) => edit(id, { color: color || '' }, 'Colour changed', 'color'),
     setPin: (id, on) => edit(id, { pin: !!on }, (h) => (on ? 'Pinned ' : 'Unpinned ') + '"' + h.title + '"', 'pin'),
     setDue: (id, due) => edit(id, { due: due || null, ...(due ? {} : { remind: 'off' }) }, due ? 'Due date set' : 'Due date removed', 'due'),
+    // the reminder's own time ("18:30"); '' or null goes back to 09:00. Undo like every edit.
+    setRemindAt: (id, at) => { const h = head(id), t = at ? String(at).slice(0, 5) : null; if (!h) return Promise.resolve(null); if (t && !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) { S.why = 'Type a time like 18:30.'; return Promise.resolve(null); }
+      if ((h.remindAt || null) === t) return Promise.resolve(null); return edit(id, { remindAt: t }, t ? 'Reminder at ' + t : 'Reminder at 9:00', 'remind'); },
     setRemind: (id, remind) => { const h = head(id); if (!h) return Promise.resolve(null); if (remind !== 'off' && !h.due) { S.why = 'Pick a due date to set a reminder.'; return Promise.resolve(null); } return edit(id, { remind }, remind === 'off' ? 'Reminder off' : remind === 'day' ? 'Reminder at 9:00 on the day' : 'Reminder at 9:00 the day before', 'remind'); },
     setHide: (id, hide) => edit(id, { hide }, 'Ticked items ' + ({ keep: 'stay where they are', sink: 'sink to the bottom', hide: 'are hidden' })[hide], 'hide'),
     setShopping: (id, on) => edit(id, { shopping: !!on, autoSort: !!on }, on ? 'Marked as a shopping list' : 'No longer a shopping list', 'shopping'),

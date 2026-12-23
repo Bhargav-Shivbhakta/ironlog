@@ -26,7 +26,7 @@ export const SHEETS5 = {
         <div class="wrow2">${btn('smart.edit|' + r.id, 'Change', 'btn--neutral', 'pencil')}${btn('smart.del|' + r.id, 'Remove', 'btn--neutral', 'trash-2')}</div></div>` };
     }
     const tree = E.folderTree(), sm = E.smartFolders(), tags = SHEETS3.folders(V, S).b.replace(/^<div class="sheet-body">|<\/div>$/g, '');
-    const folders = tree.length ? list(tree.map((f) => `<li class="nt-fold${f.depth ? ' nt-d' + Math.min(f.depth, 3) : ''}">${row('inbox', f.name, count(f.total), '', 'fold.open|' + f.path).replace(/^<li>|<\/li>$/g, '')}</li>`).join('')) : '';
+    const folders = tree.length ? list(tree.map((f) => `<li class="nt-fold${f.depth ? ' nt-d' + Math.min(f.depth, 3) : ''}">${row('folder', f.name, count(f.total), '', 'fold.open|' + f.path).replace(/^<li>|<\/li>$/g, '')}</li>`).join('')) : '';
     const smart = sm.length ? list(sm.map((r) => row('list-filter', r.name, describeSmart(r), '', 'smart.open|' + r.id)).join('')) : '';
     return { t: 'Folders', b: `<div class="sheet-body"><p class="sh-sub">Folders</p>${folders}${form('nt.fold.new|', 'Name a new folder', 'New folder', '', 'Add')}
       <p class="sh-sub">Smart folders</p>${smart}<div class="wrow2">${btn('sheet|smart', 'New smart folder', 'btn--neutral', 'plus')}</div>
@@ -52,7 +52,7 @@ export const SHEETS5 = {
     const E = V.engine, L = V.by.get(S.id); if (!L) return { t: 'Move to a folder', b: '' }; const cur = E.folderOf(S.id);
     const mark = (on) => (on ? `<span class="row-trail" role="img" aria-label="In this folder">${ic('check')}</span>` : '');
     return { t: 'Move to a folder', b: `<div class="sheet-body"><p class="nt-foot" style="margin-top:0">${esc(L.n)}</p>${list(row('circle-slash', 'No folder', '', mark(!cur), 'fold.move|' + S.id + '|')
-      + E.folderTree().map((f) => `<li class="nt-fold${f.depth ? ' nt-d' + Math.min(f.depth, 3) : ''}">${row('inbox', f.name, '', mark(cur === f.path), 'fold.move|' + S.id + '|' + f.path).replace(/^<li>|<\/li>$/g, '')}</li>`).join(''))}
+      + E.folderTree().map((f) => `<li class="nt-fold${f.depth ? ' nt-d' + Math.min(f.depth, 3) : ''}">${row('folder', f.name, '', mark(cur === f.path), 'fold.move|' + S.id + '|' + f.path).replace(/^<li>|<\/li>$/g, '')}</li>`).join(''))}
       ${form('nt.fold.newmove|' + S.id, 'Name a new folder and move it there', 'New folder', '', 'Move')}</div>` };
   },
 };

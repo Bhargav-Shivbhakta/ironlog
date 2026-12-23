@@ -21,7 +21,8 @@ export function normalizeHead(r) {
   h.due = r.due || null; h.remind = ['day', 'before'].includes(r.remind) ? r.remind : 'off'; h.hide = ['keep', 'sink', 'hide'].includes(r.hide) ? r.hide : DEFAULTS.hide;
   h.shopping = !!r.shopping; h.autoSort = r.autoSort != null ? !!r.autoSort : !!r.shopping; h.reset = r.reset && r.reset.freq ? r.reset : null; h.lastReset = r.lastReset || null;
   h.archived = !!r.archived; h.template = !!r.template; h.tpl = arr(r.tpl); h.attachments = arr(r.attachments).slice(0, LIM.attachments); h.locked = !!r.locked; h.enc = r.enc || null;
-  h.sections = arr(r.sections); h.order = Number(r.order) || 0; h.circle = r.circle || null; h.from = r.from || null; if (r.folder != null) h.folder = cleanFolder(r.folder);   // only on records that were filed (gap 3): an old record keeps its exact fields
+  h.sections = arr(r.sections); h.order = Number(r.order) || 0; h.circle = r.circle || null; h.from = r.from || null; if (r.remindAt != null) h.remindAt = /^([01]\d|2[0-3]):[0-5]\d$/.test(r.remindAt) ? r.remindAt : null;   // a chosen reminder time (gap 4); only on records that have one
+  if (r.folder != null) h.folder = cleanFolder(r.folder);   // only on records that were filed (gap 3): an old record keeps its exact fields
   return h;
 }
 export function normalizeItem(r) {

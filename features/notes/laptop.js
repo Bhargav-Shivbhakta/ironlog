@@ -83,7 +83,7 @@ export function createLaptop(ctx, live) {
   const chip = (a, icon, label, soft) => `<button type="button" class="nl-chip${soft ? ' soft' : ''}" data-act="nt.${a}">${ic(icon, 'icon--s')}${esc(label)}</button>`;
   const shareText = (v, L) => (L.locked ? 'Locked, only you' : L.share !== 'both' ? 'Only you' : L.space === 'household' ? (v.partner ? 'Shared with ' + v.partner.name : 'Shared with your household') : 'Shared in a group');
   const chips = (v, L) => { const rec = L.rec || {}; return (L.due ? chip('sheet|due|' + L.id, 'calendar-days', 'Due ' + dueShort(L.due, v.today), true) : chip('sheet|due|' + L.id, 'calendar-days', 'Add a date'))
-    + (L.due && L.rem !== 'off' ? chip('sheet|due|' + L.id, 'bell', (REMIND.find((r) => r[0] === L.rem) || [0, 'Reminder on'])[1]) : '')
+    + (L.due && L.rem !== 'off' ? chip('sheet|due|' + L.id, 'bell', (REMIND.find((r) => r[0] === L.rem) || [0, 'Reminder on'])[1] + ', ' + ((L.rec && L.rec.remindAt) || '09:00')) : '')
     + (rec.place ? chip('sheet|place|' + L.id, 'map-pin', 'At ' + rec.place.name) : '')
     + (rec.voice && rec.voice.length ? chip('sheet|voice|' + L.id, 'mic', rec.voice.length + (rec.voice.length === 1 ? ' voice note' : ' voice notes')) : '')
     + (L.att ? chip('sheet|attach|' + L.id, 'paperclip', L.att + (L.att === 1 ? ' file' : ' files')) : ''); };
@@ -106,7 +106,7 @@ export function createLaptop(ctx, live) {
       return { b: h, rows: rowKeys(v, L, S) };
     }
     const fmt = [['bold', 'Bold', 'bold'], ['italic', 'Italic', 'italic'], ['underline', 'Underline', 'underline'], ['|'], ['insertUnorderedList', 'Bulleted list', 'list'], ['insertOrderedList', 'Numbered list', 'list-ordered'], ['checklist', 'Checklist', 'list-checks']];
-    const select = (k, label, opts) => `<span class="select-wrap input-wrap"><select class="input select nl-select" data-chg="nt.${k}" aria-label="${label}"${ro ? ' disabled' : ''}>${opts.map((o) => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>${ic('chevron-down', 'icon--s chev')}</span>`;
+    const select = (k, label, opts) => `<span class="select-wrap input-wrap">${k === 'textstyle' ? ic('heading', 'icon--s lead') : ''}<select class="input select nl-select" data-chg="nt.${k}" aria-label="${label}"${ro ? ' disabled' : ''}>${opts.map((o) => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>${ic('chevron-down', 'icon--s chev')}</span>`;
     const links = (label, l) => (l.length ? `<p class="sh-sub">${label}</p><div class="chips">${l.slice(0, 20).map((b) => act('pick|' + b.id, esc(b.title || 'Untitled'), 'notebook-pen', 'chip')).join('')}</div>` : '');
     const partner = v.partner && L.space === 'me' && !L.locked ? btn('sendcopy|' + L.id, 'Send a copy to ' + esc(v.partner.name), 'btn--neutral', 'send') : '';
     const h = `<div class="ned-in ned-note"><div class="nbar"><div class="fmt" role="toolbar" aria-label="Format">${fmt.map((b) => (b[0] === '|' ? '<span class="nl-dv" aria-hidden="true"></span>' : `<button type="button" class="icon-btn" data-fmt="${b[0]}" aria-label="${b[1]}" title="${b[1]}"${ro ? ' disabled' : ''}>${ic(b[2])}</button>`)).join('')}<span class="nl-dv" aria-hidden="true"></span>`

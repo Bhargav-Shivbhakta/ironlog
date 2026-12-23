@@ -11,9 +11,37 @@ export function laterTime(nowMin, how, base) {
   const n = Number(how); return Number.isFinite(n) ? fromMin(b + n) : null;
 }
 // subtasks
-export const addStep = (subs, title, id) => [...(subs || []), { id, title: String(title).trim().slice(0, 200), done: false }];
-export const tickStep = (subs, id) => (subs || []).map((s) => (s.id === id ? { ...s, done: !s.done } : s));
-export const delStep = (subs, id) => (subs || []).filter((s) => s.id !== id);
+// Steps can sit inside steps (gap 4, 2026-12-23): a step may carry `parent` (another step's id), up to STEP_DEPTH levels. The array is in reading
+// order: a step's own steps come right after it. Ticking a step ticks the ones inside it; unticking one inside unticks the steps around it.
+export const STEP_DEPTH = 3;
+const kidsOf = (subs, id) => { const out = [], want = new Set([id]); for (const s of subs) if (s.parent && want.has(s.parent)) { out.push(s); want.add(s.id); } return out; };
+export const stepDepth = (subs, s) => { let d = 0, p = s && s.parent; const by = new Map((subs || []).map((x) => [x.id, x])); while (p && by.has(p) && d < 10) { d++; p = by.get(p).parent; } return d; };
+const endOf = (subs, id) => { const i = subs.findIndex((x) => x.id === id), k = kidsOf(subs, id); return i + k.length; };   // index of the last step inside `id`
+export function addStep(subs, title, id, parent = null) {
+  const list = (subs || []).slice(), step = { id, title: String(title).trim().slice(0, 200), done: false };
+  const mum = parent && list.find((x) => x.id === parent); if (!mum || stepDepth(list, mum) >= STEP_DEPTH - 1) { list.push(step); return list; }
+  step.parent = mum.id; list.splice(endOf(list, mum.id) + 1, 0, step); return list;
+}
+export function tickStep(subs, id) {
+  const list = subs || [], s = list.find((x) => x.id === id); if (!s) return list.slice(); const on = !s.done, inside = new Set(kidsOf(list, id).map((x) => x.id)), up = new Set();
+  if (!on) { let p = s.parent; const by = new Map(list.map((x) => [x.id, x])); while (p && by.has(p) && !up.has(p)) { up.add(p); p = by.get(p).parent; } }
+  return list.map((x) => (x.id === id ? { ...x, done: on } : on && inside.has(x.id) ? { ...x, done: true } : !on && up.has(x.id) ? { ...x, done: false } : x));
+}
+export const delStep = (subs, id) => { const gone = new Set([id, ...kidsOf(subs || [], id).map((x) => x.id)]); return (subs || []).filter((s) => !gone.has(s.id)); };
+// put a step inside the step above it (at the same level); its own steps go with it
+export function indentStep(subs, id) {
+  const list = (subs || []).slice(), i = list.findIndex((x) => x.id === id); if (i < 1) return null; const s = list[i];
+  let j = i - 1; while (j >= 0 && (list[j].parent || null) !== (s.parent || null)) j--; if (j < 0) return null;
+  const deep = Math.max(0, ...kidsOf(list, id).map((k) => stepDepth(list, k) - stepDepth(list, s)));
+  if (stepDepth(list, list[j]) + 1 + deep > STEP_DEPTH - 1) return null;
+  list[i] = { ...s, parent: list[j].id }; return list;
+}
+// take a step out one level: it goes right after the step it was in (with its own steps)
+export function outdentStep(subs, id) {
+  const list = (subs || []).slice(), s = list.find((x) => x.id === id); if (!s || !s.parent) return null; const mum = list.find((x) => x.id === s.parent);
+  const block = [s, ...kidsOf(list, id)], rest = list.filter((x) => !block.includes(x)), moved = { ...s }; if (mum && mum.parent) moved.parent = mum.parent; else delete moved.parent;
+  const at = mum ? endOf(rest, mum.id) + 1 : rest.length; rest.splice(at, 0, moved, ...block.slice(1)); return rest;
+}
 export const stepsLine = (t) => { const n = (t.subtasks || []).length; return n ? (t.subtasks.filter((s) => s.done).length + ' of ' + n + ' steps') : ''; };
 // "waits on": refuses a loop (cycle protection, TODO-046)
 export function linkDep(all, taskId, needsId) {
