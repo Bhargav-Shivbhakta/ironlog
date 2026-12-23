@@ -1,0 +1,271 @@
+$ node --test site/landing/test/*.test.mjs tools/release/site.test.js functions/test/admin.test.js
+TAP version 13
+# Subtest: every callable refuses: no App Check, signed out, no claim, claim not exactly true, sign-in older than 10 minutes; nothing is written or logged
+ok 1 - every callable refuses: no App Check, signed out, no claim, claim not exactly true, sign-in older than 10 minutes; nothing is written or logged
+  ---
+  duration_ms: 7.532247
+  type: 'test'
+  ...
+# Subtest: every exported callable is in the refusal test above
+ok 2 - every exported callable is in the refusal test above
+  ---
+  duration_ms: 0.254495
+  type: 'test'
+  ...
+# Subtest: revoked sessions are refused
+ok 3 - revoked sessions are refused
+  ---
+  duration_ms: 0.273643
+  type: 'test'
+  ...
+# Subtest: publish: validates, versions, logs before and after, keeps the public document free of who published
+ok 4 - publish: validates, versions, logs before and after, keeps the public document free of who published
+  ---
+  duration_ms: 15.661333
+  type: 'test'
+  ...
+# Subtest: publish: refused input writes nothing
+ok 5 - publish: refused input writes nothing
+  ---
+  duration_ms: 5.556774
+  type: 'test'
+  ...
+# Subtest: history keeps the last 10, and any of them can be restored (as a new version, itself undoable)
+ok 6 - history keeps the last 10, and any of them can be restored (as a new version, itself undoable)
+  ---
+  duration_ms: 18.826816
+  type: 'test'
+  ...
+# Subtest: a restore that no longer passes the rules is refused and writes nothing
+ok 7 - a restore that no longer passes the rules is refused and writes nothing
+  ---
+  duration_ms: 0.743116
+  type: 'test'
+  ...
+# Subtest: the landing page sees counters summed over shards, the last 30 days only
+ok 8 - the landing page sees counters summed over shards, the last 30 days only
+  ---
+  duration_ms: 4.878724
+  type: 'test'
+  ...
+# Subtest: a landing document seeded by hand is kept in history before the first publish
+ok 9 - a landing document seeded by hand is kept in history before the first publish
+  ---
+  duration_ms: 0.9426
+  type: 'test'
+  ...
+# Subtest: flags: only listed switches; dangerous ones need confirm; money stakes can only be turned off; other fields survive
+ok 10 - flags: only listed switches; dangerous ones need confirm; money stakes can only be turned off; other fields survive
+  ---
+  duration_ms: 2.201836
+  type: 'test'
+  ...
+# Subtest: the AI switch set by hand is not undone by the automatic clear
+ok 11 - the AI switch set by hand is not undone by the automatic clear
+  ---
+  duration_ms: 2.04157
+  type: 'test'
+  ...
+# Subtest: budget: range checked, written to config/flags.aiBudget, logged, applied at once
+ok 12 - budget: range checked, written to config/flags.aiBudget, logged, applied at once
+  ---
+  duration_ms: 1.779604
+  type: 'test'
+  ...
+# Subtest: support addresses: must be real addresses; public document holds nothing else
+ok 13 - support addresses: must be real addresses; public document holds nothing else
+  ---
+  duration_ms: 0.654175
+  type: 'test'
+  ...
+# Subtest: users: counts only; a uid lookup returns status and plan, never a name, email or saved content, and is logged
+ok 14 - users: counts only; a uid lookup returns status and plan, never a name, email or saved content, and is logged
+  ---
+  duration_ms: 3.810518
+  type: 'test'
+  ...
+# Subtest: health: uptime, backups with counts, newest errors; unknown section refused
+ok 15 - health: uptime, backups with counts, newest errors; unknown section refused
+  ---
+  duration_ms: 0.875371
+  type: 'test'
+  ...
+# Subtest: stop new sign-ups: the switch refuses a new account; a finished one is not refused
+ok 16 - stop new sign-ups: the switch refuses a new account; a finished one is not refused
+  ---
+  duration_ms: 1.063809
+  type: 'test'
+  ...
+# Subtest: set-admin keeps the other claims and signs the account out when removing
+ok 17 - set-admin keeps the other claims and signs the account out when removing
+  ---
+  duration_ms: 0.29173
+  type: 'test'
+  ...
+# Subtest: the server checks with the same rules the landing page ships (run tools/admin/sync-landing.js if this fails)
+ok 18 - the server checks with the same rules the landing page ships (run tools/admin/sync-landing.js if this fails)
+  ---
+  duration_ms: 3.023168
+  type: 'test'
+  ...
+# Subtest: community review: lists what waits and what was reported without who wrote it; a decision sets the state, clears reports and logs; Undo restores both; a changed post is refused
+ok 19 - community review: lists what waits and what was reported without who wrote it; a decision sets the state, clears reports and logs; Undo restores both; a changed post is refused
+  ---
+  duration_ms: 1.719235
+  type: 'test'
+  ...
+# Subtest: waitlist: newest first, email shown only to the admin, the reading is logged with a count and no address
+ok 20 - waitlist: newest first, email shown only to the admin, the reading is logged with a count and no address
+  ---
+  duration_ms: 0.324289
+  type: 'test'
+  ...
+# Subtest: waitlist delete: one address by its id, logged without the address; bad or missing ids refused and nothing changes
+ok 21 - waitlist delete: one address by its id, logged without the address; bad or missing ids refused and nothing changes
+  ---
+  duration_ms: 0.737787
+  type: 'test'
+  ...
+# Subtest: an empty or broken config gives the defaults, never a throw
+ok 22 - an empty or broken config gives the defaults, never a throw
+  ---
+  duration_ms: 1.917818
+  type: 'test'
+  ...
+# Subtest: variants and signup modes
+ok 23 - variants and signup modes
+  ---
+  duration_ms: 1.385032
+  type: 'test'
+  ...
+# Subtest: copy: known sections and fields only, within the section limit, as plain text
+ok 24 - copy: known sections and fields only, within the section limit, as plain text
+  ---
+  duration_ms: 0.505195
+  type: 'test'
+  ...
+# Subtest: prices: free, app and all, each an amount and a note
+ok 25 - prices: free, app and all, each an amount and a note
+  ---
+  duration_ms: 0.453378
+  type: 'test'
+  ...
+# Subtest: announcement: text, a safe link, an end time
+ok 26 - announcement: text, a safe link, an end time
+  ---
+  duration_ms: 0.928088
+  type: 'test'
+  ...
+# Subtest: A/B: valid tests only; the pick is sticky and follows the split
+ok 27 - A/B: valid tests only; the pick is sticky and follows the split
+  ---
+  duration_ms: 6.934705
+  type: 'test'
+  ...
+# Subtest: the schema says what the validator does
+ok 28 - the schema says what the validator does
+  ---
+  duration_ms: 0.69205
+  type: 'test'
+  ...
+# Subtest: markupKey names the first field whose text holds < or > (the one copy for the admin page and the server)
+ok 29 - markupKey names the first field whose text holds < or > (the one copy for the admin page and the server)
+  ---
+  duration_ms: 0.677138
+  type: 'test'
+  ...
+# Subtest: every section has its folder, its CSS, and its script when the registry says it has one
+ok 30 - every section has its folder, its CSS, and its script when the registry says it has one
+  ---
+  duration_ms: 4.61869
+  type: 'test'
+  ...
+# Subtest: section CSS is scoped to the section root, kit CSS to the kit root
+ok 31 - section CSS is scoped to the section root, kit CSS to the kit root
+  ---
+  duration_ms: 61.85984
+  type: 'test'
+  ...
+# Subtest: ids never clash between sections (page anchors are the only shared names, and the assembler de-dupes them)
+ok 32 - ids never clash between sections (page anchors are the only shared names, and the assembler de-dupes them)
+  ---
+  duration_ms: 1.731003
+  type: 'test'
+  ...
+# Subtest: markup: no inline script or handler, assets through @root/, no link back to the old mockups
+ok 33 - markup: no inline script or handler, assets through @root/, no link back to the old mockups
+  ---
+  duration_ms: 2.009243
+  type: 'test'
+  ...
+# Subtest: the assembler: unknown and repeated ids dropped, roles in order, anchors de-duped, params applied
+ok 34 - the assembler: unknown and repeated ids dropped, roles in order, anchors de-duped, params applied
+  ---
+  duration_ms: 2.790645
+  type: 'test'
+  ...
+# Subtest: two sections from one folder (c1-day-story and c1-day-story-3h) share a page with no repeated id
+ok 35 - two sections from one folder (c1-day-story and c1-day-story-3h) share a page with no repeated id
+  ---
+  duration_ms: 3.588301
+  type: 'test'
+  ...
+# Subtest: the built pages: every label, description, control and \#link names an element on that page, and no id repeats
+ok 36 - the built pages: every label, description, control and \#link names an element on that page, and no id repeats
+  ---
+  duration_ms: 5.903585
+  type: 'test'
+  ...
+# Subtest: the brand name comes from core/brand.js: sections write @brand, the pages carry the name
+ok 37 - the brand name comes from core/brand.js: sections write @brand, the pages carry the name
+  ---
+  duration_ms: 10.567522
+  type: 'test'
+  ...
+# Subtest: search and sharing basics: the live page is indexable with Open Graph, the design pages are not; robots.txt and sitemap.xml agree
+ok 38 - search and sharing basics: the live page is indexable with Open Graph, the design pages are not; robots.txt and sitemap.xml agree
+  ---
+  duration_ms: 5.016307
+  type: 'test'
+  ...
+# Subtest: every footer links the legal pages, and the pages exist
+ok 39 - every footer links the legal pages, and the pages exist
+  ---
+  duration_ms: 1.878289
+  type: 'test'
+  ...
+# Subtest: the built pages are up to date with the sections (run tools/landing/build-pages.mjs)
+ok 40 - the built pages are up to date with the sections (run tools/landing/build-pages.mjs)
+  ---
+  duration_ms: 1.564406
+  type: 'test'
+  ...
+# Subtest: the CSS scoper
+ok 41 - the CSS scoper
+  ---
+  duration_ms: 1.615943
+  type: 'test'
+  ...
+# Subtest: addresses that leave site/ are rewritten for dist/, where site/ is the root; the rest stay
+ok 42 - addresses that leave site/ are rewritten for dist/, where site/ is the root; the rest stay
+  ---
+  duration_ms: 2.19703
+  type: 'test'
+  ...
+# Subtest: the copied site: index.html at the root, no tests or package.json, every page address resolves inside dist/
+ok 43 - the copied site: index.html at the root, no tests or package.json, every page address resolves inside dist/
+  ---
+  duration_ms: 45.290212
+  type: 'test'
+  ...
+1..43
+# tests 43
+# suites 0
+# pass 43
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 200.157518
+
+

@@ -1,0 +1,6 @@
+request: landing-r6-mxzvor7q by builder
+PASS 0s #1 node --test site/landing/test/*.test.mjs tools/release/site.test.js functions/test/admin.test.js
+PASS 80s #2 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/sections-check.mjs --base http://127.0.0.1:8941 --widths 390,1440
+PASS 123s #3 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/a11y-check.mjs --base http://127.0.0.1:8941
+PASS 148s #4 node tools/landing/perf.mjs --runs 3
+PASS 13s #5 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/config-check.mjs --base http://127.0.0.1:8941
