@@ -11,7 +11,7 @@ const L = { s: 'S', m: 'M', l: 'L', wide: 'W', tall: 'T' };
 const dev = (app, w, extra = '') => `features/${app}/dev.html?widgets=${w}${extra}`;
 // app -> [[jobfile, page, widths]]
 function plan() {
-  const files = fs.readdirSync(J).filter((f) => f.endsWith('.json') && !/example|^kit|^today-new/.test(f));   // today-new.json is written for the pre-nav shell (quick.open, nav|settings, #search-out): stale, listed for the lead (2026-12-23)
+  const files = fs.readdirSync(J).filter((f) => f.endsWith('.json') && !/example|^kit/.test(f));
   const out = {};
   for (const f of files) {
     const app = f.split('-')[0]; const sz = size(f); const lap = /wide|tall/.test(f) ? '1440' : '390';   // the tap count does not depend on width; one width keeps each run under the time limit

@@ -64,10 +64,10 @@ export function gallerySheet(api) {
     else if (keepFocus) { const i = sheet.body.querySelector('[data-gal-q]'); i.focus(); i.setSelectionRange(q.length, q.length); }
   };
   sheet.el.addEventListener('input', (e) => { if (e.target.matches('[data-gal-q]')) { q = e.target.value; redraw(true); } });
+  let added = false;      // the sheet stays on screen while it slides away: a second tap of a double tap must not add a second widget (LAUNCH A8)
   wire(sheet, (k, v) => {
     if (k === 'gal.pick') { kind = v; size = 'M'; redraw(); } else if (k === 'gal.size') { size = v; redraw(); } else if (k === 'gal.back') { kind = null; redraw(); }
-    else if (k === 'gal.add') { sheet.close(true); api.add(kind, size); }
-    else if (k === 'gal.quick') { sheet.close(true); api.add(v, 'S'); }      // Edit, Add, +: three taps
+    else if (k === 'gal.add' || k === 'gal.quick') { if (added) return; added = true; sheet.close(true); api.add(k === 'gal.add' ? kind : v, k === 'gal.add' ? size : 'S'); }      // Edit, Add, +: three taps
   });
   return sheet;
 }
