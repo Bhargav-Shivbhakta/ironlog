@@ -1,0 +1,87 @@
+$ git checkout -q -- data/store/store.js; npm ci --prefix tools/release >/dev/null; export NODE_PATH=$(npm root -g); node tools/release/build.js --out /tmp/dn --no-budget --no-minify >/dev/null 2>&1; node tools/release/build.js --out /tmp/d --no-budget >/dev/null 2>&1; for i in 1 2 3 4 5; do for v in phone laptop; do echo "=== $v"; node tools/perf/_b_lt.js /tmp/dn $v | grep -v "^ *self"; done; done; node tools/perf/profile.js --root /tmp/d --runs 5 --vp phone,laptop --only today,todo,calendar
+=== phone
+events 43120 own 14315 tasks>50 2 all>50 3 /app/index.html 18 true  Today / Wednesday, 23 December / Good afternoon / Set your place / Your day / 0 blocks / Now / Nothing scheduled / Add a block in Schedule. / Open / Free / — / Free / — / Free / — / Free / — / Set up Today / Start / Not now / Up next / Nothing 
+## 60 ms at 3911  steps 
+   incl: (root) 4 | (idle) 2 | (program) 2
+## 56 ms at 9246  steps 
+   incl: (program) 0 | (root) 0
+=== laptop
+events 46254 own 15633 tasks>50 5 all>50 5 /app/index.html 18 true  Wrenna / 1:26PM / Wed Dec 23 / Set your place / Today / Search / Ctrl K / Plan / To-Do / Schedule / Calendar / Clock / Notes / Health / Training / Diet / Water / Skin / Pledge / Home / Grocery / Chores / Budget / A / Alex / Home with Sam / Today / Good a
+## 57 ms at 1841  steps UpdateLayoutTree 7, Layout 37, PrePaint 3, Paint 1
+   incl: (program) 58 | (root) 58
+## 65 ms at 2865  steps UpdateLayoutTree 52, Layout 3, PrePaint 2, Paint 2
+   incl: (program) 66 | (root) 66
+## 370 ms at 3505  steps v8.callFunction 4, UpdateLayoutTree 2, Layout 354, PrePaint 3, Paint 2
+   incl: (root) 369 | (program) 367 | (anon) chunk-VZAOQSNY.js:903 2 | decorate chunk-VZAOQSNY.js:922 1 | fit chunk-VZAOQSNY.js:505 1 | querySelectorAll 1 | fit chunk-OKHJUEYG.js:2 1 | (anon) chunk-QQDKPBGF.js:57 1
+=== phone
+events 43390 own 14509 tasks>50 0 all>50 0 /app/index.html 18 true  Today / Wednesday, 23 December / Good afternoon / Set your place / Your day / 0 blocks / Now / Nothing scheduled / Add a block in Schedule. / Open / Free / — / Free / — / Free / — / Free / — / Set up Today / Start / Not now / Up next / Nothing 
+=== laptop
+events 47085 own 16079 tasks>50 6 all>50 6 /app/index.html 18 true  Wrenna / 1:27PM / Wed Dec 23 / Set your place / Today / Search / Ctrl K / Plan / To-Do / Schedule / Calendar / Clock / Notes / Health / Training / Diet / Water / Skin / Pledge / Home / Grocery / Chores / Budget / A / Alex / Home with Sam / Today / Good a
+## 62 ms at 2813  steps UpdateLayoutTree 50, Layout 3, PrePaint 2, Paint 2
+   incl: (program) 63 | (root) 63
+## 54 ms at 3271  steps v8.callFunction 57
+   incl: (root) 54 | load chunk-CBI3YQAF.js:4190 11 | derived chunk-ENDPCS62.js:486 6 | build chunk-LVZPLOCR.js:295 5 | (program) 5 | load chunk-VZAOQSNY.js:901 4 | (anon) chunk-XF7HE7YL.js:62 4 | (anon) chunk-JASHBCEL.js:190 3 | refill chunk-3MVSDAQ6.js:1097 3 | redrawUpgraded chunk-CBI3YQAF.js:2770 3 | reload chunk-2YQ64K2T.js:177 3 | ensure chunk-2YQ64K2T.js:141 3 | load chunk-2YQ64K2T.js:181 3 | load chunk-PMDH26J6.js:55 3
+## 54 ms at 9243  steps 
+   incl: 
+=== phone
+events 43467 own 14556 tasks>50 0 all>50 0 /app/index.html 18 true  Today / Wednesday, 23 December / Good afternoon / Set your place / Your day / 0 blocks / Now / Nothing scheduled / Add a block in Schedule. / Open / Free / — / Free / — / Free / — / Free / — / Set up Today / Start / Not now / Up next / Nothing 
+=== laptop
+events 46229 own 15557 tasks>50 5 all>50 5 /app/index.html 18 true  Wrenna / 1:27PM / Wed Dec 23 / Set your place / Today / Search / Ctrl K / Plan / To-Do / Schedule / Calendar / Clock / Notes / Health / Training / Diet / Water / Skin / Pledge / Home / Grocery / Chores / Budget / A / Alex / Home with Sam / Today / Good a
+## 61 ms at 1755  steps UpdateLayoutTree 8, Layout 37, PrePaint 4, v8.callFunction 0, Paint 1
+   incl: (root) 57 | (program) 56 | (anon) chunk-4PRRNVQG.js:66 1
+## 64 ms at 2820  steps UpdateLayoutTree 51, Layout 3, PrePaint 2, Paint 3
+   incl: (program) 63 | (root) 63
+## 55 ms at 9229  steps 
+   incl: 
+=== phone
+events 43235 own 14336 tasks>50 0 all>50 0 /app/index.html 18 true  Today / Wednesday, 23 December / Good afternoon / Set your place / Your day / 0 blocks / Now / Nothing scheduled / Add a block in Schedule. / Open / Free / — / Free / — / Free / — / Free / — / Set up Today / Start / Not now / Up next / Nothing 
+=== laptop
+events 46776 own 15908 tasks>50 7 all>50 7 /app/index.html 18 true  Wrenna / 1:27PM / Wed Dec 23 / Set your place / Today / Search / Ctrl K / Plan / To-Do / Schedule / Calendar / Clock / Notes / Health / Training / Diet / Water / Skin / Pledge / Home / Grocery / Chores / Budget / A / Alex / Home with Sam / Today / Good a
+## 68 ms at 1680  steps UpdateLayoutTree 5, Layout 42, PrePaint 3, v8.callFunction 0, Paint 3
+   incl: (program) 68 | (root) 68
+## 63 ms at 2813  steps UpdateLayoutTree 51, Layout 3, PrePaint 2, Paint 2
+   incl: (program) 64 | (root) 64
+## 53 ms at 3289  steps v8.callFunction 54
+   incl: (root) 53 | load chunk-CBI3YQAF.js:4190 11 | derived chunk-ENDPCS62.js:486 6 | (anon) chunk-XF7HE7YL.js:62 5 | build chunk-LVZPLOCR.js:295 5 | query chunk-CBI3YQAF.js:629 4 | load chunk-VZAOQSNY.js:901 4 | (anon) chunk-JASHBCEL.js:190 3 | (program) 3 | build chunk-XF7HE7YL.js:88 3 | load chunk-PMDH26J6.js:55 3 | act chunk-44KWZZPC.js:1586 3 | wL chunk-VZAOQSNY.js:200 3 | widgetBody chunk-VZAOQSNY.js:229 3
+## 61 ms at 9228  steps 
+   incl: 
+=== phone
+events 43222 own 14358 tasks>50 0 all>50 0 /app/index.html 18 true  Today / Wednesday, 23 December / Good afternoon / Set your place / Your day / 0 blocks / Now / Nothing scheduled / Add a block in Schedule. / Open / Free / — / Free / — / Free / — / Free / — / Set up Today / Start / Not now / Up next / Nothing 
+=== laptop
+events 45574 own 15343 tasks>50 7 all>50 7 /app/index.html 18 true  Wrenna / 1:28PM / Wed Dec 23 / Set your place / Today / Search / Ctrl K / Plan / To-Do / Schedule / Calendar / Clock / Notes / Health / Training / Diet / Water / Skin / Pledge / Home / Grocery / Chores / Budget / A / Alex / Home with Sam / Today / Good a
+## 66 ms at 1337  steps UpdateLayoutTree 4, Layout 44, PrePaint 3, v8.callFunction 0, Paint 2
+   incl: (program) 65 | (root) 65
+## 65 ms at 2191  steps UpdateLayoutTree 7, Layout 42, PrePaint 4, v8.callFunction 0, Paint 3
+   incl: (program) 65 | (root) 65
+## 63 ms at 3234  steps UpdateLayoutTree 50, Layout 3, PrePaint 2, Paint 2
+   incl: (program) 63 | (root) 63
+## 51 ms at 3818  steps v8.callFunction 54
+   incl: (root) 51 | load chunk-CBI3YQAF.js:4190 10 | derived chunk-ENDPCS62.js:486 7 | (program) 5 | build chunk-LVZPLOCR.js:295 4 | load chunk-VZAOQSNY.js:901 4 | (anon) chunk-XF7HE7YL.js:62 4 | (anon) chunk-BSGCPVFI.js:252 3 | redrawUpgraded chunk-CBI3YQAF.js:2770 3 | build chunk-XF7HE7YL.js:88 3 | wL chunk-VZAOQSNY.js:200 3 | widgetBody chunk-VZAOQSNY.js:229 3 | load chunk-2YQ64K2T.js:181 2 | load chunk-XF7HE7YL.js:104 2
+## 62 ms at 9635  steps 
+   incl: 
+Measuring ../../../../../tmp/d, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 5. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 829 | 333 | 127 | 95 | 1.22 | 0.19 | 0.74 | 2.04 | 333 | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| todo | 537 | 212 | 90 | 54 | 1.21 | 0.20 | 0.41 | - | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| calendar | 613 | 238 | 103 | 66 | 1.32 | 0.25 | 0.42 | - | - | 1.34 | 1 / 66 | 1 / 64 | 0 | 0 | BYTES LONGTASK |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 856 | 348 | 127 | 117 | 1.21 | 0.19 | 0.64 | 1.93 | 266 | 1.31 | 2 / 55 | 2 / 59 | 0 | 0 | BYTES LONGTASK |
+| todo | 567 | 225 | 90 | 59 | 1.22 | 0.20 | 0.46 | - | - | 1.31 | 1 / 65 | 1 / 68 | 0 | 0 | BYTES LONGTASK |
+| calendar | 633 | 246 | 103 | 68 | 1.28 | 0.22 | 0.47 | - | - | 1.37 | 1 / 65 | 1 / 68 | 0 | 0 | BYTES LONGTASK |
+today phone cold ready 1.22 warm 0.19
+todo phone cold ready 1.21 warm 0.20
+calendar phone cold ready 1.32 warm 0.25
+today laptop cold ready 1.21 warm 0.19
+todo laptop cold ready 1.22 warm 0.20
+calendar laptop cold ready 1.28 warm 0.22
+
+

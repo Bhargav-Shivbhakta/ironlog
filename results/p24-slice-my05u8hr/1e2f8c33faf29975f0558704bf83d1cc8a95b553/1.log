@@ -1,0 +1,107 @@
+$ sed -i 's/^const breathe = createSlicer(.*);/const breathe = createSlicer({ budget: 1e12 });/' data/store/store.js; npm ci --prefix tools/release >/dev/null; export NODE_PATH=$(npm root -g); node tools/release/build.js --out /tmp/dn --no-budget --no-minify >/dev/null 2>&1; node tools/release/build.js --out /tmp/d --no-budget >/dev/null 2>&1; for i in 1 2 3 4 5; do for v in phone laptop; do echo "=== $v"; node tools/perf/_b_lt.js /tmp/dn $v | grep -v "^ *self"; done; done; node tools/perf/profile.js --root /tmp/d --runs 5 --vp phone,laptop --only today,todo,calendar
+=== phone
+events 43058 own 14352 tasks>50 2 all>50 2 /app/index.html 18 true  Today / Wednesday, 23 December / Good afternoon / Set your place / Your day / 0 blocks / Now / Nothing scheduled / Add a block in Schedule. / Open / Free / — / Free / — / Free / — / Free / — / Set up Today / Start / Not now / Up next / Nothing 
+## 84 ms at 4157  steps v8.callFunction 86, MinorGC 5
+   incl: (root) 84 | load chunk-YFHCH3SO.js:4190 9 | derived chunk-DY2JCH23.js:486 7 | (garbage collector) 6 | load chunk-RX6ZGZJY.js:214 5 | m.load chunk-F2R35QLP.js:51 5 | (anon) chunk-5DQOCRWR.js:31 5 | widgetBody chunk-5DQOCRWR.js:110 5 | build chunk-2GTI2QZO.js:295 4 | weekInfo chunk-F2R35QLP.js:47 4 | currencyInfo chunk-MYGTIJYO.js:62 4 | E.weeks chunk-7DPQOLJL.js:1137 3 | (program) 3 | (anon) chunk-RX6ZGZJY.js:190 3
+## 60 ms at 9243  steps 
+   incl: (program) 0 | (root) 0
+=== laptop
+events 47743 own 16401 tasks>50 8 all>50 8 /app/index.html 18 true  Wrenna / 1:23PM / Wed Dec 23 / Set your place / Today / Search / Ctrl K / Plan / To-Do / Schedule / Calendar / Clock / Notes / Health / Training / Diet / Water / Skin / Pledge / Home / Grocery / Chores / Budget / A / Alex / Home with Sam / Today / Good a
+## 52 ms at 2314  steps UpdateLayoutTree 1, Layout 29, PrePaint 4, v8.callFunction 0, Paint 4
+   incl: (program) 52 | (root) 52
+## 87 ms at 2852  steps v8.callFunction 1, UpdateLayoutTree 11, Layout 59, PrePaint 3, Paint 4
+   incl: (root) 88 | (program) 88 | (anon) chunk-JDO63UIN.js:21 0 | (anon) chunk-JDO63UIN.js:20 0 | (anon) chunk-JDO63UIN.js:19 0 | fit chunk-JDO63UIN.js:18 0 | (anon) chunk-IWHDQ37H.js:35 0
+## 75 ms at 3869  steps v8.callFunction 79
+   incl: (root) 77 | load chunk-YFHCH3SO.js:4190 10 | load chunk-RX6ZGZJY.js:214 9 | derived chunk-DY2JCH23.js:486 9 | (anon) chunk-5DQOCRWR.js:31 8 | widgetBody chunk-5DQOCRWR.js:110 8 | build chunk-2GTI2QZO.js:295 6 | get chunk-7Q72YNP3.js:34 6 | (anon) chunk-BIZ2DFNF.js:62 5 | currencyInfo chunk-MYGTIJYO.js:62 5 | range chunk-QXIH7CBQ.js:271 5 | load chunk-XJG56H6M.js:901 5 | (program) 4 | load chunk-QXIH7CBQ.js:913 4
+## 94 ms at 3989  steps v8.callFunction 25, UpdateLayoutTree 9, Layout 42, PrePaint 4, MajorGC 19, Paint 6
+   incl: (root) 93 | (program) 67 | (garbage collector) 22 | (anon) chunk-XJG56H6M.js:903 2 | fit chunk-XJG56H6M.js:505 1 | querySelectorAll 1 | fit chunk-Z6QOLJ45.js:7 1 | (anon) chunk-RX6ZGZJY.js:132 1 | fit chunk-RX6ZGZJY.js:131 1 | (anon) chunk-RX6ZGZJY.js:216 1 | (anon) chunk-DZFVPTRC.js:57 1 | (anon) chunk-XJG56H6M.js:923 1 | decorate chunk-XJG56H6M.js:922 1 | (anon) chunk-XJG56H6M.js:506 0
+## 55 ms at 9304  steps 
+   incl: 
+=== phone
+events 43243 own 14410 tasks>50 2 all>50 2 /app/index.html 18 true  Today / Wednesday, 23 December / Good afternoon / Set your place / Your day / 0 blocks / Now / Nothing scheduled / Add a block in Schedule. / Open / Free / — / Free / — / Free / — / Free / — / Set up Today / Start / Not now / Up next / Nothing 
+## 79 ms at 4191  steps v8.callFunction 80, MinorGC 5
+   incl: (root) 79 | load chunk-YFHCH3SO.js:4190 8 | derived chunk-DY2JCH23.js:486 7 | load chunk-RX6ZGZJY.js:214 6 | widgetBody chunk-5DQOCRWR.js:110 5 | query chunk-YFHCH3SO.js:629 5 | (garbage collector) 5 | (anon) chunk-5DQOCRWR.js:31 4 | build chunk-2GTI2QZO.js:295 4 | currencyInfo chunk-MYGTIJYO.js:62 4 | m.load chunk-F2R35QLP.js:51 4 | run chunk-YFHCH3SO.js:1610 4 | load chunk-BIZ2DFNF.js:104 4 | get chunk-7Q72YNP3.js:34 3
+## 51 ms at 9239  steps 
+   incl: 
+=== laptop
+events 46147 own 15508 tasks>50 6 all>50 6 /app/index.html 18 true  Wrenna / 1:23PM / Wed Dec 23 / Set your place / Today / Search / Ctrl K / Plan / To-Do / Schedule / Calendar / Clock / Notes / Health / Training / Diet / Water / Skin / Pledge / Home / Grocery / Chores / Budget / A / Alex / Home with Sam / Today / Good a
+## 56 ms at 1857  steps UpdateLayoutTree 6, Layout 37, PrePaint 3, Paint 1
+   incl: (program) 56 | (root) 56
+## 64 ms at 2847  steps UpdateLayoutTree 9, Layout 44, PrePaint 3, Paint 2
+   incl: (program) 65 | (root) 65
+## 58 ms at 3445  steps v8.callFunction 61
+   incl: (root) 58 | load chunk-YFHCH3SO.js:4190 10 | (program) 6 | (anon) chunk-BIZ2DFNF.js:62 5 | build chunk-2GTI2QZO.js:295 4 | m.load chunk-F2R35QLP.js:51 4 | build chunk-BIZ2DFNF.js:88 3 | load chunk-XJG56H6M.js:901 3 | (anon) chunk-WJXRVI62.js:252 3 | act chunk-CBTKTTYO.js:1586 3 | weekInfo chunk-F2R35QLP.js:47 3 | query chunk-YFHCH3SO.js:629 3 | E.ensureWeek chunk-7DPQOLJL.js:1143 2 | range chunk-QXIH7CBQ.js:271 2
+## 57 ms at 9239  steps 
+   incl: 
+=== phone
+events 43000 own 14274 tasks>50 2 all>50 2 /app/index.html 18 true  Today / Wednesday, 23 December / Good afternoon / Set your place / Your day / 0 blocks / Now / Nothing scheduled / Add a block in Schedule. / Open / Free / — / Free / — / Free / — / Free / — / Set up Today / Start / Not now / Up next / Nothing 
+## 85 ms at 4048  steps v8.callFunction 87, MinorGC 4
+   incl: (root) 85 | load chunk-YFHCH3SO.js:4190 10 | load chunk-RX6ZGZJY.js:214 6 | derived chunk-DY2JCH23.js:486 6 | E.ensureWeek chunk-7DPQOLJL.js:1143 6 | (program) 5 | build chunk-2GTI2QZO.js:295 5 | m.load chunk-F2R35QLP.js:51 4 | (anon) chunk-5DQOCRWR.js:31 4 | widgetBody chunk-5DQOCRWR.js:110 4 | (garbage collector) 4 | get2 chunk-YFHCH3SO.js:604 4 | weekInfo chunk-F2R35QLP.js:47 4 | load chunk-BIZ2DFNF.js:104 3
+## 57 ms at 9226  steps 
+   incl: 
+=== laptop
+events 46021 own 15622 tasks>50 7 all>50 7 /app/index.html 18 true  Wrenna / 1:23PM / Wed Dec 23 / Set your place / Today / Search / Ctrl K / Plan / To-Do / Schedule / Calendar / Clock / Notes / Health / Training / Diet / Water / Skin / Pledge / Home / Grocery / Chores / Budget / A / Alex / Home with Sam / Today / Good a
+## 72 ms at 1716  steps UpdateLayoutTree 19, Layout 31, PrePaint 4, v8.callFunction 0, Paint 3
+   incl: (program) 73 | (root) 73
+## 64 ms at 2866  steps UpdateLayoutTree 52, Layout 3, PrePaint 2, Paint 2
+   incl: (program) 65 | (root) 65
+## 76 ms at 3318  steps v8.callFunction 77
+   incl: (root) 75 | load chunk-YFHCH3SO.js:4190 10 | load chunk-RX6ZGZJY.js:214 7 | derived chunk-DY2JCH23.js:486 7 | build chunk-2GTI2QZO.js:295 6 | (anon) chunk-5DQOCRWR.js:31 6 | widgetBody chunk-5DQOCRWR.js:110 6 | E.ensureWeek chunk-7DPQOLJL.js:1143 6 | currencyInfo chunk-MYGTIJYO.js:62 5 | m.load chunk-F2R35QLP.js:51 4 | weekInfo chunk-F2R35QLP.js:47 4 | get chunk-7Q72YNP3.js:34 4 | range chunk-QXIH7CBQ.js:271 4 | load chunk-XJG56H6M.js:901 3
+## 59 ms at 9238  steps 
+   incl: 
+=== phone
+events 43065 own 14391 tasks>50 2 all>50 2 /app/index.html 18 true  Today / Wednesday, 23 December / Good afternoon / Set your place / Your day / 0 blocks / Now / Nothing scheduled / Add a block in Schedule. / Open / Free / — / Free / — / Free / — / Free / — / Set up Today / Start / Not now / Up next / Nothing 
+## 83 ms at 4083  steps v8.callFunction 86, MinorGC 5
+   incl: (root) 83 | derived chunk-DY2JCH23.js:486 7 | load chunk-YFHCH3SO.js:4190 7 | load chunk-RX6ZGZJY.js:214 7 | widgetBody chunk-5DQOCRWR.js:110 6 | (program) 6 | (garbage collector) 5 | build chunk-2GTI2QZO.js:295 5 | (anon) chunk-5DQOCRWR.js:31 5 | m.load chunk-F2R35QLP.js:51 4 | range chunk-QXIH7CBQ.js:271 4 | weekInfo chunk-F2R35QLP.js:47 3 | currencyInfo chunk-MYGTIJYO.js:62 3 | get chunk-7Q72YNP3.js:34 3
+## 89 ms at 9236  steps 
+   incl: 
+=== laptop
+events 45240 own 15165 tasks>50 7 all>50 7 /app/index.html 18 true  Wrenna / 1:24PM / Wed Dec 23 / Set your place / Today / Search / Ctrl K / Plan / To-Do / Schedule / Calendar / Clock / Notes / Health / Training / Diet / Water / Skin / Pledge / Home / Grocery / Chores / Budget / A / Alex / Home with Sam / Today / Good a
+## 63 ms at 1779  steps UpdateLayoutTree 8, Layout 40, PrePaint 3, v8.callFunction 0, Paint 1
+   incl: (program) 62 | (root) 62
+## 60 ms at 2814  steps UpdateLayoutTree 49, Layout 3, PrePaint 2, Paint 2
+   incl: (program) 60 | (root) 60
+## 75 ms at 3449  steps v8.callFunction 77
+   incl: (root) 74 | load chunk-YFHCH3SO.js:4190 9 | load chunk-RX6ZGZJY.js:214 7 | (program) 7 | derived chunk-DY2JCH23.js:486 6 | (anon) chunk-5DQOCRWR.js:31 6 | widgetBody chunk-5DQOCRWR.js:110 6 | build chunk-2GTI2QZO.js:295 5 | range chunk-QXIH7CBQ.js:271 4 | currencyInfo chunk-MYGTIJYO.js:62 4 | get chunk-7Q72YNP3.js:34 4 | m.load chunk-F2R35QLP.js:51 4 | load chunk-XJG56H6M.js:901 4 | (anon) chunk-BIZ2DFNF.js:62 4
+## 54 ms at 9235  steps 
+   incl: 
+=== phone
+events 43281 own 14394 tasks>50 2 all>50 2 /app/index.html 18 true  Today / Wednesday, 23 December / Good afternoon / Set your place / Your day / 0 blocks / Now / Nothing scheduled / Add a block in Schedule. / Open / Free / — / Free / — / Free / — / Free / — / Set up Today / Start / Not now / Up next / Nothing 
+## 78 ms at 4129  steps v8.callFunction 81, MinorGC 4
+   incl: (root) 78 | derived chunk-DY2JCH23.js:486 7 | load chunk-YFHCH3SO.js:4190 6 | load chunk-RX6ZGZJY.js:214 6 | (program) 5 | widgetBody chunk-5DQOCRWR.js:110 5 | build chunk-2GTI2QZO.js:295 5 | m.load chunk-F2R35QLP.js:51 4 | (anon) chunk-5DQOCRWR.js:31 4 | query chunk-YFHCH3SO.js:629 4 | (garbage collector) 4 | inColl chunk-WJXRVI62.js:148 4 | query chunk-WJXRVI62.js:240 4 | weekInfo chunk-F2R35QLP.js:47 4
+## 55 ms at 9249  steps 
+   incl: (program) 0 | (root) 0
+=== laptop
+events 47311 own 16143 tasks>50 5 all>50 5 /app/index.html 18 true  Wrenna / 1:24PM / Wed Dec 23 / Set your place / Today / Search / Ctrl K / Plan / To-Do / Schedule / Calendar / Clock / Notes / Health / Training / Diet / Water / Skin / Pledge / Home / Grocery / Chores / Budget / A / Alex / Home with Sam / Today / Good a
+## 62 ms at 1766  steps UpdateLayoutTree 7, Layout 40, PrePaint 4, Paint 2
+   incl: (program) 63 | (root) 63
+## 66 ms at 2768  steps UpdateLayoutTree 52, Layout 4, PrePaint 3, Paint 2
+   incl: (program) 67 | (root) 67
+## 75 ms at 3204  steps v8.callFunction 77
+   incl: (root) 74 | load chunk-YFHCH3SO.js:4190 9 | (program) 9 | derived chunk-DY2JCH23.js:486 6 | load chunk-RX6ZGZJY.js:214 6 | widgetBody chunk-5DQOCRWR.js:110 5 | build chunk-2GTI2QZO.js:295 5 | (anon) chunk-5DQOCRWR.js:31 4 | m.load chunk-F2R35QLP.js:51 4 | (anon) chunk-BIZ2DFNF.js:62 4 | currencyInfo chunk-MYGTIJYO.js:62 4 | range chunk-QXIH7CBQ.js:271 3 | query chunk-YFHCH3SO.js:629 3 | get chunk-7Q72YNP3.js:34 3
+Measuring ../../../../../tmp/d, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 5. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 829 | 333 | 127 | 95 | 1.21 | 0.19 | 0.74 | 2.02 | 333 | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| todo | 537 | 212 | 90 | 54 | 1.21 | 0.20 | 0.38 | - | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| calendar | 613 | 238 | 103 | 66 | 1.32 | 0.26 | 0.42 | - | - | 1.35 | 1 / 65 | 1 / 63 | 0 | 0 | BYTES LONGTASK |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 856 | 348 | 127 | 117 | 1.22 | 0.20 | 0.64 | 1.93 | 263 | 1.32 | 2 / 56 | 2 / 60 | 0 | 0 | BYTES LONGTASK |
+| todo | 567 | 225 | 90 | 59 | 1.22 | 0.19 | 0.44 | - | - | 1.30 | 1 / 67 | 1 / 65 | 0 | 0 | BYTES LONGTASK |
+| calendar | 633 | 246 | 103 | 68 | 1.29 | 0.22 | 0.49 | - | - | 1.37 | 1 / 63 | 1 / 70 | 0 | 0 | BYTES LONGTASK |
+today phone cold ready 1.21 warm 0.19
+todo phone cold ready 1.21 warm 0.20
+calendar phone cold ready 1.32 warm 0.26
+today laptop cold ready 1.22 warm 0.20
+todo laptop cold ready 1.22 warm 0.19
+calendar laptop cold ready 1.29 warm 0.22
+
+
