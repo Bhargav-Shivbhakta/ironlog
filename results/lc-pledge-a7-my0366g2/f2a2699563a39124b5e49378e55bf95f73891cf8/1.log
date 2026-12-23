@@ -1,0 +1,13 @@
+$ node tools/test/time-format.js --page 'app/pledge/index.html'
+FAIL app/pledge/index.html hours=auto 390: 1 times, want 12-hour like "7:05 AM" | {"btn btn--s btn--primary":1}
+  stray 12-hour "8 pm" in btn btn--s btn--primary: Remind me at 8 pm
+PASS app/pledge/index.html hours=auto 1440: 0 times, want 12-hour like "7:05 AM" | {}
+FAIL app/pledge/index.html hours=12 390: 1 times, want 12-hour like "7:05 AM" | {"btn btn--s btn--primary":1}
+  stray 12-hour "8 pm" in btn btn--s btn--primary: Remind me at 8 pm
+PASS app/pledge/index.html hours=12 1440: 0 times, want 12-hour like "7:05 AM" | {}
+FAIL app/pledge/index.html hours=24 390: 1 times, want 24-hour like "07:05" | {"btn btn--s btn--primary":1}
+  stray 12-hour "8 pm" in btn btn--s btn--primary: Remind me at 8 pm
+PASS app/pledge/index.html hours=24 1440: 0 times, want 24-hour like "07:05" | {}
+3 FAILED
+
+
