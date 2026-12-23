@@ -1,0 +1,9 @@
+$ node tools/test/launch/a1-parity.js schedule
+info schedule: 64 feature ids in docs/features, 64 home-map rows: {"App":17,"Engine-only":10,"Widget":12,"Sheet":25}
+PASS schedule: the original's feature list has ids
+PASS schedule: every feature id has a home-map row
+PASS schedule: no feature UNHOMED
+PASS schedule: features/schedule/README.md has a control-by-control parity section
+ALL PASS
+
+
