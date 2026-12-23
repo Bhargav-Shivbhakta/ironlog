@@ -1,0 +1,16 @@
+$ node tools/test/launch/a11-offline.js todo
+build: To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json. | (Use `node --trace-warnings ...` to show where the warning was created)
+PASS todo: the release build has app/index.html
+PASS the service worker controls the page after one visit (todo, 390)
+PASS the door draws offline (todo, 390)
+PASS todo's own controls found to tap offline: td.menu|filter|L, td.sheet|search, td.menu|tmore|L, td.new|L (todo, 390)
+PASS every file came from the device offline, after taps on td.menu|filter|L, td.sheet|search, td.menu|tmore|L, td.new|L (todo, 390)
+PASS no JS errors offline (todo, 390)
+PASS the service worker controls the page after one visit (todo, 1440)
+PASS the door draws offline (todo, 1440)
+PASS todo's own controls found to tap offline: td.sheet|search, td.menu|filter|P, td.new|P, td.menu|lapmore|today (todo, 1440)
+PASS every file came from the device offline, after taps on td.sheet|search, td.menu|filter|P, td.new|P, td.menu|lapmore|today (todo, 1440)
+PASS no JS errors offline (todo, 1440)
+ALL PASS
+
+
