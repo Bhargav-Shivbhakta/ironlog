@@ -1,0 +1,21 @@
+request: cpc40-doors-mxzpqajv by builder
+PASS 54s #1 node tools/test/ui-check.js 'app/index.html' --widths 390,1440
+PASS 34s #2 node tools/test/ui-check.js 'app/training/index.html' --widths 390,1440
+FAIL 55s #3 node tools/test/ui-check.js 'app/diet/index.html' --widths 390,1440
+    FAIL overlap: "Recipes" over "2,161"
+    FAIL overlap: "Recipes" over "0 eaten of 2,161. Brea"
+    FAIL overlap: "Ingredients" over "0 eaten of 2,161. Brea"
+    FAIL overlap: "Meals of the day" over "0 eaten of 2,161. Brea"
+    FAIL overlap: "Recipes" over "2,161"
+PASS 31s #4 node tools/test/ui-check.js 'app/water/index.html' --widths 390,1440
+PASS 15s #5 node tools/test/ui-check.js 'app/skin/index.html' --widths 390,1440
+PASS 14s #6 node tools/test/ui-check.js 'app/pledge/index.html' --widths 390,1440
+PASS 14s #7 node tools/test/ui-check.js 'app/grocery/index.html' --widths 390,1440
+PASS 14s #8 node tools/test/ui-check.js 'app/budget/index.html' --widths 390,1440
+PASS 32s #9 node tools/test/ui-check.js 'app/chores/index.html' --widths 390,1440
+PASS 21s #10 node tools/test/ui-check.js 'app/index.html#notes' --widths 390,1440
+PASS 15s #11 node tools/test/ui-check.js 'app/todo/index.html' --widths 390,1440
+PASS 14s #12 node tools/test/ui-check.js 'app/schedule/index.html' --widths 390,1440
+PASS 14s #13 node tools/test/ui-check.js 'app/index.html#calendar' --widths 390,1440
+PASS 14s #14 node tools/test/ui-check.js 'app/clock/index.html' --widths 390,1440
+PASS 1s #15 node tools/test/contrast-scopes.js

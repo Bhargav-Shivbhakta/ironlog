@@ -1,0 +1,18 @@
+$ node tools/test/ui-check.js 'app/diet/index.html' --widths 390,1440
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(31) toast:PASS js:PASS
+precision 1440 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(64) toast:n/a js:PASS
+  FAIL overlap: "Recipes" over "2,161"
+  warn overlap: clipped Wrenna5:54AMWed Dec 23Set yo 1812>1440
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(31) toast:PASS js:PASS
+almanac 1440 | overlap:FAIL(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(66) toast:n/a js:PASS
+  FAIL overlap: "Recipes" over "0 eaten of 2,161. Brea"
+  FAIL overlap: "Ingredients" over "0 eaten of 2,161. Brea"
+  FAIL overlap: "Meals of the day" over "0 eaten of 2,161. Brea"
+  warn overlap: clipped Wrenna5:54AMWed Dec 23Set yo 1812>1440
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(31) toast:PASS js:PASS
+daylight 1440 | overlap:FAIL(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(64) toast:n/a js:PASS
+  FAIL overlap: "Recipes" over "2,161"
+  warn overlap: clipped Wrenna5:54AMWed Dec 23Set yo 1812>1440
+RESULT: FAIL (3 failing checks, 3 warnings)
+
+
