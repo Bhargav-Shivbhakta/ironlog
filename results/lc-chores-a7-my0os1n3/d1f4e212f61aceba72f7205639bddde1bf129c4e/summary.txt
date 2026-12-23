@@ -1,0 +1,3 @@
+request: lc-chores-a7-my0os1n3 by builder
+FAIL 32s #1 node tools/test/time-format.js --page 'app/chores/index.html'
+    FAIL app/chores/index.html hours=24 390: 4 times, want 24-hour like "07:05" | {"chores":4}
