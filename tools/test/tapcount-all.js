@@ -11,12 +11,13 @@ const L = { s: 'S', m: 'M', l: 'L', wide: 'W', tall: 'T' };
 const dev = (app, w, extra = '') => `features/${app}/dev.html?widgets=${w}${extra}`;
 // app -> [[jobfile, page, widths]]
 function plan() {
-  const files = fs.readdirSync(J).filter((f) => f.endsWith('.json') && !/example|^kit|^today-new/.test(f));
+  const files = fs.readdirSync(J).filter((f) => f.endsWith('.json') && !/example|^kit|^today-new/.test(f));   // today-new.json is written for the pre-nav shell (quick.open, nav|settings, #search-out): stale, listed for the lead (2026-12-23)
   const out = {};
   for (const f of files) {
     const app = f.split('-')[0]; const sz = size(f); const lap = /wide|tall/.test(f) ? '1440' : '390';   // the tap count does not depend on width; one width keeps each run under the time limit
     let page;
-    if (app === 'training') page = `app/index.html?widgets=training:${L[sz] || 'L'}`;
+    if (app === 'today') page = 'app/index.html';                                         // Today has no dev page: its jobs run on the real door (shell, profile menu, search)
+    else if (app === 'training') page = `app/index.html?widgets=training:${L[sz] || 'L'}`;
     else if (app === 'water') page = dev('water', `water:${L[sz] || 'L'}`);
     else if (app === 'budget') page = `features/budget/preview.html?widgets=budget:L` + (/keys|finish/.test(f) ? '&keys=1&svc=advisor,assistant,aiRecap' : '');
     else if (app === 'todo') page = dev('todo', (/upnext/.test(f) ? 'upnext:' : 'todo:') + (L[sz] || 'L'));
@@ -38,7 +39,7 @@ function plan() {
       for (const [pg, w] of [['app/todo/index.html', '390,1440'], ['app/index.html?widgets=todo:L', '390,1440']]) (out[app] = out[app] || []).push(`V=1 ${T}${J}${f} --page "${pg}" --widths ${w}`);
       continue;
     }
-    (out[app] = out[app] || []).push(`V=1 ${T}${J}${f} --page "${page}" --widths ${lap}`);
+    (out[app] = out[app] || []).push(`V=1 ${T}${J}${f} --page "${page}" --widths ${app === 'today' ? '390,1440' : lap}`);   // Today's controls are the shell, which differs by width (tab bar / sidebar)
   }
   return out;
 }

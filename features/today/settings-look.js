@@ -25,6 +25,12 @@ function hsl(h, s, l) {
   return hex([f(0), f(8), f(4)]);
 }
 
+// the gallery swatch for a palette: the palette's own hue at a middle lightness, so the dot reads on light and dark rows
+export function swatchOf(id) {
+  const m = /^p-(\w+)-(light|dark)$/.exec(id || ''), i = m ? HUES.indexOf(m[1]) : -1; if (i < 0) return null;
+  return hsl((i * 15) % 360, m[1] === 'Mono' ? 0 : 45, m[2] === 'dark' ? 24 : 80);
+}
+
 // ----- tokens -----
 const set = (o) => Object.entries(o).map(([k, v]) => `--color-${k}:${v}`).join(';');
 const surfaces = ({ bg, surface, soft, line, ink, ink2, ink3 }) => set({ bg, surface, raised: surface, fill: soft, line, 'line-strong': mix(line, ink, 0.35), ink, 'ink-2': ink2, 'ink-3': ink3 });
@@ -54,7 +60,7 @@ export function buildCss(look = {}) {
     out.push(`${R}{--app-today-accent:${g.gold};--app-today-graphic:${g.gold};--app-today-ink:${g.gold};--app-today-button:${g.gold};--app-today-on-button:${BLACK};--app-today-on-accent:${BLACK};--app-today-hover:${mix(g.gold, WHITE, 0.1)};--app-today-pressed:${mix(g.gold, WHITE, 0.2)};--app-today-soft:${mix(g.base, g.gold, 0.18)}}`);
     // the tab bar sits over whatever scrolls under it: its labels need a solid ground (LAUNCH A5: "Apps" 4.37 and "Profile" 3.99 to 1 on glass)
     out.push(`${R} .shell .hn-bar{--color-surface:${panel};background:${panel}}`);
-    out.push(`${R} .shell :is(.btn--plain,.btn--secondary){color:color-mix(in srgb,var(--color-accent-ink),${WHITE} 30%)}`);     // an app's own accent is too dim as small text on glass
+    out.push(`${R} .shell :is(.btn--plain,.btn--secondary){color:var(--color-accent-ink-on-glass)}`);     // an app's own accent is too dim as small text on glass
     if (!wp) out.push(`${HUB} body{background:radial-gradient(900px 600px at 12% 8%,${g.c1} 0%,transparent 62%),radial-gradient(1100px 760px at 95% 100%,${g.c2} 0%,transparent 62%),${g.base};background-attachment:fixed}${HUB} .shell{background:transparent}`);
     if (!look.solid) out.push(`${R} .shell{--color-surface:${whiteAt(g.op / 100)};--color-raised:${whiteAt((g.op + 5) / 100)}}${R} .shell :is(.widget,.card,.list){-webkit-backdrop-filter:blur(${g.blur}px);backdrop-filter:blur(${g.blur}px)}`);
   }
@@ -63,7 +69,7 @@ export function buildCss(look = {}) {
     const dim = (dark) => `${R}{--color-ink-3:var(--color-ink-2)}` + paint(dark);
     if (theme === 'auto' && !t) out.push(dim(false), `@media (prefers-color-scheme:dark){${dim(true)}}`); else out.push(dim(theme === 'dark' || tint === 'glass'));
     out.push(`${HUB} .shell{background:transparent}`);
-    if (wp[3]) out.push(`@media (prefers-reduced-motion:no-preference){${HUB} body{background-size:100% 100%,300% 300%;animation:hub-drift 36s ease-in-out infinite}@keyframes hub-drift{0%,100%{background-position:0 0,0% 50%}50%{background-position:0 0,100% 50%}}}`);
+    if (wp[3]) out.push(`@media (prefers-reduced-motion:no-preference){${HUB} body{background-size:100% 100%,300% 300%;animation:hub-drift var(--motion-drift) var(--ease-ambient) infinite}@keyframes hub-drift{0%,100%{background-position:0 0,0% 50%}50%{background-position:0 0,100% 50%}}}`);
   }
   const mine = isHex(look.mine) ? look.mine : null, theirs = isHex(look.theirs) ? look.theirs : null;
   if (mine || theirs) {

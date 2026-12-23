@@ -153,10 +153,12 @@ or screen that uses them is already homed by its own WID or app row.
 | HUB-103 | Engine-only | Training templates; the CEO's own plan becomes his data (A-12) |
 | WID-014 | Retired | Laptop New look / Classic switch retired (DECISIONS 2026-12-16) |
 | DIET-107 | App | Settings > AI: own Claude key saved server-side, with error messages and fallback (any user, DECISIONS 2026-12-16; 17.10 B) |
-| HUB-052, HUB-054, HUB-055, HUB-056, HUB-058 | UNHOMED | Appearance row waiting for the CEO (17 Q-7): proposed retire (glass, wallpaper) or keep (mode) |
+| HUB-052 | App | Settings > Appearance: Theme Light / Dark / Auto (phone: Profile > Appearance; laptop: Settings window > Appearance) |
+| HUB-054, HUB-055, HUB-056 | App | Settings > Appearance > Tint Glass: four glass colours, Glass opacity (3 to 14 %, capped for contrast) and Frost blur, Reset glass colours with Undo |
+| HUB-058 | App | Settings > Appearance > Background > Wallpaper: presets, your own photo, remove; Reset to defaults (Display and text) clears it |
 
 The other 10 INT rows (INT-002, 003, 015, 018, 019, 023, 059, 061, 065, 066) are homed by architecture 14.2 in the
 builder (Body, Tick, Timers, UI, Sync, Command engines; INT-059 Settings > Appearance). Every INT row is homed once.
 
-Still UNHOMED on purpose (CEO question Q-7): HUB-052 (light/night/auto), HUB-054, 055, 056 (glass colours, opacity
-and blur, reset), HUB-058 (wallpapers).
+HUB-052, 054, 055, 056 and 058 (CEO question Q-7) are kept and homed in Settings > Appearance (2026-12-23, launch line A1; mockup
+in the Today launch round). The CEO may still retire glass or wallpaper; that would be a DECISIONS entry and a Retired row here.

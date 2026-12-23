@@ -39,10 +39,10 @@ IDs are from [`docs/features/hub.md`](../../docs/features/hub.md); widget rows a
 | HUB-044 own icon per app | Settings > App icons | Built |
 | HUB-045..050 Insights page (missions, inspect, per-app switches, radar, alerts, weekly scores, refresh) | Insights page (Settings > Insights, #insights) and widget: days on plan in a row, weight against the plan (from the Diet goal), balance radar, switches, leaks, advice, each app with its last 14 days as rings, training sessions, weigh-ins and weight lifted, diet days on target and averages, 12-week map, week table, Refresh | Built |
 | HUB-051 New look or Classic | none | Dropped |
-| HUB-052/053 theme mode, theme gallery | Settings > Theme | Built |
-| HUB-054..056 glass colours, opacity, blur, reset | Settings > Theme | Built |
+| HUB-052/053 theme mode, theme gallery | Settings > Appearance: Theme (Light / Dark / Auto), Tint, More themes | Built |
+| HUB-054..056 glass colours, opacity, blur, reset | Settings > Appearance > Tint Glass (opacity capped at 14 % for contrast; the old app went to 30 %) | Built |
 | HUB-057 profile colours | Settings > Colours | Built |
-| HUB-058 wallpaper upload, presets, reset | Settings > Wallpaper | Built |
+| HUB-058 wallpaper upload, presets, reset | Settings > Appearance > Background > Wallpaper (phone and laptop), also the Settings page row; Reset to defaults | Built |
 | HUB-059 banner sets: All, Originals, Characters, select all | Banner: All, Skies and Your own tabs, add a picture, select all per set; character banners are private to the owner (decision 2026-12-15) | Built. How often it changes is copied; old scenes with a clear time of day become that sky (table below) |
 | HUB-060 rotation and Shuffle now | Banner sheet | Built |
 | HUB-061 motion | follows the device's reduce-motion setting | Built |

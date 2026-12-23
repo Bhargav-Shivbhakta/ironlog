@@ -31,7 +31,7 @@ const ROWS = ['set.account', 'set.sharing', 'banner.menu', 'weather.open', 'set.
     await settings(); await p.locator('[data-act="set.switch"]').click(); await p.waitForTimeout(800);
     await p.evaluate(() => { location.hash = '#today'; }); await p.waitForTimeout(800);
     await p.locator('[data-act="hn.me"]:visible').first().click(); await p.waitForTimeout(900); await p.locator('.sheet button:has-text("Switch person"), .nm-pop button:has-text("Switch person")').first().click(); await p.waitForTimeout(900); await check('switch person');
-    await p.locator('[data-act="p.them"]').click(); await p.waitForTimeout(4000); await r.apply();
+    await p.locator('[data-act="sp.them"]').click(); await p.waitForTimeout(4000); await r.apply();
     say(await p.locator('.view-bar').count() === 1, `${tag}: the other person's Today is showing`); await check('their today');
     await p.locator('[data-act="view.back"]').click(); await p.waitForTimeout(3000);
     say(await p.locator('.view-bar').count() === 0, `${tag}: back to my own`);

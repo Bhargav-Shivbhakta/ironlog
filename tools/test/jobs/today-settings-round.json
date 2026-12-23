@@ -1,10 +1,10 @@
 [
  {"name":"open Insights","taps":3,"steps":[
-   {"click":"[data-act=\"hn.me\"]:visible"},{"click":"button:has-text(\"Settings\"):visible"},{"click":"[data-act=\"set.insights\"]:visible"},{"expect":"Apps counted"}]},
+   {"click":"[data-act=\"hn.me\"]:visible"},{"click":"button:has-text(\"Settings\"):visible"},{"click":"[data-act=\"set.insights\"]:visible, [data-tw=\"go:nav|insights\"]:visible"},{"expect":"Apps counted"}]},
  {"name":"export my data","once":true,"taps":4,"steps":[
-   {"click":"[data-act=\"hn.me\"]:visible"},{"click":"button:has-text(\"Settings\"):visible"},{"click":"[data-act=\"set.account\"]:visible"},{"click":"[data-act=\"a.export\"]"},{"expect":"Export works once"}]},
+   {"click":"[data-act=\"hn.me\"]:visible"},{"click":"button:has-text(\"Settings\"):visible"},{"click":"[data-act=\"set.account\"]:visible, [data-tw=\"account\"]:visible"},{"click":"[data-act=\"a.export\"]"},{"expect":"Export works once"}]},
  {"name":"sign out everywhere","once":true,"taps":5,"steps":[
-   {"click":"[data-act=\"hn.me\"]:visible"},{"click":"button:has-text(\"Settings\"):visible"},{"click":"[data-act=\"set.account\"]:visible"},{"click":"[data-act=\"acc.everywhere\"]"},{"click":"[data-act=\"acc.everywhere.yes\"]"}]},
+   {"click":"[data-act=\"hn.me\"]:visible"},{"click":"button:has-text(\"Settings\"):visible"},{"click":"[data-act=\"set.account\"]:visible, [data-tw=\"account\"]:visible"},{"click":"[data-act=\"acc.everywhere\"]"},{"click":"[data-act=\"acc.everywhere.yes\"]"}]},
  {"name":"turn AI on","once":true,"taps":5,"steps":[
-   {"click":"[data-act=\"hn.me\"]:visible"},{"click":"button:has-text(\"Settings\"):visible"},{"click":"[data-act=\"set.ai\"]:visible"},{"click":"input[data-act=\"ai.switch\"]"},{"click":"[data-act=\"ai.yes\"]"},{"expect":"AI is on"}]}
+   {"click":"[data-act=\"hn.me\"]:visible"},{"click":"button:has-text(\"Settings\"):visible"},{"click":"[data-act=\"set.ai\"]:visible, [data-tw=\"ai\"]:visible"},{"click":"input[data-act=\"ai.switch\"]"},{"click":"[data-act=\"ai.yes\"]"},{"expect":"AI is on"}]}
 ]

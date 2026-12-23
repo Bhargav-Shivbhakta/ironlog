@@ -12,7 +12,7 @@
 .set-form .row--static{cursor:default;flex-wrap:wrap}
 .set-icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:var(--space-2)}
 .set-icons button{min-height:52px}
-.set-icons button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--color-accent-ink)}
+.set-icons button[aria-pressed="true"]{box-shadow:inset 0 0 0 var(--ring-base) var(--color-accent-ink)}
 .set-note{margin:0}
 .row-value{color:var(--color-ink-2);font-size:var(--type-subhead-size)}
 .voice-fab{position:fixed;inset-inline-end:var(--space-4);bottom:calc(var(--space-4) + 84px);z-index:30;min-width:52px;min-height:52px;border-radius:var(--radius-full)}
@@ -30,7 +30,7 @@
 .set-colour{min-height:44px;padding:var(--space-1);width:100%;box-sizing:border-box}
 .set-range{width:100%;min-height:44px}
 .set-paper{width:44px;height:32px;border-radius:var(--radius-sm);flex:none;object-fit:cover;border:1px solid var(--color-line-strong)}
-.set-form button.row[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--color-accent-ink)}
+.set-form button.row[aria-pressed="true"]{box-shadow:inset 0 0 0 var(--ring-base) var(--color-accent-ink)}
 .set-links{display:flex;flex-wrap:wrap;gap:var(--space-4)}
 .set-links a{color:var(--color-accent-ink);text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}
 /* Insights page */
@@ -43,9 +43,9 @@
 .ins-bar i{display:block;height:100%;background:var(--color-accent)}
 .ins-map{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,auto);gap:var(--space-1);justify-content:start;max-width:100%;overflow-x:auto}
 .ins-d{width:var(--space-5);height:var(--space-5);min-width:var(--space-5);min-height:var(--space-5);padding:0;border:1px solid var(--color-line);border-radius:var(--space-1);background:var(--color-fill);cursor:pointer}
-.ins-d1{background:color-mix(in srgb,var(--color-accent) 25%,var(--color-fill))}
-.ins-d2{background:color-mix(in srgb,var(--color-accent) 50%,var(--color-fill))}
-.ins-d3{background:color-mix(in srgb,var(--color-accent) 75%,var(--color-fill))}
+.ins-d1{background:var(--color-accent-step-1)}
+.ins-d2{background:var(--color-accent-step-2)}
+.ins-d3{background:var(--color-accent-step-3)}
 .ins-d4{background:var(--color-accent)}
 .ins-d[aria-pressed="true"]{outline:2px solid var(--color-ink);outline-offset:1px}
 .ins-d:disabled{opacity:.3;cursor:default}
@@ -70,13 +70,13 @@ button.ph-frame{cursor:zoom-in}
 .ins-chart{display:block;width:100%;max-width:520px;margin-inline:auto;overflow:visible}
 .ins-chart .ct{fill:var(--color-ink-2);font-size:var(--type-caption-size)}
 .ins-chart .cg{fill:none;stroke:var(--color-line);stroke-width:1}
-.ins-chart .cb{fill:color-mix(in srgb,var(--color-accent) 16%,transparent)}
+.ins-chart .cb{fill:var(--color-accent-wash)}
 .ins-chart .cp{fill:none;stroke:var(--color-ink-2);stroke-width:1.5;stroke-dasharray:5 4}
 .ins-chart .cn{stroke:var(--color-line-strong);stroke-width:1}
 .ins-chart .cj{stroke:var(--color-ink-2);stroke-width:1.5;stroke-dasharray:1 4;stroke-linecap:round}
 .ins-chart .ca{fill:none;stroke:var(--color-accent-ink);stroke-width:2}
 .ins-chart .cd{fill:var(--color-ink)}
-.ins-chart .cr{fill:color-mix(in srgb,var(--color-accent) 30%,transparent);stroke:var(--color-accent-ink);stroke-width:2}
+.ins-chart .cr{fill:var(--color-accent-wash-strong);stroke:var(--color-accent-ink);stroke-width:2}
 /* the sidebar's clock + weather line: both halves fill the line and are never smaller than a target (32px with a mouse, 44px by touch), also before the forecast arrives */
 #shell .hn-clk{align-items:stretch}
 #shell .hn-clk>.hn-clock,#shell .hn-clk>.side-wx{min-height:var(--space-8);min-width:var(--touch-min);box-sizing:border-box;align-content:center}

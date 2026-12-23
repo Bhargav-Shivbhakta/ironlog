@@ -8,7 +8,7 @@
 .td-av{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:var(--radius-full);background:var(--color-accent);color:var(--color-on-accent);font:600 var(--type-caption-size)/1 var(--font-sans)}
 
 /* the detail side panel: fixed at the right, the board keeps clear of it */
-.td-detail{position:fixed;z-index:var(--z-nav);top:var(--space-4);bottom:var(--space-4);inset-inline-end:var(--space-4);width:340px;box-sizing:border-box;overflow:auto;display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);border-radius:var(--radius-xl);background:var(--color-surface);color:var(--color-ink);box-shadow:var(--shadow-2),0 0 0 1px var(--color-line)}
+.td-detail{position:fixed;z-index:var(--z-nav);top:var(--space-4);bottom:var(--space-4);inset-inline-end:var(--space-4);width:340px;box-sizing:border-box;overflow:auto;display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-4);border-radius:var(--radius-xl);background:var(--color-surface);color:var(--color-ink);box-shadow:var(--shadow-2),0 0 0 var(--ring-hairline) var(--color-line)}
 html[data-td-detail] .shell.v-today .content{padding-inline-end:calc(340px + 2 * var(--space-4))}
 .td-detail:focus{outline:none}
 .td-detail>*{flex:none}
@@ -52,7 +52,7 @@ html[data-td-detail] .shell.v-today .content{padding-inline-end:calc(340px + 2 *
 .td-pane .sheet-foot{display:flex;gap:var(--space-2);padding:var(--space-4) 0 0}
 .td-looks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3)}
 .td-looks button{appearance:none;border:1px solid var(--color-line);background:var(--color-surface);border-radius:var(--radius-lg);padding:var(--space-3);display:grid;gap:var(--space-2);text-align:start;color:var(--color-ink);font:inherit;cursor:pointer}
-.td-looks button[aria-checked="true"]{box-shadow:0 0 0 2px var(--color-accent-ink)}
+.td-looks button[aria-checked="true"]{box-shadow:0 0 0 var(--ring-base) var(--color-accent-ink)}
 .td-look{display:block;height:56px;border-radius:var(--radius-md);background:var(--color-fill)}
 .td-look--almanac{background:var(--color-accent-soft);filter:sepia(1)}
 .td-look--daylight{background:var(--color-accent-soft)}

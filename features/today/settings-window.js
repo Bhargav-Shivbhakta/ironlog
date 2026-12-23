@@ -9,7 +9,7 @@ import { formSheet, list, info, button, sw } from './settings-ui.js';
 
 // [key, icon, label]; key "go:<act>" closes the window and presses that control of the shell
 export const SECTIONS = [['display-look', 'palette', 'Appearance'], ['display-text', 'zoom-in', 'Display and text'], ['colours', 'layers', 'Colours and glass'], ['go:banner.menu', 'image', 'Banner'], ['icons', 'layout-grid', 'App icons'],
-  ['go:you.edit', 'pencil', 'Edit Today'], ['automations', 'zap', 'Automations'], ['voice', 'mic', 'Voice'], ['account', 'users', 'Account'], ['privacy', 'eye-off', 'Privacy'], ['go:weather.open', 'cloud-sun', 'Weather'], ['install', 'download', 'Install app'], ['about', 'info', 'About and licences'], ['go:nav|settings', 'settings', 'All settings']];
+  ['go:you.edit', 'pencil', 'Edit Today'], ['automations', 'zap', 'Automations'], ['voice', 'mic', 'Voice'], ['ai', 'sparkles', 'AI help'], ['go:nav|insights', 'chart-column', 'Insights'], ['account', 'users', 'Account'], ['privacy', 'eye-off', 'Privacy'], ['go:weather.open', 'cloud-sun', 'Weather'], ['install', 'download', 'Install app'], ['about', 'info', 'About and licences'], ['go:nav|settings', 'settings', 'All settings']];
 
 function privacyPane(ctx) {
   return formSheet('Privacy', () => list(sw('Hide private details', 'Amounts, weights and notes show as Hidden', 'pv.hide', document.documentElement.hasAttribute('data-private'))) +

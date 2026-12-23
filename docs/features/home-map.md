@@ -20,8 +20,8 @@ Where each of the 1,226 feature rows lives in the new design (rule P-1: never lo
 
 | App | Rows | Widget | Sheet | App | Automation | Engine-only | Retired | UNHOMED |
 |---|---|---|---|---|---|---|---|---|
-| Hub (HUB) | 103 | 5 | 7 | 29 | 5 | 34 | 18 | 5 |
-| Widgets (WID) | 308 | 158 | 149 | 0 | 0 | 0 | 1 | 0 |
+| Hub (HUB) | 103 | 5 | 7 | 34 | 5 | 34 | 18 | 0 |
+| Widgets (WID) | 308 | 157 | 148 | 0 | 0 | 0 | 1 | 2 |
 | Integrations (INT) | 66 | 0 | 0 | 1 | 37 | 28 | 0 | 0 |
 | Training (TRN) | 127 | 23 | 49 | 46 | 0 | 9 | 0 | 0 |
 | Diet (DIET) | 112 | 23 | 31 | 49 | 0 | 9 | 0 | 0 |
@@ -35,19 +35,19 @@ Where each of the 1,226 feature rows lives in the new design (rule P-1: never lo
 | Grocery (GRO) | 59 | 16 | 15 | 19 | 0 | 9 | 0 | 0 |
 | Budget (BUD) | 59 | 17 | 6 | 31 | 0 | 5 | 0 | 0 |
 | Checklists (CHK) | 35 | 9 | 13 | 6 | 0 | 4 | 3 | 0 |
-| **All** | **1226** | **374** | **334** | **274** | **42** | **171** | **26** | **5** |
+| **All** | **1226** | **373** | **333** | **279** | **42** | **171** | **26** | **2** |
 
 ## Totals per home type
 
 | Home | Rows |
 |---|---|
-| Widget | 374 |
-| Sheet | 334 |
-| App | 274 |
+| Widget | 373 |
+| Sheet | 333 |
+| App | 279 |
 | Automation | 42 |
 | Engine-only | 171 |
 | Retired | 26 |
-| UNHOMED | 5 |
+| UNHOMED | 2 |
 
 ## Notes
 
@@ -111,4 +111,4 @@ Full list: 26 rows.
 
 ## UNHOMED rows
 
-5 rows. The full list is in [home-map-unhomed.md](home-map-unhomed.md) (kept separate for the 400-line limit).
+2 rows. The full list is in [home-map-unhomed.md](home-map-unhomed.md) (kept separate for the 400-line limit).

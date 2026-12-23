@@ -2,7 +2,7 @@
 import { APPS } from '../chrome.js';
 import { ic, esc, say, formSheet, head, list, seg, sw, button, note, info } from './settings-ui.js';
 import * as P from './settings-prefs.js';
-import { TINTS, PALETTES, WALLPAPERS, tintName, tintMode, glassOf, GLASS_DEFAULT } from './settings-look.js';
+import { TINTS, PALETTES, WALLPAPERS, tintName, tintMode, glassOf, GLASS_DEFAULT, swatchOf } from './settings-look.js';
 import { BRAND } from '../../core/brand.js';
 import { legalUrl } from '../../doors/signin.js';
 import { openAiSheet, consentScreen } from './settings-ai.js';      // with Settings, not on first use: the row must open offline (A11)
@@ -40,7 +40,7 @@ function changed(ctx, s, was, message = 'Changed') {
 // ----- display and text -----
 const GLASS_COLOURS = [['c1', 'Glow, top left'], ['c2', 'Glow, bottom right'], ['base', 'Background base'], ['gold', 'Highlight (ticks, buttons)']];
 const range = (k, label, v, unit, min, max, step) => `<label class="set-field"><span>${label}: ${v}${unit}</span><input type="range" class="set-range" data-act="g.set|${k}" min="${min}" max="${max}" step="${step}" value="${v}"></label>`;
-const swatch = (id) => { const mode = tintMode(id), i = PALETTES.findIndex((p) => p[0] === id), hue = (Math.floor(i / 2) * 15) % 360, s = id.startsWith('p-Mono') ? 0 : 45; return `<span class="set-dot" aria-hidden="true" style="background:hsl(${hue} ${s}% ${mode === 'dark' ? 24 : 80}%)"></span>`; };
+const swatch = (id) => `<span class="set-dot" aria-hidden="true" style="background:${swatchOf(id)}"></span>`;     // the palette's own colour (settings-look.js)
 // part: undefined = the whole sheet; 'look' / 'text' = the Settings window's Appearance and Display and text panes
 function displaySheet(ctx, part) {
   const de = document.documentElement;
@@ -64,7 +64,7 @@ function displaySheet(ctx, part) {
     text: () => head('Text') + toggles() + head('Today') + list(sw('Scroll Schedule to now', 'Today scrolls to the current block', 'd.autoscroll', P.get('autoscroll') === '1')) + reset(),
   };
   return formSheet(part === 'look' ? 'Appearance' : 'Display and text', draw[part] || (() => head('Appearance') + theme() + head('Theme') + tints() +
-    head('Look') + seg('Look', P.LOOKS, P.get('look', de.dataset.look || 'precision'), 'd.look') + toggles() + reset()),
+    head('Look') + seg('Look', P.LOOKS, P.get('look', de.dataset.look || 'precision'), 'd.look') + head('Background') + button('d.wallpaper', 'Wallpaper', 'btn--neutral', 'image') + toggles() + reset()),
   (k, v, el, s) => {
     const was = LOOK_NAMES.map((n) => P.get(n));
     if (k === 'd.theme') { P.set('tint', null); P.set('theme', v); } else if (k === 'd.look') P.set('look', v);

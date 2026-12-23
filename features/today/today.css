@@ -10,12 +10,12 @@
 .app-tile--row .icon{width:24px;height:24px}
 .row--app{cursor:default}
 .btn--get{min-width:72px}
-.row-lead{background:linear-gradient(180deg,color-mix(in srgb,var(--color-accent-ink) 80%,var(--color-surface)),var(--color-accent-ink));color:var(--color-on-button);border-radius:8px;width:30px;height:30px}
+.row-lead{background:linear-gradient(180deg,var(--color-accent-ink-lead),var(--color-accent-ink));color:var(--color-on-button);border-radius:var(--radius-sm);width:30px;height:30px}
 .row--me{min-height:76px}
 .avatar--xl{width:56px;height:56px;font-size:var(--type-title-2-size);flex:none}
 .row--sugg{color:var(--color-ink)}
 .row--sugg>.icon{color:var(--color-ink-2)}
-[data-look] .app-tile--row{width:44px;height:44px;border-radius:14px}
+[data-look] .app-tile--row{width:44px;height:44px;border-radius:var(--radius-md)}
 /* mockup grid, content and edit rules the kit does not carry */
 .wgrid-wrap .wgrid{--cols:4;--cell-ratio:1.2293;--row-min:5.68em;grid-auto-rows:max(var(--row-min),calc((100cqi - (var(--cols) - 1) * var(--grid-gap)) / var(--cols) * var(--cell-ratio)))}
 [data-look="almanac"] .wgrid-wrap .wgrid{--cell-ratio:1.2733;--row-min:6.03em}
@@ -23,7 +23,7 @@
 @container wgrid (min-width:640px){.wgrid-wrap .wgrid{--cols:8}}
 @container wgrid (min-width:1100px){.wgrid-wrap .wgrid{--cols:12}}
 .wgrid{grid-auto-flow:row dense}
-.edit .wgrid .widget{overflow:visible;cursor:grab;touch-action:none;box-shadow:var(--shadow-1),0 0 0 1px var(--color-line-strong)}
+.edit .wgrid .widget{overflow:visible;cursor:grab;touch-action:none;box-shadow:var(--shadow-1),0 0 0 var(--ring-hairline) var(--color-line-strong)}
 .edit .wgrid .widget>.widget-body{overflow:hidden}
 .edit .wgrid-wrap{padding-top:var(--space-4)}
 .content>.lt{padding:0 0 var(--space-2);margin-top:calc(var(--space-6) * -1)}
@@ -37,7 +37,7 @@ html[data-look="daylight"][data-size="compact"] .content{padding-inline:14px}
 html[data-size="compact"] .shell.v-today .content{padding-top:58px}
 html[data-look="almanac"][data-size="compact"] .shell.v-today .content{padding-top:56px}
 html[data-look="almanac"]:not([data-size="compact"]) .shell.v-today .content{padding-top:var(--layout-app-bar)}
-[data-look] .edit .wgrid .widget{box-shadow:var(--look-card-shadow),0 0 0 1px var(--color-line-strong)}
+[data-look] .edit .wgrid .widget{box-shadow:var(--look-card-shadow),0 0 0 var(--ring-hairline) var(--color-line-strong)}
 /* side bar and top bar rules of the mockup, per look */
 [data-look="daylight"] .topbar{background:transparent!important;box-shadow:none!important;border-bottom-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .side-add{width:100%;min-height:44px}
@@ -51,9 +51,9 @@ html[data-look="almanac"]:not([data-size="compact"]) .shell.v-today .topbar .tra
 html[data-look="almanac"]:not([data-size="compact"]) .shell.v-today .topbar .trail{pointer-events:auto}
 [data-look] .side-add{margin:var(--space-2) 0}
 /* Daylight on the sky: the top bar's tools sit over the sky above the side panel, so they get their own light pill (the mockup has dark icons straight on the sky there, 1.07:1) */
-html[data-look="daylight"] .shell.on-sky .topbar .toolbar{background:var(--glass-pill);border-radius:28px;box-shadow:var(--glass-pill-ring);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}
+html[data-look="daylight"] .shell.on-sky .topbar .toolbar{background:var(--glass-pill);border-radius:var(--radius-2xl);box-shadow:var(--glass-pill-ring);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8)}
 /* Daylight: the ring labels are white on the sky, which is light near the horizon; a soft dark scrim keeps them at 4.5:1 or better */
-html[data-look="daylight"] .hero-c .c-rings{background:var(--color-sky-plate);border-radius:22px;padding:0 10px}
+html[data-look="daylight"] .hero-c .c-rings{background:var(--color-sky-plate);border-radius:var(--radius-xl);padding:0 10px}
 
 /* off-screen pages and widget frames: no style/layout work until needed (the page has an explicit size, so nothing jumps) */
 .tpages.tp-dealt>.tpage:not([data-pg="0"]){content-visibility:auto;contain-intrinsic-size:auto 100%}
@@ -112,9 +112,9 @@ html[data-look="almanac"] .shell.v-today:not(.edit) .topbar .trail{visibility:vi
 .day-stats b{display:block;font-size:var(--type-title-3-size)}
 .day-stats small{color:var(--color-ink-2)}
 .day-bars{display:flex;align-items:flex-end;gap:6px;height:48px}
-.day-bars span{flex:1;border-radius:4px;background:var(--color-accent-ink)}
+.day-bars span{flex:1;border-radius:var(--radius-2xs);background:var(--color-accent-ink)}
 .appbtn{position:relative}
-.app-badge{position:absolute;top:-6px;inset-inline-end:calc(50% - 40px);min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--color-ink);color:var(--color-surface);font-size:var(--type-footnote-size);font-weight:700;display:grid;place-items:center}
+.app-badge{position:absolute;top:-6px;inset-inline-end:calc(50% - 40px);min-width:22px;height:22px;padding:0 6px;border-radius:var(--radius-full);background:var(--color-ink);color:var(--color-surface);font-size:var(--type-footnote-size);font-weight:700;display:grid;place-items:center}
 .apps-card+.apps-card{margin-top:var(--space-3)}
 .apps-edit{flex-wrap:wrap;gap:var(--space-2)}
 .apps-edit .input{flex:1;min-width:7em;width:auto}
@@ -134,7 +134,7 @@ html[data-look="almanac"] .shell.v-today:not(.edit) .topbar .trail{visibility:vi
 .td-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--space-2);max-width:520px;margin:var(--space-6) auto;width:100%}
 .td-empty h2,.td-empty p{margin:0}
 .td-empty p{color:var(--color-ink-2)}
-.td-empty-ic{display:grid;place-items:center;width:64px;height:64px;border-radius:16px;background:var(--color-accent-soft);color:var(--color-accent-ink)}
+.td-empty-ic{display:grid;place-items:center;width:64px;height:64px;border-radius:var(--radius-lg);background:var(--color-accent-soft);color:var(--color-accent-ink)}
 .td-empty-btns{display:flex;flex-wrap:wrap;gap:var(--space-2);justify-content:center;margin:var(--space-2) 0 var(--space-4)}
 .td-empty h3{align-self:start;margin:0;font-size:var(--type-footnote-size);color:var(--color-ink-2)}
 .td-empty ul{list-style:none;margin:0;padding:0;width:100%;text-align:start}
