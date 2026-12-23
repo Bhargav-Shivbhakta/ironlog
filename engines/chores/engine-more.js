@@ -101,6 +101,8 @@ export function createMore(c, extraRules = []) {
     async set(p) { await ensure(myRef, { reminders: p }); await store.update(myRef, { reminders: { ...((await c.mine()).reminders || {}), ...p } }); return { ok: true }; },
     async plan(date) {
       const S = await c.load(), modes = await auto.modes(), p = await reminders.prefs();
+      // quiet hours have one home, Settings › Notifications (Settings v2): the shell hands them in (d.quietHours); Chores' own copy is used only without it
+      if (d.quietHours) { try { const q = await d.quietHours(); if (q) p.quiet = q.on === false ? { from: '00:00', to: '00:00' } : { from: q.from, to: q.to }; } catch { /* its own copy */ } }
       const s = { ...p, before: { ...p.before, on: p.before.on && modes['CHR-A01'] !== 'off' }, after: { ...p.after, on: p.after.on && modes['CHR-A02'] !== 'off' } };
       const t = date || today(), tomorrow = S.active.filter((x) => statusFor(x, addDays(t, 1), S.sync) === 'today'); tomorrow.date = addDays(t, 1);
       return planDay(S.active, { who: me(), today: t, settings: s, sync: S.sync, tomorrow, nameOf: d.nameOf });

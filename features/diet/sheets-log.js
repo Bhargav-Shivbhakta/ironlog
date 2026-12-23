@@ -65,7 +65,7 @@ const finder = (txt, tall) => `<div class="dw-finder" aria-label="Camera"><div c
 const errBox = (e) => `<div class="su-al su-al--amber" role="alert">${ic('triangle-alert')}<span><b>${esc(e.say)}</b>${e.fallback === 'manual' ? ' You can add it by hand.' : ''}</span></div><div class="wrow2">${e.retry ? btn('l.retry', 'Try again', 'btn--neutral', 'refresh-cw') : ''}${btn('l.manual', 'Add by numbers', 'btn--neutral', 'pencil')}</div>`;
 export function neu(m, D) {
   const L = D.log, mode = L.nf, items = L.found, titles = { scan: 'Scan a barcode', label: 'Photo of a label', dish: 'Restaurant dish', photo: 'Photo of your meal', voice: 'Say what you ate', search: 'Food from the database' }; let body = '', foot = '';
-  const off = (k) => (D.svc && D.svc[k] === false && !(k === 'barcode' && D.svc.fooddb) ? `<p class="dw-note" role="status">This is switched off. It turns on in Diet settings when the server has its key.</p><div class="wrow2">${btn('l.manual', 'Add by numbers', 'btn--neutral', 'pencil')}${btn('sheet|settings', 'Diet settings', 'btn--neutral', 'settings')}</div>` : '');
+  const off = (k) => (D.svc && D.svc[k] === false && !(k === 'barcode' && D.svc.fooddb) ? `<p class="dw-note" role="status">This is switched off. It turns on in Outside services when the server has its key.</p><div class="wrow2">${btn('l.manual', 'Add by numbers', 'btn--neutral', 'pencil')}${btn('sheet|services', 'Outside services', 'btn--neutral', 'settings')}</div>` : '');
   if (!items) {
     if (L.busy) body = `<p class="dw-note" role="status">${ic('refresh-cw', 'icon--s')} Working on it…</p>`;
     else if (L.err) body = errBox(L.err);

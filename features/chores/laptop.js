@@ -88,14 +88,15 @@ const pages = {
 export async function mountLaptop(el, { handle, tab }) {
   const { widget, model: m, engine: eng } = handle, U = { who: 'all', q: '', hq: '', room: '', by: 'all', days: 28, shownRows: 80, sel: new Set(), shown: [] };
   const page = mountPage(el, { app: 'chores', title: 'Chores', tab: tab || 'today', onTab: () => U.sel.clear(),
-    tabs: [['today', 'Today'], ['all', 'All chores'], ['fair', 'Fair share'], ['history', 'History'], ['points', 'Points and rewards']],
+    tabs: [['today', 'Today'], ['all', 'All chores'], ['fair', 'Fair share'], ['history', 'History'], ['points', 'Points and rewards'], ['settings', ic('settings') + '<span class="sr-only">Settings</span>']],     // the gear: Chores settings (Settings v2)
     draw: async (t) => {
       await widget.ensure();
       const seg = `<div class="lp-seg" role="group" aria-label="Whose chores">${[['all', 'Everyone'], ...m.people().map((p) => [p, m.real(p)])].map(([k, l]) => `<button type="button" data-lpwho="${esc(k)}" aria-pressed="${U.who === k}">${esc(l)}</button>`).join('')}</div>`;
       const tools = seg + btn('c.add.open', 'Add a chore', 'pri', 'plus');
-      const more = [[['house', 'Set up your rooms', 'c.setup.open'], ['bell', 'Reminders', 'c.rem.open'], ['clock', 'Pause chores', 'c.hold.open'], ['history', 'Done today and moved', 'c.lists.open'], ['leaf', 'Seasons and projects', 'c.page|season'], ['cloud-sun', 'Weather', 'c.page|weather']],
-        [['user', 'People and you', 'c.page|people'], ['link', 'Helper links', 'c.page|helpers'], ['calendar-days', 'Link to Schedule', 'c.page|link']],
-        [['zap', 'Automations', 'c.am.open'], ['sparkles', 'Insights', 'c.ins.open'], ['list-checks', 'Today’s plan', 'c.page|daily'], ['trophy', 'Allowance', 'c.page|allowance'], ...(m.schedule ? [['copy-plus', 'Merge old lists', 'c.merge.open']] : []), ['layout-grid', 'Connections', 'c.page|services'], ['download', 'Backup and restore', 'c.page|backup']]];
+      // Settings v2: Chores settings is the first row; rooms, reminders, pause, automations, people, helper links, weather, merge and backup are its rows
+      const more = [[['settings', 'Chores settings', 'c.settings']], [['clock', 'Pause chores', 'c.hold.open'], ['history', 'Done today and moved', 'c.lists.open'], ['leaf', 'Seasons and projects', 'c.page|season'], ['calendar-days', 'Link to Schedule', 'c.page|link']],
+        [['sparkles', 'Insights', 'c.ins.open'], ['list-checks', 'Today’s plan', 'c.page|daily'], ['trophy', 'Allowance', 'c.page|allowance'], ['layout-grid', 'Connections', 'c.page|services']]];
+      if (t === 'settings') return { tools, more, body: '<div data-sv-tab="chores"></div>' };
       if (!m.b.all.length && t === 'today') return { tools: btn('c.add.open', 'Add a chore', 'pri', 'plus'), more, body: empty('spray-can', 'Pick your rooms', 'Tick the rooms you have and the usual chores appear, shared fairly.', btn('c.setup.open', 'Set up your rooms', 'pri', 'house') + btn('c.add.open', 'Add a chore', 'sec', 'plus')) };
       const lateN = m.b.all.filter((r) => (r.status === 'overdue' || r.status === 'today') && !m.doneEntry(r.id) && !r.moved).length;
       return { tools, more, counts: { today: lateN }, body: await pages[t](m, eng, U) };

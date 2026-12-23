@@ -15,7 +15,7 @@ import { progress, progressTools, history, historyTools, programme, programmeToo
 import { records, minutesOf } from './laptop-data.js';
 import { btn } from './laptop-kit.js';
 
-export const TABS = [['today', 'Today'], ['progress', 'Progress'], ['history', 'History'], ['programme', 'Programme']];
+export const TABS = [['today', 'Today'], ['progress', 'Progress'], ['history', 'History'], ['programme', 'Programme'], ['settings', 'Settings']];      // Settings: Training settings (Settings v2)
 // the page's own rules (the release build keeps a flat copy of every app stylesheet next to the chunks, so the neighbour path works there too)
 const css = () => { if (typeof document === 'undefined' || document.querySelector('link[data-training-lap]')) return; const l = document.createElement('link');
   l.rel = 'stylesheet'; l.href = new URL('./training-lap.css', import.meta.url).href; l.dataset.trainingLap = '1'; document.head.append(l); };
@@ -51,13 +51,15 @@ export async function mountLaptop(el, { handle, tab }) {
     }
     if (!lib && (t === 'today' || U.view === 'detail')) { try { lib = X.lib = await (await import('./library.js')).loadLibrary(); } catch { lib = null; } }
   }
-  const MORE = [[['zap', 'Quick workout', 't.sheet|quick'], ['mic', 'Log by voice', 't.sheet|voice'], ['shuffle', 'Swap today’s workout', 't.sheet|swap'], ['list', 'Preview the whole workout', 't.sheet|workout'], ['calculator', 'Plate calculator', 't.sheet|plates']],
-    [['camera', 'Progress photos', 't.sheet|photos'], ['users', 'Partner, buddies and coach', 't.sheet|circle'], ['activity', 'Connect Strava or Garmin', 't.sheet|connect'], ['download', 'Import, export and backup', 't.sheet|csv']],
-    [['calendar-days', 'Log another day', 't.sheet|day'], ['sparkles', 'Insights', 't.sheet|insights'], ['search', 'Exercise library', 't.sheet|library'], ['dumbbell', 'My equipment', 't.sheet|equipment']],
+  // Settings v2: Training settings first; circle, connections, files and equipment are its rows
+  const MORE = [[['settings', 'Training settings', 't.settings']], [['zap', 'Quick workout', 't.sheet|quick'], ['mic', 'Log by voice', 't.sheet|voice'], ['shuffle', 'Swap today’s workout', 't.sheet|swap'], ['list', 'Preview the whole workout', 't.sheet|workout'], ['calculator', 'Plate calculator', 't.sheet|plates']],
+    [['camera', 'Progress photos', 't.sheet|photos']],
+    [['calendar-days', 'Log another day', 't.sheet|day'], ['sparkles', 'Insights', 't.sheet|insights'], ['search', 'Exercise library', 't.sheet|library']],
     [['trash-2', 'Recently deleted', 'tp.page|trash'], ['book-open', 'How this works', 'tp.help'], ['settings', 'All Training tools…', 't.sheet|more']]];
 
   const page = mountPage(el, { app: 'training', title: 'Training', tab: TABS.some((x) => x[0] === tab) ? tab : 'today', seg: true, tabs: TABS,
     draw: async (t) => {
+      if (t === 'settings') return { body: '<div data-sv-tab="training"></div>', more: MORE };          // Settings v2 draws Training settings here
       if (stale || !X) await load(); await extras(t);
       if (U.view === 'detail' && t === 'today') return { body: detail(m, X, U.x), tools: btn('back', 'Today', 'sec', 'chevron-left') + detailTools(U.x) };
       if (U.view === 'ready' && t === 'programme') return { body: ready(m, X, U), tools: readyTools() };

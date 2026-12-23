@@ -84,7 +84,7 @@ test('fair share sheet: the split, hide for me only, rotation needs everyone', a
 });
 test('reminders, automations, insights, pause and merge sheets read plainly', async () => {
   const { model: m, engine } = await mk({ history: true, schedule: { alex: { chores: [{ id: 'o1', title: 'Take out the bins', weekdays: [2] }] } } }); await m.load();
-  const rem = text(SH2.reminders(m, { rem: await engine.reminders.prefs(), remPlan: await engine.reminders.plan(), autoModes: await engine.automations.modes() }).b); assert.match(rem, /Before it is due.*After it is due.*Quiet hours.*Today.*Laundry/);
+  const rem = text(SH2.reminders(m, { rem: await engine.reminders.prefs(), remPlan: await engine.reminders.plan(), autoModes: await engine.automations.modes() }).b); assert.match(rem, /Today.*Laundry.*Change reminders/); assert.doesNotMatch(rem, /Quiet hours|Before it is due/);      // Settings v2: the choices are rows of Chores settings
   const a = engine.automations, auto = { rules: a.rules, modes: await a.modes(), proposals: [], runs: [], locked: { 'CHR-A06': true } }; const at = text(SH2.automations(m, { auto }).b); assert.match(at, /Fair rotation for everyone in the home.*Off: waiting for everyone to agree/); assert.match(at, /Needs Budget/);
   const ins = text(SH2.insights(m, { cards: await engine.day.cards('alex'), open: new Set(['C1']) }).b); assert.match(ins, /Is the load fair\?/); assert.match(ins, /Effort by week/);
   assert.match(text(SH2.hold(m, { hold: null, f: '', t: '', err: '' }).b), /From.*To/);

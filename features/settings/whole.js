@@ -2,6 +2,7 @@
 // Rows only: values come from the state a page loaded (state.js); a nav row with `open` opens one of the sheets that already exist (their
 // controls are unchanged, only the entry row moved: SPEC §10). Nothing here is greyed: a row that cannot work yet does not show (fix 4).
 import * as R from '../../core/region/region.js';
+import { PRIVACY_GROUP } from '../privacy/rows.js';      // launch ops: usage counts and the cookie notice
 
 // Settings › Apps (CEO 2026-12-23: Today first)
 export const APP_ORDER = ['today', 'training', 'diet', 'water', 'skin', 'pledge', 'grocery', 'budget', 'chores', 'notes', 'todo', 'schedule', 'calendar', 'clock'];
@@ -86,7 +87,9 @@ const regionPage = {
       ...Object.keys(R.UNITS).map(unitRow),
     ] },
     { id: 'money', title: 'Money', help: 'One currency for the household. Changing it converts nothing.', rows: [
-      { id: 'currency', kind: 'pick', label: 'Currency', owner: 'region.currency', show: (s) => s.live.has('currency'), syn: 'money dollar symbol', opts: R.CURRENCIES, value: (s) => s.region.currency, rec: (s) => R.defaults(s.region.region).currency, noReset: true, set: (s, v) => region({ currency: v })(s) },
+      { id: 'currency', kind: 'pick', label: 'Currency', owner: 'region.currency', show: (s) => s.live.has('currency'), syn: 'money dollar symbol', opts: R.CURRENCIES, value: (s) => s.region.currency, rec: (s) => R.defaults(s.region.region).currency, noReset: true,
+        set: async (s, v) => { const undo = await region({ currency: v })(s), again = async () => { if (s.hub && s.hub.engines && s.hub.engines().includes('budget')) await (await s.hub.engine('budget')).loadCurrency(); };          // Budget open in this tab follows at once
+          await again(); return async () => { await undo(); await again(); }; } },
       { id: 'number', kind: 'pick', label: 'Number format', owner: 'region.number', show: (s) => s.live.has('number'), opts: R.NUMBER_FORMATS, value: (s) => s.region.number, rec: (s) => R.defaults(s.region.region).number, set: (s, v) => region({ number: v })(s) },
     ] },
   ],
@@ -97,7 +100,7 @@ const appearance = {
   groups: [
     { id: 'look', title: 'Look', help: 'Style is the whole look of Wrenna. Theme picks light or dark; Auto follows this device. A tint colours the backgrounds.', rows: [
       { id: 'look', kind: 'seg', label: 'Style', owner: 'look.look', syn: 'look', opts: (s) => s.looks, value: (s) => s.lookKey, rec: 'precision', set: (s, v) => setPref('look', v)(s) },
-      { id: 'theme', kind: 'seg', label: 'Theme', owner: 'look.theme', syn: 'dark mode night light', opts: (s) => s.themes, value: (s) => s.themeKey, rec: 'light',
+      { id: 'theme', kind: 'seg', label: 'Theme', owner: 'look.theme', syn: 'dark mode night light black', opts: (s) => s.themes, value: (s) => s.themeKey, rec: 'light',
         set: async (s, v) => { const was = [s.prefs.get('tint'), s.prefs.get('theme')]; s.prefs.set('tint', null); s.prefs.set('theme', v); s.prefs.apply(); return async () => { s.prefs.set('tint', was[0]); s.prefs.set('theme', was[1]); s.prefs.apply(); }; } },
       { id: 'tint', kind: 'pick', label: 'Tint', owner: 'look.tint', syn: 'themes palette colour', opts: (s) => s.tints, value: (s) => s.prefs.get('tint', '') || '', rec: '',
         set: async (s, v) => { const was = [s.prefs.get('tint'), s.prefs.get('theme')]; s.prefs.set('tint', v || null); if (v) s.prefs.set('theme', s.tintMode(v)); s.prefs.apply(); return async () => { s.prefs.set('tint', was[0]); s.prefs.set('theme', was[1]); s.prefs.apply(); }; } },
@@ -142,6 +145,7 @@ const privacy = {
   groups: [
     { id: 'main', title: '', rows: [{ id: 'hide', kind: 'toggle', label: 'Hide private details', owner: 'privacy.hide', syn: 'amounts weights hidden screen', value: (s) => s.prefs.get('hidePrivate') === '1', rec: false,
       set: async (s, on) => { await s.privacyToggle(on); return () => s.privacyToggle(!on); } }] },
+    PRIVACY_GROUP,
     { id: 'who', title: 'Who sees what', rows: [{ id: 'sharing', kind: 'link', label: 'Sharing', to: 'root', row: 'sharing', where: 'Settings', value: (s) => (s.partner ? `${s.levelName} · ${s.partner}` : 'Not shared') }] },
     { id: 'data', title: 'Your data', rows: [
       { id: 'export', kind: 'button', label: 'Export all my data', run: 'exportData', syn: 'download backup file gdpr', value: (s) => s.exportNote || '' },

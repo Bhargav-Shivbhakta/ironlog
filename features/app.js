@@ -1,6 +1,7 @@
 // The app shell for one door: draws the chrome and the current route, routes every [data-act] click, owns toast and the
 // quick-add / paywall sheets. Today's own behaviour is in features/today/today.js; other screens are in views.js.
 import { shellHTML, APPS, GROUPS } from './chrome.js';
+import { ROUTES } from '../core/router/routes.js';
 import { titled } from '../core/brand.js';
 import { landingView } from './views.js';
 import * as prefs from './today/prefs-store.js';
@@ -120,7 +121,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     }
     await yieldToMain();                         // the shell is in the page: let it paint before the board is dealt (no 500 ms first task)
     if (v) await today.after(root, v.ctx);
-    else if (registry.get(kindOf(name))) import('./today/frames.js').then(({ fillBodies }) => fillBodies(root, [{ id: 'landing-' + name, type: kindOf(name), size: pageSize(kindOf(name)) }], { registry, owned, edit: false })).then(() => root.setAttribute('data-ready', '1')).catch(() => root.setAttribute('data-ready', '1'));
+    else if (registry.get(kindOf(name))) import('./today/frames.js').then(({ fillBodies }) => fillBodies(root, [{ id: 'landing-' + name, type: kindOf(name), size: pageSize(kindOf(name)) }], { registry, owned, edit: false })).then(() => { root.setAttribute('data-ready', '1'); if (route.params && route.params.open) import('./open-act.js').then((m) => m.runOpen(root, router, name)); else if (door.id === name) import('./settings/first-run.js').then((m) => m.maybeSetup(name, settingsCtx)).catch(() => {}); }).catch(() => root.setAttribute('data-ready', '1'));
     // the sky painter is fetched only when this screen has a sky (the Daylight look, Today's banner): app doors do without it
     if (root.querySelector('canvas[data-sky], .sky .noise')) await import('./today/sky.js').then((m) => m.paintSkies(root)).catch(() => {});
     if (name === 'today') soon(day ? 300 : 0);
@@ -181,7 +182,12 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   if (prefs.get('hidePrivate') === '1') import('./today/privacy.js').then((m) => m.setHidden(doc, true)).catch(() => {});
   voice();
   // what Settings v2 reads and calls (features/settings/page.js): the same engines and sheets as everything else
-  const settingsCtx = { root, router, style, owned, people, account, identity, render: () => render(), act: (k, v) => act(k, v), sheets: withSheets, hub: () => (hub ? hub() : Promise.reject(new Error('Still starting. Try again.'))), askPermission: () => hub && hub().then((h) => h.requestPermission()).catch(() => {}) };
+  const settingsCtx = { root, router, style, owned, people, account, identity, render: () => render(), act: (k, v) => act(k, v), sheets: withSheets, hub: () => (hub ? hub() : Promise.reject(new Error('Still starting. Try again.'))), askPermission: () => hub && hub().then((h) => h.requestPermission()).catch(() => {}),
+    // a screen of an app (its own data-act), from Settings: in its own door at once, else the app's door opens on it
+    goRoute: (r) => { const R = ROUTES[r], d = R && R.door; if (!d || d === door.id || (door.id === 'today' && !doorUrl(d))) return router.go(r); location.href = doorUrl(d) + '#' + encodeURIComponent(r); },
+    openApp: (app, a) => { if (door.id === app || (door.id === 'today' && !doorUrl(app))) return router.go(app, { open: a }); const d = doorUrl(app); location.href = d + '#' + encodeURIComponent(app) + '?open=' + encodeURIComponent(a); } };
+  // an app's laptop page with a Settings tab: Settings v2 draws the app's settings into it (features/settings/page.js mountTab)
+  new MutationObserver(() => { const el = doc.querySelector('[data-sv-tab]:not([data-sv-on])'); if (el) { el.dataset.svOn = '1'; import('./settings/page.js').then((m) => m.mountTab(el, el.dataset.svTab, settingsCtx)).catch(() => {}); } }).observe(doc.body, { childList: true, subtree: true });         // the page, and a sheet that shows it
   const navCtx = { root, router, owned, hub, people, account, identity, notify, act: (k, v, el) => act(k, v, el), sheets: withSheets, signOut, render: () => render(), refresh, nameOf, today: todayKey, search: (q) => { search = q; } };
   nav().catch(() => {});       // the sidebar's tools and shortcuts, after the first screen
   return { render, redrawWhenIdle, get today() { return today; }, ensureToday, notify, destroy() { stopGuard?.(); mo.disconnect(); clearInterval(minute); clearTimeout(dayTimer); today && today.destroy(); } };

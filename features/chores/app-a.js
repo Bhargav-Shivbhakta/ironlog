@@ -9,9 +9,9 @@ const SVC_ICON = { weather: 'cloud-sun', proof: 'camera', helper: 'link' };
 export const views = {
   hub: (m, D) => ({ t: 'Chores tools', b: sec('list-checks', 'Today', '', list([rowBtn('page|daily', 'list-checks', 'Today’s plan'), rowBtn('page|allowance', 'trophy', 'Allowance')])) +
     sec('chart-column', 'Look back', '', list([rowBtn('page|history', 'chart-column', 'History and performance'), rowBtn('fair.open', 'users', 'Fair share')])) +
-    sec('home', 'The home', '', list([rowBtn('page|people', 'user', 'People and you'), rowBtn('setup.open', 'house', 'Set up your rooms'), rowBtn('page|season', 'leaf', 'Seasons and projects', D.resting ? D.resting + ' resting now' : ''), rowBtn('hold.open', 'clock', 'Pause chores')])) +
-    sec('bell', 'Help along the way', '', list([rowBtn('rem.open', 'bell', 'Reminders'), rowBtn('am.open', 'zap', 'Automations'), rowBtn('ins.open', 'sparkles', 'Insights'), rowBtn('page|weather', 'cloud-sun', 'Weather', D.wx || ''), rowBtn('page|points', 'trophy', 'Points and rewards', D.pts ? 'On' : 'Off')])) +
-    sec('link', 'Share and keep', '', list([rowBtn('page|helpers', 'link', 'Helper links'), rowBtn('page|backup', 'download', 'Backup and restore'), rowBtn('page|services', 'layout-grid', 'Connections')]) )}),
+    // Settings v2: rooms, pause, reminders, automations, weather, points, helper links and backup are rows of Chores settings (one home each)
+    sec('home', 'The home', '', list([rowBtn('settings', 'settings', 'Chores settings'), rowBtn('page|season', 'leaf', 'Seasons and projects', D.resting ? D.resting + ' resting now' : '')])) +
+    sec('bell', 'Help along the way', '', list([rowBtn('ins.open', 'sparkles', 'Insights'), rowBtn('page|services', 'layout-grid', 'Connections')]) )}),
 
   people: (m, D) => {
     const me = D.members.find((x) => x.me), cards = D.members.map((p) => li(`${av(p.name, p.idx, p.me)}${t2(p.me ? p.name + ' (you)' : p.name, `${p.assigned} ${p.assigned === 1 ? 'chore' : 'chores'} · ${p.done30} done in 30 days` + (p.streak > 1 ? ` · ${p.streak} days in a row` : ''))}` +

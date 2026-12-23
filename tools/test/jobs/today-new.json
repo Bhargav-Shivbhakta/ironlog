@@ -331,7 +331,7 @@
     "click": "[data-act=\"weather.open\"]:visible"
    },
    {
-    "expect": "Show weather on Today"
+    "expect": "Change location"
    },
    {
     "expect": "Add a second city"
@@ -339,9 +339,9 @@
   ]
  },
  {
-  "name": "Settings: Banner row opens the banner options (phone)",
-  "maxWidth": 700,
-  "taps": 3,
+  "name": "Show weather on Today, from Settings › Today › Weather (Settings v2: the switch's one home; set once)",
+  "taps": 4,
+  "once": true,
   "steps": [
    {
     "click": "[data-act=\"hn.me\"]:visible"
@@ -350,7 +350,32 @@
     "click": "button:has-text(\"Settings\"):visible"
    },
    {
-    "click": ".row[data-act=\"banner.menu\"]:visible"
+    "click": ".sv a:has-text(\"Today\"):visible >> nth=0"
+   },
+   {
+    "click": "[data-row=\"wx-on\"] input.toggle:visible"
+   },
+   {
+    "expect": "[data-row=\"wx-on\"] input.toggle:not(:checked)"
+   }
+  ]
+ },
+ {
+  "name": "Settings: Today › Banner opens the banner options (phone; Today has its own 1-tap Banner button)",
+  "maxWidth": 700,
+  "taps": 4,
+  "steps": [
+   {
+    "click": "[data-act=\"hn.me\"]:visible"
+   },
+   {
+    "click": "button:has-text(\"Settings\"):visible"
+   },
+   {
+    "click": ".sv a:has-text(\"Today\"):visible >> nth=0"
+   },
+   {
+    "click": "[data-row=\"banner\"] button:visible, [data-row=\"banner\"] a:visible"
    },
    {
     "expect": "Long scroll"
@@ -362,9 +387,9 @@
   ]
  },
  {
-  "name": "Settings: Banner section opens the banner options (laptop)",
+  "name": "Settings: Today › Banner opens the banner options (laptop: the only way in)",
   "minWidth": 701,
-  "taps": 3,
+  "taps": 4,
   "steps": [
    {
     "click": "[data-act=\"hn.me\"]:visible"
@@ -373,7 +398,10 @@
     "click": "button:has-text(\"Settings\"):visible"
    },
    {
-    "click": "[data-tw=\"go:banner.menu\"]"
+    "click": ".sv a:has-text(\"Today\"):visible >> nth=0"
+   },
+   {
+    "click": "[data-row=\"banner\"] button:visible, [data-row=\"banner\"] a:visible"
    },
    {
     "expect": "Long scroll"

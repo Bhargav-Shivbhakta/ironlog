@@ -2,15 +2,20 @@
 // No double information on Today (LAUNCH A16, lead 2026-12-23), on every phone page and the laptop board:
 //  1. a row of the day's pick ("things matter today") never repeats what a widget on the same screen visibly shows;
 //  2. Calendar M never repeats a block that a Schedule widget on the same screen visibly shows.
-//   node tools/test/a16-today.js [--widths 390,1440]        exit 1 on any repeat
+//   node tools/test/a16-today.js [--widths 390,1440] [--hour 9]        exit 1 on any repeat, or when no pick row was shown at all (nothing checked)
+// The day's pick shows from 4 to 12 o'clock, so the page's clock is set to --hour (default 9) today; time keeps running from there.
 const srv = require('./srv.js');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : process.argv[i + 1]; };
-const widths = arg('--widths', '390,1440').split(',').map(Number);
+const widths = arg('--widths', '390,1440').split(',').map(Number), hour = +arg('--hour', '9');
+// the page's Date, moved to <hour>:00 today (local), still ticking
+const clockAt = (h) => { const R = Date, off = (() => { const d = new R(); d.setHours(h, 0, 0, 0); return d.getTime() - R.now(); })();
+  class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off); } static now() { return R.now() + off; } }
+  globalThis.Date = D; };
 (async () => {
-  let bad = 0;
+  let bad = 0, picksSeen = 0;
   for (const w of widths) {
     const phone = w <= 700;
-    const { b, p, errs } = await srv({ page: 'app/index.html', viewport: { width: w, height: phone ? 844 : 900 }, touch: phone, wait: 5000 });
+    const { b, p, errs } = await srv({ page: 'app/index.html', viewport: { width: w, height: phone ? 844 : 900 }, touch: phone, wait: 5000, init: clockAt, initArg: hour });
     const check = () => p.evaluate(() => {
       const key = (t) => String(t || '').trim().toLowerCase().replace(/^pay\s+/, '').replace(/\s+/g, ' ');
       const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]'); };
@@ -31,10 +36,11 @@ const widths = arg('--widths', '390,1440').split(',').map(Number);
       const r = await check();
       console.log(`${r.out.length ? 'FAIL' : 'PASS'} ${w} ${phone ? `page ${i + 1}/${pages}` : 'board'}: ${r.picks} pick rows shown; widgets ${r.widgets.join(' ')}`);
       for (const o of r.out) console.log('  ' + o);
-      bad += r.out.length;
+      bad += r.out.length; picksSeen += r.picks;
     }
     if (errs.length) { console.log('  JS errors: ' + errs.slice(0, 3).join(' | ')); bad += errs.length; }
     await b.close();
   }
+  if (!picksSeen) { console.log(`FAIL no pick row was shown at ${hour}:00 on any screen: nothing was checked`); bad++; }
   console.log(bad ? `${bad} FAILED` : 'ALL PASS'); process.exit(bad ? 1 : 0);
 })().catch((e) => { console.log('ERR', e.message.split('\n')[0]); process.exit(1); });

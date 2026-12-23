@@ -239,7 +239,7 @@ async function measureBatch(p, cdp, items, state, ctx, out) {
       // a control with no text has no label: pixels that change with the label pass are its icon's edge
       // and a control with neither text nor an icon (an overlay such as edit mode's tap-to-edit layer) has no mark at all
       if (!marks[k].hasText && !marks[k].hasIcon) continue;
-      const s = kind === 't' && !marks[k].hasText ? (buckets[k].i.push(...buckets[k].t), []) : buckets[k][kind]; if (s.length < 4) continue;
+      const s = kind === 't' && !marks[k].hasText ? (buckets[k].i.push(...buckets[k].t), []) : buckets[k][kind]; if (s.length < 12) continue;   // fewer changed pixels than the 12 a stable take may move (above) are render noise on an edge, not a mark (an empty tick's ring read 8 noisy edge pixels as an "icon", 2026-12-23)
       // fill = median of the strongest-differing half (what is under the mark); mark colour = the pixel at the 80th
       // percentile of contrast against that fill, i.e. the stroke's core, not its anti-aliased edge (thin 1.6 px icon
       // strokes and text edges blend with the fill and read 15-25 % low with a plain median). Faded or translucent

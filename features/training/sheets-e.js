@@ -33,6 +33,6 @@ export function equipment(m, D) {
   const own = new Set(D.eq), on = (k) => own.has(k);
   const b = `<p class="wsub" style="font-size:var(--type-subhead-size)">Swaps use only these.</p><div class="wrow2" style="flex-wrap:wrap">${btn('eq.p|gym', 'Full gym', 'btn--neutral')}${btn('eq.p|home', 'Home', 'btn--neutral')}${btn('eq.p|none', 'No equipment', 'btn--neutral')}</div>` +
     `<ul class="list grp">${EQUIPMENT.map(([k, n]) => `<li><label class="row"><span class="row-text"><span class="row-title">${n}</span></span><input type="checkbox" class="toggle" role="switch" ${on(k) ? 'checked ' : ''}data-act="t.eq.t|${esc(k)}" aria-label="${n}"></label></li>`).join('')}</ul>` +
-    `<p class="lh">Pictures</p><ul class="list grp"><li><label class="row"><span class="row-text"><span class="row-title">Show exercise pictures</span><span class="row-sub">Loaded from the web</span></span><input type="checkbox" class="toggle" role="switch" ${D.media ? 'checked ' : ''}data-act="t.media|${D.media ? 0 : 1}" aria-label="Show exercise pictures"></label></li></ul>`;
+    `<p class="lh">Pictures</p><ul class="list grp"><li><a class="row" href="#settings?p=${encodeURIComponent('app:training')}&row=media"><span class="row-text"><span class="row-title">Exercise pictures</span><span class="row-sub">${D.media ? 'On' : 'Off'} · in Training settings</span></span>${ic('chevron-right', 'icon--s')}</a></li></ul>`;
   return { t: 'My equipment', sub: own.size + ' kinds', b, f: '' };
 }

@@ -76,3 +76,9 @@
 @media (pointer:coarse){.sv-sec,.sv-sections .row{min-height:var(--touch-min)}}
 .sv-all{margin:0;display:flex;justify-content:flex-end}
 .sv--tab .sv-body{grid-template-columns:repeat(auto-fill,minmax(min(100%,24rem),1fr));align-items:start}
+/* phone: the Settings scroller ends above the floating tab bar (plus the safe area), so no row ever sits under it, at the top or the bottom */
+@media (max-width:700px){.content:has(>.sv){margin-bottom:calc(var(--layout-bottom-bar) + var(--safe-bottom));padding-bottom:var(--space-6)}}
+/* first-run setup */
+.sv-setup{max-width:36rem;margin-inline:auto;width:100%}
+.sv-setup .sv-eyebrow{margin:0}
+.sv-setup-acts{display:grid;gap:var(--space-2);margin-top:var(--space-4)}

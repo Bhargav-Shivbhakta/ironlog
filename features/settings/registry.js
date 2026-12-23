@@ -24,7 +24,7 @@ export const menuItem = (app) => ['settings', `${NAMES[app]} settings`, '#settin
 
 export function allPages(ms) {
   const out = [...WHOLE];
-  for (const a of APP_ORDER) { const m = ms[a]; if (!m) continue; out.push(appPage(m)); if (a !== 'today') out.push(rulesPage(a)); for (const p of m.pages || []) out.push({ app: a, back: 'app:' + a, ...p }); }
+  for (const a of APP_ORDER) { const m = ms[a]; if (!m) continue; out.push(appPage(m)); if (a !== 'today') out.push(rulesPage(a, m)); for (const p of m.pages || []) out.push({ app: a, back: 'app:' + a, ...p }); }
   return out;
 }
 export const byId = (pages, id) => pages.find((p) => p.id === id) || null;

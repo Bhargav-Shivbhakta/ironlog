@@ -17,17 +17,19 @@ const LAP = 701, BOTH = 1000;
 const firstSection = 'notifications';
 
 async function prepare(ctx, params) {
-  const models = await loadModels(), pages = allPages(models), id = params.p || 'root', raw = byId(pages, id) || byId(pages, 'root');
+  const models = await loadModels(), pages = allPages(models), setupOf = /^setup:/.test(params.p || '') ? params.p.slice(6) : '', id = setupOf ? 'app:' + setupOf : params.p || 'root', raw = byId(pages, id) || byId(pages, 'root');
   const s = await loadState({ ...ctx, models }, raw.need || []);
-  for (const a of [raw.app, 'today']) { const m = models[a]; if (m && m.load) await m.load(s).catch?.(() => {}); }
-  return { models, pages, s, page: expand(raw, s) };
+  for (const a of [raw.app, 'today']) await loadApp(models[a], s);
+  return { models, pages, s, page: expand(raw, s), setupOf };
 }
+const loadApp = async (m, s) => { if (m && m.load) { try { await m.load(s); } catch { /* its rows stay hidden */ } } };
 // the page as HTML (the shell puts it in its content area)
 export async function view(params = {}, ctx, w = innerWidth) {
   ctx.style?.('features/settings/settings.css');
   const lap = w >= LAP, p = { ...params }; if (lap && !p.p && w >= BOTH) p.p = firstSection;
   if (last && JSON.stringify(last.params) !== JSON.stringify(p)) query = '';        // another page: Search starts empty
   const d = await prepare(ctx, p); last = { ...d, ctx, params: p };
+  if (d.setupOf) { try { d.s.setupAnswers = JSON.parse(sessionStorage.getItem('hub.setupAnswers') || '{}'); } catch { d.s.setupAnswers = {}; } return (await import('./setup.js')).setupHTML({ app: d.setupOf, model: d.models[d.setupOf], page: d.page, s: d.s, step: +(p.step || 0), picked: p.a }); }
   const { pages, s, page } = d, row = p.pick && visible(page, s).flatMap((g) => g.rows).find((r) => r.id === p.pick), grp = p.help && page.groups.find((g) => g.id === p.help);
   const sub = row || grp, parent = sub ? { id: page.id, name: pageName(page) } : page.back ? { id: page.back, name: pageName(byId(pages, page.back)) } : null;
   const subTitle = row ? labelOf(row, s) : grp ? grp.title || page.title : '';
@@ -49,8 +51,10 @@ export async function tabHTML(app, ctx) {
 const say = async (message, undo) => (await import('../today/settings-ui.js')).say(message, undo);
 const findRow = (pageId, rowId) => { const page = byId(last.pages, pageId) && (pageId === last.page.id ? last.page : expand(byId(last.pages, pageId), last.s)); return page && page.groups.flatMap((g) => g.rows).find((r) => r.id === rowId); };
 const words = (r, v) => { const L = r.said || labelOf(r, last.s); return r.kind === 'toggle' ? `${L} ${v ? 'on' : 'off'}` : `${L}: ${(optsOf(r, last.s).find(([k]) => String(k) === String(v)) || [, v])[1]}`; };
+let tabHost = null;          // the app tab or sheet the last action came from: it is drawn again itself (the shell around it stays as it is)
 async function redraw(ctx, focus) {
-  await ctx.render();
+  const host = tabHost && tabHost.isConnected ? tabHost : null;
+  if (host) await mountTab(host, host.dataset.svTab, ctx); else await ctx.render();
   if (focus) { const el = [...document.querySelectorAll('[data-sv]')].find((x) => x.dataset.sv === focus); el?.focus({ preventScroll: true }); }
 }
 // one change, with Undo
@@ -59,7 +63,9 @@ async function change(ctx, el, [, pageId, rowId, v]) {
   const value = el.type === 'checkbox' ? el.checked : v, typed = typeof (optsOf(r, last.s)[0] || [])[0] === 'number' ? +value : value;
   let undo = null;
   try { undo = await r.set(last.s, typed); } catch (e) { say(e?.message || 'That did not work. Try again.'); return redraw(ctx); }
-  say(words(r, typed), undo ? async () => { await undo(); await ctx.render(); } : null);
+  const tell = () => { try { dispatchEvent(new CustomEvent('hub:settings', { detail: (byId(last.pages, pageId) || {}).app })); } catch { /* none */ } };      // an app open in this tab reads its settings again
+  tell();
+  say(words(r, typed), undo ? async () => { await undo(); tell(); await redraw(ctx); } : null);
   if (last.params.pick) { history.back(); return; }          // a choice made on a picker goes back to its page
   await redraw(ctx, el.dataset.sv);
 }
@@ -67,7 +73,7 @@ async function change(ctx, el, [, pageId, rowId, v]) {
 async function reset(ctx, pages, message) {
   const all = toReset(pages.map((p) => expand(p, last.s)), last.s), undos = [];
   for (const { row, rec } of all) { try { const u = await row.set(last.s, rec); if (u) undos.push(u); } catch { /* the rest still resets */ } }
-  say(all.length ? message : 'Everything is already as recommended', undos.length ? async () => { for (const u of undos.reverse()) await u(); await ctx.render(); } : null);
+  say(all.length ? message : 'Everything is already as recommended', undos.length ? async () => { for (const u of undos.reverse()) await u(); await redraw(ctx); } : null);
   await redraw(ctx);
 }
 const RUN = {
@@ -95,15 +101,19 @@ async function run(ctx, [, pageId, rowId]) {
   if (RUN[r.run]) return RUN[r.run](ctx, byId(last.pages, pageId) || last.page, r);
 }
 
+async function setupGo([, app, step, value]) {
+  const m = await import('./setup.js'); await m.answer({ model: last.models[app], page: last.page, s: last.s, step: +step, value });
+  location.hash = href('setup:' + app, { step: +step + 1 });
+}
 // Search: built on first use from every page's rows (the same rows the pages draw)
-let index = null;
+let index = null, indexing = null;
 function searchNow(root, q) {
   const box = root.querySelector('[data-sv-results]'), sv = root.querySelector('.sv'); if (!box || !last) return;
-  if (!index) index = buildIndex(indexPages(last.pages.map((p) => expand(p, last.s)), last.s), last.s);
+  if (!index) { if (!indexing) indexing = Promise.all(Object.values(last.models).map((m) => loadApp(m, last.s))).then(() => { index = buildIndex(indexPages(last.pages.map((p) => expand(p, last.s)), last.s), last.s); indexing = null; searchNow(root, query); }); return; }
   const g = q.trim() ? grouped(search(index, q), APP_ORDER, innerWidth >= LAP ? 15 : 5) : null;
   sv.classList.toggle('is-searching', !!g); box.innerHTML = g ? resultsHTML(g, q.trim()) : '';
 }
-let wired = false, shownKey = '';
+let shownKey = '';
 export function mount(root, ctx) {
   index = null;
   const p = last && last.params, key = p ? [p.p, p.pick, p.help].join('|') : '';
@@ -113,13 +123,27 @@ export function mount(root, ctx) {
     if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('sv-flash'); el.querySelector('a,button,input')?.focus({ preventScroll: true }); }
   }
   if (query) { searchNow(root, query); const i = root.querySelector('#sv-q'); if (i && document.activeElement === document.body) { i.focus({ preventScroll: true }); i.setSelectionRange(query.length, query.length); } }
-  if (wired) return; wired = true;
+  wire(root, ctx);
+}
+// an app's laptop Settings tab (its page draws <div data-sv-tab="<app>">; features/app.js fills it): the same page and the same actions
+export async function mountTab(el, app, ctx) { el.innerHTML = await tabHTML(app, ctx); wire(el, ctx); }
+const wiredOn = new WeakSet();
+function wire(root, ctx) {
+  if (wiredOn.has(root)) return; wiredOn.add(root);
   root.addEventListener('click', (e) => {
+    if (e.svDone) return; e.svDone = true;          // a tab inside the page's own root: one handler runs
     const el = e.target.closest('[data-sv]'); if (!el || !root.contains(el) || el.type === 'checkbox') return;
+    tabHost = el.closest('[data-sv-tab]');
     const a = el.dataset.sv.split('|');
     if (a[0] === 'set') change(ctx, el, a); else if (a[0] === 'open' || a[0] === 'run') run(ctx, a);
+    else if (a[0] === 'setupgo') setupGo(a);
+    else if (a[0] === 'setupend') {
+      let then = null; try { then = sessionStorage.getItem('hub.setupThen'); sessionStorage.removeItem('hub.setupThen'); sessionStorage.removeItem('hub.setupAnswers'); } catch { /* none */ }
+      import('./setup.js').then((m) => m.markSeen(a[1]));
+      if (then && el.getAttribute('href') === '#' + a[1]) { e.preventDefault(); ctx.openApp(a[1], then); }       // "Pick rooms": Done opens the app's own screen for it
+    }
   });
-  root.addEventListener('change', (e) => { const el = e.target.closest('input[type=checkbox][data-sv]'); if (el) change(ctx, el, el.dataset.sv.split('|')); });
+  root.addEventListener('change', (e) => { if (e.svDone) return; e.svDone = true; const el = e.target.closest('input[type=checkbox][data-sv]'); if (el) tabHost = el.closest('[data-sv-tab]'); if (el) change(ctx, el, el.dataset.sv.split('|')); });
   root.addEventListener('input', (e) => { if (e.target.id === 'sv-q') { query = e.target.value; searchNow(root, query); } });
   root.addEventListener('keydown', (e) => {
     if (e.target.id !== 'sv-q') return;

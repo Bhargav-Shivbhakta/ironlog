@@ -69,13 +69,16 @@ const visible = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].
     // the profile menu
     await p.locator('.hn-me').click(); await p.waitForTimeout(500);
     const items = await p.locator('.nm-pop [role=menuitem]').allTextContents();
-    say(['Household', 'Appearance', 'Notifications', 'Settings…', 'Help', 'Full screen', 'Close window', 'Sign out'].every((x) => items.some((t) => t.includes(x))), 'profile menu: ' + items.map((x) => x.trim()).join(' | '));
-    await p.keyboard.press('ArrowDown'); say(await p.evaluate(() => document.activeElement.textContent.includes('Appearance') || document.activeElement.textContent.includes('Switch person')), 'arrow keys move through the menu');
+    // Settings v2 (SPEC §2, DECISIONS 2026-12-23): Your account, Switch person (when on), Settings…, Help, Full screen, Close window, Sign out; Appearance and Notifications are rows of Settings now
+    say(['Your account', 'Settings…', 'Help', 'Full screen', 'Close window', 'Sign out'].every((x) => items.some((t) => t.includes(x))) && !items.some((t) => /Appearance|Notifications/.test(t)), 'profile menu: ' + items.map((x) => x.trim()).join(' | '));
+    await p.keyboard.press('ArrowDown'); const k1 = await p.evaluate(() => document.activeElement.getAttribute('role') === 'menuitem' && document.activeElement.textContent);
+    await p.keyboard.press('ArrowDown'); const k2 = await p.evaluate(() => document.activeElement.getAttribute('role') === 'menuitem' && document.activeElement.textContent);
+    say(!!k1 && !!k2 && k1 !== k2, 'arrow keys move through the menu');
     await shot(p, 'L2'); await mock(b, 'L2');
     await p.keyboard.press('Escape'); await p.waitForTimeout(400);
     say(await p.evaluate(() => !document.querySelector('.nm-pop') && document.activeElement.classList.contains('hn-me')), 'Escape closes it and focus goes back to the profile row');
-    await p.locator('.hn-me').click(); await p.waitForTimeout(400); await p.locator('.nm-pop [role=menuitem]', { hasText: 'Appearance' }).click(); await p.waitForTimeout(1200);
-    say(await p.locator('.sheet').count() === 1, 'Appearance opens its sheet'); await p.keyboard.press('Escape'); await p.waitForTimeout(700);
+    await p.locator('.hn-me').click(); await p.waitForTimeout(400); await p.locator('.nm-pop [role=menuitem]', { hasText: 'Settings…' }).click(); await p.waitForTimeout(1500);
+    say(/#settings/.test(p.url()) && await p.locator('[data-row]:visible').count() > 3, 'Settings… opens the Settings page'); await p.goBack(); await p.waitForTimeout(1200);
     await p.locator('.hn-me').click(); await p.waitForTimeout(400); await p.locator('.nm-pop [role=menuitem]', { hasText: 'Full screen' }).click(); await p.waitForTimeout(700);
     say(await p.evaluate(() => !!document.fullscreenElement), 'Full screen from the menu'); await p.evaluate(() => document.exitFullscreen && document.exitFullscreen()); await p.waitForTimeout(500);
     // Search
@@ -108,7 +111,7 @@ const visible = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].
     await p.keyboard.press('Escape'); await p.waitForTimeout(200); await p.keyboard.press('Escape'); await p.waitForTimeout(500);
     say(await p.evaluate(() => !document.querySelector('.ns-spot') && !document.getElementById('app-root').inert), 'Escape clears, then closes Search');
     await p.keyboard.press('Control+Shift+N'); await p.waitForTimeout(900); say(await p.locator('.sheet #qa').count() === 1, 'Ctrl Shift N opens the Add sheet'); await p.keyboard.press('Escape'); await p.waitForTimeout(700);
-    await p.keyboard.press('Control+Comma'); await p.waitForTimeout(1200); say(await p.locator('.sheet[data-shape="setwin"]').count() === 1, 'Ctrl , opens the Settings window'); await p.keyboard.press('Escape'); await p.waitForTimeout(700);
+    await p.keyboard.press('Control+Comma'); await p.waitForTimeout(1200); say(/#settings/.test(p.url()) && await p.locator('[data-row]:visible').count() > 3, 'Ctrl , opens the Settings page (Settings v2: a full page, not a window)'); await p.goBack(); await p.waitForTimeout(1200);
     say(!(await p.locator('.sheet[data-shape="setwin"]').count()), 'Escape closes it');
     await p.locator('.hn-clock').click(); await p.waitForTimeout(1500); say(await p.evaluate(() => location.hash === '#clock'), 'the clock opens Clock');
     say(await p.evaluate(() => document.querySelector('.hn-side [aria-current]')?.dataset.app === 'clock'), 'Clock is now the selected row');
@@ -159,7 +162,8 @@ const visible = (p, sel) => p.evaluate((s) => [...document.querySelectorAll(s)].
     if (theme === 'light') {
       await p.locator('.hn-bar [data-act="hn.me"]').tap(); await p.waitForTimeout(900);
       const rows = await p.locator('.sheet .row-title').allTextContents();
-      say(['Household', 'Appearance', 'Notifications', 'Voice', 'Settings', 'Help', 'Sign out'].every((x) => rows.includes(x)), 'Profile opens the account sheet: ' + rows.join(' | '));
+      // Settings v2 (CEO 2026-12-23): the Profile page is your row, Settings, Help and Sign out; Appearance, Notifications and Voice are in Settings
+      say(['Settings', 'Help', 'Sign out'].every((x) => rows.includes(x)) && !rows.some((x) => /Appearance|Notifications|Voice/.test(x)), 'Profile opens the Profile page: ' + rows.join(' | '));
       await shot(p, 'P2'); await mock(b, 'P2', true); await p.locator('.sheet [aria-label=Close]').tap(); await p.waitForTimeout(700);
       await p.locator('.hn-bar a[href="#search"]').tap(); await p.waitForTimeout(1200);
       say(await p.evaluate(() => location.hash === '#search' && !!document.querySelector('.ns-page #search-q')), 'Search tab: the full-screen Search');

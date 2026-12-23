@@ -7,6 +7,9 @@ import { hours, setHours } from '../../core/ui/time-text.js';
 
 const MINE = { kind: 'settings', id: 'region' };
 const HOUSE = { kind: 'settings', id: 'region', owner: null };
+// the household currency's one record is Budget's (engines/budget/engine.js reads and writes it): Language and region writes it there too
+const BUDGET = { kind: 'settings', id: 'budget', owner: null };
+async function putCurrency(store, c) { await store.create('settings', { currency: c }, { id: HOUSE.id, owner: null }).catch(() => null); await store.create('settings', { currency: c }, { id: BUDGET.id, owner: null }).catch(() => null); }
 const PERSONAL = ['region', 'tzAuto', 'tz', 'dateFormat', 'weekStart', 'system', 'perUnit', 'units', 'number'];
 const live = (r) => r && !r.deleted;
 const only = (o, keys) => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => keys.includes(k) && v != null));          // the account keeps a cleared choice as null
@@ -14,8 +17,9 @@ const only = (o, keys) => Object.fromEntries(Object.entries(o || {}).filter(([k,
 // the account's copy wins over the device's (another device may have changed it); a device without a store keeps its own
 export async function loadRegion(store) {
   if (!store) return R.read();
-  const [mine, house] = await Promise.all([store.get(MINE).catch(() => null), store.get(HOUSE).catch(() => null)]);
-  const next = { ...R.saved(), ...(live(mine) ? only(mine, PERSONAL) : {}), ...(live(house) && house.currency ? { currency: house.currency } : {}) };
+  const [mine, house, budget] = await Promise.all([store.get(MINE).catch(() => null), store.get(HOUSE).catch(() => null), store.get(BUDGET).catch(() => null)]);
+  const cur = (live(budget) && budget.currency) || (live(house) && house.currency) || null;
+  const next = { ...R.saved(), ...(live(mine) ? only(mine, PERSONAL) : {}), ...(cur ? { currency: cur } : {}) };
   if (live(mine) && mine.hours && mine.hours !== hours()) setHours(mine.hours);
   return R.keep(next);
 }
@@ -31,14 +35,14 @@ export async function saveRegion(store, patch, { bus = null } = {}) {
   if (store) {
     const mine = only(next, PERSONAL); mine.hours = hours();
     const writes = [store.create('settings', { ...Object.fromEntries(PERSONAL.map((k) => [k, null])), ...mine }, { id: MINE.id })];
-    if ('currency' in patch) writes.push(store.create('settings', { currency: patch.currency }, { id: HOUSE.id, owner: null }).catch(() => null));     // no household yet: the person's own choice stands
+    if ('currency' in patch) writes.push(putCurrency(store, patch.currency));     // no household yet: the person's own choice stands
     await Promise.all(writes);
   }
   return { was, wasHours };
 }
 export async function undoRegion(store, { was, wasHours }, o = {}) {
   setHours(wasHours); const r = R.keep(was); tell(o.bus, r);
-  if (store) { const mine = only(was, PERSONAL); mine.hours = wasHours; await store.create('settings', { ...Object.fromEntries(PERSONAL.map((k) => [k, null])), ...mine }, { id: MINE.id }); if (was.currency) await store.create('settings', { currency: was.currency }, { id: HOUSE.id, owner: null }).catch(() => null); }
+  if (store) { const mine = only(was, PERSONAL); mine.hours = wasHours; await store.create('settings', { ...Object.fromEntries(PERSONAL.map((k) => [k, null])), ...mine }, { id: MINE.id }); if (was.currency) await putCurrency(store, was.currency); }
 }
 // everything back to the region's recommended choices (the region itself and the currency stay: they are where you live and what you pay in)
 export const recommended = (r = R.read()) => ({ region: r.region, currency: R.saved().currency });

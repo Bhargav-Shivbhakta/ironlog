@@ -7,7 +7,7 @@ import { buildHash } from '../../core/router/router.js';
 import { visible, labelOf, valueText, optsOf, recOf, call } from './rows.js';
 import { NAMES } from './whole.js';
 
-const APP_ICON = { today: 'sun', training: 'dumbbell', diet: 'apple', water: 'droplet', skin: 'sparkles', pledge: 'flag', grocery: 'shopping-basket', budget: 'wallet', chores: 'spray-can', notes: 'notebook-pen', todo: 'circle-check-big', schedule: 'calendar-clock', calendar: 'calendar-days', clock: 'alarm-clock' };
+export const APP_ICON = { today: 'sun', training: 'dumbbell', diet: 'apple', water: 'droplet', skin: 'sparkles', pledge: 'flag', grocery: 'shopping-basket', budget: 'wallet', chores: 'spray-can', notes: 'notebook-pen', todo: 'circle-check-big', schedule: 'calendar-clock', calendar: 'calendar-days', clock: 'alarm-clock' };
 export const href = (p, extra = {}) => buildHash('settings', { p: p === 'root' ? null : p, ...extra });
 const sv = (...a) => esc(a.join('|'));
 const tile = (app, cls = '') => `<span class="sv-tile ${cls}" data-app="${esc(app)}" aria-hidden="true">${ic(APP_ICON[app] || 'settings', 'icon--s')}</span>`;
@@ -27,7 +27,7 @@ export function rowHTML(r, s, page) {
     }
     case 'pick': return `<li${at}><a class="row" href="${href(page.id, { pick: r.id })}">${lead(r)}${title(L)}${val(v)}${chev}</a></li>`;
     case 'nav': case 'app':
-      if (r.href != null) return `<li${at}><a class="row" href="${esc(call(r.hrefOf, s, r.href))}" target="_blank" rel="noopener" download>${lead(r)}${title(L)}${val(v)}${chev}</a></li>`;
+      if (r.href != null) return `<li${at}><a class="row" href="${esc(call(r.hrefOf, s, r.href))}" target="_blank" rel="noopener"${r.hrefOf ? ' download' : ''}>${lead(r)}${title(L)}${val(v)}${chev}</a></li>`;
       if (r.to) return `<li${at}><a class="row" href="${href(r.to)}">${lead(r)}${title(L)}${val(v)}${chev}</a></li>`;
       return `<li${at}><button type="button" class="row" data-sv="${sv('open', page.id, r.id)}">${lead(r)}${title(L)}${val(v)}${chev}</button></li>`;
     case 'link': return `<li${at}><a class="row sv-link" href="${href(r.to, r.row ? { row: r.row } : {})}">${lead(r)}${title(L, `<span class="row-sub sv-in">${ic('arrow-up-right', 'icon--s')}in ${esc(r.where)}</span>`)}${val(v)}</a></li>`;
@@ -55,7 +55,7 @@ export function pickerHTML(page, r, s) {
 }
 export function helpHTML(page, g) {
   return `<div class="card sv-helptext"><p>${esc(g.help)}</p>${page.help ? `<p>${esc(page.help)}</p>` : ''}</div>` +
-    `<ul class="list" role="list"><li><a class="row" href="help/" target="_blank" rel="noopener"><span class="row-lead">${ic('book-open', 'icon--s')}</span>${title(`Open full help${page.app && page.app !== 'today' ? ' for ' + NAMES[page.app] : ''}`)}</a></li></ul>`;
+    `<ul class="list" role="list"><li><a class="row" href="${esc(typeof location === 'undefined' ? 'app/help/' : new URL('../../app/help/', import.meta.url).href)}" target="_blank" rel="noopener"><span class="row-lead">${ic('book-open', 'icon--s')}</span>${title(`Open full help${page.app && page.app !== 'today' ? ' for ' + NAMES[page.app] : ''}`)}</a></li></ul>`;
 }
 // the search field (phone: under the title; laptop: at the top of the section list)
 export const searchHTML = (q = '') => `<div class="sv-search" role="search"><label class="input-wrap sv-field">${ic('search', 'icon--s')}<input id="sv-q" class="input" type="search" placeholder="Search settings" aria-label="Search settings" autocomplete="off" value="${esc(q)}" enterkeyhint="go"></label></div><div class="sv-results" data-sv-results aria-live="polite"></div>`;

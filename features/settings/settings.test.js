@@ -69,8 +69,21 @@ test('the three ways into an app’s settings open the same page: Settings › A
   }
 });
 // "…" first row and the laptop Settings tab: wired app by app in stages 2 and 3 (features/<app> menus and laptop pages)
-test.todo('each app’s "…" menu has "<App> settings" as its first row (stages 2 and 3)');
-test.todo('each app’s laptop page has a Settings tab drawing the same page (stages 2 and 3)');
+// the "…" first row and the laptop Settings tab, app by app (stage 2: Training, Diet, Budget, Chores). Read from the sources the menus are drawn from.
+const DONE = { budget: ['features/budget/app.js', /HUB = \[\['', \['settings'\]\]/, 'features/budget/laptop.js', /\['settings', ic\('settings'/],
+  chores: ['features/chores/host.js', /more: \(\) => `<p class="mh">Chores<\/p><button type="button" role="menuitem" data-act="c\.settings">/, 'features/chores/laptop.js', /\['settings', ic\('settings'\)/],
+  diet: ['features/diet/sheets-day.js', /aria-label="Diet actions">\$\{it\('settings'/, 'features/diet/desktop.js', /\['settings', '<span class="sr-only">Settings<\/span>'/],
+  training: ['features/training/sheets-a.js', /M = \[\['settings', 'Training settings'/, 'features/training/laptop.js', /\['settings', 'Settings'\]\]/] };
+test('stage 2 apps: the "…" first row is "<App> settings", the laptop page has the Settings tab, and both open the app’s one page', async () => {
+  const fs = await import('node:fs'), root = new URL('../../', import.meta.url);
+  for (const [a, [menuFile, menuRe, lapFile, lapRe]] of Object.entries(DONE)) {
+    assert.match(fs.readFileSync(new URL(menuFile, root), 'utf8'), menuRe, a + ' "…" first row');
+    assert.match(fs.readFileSync(new URL(lapFile, root), 'utf8'), lapRe, a + ' laptop tab');
+    const src = fs.readFileSync(new URL(menuFile.replace(/[^/]+$/, ''), root).pathname + (a === 'budget' ? 'widget.js' : a === 'chores' ? 'host.js' : 'widget.js'), 'utf8');
+    assert.match(src, new RegExp(`#settings\\?p=' \\+ encodeURIComponent\\('app:${a}'\\)`), a + ': the row opens #settings?p=app:' + a);
+  }
+});
+test.todo('the other apps: "…" first row and laptop Settings tab (stage 3)');
 
 const idx = (s = S) => buildIndex(indexPages(live(s), s), s);
 const top = (q) => search(idx(), q)[0];
@@ -85,6 +98,7 @@ test('Search golden: "week", "kg", "quiet", "remind"', () => {
   assert.match(top('remind').label, /^Remind/); assert.ok(top('remind').app, 'an app’s own reminder switch comes first');
   assert.ok(search(idx(), 'remind').some((e) => e.label === 'Notifications' && !e.row), 'and the Notifications page, by its synonyms');
   assert.equal(top('24-hour').label, 'Time format');
+  assert.equal(top('dark').label, 'Theme', 'Dark finds the theme (lead 2026-12-23)');
   assert.deepEqual(search(idx(), 'zzzz'), []);
 });
 test('Search: a setting that does not work yet is not found; results group as Top hit, Wrenna, then the apps in order', () => {
@@ -113,4 +127,18 @@ test('the old per-app values are copied into Language and region once, and nothi
     assert.deepEqual(docs.get('settings/weather'), { unit: 'C' }); assert.deepEqual(docs.get('waterPlan/settings'), { unit: 'oz' });     // copy only
     assert.equal(await copyOld(store), null, 'once'); assert.equal(writes.length, 2);
   } finally { delete globalThis.localStorage; }
+});
+
+test('first-run setup: at most 3 questions, 2 to 4 answers, a recommended answer among them, and each answer writes a row that exists', async () => {
+  const models = await loadModels(), { recAnswer } = await import('./setup.js');
+  for (const [a, m] of Object.entries(models)) {
+    if (!m.setup) continue;
+    const page = expand(byId(pages, 'app:' + a), S);
+    assert.ok(m.setup.length <= 3, a);
+    for (const q of m.setup) {
+      assert.ok(q.answers.length >= 2 && q.answers.length <= 4, `${a}: ${q.q}`);
+      assert.ok(q.apply || page.groups.some((g) => g.rows.some((r) => r.id === q.row && r.set)), `${a}: ${q.q} writes a row`);
+      assert.ok(q.answers.some(([k]) => String(k) === String(recAnswer(q, page, S))), `${a}: ${q.q} has its recommended answer`);
+    }
+  }
 });

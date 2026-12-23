@@ -153,6 +153,8 @@ export function installBudget({ model: m, registry, look = () => document.docume
 
   // ---------- actions ----------
   const act = {
+    // the "…" first row and the laptop Settings tab's link: Budget settings (Settings v2, one page for every way in)
+    settings: () => { closeSheet(); location.hash = '#settings?p=' + encodeURIComponent('app:budget'); },
     panel: (v) => { m.state.panel = v; return refresh(); }, filter: (v) => { m.state.filter = v; return refresh(); },
     qcat: (v) => { m.state.q.cat = v; return refresh(); }, qwho: (v) => { m.state.q.who = v; return refresh(); },
     quick: () => m.act.quick().then(done), new: () => { D.tx = m.newDraft(); return show('tx'); }, more: () => { D.tx = m.newDraft(); return show('tx'); },

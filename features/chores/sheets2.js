@@ -44,15 +44,11 @@ export function fair(m, D) {
 const timeIn = (id, label, val, key) => `<div class="fld"><label for="${id}">${label}</label><input class="input" type="time" id="${id}" value="${esc(val)}" data-chg="c.rem|${key}" aria-label="${esc(label)}"></div>`;
 const onoff = (key, on, label) => seg('rem', [[key + '~1', 'On'], [key + '~0', 'Off']].map(([v, t]) => [v, t]), on ? key + '~1' : key + '~0', label, true);
 export function reminders(m, D) {
-  const p = D.rem, plan = D.remPlan || [], A = D.autoModes || {};
-  const off = (id) => A[id] === 'off' ? '<p class="note late">Switched off in Automations.</p>' : '';
-  const b = `<div class="shs">${h('bell', 'Before it is due')}${onoff('before.on', p.before.on, 'Remind before due')}${off('CHR-A01')}` +
-    (p.before.on ? `<div class="chips" role="radiogroup" aria-label="How long before">${[15, 30, 60, 120].map((n) => chip(`rem|before.minutes~${n}`, n >= 60 ? n / 60 + ' h' : n + ' min', p.before.minutes === n, 'radio')).join('')}</div>${timeIn('rm-nt', 'No time set: remind at', p.before.noTimeAt, 'before.noTimeAt')}<p class="note">Also remind the evening before?</p>${seg('rem', [['before.dayBefore~0', 'No'], ['before.dayBefore~1', 'Yes']], 'before.dayBefore~' + (p.before.dayBefore ? 1 : 0), 'Also remind the evening before', true)}${p.before.dayBefore ? timeIn('rm-db', 'Evening reminder at', p.before.dayBeforeAt, 'before.dayBeforeAt') : ''}` : '') + '</div>' +
-    `<div class="shs">${h('alarm-clock', 'After it is due')}${onoff('after.on', p.after.on, 'Remind after due')}${off('CHR-A02')}` +
-    (p.after.on ? `<div class="chips" role="radiogroup" aria-label="How long after">${[60, 120, 180].map((n) => chip(`rem|after.minutes~${n}`, n / 60 + ' h', p.after.minutes === n, 'radio')).join('')}</div><div class="chips" role="radiogroup" aria-label="How many reminders">${[1, 2, 3].map((n) => chip(`rem|after.max~${n}`, n + (n === 1 ? ' reminder' : ' reminders'), p.after.max === n, 'radio')).join('')}</div>${timeIn('rm-ev', 'One evening line at', p.after.eveningAt, 'after.eveningAt')}` : '') + '</div>' +
-    `<div class="shs">${h('moon', 'Quiet hours')}<div class="datef">${timeIn('rm-qf', 'From', p.quiet.from, 'quiet.from')}${timeIn('rm-qt', 'To', p.quiet.to, 'quiet.to')}</div><p class="note">${ic('info', 'icon--s')}Reminders wait until quiet hours end.</p></div>` +
-    `<div class="shs">${h('list', 'Today', plan.length)}<ul class="shl" role="list">${plan.length ? plan.map((r) => `<li><span class="t"><span>${esc(r.title)}</span><small>${esc(r.body)}</small></span><span class="v">${esc(m.fmtT(r.at))}</span></li>`).join('') : '<li><span class="t">No reminders today</span></li>'}</ul><p class="note">${ic('info', 'icon--s')}${D.push ? 'Phone alerts are on.' : 'Shown while ${BRAND.name} is open.'}</p></div>`;
-  return { t: 'Reminders', b };
+  // Settings v2: the reminder choices are rows of Chores settings, and quiet hours are Settings › Notifications; this sheet lists today's reminders
+  const plan = D.remPlan || [];
+  const b = `<div class="shs">${h('list', 'Today', plan.length)}<ul class="shl" role="list">${plan.length ? plan.map((r) => `<li><span class="t"><span>${esc(r.title)}</span><small>${esc(r.body)}</small></span><span class="v">${esc(m.fmtT(r.at))}</span></li>`).join('') : '<li><span class="t">No reminders today</span></li>'}</ul></div>` +
+    `<div class="shs"><a class="btn btn--neutral" href="#settings?p=${encodeURIComponent('app:chores')}&row=before">${ic('settings', 'icon--s')}Change reminders</a></div>`;
+  return { t: 'Reminders today', b };
 }
 
 export function automations(m, D) {

@@ -12,7 +12,7 @@ import { openPage, pageStyles, PAGE_VIEWS, routeOf, viewOf } from './pages.js';
 import { timeText } from '../../core/ui/time-text.js';
 
 // The sheet views, actions, setup and insights load the first time they are needed (the widget on Today stays small).
-const buildSheets = (P) => ({ day: P.SD.day, meal: P.SD.meal, week: P.SD.week, habits: P.SD.habits, menu: P.SD.menu, log: P.SL.log, check: P.SL.check, pantry: P.SP.pantry, low: P.SP.low, plan: P.SP.plan, weekly: P.SP.weekly, settings: P.SP.settings, insights: P.INS.insightsSheet,
+const buildSheets = (P) => ({ day: P.SD.day, meal: P.SD.meal, week: P.SD.week, habits: P.SD.habits, menu: P.SD.menu, log: P.SL.log, check: P.SL.check, pantry: P.SP.pantry, low: P.SP.low, plan: P.SP.plan, weekly: P.SP.weekly, settings: P.SP.settings, services: P.SP.services, insights: P.INS.insightsSheet,
   allergies: (m, D) => P.W.allergySheet(D.al),
   dayp: () => ({ t: 'Day', b: '' }), mealsp: () => ({ t: 'Meals', b: '' }), rview: () => ({ t: 'Recipe', b: '' }),
   fasting: P.MO.moreViews.fasting, meds: P.MO.moreViews.meds, nutrients: P.MO.moreViews.nutrients, importer: P.MO.moreViews.importer, report: P.MO.moreViews.report,
@@ -84,7 +84,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     if (n === 'check') D.check = arg || D.check;
     if (n === 'plan') await planPrep(arg);
     if (n === 'weekly') { D.proposal = await engine.weekly.open(); }
-    if (n === 'settings') { D.resetAsk = false; D.settings = await services.settings(); D.autos = await autos.list(); const pf = (await engine.prefs.get()) || {}; D.keto = cleanKeto(pf.keto); D.ring = cleanRing(pf.ring); D.fdcKey = (kv && (await kv.get('diet.fdcKey').catch(() => ''))) || ''; }
+    if (n === 'services') { D.resetAsk = false; D.settings = await services.settings(); D.autos = await autos.list(); const pf = (await engine.prefs.get()) || {}; D.keto = cleanKeto(pf.keto); D.ring = cleanRing(pf.ring); D.fdcKey = (kv && (await kv.get('diet.fdcKey').catch(() => ''))) || ''; }
     await MOA.prep(n);
     if (n === 'allergies') D.al = JSON.parse(JSON.stringify(m.allergies));
     if (n === 'insights') { const data = await P.INS.insightData(engine, today(), m.v); D.cards = P.INS.buildCards(data, today(), { water: !!ports.water }); D.needs = P.INS.needsOf(data, today()); D.open = D.open || new Set(); }
@@ -230,7 +230,9 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     'al.tog': async (k) => { const cur = D.al.items.find((x) => x.key === k); D.al = setAllergy(D.al, k, cur ? null : 'allergy'); await saveAl(); }, 'al.str': async (a) => { const [k, v] = a.split('|'); D.al = setAllergy(D.al, k, v); await saveAl(); },
     'al.share': async (v) => { D.al = { ...D.al, share: v === '1' }; await saveAl(); },
     'al.none': async () => { D.al = setNone(D.al, !D.al.none); await saveAl(); }, 'al.done': async () => { closeSheet(); await refresh(); },
-    'su.why': (k) => { const c = P.W.why(k, {}); if (c) { closeSheet(); show('settings'); } },
+    'su.why': (k) => { const c = P.W.why(k, {}); if (c) { closeSheet(); show('services'); } },
+    // the "…" first row: Diet settings, the one page (Settings v2)
+    settings: () => { closeSheet(); location.hash = '#settings?p=' + encodeURIComponent('app:diet'); },
     // insights
     'train.use': async () => { const x = await autos.accept('AUT-040'); await trainSet(x && x.result); await refresh(); say({ msg: (x && x.label) || 'Done', action: { label: 'Undo', run: async () => { await autos.undo('AUT-040'); if (kv) await kv.set('diet.trainday.' + m.v.date, null); await refresh(); } } }); },
     'train.no': async () => { autos.dismiss('AUT-040'); if (kv) await kv.set('diet.trainday.' + m.v.date, { no: true }); await refresh(); },

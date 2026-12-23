@@ -1,0 +1,6 @@
+[
+ {"name": "Budget laptop: the Settings tab, change one switch", "page": "app/budget/index.html", "minWidth": 701, "taps": 2, "steps": [{"wait": 2500}, {"click": "[data-app-tab=\"settings\"]:visible"}, {"click": "[data-sv-tab] [data-row=\"al-pace\"] input"}, {"expect": ".toast:has-text(\"Spending is ahead of pace\")"}, {"toast": true}]},
+ {"name": "Chores laptop: the Settings tab, change one switch", "page": "app/chores/index.html", "minWidth": 701, "taps": 2, "steps": [{"wait": 2500}, {"click": "[data-lp=\"settings\"]:visible"}, {"click": "[data-sv-tab] [data-row=\"day-before\"] input"}, {"expect": ".toast:has-text(\"Also the evening before\")"}, {"toast": true}]},
+ {"name": "Diet laptop: the Settings tab, change one switch", "page": "app/diet/index.html", "minWidth": 701, "taps": 2, "steps": [{"wait": 2500}, {"click": "[data-act=\"d.sheet|settings\"]:visible"}, {"click": "[data-sv-tab] [data-row=\"keto\"] input"}, {"expect": ".toast:has-text(\"Keto view\")"}, {"toast": true}]},
+ {"name": "Training laptop: the Settings tab, change one switch", "page": "app/training/index.html", "minWidth": 701, "taps": 2, "steps": [{"wait": 2500}, {"click": "[data-lp=\"settings\"]:visible"}, {"click": "[data-sv-tab] [data-row=\"media\"] input"}, {"expect": ".toast:has-text(\"Exercise pictures\")"}, {"toast": true}]}
+]

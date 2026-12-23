@@ -11,8 +11,10 @@ export const REGIONS = [
   ['IN', 'India', 'en-IN', 'INR', 'metric', 'dmy-med'], ['DE', 'Germany', 'de-DE', 'EUR', 'metric', 'dmy-med'], ['FR', 'France', 'fr-FR', 'EUR', 'metric', 'dmy-med'],
   ['SG', 'Singapore', 'en-SG', 'SGD', 'metric', 'dmy-med'],
 ];
+// every currency Budget had (engines/budget/core.js CURRENCIES): nothing lost when the choice moved here
 export const CURRENCIES = [['USD', 'US dollar ($)'], ['EUR', 'Euro (€)'], ['GBP', 'British pound (£)'], ['CAD', 'Canadian dollar ($)'], ['AUD', 'Australian dollar ($)'], ['NZD', 'New Zealand dollar ($)'],
-  ['INR', 'Indian rupee (₹)'], ['JPY', 'Japanese yen (¥)'], ['CHF', 'Swiss franc (CHF)'], ['SEK', 'Swedish krona (kr)'], ['MXN', 'Mexican peso ($)'], ['SGD', 'Singapore dollar ($)'], ['AED', 'UAE dirham (AED)']];
+  ['INR', 'Indian rupee (₹)'], ['JPY', 'Japanese yen (¥)'], ['CHF', 'Swiss franc (CHF)'], ['SEK', 'Swedish krona (kr)'], ['NOK', 'Norwegian krone (kr)'], ['DKK', 'Danish krone (kr)'], ['MXN', 'Mexican peso ($)'],
+  ['BRL', 'Brazilian real (R$)'], ['ZAR', 'South African rand (R)'], ['SGD', 'Singapore dollar ($)'], ['AED', 'UAE dirham (AED)']];
 export const DATE_FORMATS = [['med', 'Wed, Dec 23, 2026'], ['dmy-med', 'Wed, 23 Dec 2026'], ['mdy', '12/23/2026'], ['dmy', '23/12/2026'], ['iso', '2026-12-23']];
 export const NUMBER_FORMATS = [['1,234.56', '1,234.56'], ['1.234,56', '1.234,56'], ['1 234,56', '1 234,56']];
 export const WEEK_STARTS = [['sun', 'Sunday'], ['mon', 'Monday'], ['sat', 'Saturday']];

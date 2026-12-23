@@ -13,6 +13,8 @@ import { LIVE_KEY, REST_KEY } from './session-core.js';
 
 export const workoutId = (date, mode, day) => `${date}:${mode}:${day}`;
 const clean = (m) => Object.fromEntries(Object.entries(m || {}).filter(([, v]) => v != null));
+// the units of each exercise; one not set yet reads as the person's default for new exercises (Training settings, doc units.def), else kg
+export const withDefault = (byId, def) => new Proxy(byId, { get: (t, k) => (typeof k === 'string' && !(k in t) && k !== 'then' ? (def === 'lb' ? 'lb' : 'kg') : t[k]) });
 const owner = (o) => (o && o.owner ? { owner: o.owner, source: 'server' } : {});
 
 // deps: {store, today: () => 'YYYY-MM-DD', historyDays?: 400, unitFor?: (exerciseId) => 'kg'|'lb', kv?, buildPlan?, nextSession?}
@@ -45,7 +47,7 @@ export function createRead({ store, today, historyDays = 400, unitFor = () => 'k
   const cardio = { list: (o = {}) => store.query('cardio', [['date', '>=', addDays(today(), -(o.days || historyDays))]], owner(o)) };
   const removals = { load: async (o) => normalizeRemovals(await doc('removals', o), today()) };
   const warmups = { done: async (date, o) => warmupDone(clean(((await doc('warmups', o)) || {}).byDate), date) };
-  const units = { all: async (o) => clean(((await doc('units', o)) || {}).byId) };
+  const units = { all: async (o) => { const r = (await doc('units', o)) || {}; return withDefault(clean(r.byId), r.def); } };
   const order = { apply: async (mode, dayKey, list, o) => applyOrder(clean(((await doc('order', o)) || {}).byKey), orderKey(mode, dayKey), list) };
   const period = { workoutSet: workoutSetFor, cardioNote: periodCardioNote, enabled: hasPeriodMode };
   // the device records (a live session, the running rests): read only. A finished timer is left in the device store here; the full app drops it.

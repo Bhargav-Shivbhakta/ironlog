@@ -126,6 +126,8 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
   // ---------- actions ----------
   const S = () => m.state;
   const act = {
+    // the "…" first row and the laptop menu: Training settings, the one page (Settings v2)
+    settings: () => { try { closeSheet(); } catch { /* none open */ } location.hash = '#settings?p=' + encodeURIComponent('app:training'); },
     sheet: async (a) => { const p = a.split('|'); await show(p[0], p[0] === 'setopt' ? [+p[1], +p[2]] : p[1]); },
     close: () => closeSheet(), logset: () => m.act.logNext().then(done), save: () => m.act.save().then(done), 'save.force': () => { closeSheet(); return m.act.save(true).then(done); },
     plan: () => { closeSheet(); return m.act.backToPlan().then(done); }, restday: () => { closeSheet(); return m.act.swap('__rest').then(done); },

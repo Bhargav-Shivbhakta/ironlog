@@ -8,7 +8,7 @@ import { APP_ORDER, NAMES } from './whole.js';
 
 const LEVEL = { view: 'View only', edit: 'Full edit' };
 // which region rows have an app reading them (a row shows only when it works, fix 4). Stages 2 and 3 add their apps' readers here.
-export const LIVE = new Set(['unit.temp', 'unit.wind']);
+export const LIVE = new Set(['unit.temp', 'unit.wind', 'currency']);          // currency: Budget reads the one household record (Grocery's own symbol joins in stage 3)
 
 export async function loadState(ctx, need = []) {
   const [P, L, TT] = await Promise.all([import('../today/settings-prefs.js'), import('../today/settings-look.js'), import('../../core/ui/time-text.js')]);
@@ -27,6 +27,7 @@ export async function loadState(ctx, need = []) {
   s.appCount = APP_ORDER.filter((a) => a !== 'today' && s.owned(a)).length;
   s.zones = [...(R.ZONES.some((z) => z[0] === s.deviceZone) ? [] : [[s.deviceZone, s.deviceZone.replace(/_/g, ' ') + ' (this device)']]), ...R.ZONES];
   s.preview = R.previewText(new Date(), s.region, TT.timeText);
+  s.money = (v) => R.moneyText(v, { digits: 0 }, s.region);
   s.aiOn = await (hub && hub.ai ? hub.ai.load().catch(() => false) : false);
   // sharing: one household level, and app by app (settings-sharing.js keeps it in my share records)
   s.level = 'view'; s.apps = {};

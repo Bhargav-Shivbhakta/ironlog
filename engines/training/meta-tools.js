@@ -4,6 +4,7 @@
 import * as P from './planmeta.js';
 import * as D from './dashboard.js';
 
+import { withDefault } from './read.js';
 const clean = (m) => Object.fromEntries(Object.entries(m || {}).filter(([, v]) => v != null));
 export function createMeta({ store, bus, today, unit = 'kg' }) {
   const doc = (id, o) => store.get({ kind: 'trainingPlan', id, owner: o && o.owner }, o && o.owner ? { owner: o.owner, source: 'server' } : undefined);
@@ -43,9 +44,12 @@ export function createMeta({ store, bus, today, unit = 'kg' }) {
     },
   };
   const units = {
-    all: async (o) => { const r = await doc('units', o); return clean(r && r.byId); },
+    all: async (o) => { const r = (await doc('units', o)) || {}; return withDefault(clean(r.byId), r.def); },
     unitFor: async (exId, o) => P.unitOf(await units.all(o), exId, unit),
     set: async (exId, u) => put('units', { byId: { [exId]: u } }),
+    // the unit a new exercise starts in (Training settings › Workouts): kg or lb; every exercise can still change its own
+    default: async (o) => (((await doc('units', o)) || {}).def === 'lb' ? 'lb' : 'kg'),
+    setDefault: async (u) => put('units', { def: u === 'lb' ? 'lb' : 'kg' }),
   };
   const order = {
     all: async (o) => { const r = await doc('order', o); return clean(r && r.byKey); },
