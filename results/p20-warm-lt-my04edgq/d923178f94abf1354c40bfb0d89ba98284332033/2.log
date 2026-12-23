@@ -1,0 +1,7 @@
+$ npm ci --prefix tools/release >/dev/null; export NODE_PATH=$(npm root -g); node tools/release/build.js --out /tmp/dn --no-budget --no-minify >/dev/null 2>&1; for v in phone laptop phone laptop; do echo "=== $v"; node tools/perf/_b_lt.js /tmp/dn $v; done
+=== phone
+=== laptop
+=== phone
+=== laptop
+
+
