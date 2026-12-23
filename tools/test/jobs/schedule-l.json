@@ -1,6 +1,6 @@
 [
   {
-    "name": "L: 1 See today with now, done and missed",
+    "name": "L: 1 See today: now, what is next, and that blocks were missed",
     "taps": 0,
     "daily": true,
     "steps": [
@@ -8,7 +8,7 @@
         "expect": "Deep work"
       },
       {
-        "expect": "Time passed"
+        "expect": ".scard--missed"
       }
     ]
   },
@@ -31,7 +31,7 @@
     "daily": true,
     "steps": [
       {
-        "click": ".widget[data-type=\"schedule\"] .wl:not(.done):not(.ev) .tick"
+        "click": ".widget[data-type=\"schedule\"] .wl:not([hidden]):not(.done):not(.ev) .tick"
       },
       {
         "expect": "done"
@@ -47,7 +47,7 @@
     "daily": true,
     "steps": [
       {
-        "click": ".widget[data-type=\"schedule\"] .wl:not(.done):not(.ev) .tick",
+        "click": ".widget[data-type=\"schedule\"] .wl:not([hidden]):not(.done):not(.ev) .tick",
         "setup": true
       },
       {
@@ -105,7 +105,7 @@
         "click": ".widget[data-type=\"schedule\"] [data-act=\"s.v|1\"]"
       },
       {
-        "expect": "blocks \u00b7"
+        "expect": "blocks ·"
       }
     ]
   },
@@ -134,7 +134,7 @@
         "click": ".widget[data-type=\"schedule\"] .wtile:not(.wtile--all) >> nth=2"
       },
       {
-        "expect": "blocks \u00b7"
+        "expect": "blocks ·"
       }
     ]
   },
@@ -506,7 +506,7 @@
     "daily": true,
     "steps": [
       {
-        "click": ".widget[data-type=\"schedule\"] [data-act^=\"s.b.open\"]:has-text(\"Study session\")"
+        "click": ".widget[data-type=\"schedule\"] [data-act^=\"s.b.open\"]:has-text(\"Deep work\")"
       },
       {
         "click": ".sheet [data-act^=\"s.b.focus\"]"
@@ -522,7 +522,7 @@
     "daily": false,
     "steps": [
       {
-        "click": ".widget[data-type=\"schedule\"] [data-act^=\"s.b.open\"]:has-text(\"Study session\")"
+        "click": ".widget[data-type=\"schedule\"] [data-act^=\"s.b.open\"]:has-text(\"Deep work\")"
       },
       {
         "click": ".sheet [data-act^=\"s.b.focus\"]"

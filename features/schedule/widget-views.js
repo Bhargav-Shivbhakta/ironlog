@@ -81,7 +81,7 @@ export function dayList(m, d, n, o) {
   let its = m.items(d).filter((x) => x.cat !== 'sleep' || x.type !== 'block');
   if (!its.length) return `<p class="empty-s">${(m.b.settings.hidden || []).length ? 'Nothing to show: some categories are hidden.' : 'Nothing planned.'}</p>`;
   let look = false;
-  if (n) { const f = its.findIndex((x) => x.end > m.b.now), back = o && o.noLook ? 0 : 1; let i = d === 0 ? Math.max(0, f - back) : 0; if (f < 0 && d === 0) i = Math.max(0, its.length - n); look = d === 0 && f > 0 && !!back; its = its.slice(i, i + n); }
+  if (n) { const f = its.findIndex((x) => x.end > m.b.now); let i = d === 0 ? Math.max(0, f - 1) : 0; if (i < 0) i = Math.max(0, its.length - n); look = d === 0 && f > 0; its = its.slice(i, i + n); }
   // what must stay on the card however little room there is: the block that is on now and the next two
   let next = 0; const keep = d === 0 && n ? new Set(its.filter((x) => x.state === 'now' || (x.start > m.b.now && !x.done && next++ < 2))) : new Set();
   return its.map((x, k) => row(m, x, { link: o && o.link, fit: (n && k >= 1) || (look && k === 0) || (o && o.fitAll), lead: look && k === 0, keep: keep.has(x) })).join('');
@@ -90,9 +90,7 @@ export function wL(m) {
   const v = m.ui.view, body = `<div class="vrow">${viewSeg(m)}</div>${dayHead(m)}${focusPill(m)}`;
   if (v === 'week') return body + weekTiles(m);
   const k = m.counts(v), sub2 = v === 0 ? sumLine(m) : `<p class="wsub lsub">${m.b.days[v].progress.total} blocks · ${k.tasks} tasks · ${k.chores} chores</p>`;
-  // with missed blocks waiting, the card stands for them: the list starts at what is on now or next
-  const cards = cardsHTML(m, 'L'), missed = v === 0 && cards.includes('scard--missed');
-  return cards + body + (v === 0 ? meterLine(m, 0) : '') + dayList(m, v, 8, { link: 1, noLook: missed }) + sub2;
+  return cardsHTML(m, 'L') + body + (v === 0 ? meterLine(m, 0) : '') + dayList(m, v, 8, { link: 1 }) + sub2;
 }
 export function wW(m) {
   const cats = m.b.days[0].cats.filter((c) => !['sleep', 'free', 'other'].includes(c.key)).slice(0, 8), hid = m.hidden();

@@ -28,7 +28,7 @@ export function createTodoAdapter(h) {
     async forBlock(date, blockId) { return (await T()).tasks().filter((t) => (t.blockRefs || []).some((b) => b.blockId === blockId) && (!t.due || t.due <= date)).map((t) => ({ id: t.id, title: t.title, done: !!t.done })); },
     async list() { return (await T()).tasks().filter((t) => !t.deleted); },
     async fit() { return (await T()).fitProposal(); },
-    async unplaced() { return (await T()).tasks().filter((t) => !t.done && !(t.blockRefs || []).length && t.est).map((t) => ({ id: t.id, title: t.title, minutes: t.est })); },
+    async unplaced() { return (await T()).tasks().filter((t) => !t.done && !(t.blockRefs || []).length && !t.dueTime && t.est).map((t) => ({ id: t.id, title: t.title, minutes: t.est })); },
     async openToday() { const t = await T(); return t.todayOpen().map((x) => ({ id: x.id, title: x.title, from: x.from || null })); },
   };
 }

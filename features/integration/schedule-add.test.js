@@ -36,3 +36,16 @@ test('schedule: a focus session started from Schedule runs in Clock, pauses and 
   await c.endFocus(); assert.equal(c.focus().phase, 'idle');
   h.stop();
 });
+
+test('schedule: "Fit it in" gives the task that time, takes it off the list of unplaced ones, and Undo puts it back', async () => {
+  const h = await makeHousehold({ hhmm: '08:00' }), apps = shimsFor(h).schedule().apps, date = h.today();
+  const id = await apps.tasks.add({ title: 'Parity free', date, blockId: '', minutes: 10 });
+  const listed = async () => (await apps.tasks.unplaced()).some((t) => t.id === id);
+  assert.ok(await listed());
+  const token = await apps.tasks.fit(id, { date, start: 9 * 60 + 5, end: 9 * 60 + 15 });
+  assert.ok((await apps.tasks.timed(date)).some((t) => t.id === id && t.start === '09:05'));
+  assert.ok(!(await listed()));
+  await apps.tasks.unfit(token);
+  assert.ok(await listed());
+  h.stop();
+});

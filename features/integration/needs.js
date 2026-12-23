@@ -18,6 +18,9 @@ export function shimsFor(h) {
     // Schedule: the apps whose items sit under a block, and the training pattern
     schedule: () => ({ clock: clockPort(h), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, calendar: () => h.engine('calendar'), ...(h.notify ? { notify: scheduleNotify(h) } : {}), apps: {
       tasks: { forBlock: call('todo', 'forBlock'), tick: call('todo', 'tick'), timed: call('todo', 'timed'), unplaced: call('todo', 'unplaced'), get: call('todo', 'get'), edit: call('todo', 'edit'), remove: call('todo', 'remove'),
+        // "Fit it in": the task gets that day and time, so it is drawn in the slot; the token takes it back
+        fit: async (id, { date, start }) => { const r = await (await A('todo')).edit(id, { due: date, dueTime: String(Math.floor(start / 60)).padStart(2, '0') + ':' + String(start % 60).padStart(2, '0') }); if (!r.ok) throw new Error('Task not placed'); return r; },
+        unfit: async (token) => { if (token && token.undo) await token.undo(); },
         add: async ({ title, date, blockId, minutes }) => { const b = blockId && (await (await A('schedule')).blocks(date)).find((x) => x.id === blockId); return (await (await A('todo')).add({ title, due: date, est: minutes || 0, blockRefs: blockId ? [{ label: b ? b.label : '', blockId }] : [] })).id; } },
       chores: { forBlock: call('chores', 'forBlock'), tick: call('chores', 'tick'), add: async (v) => (await (await A('chores')).add(v)).id, remove: call('chores', 'remove') },
       diet: { forBlock: call('diet', 'forBlock'), tick: call('diet', 'tick') },

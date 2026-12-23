@@ -13,16 +13,16 @@ const OPENER = /^s\.(b\.open|lpsel|lpday|lpopen|tk\.open|v|add\.open|add\.kind|d
 const MORE = 's.menu|more', DAY = 's.day.open', TK = 's.tk.open';
 const FLOWS = {
   phone: [
-    ['s.srch.open', 'fill:input[data-in="srch"]=Parity', 's.srch.go'],
-    [DAY, 's.lk.tick'], [DAY, TK, 's.tk.app'], [DAY, TK, 'fill:#tk-n=Parity task 2', 's.tk.save'], [DAY, TK, 's.tk.move'], [DAY, TK, 's.tk.del'],
+    ['s.srch.open', 'type:input[data-in="srch"]=Parity', 's.srch.go'],
+    [DAY, 's.lk.tick'], [DAY, TK, 's.tk.app'], [DAY, TK, 'type:#tk-n=Parity task 2', 's.tk.save'], [DAY, TK, 's.tk.move'], [DAY, TK, 's.tk.del'],
     [DAY, 's.t.focus', 'esc', 's.f.pause', 's.f.end'],
-    ['s.b.open~Parity event', 'fill:#ev-n=Parity event 2', 's.ev.save'], ['s.b.open~Parity event', 's.ev.del'],
-    ['s.b.open~Parity event', 'fill:#ev-s=@soon', 's.ev.save', 'esc', 's.bn.done'],
-    ['s.add.open', 's.add.kind|task', 'fill:#add-title=Parity free', 's.add.block|', 's.add.est|10', 's.add.go', MORE, 's.ft.open', 's.ft.fit'],
-    [MORE, 's.rt.open', 's.rt.edit', 'fill:#rt-n=Parity block', 's.rt.cancel', 's.rt.keep', 's.rt.cancel', 's.rt.discard'],
+    ['s.b.open~Parity event', 'type:#ev-n=Parity event 2', 's.ev.save'], ['s.b.open~Parity event', 's.ev.del'],
+    ['s.b.open~Parity event', 'type:#ev-s=@soon', 's.ev.save', 'esc', 's.bn.done'],
+    ['s.add.open', 's.add.kind|task', 'type:#add-title=Parity free', 's.add.block|', 's.add.est|10', 's.add.go', MORE, 's.ft.open', 's.ft.fit'],
+    [MORE, 's.rt.open', 's.rt.edit', 'type:#rt-n=Parity block', 's.rt.cancel', 's.rt.keep', 's.rt.cancel', 's.rt.discard'],
     [MORE, 's.rt.open', 's.rt.copyday', 's.rt.cp', 's.rt.cpgo'],
     [MORE, 's.cat.open', 's.ce.open', 's.ce.edit'],
-    [MORE, 's.rt.open', 's.rt.edit', 'fill:#rt-n=Parity block', 's.rt.save'], [MORE, 's.rt.open', 's.rt.edit', 's.rt.del'], [MORE, 's.rt.open', 's.rt.edit', 's.rt.cats'],
+    [MORE, 's.rt.open', 's.rt.edit', 'type:#rt-n=Parity block', 's.rt.save'], [MORE, 's.rt.open', 's.rt.edit', 's.rt.del'], [MORE, 's.rt.open', 's.rt.edit', 's.rt.cats'],
   ],
   laptop: [
     ['s.lpsel~Parity event', 's.lpclose'], ['s.lpsel', 's.b.focus', 's.f.pause', 's.f.end'], ['s.lpsel', 's.lk.tick'], ['s.lpsel~Tidy up', 's.lk.tick'], [TK], ['s.lpmore', 's.rem.open', 's.rem.phone'],
@@ -88,10 +88,10 @@ async function run(width) {
       for (const step of flow) {
         at = step;
         if (step === 'esc') { await p.keyboard.press('Escape'); await p.waitForTimeout(700); continue; }
-        if (step.startsWith('fill:')) { const k = step.lastIndexOf('='), v = step.slice(k + 1); await p.locator(step.slice(5, k)).filter({ visible: true }).first().fill(v === '@soon' ? await soon() : v, { timeout: 3000 }); await p.waitForTimeout(600); continue; }
+        if (step.startsWith('type:')) { const k = step.lastIndexOf('='), v = step.slice(k + 1); await p.locator(step.slice(5, k)).filter({ visible: true }).first().fill(v === '@soon' ? await soon() : v, { timeout: 3000 }); await p.waitForTimeout(600); continue; }
         const [name, text] = step.split('~'), before = await sig(p);
         if (text) { const t = p.locator(`[data-act^="${name}|"]`).filter({ visible: true, hasText: text }).first(); await t.click({ timeout: 4000 }); await p.waitForTimeout(900); }
-        else if (!(await act(name))) { if (result[name] !== 'ok') result[name] = 'not on screen after ' + flow.join(' > '); break; }
+        else if (!(await act(name))) { if (result[name] !== 'ok') result[name] = 'not on screen after ' + flow.join(' > '); console.log('  info: flow broke at ' + name + ' (' + flow.join(' > ') + ')'); break; }
         const n = name.split('|')[0]; if ((await sig(p)) !== before) result[n] = 'ok'; else if (result[n] !== 'ok') result[n] = 'no visible change';
       }
     } catch (e) { console.log('  info: flow stopped at ' + at + ' (' + flow.join(' > ') + '): ' + e.message.split('\n')[0].slice(0, 120)); }

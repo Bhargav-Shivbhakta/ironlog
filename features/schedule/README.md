@@ -214,4 +214,4 @@ One row per id in `docs/features/schedule.md`. An action name means the code has
 | SCH-162 | Calendar reads Schedule events and writes native meeting events | Calendar reads Schedule events | same |
 
 ## Missed blocks on the card (2026-12-22)
-The card is one line (count and Review) and the block on now plus the next two always show; the look-back row is left out while it is up. Check: `node features/schedule/missed-check.js`.
+The card is one line (count and Review) and the block on now plus the next two always show; the missed row above them shows only where there is room. Check: `node features/schedule/missed-check.js`.
