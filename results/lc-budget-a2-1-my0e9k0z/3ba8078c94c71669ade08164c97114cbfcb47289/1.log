@@ -1,0 +1,6 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-app-keys.json --page "features/budget/preview.html?widgets=budget:L&keys=1&svc=advisor,assistant,aiRecap" --widths 390
+FAIL precision 390 | weekly 2 taps | Bank: connect, agree, pick accounts, sync | locator.click: Timeout 3000ms exceeded.
+PASS precision 390 | weekly 3 taps | Recap in words
+budget-app-keys.json: 2 job runs, 1 passed, 1 failed; 2 jobs (0 daily, max -Infinity taps; 2 weekly, max 3 taps)
+
+
