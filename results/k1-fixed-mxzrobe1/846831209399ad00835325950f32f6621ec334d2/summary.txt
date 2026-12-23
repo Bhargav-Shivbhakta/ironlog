@@ -1,0 +1,6 @@
+request: k1-fixed-mxzrobe1 by builder
+FAIL 123s #1 firestore + storage rules (emulator)
+    not ok 195 - pledge answer at view: the named partner writes reply and claimReply on that pledge only; nothing else, no other pledge
+    error: 'Expected request to fail, but it succeeded.'
+FAIL 121s #2 node tools/check/rules-check.js --only=K-1 --emulator
+    FAIL  K-1   Firestore rules tests (emulator): 264 pass, 1 fail (120s)
