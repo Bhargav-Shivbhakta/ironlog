@@ -1,0 +1,23 @@
+$ node tools/test/launch/a10-speed.js schedule
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| schedule | 623 | 234 | 91 | 49 | 1.26 | 0.28 | 0.75 | - | - | 1.29 | 1 / 67 | 1 / 62 | 0 | 0 | BYTES LONGTASK |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| schedule | 781 | 300 | 91 | 69 | 1.22 | 0.22 | 0.50 | - | - | 1.31 | 1 / 63 | 1 / 72 | 0 | 0 | BYTES LONGTASK |
+FAIL schedule phone: ready cold 1.26 s, warm 0.28 s; long tasks cold 1 (worst 67 ms), warm 1 (worst 62 ms); 91 KB gz by ready | long task on a cold open 67 ms (1); long task on a warm open 62 ms (1)
+FAIL schedule laptop: ready cold 1.22 s, warm 0.22 s; long tasks cold 1 (worst 63 ms), warm 1 (worst 72 ms); 91 KB gz by ready | long task on a cold open 63 ms (1); long task on a warm open 72 ms (1)
+2 FAILED
+schedule phone cold ready 1.26 warm 0.28
+schedule laptop cold ready 1.22 warm 0.22
+
+
