@@ -1,0 +1,10 @@
+request: settings-v2-s3d-my0q8bas by builder
+PASS 116s #1 all node tests
+PASS 3s #2 functions tests
+PASS 63s #3 node tools/test/ui-check.js 'app/todo/index.html#settings?p=app:todo' --widths 390,1440 --larger --no-toast
+PASS 64s #4 node tools/test/ui-check.js 'app/schedule/index.html#settings?p=app:schedule' --widths 390,1440 --larger --no-toast
+PASS 8s #5 node tools/test/ui-check.js 'app/calendar/index.html#settings?p=app:calendar' --widths 390,1440 --larger --no-toast
+PASS 63s #6 node tools/test/ui-check.js 'app/clock/index.html#settings?p=app:clock' --widths 390,1440 --larger --no-toast
+PASS 64s #7 node tools/test/ui-check.js 'app/index.html#settings?p=app:notes' --widths 390,1440 --larger --no-toast
+PASS 176s #8 node features/notes/test/parity.js 390
+PASS 177s #9 node features/notes/test/parity.js 1440

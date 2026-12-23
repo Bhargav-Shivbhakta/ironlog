@@ -1,0 +1,22 @@
+$ node tools/test/ui-check.js 'app/todo/index.html#settings?p=app:todo' --widths 390,1440 --larger --no-toast
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) js:PASS
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) js:PASS
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(68) js:PASS
+  warn overlap: clipped Wrenna10:54PMWed Dec 23Set y 1812>1440
+precision 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(68) js:PASS
+  warn overlap: clipped Wrenna10:54PMWed Dec 23Set y 1812>1440
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) js:PASS
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) js:PASS
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(68) js:PASS
+  warn overlap: clipped Wrenna10:54PMWed Dec 23Set y 1812>1440
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(68) js:PASS
+  warn overlap: clipped Wrenna10:54PMWed Dec 23Set y 1812>1440
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) js:PASS
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) js:PASS
+daylight 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(68) js:PASS
+  warn overlap: clipped Wrenna10:54PMWed Dec 23Set y 1812>1440
+daylight 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(68) js:PASS
+  warn overlap: clipped Wrenna10:55PMWed Dec 23Set y 1812>1440
+RESULT: PASS (6 warnings)
+
+
