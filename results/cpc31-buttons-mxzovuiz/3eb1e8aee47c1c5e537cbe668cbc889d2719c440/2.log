@@ -1,0 +1,60 @@
+$ node tools/test/buttons.js app/pledge/index.html
+buttons.js: 476 control-state measurements (428 labels, 371 icons) over app/pledge/index.html · looks precision/almanac/daylight · light · default/hover/pressed/disabled/selected
+below target: 2 (2 distinct)
+  FAIL app/pledge/index.html 390 daylight light rest default · button.icon-btn "Pledge settings" · icon #575D69 on #365DA1 1.02
+  FAIL app/pledge/index.html 390 daylight light rest disabled · button.icon-btn "Pledge settings" · icon #575D69 on #365DA0 1.02
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 39
+behind an open sheet (measured in the rest scene instead): 54
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+app/pledge/index.html 390 precision light  rest 0s 0
+app/pledge/index.html 390 precision light  quick 10s 36
+app/pledge/index.html 390 precision light  banner 7s 36
+app/pledge/index.html 390 precision light  edit 7s 36
+app/pledge/index.html 390 precision light  wset 7s 36
+app/pledge/index.html 390 precision light  gallery 7s 36
+app/pledge/index.html 390 precision light  gallery2 7s 36
+app/pledge/index.html 390 precision light  paywall 3s 36
+app/pledge/index.html 390 almanac light  rest 7s 44
+app/pledge/index.html 390 almanac light  quick 10s 84
+app/pledge/index.html 390 almanac light  banner 7s 84
+app/pledge/index.html 390 almanac light  edit 7s 84
+app/pledge/index.html 390 almanac light  wset 7s 84
+app/pledge/index.html 390 almanac light  gallery 7s 84
+app/pledge/index.html 390 almanac light  gallery2 7s 84
+app/pledge/index.html 390 almanac light  paywall 4s 84
+app/pledge/index.html 390 daylight light  rest 7s 92
+app/pledge/index.html 390 daylight light  quick 11s 132
+app/pledge/index.html 390 daylight light  banner 7s 132
+app/pledge/index.html 390 daylight light  edit 7s 132
+app/pledge/index.html 390 daylight light  wset 7s 132
+app/pledge/index.html 390 daylight light  gallery 7s 132
+app/pledge/index.html 390 daylight light  gallery2 7s 132
+app/pledge/index.html 390 daylight light  paywall 4s 132
+app/pledge/index.html 1440 precision light  rest 7s 140
+app/pledge/index.html 1440 precision light  quick 14s 252
+app/pledge/index.html 1440 precision light  banner 7s 252
+app/pledge/index.html 1440 precision light  edit 7s 252
+app/pledge/index.html 1440 precision light  wset 7s 252
+app/pledge/index.html 1440 precision light  gallery 7s 252
+app/pledge/index.html 1440 precision light  gallery2 7s 252
+app/pledge/index.html 1440 precision light  paywall 7s 252
+app/pledge/index.html 1440 almanac light  rest 5s 252
+app/pledge/index.html 1440 almanac light  quick 14s 364
+app/pledge/index.html 1440 almanac light  banner 7s 364
+app/pledge/index.html 1440 almanac light  edit 7s 364
+app/pledge/index.html 1440 almanac light  wset 7s 364
+app/pledge/index.html 1440 almanac light  gallery 7s 364
+app/pledge/index.html 1440 almanac light  gallery2 7s 364
+app/pledge/index.html 1440 almanac light  paywall 7s 364
+app/pledge/index.html 1440 daylight light  rest 5s 364
+app/pledge/index.html 1440 daylight light  quick 16s 476
+app/pledge/index.html 1440 daylight light  banner 7s 476
+app/pledge/index.html 1440 daylight light  edit 7s 476
+app/pledge/index.html 1440 daylight light  wset 7s 476
+app/pledge/index.html 1440 daylight light  gallery 7s 476
+app/pledge/index.html 1440 daylight light  gallery2 7s 476
+app/pledge/index.html 1440 daylight light  paywall 7s 476
+
+

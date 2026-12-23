@@ -1,0 +1,6 @@
+request: cpc31-buttons-mxzovuiz by builder
+PASS 466s #1 node tools/test/buttons.js 'app/index.html?widgets=pledge:L'
+FAIL 351s #2 node tools/test/buttons.js app/pledge/index.html
+    FAIL app/pledge/index.html 390 daylight light rest default · button.icon-btn "Pledge settings" · icon #575D69 on #365DA1 1.02
+    FAIL app/pledge/index.html 390 daylight light rest disabled · button.icon-btn "Pledge settings" · icon #575D69 on #365DA0 1.02
+PASS 23s #3 node tools/test/buttons.js 'features/pledge/dev.html?widgets=pledge:L'
