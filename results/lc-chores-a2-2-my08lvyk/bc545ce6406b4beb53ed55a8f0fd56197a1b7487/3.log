@@ -1,0 +1,7 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/chores-setup.json --page "features/chores/dev.html?widgets=chores:L&empty=1" --widths 390
+PASS precision 390 | weekly 3 taps | Setup: first run, pick your rooms, tick the kitchen, add the chores
+PASS precision 390 | weekly 2 taps | Setup: the chores appear as soon as a room is ticked
+PASS precision 390 | weekly 2 taps | Setup: add a chore by hand (First run, Add a chore, name, Add chore)
+chores-setup.json: 3 job runs, 3 passed, 0 failed; 3 jobs (0 daily, max -Infinity taps; 3 weekly, max 3 taps)
+
+
