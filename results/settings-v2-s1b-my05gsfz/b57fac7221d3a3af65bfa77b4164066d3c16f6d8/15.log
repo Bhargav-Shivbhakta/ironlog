@@ -1,0 +1,11 @@
+$ node tools/test/ui-check.js 'app/index.html#settings?p=region' --widths 390,1440 --looks precision
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:FAIL(4) contrast:PASS(26) toast:n/a js:PASS
+  FAIL tabbar: °C (top)
+  FAIL tabbar: °F, recommended (top)
+  FAIL tabbar: km/h (top)
+  FAIL tabbar: mph, recommended (top)
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(71) toast:n/a js:PASS
+  warn overlap: clipped Wrenna1:25PMWed Dec 23Set yo 1812>1440
+RESULT: FAIL (1 failing checks, 1 warnings)
+
+

@@ -1,0 +1,16 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/today-settings.json --page app/index.html --widths 390,1440
+PASS precision 390 | daily  2 taps | add a task from Today, then Undo
+PASS precision 390 | weekly 2 taps | add a shared task
+PASS precision 390 | weekly 4 taps | dark appearance
+PASS precision 390 | weekly 3 taps | turn Switch person on
+PASS precision 390 | weekly 3 taps | switch to the other person
+PASS precision 390 | weekly 1 tap  | back to me
+PASS precision 1440 | daily  2 taps | add a task from Today, then Undo
+PASS precision 1440 | weekly 2 taps | add a shared task
+PASS precision 1440 | weekly 4 taps | dark appearance
+FAIL precision 1440 | weekly 2 taps | turn Switch person on | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | switch to the other person | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 0 taps | back to me | locator.click: Timeout 3000ms exceeded.
+today-settings.json: 12 job runs, 9 passed, 3 failed; 6 jobs (1 daily, max 2 taps; 5 weekly, max 3 taps)
+
+

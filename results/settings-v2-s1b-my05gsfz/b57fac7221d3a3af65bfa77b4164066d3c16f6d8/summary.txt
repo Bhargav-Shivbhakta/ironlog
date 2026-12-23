@@ -1,0 +1,118 @@
+request: settings-v2-s1b-my05gsfz by builder
+FAIL 133s #1 all node tests
+    not ok 2050 - search and sharing basics: the live page is indexable with Open Graph, the design pages are not; robots.txt and sitemap.xml agree
+    error: |-
+    not ok 2275 - deploy config: one block per built page with that page's own CSP plus frame-ancestors; a page without a CSP stops the deploy
+    error: |-
+    not ok 2349 - the copied site: index.html at the root, no tests or package.json, every page address resolves inside dist/
+    error: '404.html CSP'
+PASS 3s #2 functions tests
+PASS 7s #3 release build + budget
+FAIL 64s #4 node tools/test/ui-check.js 'app/index.html#settings' --widths 390,1440 --larger --no-toast
+    FAIL tabbar: Privacy and data (top)
+    FAIL tabbar: Privacy and data (top)
+    FAIL tabbar: Privacy and data (top)
+    FAIL tabbar: Privacy and data (top)
+    FAIL tabbar: Privacy and data (top)
+    FAIL tabbar: Privacy and data (top)
+FAIL 64s #5 node tools/test/ui-check.js 'app/index.html#settings?p=region' --widths 390,1440 --larger --no-toast
+    FAIL tabbar: °C (top)
+    FAIL tabbar: °F, recommended (top)
+    FAIL tabbar: km/h (top)
+    FAIL tabbar: mph, recommended (top)
+    FAIL tabbar: °C (top)
+    FAIL tabbar: °F, recommended (top)
+    FAIL tabbar: km/h (top)
+    FAIL tabbar: mph, recommended (top)
+    FAIL tabbar: Choose unit by unit (top)
+    FAIL tabbar: °C (top)
+    FAIL tabbar: °F, recommended (top)
+    FAIL tabbar: °C (top)
+    FAIL tabbar: °F, recommended (top)
+    FAIL tabbar: km/h (top)
+    FAIL tabbar: mph, recommended (top)
+    FAIL tabbar: °C (top)
+    FAIL tabbar: °F, recommended (top)
+    FAIL tabbar: km/h (top)
+    FAIL tabbar: mph, recommended (top)
+FAIL 64s #6 node tools/test/ui-check.js 'app/index.html#settings?p=app:diet' --widths 390,1440 --larger --no-toast
+    FAIL tabbar: Reset to recommended (top)
+    FAIL tabbar: Reset to recommended (top)
+    FAIL tabbar: Reset to recommended (top)
+    FAIL tabbar: Reset to recommended (top)
+    FAIL tabbar: Reset to recommended (top)
+    FAIL tabbar: Reset to recommended (top)
+FAIL 64s #7 node tools/test/ui-check.js 'app/index.html#settings?p=notifications' --widths 390,1440 --larger --no-toast
+    FAIL tabbar: ScheduleOn (top)
+    FAIL tabbar: ScheduleOn (top)
+    FAIL tabbar: ScheduleOn (top)
+    FAIL tabbar: WaterOn (top)
+    FAIL tabbar: SkinOn (top)
+    FAIL tabbar: ScheduleOn (top)
+    FAIL tabbar: ScheduleOn (top)
+FAIL 64s #8 node tools/test/ui-check.js 'app/index.html#settings?p=appearance' --widths 390,1440 --larger --no-toast
+    FAIL tabbar: People colours (top)
+    FAIL tabbar: WallpaperPlain (top)
+    FAIL tabbar: People colours (top)
+    FAIL tabbar: WallpaperPlain (top)
+    FAIL tabbar: People colours (top)
+    FAIL tabbar: WallpaperPlain (top)
+    FAIL tabbar: People colours (top)
+    FAIL tabbar: WallpaperPlain (top)
+    FAIL tabbar: People colours (top)
+    FAIL tabbar: WallpaperPlain (top)
+PASS 64s #9 node tools/test/ui-check.js 'app/index.html#settings?p=privacy' --widths 390,1440 --larger --no-toast
+FAIL 64s #10 node tools/test/ui-check.js 'app/index.html#settings?p=app:today' --widths 390,1440 --larger --no-toast
+    FAIL tabbar: Reset to recommended (top)
+    FAIL tabbar: Reset to recommended (top)
+    FAIL tabbar: Reset to recommended (top)
+    FAIL tabbar: Reset to recommended (top)
+    FAIL tabbar: Reset to recommended (top)
+FAIL 64s #11 node tools/test/ui-check.js 'app/index.html#settings?p=automations' --widths 390,1440 --larger --no-toast
+    FAIL tabbar: Schedule11 rules (top)
+    FAIL tabbar: Calendar1 rule (top)
+    FAIL tabbar: Schedule11 rules (top)
+    FAIL tabbar: Calendar1 rule (top)
+FAIL 66s #12 THEME=dark node tools/test/ui-check.js 'app/index.html#settings' --widths 390,1440 --larger --no-toast
+    FAIL tabbar: Privacy and data (top)
+    FAIL tabbar: Privacy and data (top)
+    FAIL tabbar: Privacy and data (top)
+    FAIL tabbar: Privacy and data (top)
+    FAIL tabbar: Privacy and data (top)
+    FAIL tabbar: Privacy and data (top)
+FAIL 65s #13 THEME=dark node tools/test/ui-check.js 'app/index.html#settings?p=region' --widths 390,1440 --larger --no-toast
+    FAIL tabbar: °C (top)
+    FAIL tabbar: °F, recommended (top)
+    FAIL tabbar: km/h (top)
+    FAIL tabbar: mph, recommended (top)
+    FAIL tabbar: °C (top)
+    FAIL tabbar: °F, recommended (top)
+    FAIL tabbar: km/h (top)
+    FAIL tabbar: mph, recommended (top)
+    FAIL tabbar: °C (top)
+    FAIL tabbar: °F, recommended (top)
+    FAIL tabbar: km/h (top)
+    FAIL tabbar: mph, recommended (top)
+    FAIL tabbar: °C (top)
+    FAIL tabbar: °F, recommended (top)
+    FAIL tabbar: km/h (top)
+    FAIL tabbar: mph, recommended (top)
+FAIL 65s #14 THEME=dark node tools/test/ui-check.js 'app/index.html#settings?p=app:diet' --widths 390,1440 --larger --no-toast
+    FAIL tabbar: Reset to recommended (top)
+    FAIL tabbar: Reset to recommended (top)
+    FAIL tabbar: Reset to recommended (top)
+    FAIL tabbar: Reset to recommended (top)
+    FAIL tabbar: Reset to recommended (top)
+    FAIL tabbar: Reset to recommended (top)
+FAIL 11s #15 node tools/test/ui-check.js 'app/index.html#settings?p=region' --widths 390,1440 --looks precision
+    FAIL tabbar: °C (top)
+    FAIL tabbar: °F, recommended (top)
+    FAIL tabbar: km/h (top)
+    FAIL tabbar: mph, recommended (top)
+FAIL 79s #16 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings.json --page app/index.html --widths 390,1440
+    FAIL precision 1440 | weekly 2 taps | turn Switch person on | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | switch to the other person | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | back to me | locator.click: Timeout 3000ms exceeded.
+PASS 37s #17 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-round.json --page app/index.html --widths 390,1440
+PASS 29s #18 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-v2.json --page app/index.html --widths 390,1440
+PASS 0s #19 node --test features/settings/settings.test.js core/region/region.test.js
