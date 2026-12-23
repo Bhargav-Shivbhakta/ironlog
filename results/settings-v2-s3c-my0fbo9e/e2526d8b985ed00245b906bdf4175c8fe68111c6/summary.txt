@@ -1,0 +1,15 @@
+request: settings-v2-s3c-my0fbo9e by builder
+PASS 132s #1 all node tests
+FAIL 3s #2 functions tests
+    not ok 185 - featureCount: the names are the app's route table, one per screen (core/router/routes.js)
+    error: |-
+PASS 120s #3 V=1 node tools/test/training-taps.js tools/test/jobs/water-l.json --page 'features/water/dev.html?widgets=water:L' --widths 390,1440
+FAIL 49s #4 V=1 node tools/test/training-taps.js tools/test/jobs/skin-app.json --page 'features/skin/dev.html?app=today' --widths 390,1440
+    FAIL precision 390 | daily  0 taps | App 8 Settings: Skin settings from the header gear, outside services one row away | locator.click: Timeout 3000ms exceeded.
+FAIL 68s #5 V=1 node tools/test/training-taps.js tools/test/jobs/pledge-app.json --page 'features/pledge/app.html' --widths 390,1440
+    FAIL precision 390 | weekly 0 taps | App: Pledge settings from the header gear | locator.click: Timeout 3000ms exceeded.
+FAIL 111s #6 V=1 node tools/test/training-taps.js tools/test/jobs/pledge-setup.json --page 'features/pledge/dev.html?widgets=pledge:L' --widths 390,1440
+    FAIL precision 390 | weekly 0 taps | Setup: automations (mode in Settings › Pledge › Automations) | locator.click: Timeout 3000ms exceeded.
+PASS 52s #7 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-laptop.json --page 'features/grocery/dev.html?widgets=grocery:L#grocery-list' --widths 390,1440
+FAIL 154s #8 V=1 node tools/test/training-taps.js tools/test/jobs/budget-app.json --page 'features/budget/preview.html?widgets=budget:L' --widths 390,1440
+    FAIL precision 390 | weekly 3 taps | Connections: only what works shows | locator.waitFor: Timeout 2500ms exceeded.
