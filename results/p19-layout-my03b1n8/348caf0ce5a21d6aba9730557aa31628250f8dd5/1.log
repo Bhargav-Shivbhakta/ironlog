@@ -1,0 +1,30 @@
+$ npm ci --prefix tools/release >/dev/null; export NODE_PATH=$(npm root -g); node tools/release/build.js --out /tmp/d --no-budget >/dev/null 2>&1; node tools/perf/_b_fl2.js /tmp/d 9
+asis first layout boxes 5/6 not forced
+contain first layout boxes 2/2 not forced
+cv first layout boxes 5/6 not forced
+plainfont first layout boxes 5/6 not forced
+nobody first layout boxes 11/11 not forced
+{
+  asis: [
+    195, 66, 56, 59, 53,
+     53, 56, 54, 55
+  ],
+  contain: [
+    57, 54, 51, 54, 55,
+    54, 61, 55, 58
+  ],
+  cv: [
+    58, 55, 59, 52, 56,
+    57, 53, 59, 57
+  ],
+  plainfont: [
+    87, 29, 29, 32, 26,
+    31, 31, 28, 28
+  ],
+  nobody: [
+    1, 1, 0, 1, 0,
+    1, 1, 0, 0
+  ]
+}
+
+
