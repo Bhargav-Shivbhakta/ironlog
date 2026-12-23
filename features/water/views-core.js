@@ -1,6 +1,7 @@
 // The widget bodies S, M, L, Wide, Tall, ported from design/widgets/water.html (APP.W and its helper functions) onto the engine's numbers.
 import { ic, esc, btn, ibtn, tileNum, tileMeter } from './html.js';
-import { fmt, litres, clock, toUnit } from '../../engines/water/units.js';
+import { fmt, litres, toUnit } from '../../engines/water/units.js';
+import { timeText } from '../../core/ui/time-text.js';
 
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const parts = (key) => { const [y, m, d] = key.split('-').map(Number); return { wd: new Date(Date.UTC(y, m - 1, d)).getUTCDay(), d, m: m - 1 }; };
@@ -18,7 +19,7 @@ export function paceText(v) {
     case 'onPace': return p.ahead ? fmt(w, r50(p.ml)) + ' ahead of pace' : 'On pace';
     case 'behind': return fmt(w, r50(p.ml)) + ' behind pace';
     case 'short': return fmt(w, r50(p.ml)) + ' short of goal';
-    case 'dayStart': return 'Day starts at ' + clock(v.startMin);
+    case 'dayStart': return 'Day starts at ' + timeText(v.startMin);
     default: return '';
   }
 }
@@ -33,7 +34,7 @@ export function bodyS(v, look) {
   if (look === 'daylight') return tileMeter(v.total / v.goal, big(v, v.total), 'of ' + big(v, v.goal)) + `<div class="wfoot">${b}</div>`;
   const oz = v.w.unit === 'oz';
   return (look === 'almanac' ? tileNum(look, bigN(v, v.total), (oz ? 'oz' : 'litres') + ' of ' + bigN(v, v.goal)) + segs
-    : tileNum(look, bigN(v, v.total), 'of ' + big(v, v.goal)) + segs + `<p class="wsub">${nx ? 'Next at ' + clock(nx.time) : (v.total >= v.goal ? 'Goal reached' : 'No plan yet')}</p>`) + `<div class="wfoot">${b}</div>`;
+    : tileNum(look, bigN(v, v.total), 'of ' + big(v, v.goal)) + segs + `<p class="wsub">${nx ? 'Next at ' + timeText(nx.time) : (v.total >= v.goal ? 'Goal reached' : 'No plan yet')}</p>`) + `<div class="wfoot">${b}</div>`;
 }
 export const BODIES_CORE = { S: bodyS };
 export { parts, amt, on };

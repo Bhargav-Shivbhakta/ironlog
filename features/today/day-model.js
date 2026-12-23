@@ -1,5 +1,6 @@
 // Today's cards, pure: what goes in the morning pick, Needs you, the capacity warning, the health strip, the evening review and
 // the weekly recap (docs/product/today-ten.md D-04, D-05, D-07, D-08, D-09, D-14, D-18). Data comes from day-cards.js.
+import { timeText } from '../../core/ui/time-text.js';
 const day = (key) => Date.parse(key + 'T00:00:00Z') / 864e5;
 export const addDays = (key, n) => new Date((day(key) + n) * 864e5).toISOString().slice(0, 10);
 export const lateDays = (due, today) => (due ? Math.round(day(today) - day(due)) : 0);
@@ -17,7 +18,7 @@ export function candidates({ tasks = [], chores = [], bills = [], blocks = [], m
   }
   for (const b of bills) if (!b.paid && b.due <= today) out.push({ key: 'bill:' + b.id, kind: 'bill', id: b.id, title: 'Pay ' + b.name, why: b.due < today ? 'Bill overdue' : 'Bill due today', score: b.due < today ? 100 : 70 });
   for (const c of chores) if (!c.who || c.who === me) out.push({ key: 'chore:' + c.id, kind: 'chore', id: c.id, title: c.title, why: c.late ? `${c.late} ${c.late === 1 ? 'day' : 'days'} late` : 'Chore today', score: 50 + Math.min(c.late || 0, 9) });
-  for (const b of blocks) if (!b.done && b.link) out.push({ key: 'block:' + b.id, kind: 'block', id: b.id, title: b.title, why: 'On your plan at ' + b.startHM, score: 40 });
+  for (const b of blocks) if (!b.done && b.link) out.push({ key: 'block:' + b.id, kind: 'block', id: b.id, title: b.title, why: 'On your plan at ' + timeText(b.startHM), score: 40 });
   return out.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
 }
 export const morningPick = (list, dropped = [], n = 5) => list.filter((c) => !dropped.includes(c.key)).slice(0, n);

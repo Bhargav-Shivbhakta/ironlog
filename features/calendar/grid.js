@@ -1,7 +1,7 @@
 // The hour grid for Day and Week: blocks sit where their time is, side by side when they overlap, with a now-line.
 // New layout (not in the approved mockup): listed under "For the CEO" in README.md. The List view stays the full accessible view.
 import { ic, esc } from './html.js';
-import { hm, dn, shortDay, longDay, appOf, colorStyle } from './model.js';
+import { hmShow as hm, dn, shortDay, longDay, appOf, colorStyle } from './model.js';
 import { t } from '../../engines/calendar/strings.js';
 import { hexColor } from '../../engines/calendar/model.js';
 import * as G from '../../engines/calendar/grid.js';

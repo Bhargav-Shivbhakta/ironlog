@@ -3,14 +3,22 @@ import { t } from '../../engines/calendar/strings.js';
 const ovr = (b) => b.scrollHeight > b.clientHeight + 0.5, over = ovr;
 // Before the first layout of a redraw: the rows that fit() decides about start hidden, so a day with a hundred things is not laid out twice.
 export function collapse(body) { body.querySelectorAll('[data-fill] .ev:not(.ev-more), [data-fill-list] .ag-day .ev').forEach((r) => { r.hidden = true; }); body.querySelectorAll('[data-fillwk]').forEach((d) => d.querySelectorAll('.ev').forEach((r, i) => { r.hidden = i > 0; })); }
+// No double information (LAUNCH A16, lead 2026-12-23): Calendar M leaves out the Schedule blocks while a Schedule widget on the same screen
+// (the phone page, or the laptop board) shows them. The rows stay in the page, marked data-dup and hidden, and come back when Schedule goes.
+export function markRepeats(body) {
+  const w = body.closest('.widget'), screen = body.closest('.tpage') || body.closest('.board') || body.ownerDocument;
+  const sched = w && w.dataset.size === 'M' && [...screen.querySelectorAll('.widget[data-type="schedule"]')].some((x) => x !== w && x.getClientRects().length);
+  body.querySelectorAll('[data-fill] .ev[data-app="schedule"]').forEach((r) => { if (sched) { r.dataset.dup = '1'; r.hidden = true; } else delete r.dataset.dup; });
+}
 export function fit(root = document) {
   root.querySelectorAll('.widget[data-type="calendar"][data-size="S"] .widget-body').forEach((b) => { const th = b.querySelector('.s-then'); if (th) { th.hidden = false; if (over(b)) th.hidden = true; } });
   root.querySelectorAll('.widget[data-type="calendar"] .widget-body').forEach((b) => {
+    markRepeats(b);
     const lists = [...b.querySelectorAll('[data-fill]')];
     for (const dl of lists) dl.querySelectorAll('.ev').forEach((r) => { r.hidden = true; });
     for (const dl of lists) {
       const box = dl.closest('[data-fill-list]') || b;
-      const rows = [...dl.querySelectorAll('.ev:not(.ev-more)')], mr = dl.querySelector('.ev-more'), hd = dl.hasAttribute('data-head') ? dl.querySelector('.dl-h') : null; let shown = 0; if (hd) hd.hidden = false;
+      const rows = [...dl.querySelectorAll('.ev:not(.ev-more):not([data-dup])')], mr = dl.querySelector('.ev-more'), hd = dl.hasAttribute('data-head') ? dl.querySelector('.dl-h') : null; let shown = 0; if (hd) hd.hidden = false;
       const mx = +(dl.getAttribute('data-max') || 99);
       for (let i = 0; i < rows.length && i < mx; i++) { rows[i].hidden = false; if (ovr(box)) { rows[i].hidden = true; break; } shown++; }
       let rest = rows.length - shown, m = dl.hasAttribute('data-nomore') ? null : mr;
@@ -18,8 +26,8 @@ export function fit(root = document) {
       if (hd && !shown) { hd.hidden = true; if (m) m.hidden = true; }
     }
     const dm = b.querySelector('.dl-more');
-    if (dm) { const nh = [...b.querySelectorAll('.dl .ev:not(.ev-more)')].filter((r) => r.hidden).length, c = b.querySelector('.dayline .cnt'); dm.hidden = !nh; dm.textContent = t('{n} more', { n: nh }); dm.setAttribute('aria-label', t('{n} more on this day: open the list', { n: nh })); if (c) c.hidden = !!nh; }
-    const ml = b.querySelector('.mline'); if (ml) { ml.hidden = true; const hid = [...b.querySelectorAll('.dl .ev:not(.ev-more)')].filter((r) => r.hidden); if (hid.length) { const f = hid[0], tm = f.querySelector('.ev-tm').textContent; ml.textContent = t('Then') + ' ' + (tm === t('All day') ? '' : tm + ' ') + f.querySelector('.tt').textContent; ml.hidden = false; if (over(b)) ml.hidden = true; } }
+    if (dm) { const nh = [...b.querySelectorAll('.dl .ev:not(.ev-more):not([data-dup])')].filter((r) => r.hidden).length, c = b.querySelector('.dayline .cnt'); dm.hidden = !nh; dm.textContent = t('{n} more', { n: nh }); dm.setAttribute('aria-label', t('{n} more on this day: open the list', { n: nh })); if (c) c.hidden = !!nh; }
+    const ml = b.querySelector('.mline'); if (ml) { ml.hidden = true; const hid = [...b.querySelectorAll('.dl .ev:not(.ev-more):not([data-dup])')].filter((r) => r.hidden); if (hid.length) { const f = hid[0], tm = f.querySelector('.ev-tm').textContent; ml.textContent = t('Then') + ' ' + (tm === t('All day') ? '' : tm + ' ') + f.querySelector('.tt').textContent; ml.hidden = false; if (over(b)) ml.hidden = true; } }
     const lst = b.querySelector('[data-fill-list]');
     if (lst) { const groups = [...lst.querySelectorAll('.ag-day')]; let stop = false; for (const g of groups) { g.hidden = true; g.querySelectorAll('.ev').forEach((r) => { r.hidden = true; }); }
       for (const g of groups) { if (stop) continue; g.hidden = false; let n = 0; for (const r of g.querySelectorAll('.ev')) { r.hidden = false; if (ovr(lst)) { r.hidden = true; stop = true; break; } n++; } if (!n) { g.hidden = true; stop = true; } }

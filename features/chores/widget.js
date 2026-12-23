@@ -59,7 +59,7 @@ export function installChores({ model: m, registry, today, look = () => document
     filt: async (f) => { m.ui.filt = f; await refresh(); },
   };
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-act^="c."]'); if (!t) return;
+    const t = e.target.closest('[data-act^="c."]'); if (!t || t.closest('[data-own="shell"]')) return;
     const a = t.dataset.act.slice(2), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
     if (t.tagName === 'A') e.preventDefault(); e.stopPropagation();
     if (host) host.outside(t, k);

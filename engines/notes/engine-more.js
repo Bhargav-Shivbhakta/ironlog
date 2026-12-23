@@ -43,9 +43,11 @@ export function createMore(c, api) {
     setAttachmentText: (id, aid, text) => change(async () => { const h = mine(id); if (!h || h.locked) return false; await put(h, { attachments: (h.attachments || []).map((a) => (a.id === aid ? { ...a, text: String(text || '').slice(0, 4000) } : a)) }); return 'Text read'; }),
     // ---- shared from another app ----
     readShared: (p) => shared(p),
-    saveShared: (p, as, into) => { const s = shared(p), link = s.url ? '<div><a href="' + escH(s.url) + '">' + escH(s.url) + '</a></div>' : '';
+    saveShared: (p, as, into, pic) => { const s = shared(p), link = s.url ? '<div><a href="' + escH(s.url) + '">' + escH(s.url) + '</a></div>' : '';
       if (as === 'list') return api.newList({ title: s.title, items: (s.items.length ? s.items : s.text.split(/\r?\n/).filter((x) => x.trim())).map((t) => ({ t: t.trim() })), shopping: true });
       if (as === 'into') return api.addItems(into, (s.items.length ? s.items : [s.title]).join('\n'));
+      // a shared picture without file storage: a list whose first row carries the small copy, the words as rows under it
+      if (pic) return api.newList({ title: s.title, items: [{ t: 'Shared photo', pic }, ...s.text.split(/\r?\n/).filter((x) => x.trim()).map((t) => ({ t })), ...(s.url ? [{ t: s.url }] : [])] });
       return api.newList({ title: s.title, type: 'note', html: s.text.split(/\r?\n/).map((x) => '<div>' + (escH(x) || '<br>') + '</div>').join('') + link }); },
     // ---- trips (N-06): coming trips from the calendar that have no packing list yet ----
     comingTrips: async () => { const cal = ports().calendar; if (!cal || !cal.trips) return []; let ev = []; try { ev = await cal.trips(today(), addDays(today(), 30)); } catch { return []; } return tripsToPack(ev, liveHeads(), today(), { ahead: 30 }); },

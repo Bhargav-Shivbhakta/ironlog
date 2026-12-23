@@ -41,7 +41,7 @@ export const RECIPES = [
   R('s-smoothie', 'Protein smoothie', [['whey', 1, 'scoop'], ['banana', 1, 'piece'], ['milk', 250, 'ml']]),
 ];
 export const MEALS = (pid) => [
-  { id: 'm-bf', profileId: pid, slot: 'Breakfast', name: 'Breakfast', time: '8:00 AM', icon: 'b', recipeIds: ['r-oats', 'r-eggs'] },
+  { id: 'm-bf', profileId: pid, slot: 'Breakfast', name: 'Breakfast', time: '7:00 AM', icon: 'b', recipeIds: ['r-oats', 'r-eggs'] },
   { id: 'm-lu', profileId: pid, slot: 'Lunch', name: 'Lunch', time: '12:30 PM', icon: 'l', recipeIds: ['r-lunch'] },
   { id: 'm-sn', profileId: pid, slot: 'Snack', name: 'Snack', time: '4:00 PM', icon: 's', recipeIds: ['r-apple', 'r-yogurt'] },
   { id: 'm-di', profileId: pid, slot: 'Dinner', name: 'Dinner', time: '7:30 PM', icon: 'd', recipeIds: ['r-dinner'] },

@@ -62,9 +62,16 @@ export function makeActs3(ctx) {
     'nt.picdel': async (v) => { const [l, i] = P(v); await ctx.run(E.setPic(l, i, null), { noSheet: true }); await show('pic', { id: l, item: i }); },
     'nt.stock': (v) => ctx.run(E.stockNow(v)),
     // ---- shared from another app ----
-    'nt.shsave': async (v) => { const [as, into] = P(v), S = sh(), r = await ctx.run(E.saveShared(S.share, as, into), { noSheet: true }); if (!r) return; const id = into || r.ids.find((x) => E.headOf(x)); ctx.UI.cur = id; await show('note', { id }); },
-    // the share goes on to Grocery's own screen for shared things
-    'nt.shgrocery': () => { const s = sh().share || {}, q = new URLSearchParams({ shared: '1' }); for (const k of ['title', 'text', 'url']) if (s[k]) q.set(k, s[k]); location.assign('grocery/#grocery?' + q); },
+    'nt.shsave': async (v) => { const [as, into] = P(v), S = sh(), pic = as === 'note' ? S.share.image : null, store = pic ? E.services().storage : null, full = !!(store && store.on && store.ready);
+      // a picture with file storage off: a small copy travels inside a checklist row, so it is kept without any server (one step, one Undo)
+      let small = null; if (pic && !full) { small = await D.thumb(pic).catch(() => null); if (!small) return ctx.say('That picture could not be read.', null, { kind: 'error' }); }
+      const r = await ctx.run(E.saveShared(S.share, as, into, small), { noSheet: true }); if (!r) return; const id = into || r.ids.find((x) => E.headOf(x)); ctx.UI.cur = id; await show('note', { id });
+      if (full) { const a = await E.attach(id, { name: 'shared.' + (pic.type.split('/')[1] || 'jpg'), type: pic.type, size: pic.size, bytes: new Uint8Array(await pic.arrayBuffer()) }); if (!a.ok) ctx.say('The note is saved, but not the picture. ' + (a.message || ''), null, { kind: 'error' }); }
+      else if (small) ctx.say('Saved with a small copy of the picture', r.undo); },
+    // the share goes on to Grocery's own screen for shared things (a picture waits in the cache for it)
+    'nt.shgrocery': async () => { const s = sh().share || {}, q = new URLSearchParams({ shared: '1' }); for (const k of ['title', 'text', 'url']) if (s[k]) q.set(k, s[k]);
+      if (s.image) { if (s.title === 'Shared photo') q.delete('title'); if (await (await import('../share-image.js')).keepShared(s.image)) q.set('photo', '1'); }
+      location.assign('grocery/#grocery?' + q); },
     // ---- trips and recipes ----
     'nt.trips': async () => { ctx.closeMenu(); await show('from', { what: 'trip', trips: await E.comingTrips() }); },
     'nt.pack': async (v) => { const r = await ctx.run(E.packFor(v), { noSheet: true }); if (r) { const id = r.ids.find((x) => E.headOf(x)); ctx.UI.cur = id; await show('note', { id }); } },

@@ -107,8 +107,8 @@ function person(ctx) {
   const who = ctx.people, me = who.me(), p = who.partner();
   return formSheet('Switch person', async () => {
     const c = await readColours((await ctx.hub()).store, ctx.identity);
-    const row = (act, x, sub, on) => `<li><button type="button" class="row" data-act="${act}"${on ? ' aria-current="true"' : ''}><span class="avatar" aria-hidden="true" style="background:${avatarColour(x, x === me ? c.mine : c.theirs)};color:var(--color-neutral-0)">${esc(x.displayName[0] || '?')}</span><span class="row-text"><span class="row-title">${esc(x.displayName)}</span><span class="row-sub">${esc(sub)}</span></span>${on ? ic('check', 'icon--s') : ic('chevron-right', 'icon--s chev')}</button></li>`;
-    return list(row('sp.me', me || { displayName: 'Me' }, who.viewing ? 'Back to your own day' : 'Showing now', !who.viewing) + (p ? row('sp.them', p, who.viewing ? 'Showing now' : 'Their Today, as far as they share it', who.viewing) : '')) +
+    const row = (act, x, sub, on) => `<li><button type="button" class="row" data-act="${act}"${on ? ' aria-current="true"' : ''}><span class="avatar" aria-hidden="true" style="background:${avatarColour(x, x === me ? c.mine : c.theirs)};color:var(--color-neutral-0)">${esc(x.displayName[0] || '?')}</span><span class="row-text"><span class="row-title">${esc(x.displayName)}</span>${sub ? `<span class="row-sub">${esc(sub)}</span>` : ''}</span>${on ? ic('check', 'icon--s') : ic('chevron-right', 'icon--s chev')}</button></li>`;
+    return list(row('sp.me', me || { displayName: 'Me' }, who.viewing ? 'Back to your own day' : 'Showing now', !who.viewing) + (p ? row('sp.them', p, who.viewing ? 'Showing now' : '', who.viewing) : '')) +
       button('sp.account', 'Your account', 'btn--neutral', 'user');
   }, async (k, v, el, s) => {
     await s.close(true);

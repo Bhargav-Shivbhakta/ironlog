@@ -2,11 +2,12 @@
 import { ic, esc, btn, ibtn } from './html.js';
 import { big, paceText, more, parts, amt, on } from './views-core.js';
 import { clock } from '../../engines/water/units.js';
-export const nextText = (v, n) => (n.s === 'missed' ? 'Missed ' + clock(n.time) : n.s === 'due' ? 'Due now' : 'Next ' + clock(n.time)) + ' · ' + amt(v, n.ml) + (n.snoozed ? ' · moved' : '');
+import { timeText } from '../../core/ui/time-text.js';
+export const nextText = (v, n) => (n.s === 'missed' ? 'Missed ' + timeText(n.time) : n.s === 'due' ? 'Due now' : 'Next ' + timeText(n.time)) + ' · ' + amt(v, n.ml) + (n.snoozed ? ' · moved' : '');
 export function topRow(v) {
   const n = v.next;
   return `<div class="wl"><span class="t"><b class="wbig" style="font-size:var(--type-title-3-size);line-height:var(--type-title-3-line)">${big(v, v.total)}</b> <span class="wsub">of ${big(v, v.goal)}</span></span>` +
-    (n ? `<button type="button" class="btn btn--neutral btn--s" data-act="wt.plan|${esc(n.id)}" aria-label="Drank the ${clock(n.time)} drink, ${amt(v, n.ml)}">${clock(n.time)} · Drank it</button>` : `<span class="wsub">${v.plan.length ? 'Plan done' : 'No plan yet'}</span>`) + '</div>';
+    (n ? `<button type="button" class="btn btn--neutral btn--s" data-act="wt.plan|${esc(n.id)}" aria-label="Drank the ${timeText(n.time)} drink, ${amt(v, n.ml)}">${timeText(n.time)} · Drank it</button>` : `<span class="wsub">${v.plan.length ? 'Plan done' : 'No plan yet'}</span>`) + '</div>';
 }
 export function btnRow(v, add = 'wt.add', more = 'wt.custom') {
   const w = v.w, bs = [[w.ncup, w.cup], [w.nbottle, w.bottle], [w.nthird, w.third]].filter((b) => b[1] > 0);

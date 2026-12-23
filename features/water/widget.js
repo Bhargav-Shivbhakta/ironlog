@@ -20,10 +20,11 @@ import { pour, askNotify } from './effects.js';
 import { addDays } from '../../engines/time/civil.js';
 import { fmt, clock, hhmm, toUnit, fromUnit, RULES } from '../../engines/water/index.js';
 import { secondTap } from '../tap-once.js';
+import { timeText } from '../../core/ui/time-text.js';
 // the actions a double tap must not repeat
 const ONCE = /^(add|dadd|plan|ptick|duntick|ptnow|clog|llog|addplan|rm|lsip|skip|dskip|undo|dundo|accept)$/;
 
-const missedSheet = (v) => ({ t: `${v.plan.filter((p) => p.s === 'missed').length} planned drinks missed`, sub: `${big(v, v.total)} of ${big(v, v.goal)} so far`, b: `<div class="slist plist">${v.plan.filter((p) => p.s === 'missed').map((p) => `<div class="wl"><span class="t">${clock(p.time)} · ${fmt(v.w, p.ml)}<small>Missed</small></span>${SH.rowActs(v, p, false)}</div>`).join('') || '<p class="wsub">Nothing is missed</p>'}</div>` });
+const missedSheet = (v) => ({ t: `${v.plan.filter((p) => p.s === 'missed').length} planned drinks missed`, sub: `${big(v, v.total)} of ${big(v, v.goal)} so far`, b: `<div class="slist plist">${v.plan.filter((p) => p.s === 'missed').map((p) => `<div class="wl"><span class="t">${timeText(p.time)} · ${fmt(v.w, p.ml)}<small>Missed</small></span>${SH.rowActs(v, p, false)}</div>`).join('') || '<p class="wsub">Nothing is missed</p>'}</div>` });
 const SHEETS = { missed: missedSheet, custom: SH.custom, plan: SH.plan, days: SH.days, day: SH.day, pattern: SH.pattern, settings: SH.settings, insights: (v, D) => insightsSheet(D.ins || {}), friends: friendsSheet, year: yearSheet };
 const DETENT = { custom: 'large', plan: 'large', days: 'medium', day: 'large', pattern: 'medium', settings: 'large', insights: 'large', friends: 'large', year: 'medium', missed: 'medium' };
 // deps: {engine (engines/water), registry, look?, kv?, today, notify?: (title, body, {kind, at?, key?}) => void (the hub's h.notifier('water'): the one Notifications engine rings it; the widget never uses the browser's Notification itself), and notify.requestPermission: () => Promise<'granted'|'denied'|'none'>}
@@ -110,13 +111,13 @@ export function installWater({ store = null, friends = null, bus = null, engine,
 
   // ---------- actions (names are the mockup's, "w." -> "wt.") ----------
   const nm = (a) => a.split('|');
-  const drinkMsg = (p, r) => `${clock(p.time)} drink logged · ${fmt(engine.state(), r.s.ml)}`;
+  const drinkMsg = (p, r) => `${timeText(p.time)} drink logged · ${fmt(engine.state(), r.s.ml)}`;
   // tick, "Now", untick, skip of one planned drink, on today or on the past day on show (date)
   const drink = (id, o) => change(async () => { const p = engine.plan(o.date || today()).find((x) => x.id === id); if (!p) return false; const r = await engine.drinkPlanned(id, o); if (!r) return false; if (!o.date) pour(engine.state(), r.reached); return drinkMsg(p, r); });
-  const untick = (id, date) => change(async () => { const p = engine.plan(date || today()).find((x) => x.id === id), gone = await engine.untick(id, date || today()); return p && gone.length ? `${clock(p.time)} drink unticked` : false; });
-  const skip = (id, date) => change(async () => { const r = await engine.skip(id || undefined, date || today()); return r ? `${clock(r.time)} drink ${r.skipped ? 'skipped' : 'back in the plan'}` : false; });
+  const untick = (id, date) => change(async () => { const p = engine.plan(date || today()).find((x) => x.id === id), gone = await engine.untick(id, date || today()); return p && gone.length ? `${timeText(p.time)} drink unticked` : false; });
+  const skip = (id, date) => change(async () => { const r = await engine.skip(id || undefined, date || today()); return r ? `${timeText(r.time)} drink ${r.skipped ? 'skipped' : 'back in the plan'}` : false; });
   const tick = (id, date) => (engine.plan(date || today()).some((x) => x.id === id && x.s === 'done') ? untick(id, date) : drink(id, { date }));
-  const addDrink = (ml, label, o) => change(async () => { const r = await engine.add(ml, o); pour(engine.state(), r.reached); return `${label || fmt(engine.state(), ml)}${label ? ' logged · ' + fmt(engine.state(), ml) : ' logged'}${o.date ? ' on ' + dlabel(o.date) : ''}${r.matched ? ' · for ' + clock(r.matched.time) : ''}`; });
+  const addDrink = (ml, label, o) => change(async () => { const r = await engine.add(ml, o); pour(engine.state(), r.reached); return `${label || fmt(engine.state(), ml)}${label ? ' logged · ' + fmt(engine.state(), ml) : ' logged'}${o.date ? ' on ' + dlabel(o.date) : ''}${r.matched ? ' · for ' + timeText(r.matched.time) : ''}`; });
   const openCustom = async (date) => { await ensure(); D.date = date || (paged() && P.tab === 'detail' ? D.date : null); D.drink = 'water'; D.cu = D.ml; D.atSet = false; D.at = date ? '12:00' : clock(engine.ctx().now); await show('custom'); };
   const act = {
     add: (a) => { const [ml, label] = nm(a); return addDrink(+ml, label || 'Drink', {}); },
@@ -131,7 +132,7 @@ export function installWater({ store = null, friends = null, bus = null, engine,
     llog: () => { const ml = fromUnit(engine.state(), parseFloat(String(D.lm || toUnit(engine.state(), engine.state().cup)).replace(',', '.'))), at = parseTime(D.lt || '12:00'); if (Number.isNaN(at)) return warn('Type a time like 14:00'); if (!(ml > 0 && ml <= RULES.customMax)) return warn('Type an amount'); return addDrink(ml, '', { date: D.date, at }); },
     undo: () => change(async () => { const g = await engine.undoLast(); return g ? `Last drink removed · ${fmt(engine.state(), g.ml)}` : false; }),
     snooze: async (id) => { await ensure(); const n = engine.snoozeReminder(id); await refresh(); say(`Snoozed ${n} min`, () => engine.unsnooze(id)); },
-    later: () => change(async () => { const r = await engine.snooze(); return r ? `Next drink moved to ${clock(r.time)}` : false; }),
+    later: () => change(async () => { const r = await engine.snooze(); return r ? `Next drink moved to ${timeText(r.time)}` : false; }),
     bell: () => change(async () => { await engine.set({ rem: !engine.state().rem }); return engine.state().rem ? 'Reminders on' : 'Reminders off'; }),
     bellset: (_, t) => change(async () => { await engine.set({ rem: !!t.checked }); return engine.state().rem ? 'Reminders on' : 'Reminders off'; }),
     auto: () => change(async () => { const r = await engine.autoPlan(); if (!r) return 'No time left in your day'; return `Rest of the day planned: ${r.count} drink${r.count > 1 ? 's' : ''} of ${fmt(engine.state(), r.each)}`; }),
@@ -161,8 +162,8 @@ export function installWater({ store = null, friends = null, bus = null, engine,
     planopen: () => show('plan'), pml: (v) => { D.plan.ml = v; redrawSheet(); },
     addplan: () => { const t = parseTime(D.plan.t); if (Number.isNaN(t)) return warn('Type a time like 14:00');
       const n = parseFloat(String(D.plan.ml).replace(',', '.')), ml = fromUnit(engine.state(), n); if (!(ml > 0 && ml <= RULES.customMax)) return warn('Type an amount');
-      return change(async () => { await engine.addPlan(t, ml); D.plan = { t: '', ml: String(n) }; draftFor('plan'); return `Planned ${fmt(engine.state(), ml)} at ${clock(t)}`; }); },
-    rm: (id) => change(async () => { const p = engine.plan().find((x) => x.id === id); await engine.removePlan(id); return p ? `${clock(p.time)} removed from the plan` : false; }),
+      return change(async () => { await engine.addPlan(t, ml); D.plan = { t: '', ml: String(n) }; draftFor('plan'); return `Planned ${fmt(engine.state(), ml)} at ${timeText(t)}`; }); },
+    rm: (id) => change(async () => { const p = engine.plan().find((x) => x.id === id); await engine.removePlan(id); return p ? `${timeText(p.time)} removed from the plan` : false; }),
     days: () => show('days'), insights: () => show('insights'), pattern: () => show('pattern'),
     'ins.why': (id) => { const o = D.ins.open; o.has(id) ? o.delete(id) : o.add(id); redrawSheet(); },
     'ins.do': (a) => { const [id] = a.split('|'); if (id === 'water.add') return act.custom(); if (id === 'water.addReminder') return act.settings(); toast({ message: 'Opens in its app' }); placeToast(); },
@@ -237,7 +238,7 @@ export function installWater({ store = null, friends = null, bus = null, engine,
   const timer = setInterval(async () => {
     if (typeof document !== 'undefined' && document.hidden) return;
     try { if (loadedFor !== today()) await ensure(); else await autos(); const p = engine.state() && engine.due();
-      if (p && engine.state().notif && notify && !notified.has(p.id)) { notified.add(p.id); await notify('Time to drink water', fmt(engine.state(), p.ml) + ' planned for ' + clock(p.time), { kind: 'drink', key: 'water:' + today() + ':' + p.id }); }
+      if (p && engine.state().notif && notify && !notified.has(p.id)) { notified.add(p.id); await notify('Time to drink water', fmt(engine.state(), p.ml) + ' planned for ' + timeText(p.time), { kind: 'drink', key: 'water:' + today() + ':' + p.id }); }
       if ((paged() || document.querySelector('.widget[data-type="water"]')) && !(handle && handle.el.contains(document.activeElement))) await refresh(); } catch { /* next tick */ }
   }, 30000);
   return { refresh, show, open: show, mountApp, tab: (t) => (paged() ? toPage(t) : null), acts: Object.keys(act), engine, dispose() { clearInterval(timer); } };

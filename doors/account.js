@@ -68,8 +68,8 @@ export function accountBlock({ identity, sure = false }) {
   const p = (t) => `<p class="wsub set-note">${escapeHTML(t)}</p>`;
   const btn = (k, t, cls) => `<button type="button" class="btn ${cls}" data-act="${k}">${escapeHTML(t)}</button>`;
   return (verified ? '' : head('Email') + p('Your email is not confirmed yet. AI help, sharing and the free trial start once it is.') + btn('acc.verify.send', 'Send the link again', 'btn--secondary')) +
-    head('Signed-in devices') + p('Signs you out on every phone, tablet and computer, this one too. Another device may keep showing your data for up to an hour, until it next checks in.') +
-    (sure ? btn('acc.everywhere.yes', 'Yes, sign out everywhere', 'btn--danger') + btn('acc.everywhere.no', 'Cancel', 'btn--neutral') : btn('acc.everywhere', 'Sign out everywhere', 'btn--neutral'));
+    head('Signed-in devices') +       // what it does is said in the confirm step, not as a hint line under the button (LAUNCH A7)
+    (sure ? p('Signs you out on every phone, tablet and computer, this one too. Another device may keep showing your data for up to an hour, until it next checks in.') + btn('acc.everywhere.yes', 'Yes, sign out everywhere', 'btn--danger') + btn('acc.everywhere.no', 'Cancel', 'btn--neutral') : btn('acc.everywhere', 'Sign out everywhere', 'btn--neutral'));
 }
 // returns {sure} for the next draw, or {signedOut:true}; throws an Error with a plain message the sheet can show
 export async function accountAct(key, { identity, signOut }) {

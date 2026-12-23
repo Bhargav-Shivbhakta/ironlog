@@ -1,12 +1,13 @@
 // The banner, Now, the day thread and the day rings show the same numbers as the widgets under them (review 12-21 High 5):
 // Schedule's day, Diet's target and diary, Training's sets, Water's day and To-Do's list. readDay() reads them through the apps'
 // own read paths; fillBanner() writes them over the drawn frame.
+import { timeText } from '../../core/ui/time-text.js';
 
 const safe = async (f) => { try { return await f(); } catch { return null; } };
 export async function readDay(hub, { owned = () => true } = {}) {
   const today = hub.today(), has = (a, f) => (owned(a) ? safe(f) : Promise.resolve(null));
   const [schedule, diet, sets, water, tasks] = await Promise.all([
-    has('schedule', async () => { const d = await (await hub.engine('schedule')).day(today); return { done: d.progress.done, total: d.progress.total, now: d.now.minutes, blocks: d.blocks.map((b) => ({ title: b.title, startHM: b.startHM, endHM: b.endHM, start: b.start, end: b.end, done: !!b.done })) }; }),
+    has('schedule', async () => { const d = await (await hub.engine('schedule')).day(today); return { done: d.progress.done, total: d.progress.total, now: d.now.minutes, blocks: d.blocks.map((b) => ({ title: b.title, startHM: timeText(b.startHM), endHM: timeText(b.endHM), start: b.start, end: b.end, done: !!b.done })) }; }),
     has('diet', async () => {
       const R = await import('../../engines/diet/read.js'), [b, ex] = await Promise.all([R.readBase(hub.store, { today }), R.readExtras(hub.store)]);
       const v = R.dayView(R.withPlan(b.S, b.me, today, today), b.me, { today, off: 0, targets: b.targets, habits: ex.habits, trainday: hub.kv ? await safe(() => hub.kv.get('diet.trainday.' + today)) : null });
@@ -33,7 +34,7 @@ export function placeInDay(s) {
 const left = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60 ? (m % 60) + ' min ' : ''}left` : `${m} min left`);
 export function sentence(d) {
   const out = [], s = d.schedule;
-  if (s && s.total) { const { next } = placeInDay(s); out.push(`${s.done} of ${s.total} blocks done`); if (next[0]) out.push(`next ${next[0].title} at ${next[0].startHM}`); }
+  if (s && s.total) { const { next } = placeInDay(s); out.push(`${s.done} of ${s.total} blocks done`); if (next[0]) out.push(`next ${next[0].title} at ${timeText(next[0].startHM)}`); }
   if (d.tasks) out.push(d.tasks.open ? `${d.tasks.open} ${d.tasks.open === 1 ? 'task' : 'tasks'} left today` : 'no tasks left today');
   if (!out.length) return 'Nothing planned today.';
   const t = out.join(' · '); return t[0].toUpperCase() + t.slice(1) + '.';
@@ -55,17 +56,17 @@ function fillThread(el, s) {
   set(el.querySelector('.wh .m'), `${n} ${n === 1 ? 'block' : 'blocks'}`);
   const li = el.querySelector('ol.thr li.cur'); if (!li) return;
   const head = cur || next[0];
-  set(li.querySelector('.lb'), cur ? 'Now' : head ? `Next · ${head.startHM}` : 'Now');
+  set(li.querySelector('.lb'), cur ? 'Now' : head ? `Next · ${timeText(head.startHM)}` : 'Now');
   set(li.querySelector('.tt2'), head ? head.title : n ? 'Day done' : 'Nothing scheduled');
-  set(li.querySelector('.s'), cur ? `${left(cur.end - s.now)} · until ${cur.endHM}${cur.done ? ' · done' : ''}` : head ? `${head.startHM} to ${head.endHM}` : n ? 'No more blocks today.' : 'Add a block in Schedule.');
+  set(li.querySelector('.s'), cur ? `${left(cur.end - s.now)} · until ${timeText(cur.endHM)}${cur.done ? ' · done' : ''}` : head ? `${timeText(head.startHM)} to ${timeText(head.endHM)}` : n ? 'No more blocks today.' : 'Add a block in Schedule.');
   const bar = li.querySelector('.bar6 i'); if (bar) bar.style.width = cur ? `${Math.round(fr(s.now - cur.start, cur.end - cur.start) * 100)}%` : '0%';
   const rest = next.filter((b) => b !== head);
-  el.querySelectorAll('ol.thr li.fut').forEach((f, i) => { const b = rest[i]; f.toggleAttribute('aria-hidden', !b); set(f.querySelector('.nm'), b ? b.title : 'Free'); set(f.querySelector('.tm'), b ? b.startHM : '—'); });
+  el.querySelectorAll('ol.thr li.fut').forEach((f, i) => { const b = rest[i]; f.toggleAttribute('aria-hidden', !b); set(f.querySelector('.nm'), b ? b.title : 'Free'); set(f.querySelector('.tm'), b ? timeText(b.startHM) : '—'); });
 }
 function fillNow(el, s) {
   const { cur, next } = placeInDay(s), head = cur || next[0];
   set(el.querySelector('.t'), head ? head.title : s && s.total ? 'Day done' : 'Nothing scheduled');
-  set(el.querySelector('.s'), cur ? `${left(cur.end - s.now)} · until ${cur.endHM}` : head ? `Starts at ${head.startHM}` : 'No more blocks today.');
+  set(el.querySelector('.s'), cur ? `${left(cur.end - s.now)} · until ${timeText(cur.endHM)}` : head ? `Starts at ${timeText(head.startHM)}` : 'No more blocks today.');
   const bar = el.querySelector('.pb i, .ln i'); if (bar) bar.style.width = cur ? `${Math.round(fr(s.now - cur.start, cur.end - cur.start) * 100)}%` : '0%';
   el.querySelector('[role="img"]')?.setAttribute('aria-label', cur ? `Current block ${Math.round(fr(s.now - cur.start, cur.end - cur.start) * 100)} % through` : 'No block now');
 }

@@ -167,7 +167,7 @@
 .lp[data-app="training"] .btn.wide{width:100%}
 .lp[data-app="training"] .tk.on{background:var(--ab);border-color:var(--ab);color:var(--ao)}
 .lp[data-app="training"] .tk:not(.on) .ic{opacity:0}
-.lp[data-app="training"] .ibtn[disabled]{opacity:.35;cursor:default}
+.lp[data-app="training"] .ibtn[disabled]{color:var(--color-line-strong);cursor:default}   /* a lighter ink that still reads at 3:1, not a faded one (1.7:1) */
 .lp[data-app="training"] .seg button[aria-pressed="true"],.lp[data-app="training"] .seg button.on{background:var(--btn);color:var(--ink);box-shadow:var(--shadow-1)}
 .lp[data-app="training"] .phs div{min-width:0;text-overflow:ellipsis}
 .lp[data-app="training"] .cols>*{min-width:0}

@@ -36,7 +36,7 @@ function photoSheet(m, X) {
   const t = shot ? 'A screenshot of a list' : 'A photo of a list';
   if (X.busy) return { t, b: `<div class="busy" role="status">${ic('refresh-cw')}<p>Reading the list…</p></div>` };
   const ready = svc && svc.enabled;
-  return { t, b: (X.capErr ? errorBox(X.capErr) : '') + (ready ? info('Privacy', 'The photo is read once, then deleted.') + `<label class="btn btn--primary btn--block filebtn">${ic(shot ? 'upload' : 'camera', 'icon--s')}${shot ? 'Choose a screenshot' : 'Take or choose a photo'}<input type="file" id="cap-file" accept="image/*"${shot ? '' : ' capture="environment"'} hidden></label>`
+  return { t, b: (X.sharedPic ? `<p><img src="${esc(X.sharedPic)}" alt="The shared picture" width="160"></p>` : '') + (X.capErr ? errorBox(X.capErr) : '') + (ready ? info('Privacy', 'The photo is read once, then deleted.') + `<label class="btn btn--primary btn--block filebtn">${ic(shot ? 'upload' : 'camera', 'icon--s')}${shot ? 'Choose a screenshot' : 'Take or choose a photo'}<input type="file" id="cap-file" accept="image/*"${shot ? '' : ' capture="environment"'} hidden></label>`
     : note(svc && svc.on ? 'Reading photos is not available yet.' : 'Reading photos is switched off. Turn on Assistant list in Settings.') + `<div class="inline-actions">${btn('g.sheet|settings', 'Settings', 'btn--neutral', 'settings')}</div>`) +
     `<div class="inline-actions">${btn('g.cappaste', 'Paste the text instead', 'btn--plain', 'list-checks')}</div>` };
 }
@@ -52,6 +52,19 @@ function checkSheet(m, X) {
 
 const context = (m) => ({ products: m.D.products, pantry: m.D.pantry, people: m.D.people, lines: m.D.items });
 let bound = null;
+// read the list from a picture (chosen here, or shared from another app), then "Check what we read"
+export async function readPhotoFile(api, file) {
+  const X = () => api.X, { m } = api;
+  X().capErr = null;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) { X().capErr = { message: 'You are offline.', fallback: 'manual' }; return api.redraw(); }
+  X().busy = true; api.redraw(); let r;
+  try { r = await m.services.listPhoto({ image: await shrinkImage(file) }); } catch { r = { ok: false, message: 'Could not open that photo.', fallback: 'retry' }; }
+  X().busy = false;
+  if (!r.ok) { X().capErr = r; return api.redraw(); }
+  const items = r.lines.flatMap((l) => parseList(l).slice(0, 1));
+  if (!items.length) { X().capErr = { message: 'Could not read that.', fallback: 'manual' }; return api.redraw(); }
+  X().cap = planCapture(items, context(m)); await api.show('capcheck');
+}
 function actions(api) {
   const { m } = api, X = () => api.X;
   const check = async (items) => { X().cap = planCapture(items, context(m)); await api.show('capcheck'); };
@@ -60,16 +73,7 @@ function actions(api) {
     t.form.dataset.form = many ? 'g.capq' : 'g.addq';
     if (many) { const r = document.getElementById('ga-res'); if (r) r.innerHTML = `<div class="inline-actions">${btn('g.capline', 'Check ' + items.length + (items.length === 1 ? ' item' : ' items'), 'btn--primary', 'list-checks')}</div>` + note(esc(items.map((x) => (x.qty > 1 ? x.qty + ' × ' : '') + x.name).join(', '))); } };
   const onSubmit = (e) => { const f = e.target.closest && e.target.closest('[data-form="g.capq"]'); if (!f) return; e.preventDefault(); const items = parseList(new FormData(f).get('q')); if (items.length) check(items); };
-  const onChange = async (e) => { const t = e.target; if (!t || t.id !== 'cap-file' || !t.files || !t.files[0]) return;
-    X().capErr = null;
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) { X().capErr = { message: 'You are offline.', fallback: 'manual' }; return api.redraw(); }
-    X().busy = true; api.redraw(); let r;
-    try { r = await m.services.listPhoto({ image: await shrinkImage(t.files[0]) }); } catch { r = { ok: false, message: 'Could not open that photo.', fallback: 'retry' }; }
-    X().busy = false;
-    if (!r.ok) { X().capErr = r; return api.redraw(); }
-    const items = r.lines.flatMap((l) => parseList(l).slice(0, 1));
-    if (!items.length) { X().capErr = { message: 'Could not read that.', fallback: 'manual' }; return api.redraw(); }
-    await check(items); };
+  const onChange = (e) => { const t = e.target; if (t && t.id === 'cap-file' && t.files && t.files[0]) readPhotoFile(api, t.files[0]); };
   // pasting a list goes straight to "Check what we read" (the field would drop the line breaks; the box needs no second tap)
   const onPaste = (e) => { const t = e.target; if (!t || (t.id !== 'cap-text' && !q(e)) || (t.id === 'cap-text' && X().paste === 'recipe')) return; const text = (e.clipboardData && e.clipboardData.getData('text')) || '';
     if (!/\n/.test(text.trim())) return; const items = parseList(text); if (!items.length) return; e.preventDefault(); X().capErr = null; X().text = text; check(items); };
@@ -97,7 +101,7 @@ function actions(api) {
     'g.captype': () => { const i = document.getElementById('ga-q'); if (i) i.focus(); },
     'g.cappaste': () => { X().busy = false; X().paste = 'list'; X().capErr = null; X().text = ''; return api.show('cappaste'); },
     'g.caprecipe': () => { X().busy = false; X().paste = 'recipe'; X().capErr = null; X().text = ''; return api.show('cappaste'); },
-    'g.capphoto': (k) => { X().shot = k === 'shot'; X().capErr = null; X().busy = false; return api.show('capphoto'); },
+    'g.capphoto': (k) => { X().sharedPic = null; X().shot = k === 'shot'; X().capErr = null; X().busy = false; return api.show('capphoto'); },
     'g.capline': () => check(parseList((document.getElementById('ga-q') || {}).value)),
     'g.capread': () => { const v = (document.getElementById('cap-text') || {}).value || '', recipe = X().paste === 'recipe', items = parseList(v); X().text = v;
       if (recipe && v.trim()) return readRecipe(v.trim()); X().capErr = items.length ? null : 'Type or paste at least one item.'; return items.length ? check(items) : api.redraw(); },

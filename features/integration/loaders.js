@@ -1,6 +1,7 @@
 // What makes each app real: its register with the hub's engine. Split from lazy.js, which is on every door's first load; this file is fetched the
 // first time an app is opened or upgraded from its peek.
 // loaders: app -> async (hub, registry, ctx) that calls the app's register with the hub's engine
+import { hour24 } from '../../core/ui/time-text.js';      // one Time setting for every app (rows, chips, sheets, toasts)
 export const LOADERS = {
   async training(h, registry, c) {
     const [{ registerTraining }, { createModel }, { baseProfile }] = await Promise.all([import('../training/register.js'), import('../training/model.js'), import('../training/profile.js')]);
@@ -21,8 +22,8 @@ export const LOADERS = {
     return registerGrocery({ registry, today: h.today, model, cook, look: c.look, router: c.router, uid: h.me() });
   },
   async budget(h, registry, c) { const { registerBudget } = await import('../budget/register.js'); const t = await h.adapter('todo'); return registerBudget({ registry, bus: h.bus, today: h.today, engine: await h.engine('budget'), members: () => h.people().map((id) => ({ uid: id, displayName: h.nameOf(id) })), call: c.call, addTask: (x) => t.add(x), storage: h.storage, look: c.look }); },
-  async chores(h, registry, c) { const { registerChores } = await import('../chores/register.js'); const g = h.shims.chores().grocery; return registerChores({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('chores'), who: h.me, people: h.people, nameOf: h.nameOf, grocery: g, schedule: { freeSlots: h.shims.chores().freeSlots }, router: c.router, look: c.look }); },
-  async todo(h, registry, c) { const { registerTodo } = await import('../todo/register.js'); return registerTodo({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('todo'), store: h.store, sources: undefined, call: c.call, router: c.router, look: c.look }); },
+  async chores(h, registry, c) { const { registerChores } = await import('../chores/register.js'); const g = h.shims.chores().grocery; return registerChores({ hour24, registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine: await h.engine('chores'), who: h.me, people: h.people, nameOf: h.nameOf, grocery: g, schedule: { freeSlots: h.shims.chores().freeSlots }, router: c.router, look: c.look }); },
+  async todo(h, registry, c) { const { registerTodo } = await import('../todo/register.js'); return registerTodo({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, hour24: hour24, kv: h.kv, engine: await h.engine('todo'), store: h.store, sources: undefined, call: c.call, router: c.router, look: c.look }); },
   async calendar(h, registry, c) { const { registerCalendar } = await import('../calendar/register.js'); return registerCalendar({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('calendar'), call: c.call, onOpen: (app, ref) => { if (c.router) c.router.go(app, ref ? { id: ref } : undefined); } }); },   // "Open in To-Do / Chores"
   async skin(h, registry, c) { const { registerSkin } = await import('../skin/register.js'); const engine = await h.engine('skin'); return registerSkin({ registry, bus: h.bus, today: h.today, hhmm: h.hhmm, kv: h.kv, engine, services: engine.services, look: c.look }); },
   async pledge(h, registry, c) { const { registerPledge } = await import('../pledge/register.js'); return registerPledge({ registry, bus: h.bus, today: h.today, nowMin: h.nowMin, kv: h.kv, engine: await h.engine('pledge'), people: () => h.people().map((uid) => ({ uid, name: h.nameOf(uid) })), me: h.me, automations: h.automations || null, store: h.store, look: c.look }); },

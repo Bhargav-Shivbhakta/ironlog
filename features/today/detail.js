@@ -4,6 +4,7 @@ import { icon as ic } from '../../core/ui/icon.js';
 import { escapeHTML as esc } from '../../core/widgets/frame.js';
 import { overlayCss } from './overlay-css.js';
 import { say } from './settings-ui.js';
+import { timeText } from '../../core/ui/time-text.js';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const span = (m) => (m >= 60 ? `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}` : `${m} min`);
@@ -56,10 +57,10 @@ export async function openDetail(ref, c) {
     el.setAttribute('aria-label', x.title); el.dataset.app = 'schedule';
     const had = el.contains(document.activeElement) ? document.activeElement.dataset.dt : null;
     el.innerHTML = `<div class="td-dh"><span class="td-tile">${ic('calendar-clock', 'icon--s')}</span><div><h2>${esc(x.title)}</h2><small>Schedule, ${esc(state)}</small></div><button type="button" class="icon-btn" data-dt="close" aria-label="Close the side panel">${ic('x')}</button></div>` +
-      `<p class="td-when">${x.startHM} to ${x.endHM}</p>` + (isNow ? `<p class="td-left">${span(Math.max(0, x.end - now))} left</p><div class="td-bar" role="img" aria-label="${Math.round(((now - x.start) / Math.max(1, x.end - x.start)) * 100)} percent done"><i style="width:${Math.max(0, Math.min(100, ((now - x.start) / Math.max(1, x.end - x.start)) * 100))}%"></i></div>` : now != null && x.start > now ? `<p class="td-left">Starts in ${span(x.start - now)}</p>` : '') +
+      `<p class="td-when">${timeText(x.startHM)} to ${timeText(x.endHM)}</p>` + (isNow ? `<p class="td-left">${span(Math.max(0, x.end - now))} left</p><div class="td-bar" role="img" aria-label="${Math.round(((now - x.start) / Math.max(1, x.end - x.start)) * 100)} percent done"><i style="width:${Math.max(0, Math.min(100, ((now - x.start) / Math.max(1, x.end - x.start)) * 100))}%"></i></div>` : now != null && x.start > now ? `<p class="td-left">Starts in ${span(x.start - now)}</p>` : '') +
       (rows ? `<ul class="list" role="list">${rows}</ul>` : '') + (x.notes ? `<p class="td-note">${esc(x.notes)}</p>` : '') +
       `<div class="td-btns">${btn('tick', x.done ? 'Mark not done' : 'Mark done', x.done ? 'btn--secondary' : 'btn--primary', 'check')}${btn('sheet', 'Move')}${x.done ? '' : btn('skip', 'Skip')}</div><div class="td-btns">${btn('sheet', 'Open block', 'btn--plain')}${x.link ? btn('link', x.link.app === 'url' ? 'Open link' : 'Open ' + (x.link.app === 'todo' ? 'To-Do' : x.link.app[0].toUpperCase() + x.link.app.slice(1)), 'btn--plain') : ''}</div>` +
-      (next.length ? `<h3>Up next</h3><ul class="list" role="list">${next.map((b) => `<li><button type="button" class="row" data-dt="go|${esc(b.id)}"><span class="row-text"><span class="row-title">${esc(b.title)}</span><span class="row-sub">${b.startHM}</span></span>${ic('chevron-right', 'icon--s chev')}</button></li>`).join('')}</ul>` : '');
+      (next.length ? `<h3>Up next</h3><ul class="list" role="list">${next.map((b) => `<li><button type="button" class="row" data-dt="go|${esc(b.id)}"><span class="row-text"><span class="row-title">${esc(b.title)}</span><span class="row-sub">${timeText(b.startHM)}</span></span>${ic('chevron-right', 'icon--s chev')}</button></li>`).join('')}</ul>` : '');
     if (had) el.querySelector(`[data-dt="${CSS.escape(had)}"]`)?.focus({ preventScroll: true });
     el.onclick = (e) => {
       const b = e.target.closest('[data-dt]'); if (!b) return; const [k, v] = b.dataset.dt.split('|');

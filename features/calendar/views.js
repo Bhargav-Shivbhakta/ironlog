@@ -1,7 +1,7 @@
 // The Calendar widget bodies (S, M, L, Wide, Tall) taken from design/widgets/calendar.html and wired to the engine through the view model.
 // What shows, in which order, and what "heavy" means comes from the engine (golden-tested); this file only draws.
 import { ic, esc, ibtn, empty } from './html.js';
-import { WL, WS, MO, MS, APP, hm, dn, mon, dow, shortDay, longDay, dayName, moLabel, subOf, appOf, fromNow, isoWeek, colorStyle } from './model.js';
+import { WL, WS, MO, MS, APP, hmShow as hm, dn, mon, dow, shortDay, longDay, dayName, moLabel, subOf, appOf, fromNow, isoWeek, colorStyle } from './model.js';
 import { addDays } from '../../engines/time/civil.js';
 import { t } from '../../engines/calendar/strings.js';
 import { hourGrid } from './grid.js';

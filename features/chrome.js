@@ -5,11 +5,14 @@
 import { icon as ic } from '../core/ui/icon.js';
 import { escapeHTML as esc } from '../core/widgets/frame.js';
 import { BRAND, pair } from '../core/brand.js';
+import { hour24 } from '../core/ui/time-text.js';
 
-let fmt = null;
-// '9:41' + 'AM' and 'Tue 22 Dec' in the person's own locale (ticked by shell.js)
+let fmt = null, fmtH = null;
+// '9:41' + 'AM' and 'Tue 22 Dec' in the person's own locale and Time setting (core/ui/time-text.js, the one format every widget uses;
+// it sits in the shell, so widgets get it without paying for it on first paint). Ticked by shell.js.
 export const clockWords = (d = new Date()) => {
-  fmt = fmt || [new Intl.DateTimeFormat([], { hour: 'numeric', minute: '2-digit' }), new Intl.DateTimeFormat([], { weekday: 'short', day: 'numeric', month: 'short' })];
+  const h = hour24(); if (h !== fmtH) { fmt = null; fmtH = h; }
+  fmt = fmt || [new Intl.DateTimeFormat([], { hour: h ? '2-digit' : 'numeric', minute: '2-digit', hourCycle: h ? 'h23' : 'h12' }), new Intl.DateTimeFormat([], { weekday: 'short', day: 'numeric', month: 'short' })];
   const p = fmt[0].formatToParts(d), ap = (p.find((x) => x.type === 'dayPeriod') || {}).value || '';
   return { time: p.filter((x) => x.type !== 'dayPeriod').map((x) => x.value).join('').trim(), ap, date: fmt[1].format(d).replace(',', '') };
 };

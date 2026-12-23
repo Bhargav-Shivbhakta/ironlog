@@ -9,6 +9,7 @@ import { widgetBody, headTools } from './widget-views.js';
 import { REF, TAGS } from './ref.js';
 import { esc, ic, meter } from './html.js';
 import { openPage, pageStyles, PAGE_VIEWS, routeOf, viewOf } from './pages.js';
+import { timeText } from '../../core/ui/time-text.js';
 
 // The sheet views, actions, setup and insights load the first time they are needed (the widget on Today stays small).
 const buildSheets = (P) => ({ day: P.SD.day, meal: P.SD.meal, week: P.SD.week, habits: P.SD.habits, menu: P.SD.menu, log: P.SL.log, check: P.SL.check, pantry: P.SP.pantry, low: P.SP.low, plan: P.SP.plan, weekly: P.SP.weekly, settings: P.SP.settings, insights: P.INS.insightsSheet,
@@ -37,7 +38,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     const v = m.v, k = cleanKeto(p.keto), f = fasting.status(p.fasting, Date.now()), md = meds.dayMeds(p.meds, today());
     const line = (view, icon, text) => `<button type="button" class="dw-link" data-act="d.sheet|${view}">${ic(icon)}<span>${text}</span>${ic('chevron-right', 'chev')}</button>`;
     v.keto = k.on ? k : null;
-    v.lines = (v.isToday && f.on ? line('fasting', 'clock', f.done ? 'Fast done' : 'Fasting until ' + new Date(f.endsAt).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })) : '') +
+    v.lines = (v.isToday && f.on ? line('fasting', 'clock', f.done ? 'Fast done' : 'Fasting until ' + timeText(Math.round((f.endsAt - new Date(f.endsAt).setHours(0, 0, 0, 0)) / 60000))) : '') +
       (v.isToday && md.length ? line('meds', 'heart', 'Medicines: ' + md.filter((x) => x.taken).length + ' of ' + md.length + ' taken') : '');
     v.more = (k.on ? meter('Net carbs', Math.round(netCarbs(v.t)) + ' / ' + k.limit + ' g', netCarbs(v.t) / k.limit) : '') + v.lines;
   }
@@ -243,7 +244,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   let settingUp = false;
   const startSetup = async () => { if (setupH || settingUp) return; settingUp = true; closeSheet(); const { openSetup } = await import('./setup.js'); settingUp = false; setupH = openSetup({ engine, today, prefill, foods: () => m.S.foods.map((f) => f.name), onDone: async () => { setupH = null; await refresh(); } }); const rm = setupH.root.remove.bind(setupH.root); setupH.root.remove = () => { rm(); setupH = null; }; };
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-act^="d."]'); if (!t || setupH) return; if (t.type === 'checkbox' && t.closest('.sheet')) { /* the switch itself is handled below */ }
+    const t = e.target.closest('[data-act^="d."]'); if (!t || setupH || t.closest('[data-own="shell"]')) return; if (t.type === 'checkbox' && t.closest('.sheet')) { /* the switch itself is handled below */ }
     const a = t.dataset.act.slice(2), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1); let f = act[k]; if (!f && !P) { e.stopPropagation(); parts().then(() => { const g = act[k]; if (g) Promise.resolve(g(v, t)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); }); }); return; } if (!f) return;
     e.stopPropagation(); if (t.tagName === 'A' || (t.type === 'checkbox' && !['s.svc', 'l.psave', 'x.keto'].includes(k))) e.preventDefault();
     if (t.getAttribute('aria-disabled') === 'true' || t.disabled) return;

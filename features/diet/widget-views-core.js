@@ -1,5 +1,6 @@
 // The widget bodies S, M and L and what every size shares (the Today peek loads this file; Wide and Tall are widget-views-wide.js): ported from design/widgets/diet.html (bodyS ... bodyL) onto the model's view (model.js).
 import { ic, esc, fmt, btn, meter } from './html-core.js';
+import { timeText } from '../../core/ui/time-text.js';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 export const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -34,7 +35,7 @@ export function bodyS(v, look) {
 }
 export function bodyM(v) {
   if (!v.hasTargets && !v.count) return empty('M');
-  const nx = v.next, right = nx ? `<button type="button" class="dw-tap dw-mname" data-act="d.sheet|meal|${nx.id}" aria-label="${nx.slot} at ${nx.time}: ${esc(nx.name)}. Details"><b>${nx.slot} · ${nx.time}</b></button><span class="wsub">${fmt(nx.kcal)} kcal${nx.choice ? ' · ' + nx.nChoices + ' choices' : ''}</span><div class="wrow2" style="flex-wrap:nowrap;gap:var(--space-1)">${btn('eat|' + nx.id, 'Ate it', 'btn--primary', '', 'Ate ' + nx.slot.toLowerCase())}<button type="button" class="btn btn--s btn--plain" data-act="d.skip|${nx.id}" aria-label="Skip ${nx.slot.toLowerCase()}">Skip</button></div>`
+  const nx = v.next, right = nx ? `<button type="button" class="dw-tap dw-mname" data-act="d.sheet|meal|${nx.id}" aria-label="${nx.slot} at ${timeText(nx.time) || nx.time}: ${esc(nx.name)}. Details"><b>${nx.slot} · ${timeText(nx.time) || nx.time}</b></button><span class="wsub">${fmt(nx.kcal)} kcal${nx.choice ? ' · ' + nx.nChoices + ' choices' : ''}</span><div class="wrow2" style="flex-wrap:nowrap;gap:var(--space-1)">${btn('eat|' + nx.id, 'Ate it', 'btn--primary', '', 'Ate ' + nx.slot.toLowerCase())}<button type="button" class="btn btn--s btn--plain" data-act="d.skip|${nx.id}" aria-label="Skip ${nx.slot.toLowerCase()}">Skip</button></div>`
     : `<b class="t-subhead semibold">All meals logged</b><span class="wsub">${fmt(v.t.protein)} of ${v.goals.protein} g protein</span><div class="wrow2">${btn('sheet|log', 'Log food', 'btn--neutral', 'plus')}</div>`;
   return `<div class="hero" style="gap:var(--space-3)">${ringBtn(v, 88)}<div class="macros" style="gap:var(--space-1)">${right}</div></div>`;
 }
@@ -43,7 +44,7 @@ function mrow(r, extra) {
   const acts = r.status === 'planned' ? btn('eat|' + r.id, 'Ate it', 'btn--primary', '', 'Ate ' + r.slot.toLowerCase()) + btn('skip|' + r.id, 'Skip', 'btn--secondary', '', 'Skip ' + r.slot.toLowerCase())
     : `<button type="button" class="btn btn--plain btn--s" data-act="d.unrow|${r.id}" aria-label="Undo ${r.slot.toLowerCase()} ${r.status === 'eaten' ? 'eaten' : 'skipped'}">Undo</button>`;
   const nm = r.extra ? r.name : r.slot;
-  return `<div class="wl ${extra ? 'xr ' : ''}dw-mrow${r.status === 'eaten' ? ' eaten' : r.status === 'skipped' ? ' skip' : ''}"><button type="button" class="t dw-tap" data-act="d.sheet|meal|${r.id}" aria-label="${esc(nm)}${r.time ? ' at ' + r.time : ''}: ${esc(r.name)}. Details"><span class="tt">${esc(nm)}${r.time ? ' · ' + r.time : ''}</span><small>${sub(r)}</small></button>${acts}</div>`;
+  return `<div class="wl ${extra ? 'xr ' : ''}dw-mrow${r.status === 'eaten' ? ' eaten' : r.status === 'skipped' ? ' skip' : ''}"><button type="button" class="t dw-tap" data-act="d.sheet|meal|${r.id}" aria-label="${esc(nm)}${r.time ? ' at ' + (timeText(r.time) || r.time) : ''}: ${esc(r.name)}. Details"><span class="tt">${esc(nm)}${r.time ? ' · ' + (timeText(r.time) || r.time) : ''}</span><small>${sub(r)}</small></button>${acts}</div>`;
 }
 export const mrows = (v, n, extra) => v.rows.slice(0, n + extra).map((r, i) => mrow(r, i >= n)).join('');
 const wheyLabel = (v) => esc(v.pinName) + (v.wheyP ? ' · ' + v.wheyP + ' g' : '');

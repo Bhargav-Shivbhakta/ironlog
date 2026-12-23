@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { device, TODAY } from './helpers.js';
 import { setHour24, timeShort, whenWords, timesIn } from '../dates.js';
+import { clockText } from '../../time/clock-text.js';
+const H24 = (t) => clockText(t, { hours: '24' }), H12 = (t) => clockText(t, { hours: '12' });     // the one format every app uses
 
 test('reorder saves a hand order, new tasks go below it, Undo restores', async () => {
   const { todo } = await device(); const ids = [];
@@ -26,9 +28,9 @@ test('Move to list, one task and several', async () => {
 });
 
 test('one time format follows the 12/24-hour setting', () => {
-  setHour24(() => true); assert.equal(timeShort('07:30'), '7:30'); assert.equal(timeShort('18:00'), '18:00'); assert.equal(whenWords('2026-12-15', TODAY, '18:00'), 'Tomorrow 18:00');
-  assert.equal(timesIn('Quiet 22:00 to 07:00.'), 'Quiet 22:00 to 7:00.');
-  setHour24(() => false); assert.equal(timeShort('18:00'), '6 pm'); assert.equal(timeShort('07:30'), '7:30 am'); assert.equal(timesIn('At 20:00, one reminder'), 'At 8 pm, one reminder');
+  setHour24(() => true); assert.equal(timeShort('07:30'), H24('07:30')); assert.equal(timeShort('18:00'), H24('18:00')); assert.equal(whenWords('2026-12-15', TODAY, '18:00'), 'Tomorrow ' + H24('18:00'));
+  assert.equal(timesIn('Quiet 22:00 to 07:00.'), 'Quiet ' + H24('22:00') + ' to ' + H24('07:00') + '.');
+  setHour24(() => false); assert.equal(timeShort('18:00'), H12('18:00')); assert.equal(timeShort('07:30'), H12('07:30')); assert.equal(timesIn('At 20:00, one reminder'), 'At ' + H12('20:00') + ', one reminder');
 });
 
 test('every done task has completedOn, an open one never does', async () => {

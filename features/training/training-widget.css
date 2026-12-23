@@ -85,3 +85,4 @@
 /* a tick that cannot be pressed (disabled): the kit's disabled pair (looks.css: --btn-dis-bg / --btn-dis-fg, 4.5:1), not a faded green (buttons.js: 1.9:1) */
 [data-app="training"] .tick:is(:disabled,[aria-disabled="true"]){color:var(--btn-dis-fg);cursor:not-allowed}
 [data-app="training"] .tick[aria-pressed="true"]:is(:disabled,[aria-disabled="true"])>span{background:var(--btn-dis-bg);border-color:var(--btn-dis-fg)}
+[data-app="training"] .tick[aria-pressed="true"]:is(:disabled,[aria-disabled="true"])>span .icon{color:var(--btn-dis-fg)}   /* the look draws the check in --tick-check (white): on the disabled fill it must take the pair's ink */

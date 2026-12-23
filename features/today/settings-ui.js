@@ -18,6 +18,7 @@ export const note = (t) => `<p class="wsub set-note">${esc(t)}</p>`;
 // a sheet whose body is redrawn after each action. body() -> html (may be async); on(key, value, element) handles [data-act].
 export function formSheet(title, body, on) {
   const s = openSheet({ title, body: '<div class="set-form" aria-busy="true"></div>', detent: 'large' });
+  s.el.dataset.own = 'shell';     // app widgets listen on the whole document and share short action names (c., d., g.): they skip this
   let n = 0;
   const draw = async () => {
     const mine = ++n;

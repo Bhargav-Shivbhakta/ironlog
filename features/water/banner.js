@@ -4,9 +4,10 @@ import { esc, btn, ibtn } from './html.js';
 import { big, amt } from './views-core.js';
 import { topRow } from './views-l.js';
 import { clock } from '../../engines/water/units.js';
+import { timeText } from '../../core/ui/time-text.js';
 
 export function banner(v) {
-  const p = v.due, id = esc(p.id), at = clock(p.time);
+  const p = v.due, id = esc(p.id), at = timeText(p.time);
   return `<div class="wl needs due"><span class="t">${amt(v, p.ml)} due<small>${big(v, v.total).replace(/ (L|oz)$/, '')} of ${big(v, v.goal)}</small></span>` +
     btn('wt.plan|' + id, 'Drank it', 'btn--primary', null, `Drank the ${at} drink, ${amt(v, p.ml)}`) +
     btn('wt.snooze|' + id, 'Snooze', 'btn--neutral', null, `Snooze the ${at} reminder for ${v.w.snooze} minutes`) + ibtn('wt.skip|' + id, 'x', 'Skip ' + at) + '</div>';

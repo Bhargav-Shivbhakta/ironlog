@@ -5,6 +5,7 @@ import { parseDuration, suggestions } from '../../engines/clock/timers.js';
 import { csv } from '../../engines/clock/focuslog.js';
 import * as AL from '../../engines/clock/alarms.js';
 import { CFG } from '../../engines/clock/config.js';
+import { setHours } from '../../core/ui/time-text.js';
 
 export function createActions(X) {
   const { E, UI, D } = X, C = E.C, nm = (a) => String(a).split('|');
@@ -61,7 +62,7 @@ export function createActions(X) {
     // settings
     'set.push': async (v, el) => { const r = el && el.checked === false ? await E.disablePush() : await E.enablePush(); D.pushMsg = r.error ? r.message : null; await X.show('settings'); return X.finish(r, true); },
     'set.native': async (v, el) => { const r = await E.useNative(!!(el && el.checked), 'alarmkit'); D.pushMsg = r.error ? r.message : null; await X.show('settings'); return X.finish(r, true); },
-    'set.snz': (m) => X.change(() => E.setPrefs({ snooze: +m }), { quiet: true }), 'set.h24': (v, el) => X.change(() => E.setPrefs({ hour24: !!el.checked }), { quiet: true }),
+    'set.snz': (m) => X.change(() => E.setPrefs({ snooze: +m }), { quiet: true }), 'set.h24': (v, el) => { setHours(el.checked ? '24' : '12'); return X.change(() => E.setPrefs({ hour24: !!el.checked }), { quiet: true }); },     // the Hub's one Time setting, kept in Clock's prefs too
     'set.amb': (id) => X.change(() => E.setPrefs({ focus: { ...C.prefs().focus, ambient: id } }), { quiet: true }),
     'set.rounds': (n) => X.change(() => E.setPrefs({ focus: { ...C.prefs().focus, rounds: +n } }), { quiet: true }),
     'auto.info': (id) => { D.info = D.info === id ? null : id; X.redraw(); },

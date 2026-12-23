@@ -8,6 +8,7 @@ export function openNotifySettings(engine) {
   const model = () => ({ settings: engine.settings.get(), paused: engine.paused(), apps: engine.catalog(), open: ui.open, why: ui.why });
   const view = sheet(model());
   const h = openSheet({ title: view.t, body: view.b, footer: view.f, detent: 'large' });
+  h.el.dataset.own = 'shell';     // the Notes widget listens for nt. on the whole document: it skips this
   const draw = () => {
     const body = h.body, y = body.scrollTop, f = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.act || document.activeElement.dataset.bind : null;
     body.innerHTML = sheet(model()).b; body.scrollTop = y;

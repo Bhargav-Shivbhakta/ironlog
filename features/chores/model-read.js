@@ -1,13 +1,14 @@
 // The read side of the Chores model: the board for me, the people and their names, how a row reads, the lists and the few screen choices. Everything the Today widget draws
 // comes from here (the Today peek builds this and nothing else); the actions are in model.js.
 import { fmtTime12 } from '../../engines/chores/rules.js';
+import { clockText } from '../../engines/time/clock-text.js';
 
 // who, people and nameOf may each be a function, a plain value, or missing (then the engine's own are used): "who is not a function" came from a door passing a string or nothing.
 export const asFn = (v, fallback) => (typeof v === 'function' ? v : v != null ? () => v : fallback);
 // hour24: a function or a boolean from the Hub's time-format setting; without one the device's own 12 or 24 hour clock is used
 const deviceUses24 = () => { try { return /^h2[34]$/.test(new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hourCycle || ''); } catch { return false; } };
 export function createRead({ engine, who, people, nameOf, today, kv, hour24 }) {
-  const use24 = () => (typeof hour24 === 'function' ? !!hour24() : typeof hour24 === 'boolean' ? hour24 : deviceUses24()), fmtT = (t) => (use24() ? String(t).replace(/^0(\d:)/, '$1') : fmtTime12(t));
+  const use24 = () => (typeof hour24 === 'function' ? !!hour24() : typeof hour24 === 'boolean' ? hour24 : deviceUses24()), fmtT = (t) => clockText(t, { hours: use24() ? '24' : '12' }) || String(t || '');     // the one format every app uses
   const E = engine.d || {};
   who = asFn(who, asFn(E.me, () => null)); people = asFn(people, asFn(E.people, () => [])); nameOf = typeof nameOf === 'function' ? nameOf : (engine.nameOf || ((x) => x)); today = asFn(today, asFn(E.today, () => new Date().toISOString().slice(0, 10))); // utc-ok: only when nobody gives a day
   const S = { b: null, fair: null, setup: true, fit: 0, tab: 'today', filt: 'all', q: '', steps: {}, groc: new Set() };

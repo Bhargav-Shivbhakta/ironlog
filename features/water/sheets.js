@@ -3,8 +3,9 @@
 import { ic, esc, btn, ibtn } from './html.js';
 import { seg, chips } from './controls.js';
 import { drinkPick, drinkNote, moreSettings } from './sheets-more.js';
-import { fmt, clock, toUnit, RULES, MESSAGES } from '../../engines/water/index.js';
+import { fmt, toUnit, RULES, MESSAGES } from '../../engines/water/index.js';
 import { big, paceText, chart30, planItem, btnRow, dlabel, on, amt } from './views.js';
+import { timeText } from '../../core/ui/time-text.js';
 
 const pctOf = (ml, goal) => Math.min(999, Math.round(ml / goal * 100));
 const input = (bind, val, aria, extra = '') => `<input class="input timein" type="text" autocomplete="off" data-bind="${bind}" value="${esc(val)}" aria-label="${esc(aria)}"${extra}>`;
@@ -24,7 +25,7 @@ export function custom(v, D) {
 
 // what one planned drink can do, by its state (live waterPaint: now, skip, un-skip, untick, bell, remove)
 export function rowActs(v, p, nx, rm = true) {
-  const id = esc(p.id), at = clock(p.time); let h = '';
+  const id = esc(p.id), at = timeText(p.time); let h = '';
   if (p.s !== 'done' && p.fill > 0) h += act('wt.untick|' + id, 'Untick', 'Untick ' + at);
   if (p.skipped && p.s !== 'done') h += act('wt.skip|' + id, 'Un-skip', 'Un-skip ' + at);
   if (p.s === 'missed') h += act('wt.ptnow|' + id, 'Now', `Drank the ${at} drink now`);
@@ -53,8 +54,8 @@ export function days(v) {
 // a past day: its drinks, its plan, logging and Undo on that day (live waterView). D.day = {date, total, goal, plan, sips, first}
 export function day(v, D) {
   const d = D.day, short = d.goal - d.total;
-  const rows = d.plan.map((p) => planItem(v, p, false, `<span class="pacts">${p.s !== 'done' && p.fill > 0 ? act('wt.duntick|' + esc(p.id), 'Untick', 'Untick ' + clock(p.time)) : ''}${p.s === 'done' ? '' : p.skipped ? act('wt.dskip|' + esc(p.id), 'Un-skip', 'Un-skip ' + clock(p.time)) : ibtn('wt.dskip|' + esc(p.id), 'x', 'Skip ' + clock(p.time))}</span>`, true, 'wt.dtick')).join('');
-  const sips = d.sips.slice().sort((a, b) => a.at - b.at).map((s) => `<div class="wl"><span class="t">${s.at == null ? '' : clock(s.at) + ' · '}${s.name ? esc(s.name) + ' ' : ''}${amt(v, s.vol || s.ml)}</span></div>`).join('');
+  const rows = d.plan.map((p) => planItem(v, p, false, `<span class="pacts">${p.s !== 'done' && p.fill > 0 ? act('wt.duntick|' + esc(p.id), 'Untick', 'Untick ' + timeText(p.time)) : ''}${p.s === 'done' ? '' : p.skipped ? act('wt.dskip|' + esc(p.id), 'Un-skip', 'Un-skip ' + timeText(p.time)) : ibtn('wt.dskip|' + esc(p.id), 'x', 'Skip ' + timeText(p.time))}</span>`, true, 'wt.dtick')).join('');
+  const sips = d.sips.slice().sort((a, b) => a.at - b.at).map((s) => `<div class="wl"><span class="t">${s.at == null ? '' : timeText(s.at) + ' · '}${s.name ? esc(s.name) + ' ' : ''}${amt(v, s.vol || s.ml)}</span></div>`).join('');
   return { t: dlabel(d.date), sub: `${big(v, d.total)} of ${big(v, d.goal)} · ${short > 0 ? amt(v, short) + ' short' : 'goal hit'}`,
     b: `<div class="daynav">${ibtn('wt.dayto|-1', 'chevron-left', 'Previous day', '', null, d.date <= d.first ? ' disabled' : '')}${act('wt.daytoday', 'Today')}${ibtn('wt.dayto|1', 'chevron-right', 'Next day')}</div>` +
       btnRow(v, 'wt.dadd', 'wt.dcustom') +

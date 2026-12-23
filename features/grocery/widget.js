@@ -20,7 +20,7 @@ export function installGrocery(opts) {
     async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); return { body: keep('grocery', size, groceryBody(m.D, size, m.ui)), tools: headTools(m.D, size), meta: m.D.wk !== m.D.active ? m.D.cur.label : '' }; } });
   if (cook) registry.register({ type: 'cook', app: 'diet', title: 'Cook together', icon: 'cooking-pot',
     async load(size) { await ensureCook(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); if (!C || !C.people.some((p) => p.has)) return { empty: { text: 'Nothing planned to cook' } }; return { body: keep('cook', size, cookBody(C, size)) }; } });
-  const first = (e) => { const t = e.target.closest && e.target.closest('[data-act^="g."],[data-act^="c."]'); if (!t || ctl) return;
+  const first = (e) => { const t = e.target.closest && e.target.closest('[data-act^="g."],[data-act^="c."]'); if (!t || ctl || t.closest('[data-own="shell"]')) return;
     e.stopPropagation(); e.preventDefault(); wake().then(() => setTimeout(() => t.click(), 0)); };
   document.addEventListener('click', first, true);
   // the controller loads once the first screen is drawn and the shell is quiet (not while the apps wake up together)

@@ -37,7 +37,7 @@ export function installNotes(deps) {
     fit(); if (ctx.places) ctx.places.sync(); if (o.sheet === false && ctx.lap) ctx.lap.chrome(v); if (o.sheet !== false && L) { await pause(); L.redrawSheet(v); }
   }
   ctx.refresh = refresh; ctx.softRefresh = () => refresh({ sheet: false });
-  document.addEventListener('click', (e) => { const t = e.target.closest('[data-act^="nt."]'); if (!t) return; e.stopPropagation(); if (t.tagName === 'A') e.preventDefault(); const go = () => live().then((l) => l.click(t, e));
+  document.addEventListener('click', (e) => { const t = e.target.closest('[data-act^="nt."]'); if (!t || t.closest('[data-own="shell"]')) return; e.stopPropagation(); if (t.tagName === 'A') e.preventDefault(); const go = () => live().then((l) => l.click(t, e));
     if (!t.matches('.tick') || t.disabled) return go(); const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on); const row = t.closest('.nt-it,.nw-it'); if (row) row.classList.toggle('done', on); requestAnimationFrame(() => setTimeout(go, 0)); }, true);
   // suggestions for the widget's add box (the browser's own list under the field), filled as the person types
   document.addEventListener('input', (e) => { const t = e.target; if (!t.matches || !t.matches('.widget [data-key^="jot-"]')) return; const id = t.dataset.key.slice(4); let dl = t.parentNode.querySelector('datalist'); if (!dl) { dl = document.createElement('datalist'); dl.id = 'nt-dl-' + id; t.parentNode.append(dl); t.setAttribute('list', dl.id); } dl.replaceChildren(...engine.typeAhead(t.value, id).map((x) => { const o = document.createElement('option'); o.value = x; return o; })); }, true);

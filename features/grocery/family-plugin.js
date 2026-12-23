@@ -13,6 +13,7 @@ import { familySheet, onwaySheet, linksSheet, quickaddSheet } from './family-vie
 import { automationsSheet } from './auto-views.js';
 import { moreSheet } from './sheets-b.js';
 import { readIncoming } from './family-url.js';
+import { takeShared } from '../share-image.js';
 import { ic } from './html.js';
 import { cfg, configureFamily } from './family-config.js';
 
@@ -153,6 +154,9 @@ export async function incoming(api, href) {
       return { name: p ? p.name : it.name, productId: p ? p.id : null, qty: it.qty, listed: !!p && listed.has(p.id), warn: bad ? 'Check: ' + c.people.filter((x) => ['stop', 'avoid'].includes(x.level)).map((x) => x.name).join(', ') : '', on: !bad }; }) };
     await api.show('quickadd'); return true;
   }
+  // a shared picture: read the list from it (or say plainly that reading photos is off, with the picture still on screen)
+  const pic = inc.photo ? await takeShared() : null;
+  if (pic) { api.X.sharedPic = URL.createObjectURL(pic); api.X.shot = true; await api.show('capphoto'); const ai = (api.m.D.svc || []).find((r) => r.name === 'ai'); if (ai && ai.enabled) await (await import('./capture-plugin.js')).readPhotoFile(api, pic); return true; }
   if (inc.view) { await api.show(inc.view); return true; }
   return false;
 }

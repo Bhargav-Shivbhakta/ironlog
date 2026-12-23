@@ -6,9 +6,12 @@ import { monday, dow, dn, mon, hm, monthFirst, isoWeek, toMin } from '../../engi
 import { hexColor } from '../../engines/calendar/model.js';
 import { APP, SRC } from '../../engines/calendar/sources.js';
 import { t } from '../../engines/calendar/strings.js';
+import { timeText } from '../../core/ui/time-text.js';
 
 export const WD = Vw.WEEKDAYS, MO = Vw.MONTHS, WS = WD.map((x) => x.slice(0, 3)), MS = MO.map((x) => x.slice(0, 3)), WL = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 export { APP, SRC, hm, dn, mon, dow, monday, isoWeek, toMin };
+// a time of day as the person reads it (core/ui/time-text.js: their locale and 12/24-hour setting); hm stays the stored shape for drafts and acts
+export const hmShow = (m) => timeText(m);
 // an event's own colour, when the person chose one (old stored theme colours mean "the Calendar's own")
 export const colorStyle = (it) => (hexColor(it && it.color) ? ` style="--evc:${hexColor(it.color)}"` : '');
 export const longDay = (s) => WD[dow(s)] + ' ' + dn(s) + ' ' + MO[mon(s)];
@@ -16,7 +19,7 @@ export const shortDay = (s) => WS[dow(s)] + ' ' + dn(s);
 export const dayName = (V, s, short) => (s === V.today ? t('Today') : s === addDays(V.today, 1) ? t('Tomorrow') : s === addDays(V.today, -1) ? t('Yesterday') : short ? shortDay(s) : longDay(s));
 export const moLabel = (k7) => MO[+k7.slice(5, 7) - 1] + ' ' + k7.slice(0, 4);
 export const fromNow = (V, it) => { if (it.t == null || it.date !== V.today) return ''; const m = it.t - V.nowMin; return m < 0 ? '' : m < 60 ? t('in {n} min', { n: m }) : t('in {n} h', { n: Math.floor(m / 60) }) + (m % 60 ? ' ' + (m % 60) + ' min' : ''); };
-export const whenTxt = (it) => (it.t == null ? t('All day') : hm(it.t) + '\u2013' + hm(it.t + (it.dur || 0)) + (it.dur ? ' \u00b7 ' + (it.dur < 60 ? it.dur + ' min' : it.dur % 60 ? Math.floor(it.dur / 60) + ' h ' + (it.dur % 60) + ' min' : it.dur / 60 + ' h') : ''));
+export const whenTxt = (it) => (it.t == null ? t('All day') : hmShow(it.t) + '\u2013' + hmShow(it.t + (it.dur || 0)) + (it.dur ? ' \u00b7 ' + (it.dur < 60 ? it.dur + ' min' : it.dur % 60 ? Math.floor(it.dur / 60) + ' h ' + (it.dur % 60) + ' min' : it.dur / 60 + ' h') : ''));
 
 // the quiet line under a title: place or "Video call", the source, who it belongs to, a progress word
 export function subOf(V, it) {

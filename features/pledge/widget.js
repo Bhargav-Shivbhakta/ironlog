@@ -81,18 +81,20 @@ export function installPledge({ model: m, registry, today, look = () => document
     let f = act[k]; if (!f) { extra = extra || (await mod('acts')).makeActs(ctx); f = extra[k]; if (!f) { const e2 = (await mod('edit')).acts(ctx)[k]; f = e2; } } if (!f) return;
     return f(v, t);
   }
+  // only what Pledge draws: its widgets, sheets and laptop page (data-app="pledge", never the shell itself) and its phone app page
+  const mine = (t) => !!(t && t.closest && t.closest('[data-type^="pledge"],[data-app="pledge"]:not(.shell):not(.hn-bar),.pc-shell'));
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-act^="p."]'); if (!t || t.disabled) return; const a = t.dataset.act.slice(2), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
+    const t = e.target.closest('[data-act^="p."]'); if (!t || t.disabled || !mine(t)) return; const a = t.dataset.act.slice(2), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);
     if (t.tagName === 'A') e.preventDefault(); e.stopPropagation();
     Promise.resolve(dispatch(k, v, t)).catch((x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); });
   }, true);
   // typed fields update the sheet's draft; the title also looks for a source and a clearer wording once you leave the box
   let sugT = 0;   // the suggestion is worked out while typing (a pause), so the form does not move under a tap on blur
-  document.addEventListener('input', (e) => { const t = e.target, k = t.dataset && t.dataset.in; if (!k || !k.startsWith('p.')) return; if (k === 'p.f.title') { clearTimeout(sugT); sugT = setTimeout(() => dispatch('suggest', '', t), 350); } const path = k.slice(2).split('.'), F = D.form;
+  document.addEventListener('input', (e) => { const t = e.target, k = t.dataset && t.dataset.in; if (!k || !k.startsWith('p.') || !mine(t)) return; if (k === 'p.f.title') { clearTimeout(sugT); sugT = setTimeout(() => dispatch('suggest', '', t), 350); } const path = k.slice(2).split('.'), F = D.form;
     if (path[0] === 'f' && F) { let o = F; for (const x of path.slice(1, -1)) o = o[x]; o[path[path.length - 1]] = t.value; } else if (path[0] === 's' && F && F.src) F.src[path[1]] = t.value; else if (path[0] === 't' && F && F.target) F.target[path[1]] = t.value;
     else if (k === 'p.val') D.val = t.value; else if (k === 'p.note') D.note = t.value; else if (k === 'p.pf') D.pf = t.value; else if (k === 'p.pt') D.pt = t.value; else if (k === 'p.pr') D.pr = t.value; else if (k === 'p.fo.t') D.fo = t.value; else if (k === 'p.ghu') D.ghu = t.value; });
-  document.addEventListener('change', (e) => { const t = e.target; if (t.dataset && t.dataset.in === 'p.f.title') { dispatch('suggest', '', t); return; } const c = t.dataset && t.dataset.chg; if (!c || !c.startsWith('p.')) return; const a = c.slice(2), i = a.indexOf('|'); Promise.resolve(dispatch(i < 0 ? a : a.slice(0, i), i < 0 ? t.value : a.slice(i + 1), t)).catch((x) => console.error(x)); });
-  document.addEventListener('keydown', (e) => { const t = e.target; if (e.key === 'Enter' && t.dataset && t.dataset.in === 'p.f.title') { e.preventDefault(); t.blur(); } });
+  document.addEventListener('change', (e) => { const t = e.target; if (!mine(t)) return; if (t.dataset && t.dataset.in === 'p.f.title') { dispatch('suggest', '', t); return; } const c = t.dataset && t.dataset.chg; if (!c || !c.startsWith('p.')) return; const a = c.slice(2), i = a.indexOf('|'); Promise.resolve(dispatch(i < 0 ? a : a.slice(0, i), i < 0 ? t.value : a.slice(i + 1), t)).catch((x) => console.error(x)); });
+  document.addEventListener('keydown', (e) => { const t = e.target; if (e.key === 'Enter' && t.dataset && t.dataset.in === 'p.f.title' && mine(t)) { e.preventDefault(); t.blur(); } });
   host = null;
   return { refresh, show, open: show, acts: Object.keys(act), setHost: (h) => { host = h; }, ctx };
 }

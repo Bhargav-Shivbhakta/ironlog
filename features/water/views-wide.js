@@ -1,19 +1,20 @@
 // The widget bodies the Wide and Tall bodies and the 30-day chart (laptop only; the phone never loads this file), ported from design/widgets/water.html (APP.W and its helper functions) onto the engine's numbers.
 import { ic, esc, ibtn, btn } from './html.js';
 import { tk, xr } from './controls.js';
-import { clock, fmt } from '../../engines/water/units.js';
+import { fmt } from '../../engines/water/units.js';
 import { stats as statsOf } from '../../engines/water/totals.js';
 import { fit } from './fit.js';
 import { big, dlabel, dshort, more, amt, on } from './views-core.js';
 import { needs, topRow, btnRow, bell, paceLine, planRow, bars7, footRow } from './views-l.js';
+import { timeText } from '../../core/ui/time-text.js';
 
 // ---- one planned drink as a row (the Tall list, the plan and past-day sheets) ----
-const statusWord = (v, p, isNext, past) => (p.s === 'done' ? (p.at == null ? 'Drank' : 'Drank at ' + clock(p.at)) : p.skipped ? 'Skipped' : p.s === 'missed' ? 'Missed' : p.s === 'due' ? 'Due now'
+const statusWord = (v, p, isNext, past) => (p.s === 'done' ? (p.at == null ? 'Drank' : 'Drank at ' + timeText(p.at)) : p.skipped ? 'Skipped' : p.s === 'missed' ? 'Missed' : p.s === 'due' ? 'Due now'
   : (isNext ? 'Next' + (p.snoozed ? ' · moved' : '') : 'Planned') + (!past && v.w.rem && p.remind !== false ? ' · reminder on' : ''));
 const partial = (v, p) => (p.s !== 'done' && p.fill > 0 ? ` · ${fmt(v.w, p.fill)} of ${fmt(v.w, p.ml)}` : '');
 function planItem(v, p, nx, extra, past, tick = 'wt.ptick') {
   const cls = p.s === 'done' || p.skipped ? ' past' : nx ? ' now' : '';
-  return `<div class="wl${cls}">${tk(tick + '|' + esc(p.id), p.s === 'done', (p.s === 'done' ? 'Not drunk: ' : 'Drank: ') + clock(p.time) + ', ' + amt(v, p.ml))}<span class="t">${clock(p.time)} · ${amt(v, p.ml)}<small>${statusWord(v, p, nx, past)}${partial(v, p)}</small></span>${extra || ''}</div>`;
+  return `<div class="wl${cls}">${tk(tick + '|' + esc(p.id), p.s === 'done', (p.s === 'done' ? 'Not drunk: ' : 'Drank: ') + timeText(p.time) + ', ' + amt(v, p.ml))}<span class="t">${timeText(p.time)} · ${amt(v, p.ml)}<small>${statusWord(v, p, nx, past)}${partial(v, p)}</small></span>${extra || ''}</div>`;
 }
 export { planItem, statusWord, partial };
 const hhText = (v) => { const h = v.household; return `Together ${big(v, h.together)} · ${h.others.map((o) => esc(o.name) + ' ' + big(v, o.ml)).join(', ')}`; };
@@ -21,7 +22,7 @@ const hhRow = (v) => (v.household && v.household.count > 1 ? xr(`<p class="wsub"
 const planList = (v) => v.plan.map((p) => planItem(v, p, v.next && p.id === v.next.id)).join('');
 function upcoming(v) {
   const l = v.plan.filter((p) => p.s !== 'done' && !p.skipped && !(v.next && p.id === v.next.id)); if (!l.length) return '';
-  return xr('<p class="wsec">Later today</p>') + l.map((p) => xr(`<div class="wl">${tk('wt.ptick|' + esc(p.id), false, 'Drank: ' + clock(p.time) + ', ' + amt(v, p.ml))}<span class="t">${clock(p.time)} · ${amt(v, p.ml)}<small>${statusWord(v, p, false)}</small></span></div>`)).join('');
+  return xr('<p class="wsec">Later today</p>') + l.map((p) => xr(`<div class="wl">${tk('wt.ptick|' + esc(p.id), false, 'Drank: ' + timeText(p.time) + ', ' + amt(v, p.ml))}<span class="t">${timeText(p.time)} · ${amt(v, p.ml)}<small>${statusWord(v, p, false)}</small></span></div>`)).join('');
 }
 // ---- the 30-day chart: windows of 30 days ending `off` windows ago; v.all = every day in the window of data, oldest first ----
 export function window30(v) {

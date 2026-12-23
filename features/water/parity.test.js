@@ -14,6 +14,7 @@ import { viewOf } from './model.js';
 import { cardHtml, friendly } from './insights.js';
 import { askNotify } from './effects.js';
 import { withBanner } from './banner.js';
+import { timeText } from '../../core/ui/time-text.js';
 
 const DAY = '2026-12-14';
 function setup({ server = createMemoryServer({ clock: () => 1000 }), now = { m: 780 }, personalGoal } = {}) {
@@ -98,7 +99,7 @@ test('the five "Show" switches hide their parts, and the plan and chart being of
   assert.match(all()[0], /bars7btn/); assert.match(all()[0], /Plan · /); assert.match(all()[1], /chart30/);
   await water.set({ showPlan: false, showChart: false, showStreak: false, showPattern: true });
   const [L, W, T] = all();
-  for (const h of [L, W, T]) { assert.ok(!/streak|Plan · |bars7btn|chart30|wt\.auto|wsplit/.test(h)); assert.match(h, /wt\.settings/); assert.match(h, /wt\.pattern/); assert.match(text(h), /Next 15:00/); }
+  for (const h of [L, W, T]) { assert.ok(!/streak|Plan · |bars7btn|chart30|wt\.auto|wsplit/.test(h)); assert.match(h, /wt\.settings/); assert.match(h, /wt\.pattern/); assert.ok(text(h).includes('Next ' + timeText('15:00')), text(h)); }
   await water.set({ showPattern: false }); assert.ok(!V.widgetBody(view(water), 'L', 'precision').includes('wt.pattern')); assert.ok(!SH.days(view(water)).b.includes('wt.pattern'));
 });
 test('When you drink: the busiest hour of the last 7 days', async () => {

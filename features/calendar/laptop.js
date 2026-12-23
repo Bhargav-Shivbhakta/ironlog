@@ -1,7 +1,7 @@
 // The Calendar laptop page (design/laptop-pages-a.html, calendar-*): Month, Week, Day and List beside the Hub sidebar, with the event, task, Join and Show
 // popovers. Loaded only when the app's own page is opened on a wide screen; the phone keeps the widget. Every change goes through the widget's cal.* actions.
 import { ic, esc, ibtn, seg } from './html.js';
-import { hm, dn, mon, dow, MO, MS, WD, longDay, shortDay, subOf, appOf, colorStyle, monday, moLabel } from './model.js';
+import { hmShow as hm, dn, mon, dow, MO, MS, WD, longDay, shortDay, subOf, appOf, colorStyle, monday, moLabel } from './model.js';
 import { hourGrid } from './grid.js';
 import * as Vw from '../../engines/calendar/views.js';
 import * as M from '../../engines/calendar/model.js';

@@ -9,14 +9,15 @@ import { hhmm, DAYN, DAYL, MONL, label, dur, pad2 } from '../../engines/clock/ti
 import { CFG } from '../../engines/clock/config.js';
 import { toZone } from '../../engines/time/civil.js';
 import { callTimes } from '../../engines/clock/convert.js';
+import { hour24, timeText } from '../../core/ui/time-text.js';
 
 export const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export { DAYN, DAYL, MONL, dur, pad2 };
 // ui: {tab: {key: tabName}, coords}
 let memo = { key: '', rows: [] };                                            // world rows change once a minute, not every second
 export function viewOf(E, ui) {
-  const C = E.C, now = C.now(), zone = C.zone(), p = C.prefs(), H = E.honest(), z = toZone(now, zone), use24 = p.hour24 !== false;
-  const disp = (t) => (use24 ? String(t).replace(/^0/, '') : label(t, false)), alarms = E.alarms(), next = E.next(), timers = E.timers(), f = E.focus(), focusOn = FC.running(f);
+  const C = E.C, now = C.now(), zone = C.zone(), p = C.prefs(), H = E.honest(), z = toZone(now, zone), use24 = hour24();     // the Hub's one Time setting (core/ui/time-text.js), not a Clock-only choice
+  const disp = (t) => timeText(t) || String(t), alarms = E.alarms(), next = E.next(), timers = E.timers(), f = E.focus(), focusOn = FC.running(f);
   const run = timers.filter((t) => t.run && !t.rang), meter = E.focusMeter(), cities = (() => { const key = [Math.floor(now / 60000), zone, use24, ui.coords ? 1 : 0, JSON.stringify(E.cities())].join('|'); if (memo.key !== key) memo = { key, rows: CT.rows(E.cities(), now, zone, { use24, coords: ui.coords || null }) }; return memo.rows; })(), sw = E.stopwatch();
   const autoTab = () => (focusOn ? 'focus' : timers.length ? 'timers' : sw.run ? 'sw' : 'alarms');
   const when = (n) => (n ? AL.whenWord(n.ms, now, zone) : '');

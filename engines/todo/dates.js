@@ -1,5 +1,6 @@
 // Date keys ('YYYY-MM-DD') for the To-Do engine: the Time engine's calendar maths plus what To-Do needs on top (months, clock strings).
 import { parseKey, addDays, daysBetween, weekday, weekOf, pad } from '../time/civil.js';
+import { clockText } from '../time/clock-text.js';
 
 export { addDays, daysBetween, weekday, weekOf, parseKey };
 export const lastDayOf = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();          // m = 1..12
@@ -32,7 +33,7 @@ let H24 = () => false;
 export const setHour24 = (f) => { H24 = typeof f === 'function' ? f : () => !!f; };
 export const hour24 = () => !!H24();
 // "18:00" -> "18:00" (24-hour, no leading zero: "7:30") or "6 pm", "6:30 pm" (12-hour)
-export function timeShort(t) { if (!t) return ''; const p = String(t).split(':'), h = +p[0], mi = +p[1] || 0; if (!(h >= 0 && h < 24)) return ''; return H24() ? h + ':' + pad(mi) : ((h + 11) % 12 + 1) + (mi ? ':' + pad(mi) : '') + ' ' + (h < 12 ? 'am' : 'pm'); }
+export function timeShort(t) { return clockText(t, { hours: H24() ? '24' : '12' }); }     // engines/time/clock-text.js: the one format every app uses
 export const showTime = timeShort;
 // every "HH:MM" inside a sentence, shown in the person's format
 export const timesIn = (text) => String(text == null ? '' : text).replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g, (m) => timeShort(m));

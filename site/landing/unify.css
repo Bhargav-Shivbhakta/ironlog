@@ -20,3 +20,5 @@
 .ls-c2-nav{position:sticky;top:0;z-index:60;background:rgb(26 22 20 / .84);-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px);box-shadow:0 1px 0 rgb(246 238 231 / .08)}
 .ls-c2-nav .nav{padding-block:var(--space-sm)}
 @media (prefers-reduced-transparency:reduce){.ls-c2-nav{background:#1A1614;-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* the day story under the fixed bar: its pins start below the bar (68 px) with air above the hour, set from the first paint (no shift) */
+@media (max-width:700px){.lp-c1{--nav-h:84px}}

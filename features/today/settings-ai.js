@@ -23,7 +23,7 @@ export function consentScreen(ctx, done) {
   });
 }
 export function openAiSheet(ctx) {
-  return formSheet('AI help', async () => list(sw('AI help', 'Answers free-form requests and suggestions', 'ai.switch', await aiAllowed(ctx.identity, await ctx.hub()))),
+  return formSheet('AI help', async () => list(sw('AI help', '', 'ai.switch', await aiAllowed(ctx.identity, await ctx.hub()))),
     async (k, v, el, s) => {
       if (k !== 'ai.switch') return false;
       if (el.checked) { await s.close(true); consentScreen(ctx); return false; }

@@ -12,8 +12,8 @@ export const SECTIONS = [['display-look', 'palette', 'Appearance'], ['display-te
   ['go:you.edit', 'pencil', 'Edit Today'], ['automations', 'zap', 'Automations'], ['voice', 'mic', 'Voice'], ['ai', 'sparkles', 'AI help'], ['go:nav|insights', 'chart-column', 'Insights'], ['account', 'users', 'Account'], ['privacy', 'eye-off', 'Privacy'], ['go:weather.open', 'cloud-sun', 'Weather'], ['install', 'download', 'Install app'], ['about', 'info', 'About and licences'], ['go:nav|settings', 'settings', 'All settings']];
 
 function privacyPane(ctx) {
-  return formSheet('Privacy', () => list(sw('Hide private details', 'Amounts, weights and notes show as Hidden', 'pv.hide', document.documentElement.hasAttribute('data-private'))) +
-    list(info('What you share', 'You choose it app by app; private apps are never shared.', button('pv.sharing', 'Sharing', 'btn--secondary btn--s'))), async (k, v, el) => {
+  return formSheet('Privacy', () => list(sw('Hide private details', '', 'pv.hide', document.documentElement.hasAttribute('data-private'))) +
+    list(info('What you share', '', button('pv.sharing', 'Sharing', 'btn--secondary btn--s'))), async (k, v, el) => {
     if (k === 'pv.hide') await (await import('./privacy.js')).toggle(el.checked, { render: ctx.render, notify: () => {} });
     else { await openSetting('sharing', ctx); return false; }
     return true;

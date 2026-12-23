@@ -19,7 +19,7 @@ export function open(ctx) {
     const { hub, A } = await engine(ctx), [props, runs, notices] = await Promise.all([A.proposals(), A.recent(), hub.notify().catch(() => null)]);
     const upcoming = notices ? Object.values(notices.state.q || {}).filter((x) => x.at > hub.now()).sort((a, b) => a.at - b.at).slice(0, 8) : [];
     const rules = A.rules(), apps = [...new Set(rules.map((r) => r.app))];
-    return list(sw('Automatic links', 'When off, nothing is ticked, added or removed for you', 'au.master', A.master()) + sw('Pause for today', '', 'au.pause', A.paused())) +
+    return list(sw('Automatic links', '', 'au.master', A.master()) + sw('Pause for today', '', 'au.pause', A.paused())) +
       head('Needs you') + list(props.length ? props.map((p) => info(p.text, appName(p.app), button('au.yes|' + p.id, 'Do it', 'btn--primary btn--s') + button('au.no|' + p.id, 'Dismiss', 'btn--neutral btn--s'))).join('') : info('Nothing is waiting for you')) +
       head('Reminders coming up') + list(upcoming.length ? upcoming.map((x) => info(x.title, when(x.at))).join('') : info('No reminders are set')) +
       button('au.check', 'Check now') +

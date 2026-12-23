@@ -1,7 +1,7 @@
 // The later additions, all reached from the More menu or an event's page: the year by quarters, a wall view for a tablet or spare screen, a "which time works?" poll,
 // and on an event: travel time, the same moment in other cities, messages, links to files, and saving it as a template. Fetched with the other sheets, never at first draw.
 import { ic, esc, btn, ibtn, sg, kv, notice, chip, chips } from './html.js';
-import { MO, dn, mon, longDay, shortDay, hm, appOf, colorStyle } from './model.js';
+import { MO, dn, mon, longDay, shortDay, hmShow as hm, appOf, colorStyle } from './model.js';
 import { t } from '../../engines/calendar/strings.js';
 import { addDays, weekday } from '../../engines/time/civil.js';
 import { clockRows } from '../../engines/calendar/zones.js';
