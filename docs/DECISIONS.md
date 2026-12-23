@@ -261,3 +261,4 @@ Skin builder's record for LAUNCH A1 (table: features/skin/README.md, "Control by
   - Share into Wrenna opens a "Shared to Wrenna" picker (Notes or Grocery, 1 tap each).
   - Glass strength max 14%.
   - Laptop banner: CEO wants to see it first (screenshot pending).
+- 2026-12-23 (CEO): Banners: leave them out of this round. Keep the simple 2D Today banners the new app already has. The 'Your Window' 2D and 3D prototypes are parked in /home/claude/work/review/ (not in the repo).
