@@ -1,0 +1,21 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/grocery-laptop.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390
+FAIL precision 390 | daily  0 taps | Laptop: tick an item on the list | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Laptop: open an item and save its price | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Laptop: add something new from the Add page | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Laptop: paste a list, check, add | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Laptop: find in the pantry | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Laptop: set how much is left | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Laptop: start shopping and tick | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Laptop: finish the trip | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Laptop: open a cycle and save it | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Laptop: add the meals to the list | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Laptop: ask for something | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Laptop: switch an automation off | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Laptop: copy the list to send | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Laptop: open Settings from More | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Laptop: open Trips and budget from More | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Laptop: cook, pick a meal | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Laptop: next week and back | locator.click: Timeout 3000ms exceeded.
+grocery-laptop.json: 17 job runs, 0 passed, 17 failed; 17 jobs (4 daily, max 2 taps; 13 weekly, max 3 taps)
+
+
