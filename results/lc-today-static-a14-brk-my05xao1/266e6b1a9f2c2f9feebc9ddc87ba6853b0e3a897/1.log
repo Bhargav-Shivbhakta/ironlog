@@ -1,0 +1,9 @@
+$ node tools/test/launch/break.js today A14 && node tools/test/launch/a14-unit.js today
+break.js: A14 broken for today
+  not ok 70 - launch-check deliberate break
+FAIL today: unit tests 69 pass, 1 fail, in 19 files
+PASS today: no JS errors on the door at 390
+PASS today: no JS errors on the door at 1440
+1 FAILED
+
+
