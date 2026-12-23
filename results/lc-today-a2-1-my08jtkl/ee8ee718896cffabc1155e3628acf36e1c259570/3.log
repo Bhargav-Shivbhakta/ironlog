@@ -1,0 +1,10 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-v2.json --page "app/index.html" --widths 390,1440
+PASS precision 390 | weekly 3 taps | find a setting with Search in Settings
+PASS precision 390 | weekly 3 taps | open an app's settings from Settings › Apps
+PASS precision 390 | weekly 4 taps | change the time format, then Undo
+PASS precision 1440 | weekly 3 taps | find a setting with Search in Settings
+PASS precision 1440 | weekly 3 taps | open an app's settings from Settings › Apps
+PASS precision 1440 | weekly 4 taps | change the time format, then Undo
+today-settings-v2.json: 6 job runs, 6 passed, 0 failed; 3 jobs (0 daily, max -Infinity taps; 3 weekly, max 3 taps)
+
+

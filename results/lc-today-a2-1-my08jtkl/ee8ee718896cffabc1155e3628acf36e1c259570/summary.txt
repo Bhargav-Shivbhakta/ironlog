@@ -1,0 +1,9 @@
+request: lc-today-a2-1-my08jtkl by builder
+FAIL 117s #1 V=1 node tools/test/training-taps.js tools/test/jobs/today-new.json --page "app/index.html" --widths 390,1440
+    FAIL precision 390 | weekly 1 tap  | weather sheet from Today | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 2 taps | Settings: Banner row opens the banner options (phone) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | weather sheet from Today | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | weekly 2 taps | Settings: Banner section opens the banner options (laptop) | locator.click: Timeout 3000ms exceeded.
+PASS 36s #2 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-round.json --page "app/index.html" --widths 390,1440
+PASS 27s #3 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-v2.json --page "app/index.html" --widths 390,1440
+PASS 70s #4 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings.json --page "app/index.html" --widths 390,1440
