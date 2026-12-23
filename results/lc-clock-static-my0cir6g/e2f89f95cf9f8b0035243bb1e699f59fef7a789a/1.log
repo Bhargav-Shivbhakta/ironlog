@@ -1,0 +1,9 @@
+$ node tools/test/launch/a1-parity.js clock
+info clock: 46 feature ids in docs/features, 46 home-map rows: {"App":11,"Engine-only":9,"Widget":22,"Sheet":4}
+PASS clock: the original's feature list has ids
+PASS clock: every feature id has a home-map row
+PASS clock: no feature UNHOMED
+PASS clock: features/clock/README.md has a control-by-control parity section
+ALL PASS
+
+
