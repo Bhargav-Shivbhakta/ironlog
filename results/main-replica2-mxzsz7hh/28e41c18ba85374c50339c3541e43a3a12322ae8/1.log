@@ -1,0 +1,30 @@
+$ node tools/check/all.js --static --baseline=tools/check/baseline.json
+
+rule  check                           result  headline                                                                                                
+----  ------------------------------  ------  --------------------------------------------------------------------------------------------------------
+A-2   Line cap                        PASS    0 of 1261 files over 400 lines (0 lines in them) [baseline 0]                                           
+C-1   Duplicate helpers               PASS    1039 function names defined in 2+ files outside core/ (100 look like shared helpers) [baseline 1039]    
+U-2   Design tokens                   PASS    148 hand-written values in 46 files (hex 128, rgb/hsl 2, px font sizes 18) [baseline 148]               
+U-6   No stepper arrows               PASS    173 likely stepper arrows across 13 pages (heuristic) [baseline 173]                                    
+D-2   Firestore access outside data/  PASS    0 Firestore path calls in 0 files outside data/ [baseline 0]                                            
+K-2   Secret scan                     PASS    0 possible secrets in 2857 text files                                                                   
+K-5   Unsafe patterns                 PASS    0 flagged (eval/new Function 0, unescaped HTML writes 0); 259 innerHTML-style writes in all [baseline 0]
+K-6   Outside scripts pinned          PASS    0 of 1 outside URLs have problems; 0 of 35 pages have no content security policy [baseline 0]           
+S-1   Size budgets (S-1, S-2)         PASS    12 of 13 pages over budget (Today 150 KB, app landing 80 KB) [baseline 12]                              
+O-1   Docs regenerated                PASS    all 16 system-map pages match the code                                                                  
+R-1   Cache bump                      PASS    23 files changed since HEAD~1; 0 missing bumps                                                          
+
+11 passed, 0 failed in 8s (static only) (judged against baseline)
+running A-2 Line cap ... pass (0s)
+running C-1 Duplicate helpers ... pass (0s)
+running U-2 Design tokens ... pass (0s)
+running U-6 No stepper arrows ... pass (0s)
+running D-2 Firestore access outside data/ ... pass (0s)
+running K-2 Secret scan ... pass (1s)
+running K-5 Unsafe patterns ... pass (0s)
+running K-6 Outside scripts pinned ... pass (0s)
+running S-1 Size budgets (S-1, S-2) ... pass (0s)
+running O-1 Docs regenerated ... pass (3s)
+running R-1 Cache bump ... pass (4s)
+
+

@@ -1,0 +1,96 @@
+$ node tools/check/rules-check.js --base=HEAD~1
+rules-check  base=HEAD~1  26 changed files
+
+WARN  P-9   Personal data scan: 0 findings, 205 allowlisted warnings (53 files/kinds), in 2853 files
+        first hit                         kind               hits  class                               
+        --------------------------------  -----------------  ----  ------------------------------------
+        assets/bhargav-plan.js:3          weight (kg)        5     seed file pending removal           
+        assets/bhargav-plan.js:3          weight/body value  1     seed file pending removal           
+        assets/owner-personal.js:3        weight (kg)        10    seed file pending removal           
+        assets/owner-personal.js:3        weight/body value  6     seed file pending removal           
+        design/analytics-mockup.html:121  weight (kg)        18    mockup/doc sample: reviewer confirms
+        design/diet-setup.html:308        weight (kg)        25    mockup/doc sample: reviewer confirms
+        ... 6 more (--verbose)
+PASS  A-2   New or grown files over the line cap: 0 over the 400-line cap (new or crossed), 0 already-over files grew; 18 changed code files
+PASS  C-1   No toISOString for local dates in new code: 0 new lines build a date from toISOString (use engines/time dateKey; add // utc-ok if UTC is meant)
+PASS  R-1   sw.js precache list has no missing files: 77 entries, 0 missing (0 removed by this push, sw.js edited in this push)
+WARN  P-1   No feature lost: every feature id has a home: 1226 feature ids, 1226 home rows; 0 lost or homeless, 2 UNHOMED (open CEO decisions)
+        id       problem                              level
+        -------  -----------------------------------  -----
+        WID-057  UNHOMED: waiting for a CEO decision  WARN 
+        WID-065  UNHOMED: waiting for a CEO decision  WARN 
+PASS  O-1   Docs links not broken: 0 broken relative links in 307 markdown files
+PASS  DATA  Kinds, rules, tests and docs agree: 68 kinds + 29 function-only collections in all four places; 30 kinds covered by the per-kind rules test only (not named elsewhere)
+WARN  FRESH Reference facts are current: 285 entries in 9 files on 2026-12-23: 0 over 2x past due (FAIL), 0 past due (WARN), 220 unverified (WARN), 0 invalid (FAIL)
+        entry                                            issue                        level
+        -----------------------------------------------  ---------------------------  -----
+        allergens:allergens-us-9                         unverified since 2026-12-17  WARN 
+        allergens:allergens-eu-uk-14                     unverified since 2026-12-17  WARN 
+        allergens:allergens-extra-animal                 unverified since 2026-12-17  WARN 
+        allergens:allergens-extra-tree-nuts              unverified since 2026-12-17  WARN 
+        app-store-rules:apple-guidelines-unread-part     unverified since 2026-12-17  WARN 
+        app-store-rules:apple-small-business-commission  unverified since 2026-12-17  WARN 
+        ... 214 more (--verbose)
+SKIP  K-1   Firestore rules tests (emulator): NOT RUN: emulator jar not downloaded here (blocked offline); it runs in the GitHub "firestore-rules" job; static check passed (no "if true")
+PASS  A-2   Line cap (existing a2-line-cap): 0 of 1261 files over 400 lines (0 lines in them)
+WARN  C-1   Duplicate helpers (existing c1-duplicates): 1039 function names defined in 2+ files outside core/ (100 look like shared helpers) [known debt: baseline 1039]
+        name     files  kind    where                                                                                                                    
+        -------  -----  ------  -------------------------------------------------------------------------------------------------------------------------
+        load     37     helper  admin/pages/community.js, app/old-writes.js, engines/automations/state.js, engines/calendar/engine.js, +33               
+        day      20     helper  engines/budget/automations.js, engines/schedule/travel.js, engines/skin/automations.js, features/calendar/sheets2.js, +16
+        save     18     helper  admin/pages/ops.js, data/sync/sync.js, engines/automations/state.js, engines/diet/engine-setup.js, +14                   
+        restore  13     helper  admin/pages/landing.js, engines/calendar/engine.js, engines/chores/engine.js, engines/diet/original.js, +9               
+        week     13     helper  engines/clock/focuslog.js, engines/diet/diary.js, engines/grocery/family.js, engines/grocery/smart.js, +9                
+        dayName  11     helper  engines/clock/sleep.js, engines/schedule/blocks.js, engines/training/checkin-core.js, features/budget/html.js, +7        
+        ... 1033 more (--verbose)
+WARN  U-2   Design tokens (existing u2-tokens): 148 hand-written values in 46 files (hex 128, rgb/hsl 2, px font sizes 18) [known debt: baseline 148]
+        file                         hex  rgb/hsl  font px  total
+        ---------------------------  ---  -------  -------  -----
+        engines/budget/core.js       16   0        0        16   
+        doors/signin.js              2    1        10       13   
+        helper/index.html            12   0        0        12   
+        engines/schedule/extras.js   8    0        0        8    
+        functions/calendar/share.js  7    0        1        8    
+        skin/share/index.html        8    0        0        8    
+        ... 40 more (--verbose)
+WARN  U-6   No stepper arrows (existing u6-steppers): 173 likely stepper arrows across 13 pages (heuristic) [known debt: baseline 173]
+        page                number inputs  spinner hidden  stepUp/Down  arrow glyphs  chevron up/down (review)  flagged
+        ------------------  -------------  --------------  -----------  ------------  ------------------------  -------
+        apps/diet.html      44             no              0            0             0                         44     
+        gym/index.html      38             no              0            1             0                         39     
+        apps/budget.html    31             no              0            0             0                         31     
+        index.html          10             no              0            3             26                        13     
+        apps/grocery.html   12             no              0            0             0                         12     
+        apps/calendar.html  7              no              0            0             0                         7      
+        ... 7 more (--verbose)
+PASS  D-2   Firestore access outside data/ (existing d2-firestore): 0 Firestore path calls in 0 files outside data/
+PASS  K-2   Secret scan (existing k2-secrets): 0 possible secrets in 2860 text files
+PASS  K-5   Unsafe patterns (existing k5-unsafe): 0 flagged (eval/new Function 0, unescaped HTML writes 0); 259 innerHTML-style writes in all
+PASS  K-6   Outside scripts pinned (existing k6-pinned): 0 of 1 outside URLs have problems; 0 of 35 pages have no content security policy
+WARN  S-1   Size budgets (S-1, S-2) (existing s1-size): 12 of 13 pages over budget (Today 150 KB, app landing 80 KB) [known debt: baseline 12]
+        page                kind     files  KB    budget KB  result      biggest files (KB)                                                         
+        ------------------  -------  -----  ----  ---------  ----------  ---------------------------------------------------------------------------
+        index.html          Today    35     1511  150        over x10.1  assets/app.js 467, assets/app.css 216, assets/phone-home.js 207            
+        gym/index.html      landing  15     528   80         over x6.6   gym/index.html 364, gym/gym-v2.js 31, gym/gym-v2.css 26                    
+        apps/clock.html     landing  9      419   80         over x5.2   assets/app.css 216, apps/clock.html 155, assets/ticklog.js 13              
+        apps/diet.html      landing  14     380   80         over x4.8   apps/diet.html 238, assets/bhargav-plan.js 25, apps/diet-v2.css 23         
+        apps/todo.html      landing  8      278   80         over x3.5   apps/todo.html 197, apps/todo-v2.css 33, apps/todo-v2.js 17                
+        apps/schedule.html  landing  9      274   80         over x3.4   apps/schedule.html 195, assets/schedcats.js 20, assets/owner-personal.js 20
+        ... 7 more (--verbose)
+PASS  O-1   Docs regenerated (existing o1-docs): all 16 system-map pages match the code
+PASS  R-1   Cache bump (existing r1-cache): 26 files changed since HEAD~1; 0 missing bumps
+PASS  Q-1   Unit tests (core, data, engines, features): 1950 of 1950 tests pass, 0 fail, in 316 files (102s)
+SKIP  U-9   ui-check on changed design pages: not requested (add --ui)
+WARN  GATES Reviews this change needs (REVIEW rules): 5 review gates or sign-offs to confirm before the push
+        gate                                                size                   files                                                                                   
+        --------------------------------------------------  ---------------------  ----------------------------------------------------------------------------------------
+        Security reviewer (K-10, before push)               3 files                functions/admin/landing.js, functions/admin/site/config.mjs, test/rules/security.test.js
+        Compliance reviewer (G-5, before the screen ships)  1 files                features/diet/widget.js                                                                 
+        Design critic (U-9) and Accessibility reviewer (X)  2 files                features/training/training-lap.css, features/training/training-widget.css               
+        P-4 SIGNOFF.md not updated                          12 live files changed  log the hand-off                                                                        
+        P-8 MEMORY/BOARD/STATUS not all updated                                    update at session end                                                                   
+
+13 PASS, 8 WARN, 2 SKIP, 0 FAIL in 117s
+RESULT: PASS
+
+

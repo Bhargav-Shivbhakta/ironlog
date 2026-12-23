@@ -1,0 +1,9 @@
+$ node tools/check/rules-check.js --only=K-1 --emulator
+rules-check  base=HEAD~1  27 changed files
+
+PASS  K-1   Firestore rules tests (emulator): 265 pass, 0 fail (118s)
+
+1 PASS, 0 WARN, 0 SKIP, 0 FAIL in 118s
+RESULT: PASS
+
+

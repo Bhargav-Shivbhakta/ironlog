@@ -1,0 +1,6 @@
+request: main-replica2-mxzsz7hh by builder
+PASS 9s #1 node tools/check/all.js --static --baseline=tools/check/baseline.json
+PASS 55s #2 node tools/check/all.js --quick --only=Q-3 --baseline=tools/check/baseline.json
+PASS 0s #3 node --test tools/check/rc-scanners.test.js
+PASS 117s #4 node tools/check/rules-check.js --base=HEAD~1
+PASS 118s #5 node tools/check/rules-check.js --only=K-1 --emulator
