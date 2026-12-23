@@ -1,0 +1,16 @@
+$ npm ci --prefix tools/release >/dev/null; export NODE_PATH=$(npm root -g); node tools/release/build.js --out /tmp/dn --no-budget --no-minify >/dev/null 2>&1; node tools/perf/_b_lt.js /tmp/dn phone
+events 42786 own 14107 tasks>50 5 all>50 5 /app/index.html 18 true  Today / Wednesday, 23 December / Good afternoon / Set your place / Your day / 0 blocks / Now / Nothing scheduled / Add a block in Schedule. / Open / Free / — / Free / — / Free / — / Free / — / Set up Today / Start / Not now / Up next / Nothing 
+## 56 ms at 1689  steps UpdateLayoutTree 49, Layout 3, v8.callFunction 1, ParseHTML 0
+   incl: (root) 55 | paginate chunk-ODAGJMCW.js:130 52 | over chunk-ODAGJMCW.js:105 51 | (anon) chunk-ODAGJMCW.js:206 49 | after chunk-ODAGJMCW.js:994 2 | sync chunk-ODAGJMCW.js:227 2 | cur chunk-ODAGJMCW.js:226 2 | clearTimeout 1 | (anon) chunk-ODAGJMCW.js:698 1 | yieldToMain chunk-UV4VUAF6.js:2277 0 | (program) 0 | addEventListener 0 | on chunk-ODAGJMCW.js:272 0 | bindSwipe chunk-ODAGJMCW.js:221 0
+   self: over chunk-ODAGJMCW.js:105 51 | cur chunk-ODAGJMCW.js:226 2 | paginate chunk-ODAGJMCW.js:130 1 | clearTimeout 1 | (anon) chunk-ODAGJMCW.js:206 0 | yieldToMain chunk-UV4VUAF6.js:2277 0 | sync chunk-ODAGJMCW.js:227 0 | (program) 0
+## 91 ms at 4398  steps v8.callFunction 93, MinorGC 5
+   incl: (root) 91 | query chunk-UV4VUAF6.js:596 11 | load chunk-UV4VUAF6.js:4153 9 | (program) 9 | derived chunk-LHHUDK2Q.js:486 6 | load chunk-UBMAQSWD.js:214 6 | build chunk-WHQOW6RS.js:295 6 | (garbage collector) 6 | (anon) chunk-Q7ZBDVFV.js:31 5 | widgetBody chunk-Q7ZBDVFV.js:110 5 | range chunk-U3FNSC54.js:271 5 | m.load chunk-V52ICYZP.js:51 5 | build chunk-KYUWX2VN.js:88 4 | currencyInfo chunk-MYGTIJYO.js:62 4
+   self: (program) 9 | (garbage collector) 6 | query chunk-UV4VUAF6.js:596 5 | currencyInfo chunk-MYGTIJYO.js:62 3 | parseKey chunk-UV4VUAF6.js:1351 3 | range chunk-U3FNSC54.js:271 3 | derived chunk-LHHUDK2Q.js:486 2 | locate chunk-UV4VUAF6.js:406 2
+## 53 ms at 5030  steps v8.callFunction 51, UpdateLayoutTree 1, Layout 47, PrePaint 1, Paint 0
+   incl: (root) 53 | over chunk-4TBLW5IL.js:42 49 | (anon) chunk-4TBLW5IL.js:36 49 | fit chunk-4TBLW5IL.js:35 49 | (anon) chunk-CP5TOGIL.js:65 49 | (program) 3 | querySelectorAll 1 | fit chunk-EVAUMT6L.js:7 1 | (anon) chunk-32LJQDDF.js:57 1 | (anon) chunk-32LJQDDF.js:68 0
+   self: over chunk-4TBLW5IL.js:42 49 | (program) 3 | querySelectorAll 1
+## 54 ms at 9264  steps 
+   incl: 
+   self: 
+
+

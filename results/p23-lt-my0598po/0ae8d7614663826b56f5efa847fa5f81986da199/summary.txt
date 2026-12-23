@@ -1,0 +1,2 @@
+request: p23-lt-my0598po by builder
+PASS 80s #1 npm ci --prefix tools/release >/dev/null; export NODE_PATH=$(npm root -g); node tools/release/build.js --out /tmp/dn --no-budget --no-minify >/dev/null 2>&1; node tools/perf/_b_lt.js /tmp/dn phone
