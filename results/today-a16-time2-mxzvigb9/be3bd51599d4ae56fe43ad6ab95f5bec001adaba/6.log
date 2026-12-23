@@ -1,0 +1,17 @@
+$ sed -i "s#'.widget .widget-body \*'#'.widget[data-type=\\"todo\\"] .widget-body *'#" features/today/dedupe.js && sed -i 's#    markRepeats(b);##' features/calendar/fit.js && grep -c 'data-type=.todo' features/today/dedupe.js; node tools/test/a16-today.js; echo 'BREAK RUN: must FAIL above'
+0
+PASS 390 page 1/6: 0 pick rows shown; widgets 
+PASS 390 page 2/6: 5 pick rows shown; widgets 
+PASS 390 page 3/6: 0 pick rows shown; widgets upnext:M diet:S water:S todo:M
+PASS 390 page 4/6: 0 pick rows shown; widgets training:S grocery:S schedule:M chores:S
+PASS 390 page 5/6: 0 pick rows shown; widgets calendar:M notes:S budget:S pledge:S clock:S
+PASS 390 page 6/6: 0 pick rows shown; widgets ticks:S skin:S cook:S photos:S insights:S
+FAIL 1440 board: 5 pick rows shown; widgets diet:L schedule:L training:L todo:M water:S grocery:S calendar:M chores:M budget:M notes:M cook:M ticks:M skin:M pledge:S clock:S photos:S insights:S upnext:M
+  pick row "clean the fridge" is also in the chores widget
+  pick row "laundry" is also in the chores widget
+  pick row "deep work" is also in the schedule widget
+  Calendar M row "study session" is also in the Schedule widget
+4 FAILED
+BREAK RUN: must FAIL above
+
+

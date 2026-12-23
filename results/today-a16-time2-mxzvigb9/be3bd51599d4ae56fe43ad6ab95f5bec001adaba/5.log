@@ -1,0 +1,6 @@
+$ for f in today-settings today-settings-round today-new; do V=1 node tools/test/training-taps.js tools/test/jobs/$f.json --page app/index.html --widths 390,1440 | grep -E 'FAIL|job runs'; done
+today-settings.json: 12 job runs, 12 passed, 0 failed; 6 jobs (1 daily, max 2 taps; 5 weekly, max 3 taps)
+today-settings-round.json: 8 job runs, 8 passed, 0 failed; 4 jobs (0 daily, max -Infinity taps; 4 weekly, max 3 taps)
+today-new.json: 24 job runs, 24 passed, 0 failed; 15 jobs (2 daily, max 2 taps; 13 weekly, max 3 taps)
+
+

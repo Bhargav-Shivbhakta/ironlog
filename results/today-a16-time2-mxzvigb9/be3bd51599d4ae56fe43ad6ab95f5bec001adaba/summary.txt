@@ -1,0 +1,8 @@
+request: today-a16-time2-mxzvigb9 by builder
+PASS 16s #1 node tools/test/a16-today.js
+PASS 40s #2 node tools/test/time-format.js
+PASS 72s #3 node --test $(git ls-files '*.test.js' | grep -v '^test/rules\|^functions/') engines/time/clock-text.test.js 2>&1 | grep -E '^# (pass|fail)|^not ok' | head -30
+PASS 6s #4 node tools/release/build.js --out /tmp/d 2>&1 | grep -E 'FAIL|over the budget|^shell|Build failed'
+PASS 216s #5 for f in today-settings today-settings-round today-new; do V=1 node tools/test/training-taps.js tools/test/jobs/$f.json --page app/index.html --widths 390,1440 | grep -E 'FAIL|job runs'; done
+PASS 16s #6 sed -i "s#'.widget .widget-body \*'#'.widget[data-type=\\"todo\\"] .widget-body *'#" features/today/dedupe.js && sed -i 's#    markRepeats(b);##' features/calendar/fit.js && grep -c 'data-type=.todo' features/today/dedupe.js; node tools/test/a16-today.js; echo 'BREAK RUN: must FAIL above'
+    FAIL 1440 board: 5 pick rows shown; widgets diet:L schedule:L training:L todo:M water:S grocery:S calendar:M chores:M budget:M notes:M cook:M ticks:M skin:M pledge:S clock:S photos:S insights:S upnext:M

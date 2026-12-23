@@ -1,0 +1,5 @@
+$ node --test $(git ls-files '*.test.js' | grep -v '^test/rules\|^functions/') engines/time/clock-text.test.js 2>&1 | grep -E '^# (pass|fail)|^not ok' | head -30
+# pass 2293
+# fail 0
+
+

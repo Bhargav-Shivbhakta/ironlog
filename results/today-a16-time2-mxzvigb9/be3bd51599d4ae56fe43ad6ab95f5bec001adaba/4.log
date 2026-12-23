@@ -1,0 +1,5 @@
+$ node tools/release/build.js --out /tmp/d 2>&1 | grep -E 'FAIL|over the budget|^shell|Build failed'
+2 of 13 apps are over the budget; 0 are over their recorded debt (the build fails for those).
+shell (a door's JS 5 files + kit CSS + Today CSS + icons; Today's code, 12 files, loads on the Today door): 307 KB raw / 78 KB gzip, 9 files + the page
+
+
