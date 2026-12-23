@@ -1,0 +1,5 @@
+request: lc-chores-a2-1-mxzm6hb0 by builder
+PASS 78s #1 V=1 node tools/test/training-taps.js tools/test/jobs/chores-app.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&merge=1" --widths 390
+PASS 16s #2 V=1 node tools/test/training-taps.js tools/test/jobs/chores-appon.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&svcon=1" --widths 390
+PASS 50s #3 V=1 node tools/test/training-taps.js tools/test/jobs/chores-extra.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&merge=1" --widths 390
+PASS 58s #4 V=1 node tools/test/training-taps.js tools/test/jobs/chores-l.json --page "features/chores/dev.html?widgets=chores:L" --widths 390
