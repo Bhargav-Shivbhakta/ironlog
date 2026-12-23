@@ -14,12 +14,6 @@ const pad = (n) => String(n).padStart(8, '0');
 const versionPath = (n) => `siteVersions/${pad(n)}`;
 const configOf = (doc) => Object.fromEntries(Object.entries(doc || {}).filter(([k]) => !META.includes(k)));
 
-// Text goes on a public page: no markup, whatever the page does with it.
-function markup(v, key = '') {
-  if (typeof v === 'string') return /[<>]/.test(v) ? key : null;
-  if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { const bad = markup(x, k); if (bad !== null) return bad; }
-  return null;
-}
 let rules = null;
 async function load() {
   rules = rules || { lib: await import('./site/config.mjs'), registry: (await import('./site/registry.mjs')).default };
@@ -31,7 +25,8 @@ async function check(config) {
   if (META.some((k) => k in config) || 'updatedBy' in config) fail('input.invalid', { field: 'version, updatedAt and updatedBy are set by the server' });
   const r = lib.validate(config, registry); const why = [...r.errors, ...r.warnings];
   if (why.length) fail('input.invalid', { field: why[0].slice(0, 200) });
-  const bad = markup(config); if (bad !== null) fail('input.invalid', { field: `${bad}: no < or >` });
+  const bad = lib.markupKey(config); if (bad !== null)   // text goes on a public page: no < or > (site/landing/config.js markupKey)
+  fail('input.invalid', { field: `${bad}: no < or >` });
   return r.config;
 }
 

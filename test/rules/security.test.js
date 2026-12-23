@@ -89,9 +89,14 @@ test('pledge answer at view: the named partner writes reply and claimReply on th
   await assertSucceeds(write('mine', { claimReply: null, claimReplyBy: null }));
   for (const d of [{ status: 'done' }, { title: 'Renamed', reply: 'yes' }, { supporter: { uid: 'B', role: 'supporter' } }, { active: false }, { claimReply: 'maybe' }]) await assertFails(write('mine', d));
   for (const id of ['other', 'nobody', 'ended']) await assertFails(write(id, { reply: 'yes', replyBy: 'B' }));
-  await assertFails(write('mine', { reply: 'no' }));                                             // unsigned
   await assertFails(write('mine', { reply: 'no', replyBy: 'Z' }));                               // signed as someone else
   await assertFails(write('mine', { replyBy: null }));                                           // the name cannot be taken off an answer
+  await assertSucceeds(write('mine', { reply: 'no' }));                                          // the stored name is the writer's: that signs it (lead 2026-12-23)
+  await assertSucceeds(write('mine', { reply: null, replyBy: null }));                           // both emptied
+  await assertFails(write('mine', { reply: 'no' }));                                             // unsigned: no name stored and none sent
+  await admin((db) => db.doc('users/A/pledgeShares/mine').update({ reply: 'yes', replyBy: 'Z' })); // someone else's answer is stored
+  await assertFails(write('mine', { reply: 'no' }));                                             // B's unsigned answer over Z's name
+  await admin((db) => db.doc('users/A/pledgeShares/mine').update({ reply: null, replyBy: null }));
   // edit sharing does not let an unnamed partner answer either
   await level('edit');
   for (const id of ['other', 'nobody', 'ended']) { await assertFails(write(id, { reply: 'yes', replyBy: 'B' })); await assertFails(write(id, { claimReply: 'ok', claimReplyBy: 'B' })); }

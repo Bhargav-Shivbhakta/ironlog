@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { validate, pickVariant, safeHref, sectionsOf, clean, LIMITS, VARIANTS, SIGNUP, PRICE_KEYS, COPY_FIELDS } from '../config.js';
+import { validate, markupKey, pickVariant, safeHref, sectionsOf, clean, LIMITS, VARIANTS, SIGNUP, PRICE_KEYS, COPY_FIELDS } from '../config.js';
 const L = new URL('../', import.meta.url);
 const reg = JSON.parse(fs.readFileSync(new URL('sections/registry.json', L), 'utf8'));
 const schema = JSON.parse(fs.readFileSync(new URL('config.schema.json', L), 'utf8'));
@@ -86,4 +86,11 @@ test('the schema says what the validator does', () => {
   for (const h of ['javascript:x', '//evil.example', 'data:x']) assert.ok(!re.test(h) && !safeHref(h), h);
   // every registry copy limit is within the schema's
   for (const [id, s] of Object.entries(reg.sections)) for (const [f, c] of Object.entries(s.copy || {})) assert.ok(c.max <= LIMITS.copy[f], `${id}.${f}`);
+});
+
+test('markupKey names the first field whose text holds < or > (the one copy for the admin page and the server)', () => {
+  assert.equal(markupKey({ copy: { hero: { headline: 'Plain words' } }, prices: { free: { amount: '0' } } }), null);
+  assert.equal(markupKey({ copy: { hero: { headline: 'Hi <b>there</b>' } } }), 'headline');
+  assert.equal(markupKey({ announcement: { text: 'ok', link: { label: 'a > b' } } }), 'label');
+  assert.equal(markupKey('<script>'), ''); assert.equal(markupKey(null), null); assert.equal(markupKey(42), null);
 });

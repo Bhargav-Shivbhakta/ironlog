@@ -17,6 +17,13 @@ const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 // plain text only: control characters out, whitespace collapsed, trimmed
 export const clean = (s) => String(s).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028\u2029\ufeff]/g, ' ').replace(/\s+/g, ' ').trim();
 // a link the banner may use: a path on this site ("/app/", "#faq") or https; never javascript:, data:, //host or anything else
+// Text goes on a public page: no markup, whatever the page does with it. The name of the first field whose text holds < or > ('' for a
+// top-level string), or null when there is none. One copy for the admin page (before Publish) and the server (functions/admin/landing.js).
+export function markupKey(v, key = '') {
+  if (typeof v === 'string') return /[<>]/.test(v) ? key : null;
+  if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { const bad = markupKey(x, k); if (bad !== null) return bad; }
+  return null;
+}
 export function safeHref(h) {
   if (typeof h !== 'string') return null;
   const s = h.trim();

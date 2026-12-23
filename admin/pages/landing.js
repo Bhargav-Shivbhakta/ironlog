@@ -3,7 +3,7 @@
 // Designs, sections, text fields and length limits come from the landing page's own files (site/landing/registry.js and config.js), and
 // the same validate() runs here, on the server and on the page.
 import registry from '../../site/landing/registry.js';
-import { validate, sectionsOf, VARIANTS, SIGNUP, PRICE_KEYS, COPY_FIELDS, LIMITS, DEFAULTS } from '../../site/landing/config.js';
+import { validate, markupKey, sectionsOf, VARIANTS, SIGNUP, PRICE_KEYS, COPY_FIELDS, LIMITS, DEFAULTS } from '../../site/landing/config.js';
 import { esc, card, line, table, at, num, toast, confirmDialog, message } from '../ui.js';
 import { orderList, wireOrder } from '../order.js';
 
@@ -26,13 +26,12 @@ function set(o, path, v) {
   else if (v === undefined || v === '') delete o[k]; else o[k] = v;
 }
 
-// the server also refuses < and > anywhere in the text (functions/admin/landing.js markup()); say so here before Publish
-const markup = (v) => (typeof v === 'string' ? /[<>]/.test(v) : v && typeof v === 'object' ? Object.values(v).some(markup) : false);
+// the server also refuses < and > anywhere in the text (the same markupKey, site/landing/config.js); say so here before Publish
 const today = () => new Date().toISOString().slice(0, 10);
 // extra checks of the admin site, on top of validate(): a banner whose end date has passed would never show
 export function problems(draft) {
   const r = validate(draft, registry); const why = [...r.errors, ...r.warnings];
-  if (markup(draft)) why.push('text cannot contain < or >');
+  if (markupKey(draft) !== null) why.push('text cannot contain < or >');
   if (draft.announcement && draft.announcement.until && draft.announcement.until.slice(0, 10) < today()) why.push('the banner’s end date has passed');
   return { config: r.config, why };
 }
