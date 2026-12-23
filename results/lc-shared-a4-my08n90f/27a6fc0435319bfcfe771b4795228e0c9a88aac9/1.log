@@ -1,0 +1,27 @@
+$ node tools/test/nav-check.js
+laptop 1440 x 900
+  ok   the sidebar mark is the Wrenna icon, light cut ([[true,150,"icon-light-small.svg"]])
+  ok   sidebar 256 px with Today, Search and 13 apps (256 px, 15 rows)
+  ok   all 13 apps and the profile row fit at 900 px tall, no scrolling
+  ok   no New / Add button in the navigation
+  ok   Today is the selected row (today)
+  ok   the hover highlight sits on the row under the pointer
+  ok   the sidebar clock shows the current time (2:49PM)
+  ok   weather line: Set your place
+  ok   the chevron shows on hover
+  ok   Health folds (rows hidden, aria-expanded false)
+  ok   folding is remembered after a reload
+  ok   and opens again
+  ok   the collapse button folds the sidebar to a 60 px icon rail (60)
+  ok   a tooltip names the icon under the pointer
+  ok   resting on the rail peeks the sidebar open over the content
+  ok   and it closes when the pointer leaves
+  ok   the rail is remembered after a reload
+  ok   Ctrl \ opens the sidebar again
+  ok   double click reloads, the sidebar unchanged
+  FAIL profile menu: AAlexYour account | Settings…Ctrl , | Help | Full screen | Close window | Sign out
+  FAIL arrow keys move through the menu
+  ok   Escape closes it and focus goes back to the profile row
+FAIL harness: locator.click: Timeout 30000ms exceeded.
+
+
