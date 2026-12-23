@@ -1,0 +1,45 @@
+$ node tools/test/launch/only.js grocery -- node tools/test/doors-open.js
+FAIL  training (training, phone) widget not filled (undefined, 0); navigation not on training (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  training (training, laptop) laptop page not drawn; not full width (0%); navigation not on training (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  diet (diet, phone) widget not filled (undefined, 0); navigation not on diet (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  diet (diet, laptop) laptop page not drawn; not full width (0%); navigation not on diet (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  todo (todo, phone) widget not filled (undefined, 0); navigation not on todo (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error /api/client-error;
+FAIL  todo (todo, laptop) laptop page not drawn; not full width (0%); navigation not on todo (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  schedule (schedule, phone) widget not filled (undefined, 0); navigation not on schedule (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  schedule (schedule, laptop) laptop page not drawn; not full width (0%); navigation not on schedule (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  grocery (grocery, phone) widget not filled (undefined, 0); navigation not on grocery (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  grocery (grocery, laptop) laptop page not drawn; not full width (0%); navigation not on grocery (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  budget (budget, phone) widget not filled (undefined, 0); navigation not on budget (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  budget (budget, laptop) laptop page not drawn; not full width (0%); navigation not on budget (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  skin (skin, phone) app screen not drawn; navigation not on skin (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  skin (skin, laptop) laptop page not drawn; not full width (0%); navigation not on skin (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  chores (chores, phone) widget not filled (undefined, 0); navigation not on chores (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  chores (chores, laptop) laptop page not drawn; not full width (0%); navigation not on chores (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  pledge (pledge, phone) app screen not drawn; navigation not on pledge (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  pledge (pledge, laptop) laptop page not drawn; not full width (0%); navigation not on pledge (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  calendar (today, phone) widget not filled (undefined, 0); navigation not on calendar (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  calendar (today, laptop) laptop page not drawn; not full width (0%); navigation not on calendar (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  clock (today, phone) widget not filled (undefined, 0); navigation not on clock (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  clock (today, laptop) laptop page not drawn; not full width (0%); navigation not on clock (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  water (today, phone) widget not filled (undefined, 0); navigation not on water (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  water (today, laptop) laptop page not drawn; not full width (0%); navigation not on water (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  notes (today, phone) widget not filled (undefined, 0); navigation not on notes (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  notes (today, laptop) laptop page not drawn; not full width (0%); navigation not on notes (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  deep link #training-progress (phone) page did not open; JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  deep link #training-progress (laptop) page did not open; JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  deep link #diet-progress (phone) page did not open; JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  deep link #diet-progress (laptop) page did not open; JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  deep link #todo-board (phone) page did not open; JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  deep link #todo-board (laptop) page did not open; JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  deep link #chores-history (phone) page did not open; JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  deep link #chores-history (laptop) page did not open; JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  deep link #skin-shelf (phone) page did not open; JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  deep link #skin-shelf (laptop) page did not open; JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  deep link #pledge-recap (phone) page did not open; JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL  deep link #pledge-recap (laptop) page did not open; JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+
+only.js grocery: 2 lines name the app, 2 FAIL
+FAIL grocery (grocery, phone) widget not filled (undefined, 0); navigation not on grocery (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+FAIL grocery (grocery, laptop) laptop page not drawn; not full width (0%); navigation not on grocery (none); JS errors: Unexpected token ';' | Unexpected token ';'; missing files: /api/client-error;
+
+
