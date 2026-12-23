@@ -1,0 +1,15 @@
+request: lc-chores-a2-1-my0chnjj by builder
+FAIL 108s #1 V=1 node tools/test/training-taps.js tools/test/jobs/chores-app.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&merge=1" --widths 390
+    FAIL precision 390 | weekly 2 taps | People: who I am, the look, everyone in the home (More, tools, People) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 2 taps | People: hand over Sam's chores, then Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 2 taps | People: invite someone | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 2 taps | Backup: save a copy (More, tools, Backup) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 2 taps | Backup: nothing to undo until a restore | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 2 taps | Points: switch on, see them, switch the leaderboard on | locator.click: Timeout 3000ms exceeded.
+FAIL 37s #2 V=1 node tools/test/training-taps.js tools/test/jobs/chores-appon.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&svcon=1" --widths 390
+    FAIL precision 390 | weekly 2 taps | Points: add a reward | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 2 taps | Weather: set the place, see what to move | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 2 taps | Helper links: the list (More, tools, Helper links) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 2 taps | Helper links: make a link | locator.click: Timeout 3000ms exceeded.
+PASS 51s #3 V=1 node tools/test/training-taps.js tools/test/jobs/chores-extra.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&merge=1" --widths 390
+PASS 58s #4 V=1 node tools/test/training-taps.js tools/test/jobs/chores-l.json --page "features/chores/dev.html?widgets=chores:L" --widths 390
