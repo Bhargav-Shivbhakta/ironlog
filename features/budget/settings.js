@@ -1,4 +1,5 @@
-import * as A from '../../engines/budget/automations.js';
+import { ordinal } from '../../engines/budget/core.js';
+import * as LOCK from './lock.js';
 // Budget's settings page (Settings v2, SPEC §5 Budget): the rows that are Budget's own. The template (features/settings/template.js) adds the groups
 // every app shares (Notifications switch, Sharing, Make it yours › App icon and Today widget, Automations, About). Rows only (features/settings/rows.js).
 // Values are read from and written to the Budget engine (engines/budget: settings() keeps alerts and the usual split); its own sheets for the things
@@ -16,14 +17,15 @@ const money = (s, v) => s.money(v);
 const LOW = [50, 100, 200, 500, 1000, 2000];
 const SPLIT = [[50, 'Half each'], [60, 'You 60 · them 40'], [40, 'You 40 · them 60'], [70, 'You 70 · them 30'], [30, 'You 30 · them 70']];
 const open = (a) => (s) => s.ctx.openApp('budget', a);
-// the two rules only Budget runs (its old Automations sheet): their modes stay in Budget's own settings (engines/budget/automations.js)
-const owner = (s) => { const h = s.ctx.account && s.ctx.account.household && s.ctx.account.household(), me = s.ctx.account && s.ctx.account.me && s.ctx.account.me(); return !!(h && me && h.createdBy === me.uid); };
-const setMode = (id) => async (s, v) => { const was = { ...(s.budget.set.modes || {}) }; await s.budget.eng.settings({ modes: { ...was, [id]: v } }); s.budget.set = await s.budget.eng.settings(); return async () => { await s.budget.eng.settings({ modes: was }); s.budget.set = await s.budget.eng.settings(); }; };
+const say = async (message, undo) => (await import('../today/settings-ui.js')).say(message, undo);
+const DAYS = Array.from({ length: 28 }, (_, i) => [i + 1, i === 0 ? '1st, the calendar month' : ordinal(i + 1)]);
+const setBudget = async (s, k, v) => { const was = s.budget.set[k] ?? null; await s.budget.eng.settings({ [k]: v }); s.budget.set = await s.budget.eng.settings();
+  return async () => { await s.budget.eng.settings({ [k]: was }); s.budget.set = await s.budget.eng.settings(); }; };
 
 export const SETTINGS = {
   app: 'budget',
   help: 'Alerts, how shared costs are split, and the things you set up in Budget.',
-  soon: 'Month start, Lock with Face ID, Delete Budget data, bank connection, receipt photos, a weekly recap in words, advisor link, assistant connector',
+  soon: 'Bank connection, receipt photos, a weekly recap in words, advisor link, assistant connector',
   summary: (s) => (s.budget ? s.region.currency : ''),
   notifications: [
     alertRow('bills', 'A bill is due', 'bill reminders due pay'),
@@ -33,14 +35,14 @@ export const SETTINGS = {
       set: (s, v) => alerts(s, { low: v ? (al(s).low || 200) : 0 }) },
     { id: 'al-low', kind: 'pick', label: 'Below', said: 'A balance runs low below', owner: 'budget.alerts.low', show: (s) => on(s) && al(s).low > 0,
       opts: (s) => { const cur = al(s).low; return [...LOW, ...(cur && !LOW.includes(cur) ? [cur] : [])].map((v) => [v, money(s, v)]); }, value: (s) => al(s).low, rec: 200, noReset: true, set: (s, v) => alerts(s, { low: +v }) },
-    { id: 'aut017', kind: 'rule', label: 'Overdue bills, in the evening', owner: 'budget.mode.AUT-017', show: on, syn: 'remind late bills nudge', opts: [['do', 'Do it'], ['ask', 'Ask me'], ['off', 'Off']],
-      value: (s) => A.modeFor('AUT-017', s.budget.set, { ownerHousehold: owner(s) }), rec: 'do', set: setMode('AUT-017') },
   ],
   groups: [
-    { id: 'budget', title: 'Your budget', help: 'The currency is one for the household and is set in Language and region. Changing it converts nothing.', rows: [
-      { id: 'currency', kind: 'link', label: 'Currency', to: 'region', row: 'currency', where: 'Language and region', value: (s) => s.region.currency },
-      { id: 'show-bills', kind: 'toggle', label: 'Show bills in Today and Schedule', owner: 'budget.show.AUT-021', show: on, syn: 'day timeline', value: (s) => (((s.budget.set.show || {})['AUT-021']) || 'on') === 'on', rec: true,
-        set: async (s, v) => { const was = { ...(s.budget.set.show || {}) }; await s.budget.eng.settings({ show: { ...was, 'AUT-021': v ? 'on' : 'off' } }); s.budget.set = await s.budget.eng.settings(); return async () => { await s.budget.eng.settings({ show: was }); s.budget.set = await s.budget.eng.settings(); }; } },
+    { id: 'budget', title: 'Your budget', help: 'The currency is one for the household and is set in Language and region. Changing it converts nothing. Your budget month can start on your payday.', rows: [
+      { id: 'currency', kind: 'link', label: 'Currency', to: 'region', row: 'currency', pick: 'currency', where: 'Language and region', value: (s) => s.region.currency },      // opens the one currency picker at once (4 taps from Budget)
+      { id: 'month-start', kind: 'pick', label: 'Month starts on', owner: 'budget.monthStart', show: on, syn: 'payday pay day budget month period start day salary',
+        opts: DAYS, value: (s) => +s.budget.set.monthStart || 1, rec: 1, set: (s, v) => setBudget(s, 'monthStart', +v === 1 ? null : +v) },
+      { id: 'lock', kind: 'toggle', label: 'Lock with Face ID', owner: 'budget.lock', show: (s) => on(s) && (s.budget.lockOk || LOCK.isOn()), noReset: true, syn: 'face id touch id fingerprint passcode privacy lock',
+        value: () => LOCK.isOn(), rec: false, set: async (s, v) => { const r = v ? await LOCK.enable() : await LOCK.disable(); if (!r.ok) throw new Error(r.error); return null; } },
       { id: 'hide', kind: 'link', label: 'Hide amounts', to: 'privacy', row: 'hide', where: 'Privacy and data', value: (s) => (s.prefs.get('hidePrivate') === '1' ? 'On' : 'Off') },
     ] },
     // the outside services (bank, receipts, recap, advisor, assistant): their switches stay in Budget's own Connections sheet, which marks what has no server key yet
@@ -59,6 +61,9 @@ export const SETTINGS = {
   data: [
     { id: 'import', kind: 'button', label: 'Import a file', icon: 'upload', open: open('b.import'), syn: 'csv bank statement' },
     { id: 'export', kind: 'button', label: 'Export as CSV', icon: 'download', open: open('b.export'), syn: 'spreadsheet download' },
+    { id: 'delete', kind: 'danger', label: 'Delete Budget data', show: on, syn: 'erase remove clear wipe start over',
+      confirm: 'Everything of yours in Budget goes to Recently deleted: spending, categories, accounts, bills and repeats. What you share with your household stays. You can undo this.',
+      open: async (s) => { const r = await s.budget.eng.deleteMine(); s.budget.set = await s.budget.eng.settings(); await say(r.msg, r.count ? r.undo : null); } },
   ],
   // first-run setup (SPEC §5c): every answer writes a normal setting above
   setup: [
@@ -68,5 +73,5 @@ export const SETTINGS = {
   ],
   // nothing in Budget yet: no transaction, account or bill of either kind
   fresh: async (hub) => { const b = await (await hub.engine('budget')).book(); return !['personal', 'shared'].some((sc) => ['transactions', 'accounts', 'bills'].some((k) => ((b[sc] || {})[k] || []).length)); },
-  load: async (s) => { if (!s.hub || !s.hub.engine) return; try { const eng = await s.hub.engine('budget'); s.budget = { eng, set: await eng.settings() }; } catch { s.budget = null; } },
+  load: async (s) => { if (!s.hub || !s.hub.engine) return; try { const eng = await s.hub.engine('budget'); s.budget = { eng, set: await eng.settings(), lockOk: await LOCK.supported() }; } catch { s.budget = null; } },
 };

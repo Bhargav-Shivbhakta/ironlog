@@ -8,10 +8,9 @@
 // Stored as one document per kind of error (its fingerprint) in opsErrors/{fp}: a count, first and last time, and one scrubbed sample;
 // expireAt lets a Firestore TTL policy remove it after OPS.clientError.keepDays (docs/RELEASE.md I).
 // Limits: 8 KB a report, 20 an hour per sender (Firestore opsRate/{hash}), 120 a minute per instance (memory; at most 3 instances).
-const crypto = require('node:crypto');
 const { dayKey } = require('../lib/limit');
 
-const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const { sha256: sha } = require('../lib/crypto');
 const KINDS = new Set(['error', 'rejection', 'crash', 'report']);
 const DOOR = /^[a-z]{2,12}$/; const VER = /^[A-Za-z0-9._-]{1,40}$/;
 

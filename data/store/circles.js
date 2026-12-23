@@ -7,6 +7,7 @@
 // (what firestore.rules wants and what the circle owner's history reads). Membership and roles are the server's: the rules decide; `roleOf(cid)` only lets the
 // client refuse a viewer's write before it is sent. Imports only data/store modules (A-11).
 import { fv } from './fieldops.js';
+import { toQuery } from './query.js';
 import { newId } from './ids.js';
 import { checkFields, createStamps, updateStamps, err } from './stamps.js';
 
@@ -56,7 +57,6 @@ export function createCirclePort({ store, bus = null, roleOf = null, ids = newId
     if (bus) { const by = new Map(); for (const r of refs) (by.get(r.kind) || by.set(r.kind, []).get(r.kind)).push(r); for (const [kind, list] of by) for (let i = 0; i < list.length; i += 10) bus.emit(`${kind}.changed`, { refs: list.slice(i, i + 10), source: 'local' }, { source: 'local' }); }
     return refs;
   }
-  const toQuery = (where, o) => ({ where: o.includeDeleted ? where : [...(where || []), ['deleted', '==', false]], orderBy: o.orderBy, limit: o.limit, after: o.after });
   async function read(cid, where = [], o = {}) { store.me(); cidOk(cid); return (await backend.query(`circles/${cid}/${kindOk(o.kind || 'lists')}`, toQuery(where, o), { source: o.source })).map(rec); }
   function watch(cid, cb, o = {}) {
     store.me(); cidOk(cid); const coll = `circles/${cid}/${kindOk(o.kind || 'lists')}`;

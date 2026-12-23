@@ -2,11 +2,11 @@
 import { createNotify, newState } from '../index.js';
 import { zonedToEpoch, addDays } from '../../time/civil.js';
 import { sensitiveText } from '../privacy.js';
+import { circ } from '../learn.js';
 import { best } from '../learn.js';
 import { PERSONAS, mulberry, dayNotices } from './personas.js';
 
 export const START = '2026-12-01', DAYS = 30, STEP = 5 * 60000;
-const circ = (a, b) => { const d = Math.abs(a - b) % 1440; return Math.min(d, 1440 - d); };
 export async function simulate(p, { days = DAYS } = {}) {
   const rnd = mulberry(p.seed), done = new Set(), state = newState(), msgs = [], pending = [], ledger = [], rows = [];
   Object.assign(state.settings, { tone: p.tone, cap: p.cap, quiet: p.quiet });

@@ -1,6 +1,7 @@
 {
   "name": "home-hub-release-tools",
   "private": true,
-  "description": "Release tools (docs/RELEASE.md). `npm ci --prefix tools/release` once: the web SDK that migrate-app.js signs in with. owner-setup.js uses functions/node_modules (firebase-admin).",
-  "dependencies": { "firebase": "10.14.1" }
+  "description": "Release tools (docs/RELEASE.md). `npm ci --prefix tools/release` once: the web SDK that migrate-app.js signs in with. owner-setup.js uses functions/node_modules (firebase-admin). The overrides lift Node-only transports past their advisories (launch audit B7; firebase 13 would need Node 24).",
+  "dependencies": { "firebase": "10.14.1" },
+  "overrides": { "@grpc/grpc-js": "1.13.7", "undici": "6.29.2" }
 }

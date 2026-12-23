@@ -63,7 +63,17 @@ export async function healthPage(el, app) {
   el.innerHTML = head('Health') + card('Uptime', up, h.uptime ? `Checked ${at(h.uptime.at)}` : '') +
     card('Backups', last ? line('Last export', `${last.day}, started ${at(last.startedAt)}`) + table([{ t: 'Day' }, { t: 'Documents' }], h.backups.map((b) => [b.day, counts(b.counts)])) : '<p class="adm-note">No backup has run yet.</p>') +
     card('Errors from the apps', errs || '<p class="adm-note">No errors reported.</p>') +
+    vitalsCard(h.vitals) +
     featureCard(h.features);
+}
+// real-user speed (functions/ops/web-vitals.js, launch audit B4): p75 per door over 30 days, from histogram bins (so "at most" the bin's edge)
+const VITALS = [['lcp', 'Largest paint', (v) => `${(v / 1000).toFixed(1)} s`], ['inp', 'Tap to response', (v) => `${num(v)} ms`], ['cls', 'Layout shift', (v) => String(v)], ['ttfb', 'First byte', (v) => `${num(v)} ms`]];
+function vitalsCard(v) {
+  const rows = v && v.doors ? v.doors : [];
+  const cell = (r, [k, , f]) => (r.p75[k] == null ? '–' : `${f(r.p75[k])}, ${r.rating[k]}`);
+  return card('Speed for real people, last 30 days (p75)', rows.length ? table([{ t: 'Door' }, ...VITALS.map(([, t]) => ({ t, num: true })), { t: 'Page loads', num: true }],
+    rows.map((r) => [r.door[0].toUpperCase() + r.door.slice(1), ...VITALS.map((m) => cell(r, m)), num(Math.max(...Object.values(r.n)))])) : '<p class="adm-note">No speed counts yet.</p>',
+  'Three in four page loads were this fast or faster. Good is at most 2.5 s, 200 ms, 0.1 and 0.8 s. Counts only: no account, device or time. Off switch in Flags.');
 }
 // anonymous screen counts (functions/ops/feature-count.js, MK-5): a name and a number, nothing about who
 const FEATURE_NAME = (n) => { const r = String(n).replace(/^open\./, ''); const [app, page] = r.split('-'); return (app[0].toUpperCase() + app.slice(1)) + (page ? ' › ' + page : ''); };

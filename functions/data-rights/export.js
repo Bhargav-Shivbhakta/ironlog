@@ -7,20 +7,28 @@ const { requireEntitled } = require('../lib/entitled');
 const { fail } = require('../lib/errors');
 const { get } = require('../lib/store');
 const community = require('./community');
+const { signedUrl } = require('../lib/signing');
 
 const LINK_TTL_SEC = 7 * 86400;
 const SKIP = new Set(['pushSubscriptions']);       // device tokens are not the person's content
 const MAX_DOCS = 200000;
 
+// listDocuments(), not get(): get() returns only documents that exist, so a parent with no fields of its own (users/u/diet/days, the old
+// Hub's apps/hub, profiles/<name>) hid everything under it (launch audit B5). listDocuments() also returns those "missing" parents; each one
+// is read (getAll, 100 at a time), written to the file only if it exists, and always walked into. deletion.js walks the same way.
 async function walk(ref, out, budget, prefix) {
   const cols = await ref.listCollections();
   for (const c of cols) {
     if (SKIP.has(c.id)) continue;
-    const snap = await c.get();
-    for (const d of snap.docs) {
-      if (--budget.left < 0) fail('server.error');
-      out[`${prefix}${c.id}/${d.id}`] = d.data();
-      await walk(d.ref, out, budget, `${prefix}${c.id}/${d.id}/`);
+    const refs = await c.listDocuments();
+    for (let i = 0; i < refs.length; i += 100) {
+      const part = refs.slice(i, i + 100), db = part[0].firestore;
+      const snaps = db && typeof db.getAll === 'function' ? await db.getAll(...part) : await Promise.all(part.map((r) => r.get()));
+      for (const d of snaps) {
+        if (--budget.left < 0) fail('server.error');
+        if (d.exists) out[`${prefix}${c.id}/${d.id}`] = d.data();
+        await walk(d.ref, out, budget, `${prefix}${c.id}/${d.id}/`);
+      }
     }
   }
 }
@@ -51,7 +59,14 @@ async function runExport(ctx, { jobId }) {
   const images = ctx.storage.list ? await ctx.storage.list(`users/${uid}/`) : [];
   const path = `exports/${uid}/${jobId}.json`;
   await ctx.storage.put(path, JSON.stringify({ exportedAt: ctx.now(), format: 1, documents: data, images }), 'application/json');
-  const url = await ctx.storage.signedUrl(path, LINK_TTL_SEC);
+  let url;
+  try { url = await signedUrl(ctx, path, LINK_TTL_SEC); } catch (e) {        // signing refused (IAM, launch audit B6): the app says the export failed
+    if (e.code === 'storage.signingRefused') {
+      await ctx.db.doc(`jobs/${jobId}`).set({ status: 'failed', code: e.code, failedAt: ctx.now(), path }, { merge: true });
+      await ctx.db.doc(`users/${uid}/account/export`).set({ status: 'failed', jobId, code: e.code, failedAt: ctx.now() });
+    }
+    throw e;
+  }
   let mailed = job.mail !== false;
   if (mailed) { try { await ctx.mail.send({ uid, template: 'export', url, expiresAt: ctx.now() + LINK_TTL_SEC * 1000 }); } catch (e) { mailed = false; ctx.log.warn('export.mailFailed', { uid, outcome: 'error' }); } }
   await ctx.db.doc(`jobs/${jobId}`).set({ status: 'done', doneAt: ctx.now(), path }, { merge: true });

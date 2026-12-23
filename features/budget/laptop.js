@@ -12,9 +12,10 @@ import { recurNext, summary as recurSummary } from '../../engines/budget/recurri
 import { incomeDates } from '../../engines/budget/dates.js';
 import { computeTaxReturn, TAX_TABLES, readTaxForm } from '../../engines/budget/tax.js';
 import { createBudgetInsights, dataFromBook } from '../../engines/budget/insights.js';
-import { monthKey, addDays, ymAdd, pad2 } from '../../engines/budget/dates.js';
+import { spendKey, addDays, ymAdd, pad2 } from '../../engines/budget/dates.js';
 
-export const TABS = [['today', 'Today'], '|', ['overview', 'Overview'], ['tx', 'Transactions'], ['bills', 'Bills'], ['subs', 'Subscriptions'], '|', ['accounts', 'Accounts'], ['invest', 'Investments'], ['income', 'Income'], ['debt', 'Debt'], '|', ['shared', 'Shared money'], ['forecast', 'Forecast'], ['tax', 'Tax calculator'], ['settings', ic('settings', 'icon--s') + '<span class="sr-only">Settings</span>']];      // the Settings tab: a gear, so the row still fits
+export const TABS = [['today', 'Today'], '|', ['overview', 'Overview'], ['tx', 'Transactions'], ['bills', 'Bills'], ['subs', 'Subscriptions'], '|', ['accounts', 'Accounts'], ['invest', 'Investments'], ['income', 'Income'], ['debt', 'Debt'], '|', ['shared', 'Shared'], ['forecast', 'Forecast'], ['tax', 'Tax'],      // short names: the row fits one line at 1440 with the gear
+  ['settings', ic('settings', 'icon--s') + '<span class="sr-only">Settings</span>']];      // the Settings tab: a gear, so the row still fits
 export const initPage = () => ({ tab: 'today', month: 0, scope: 'both', sel: '', menu: false, q: '', fs: '', fc: '', who: '', fdays: 30, afford: { what: '', amt: '' } });
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const n = (v) => Number(v) || 0;
@@ -25,10 +26,10 @@ export function budgetPage(ctx) {
   const { m, D, P, app } = ctx, book = D.book, set = D.set || {}, today = m.today(), v = m.state.v, cl = catLookup(book);
   const $ = (x, o) => money(x, o), cents = (x) => money(x);
   const nameOf = (u) => (u === m.me ? 'You' : m.nameOf(u));
-  const ym = (() => { const [y, mo] = ymAdd(+today.slice(0, 4), +today.slice(5, 7) - 1, P.month); return `${y}-${pad2(mo + 1)}`; })(), cur = P.month === 0;
+  const ym = (() => { const tk = spendKey(today), [y, mo] = ymAdd(+tk.slice(0, 4), +tk.slice(5, 7) - 1, P.month); return `${y}-${pad2(mo + 1)}`; })(), cur = P.month === 0;
   const monthName = MONTHS[+ym.slice(5) - 1] + (ym.slice(0, 4) === today.slice(0, 4) ? '' : ' ' + ym.slice(0, 4));
   const scopes = P.scope === 'both' ? ['personal', 'shared'] : [P.scope];
-  const txns = scopes.flatMap((sc) => L(book, sc, 'transactions').filter((t) => monthKey(t.date) === ym).map((t) => ({ ...t, _scope: sc })));
+  const txns = scopes.flatMap((sc) => L(book, sc, 'transactions').filter((t) => spendKey(t.date) === ym).map((t) => ({ ...t, _scope: sc })));
   const part = (t) => (t._scope === 'shared' && P.scope === 'both' ? myShareOf(t, m.me) : n(t.amount));
   const spent = txns.filter((t) => t.type === 'expense').reduce((s, t) => s + part(t), 0);
   const cats = scopes.flatMap((sc) => L(book, sc, 'categories').map((c) => ({ ...c, _scope: sc })));
@@ -147,7 +148,7 @@ export function budgetPage(ctx) {
   }
   // ---------- Shared money ----------
   function sharedPage() {
-    const sh = L(book, 'shared', 'transactions'), done = settledList(sh), month = sh.filter((t) => t.type === 'expense' && monthKey(t.date) === ym), usual = Object.entries(set.splitUsual || {}), ppl = m.people();
+    const sh = L(book, 'shared', 'transactions'), done = settledList(sh), month = sh.filter((t) => t.type === 'expense' && spendKey(t.date) === ym), usual = Object.entries(set.splitUsual || {}), ppl = m.people();
     const line = (r) => { const t = r.raw || r, mine = t.who === m.me; return `<div class="rw"><button type="button" class="open" data-act="b.lpopen|shared|${esc(r.id)}"><span class="ci">${ic('users')}</span><span class="tx"><b>${esc(r.n)}</b><span>${esc(r.sub)}</span></span></button><span class="amt">${mine ? 'They owe ' + cents(n(t.amount) - myShareOf(t, m.me)) : 'You owe ' + cents(myShareOf(t, m.me))}</span>${b('b.settle1|' + r.id, 'Settle', 'sm')}</div>`; };
     return `<div class="cols"><div class="col"><div class="box"><span class="av" aria-hidden="true">${esc((v.owe.members[0] ? m.nameOf(v.owe.members[0].member) : m.lead()).charAt(0))}</span><div class="tx"><b>${esc(v.owe.text)}</b><span>${v.owe.unsettled.length} shared, not settled</span></div>${b('b.settleup', 'Pay links')}${v.owe.members.length ? b('b.settle', 'Settle up', 'pri') : ''}</div>
       <div class="blk">${hh('Not settled', v.owe.unsettled.length ? 'b.settle' : '', 'Settle all')}${v.owe.unsettled.map(line).join('') || '<p class="sub">All settled.</p>'}</div>

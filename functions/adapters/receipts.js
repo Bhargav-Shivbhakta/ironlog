@@ -5,7 +5,7 @@
 const door = require('../ai/door');
 const MAGIC = { 'image/png': Buffer.from([0x89, 0x50, 0x4e, 0x47]), 'image/jpeg': Buffer.from([0xff, 0xd8, 0xff]) };
 const imageOk = (img) => { try { const b = Buffer.from(img.data.slice(0, 16), 'base64'); if (img.mediaType === 'image/webp') return b.slice(0, 4).toString() === 'RIFF'; return !!MAGIC[img.mediaType] && b.slice(0, MAGIC[img.mediaType].length).equals(MAGIC[img.mediaType]); } catch { return false; } };
-const minor = (n) => Math.round(Number(n) * 100);
+const { minor } = require('./base');     // whole minor units (cents), never floats for money
 async function read(ctx, req) {
   const img = req.data && req.data.image; if (!img || typeof img.data !== 'string' || !imageOk(img)) return require('../lib/errors').fail('input.invalid');
   const r = await door.run(ctx, { ...req, data: { task: 'receipt.read', input: { image: img }, requestId: req.data.requestId } });

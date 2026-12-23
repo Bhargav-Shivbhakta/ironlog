@@ -42,7 +42,7 @@ const token = async (ctx, form) => {
   return r.json;
 };
 const stored = (ctx, t, old) => ({ access: t.access_token, refresh: t.refresh_token || (old && old.refresh) || null, until: ctx.now() + (Number(t.expires_in) || 1800) * 1000 });
-const userDoc = (ctx, uid) => ctx.db.doc(`userSecrets/${uid}`);
+const { userSecretsDoc: userDoc } = require('./lib/store');
 const saveTokens = (ctx, uid, t) => userDoc(ctx, uid).set({ kroger: seal(ctx, uid, t) }, { merge: true });
 const forget = (ctx, uid) => userDoc(ctx, uid).set({ kroger: ctx.fieldDelete }, { merge: true });
 

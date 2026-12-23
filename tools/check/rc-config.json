@@ -1,5 +1,5 @@
 {
-  "_comment": "Settings for tools/check/rules-check.js. No personal data here: surnames are stored only as sha256 hashes. Add more with: node tools/check/rules-check.js --hash <word>. Plain words can also go in the git-ignored tools/check/private-terms.local.txt (one per line) or the RULES_CHECK_TERMS environment variable (comma list; a GitHub secret in CI).",
+  "_comment": "Settings for tools/check/rules-check.js. vendor/** (third-party files, e.g. the pinned Firebase SDK) is not our code: left out of the line cap and the date rule, as tools/check/config.json scope leaves it out (generated or vendored). No personal data here: surnames are stored only as sha256 hashes. Add more with: node tools/check/rules-check.js --hash <word>. Plain words can also go in the git-ignored tools/check/private-terms.local.txt (one per line) or the RULES_CHECK_TERMS environment variable (comma list; a GitHub secret in CI).",
   "privacy": {
     "scan": ["**/*"],
     "skip": ["node_modules/**", ".git/**", "**/package-lock.json", "**/*.png", "**/*.jpg", "**/*.jpeg", "**/*.webp", "**/*.gif", "**/*.ico", "**/*.woff", "**/*.woff2", "**/*.pdf", "tools/check/rc-config.json", "tools/check/rc-privacy.js", "tools/check/rc-scanners.test.js"],
@@ -17,8 +17,8 @@
     "surnameAllowedContext": "[Bb]hargav-[Ss]hivbhakta(?:/ironlog|\\.github\\.io)",
     "weightRange": [35, 250]
   },
-  "size": { "maxLines": 400, "include": ["**/*.js", "**/*.css", "**/*.html"], "exclude": ["node_modules/**", "docs/**", "**/package-lock.json", "design/tokens.json"] },
-  "dates": { "include": ["**/*.js", "**/*.html"], "exclude": ["tools/**", "docs/**", "**/*.test.js", "test/**", "native/**"] },
+  "size": { "maxLines": 400, "include": ["**/*.js", "**/*.css", "**/*.html"], "exclude": ["node_modules/**", "docs/**", "**/package-lock.json", "design/tokens.json", "vendor/**"] },
+  "dates": { "include": ["**/*.js", "**/*.html"], "exclude": ["tools/**", "docs/**", "**/*.test.js", "test/**", "native/**", "vendor/**"] },
   "tests": { "include": ["core/**/*.test.js", "data/**/*.test.js", "engines/**/*.test.js", "features/**/*.test.js", "doors/**/*.test.js", "native/**/*.test.js"], "exclude": ["**/*.emulator.test.js", "node_modules/**"] },
   "docsLinks": { "include": ["**/*.md"], "exclude": ["node_modules/**", "test/**/node_modules/**", "native/**/node_modules/**"] },
   "gates": {

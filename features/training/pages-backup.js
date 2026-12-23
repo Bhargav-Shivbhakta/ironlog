@@ -4,10 +4,9 @@ import { openSheet } from '../../core/ui/sheet.js';
 import { parseBackup, toRecords } from '../../engines/training/backup.js';
 import { BACKUP_KINDS, readBackupFile } from '../../engines/training/backup-full.js';
 import { ic, esc, button, section, plural, niceDate } from './pages-lib.js';
+import { bare } from './model-day.js';      // a record without its stamps (id, owner, created/updated, deleted, v, lastChangeId)
 
 const WORD = { checkins: 'check-in', workouts: 'workout', cardio: 'cardio session', body: 'body record', trainingPlan: 'plan record' };
-const STAMPS = ['id', 'owner', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'deleted', 'v', 'lastChangeId'];
-const bare = (r) => Object.fromEntries(Object.entries(r).filter(([k]) => !STAMPS.includes(k)));
 
 export function download(text, filename, type = 'application/json') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = filename; document.body.append(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 1000); }
 export const countText = (records) => BACKUP_KINDS.map((k) => [records.filter((r) => r.kind === k).length, WORD[k]]).filter(([n]) => n).map(([n, w]) => plural(n, w)).join(', ');

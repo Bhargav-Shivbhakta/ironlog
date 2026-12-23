@@ -8,7 +8,8 @@ import { widgetBody } from './views.js';
 import { SHEETS as BASE } from './sheets.js';
 import { fit } from './fit.js';
 import { parseAmt } from './model.js';
-import { niceDate } from './html.js';
+import { niceDate, btn as bbtn, ic as bic } from './html.js';
+import * as LOCK from './lock.js';
 import { pctTotalText, importResult, importFoot } from './sheets.js';
 
 const DETENT = { subs: 'large', forecast: 'large', groups: 'large', alerts: 'large', history: 'large', reviews: 'large', networth: 'large', whatif: 'large', settleup: 'large', advisor: 'large', assistant: 'large', sec: 'large', form: 'large', menu: 'medium', tx: 'large', month: 'large', needs: 'medium', review: 'large', import: 'large', autos: 'large', services: 'medium' };
@@ -28,8 +29,11 @@ export function installBudget({ model: m, registry, look = () => document.docume
   async function loadData() { D.book = await eng.book(); D.set = await eng.settings(); }
   const reload = async () => { await m.load(); if (D.book) await loadData(); else D.set = await eng.settings(); };
   // Budget is a private widget (CEO 2026-12-18): its body (money) is never kept on the device for the next first paint; an older kept copy is removed.
+  // Lock with Face ID (lock.js): while locked the card shows no money, only the way to open it; the sheets and the laptop page wait for the check
+  const lockedBody = () => `<div class="wl" role="group" aria-label="Budget is locked"><span class="t">${bic('lock', 'icon--s')} Budget is locked<small>Face ID opens it</small></span>${bbtn('unlock', 'Unlock', 'btn--primary', 'scan-face')}</div>`;
+  const cardBody = (size) => (LOCK.isLocked() ? lockedBody() : widgetBody(m, size, look()));
   const keep = (size) => { try { localStorage.removeItem(`budget.peek.${m.me}.${size}.${look()}`); } catch { /* no storage */ } };
-  registry.register({ type: 'budget', app: 'budget', title: 'Budget', icon: 'wallet', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); const body = widgetBody(m, size, look()); keep(size, body); return { body }; } });
+  registry.register({ type: 'budget', app: 'budget', title: 'Budget', icon: 'wallet', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); const body = cardBody(size); keep(size, body); return { body }; } });
 
   // A6: the card is redrawn after most actions, which replaces the button that had focus or opened the sheet. It is found again by its action.
   let opener = null;
@@ -38,7 +42,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
   async function refresh() {
     const had = mark() || (handle ? null : opener);
     await reload();
-    for (const el of document.querySelectorAll('.widget[data-type="budget"]')) { const body = el.querySelector('.widget-body'); if (body && el.dataset.state !== 'loading') { body.innerHTML = widgetBody(m, el.dataset.size, look()); keep(el.dataset.size, body.innerHTML); } }
+    for (const el of document.querySelectorAll('.widget[data-type="budget"]')) { const body = el.querySelector('.widget-body'); if (body && el.dataset.state !== 'loading') { body.innerHTML = cardBody(el.dataset.size); keep(el.dataset.size, body.innerHTML); } }
     fit(); refocus(had); drawPage(); await redrawSheet();
   }
   // ---------- the laptop pages (laptop.js): loaded only when the app's own page is opened on a wide screen ----------
@@ -54,6 +58,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
     window.scrollTo(0, y);
   }
   async function mountApp(el, tab) {
+    if (LOCK.isLocked()) { el.innerHTML = `<div class="pa"><div style="max-width:420px;margin:15vh auto;text-align:center">${lockedBody()}</div></div>`; PG.lockedEl = el; PG.lockedTab = tab; return; }
     await ensure(); await ensureApp(); await loadData();
     if (!PG.code) { const [code, shared, kit] = await Promise.all([import('./laptop.js'), import('../pages-a.js'), import('../keep-focus.js')]); PG.code = code; PG.kit = kit; PG.P = code.initPage(); shared.pagesCss(el.ownerDocument);
       Object.assign(act, code.pageActs({ P: PG.P, D, app: appBox, draw: drawPage, go: (t) => pageCtx().go(t), appActs: () => appActsMap }));
@@ -80,13 +85,13 @@ export function installBudget({ model: m, registry, look = () => document.docume
     if (n === 'review') await loadReview();
     if (n === 'sec' || n === 'form' || n === 'menu' || EXTRA.includes(n)) { await loadData(); if (!D.toggles.length) await loadToggles(); }
     if (n === 'subs') await subs.load();
-    if (n === 'autos') D.settings = await eng.settings();
     if (n === 'services') await loadToggles();
     if (false) { D.toggles = services ? await services.toggles((await eng.settings()).services || {}) : [{ id: 'bank', title: 'Bank connection', ready: false, disabled: true, on: false, why: 'Not set up yet. Add spending by hand, or import a file.' }, { id: 'receipts', title: 'Receipt photos', ready: false, disabled: true, on: false, why: 'Not set up yet. Type the total instead.' }]; }
   }
   async function loadToggles() { D.toggles = services ? await services.toggles((await eng.settings()).services || {}) : [{ id: 'bank', title: 'Bank connection', ready: false, disabled: true, on: false, why: 'Not set up yet. Add spending by hand, or import a file.' }, { id: 'receipts', title: 'Receipt photos', ready: false, disabled: true, on: false, why: 'Not set up yet. Type the total instead.' }, { id: 'attach', title: 'Receipt on a transaction', ready: false, disabled: true, on: false, why: 'Not set up yet. The file store is not available.' }, { id: 'advisor', title: 'Advisor link', ready: false, disabled: true, on: false, why: 'Not set up yet. Export a file to share instead.' }, { id: 'assistant', title: 'Assistant connector', ready: false, disabled: true, on: false, why: 'Needs the AI switch. Not set up yet.' }, { id: 'aiRecap', title: 'Weekly recap in words', ready: false, disabled: true, on: false, why: 'Not set up yet. The plain recap is shown.' }, { id: 'aiAsk', title: '"Can we afford it?"', ready: false, disabled: true, on: false, why: 'Not set up yet. See the 30-day balance.' }]; }
   const setHead = (h3, c) => { h3.innerHTML = escapeHTML(c.t) + (c.sub ? `<small>${escapeHTML(c.sub)}</small>` : ''); };
   async function show(n) {
+    if (LOCK.isLocked()) { const r = await LOCK.unlock(); if (!r.ok) { toast({ message: r.error, kind: 'error' }); placeToast(); return; } }
     if (APPSHEETS.includes(n)) await ensureApp();
     await prep(n); const c = SHEETS[n](m, D); name = n;
     if (handle && handle.el.isConnected) {
@@ -159,7 +164,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
     qcat: (v) => { m.state.q.cat = v; return refresh(); }, qwho: (v) => { m.state.q.who = v; return refresh(); },
     quick: () => m.act.quick().then(done), new: () => { D.tx = m.newDraft(); return show('tx'); }, more: () => { D.tx = m.newDraft(); return show('tx'); },
     edit: async (a) => { const [sc, id] = a.split('|'); await ensure(); const row = m.state.v.rows.find((r) => r.id === id && r.scope === sc); if (!row) return; D.tx = m.draftFor(row); return show('tx'); },
-    month: () => show('month'), needs: () => show('needs'), menu: () => { if (appBox) appBox.A.from = null; return show('menu'); }, review: () => show('review'), import: () => { D.imp = { text: '' }; return show('import'); }, autos: () => show('autos'), services: () => show('services'),
+    month: () => show('month'), needs: () => show('needs'), menu: () => { if (appBox) appBox.A.from = null; return show('menu'); }, review: () => show('review'), import: () => { D.imp = { text: '' }; return show('import'); }, autos: () => { location.hash = '#settings?p=auto:budget'; },          // Budget's rules have one place: Settings › Budget › Automations (A16) services: () => show('services'),
     d: (a) => { const i = a.indexOf('|'), k = a.slice(0, i), v = a.slice(i + 1); D.tx[k] = k === 'inc' || k === 'shared' || k === 'usual' ? v === '1' : v; if (k === 'inc' && D.tx.inc) D.tx.shared = false; if (k === 'split') D.tx.splitPicked = true; if (k === 'cur') { if (v === 'more') { D.tx.other = true; D.tx.cur = D.tx.cur || ''; } else D.tx.rate = String(((D.set || {}).rates || {})[v] || ''); if (v === 'more') return redraw(true); } if (k === 'shared' || k === 'cat') applyUsual(D.tx);
       if ((k === 'split' && v === 'percent') || (k === 'cat' && D.tx.split === 'percent')) { const u = ((D.set || {}).splitUsual || {})[D.tx.cat]; if (u) D.tx.pct = Object.fromEntries(Object.entries(u).map(([x, y]) => [x, String(y)])); else if (k === 'split' && !Object.values(D.tx.pct || {}).some(Boolean)) D.tx.pct = {}; }
       return redraw(); },
@@ -191,8 +196,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
       const r = await services.attach.remove(d.receipt); if (!r.ok) { D.err = r.error.message; d.dropAsk = false; return redrawSheet(true); }
       const w = await eng.setReceipt(d.scope, d.id, null); d.receipt = null; d.dropAsk = false; await done({ msg: w.msg, noUndo: true }); return redrawSheet(true); },
     ...Object.fromEntries(EXTRA.map((k) => [k, async (v) => { await ensureApp(); return extra.acts[k](v); }])),
-    mode: async (a) => { const [id, v] = a.split('|'), s = await eng.settings(); await eng.settings({ modes: { ...(s.modes || {}), [id]: v } }); D.settings = await eng.settings(); return redrawSheet(); },
-    show: async (a) => { const [id, v] = a.split('|'), s = await eng.settings(); await eng.settings({ show: { ...(s.show || {}), [id]: v } }); D.settings = await eng.settings(); return redrawSheet(); },
+    unlock: async () => { const r = await LOCK.unlock(); if (!r.ok) { toast({ message: r.error, kind: 'error' }); placeToast(); return; } if (PG.lockedEl) { const el = PG.lockedEl; PG.lockedEl = null; await mountApp(el, PG.lockedTab); } await refresh(); },
     svc: async (id) => { const s = await eng.settings(), on = !((s.services || {})[id]); await eng.settings({ services: { ...(s.services || {}), [id]: on } }); await prep('services'); return redrawSheet(); },
   };
   function onInput(e) {

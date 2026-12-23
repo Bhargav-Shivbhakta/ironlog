@@ -17,7 +17,7 @@ const base = require('./base');
 
 const URLS = { sandbox: 'https://sandbox.plaid.com', production: 'https://production.plaid.com' };
 const SECRETS = ['PLAID_CLIENT_ID', 'PLAID_SECRET', 'ENC_KEY_1'];
-const kid = (ctx) => ctx.secret('ENC_CURRENT_KID') || '1';
+const { currentKid: kid } = require('../lib/crypto');
 
 const special = (r) => {
   const e = r.json; if (!e || !e.error_code) return r.status === 429 ? 'bank.rateLimited' : null;

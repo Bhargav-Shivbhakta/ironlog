@@ -87,7 +87,9 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
 
   // ---------- toast with Undo ----------
   // a toast's times in the person's format (the engines write "14:30"); times-in.js loads on the first toast, not on the widget's first paint
-  let TI = null;
+  let TI = null, TT = null;
+  // typed time fields take "6:30 pm", "6.30pm" or "18:30" and store "18:30" (engines/time/clock-input.js, loaded with the first save)
+  const typed = () => (TT ||= import('../../engines/time/clock-input.js')).then((x) => x.typedTime);
   const say = (r) => { if (!r || !r.msg) return;
     const show = async () => { const msg = await (TI ||= import('../../core/ui/times-in.js')).then((x) => x.timesIn(r.msg), () => r.msg); toast({ message: msg, action: r.undo && !r.noUndo ? { label: 'Undo', run: async () => { await r.undo(); await refresh(); toast({ message: 'Undone' }); placeToast(); } } : null }); placeToast(); };
     const t0 = performance.now(), wait = () => (document.querySelector('.sheet.is-leaving') && performance.now() - t0 < 700 ? requestAnimationFrame(wait) : show()); wait(); };
@@ -247,8 +249,8 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     'tk.open': (id) => show('task', id),
     'tk.day': async (v) => { D.f.due = v; D.err = ''; await redrawSheet(); }, 'tk.pri': async (v) => { D.f.priority = +v; await redrawSheet(); }, 'tk.est': async (v) => { D.f.est = +v; await redrawSheet(); },
     'tk.save': async () => { const t = m.apps.tasks, f = D.f; if (!f.title.trim()) { D.err = 'Type a name first.'; return redrawSheet(); }
-      if (f.dueTime && !/^\d{1,2}:\d{2}$/.test(f.dueTime)) { D.err = 'Type a time like 09:00, or leave it empty.'; return redrawSheet(); }
-      const r = await t.edit(D.id, { ...f, title: f.title.trim(), dueTime: f.dueTime ? f.dueTime.padStart(5, '0') : null }); if (!r || !r.ok) { D.err = 'That could not be saved.'; return redrawSheet(); }
+      const dt = f.dueTime ? (await typed())(f.dueTime) : null; if (f.dueTime && !dt) { D.err = `Type a time like ${hmShow('09:00')}, or leave it empty.`; return redrawSheet(); }
+      const r = await t.edit(D.id, { ...f, title: f.title.trim(), dueTime: dt }); if (!r || !r.ok) { D.err = 'That could not be saved.'; return redrawSheet(); }
       return run(Promise.resolve({ msg: f.title.trim() + ' saved in To-Do', undo: r.undo }), { close: true }); },
     'tk.move': async () => { const title = D.f.title, date = addDays(m.b.today, 1), r = await m.apps.tasks.edit(D.id, { due: date }); if (!r || !r.ok) { D.err = 'That could not be moved.'; return redrawSheet(); }
       return run(Promise.resolve({ msg: title + ' moved to tomorrow', undo: r.undo }), { close: true }); },
@@ -278,7 +280,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     // event
     'ev.day': async (v) => { D.d.date = v; D.dirty = true; await redrawSheet(); }, 'ev.rep': async (v) => { D.d.repeat = v; D.dirty = true; await redrawSheet(); },
     'ev.del': async (id) => { const r = await S.removeEvent(id); closeSheet(); await refresh(); say(r); },
-    'ev.save': async () => { const d = D.d, r = await S.updateEvent(D.id, { title: d.title, date: d.date, start: d.start, end: d.end, repeat: d.repeat, location: d.location, notes: d.notes, url: d.url }); if (r.error) { D.err = r.message || 'Check the form.'; return redrawSheet(); } closeSheet(); await refresh(); say(r); },
+    'ev.save': async () => { const d = D.d, tt = await typed(), r = await S.updateEvent(D.id, { title: d.title, date: d.date, start: tt(d.start) || d.start, end: tt(d.end) || d.end, repeat: d.repeat, location: d.location, notes: d.notes, url: d.url }); if (r.error) { D.err = r.message || 'Check the form.'; return redrawSheet(); } closeSheet(); await refresh(); say(r); },
     mv: async (a) => { const [d, id, s] = [a.slice(0, 10), a.slice(11, a.lastIndexOf('~')), +a.slice(a.lastIndexOf('~') + 1)]; const x = m.find(id, d); if (!x) return; const r = await S.moveBlock(d, id, { start: s, end: s + (x.end - x.start) }); await refresh(); say({ msg: r.msg + (r.warning ? '. ' + r.warning : ''), undo: r.undo }); },
     // timeline
     'tl.open': (i) => show('timeline', i), 'tl.day': async (i) => { D.i = +i; D.sel = null; await redrawSheet(); },
@@ -314,9 +316,9 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     'rt.keep': async () => { D.confirm = null; await redrawSheet(); },
     'rt.discard': async () => { const all = D.confirm && D.confirm.all; D.confirm = null; D.edit = null; D.edit0 = null; if (all) return closeSheet(); await redrawSheet(); },
     'rt.link': async (v) => { D.edit.link = v; await redrawSheet(); }, 'rt.cancel': async () => { if (editDirty()) { D.confirm = { all: false }; return redrawSheet(); } D.edit = null; await redrawSheet(); },
-    'rt.save': async () => { const e = D.edit, ok = /^\d{1,2}:\d{2}$/; if (!e.activity.trim() || !ok.test(e.start) || !ok.test(e.end)) { D.err = 'Type a name and times like 09:00.'; return redrawSheet(); }
+    'rt.save': async () => { const e = D.edit, tt = await typed(), st = tt(e.start), en = tt(e.end); if (!e.activity.trim() || !st || !en) { D.err = `Type a name and times like ${hmShow('09:00')}.`; return redrawSheet(); }
       const u = urlOk(e.url); if (u.error) { D.err = u.message; return redrawSheet(); }
-      const dd = D.week[D.day], list = (D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks).slice(), nb = { ...(list.find((x) => x.id === e.id) || {}), start: e.start.padStart(5, '0'), end: e.end.padStart(5, '0'), activity: e.activity.trim(), link: e.url && e.url.trim() ? { app: 'url', url: u.url, label: 'Link' } : e.link ? { app: e.link } : null }; if (e.category) nb.category = e.category; else delete nb.category; if (!e.id) delete nb.id;
+      const dd = D.week[D.day], list = (D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks).slice(), nb = { ...(list.find((x) => x.id === e.id) || {}), start: st, end: en, activity: e.activity.trim(), link: e.url && e.url.trim() ? { app: 'url', url: u.url, label: 'Link' } : e.link ? { app: e.link } : null }; if (e.category) nb.category = e.category; else delete nb.category; if (!e.id) delete nb.id;
       const next = e.id ? list.map((x) => (x.id === e.id ? nb : x)) : list.concat(nb); const bad = validateWeek({ [D.day]: next }, [D.day]); if (bad) { D.err = bad.message; return redrawSheet(); }
       return saveRoutine(next, e.id ? e.activity.trim() + ' saved' : e.activity.trim() + ' added'); },
     'rt.del': async () => { const e = D.edit, dd = D.week[D.day], list = (D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks).filter((x) => x.id !== e.id); return saveRoutine(list, e.activity + ' removed'); },

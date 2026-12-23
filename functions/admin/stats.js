@@ -6,6 +6,7 @@ const { get } = require('../lib/store');
 const { bundlesActive } = require('../lib/entitled');
 const spend = require('../ops/spend');
 const featureCount = require('../ops/feature-count');
+const webVitals = require('../ops/web-vitals');
 
 const DAY = 86400000;
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
@@ -76,9 +77,12 @@ async function health(ctx) {
   // anonymous screen counts, the last 30 UTC days (ops/feature-count.js): 10 shards a day, so at most 300 small documents
   const since = new Date(ctx.now() - 29 * 86400000).toISOString().slice(0, 10);
   const fc = await ctx.db.collection('featureStats').where('day', '>=', since).get();
+  // real-user speed, the same 30 days (ops/web-vitals.js): histogram bins per door, at most 300 small documents
+  const vs = await ctx.db.collection('vitalStats').where('day', '>=', since).get();
   return {
     uptime: uptime ? { at: uptime.at, results: uptime.results || {}, streak: uptime.streak || {} } : null,
     features: { since, top: featureCount.sum(fc.docs.map((d) => d.data())).slice(0, 40) },
+    vitals: { since, doors: webVitals.summary(vs.docs.map((d) => d.data())), good: webVitals.GOOD },
     backups: runs.docs.map((d) => { const x = d.data(); return { day: x.day, startedAt: x.startedAt, counts: x.counts || null }; }),
     errors: errs.docs.map((d) => { const x = d.data(); const s = x.lastSample || x.sample || {};
       return { id: d.id, kind: x.kind, door: x.door, v: x.v, count: x.count, first: x.first, last: x.last, message: s.message || '', route: s.route || '', browser: s.browser || '',

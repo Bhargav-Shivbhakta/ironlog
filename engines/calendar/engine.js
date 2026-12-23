@@ -2,7 +2,7 @@
 // Deleting is soft (30 days in the bin). Every write returns {msg, undo}. Events from Schedule's older shape are read as they are and written back in both shapes so Schedule stays right.
 // The first screen needs only this file and engine-more.js. The outside world (engine-links.js), the words parser and the automations are fetched right after `load()` (or on the first write): `await E.ready()`.
 // deps: {store, bus, today, nowMin, me, people, partnerId, hasHousehold, mayEditPartner?: () => bool, ports, call, kv, nowMs, tz, locale, onReady?(E)}
-import { addDays } from '../time/civil.js';
+import { addDays, msOf } from '../time/civil.js';
 import { build, normalize, DEFAULT_ALERT, minutesOf, endFor } from './model.js';
 import { toMin, fromMin } from './dates.js';
 import { merge as mergeSettings, RULES } from './config.js';
@@ -13,7 +13,7 @@ import { niceDate, niceWhen } from './fmt.js';
 
 const STAMPS = new Set(['id', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'v', 'owner', 'deleted', 'lastChangeId', 'before']);
 const same = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
-export const msOf = (x) => (x == null ? 0 : typeof x === 'number' ? x : x instanceof Date ? x.getTime() : typeof x.toMillis === 'function' ? x.toMillis() : x.seconds != null ? x.seconds * 1000 : Date.parse(x) || 0);
+export { msOf };
 const flat = (L) => Object.fromEntries(Object.entries(L).filter(([k]) => !['outside'].includes(k)));
 export function createCalendar(d) {
   const { store, bus } = d, today = d.today, nowMin = d.nowMin || (() => 0), nowMs = d.nowMs || Date.now, me = () => (typeof d.me === 'function' ? d.me() : d.me), ports = d.ports || {}, kv = d.kv || null;

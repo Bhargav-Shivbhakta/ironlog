@@ -1,5 +1,5 @@
 // Day words for lists: the live dueInfo and ago, the mockup's short and long due labels. Dates are 'YYYY-MM-DD' keys; the clock is passed in (no Date.now here).
-import { addDays, daysBetween, parseKey, weekday, dateKey } from '../time/civil.js';
+import { addDays, daysBetween, parseKey, weekday, dateKey, msOf } from '../time/civil.js';
 
 export { addDays, daysBetween, parseKey, weekday };
 export const MON3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -26,4 +26,4 @@ export function dueShort(due, today) {
 export function dueLong(due, today) { const d = daysBetween(today, due), p = parseKey(due); return (d === 0 ? 'Today, ' : d === 1 ? 'Tomorrow, ' : '') + DAYS[weekday(due)] + ' ' + p.d + ' ' + MONTHS[p.m - 1]; }
 // the four quick choices under "Due": none, today, tomorrow, and the coming Friday (this week's or next)
 export function duePresets(today) { const w = weekday(today), fri = addDays(today, (5 - w + 7) % 7 || 7); return [['', 'None'], [today, 'Today'], [addDays(today, 1), 'Tomorrow'], [fri, 'Friday']]; }
-export const msOf = (x) => (x == null ? 0 : typeof x === 'number' ? x : x instanceof Date ? x.getTime() : typeof x.toMillis === 'function' ? x.toMillis() : x.seconds != null ? x.seconds * 1000 : Date.parse(x) || 0);
+export { msOf };

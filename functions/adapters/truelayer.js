@@ -20,7 +20,7 @@ const HOSTS = { sandbox: { auth: 'https://auth.truelayer-sandbox.com', api: 'htt
 const SECRETS = ['TL_CLIENT_ID', 'TL_CLIENT_SECRET', 'TL_REDIRECT_URI', 'ENC_KEY_1'];
 const SCOPE = 'accounts transactions balance offline_access';
 const hosts = async (ctx) => { const f = await base.requireOn(ctx, 'truelayer', 'bank', SECRETS); return HOSTS[f.env === 'production' ? 'production' : 'sandbox']; };
-const kid = (ctx) => ctx.secret('ENC_CURRENT_KID') || '1';
+const { currentKid: kid } = require('../lib/crypto');
 const special = (r) => {
   const e = (r.json && (r.json.error || r.json.error_code)) || ''; const c = String(e);
   if (['invalid_client', 'unauthorized_client', 'invalid_scope'].includes(c)) return 'bank.badKey';

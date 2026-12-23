@@ -11,9 +11,9 @@
 .pa .nav2{display:flex;align-items:center;gap:2px;font-weight:600}
 .pa .nav2 .lab{min-width:7.5em;text-align:center}
 .pa .tabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px 2px;margin-bottom:24px}
-.pa .tabs a{display:inline-flex;align-items:center;min-height:34px;padding:0 .85em;border-radius:8px;font-size:.93em;font-weight:500;color:var(--color-ink-2);text-decoration:none;white-space:nowrap}
+.pa .tabs a{display:inline-flex;align-items:center;min-height:34px;padding:0 .7em;border-radius:8px;font-size:.93em;font-weight:500;color:var(--color-ink-2);text-decoration:none;white-space:nowrap}
 .pa .tabs a[aria-current]{background:var(--color-accent-soft);color:var(--color-accent-ink);font-weight:700}
-.pa .tabs .dv{width:1px;height:18px;background:var(--color-line);margin:0 8px}
+.pa .tabs .dv{width:1px;height:18px;background:var(--color-line);margin:0 4px}
 .pa .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,36%);gap:var(--pa-gap);align-items:start}
 .pa .stack{display:flex;flex-direction:column;gap:28px;min-width:0}
 .pa .col{min-width:0}

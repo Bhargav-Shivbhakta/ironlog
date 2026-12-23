@@ -26,4 +26,6 @@ const hmacHex = (key, msg) => c.createHmac('sha256', key).update(msg).digest('he
 const hmacB64 = (key, msg) => c.createHmac('sha256', key).update(msg).digest('base64');
 function safeEqual(a, b) { const x = Buffer.from(String(a)); const y = Buffer.from(String(b)); return x.length === y.length && c.timingSafeEqual(x, y); }
 const randomToken = (bytes = 32) => c.randomBytes(bytes).toString('base64url');
-module.exports = { encrypt, decrypt, sha256, hmacHex, hmacB64, safeEqual, randomToken };
+// the key slot new writes use (ENC_CURRENT_KID; '1' until a rotation switches it)
+const currentKid = (ctx) => ctx.secret('ENC_CURRENT_KID') || '1';
+module.exports = { encrypt, decrypt, sha256, hmacHex, hmacB64, safeEqual, randomToken, currentKid };

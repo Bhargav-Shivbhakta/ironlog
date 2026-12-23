@@ -46,3 +46,16 @@ test('wired: the landing registers the site worker after load (https, top window
   assert.match(sw, /errorPage\('404\.html'\)/); assert.match(sw, /errorPage\('500\.html'\)/); assert.match(sw, /errorPage\('offline\.html'\)/);
   assert.match(read('tools/release/hosting-config.js'), /ERROR_PAGES = /);
 });
+test('app pages: the wren takes its colours from the design tokens (--color-wren-*), so the page holds no hand-written colour (U-2)', () => {
+  const U2 = require('../check/u2-tokens.js'), tokens = read('design/tokens.css');
+  for (const f of ['app/404.html', 'app/500.html', 'app/offline.html']) {
+    const html = E.PAGES()[f], c = U2.count(html);
+    assert.deepEqual([c.hex, c.fn, c.px], [0, 0, 0], f + ': hand-written colours or px font sizes');
+    const used = [...new Set([...html.matchAll(/var\((--color-wren-[a-z]+)\)/g)].map((m) => m[1]))];
+    assert.ok(used.length >= 5, f + ': the wren is coloured by tokens');
+    for (const v of used) assert.match(tokens, new RegExp(v + ':\\s*#[0-9A-F]{6};'), v + ' is a token in design/tokens.css');
+  }
+  // the site pages are self-contained (served at any depth, no kit), so they keep the SVG's own colours, which equal the tokens
+  const J = JSON.parse(read('design/tokens.json')).color.wren, svg = read('design/brand/wrenna/mascot/mascot-thinking-light.svg');
+  for (const [k, v] of Object.entries(J)) if (!k.startsWith('$') && k !== 'shadow') assert.ok(svg.toUpperCase().includes('"' + v.toUpperCase() + '"'), 'token wren-' + k + ' is a colour of the mascot SVG');
+});

@@ -10,13 +10,12 @@
 // landingWaitlist  POST /api/landing-waitlist   body {"email":"…","variant":"mix"}, 600 bytes at most.
 //   The waitlist (signup mode "waitlist"): waitlist/{sha256 of the lower-case email} = { email, variant, first, last }. One document per
 //   address, so asking twice changes nothing but `last`. No client can read or write waitlist (rules); the email is never logged.
-const crypto = require('node:crypto');
 
 const VARIANTS = new Set(['c1', 'c2', 'c3', 'mix', 'custom']);
 const EVENTS = new Set(['view', 'signup']);
 const EMAIL = /^[^\s@<>()[\]\\,;:"]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
 const LIMITS = { eventBytes: 200, waitBytes: 600, perInstanceMinute: 600, waitPerInstanceMinute: 60, shards: 10 };
-const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const { sha256: sha } = require('../lib/crypto');
 const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 function burst() { const b = { minute: 0, n: 0 }; return { b, ok(now, max) { const m = Math.floor(now / 60000); if (b.minute !== m) { b.minute = m; b.n = 0; } b.n++; return b.n <= max; } }; }

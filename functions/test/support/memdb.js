@@ -1,7 +1,7 @@
 'use strict';
 // In-memory stand-in for the Firestore Admin SDK subset the functions use. The Firestore emulator can't be downloaded in this
 // workspace (storage.googleapis.com blocked), so unit tests run on this fake. Same call shapes as firebase-admin:
-//   db.doc(path) / db.collection(path).doc(id) -> {get,set,create,update,delete,collection,listCollections}
+//   db.doc(path) / db.collection(path).doc(id) -> {get,set,create,update,delete,collection,listCollections}; collection.listDocuments()
 //   db.collection(path).where().orderBy().limit().get(), .add(); db.runTransaction(fn); db.batch(); db.recursiveDelete(ref)
 // Semantics kept: create() fails if the doc exists; update() fails if missing; dotted keys in update() ("a.b"); transactions
 // are serialised (JS is single-threaded, so reads+writes inside one tx callback are atomic).
@@ -51,6 +51,8 @@ class Col extends Query {
   constructor(db, path) { super(db, path); this.id = path.split('/').pop(); }
   doc(id) { return new Doc(this.db, `${this.path}/${id || this.db._autoId()}`); }
   async add(data) { const d = this.doc(); await d.create(data); return d; }
+  // as firebase-admin: every document id in this collection, ALSO the "missing" ones (no fields) that only hold subcollections
+  async listDocuments() { const p = `${this.path}/`; const s = new Set(); for (const k of this.db.store.keys()) if (k.startsWith(p)) s.add(k.slice(p.length).split('/')[0]); return [...s].map((id) => this.doc(id)); }
 }
 class MemDb {
   constructor() { this.store = new Map(); this.n = 0; this.failNextWrites = 0; }

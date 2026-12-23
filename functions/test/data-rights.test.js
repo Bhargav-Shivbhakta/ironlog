@@ -102,3 +102,27 @@ test('purge: removes old soft-deleted records, old changes/inbox; keeps fresh an
   const n = await purge(c);
   assert.deepEqual(db.paths('users/ua').sort(), [`users/ua/${kind}/live`, `users/ua/${kind}/new`, 'users/ua/changes/c2'].sort()); assert.ok(n.changes === 1 && n.inbox === 1 && n[kind] === 1);
 });
+test('export (launch audit B5): documents under a parent document with no fields are exported (listDocuments, not get)', async () => {
+  const st = store(); const c = testCtx({ storage: st.s }); seedPerson(c, 'ua'); const db = c._.db;
+  db.seed('users/ua/diet/days/items/d1', { kcal: 1 });                         // "diet/days" has no fields of its own (Firestore keeps no doc there)
+  db.seed('users/ua/apps/hub/data/plan', { x: 1 }); db.seed('users/ua/profiles/p/workoutLogs/w1', { sets: 3 });   // the old Hub's nesting
+  const r = await requestExport(c, req('ua')); await runExport(c, { jobId: r.jobId });
+  const docs = JSON.parse(Object.values(st.put)[0]).documents;
+  for (const p of ['users/ua/diet/days/items/d1', 'users/ua/apps/hub/data/plan', 'users/ua/profiles/p/workoutLogs/w1', 'users/ua/meals/m1/notes/n1']) assert.ok(docs[p], p);
+  assert.ok(!('users/ua/diet/days' in docs) && !('users/ua/apps/hub' in docs), 'a parent with no fields is walked through, not written as an empty document');
+});
+test('export and file downloads (launch audit B6): a refused signing (IAM signBlob) fails with a clear error, never a silent broken link', async () => {
+  const refused = Object.assign(new Error('Permission \'iam.serviceAccounts.signBlob\' denied on resource (or it may not exist).'), { code: 403 });
+  const st = store(); st.s.signedUrl = async () => { throw refused; };
+  const c = testCtx({ storage: st.s }); seedPerson(c, 'ua');
+  const r = await requestExport(c, req('ua'));
+  await assert.rejects(runExport(c, { jobId: r.jobId }), (e) => e.code === 'storage.signingRefused' && /serviceAccountTokenCreator/.test(e.message));
+  assert.equal(c._.db.read('users/ua/account/export').status, 'failed', 'the app shows the export failed'); assert.equal(c._.db.read('users/ua/account/export').code, 'storage.signingRefused');
+  assert.equal(c._.mails.length, 0, 'no mail with a missing link');
+  assert.ok(c._.logs.some((l) => l[0] === 'E' && l[1] === 'storage.signingRefused'), 'logged as an error for the ops alert');
+  const { signedUrl } = require('../lib/signing');
+  const ctx2 = testCtx({ storage: st.s });
+  await assert.rejects(signedUrl(ctx2, 'users/ua/files/a.txt', 60), (e) => e.code === 'storage.signingRefused');
+  st.s.signedUrl = async () => { throw new Error('network down'); };
+  await assert.rejects(signedUrl(ctx2, 'x', 60), (e) => e.message === 'network down', 'other errors pass through unchanged');
+});

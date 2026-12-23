@@ -8,7 +8,7 @@ import { APP_ORDER, NAMES } from './whole.js';
 
 const LEVEL = { view: 'View only', edit: 'Full edit' };
 // which region rows have an app reading them (a row shows only when it works, fix 4). Stages 2 and 3 add their apps' readers here.
-export const LIVE = new Set(['unit.temp', 'unit.wind', 'currency']);          // currency: Budget reads the one household record (Grocery's own symbol joins in stage 3)
+export const LIVE = new Set(['unit.temp', 'unit.wind', 'unit.drink', 'currency']);          // currency: Budget and Grocery read the one household record; drink: Water follows it
 
 export async function loadState(ctx, need = []) {
   const [P, L, TT] = await Promise.all([import('../today/settings-prefs.js'), import('../today/settings-look.js'), import('../../core/ui/time-text.js')]);
@@ -58,7 +58,7 @@ export async function loadState(ctx, need = []) {
   if (hub) {
     for (let i = 0; i < (need.includes('auto') ? 30 : 3) && !hub.automations; i++) await new Promise((r) => setTimeout(r, 100));
     if (hub.automations) {
-      try { const A = hub.automations; await A.state.load(); const rules = A.rules(), props = await A.proposals(); s.auto = { A, master: A.master(), paused: A.paused(), rules, waiting: props.length }; s.rulesOf = (a) => rules.filter((r) => r.app === a); } catch { s.auto = null; }
+      try { const A = hub.automations; await A.state.load(); if (A.refresh) await A.refresh().catch(() => {}); const rules = A.rules(), props = await A.proposals(); s.auto = { A, master: A.master(), paused: A.paused(), rules, waiting: props.length }; s.rulesOf = (a) => rules.filter((r) => r.app === a); } catch { s.auto = null; }
     }
   }
   // privacy and data

@@ -39,3 +39,13 @@ test('the AI meal plan falls back to the rules plan when no AI door is plugged i
   const S = { foods: [], recipes: [], meals: [], profiles: {} }, r = await a.run('AUT-034', { S, options: { pid: 'p', from: '2026-12-17', allergies: { answered: false, none: false, items: [] } } });
   assert.equal(r.proposal.label, 'Review the plan');
 });
+// LAUNCH A16: where the shell's automations engine has the rule, its mode is read and written there (one owner), not in the device key
+test('shared modes: read and written in the shared engine', async () => {
+  const kv = memoryKv(), modes = { 'AUT-034': 'ask' }, S = { has: (id) => id in modes || id === 'AUT-040', mode: (id) => modes[id] || 'ask', setMode: async (id, m) => { modes[id] = m; } };
+  await kv.set('diet.auto.AUT-034', 'off');
+  const a = createAutomations({ kv, ports: {}, shared: async () => S });
+  assert.equal(await a.modeOf('AUT-034'), 'ask', 'the shared value wins over the old device key');
+  await a.setMode('AUT-040', 'off'); assert.equal(modes['AUT-040'], 'off'); assert.ok((await kv.get('diet.auto.AUT-040')) == null, 'Diet writes nothing of its own');
+  assert.equal(await a.modeOf('AUT-040'), 'off');
+  assert.equal(await createAutomations({ kv, ports: {}, shared: async () => null }).modeOf('AUT-034'), 'off', 'no shell: the device key as before');
+});

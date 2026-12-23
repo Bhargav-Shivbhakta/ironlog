@@ -23,6 +23,7 @@ const TABLE = {
   'not.found': { grpc: 'not-found', http: 404 },
   'blocked': { grpc: 'permission-denied', http: 403 },
   'server.error': { grpc: 'internal', http: 500, retry: true },
+  'storage.signingRefused': { grpc: 'failed-precondition', http: 503 },     // IAM will not sign a download link (lib/signing.js; launch audit B6)
   // sharing
   'invite.invalid': { grpc: 'not-found', http: 404 },
   'invite.locked': { grpc: 'resource-exhausted', http: 429, retry: true },

@@ -14,7 +14,6 @@ async function pref(s, key, next) {
 const ring = (s) => cleanRing(pf(s).ring), keto = (s) => cleanKeto(pf(s).keto);
 const open = (a) => (s) => s.ctx.openApp('diet', a);
 const go = (route) => (s) => s.ctx.goRoute(route);
-const AUT034 = 'diet.auto.AUT-034';      // Diet's own rule, kept on the device (engines/diet/automations.js)
 
 export const SETTINGS = {
   app: 'diet',
@@ -43,10 +42,6 @@ export const SETTINGS = {
     { id: 'library', kind: 'nav', label: 'My foods and recipes', icon: 'cooking-pot', open: go('diet-library'), syn: 'ingredients' },
     { id: 'habits', kind: 'nav', label: 'Habits', icon: 'target', open: open('d.sheet|habits') },
   ],
-  rules: [
-    { id: 'aut034', kind: 'rule', label: 'A meal plan that uses your pantry and fits your budget', owner: 'diet.auto.AUT-034', show: on, opts: [['do', 'Do it'], ['ask', 'Ask me'], ['off', 'Off']],
-      value: (s) => s.diet.aut034 || 'off', rec: 'off', set: async (s, v) => { const was = s.diet.aut034 || 'off'; await s.hub.kv.set(AUT034, v); s.diet.aut034 = v; return async () => { await s.hub.kv.set(AUT034, was); s.diet.aut034 = was; }; } },
-  ],
   data: [
     { id: 'backup', kind: 'nav', label: 'Save or restore', icon: 'download', open: go('diet-backup'), syn: 'backup file export import' },
     { id: 'original', kind: 'button', label: 'Restore original plans', icon: 'rotate-ccw', open: open('d.a.orig'), confirm: 'Brings back the meals, recipes and daily numbers you started with. Nothing is deleted.' },
@@ -56,8 +51,8 @@ export const SETTINGS = {
   load: async (s) => {
     if (!s.hub || !s.hub.engine) return;
     try {
-      const eng = await s.hub.engine('diet'), [prefs, allergies, aut] = await Promise.all([eng.prefs.get(), eng.allergies.get().catch(() => null), s.hub.kv.get(AUT034).catch(() => null)]);
-      s.diet = { eng, prefs: prefs || {}, allergies, aut034: aut };
+      const eng = await s.hub.engine('diet'), [prefs, allergies] = await Promise.all([eng.prefs.get(), eng.allergies.get().catch(() => null)]);
+      s.diet = { eng, prefs: prefs || {}, allergies };
     } catch { s.diet = null; }
   },
 };

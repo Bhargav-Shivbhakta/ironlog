@@ -21,6 +21,15 @@ const ROOT = path.resolve(__dirname, '../..');
 const { NAME } = require('../../functions/config/brand.js');
 const MASCOT = (state, dark) => fs.readFileSync(path.join(ROOT, `design/brand/wrenna/mascot/mascot-${state}-${dark ? 'dark' : 'light'}.svg`), 'utf8').trim()
   .replace(/^<svg /, `<svg class="wren wren--${dark ? 'dark' : 'light'}" aria-hidden="true" focusable="false" width="120" height="120" `).replace(/ role="img" aria-label="[^"]*"/, '');
+// app pages load the kit, so the light wren is drawn with the design tokens (design/tokens.json color.wren -> --color-wren-*):
+// fill="#B4542A" becomes style="fill:var(--color-wren-body)", and the page holds no hand-written colour (U-2). A colour with no token stops the build.
+const WREN = Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'design/tokens.json'), 'utf8')).color.wren).filter(([k]) => !k.startsWith('$'));
+const hex6 = (h) => { h = h.replace('#', '').toUpperCase(); return '#' + (h.length === 3 ? h.split('').map((c) => c + c).join('') : h); };
+const tokenOf = (h) => { const hit = WREN.find(([, v]) => v.toUpperCase() === hex6(h)); if (!hit) throw new Error(`error-pages: mascot colour ${h} has no color.wren token in design/tokens.json`); return `var(--color-wren-${hit[0]})`; };
+const TOKENED = (svg) => svg.replace(/<[a-z]+\b[^>]*>/g, (tag) => {
+  const css = []; const out = tag.replace(/ (fill|stroke)="(#[0-9A-Fa-f]{3,6})"/g, (m, prop, h) => { css.push(`${prop}:${tokenOf(h)}`); return ''; });
+  return css.length ? out.replace(/^<([a-z]+)/, `<$1 style="${css.join(';')}"`) : tag;
+});
 
 // the words (states design): what happened, and the way back. Same words in the app's shell screen (features/not-found.js).
 const KINDS = {
@@ -98,7 +107,7 @@ function appPage(kind) {
 <body>
 <!-- Written by tools/release/error-pages.js: edit it there, then run it. -->
 <main class="err">
-${MASCOT(k.wren, false)}
+${TOKENED(MASCOT(k.wren, false))}
 <h1 class="t-title-1">${k.h1}</h1>
 <div class="acts">${acts}</div>
 </main>

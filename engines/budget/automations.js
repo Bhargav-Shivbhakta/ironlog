@@ -61,7 +61,7 @@ export function agendaItems(billsScoped, from, to, today) {
 // The runner. ctx: {settings, ownerHousehold, ledger (Set of "rule|ref|date" the person undid today, AU-5), notify(note, undo)}
 // Returns {state:'off'|'skipped'|'done'|'proposed', note, undo?, accept?}
 export async function dispatch(ruleId, plan, ctx, run) {
-  const mode = modeFor(ruleId, ctx.settings, ctx);
+  const mode = ctx.mode || modeFor(ruleId, ctx.settings, ctx);          // ctx.mode: the shared automations engine's (LAUNCH A16), where it has the rule
   if (mode === 'off') return { state: 'off' };
   if (!plan) return { state: 'skipped' };
   const ref = plan.ref || plan.note, lk = `${ruleId}|${ref}|${ctx.today}`;

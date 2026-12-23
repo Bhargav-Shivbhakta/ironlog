@@ -3,7 +3,6 @@
 import { ic, esc, btn, seg, chips, bar, money, dayName, niceDate } from './html.js';
 import { catMeter, projLine, sharedHead, sharedRow, billRow } from './views.js';
 import { CURRENCIES } from '../../engines/budget/core.js';
-import { RULES, SHOW_RULES, MODE_LABEL, modeFor } from '../../engines/budget/automations.js';
 
 const fx = (m) => (v, o) => money(v, o, m.sym);
 // by percent: two people type only their own part, the other covers the rest; more people each get a field and a running total
@@ -90,13 +89,8 @@ export function importFoot(i) { return `<button type="button" class="btn btn--pr
 export function importResult(i) {
   return (i.err ? `<p class="ferr" role="alert">${ic('info', 'icon--s')}${esc(i.err)}</p>` : '') + (i.note ? `<p class="wsub">${esc(i.note)}</p>` : '') + (i.rows ? `<p class="t-subhead"><b>${i.rows.fresh.length}</b> new, ${i.rows.dup.length} already here${i.rows.skipped ? `, ${i.rows.skipped} skipped` : ''}.${i.rows.fresh.length ? ' They wait in ' + 'New from bank or file' + '.' : ''}</p>` : '');
 }
-export function autos(m, D) {
-  const s = D.settings || {}, own = !!m.ownerHousehold;
-  return { t: 'Automations', sub: 'You stay in charge', b: RULES.map((r) => { const cur = modeFor(r.id, s, { ownerHousehold: own }); return `<div class="frow"><span class="lab">${esc(r.title)}</span>${seg(r.title, r.modes.map((k) => [k, MODE_LABEL[k]]), cur, `mode|${r.id}`, 'seg--block')}</div>`; }).join('') +
-    SHOW_RULES.map((r) => `<div class="frow"><span class="lab">${esc(r.title)}</span>${seg(r.title, [['on', 'On'], ['off', 'Off']], (s.show && s.show[r.id]) || r.default, `show|${r.id}`, 'seg--block')}</div>`).join('') + '<p class="wsub">Money steps always show the amount and have one Undo.</p>' };
-}
 export function services(m, D) {
-  const t = D.toggles || [];
-  return { t: 'Connections', sub: 'Off until a key is added', b: t.map((x) => `<div class="wl"><span class="t">${esc(x.title)}<small>${esc(x.why || (x.on ? 'On' : 'Off'))}</small></span>${x.on && ({ bank: 'bank', receipts: 'receipts', aiRecap: 'ai', aiAsk: 'ai' }[x.id]) ? btn('sec|' + ({ bank: 'bank', receipts: 'receipts', aiRecap: 'ai', aiAsk: 'ai' }[x.id]), 'Open', 'btn--plain', null, 'Open ' + x.title) : ''}${btn('svc|' + x.id, x.on ? 'Turn off' : 'Turn on', 'btn--secondary', null, (x.on ? 'Turn off ' : 'Turn on ') + x.title).replace('<button', x.disabled ? '<button disabled' : '<button')}</div>`).join('') || '<p class="wsub">Loading…</p>' };
+  const t = (D.toggles || []).filter((x) => x.ready);          // only what works here (fix 4); the rest is one Coming soon line in Budget settings
+  return { t: 'Connections', sub: '', b: t.map((x) => `<div class="wl"><span class="t">${esc(x.title)}<small>${x.on ? 'On' : 'Off'}</small></span>${x.on && ({ bank: 'bank', receipts: 'receipts', aiRecap: 'ai', aiAsk: 'ai' }[x.id]) ? btn('sec|' + ({ bank: 'bank', receipts: 'receipts', aiRecap: 'ai', aiAsk: 'ai' }[x.id]), 'Open', 'btn--plain', null, 'Open ' + x.title) : ''}${btn('svc|' + x.id, x.on ? 'Turn off' : 'Turn on', 'btn--secondary', null, (x.on ? 'Turn off ' : 'Turn on ') + x.title)}</div>`).join('') || (D.toggles ? '<p class="wsub">Nothing to connect yet.</p>' : '<p class="wsub">Loading…</p>') };
 }
-export const SHEETS = { tx, month, needs, menu, review, import: importSheet, autos, services };
+export const SHEETS = { tx, month, needs, menu, review, import: importSheet, services };

@@ -12,7 +12,7 @@ const MENU = (ctx) => {
     me, partner, groups: [
       // Settings v2 (SPEC §3): Household, Appearance, Notifications and Voice left this menu (each has one home in Settings); Switch person stays while it is on
       [...(ctx.people && ctx.people.on ? [['user-check', 'Switch person', () => ctx.sheets((x) => x.setting('person')), ctx.nameOf()]] : [])],
-      [['settings', 'Settings…', () => import('./settings/here.js').then((h) => ctx.router.go('settings', h.settingsHere(ctx.router))), '', keyName(',')], ['circle-help', 'Help', () => openHelp(ctx), '']],
+      [['settings', 'Settings…', (o) => import('./settings/here.js').then((h) => ctx.router.go('settings', h.settingsHere(ctx.router, o))), '', keyName(',')], ['circle-help', 'Help', () => openHelp(ctx), '']],
       [[full ? 'minimize-2' : 'maximize-2', full ? 'Exit full screen' : 'Full screen', null, '', '', 'full'], ['x', 'Close window', null, '', '', 'close']],
       [['log-out', 'Sign out', () => (ctx.signOut ? ctx.signOut() : ctx.account.signOut().then(() => location.reload())), '']],
     ],
@@ -61,7 +61,7 @@ function sheet(ctx) {
   run.push(out[0][2]);
   const s = openSheet({ title: 'Account', body, detent: 'large' });
   document.querySelectorAll('.hn-tab[data-act="hn.me"]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
-  s.el.addEventListener('click', async (e) => { const b = e.target.closest('[data-nm]'); if (!b) return; const f = run[+b.dataset.nm]; await s.close(true); if (f) f(); });
+  s.el.addEventListener('click', async (e) => { const b = e.target.closest('[data-nm]'); if (!b) return; const f = run[+b.dataset.nm]; await s.close(true); if (f) f({ phone: true }); });
   s.ready?.then?.(() => {}); const obs = new MutationObserver(() => { if (!s.el.isConnected) { obs.disconnect(); document.querySelectorAll('.hn-tab[data-act="hn.me"]').forEach((b) => b.setAttribute('aria-expanded', 'false')); } }); obs.observe(s.el.parentNode || document.body, { childList: true });
   return s;
 }

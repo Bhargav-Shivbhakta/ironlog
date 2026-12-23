@@ -77,4 +77,11 @@ async function lookup(ctx, req, uid, group) {
   const m = await count(ctx, path, group, cap.ipMinute, 60, exp); if (!m.ok) fail('rate.limited', { retryAfterSec: m.retryAfterSec });
   const dd = await count(ctx, path, `${group}Day`, cap.ipDay, 86400, exp); if (!dd.ok) fail('quota.exceeded', { retryAfterSec: dd.retryAfterSec });
 }
-module.exports = { hit, reserve, release, addCost, usage, lookup, ipOf, dayKey, monthKey };
+// A public page with no account (calendarPublic): per caller IP, keyed like lookup() by sha256(ip | day) in ipLimits/ (TTL 2 days), never
+// the IP itself. No IP (tests, the emulator) = no IP limit. Returns {ok, retryAfterSec}; does not throw (an HTTP page answers 429 itself).
+async function ipHit(ctx, ip, group) {
+  if (!ip) return { ok: true }; const { limit: lim, windowSec } = ctx.plans.LIMITS[group];
+  const { sha256 } = require('./crypto'); const path = `ipLimits/${sha256(`${ip}|${dayKey(ctx.now())}`).slice(0, 40)}`;
+  return count(ctx, path, group, lim, windowSec, { expireAt: ctx.ts(ctx.now() + 2 * 86400e3) });
+}
+module.exports = { hit, reserve, release, addCost, usage, lookup, ipOf, ipHit, count, dayKey, monthKey };

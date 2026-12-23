@@ -3,9 +3,9 @@
 // A household chore may already link to an old one (links: [{profile, scheduleChoreId}]); the same words in both lists also match (as the live "Link" suggestion does).
 // The plan is pure data; the engine applies it and keeps the token, and `undoToken` says how to put everything back.
 import { daysBetween } from '../time/civil.js';
+import { sameChore } from './actions.js';
 
 export const normalizeName = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-const sameChore = (h, c) => (h.choreId ? h.choreId === c.id : h.task === c.name);
 const wd = (a) => (a || []).slice().sort((x, y) => x - y);
 const slug = (s) => normalizeName(s).slice(0, 24) || 'chore';
 const nameMatch = (a, b) => { const x = normalizeName(a), y = normalizeName(b); return !!x && !!y && (x === y || x.indexOf(y) !== -1 || y.indexOf(x) !== -1); };

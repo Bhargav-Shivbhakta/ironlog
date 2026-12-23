@@ -15,7 +15,8 @@ import { deviceZone } from '../time/civil.js';
 
 const STAMPS = new Set(['id', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'v', 'owner', 'deleted', 'lastChangeId', 'before']);
 const clean = (o) => { const r = {}; for (const [k, v] of Object.entries(o)) if (!STAMPS.has(k) && k[0] !== '_') r[k] = v === undefined ? null : v; return r; };
-export const msOf = (x) => (x == null ? 0 : typeof x === 'number' ? x : x instanceof Date ? x.getTime() : typeof x.toMillis === 'function' ? x.toMillis() : x.seconds != null ? x.seconds * 1000 : Date.parse(x) || 0);
+export { msOf } from '../time/civil.js';
+import { msOf } from '../time/civil.js';
 const same = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
 export const toFields = (old, nw) => { const out = {}; for (const k of new Set([...Object.keys(old), ...Object.keys(nw)])) { if (STAMPS.has(k) || k[0] === '_') continue; if (!same(old[k], nw[k])) out[k] = nw[k] === undefined ? null : nw[k]; } return out; };
 

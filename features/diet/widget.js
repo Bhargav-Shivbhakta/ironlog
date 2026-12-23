@@ -23,7 +23,7 @@ const uniq = (a) => [...new Set(a)];
 // deps: {model, registry, engine, today, look?, services, kv, onOpen?: () => void, prefill?: {heightCm, weightKg}, ports?: {grocery, schedule, ai}}
 export function installDiet({ model: m, registry, engine, today, look = () => document.documentElement.dataset.look || 'precision', services, kv, onOpen, prefill, ports = {}, router = null }) {
   let forcePage = false, leaving = false, routing = false, handle = null, name = null, D = { log: { tab: 'recent', mode: 'log', slot: 'Extra' }, plate: [], port: 1, tags: [], noteText: '', app: {} }, loading = null, setupH = null, SHEETS = {}, P = null, LG = null, AP = null, MOA = null, loadingParts = null;
-  const autos = createAutomations({ kv, today, ports: { grocery: ports.grocery, schedule: ports.schedule, ai: ports.ai } });
+  const autos = createAutomations({ kv, today, shared: async () => (await import('../integration/rule-modes.js')).sharedModes(), ports: { grocery: ports.grocery, schedule: ports.schedule, ai: ports.ai } });
   const ensure = () => (m.v ? Promise.resolve() : (loading = loading || reload()));
   async function decorate() {
     const v = m.v; v.ref = REF; const w = await m.pinned(); v.hasWhey = !!w; v.pinName = w ? w.name : ''; v.wheyP = w ? Math.round(w.protein * (w.defaultQty || w.basis) / w.basis) : 0;
@@ -84,7 +84,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     if (n === 'check') D.check = arg || D.check;
     if (n === 'plan') await planPrep(arg);
     if (n === 'weekly') { D.proposal = await engine.weekly.open(); }
-    if (n === 'services') { D.resetAsk = false; D.settings = await services.settings(); D.autos = await autos.list(); const pf = (await engine.prefs.get()) || {}; D.keto = cleanKeto(pf.keto); D.ring = cleanRing(pf.ring); D.fdcKey = (kv && (await kv.get('diet.fdcKey').catch(() => ''))) || ''; }
+    if (n === 'services') { D.resetAsk = false; D.settings = await services.settings(); const pf = (await engine.prefs.get()) || {}; D.keto = cleanKeto(pf.keto); D.ring = cleanRing(pf.ring); D.fdcKey = (kv && (await kv.get('diet.fdcKey').catch(() => ''))) || ''; }
     await MOA.prep(n);
     if (n === 'allergies') D.al = JSON.parse(JSON.stringify(m.allergies));
     if (n === 'insights') { const data = await P.INS.insightData(engine, today(), m.v); D.cards = P.INS.buildCards(data, today(), { water: !!ports.water }); D.needs = P.INS.needsOf(data, today()); D.open = D.open || new Set(); }
@@ -225,7 +225,6 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     'w.keep': async () => { await engine.weekly.keep(); closeSheet(); await refresh(); say({ msg: 'Target kept' }); },
     // settings
     's.svc': async (k, el) => { const r = await services.setFlag(k, !!(el && el.checked)); if (!r.ok) { say({ msg: r.say || 'Could not change this.' }); } D.settings = await services.settings(); draw(); },
-    's.auto': async (a) => { const [id, md] = a.split('|'); if (MODES.includes(md)) await autos.setMode(id, md); D.autos = await autos.list(); draw(); },
     // allergies (settings and log banner)
     'al.tog': async (k) => { const cur = D.al.items.find((x) => x.key === k); D.al = setAllergy(D.al, k, cur ? null : 'allergy'); await saveAl(); }, 'al.str': async (a) => { const [k, v] = a.split('|'); D.al = setAllergy(D.al, k, v); await saveAl(); },
     'al.share': async (v) => { D.al = { ...D.al, share: v === '1' }; await saveAl(); },

@@ -73,6 +73,16 @@ click it → production mode → location **US** → **Done**. If it already sho
 
 Every run first checks these permissions and lists any that are missing, with the role to add, in its summary ("Service account").
 
+5. **Signed links (once; launch audit B6).** The functions do not run as `release-deploy`: 2nd-gen functions run as the project's default
+   compute account, `<project number>-compute@developer.gserviceaccount.com` (☰ → IAM & Admin → Service Accounts lists it). To sign the
+   data-export link and file links it must hold **Service Account Token Creator** (`roles/iam.serviceAccountTokenCreator`) **on itself**:
+   Service Accounts → that account → **Permissions** → **Grant access** → principal: the same account's email → role
+   *Service Account Token Creator* → **Save**. Or in Cloud Shell: `bash tools/release/grant-signing.sh iron-log-bfc55`.
+   When the run deploys functions, its summary says "Signed links: … may sign download links", or "MISSING" with the command to run,
+   or "not checked" when `release-deploy` may not read IAM policies (it needs no such right otherwise): then check it yourself with the
+   `gcloud iam service-accounts get-iam-policy …` line the summary prints.
+   Without it, Export my data ends with "We could not make your file" (`storage.signingRefused`), never a broken link.
+
 ## 5. The JSON key (sensitive)
 
 1. **Service Accounts → release-deploy → Keys → Add key → Create new key → JSON → Create**. A `.json` file downloads.

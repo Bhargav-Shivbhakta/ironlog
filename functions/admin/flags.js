@@ -12,6 +12,7 @@ const FLAGS = Object.freeze([
   F('killSwitch.export', 'Kill switches', 'Stop data downloads', 'When on, people cannot ask for a copy of their data. Use only for an incident: the law gives them this right.', { danger: true }),
   F('killSwitch.skinShare', 'Kill switches', 'Stop clinician links', 'When on, skin summary links stop opening and no new ones can be made.', { danger: true }),
   F('killSwitch.featureCounts', 'Kill switches', 'Stop usage counts', 'When on, the server keeps no screen counts. People can also turn them off in Settings.'),
+  F('killSwitch.webVitals', 'Kill switches', 'Stop speed counts', 'When on, the server keeps no page speed counts (LCP, INP, CLS, TTFB). People can also turn them off in Settings.'),
   F('bankLinking', 'Features', 'Bank linking', 'Lets people link a bank. Keep off until two-step sign-in exists in the app.', { danger: true }),
   F('skinAi', 'Features', 'Skin photo AI', 'Lets people use AI to read labels and compare skin photos.'),
   F('skinShare', 'Features', 'Clinician links', 'Lets people share a skin summary by link.'),

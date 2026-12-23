@@ -155,3 +155,12 @@ test('A8: a typed change to a logged set (today or a past day) is saved and says
   await m.act.openDate('2026-12-15'); const e = S(x).ex.findIndex((q) => q.sets.some((s) => s.d)); assert.ok(e >= 0, 'the sample has a logged past day');
   const i = S(x).ex[e].sets.findIndex((s) => s.d), p = await m.act.field(e, i, 'r', '4'); assert.match(p.msg, / · Tue 15 Dec$/); assert.ok(m.canUndo());
 });
+// Settings › Training must-haves (prefs.js): a rest length for all, the timer off, no best alert
+test('settings: one rest for all, the timer off, best alerts off', async () => {
+  const kv = memoryKv(); await kv.set('training.restSec', 60);
+  const x = await make({ kv }), m = x.model; await m.act.tick('0|0'); assert.equal(m.restLeft(), 60, 'the chosen rest, not the exercise\u2019s 120 s');
+  await kv.set('training.restAuto', false); await kv.set('training.pbAlert', false); await m.reloadPrefs();
+  await m.act.field(0, 1, 'w', '250'); await m.act.field(0, 1, 'r', '5'); await m.act.restSkip();
+  const b = await m.act.tick('0|1'); assert.equal(S(x).rest.on, false, 'no timer'); assert.doesNotMatch(b.msg, /New best/); assert.notEqual(b.icon, 'trophy');
+  assert.equal(S(x).ex[0].sets[1].pr, true, 'the best is still kept on the set');
+});

@@ -295,3 +295,6 @@ html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .alarm.ringing .bell .ic
    a section whose script fails is marked data-ls-failed by boot.js and shows the still version */
 /* split: the sky is fixed to the screen; the section clips it to its own box, so it never shows over the sections around it */
 .ls-c1-day-story{clip-path:inset(0)}
+/* the words of an hour far from the screen take the ink of the sky that is showing (section.js, data-far; launch audit B3) */
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .copy[data-far="dark"]{--ink:var(--ink-on-dark); --ink-2:var(--ink2-on-dark); --rule:var(--rule-on-dark); --hour:var(--hour-on-dark); --focus:var(--focus-on-dark); color:var(--ink)}
+html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .copy[data-far="light"]{--ink:var(--ink-on-light); --ink-2:var(--ink2-on-light); --rule:var(--rule-on-light); --hour:var(--hour-on-light); --focus:var(--focus-on-light); color:var(--ink)}

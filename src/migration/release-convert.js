@@ -11,13 +11,9 @@
 //             `kind` (rules.js isCompletion), `doers` from `by` (history.js)
 //   To-Do     lists -> taskLists {name, color} (personal, or household when shared), then tasks as they are
 // The older prototype converters (convert-training.js, convert-home.js chores, convert.js) stay for src/migration/dryrun.js only.
-const path = require('path');
-const { pathToFileURL } = require('url');
-const { payload, derivedId, bestTime } = require('./util');
+const { payload, derivedId, bestTime, esm } = require('./util');
 const { convertDiet } = require('./convert-diet');
 const { convertTasks } = require('./convert-home');
-const ROOT = path.join(__dirname, '..', '..');
-const esm = (p) => import(pathToFileURL(path.join(ROOT, p)).href);
 
 // ---------- Training ----------
 const loadTraining = async () => ({ backup: await esm('engines/training/backup.js') });

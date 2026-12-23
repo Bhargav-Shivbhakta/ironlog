@@ -7,7 +7,7 @@ const { encrypt, decrypt, sha256, randomToken } = require('../lib/crypto');
 const http = require('../lib/http'); const store = require('../lib/store'); const base = require('./base');
 const SECRETS = ['STRAVA_CLIENT_ID', 'STRAVA_CLIENT_SECRET', 'STRAVA_REDIRECT_URI', 'ENC_KEY_1'];
 const on = (ctx) => base.requireOn(ctx, 'strava', 'strava', SECRETS);
-const kid = (ctx) => ctx.secret('ENC_CURRENT_KID') || '1';
+const { currentKid: kid } = require('../lib/crypto');
 
 async function token(ctx, form) {
   const r = await http.call(ctx, { url: 'https://www.strava.com/oauth/token', method: 'POST', form: { client_id: ctx.secret('STRAVA_CLIENT_ID'), client_secret: ctx.secret('STRAVA_CLIENT_SECRET'), ...form } });

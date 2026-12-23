@@ -36,13 +36,15 @@ export async function saveRegion(store, patch, { bus = null } = {}) {
     const mine = only(next, PERSONAL); mine.hours = hours();
     const writes = [store.create('settings', { ...Object.fromEntries(PERSONAL.map((k) => [k, null])), ...mine }, { id: MINE.id })];
     if ('currency' in patch) writes.push(putCurrency(store, patch.currency));     // no household yet: the person's own choice stands
+    // Water keeps its unit in its own record (engines/water: waterPlan/settings unit ml|oz); Language and region is its one home, so the record follows it
+    if ('units' in patch || 'system' in patch || 'perUnit' in patch) { const u = R.unit('drink', r) === 'fl oz' ? 'oz' : 'ml'; writes.push(store.get({ kind: 'waterPlan', id: 'settings' }).then((w) => (w && !w.deleted && w.unit !== u ? store.create('waterPlan', { unit: u }, { id: 'settings' }) : null)).catch(() => null)); }
     await Promise.all(writes);
   }
   return { was, wasHours };
 }
 export async function undoRegion(store, { was, wasHours }, o = {}) {
   setHours(wasHours); const r = R.keep(was); tell(o.bus, r);
-  if (store) { const mine = only(was, PERSONAL); mine.hours = wasHours; await store.create('settings', { ...Object.fromEntries(PERSONAL.map((k) => [k, null])), ...mine }, { id: MINE.id }); if (was.currency) await putCurrency(store, was.currency); }
+  if (store) { const mine = only(was, PERSONAL); mine.hours = wasHours; await store.create('settings', { ...Object.fromEntries(PERSONAL.map((k) => [k, null])), ...mine }, { id: MINE.id }); if (was.currency) await putCurrency(store, was.currency); const u = R.unit('drink', r) === 'fl oz' ? 'oz' : 'ml', w = await store.get({ kind: 'waterPlan', id: 'settings' }).catch(() => null); if (w && !w.deleted && w.unit !== u) await store.create('waterPlan', { unit: u }, { id: 'settings' }).catch(() => null); }
 }
 // everything back to the region's recommended choices (the region itself and the currency stay: they are where you live and what you pay in)
 export const recommended = (r = R.read()) => ({ region: r.region, currency: R.saved().currency });

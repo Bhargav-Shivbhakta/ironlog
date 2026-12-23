@@ -48,7 +48,7 @@ export const SETTINGS = {
     { id: 'chores', kind: 'nav', label: 'Chores', icon: 'list-checks', open: open('c.all.open'), syn: 'rename hide delete' },
   ],
   // Chores' own rules (its engine runs them): the Automations row opens its sheet with the rules, what waits for you and what was done
-  automations: [{ id: 'own-rules', kind: 'nav', label: 'Automations', open: open('c.am.open'), syn: 'rules schedule block tick' }],
+  automations: [{ id: 'own-rules', kind: 'nav', label: 'Chores’ own rules', open: open('c.am.open'), syn: 'rules schedule block tick' }],
   data: [
     { id: 'merge', kind: 'button', label: 'Merge old lists', show: (s) => !!(s.chores && s.chores.schedule), open: open('c.merge.open') },
     { id: 'backup', kind: 'nav', label: 'Backup and restore', icon: 'download', open: open('c.page|backup'), syn: 'save file' },

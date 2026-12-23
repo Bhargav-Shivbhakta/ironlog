@@ -23,6 +23,7 @@ const env = { GIT_INDEX_FILE: idx };
 git(['read-tree', 'HEAD'], env);
 // Security (review 2026-12-18 M6): the snapshot is public. Take tracked changes, plus untracked files only under code
 // folders, and refuse to send if any file holds a private term (tools/check/private-terms.local.txt) or a key-like string.
+// Fails CLOSED (launch audit B10): with no terms file, or an empty one, nothing is sent (tools/ci/terms.js; how to make it: README.md).
 const CODE = ['admin/', 'app/', 'core/', 'data/', 'design/', 'docs/', 'doors/', 'engines/', 'features/', 'functions/', 'helper/', 'native/', 'reference/', 'site/', 'skin/', 'src/', 'test/', 'tools/', 'vendor/'];
 git(['add', '-u'], env);
 const untracked = git(['ls-files', '--others', '--exclude-standard'], env).split('\n').filter((f) => f && CODE.some((d) => f.startsWith(d)) && !/\.(patch|env|pem|key|p12)$/i.test(f));
@@ -31,11 +32,15 @@ for (let i = 0; i < untracked.length; i += 200) git(['add', '--', ...untracked.s
 const reqBlob = execFileSync('git', ['hash-object', '-w', '--stdin'], { cwd: root, input: JSON.stringify({ name, by: process.env.USER || 'builder', commands }, null, 1) }).toString().trim();
 git(['update-index', '--add', '--cacheinfo', `100644,${reqBlob},.ci/request.json`], env);
 const changed = git(['diff', '--cached', '--name-only', 'HEAD'], env).split('\n').filter(Boolean);
-const termsFile = path.join(root, 'tools/check/private-terms.local.txt');
-const terms = fs.existsSync(termsFile) ? fs.readFileSync(termsFile, 'utf8').split('\n').map((t) => t.trim().toLowerCase()).filter((t) => t && !t.startsWith('#')) : [];
+const T = require('./terms');
+// the terms file of this checkout, or PRIVATE_TERMS_FILE (a worktree has no copy of the git-ignored file)
+const termsFile = process.env.PRIVATE_TERMS_FILE || path.join(root, 'tools/check/private-terms.local.txt');
+const loaded = T.load(termsFile);
+if (!loaded.ok) { fs.rmSync(idx, { force: true }); console.error(loaded.why); process.exit(3); }
+const terms = loaded.terms, allowed = new RegExp(require('../check/rc-config.json').privacy.surnameAllowedContext);
 const KEYLIKE = /(sk-ant-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{32,}|AIza[0-9A-Za-z_-]{35}|-----BEGIN [A-Z ]*PRIVATE KEY-----|ghp_[A-Za-z0-9]{30,})/;
 const bad = [];
-for (const f of changed) { let t; try { t = fs.readFileSync(path.join(root, f), 'utf8'); } catch { continue; } const lo = t.toLowerCase(); if (KEYLIKE.test(t) || terms.some((w) => lo.includes(w))) bad.push(f); }
+for (const f of changed) { let t; try { t = fs.readFileSync(path.join(root, f), 'utf8'); } catch { continue; } if (KEYLIKE.test(t) || T.hit(t, terms, allowed)) bad.push(f); }
 if (bad.length) { fs.rmSync(idx, { force: true }); console.error('not sent: private term or key-like text in ' + bad.join(', ')); process.exit(3); }
 const tree = git(['write-tree'], env);
 const sha = git(['commit-tree', tree, '-p', 'HEAD', '-m', 'ci snapshot ' + name]);

@@ -109,16 +109,24 @@
   ]
  },
  {
-  "name": "App 8 Settings: outside services are listed",
-  "taps": 1,
+  "name": "App 8 Settings: Skin settings from the menu, outside services one row away",
+  "taps": 2,
   "daily": true,
   "steps": [
    {
-    "click": "[data-act=\"k.sheet|settings\"]"
+    "click": ".widget[data-type=\"skin\"] [data-act=\"k.pop|skin\"]"
    },
    {
-    "expect": "Outside services"
+    "click": ".sk-menu [data-act=\"k.settings\"]"
+   },
+   {
+    "expect": "[data-row=\"connections\"]"
+   },
+   {
+    "expect": "[data-row=\"cycle\"]"
    }
-  ]
+  ],
+  "page": "app/skin/index.html",
+  "maxWidth": 700
  }
 ]

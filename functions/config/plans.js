@@ -82,6 +82,8 @@ const LIMITS = Object.freeze({
   share: { limit: 10, windowSec: 86400 },      // clinician links created a day
   helper: { limit: 20, windowSec: 86400 },     // helper links created or stopped a day
   public: { limit: 30, windowSec: 60 },        // reads of a public link page (per link): helper page, clinician page
+  calendarPublicIp: { limit: 60, windowSec: 60 },   // calendarPublic (booking, poll, .ics feed pages) per caller IP hash a minute (launch audit B8)
+  calendarPublicLink: { limit: 30, windowSec: 60 }, // the same, per link a minute, across all callers (a calendar app polls a feed far less often)
 });
 
 const DEGRADE = Object.freeze({ alert: 1.5, pauseSignups: 2, aiOff: 3, readOnly: 5 }); // x expected daily spend (8.7)

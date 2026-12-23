@@ -7,7 +7,7 @@ import { materialize, newSeries } from './recurring.js';
 import { settle, unsettle } from './shared.js';
 import { monthFigures, coming, needs, projection, recent } from './figures.js';
 import { L, catLookup, categorySpend, overviewStats, moneySnapshot } from './month.js';
-import { monthKey } from './dates.js';
+import { monthKey, spendKey, setMonthStart } from './dates.js';
 import { RESERVED } from '../../data/store/stamps.js';
 import { createCache } from './cache.js';
 import { record as recordNW } from './networth.js';
@@ -28,11 +28,13 @@ export function createBudget({ store, bus, today, now = Date.now, me, partner = 
   const ref = (scope, kind, id) => ({ kind, id, ...own(scope) });
   const cache = createCache({ store, kinds: KINDS, own, fromRec, me, bus });
   // book() = every record (loaded once, then patched); bookWin() = this and last month plus what still needs you (what the widget reads)
-  const book = () => cache.full(), bookWin = () => cache.win(today());
+  let msRead = null; const ms = () => (msRead = msRead || settings().catch(() => null));          // the budget month's first day, read once before any figure
+  const book = async () => { await ms(); return cache.full(); }, bookWin = async () => { await ms(); return cache.win(today()); };
   const st = { ...store, create: async (k, r, o) => { const x = await store.create(k, r, o); await (k === 'settings' ? cache.touchSettings() : cache.touch(k, o && o.id, o && o.owner)); return x; }, update: async (r, f) => { const x = await store.update(r, f); await (r.kind === 'settings' ? cache.touchSettings() : cache.touch(r.kind, r.id, r.owner)); return x; },
     softDelete: async (r) => { const x = await store.softDelete(r); await cache.touch(r.kind, r.id, r.owner); return x; }, restore: async (r) => { const x = await store.restore(r); await cache.touch(r.kind, r.id, r.owner); return x; } };
   const one = async (scope, kind, id) => { const w = cache.loaded().full ? await book() : await bookWin(); const f = find(w, scope, kind, id); if (f || kind !== 'transactions') return f; const r = await store.get(ref(scope, KINDS[kind], id)); return r && !r.deleted ? fromRec(r) : null; };
-  async function settings(patch) { if (!patch) return ((await store.get({ kind: 'settings', id: 'budget' })) || {}); const cur = await store.get({ kind: 'settings', id: 'budget' }); if (cur) await st.update({ kind: 'settings', id: 'budget' }, clean(patch)); else await st.create('settings', clean(patch), { id: 'budget' }); return settings(); }
+  // every read sets the budget month's first day (dates.js setMonthStart), so the figures count from it
+  async function settings(patch) { if (!patch) { const v = ((await store.get({ kind: 'settings', id: 'budget' })) || {}); setMonthStart(v.monthStart || 1); return v; } const cur = await store.get({ kind: 'settings', id: 'budget' }); if (cur) await st.update({ kind: 'settings', id: 'budget' }, clean(patch)); else await st.create('settings', clean(patch), { id: 'budget' }); return settings(); }
   const find = (b, scope, k, id) => L(b, scope, k).find((x) => x.id === id);
   const del = async (scope, kind, id) => { await st.softDelete(ref(scope, kind, id)); return async () => st.restore(ref(scope, kind, id)); };
 
@@ -44,7 +46,7 @@ export function createBudget({ store, bus, today, now = Date.now, me, partner = 
     }
     await mk(r.scope, 'transactions', r.txn, id); emit('tx.added', { scope: r.scope });
     const b = await bookWin(); const c = r.txn.categoryId && find(b, r.scope, 'categories', r.txn.categoryId);
-    if (c && Number(c.budget) > 0 && r.txn.type === 'expense') { const sp = categorySpend(L(b, r.scope, 'transactions'), c.id, monthKey(today())); if (sp > c.budget && sp - r.txn.amount <= c.budget) emit('budget.exceeded', { categoryId: c.id }); }
+    if (c && Number(c.budget) > 0 && r.txn.type === 'expense') { const sp = categorySpend(L(b, r.scope, 'transactions'), c.id, spendKey(today())); if (sp > c.budget && sp - r.txn.amount <= c.budget) emit('budget.exceeded', { categoryId: c.id }); }
     return { ok: true, id, msg: 'Saved', undo: async () => { await del(r.scope, 'transactions', id); } };
   }
   async function editTxn(scope, id, form) {
@@ -139,5 +141,12 @@ export function createBudget({ store, bus, today, now = Date.now, me, partner = 
     if (next === cur || (cur[k] && cur[k].net === next[k].net && cur[k].accounts === next[k].accounts && cur[k].debt === next[k].debt && cur[k].invest === next[k].invest)) return { changed: false };
     await settings({ netWorth: next }); return { changed: true, msg: 'Net worth saved', undo: async () => { await settings({ netWorth: cur }); } };
   }
-  return { book, bookWin, recordNetWorth, cache, settings, today, me, partner, members: memberList, names, get currency() { return currencyCode(); }, loadCurrency, setCurrency: setHouseholdCurrency, setReceipt, derived, addTxn, editTxn, deleteTxn, againTxn, repeatTxn, runMaterialize, payBill, unpayBill, settleUp, unsettleTxn, pendingRepeats, put, remove, saveBill, mk, ref, del, toRec, fromRec, emit, ids, now, store };
+  // Delete Budget data (Settings › Budget, LAUNCH must-have): everything of yours (the personal side) goes to Recently deleted, with one Undo.
+  // The shared side is the household's: it stays, and so do the settings.
+  async function deleteMine() {
+    const b = await book(), mine = Object.fromEntries(Object.entries(b.personal || {}).map(([k, l]) => [k, Array.isArray(l) ? l.slice() : l])), undos = [];          // a copy: the cache changes the lists as they go
+    for (const [kind, list] of Object.entries(mine)) if (KINDS[kind] && Array.isArray(list)) for (const x of list) if (x && x.id) undos.push(await del('personal', KINDS[kind], x.id));
+    return { ok: true, count: undos.length, msg: undos.length ? 'Your Budget data is deleted' : 'Nothing of yours to delete', undo: async () => { for (const u of undos.reverse()) await u(); } };
+  }
+  return { deleteMine, book, bookWin, recordNetWorth, cache, settings, today, me, partner, members: memberList, names, get currency() { return currencyCode(); }, loadCurrency, setCurrency: setHouseholdCurrency, setReceipt, derived, addTxn, editTxn, deleteTxn, againTxn, repeatTxn, runMaterialize, payBill, unpayBill, settleUp, unsettleTxn, pendingRepeats, put, remove, saveBill, mk, ref, del, toRec, fromRec, emit, ids, now, store };
 }

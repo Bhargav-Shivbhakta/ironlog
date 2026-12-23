@@ -333,6 +333,15 @@ The functions run as the default compute service account on 2nd gen (`<N>-comput
 `backup.exportRefused (HTTP 403)`, give that account the same two roles. Then run the first drill (below) and write the time it took in
 the runbook.
 
+**Signed download links (launch audit B6).** The data export link and `storageGet` file links are signed by that same runtime account
+through IAM (`iam.serviceAccounts.signBlob`). It needs `roles/iam.serviceAccountTokenCreator` **on itself**, once per project:
+```
+bash tools/release/grant-signing.sh <P>                       # finds <N>-compute@developer.gserviceaccount.com; or give the email as 2nd argument
+ACCESS_TOKEN=$(gcloud auth print-access-token) node tools/release/sa-preflight.js --project <P> --signing     # "signing: ... may sign"
+```
+Without it the export ends `failed` in the app (`storage.signingRefused`, logged as an error) instead of mailing a broken link. Test on
+staging after the grant: Settings › Account › Export my data (the file link opens), and open one attached file (storageGet).
+
 ## I. Cost safety (CEO steps)
 
 Built: a per-person AI day cap (`AI_CAPS.costUsdDay`) next to the month cap; a **global** cap on our AI key (`functions/ops/spend.js`):

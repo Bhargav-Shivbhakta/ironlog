@@ -7,4 +7,6 @@ const exists = async (db, path) => (await db.doc(path).get()).exists;
 async function createOnce(db, path, data) {
   try { await db.doc(path).create(data); return true; } catch (e) { if (e.code === 6 || /ALREADY_EXISTS/.test(String(e.message))) return false; throw e; }
 }
-module.exports = { get, exists, createOnce, DELETE_FIELD };
+// a person's server-only secrets document (OAuth tokens of calendar providers and Kroger, sealed by lib/crypto)
+const userSecretsDoc = (ctx, uid) => ctx.db.doc(`userSecrets/${uid}`);
+module.exports = { get, exists, createOnce, DELETE_FIELD, userSecretsDoc };

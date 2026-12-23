@@ -44,3 +44,11 @@ jobs:
           (cd "$tmp" && npm i --package-lock-only --ignore-scripts --no-audit --no-fund && npm audit --omit=dev --audit-level=high)
       - name: npm audit (functions, production dependencies)
         run: cd functions && npm audit --omit=dev --audit-level=high
+      # tooling (launch audit B7): not deployed, but the release tools run on the CEO's computer with the owners' sign-in and the rules tests
+      # run in CI, so every dependency counts here, dev ones too
+      - name: npm audit (release tools, all dependencies)
+        run: cd tools/release && npm audit --audit-level=high
+      - name: npm audit (rules tests, all dependencies)
+        run: cd test/rules && npm audit --audit-level=high
+      - name: npm audit (the Firebase SDK the browser loads, doors/sdk-pins.js)
+        run: node tools/release/sdk-audit.js

@@ -16,7 +16,7 @@ import { newSeries } from '../../engines/budget/recurring.js';
 import { buildBill } from '../../engines/budget/bills.js';
 import { CONSENT_TEXT, providerFor } from '../../engines/budget/services/bank.js';
 import { templateRecap } from '../../engines/budget/services/ai.js';
-import { monthKey, addDays } from '../../engines/budget/dates.js';
+import { spendKey as monthKey, addDays } from '../../engines/budget/dates.js';          // the budget month (Month starts on)
 import { dateKey } from '../../engines/time/civil.js';
 
 const n = (v) => Number(v) || 0, X = (m) => (v, o) => money(v, o, m.sym);

@@ -8,7 +8,7 @@ export const record = (model, key, minuteOfDay) => {
   const m = { ...(model || {}) }, list = [...(m[key] || []), Math.round(minuteOfDay) % 1440];
   m[key] = list.slice(-CFG.learn.keep); return m;
 };
-const circ = (a, b) => { const d = Math.abs(a - b) % 1440; return Math.min(d, 1440 - d); };
+export const circ = (a, b) => { const d = Math.abs(a - b) % 1440; return Math.min(d, 1440 - d); };
 export function best(model, key, fallback) {
   const L = CFG.learn, list = (model && model[key]) || [];
   if (list.length < L.minSamples) return { min: fallback, n: list.length, hits: 0, learned: false };

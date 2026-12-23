@@ -1,7 +1,7 @@
 // Monthly and yearly reviews (analytics-ten Home recap; U-10): plain advice first (a sentence a friend would say), the numbers behind "Why?",
 // and comparison tables (.cmpt) that put this period beside the last one. Shared spending counts only your own part, as everywhere in Budget.
 import { catLookup, myShareOf } from './month.js';
-import { monthKey, ymAdd, pad2 } from './dates.js';
+import { spendKey as monthKey, ymAdd, pad2 } from './dates.js';          // the budget month (Month starts on)
 const n = (v) => Number(v) || 0, r2 = (v) => Math.round(v * 100) / 100;
 // one pass over everything: {'2026-11': {income, spent, cats: {'personal:id': amount}}}
 export function aggregate(book, me) {

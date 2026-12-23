@@ -13,7 +13,7 @@ const doneLog = async (store, from, to) => {
   const log = {}; for (const r of await store.query('skinDone', [['date', '>=', from], ['date', '<=', to]])) for (const k of Object.keys(r.steps || {})) if (r.steps[k] && r.steps[k].done) log[r.date + ':' + k] = true;
   return log;
 };
-const emptyNight = () => ({ feel: '', spots: 0, react: [], note: '', photos: false, saved: false });
+export const emptyNight = () => ({ feel: '', spots: 0, react: [], note: '', photos: false, saved: false });
 
 // (the day's step and section minutes, the product names on steps, stock labels, expiry and cost per use are not drawn on the first screen: the full model adds them)
 // the day, the shelf, the stats the screen shows (streak shown and the 28-day grid), tonight, this week's review: one read each

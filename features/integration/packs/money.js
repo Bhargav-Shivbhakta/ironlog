@@ -48,5 +48,9 @@ export function moneyRules(h) {
       async plan({ week, actual }) { return actual > 0 ? { ref: 'trip-' + week, text: 'Groceries ' + actual.toFixed(2) + ' logged in Budget', data: { week, actual } } : null; },
       async apply({ week, actual }, ctx) { const r = await (await ctx.a('budget')).addExpense({ amount: actual, category: 'Groceries', date: h.today(), note: 'Grocery trip', sourceId: 'shop-' + week }); return r; },
       undo: async (r, ctx) => { await (await ctx.a('budget')).removeExpense(r.id, r.scope); } }),
+    // the rules only Budget runs (features/budget/automations-wire.js): their mode lives here, so the shared engine is its one owner (A16)
+    rule({ id: 'AUT-017', app: 'budget', title: 'Overdue bills, in the evening', holdOnly: true, needs: ['budget'] }),
+    rule({ id: 'AUT-B01', app: 'budget', title: 'Log repeating items and auto-pay bills on their date', holdOnly: true, needs: ['budget'] }),
+    rule({ id: 'AUT-B03', app: 'budget', title: 'Warn me before I pass the limit', holdOnly: true, needs: ['budget'] }),
   ];
 }

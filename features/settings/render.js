@@ -30,7 +30,7 @@ export function rowHTML(r, s, page) {
       if (r.href != null) return `<li${at}><a class="row" href="${esc(call(r.hrefOf, s, r.href))}" target="_blank" rel="noopener"${r.hrefOf ? ' download' : ''}>${lead(r)}${title(L)}${val(v)}${chev}</a></li>`;
       if (r.to) return `<li${at}><a class="row" href="${href(r.to)}">${lead(r)}${title(L)}${val(v)}${chev}</a></li>`;
       return `<li${at}><button type="button" class="row" data-sv="${sv('open', page.id, r.id)}">${lead(r)}${title(L)}${val(v)}${chev}</button></li>`;
-    case 'link': return `<li${at}><a class="row sv-link" href="${href(r.to, r.row ? { row: r.row } : {})}">${lead(r)}${title(L, `<span class="row-sub sv-in">${ic('arrow-up-right', 'icon--s')}in ${esc(r.where)}</span>`)}${val(v)}</a></li>`;
+    case 'link': return `<li${at}><a class="row sv-link" href="${href(r.to, r.pick ? { pick: r.pick } : r.row ? { row: r.row } : {})}">${lead(r)}${title(L, `<span class="row-sub sv-in">${ic('arrow-up-right', 'icon--s')}in ${esc(r.where)}</span>`)}${val(v)}</a></li>`;
     case 'button': case 'danger': return `<li${at}><button type="button" class="row sv-btn${r.kind === 'danger' ? ' sv-danger' : ''}" data-sv="${sv('run', page.id, r.id)}">${lead(r)}${title(L)}${val(v)}</button></li>`;
     case 'preview': return `<li${at}><div class="row row--static sv-preview" aria-live="polite">${title(v)}</div></li>`;
     default: return `<li${at}><div class="row row--static">${lead(r)}${title(L)}${val(v)}</div></li>`;

@@ -3,7 +3,7 @@
 import { addDays } from '../time/civil.js';
 import { fmtShort } from './rules.js';
 
-const sameChore = (h, c) => (h.choreId ? h.choreId === c.id : h.task === c.name);
+export const sameChore = (h, c) => (h.choreId ? h.choreId === c.id : h.task === c.name);
 
 // o: {today, who, id, date?, doneBy?: [names], rating?, note?, confirmDuplicate?, nextAssignee?}
 // -> {error, message} | {confirm: 'duplicate', message} | {chore, entry, history}. entry.before is what Undo puts back (the old chore.undo).

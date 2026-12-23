@@ -6,8 +6,8 @@
      ?cache=persistent (the release setting: IndexedDB, as firestore-backend.js makes it) or ?cache=memory (the control: what the dev demo does),
      ?off=1 the device is offline (navigator.onLine is false, set by the test before the page runs), ?uid=<made-up person>, ?emu=host:port. -->
 <script type="module">
-import * as A from '../../vendor/firebase/10.12.2/firebase-app.js';
-import * as F from '../../vendor/firebase/10.12.2/firebase-firestore.js';
+import * as A from '../../vendor/firebase/10.14.1/firebase-app.js';
+import * as F from '../../vendor/firebase/10.14.1/firebase-firestore.js';
 import { createFirestoreBackend } from '../../data/store/firestore-backend.js';
 import { createStore } from '../../data/store/store.js';
 import { createTraining } from '../../engines/training/engine.js';

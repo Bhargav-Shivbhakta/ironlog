@@ -22,6 +22,7 @@ import * as Cc from './sheets-c.js';
 import { fit } from './fit.js';
 import { mmss, esc } from './html.js';
 import { insightData, buildCards } from './insights.js';
+import { createWake } from './prefs.js';
 
 const SHEETS = { day: H.day, preview: H.preview, endconfirm: H.endconfirm, restorecf: H.restorecf, quick: G.quick, voice: G.voice, csv: G.csv, connect: G.connect, photos: G.photos, comment: G.comment, checkin: A.checkin, ready: A.ready, workout: A.workout, more: A.more, swap: A.swap, setopt: A.setopt, plates: B.plates, add: B.add, warm: B.warm, cardio: B.cardio, guided: B.guided, confirm: B.confirm, finished: B.finished, insights: Cc.insights, target: B.target, start: B.start, programme: P.programme, pgday: P.pgday, pick: E.pick, library: E.library, exinfo: E.exinfo, equipment: E.equipment, circle: F.circle, assign: F.assign };
 const DETENT = { photos: 'large', csv: 'medium', comment: 'large', voice: 'medium', assign: 'large', circle: 'large', library: 'large', exinfo: 'large', programme: 'large', pgday: 'large', workout: 'large', guided: 'large', insights: 'large', history: 'large', checkin: 'large' };
@@ -39,10 +40,13 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
   const more = installMore({ m, D, engine, say: (r) => say(r), done: (r) => done(r), show: (...a) => show(...a), redraw: () => redrawSheet(), closeSheet: () => closeSheet(), refresh: () => refresh(), sheetName: () => name, download: (...a) => download(...a) });
   // ---------- drawing ----------
   const live = createLive({ native: nativeLive() });     // lock screen / Dynamic Island rest timer, only inside the iPhone app
+  const wake = createWake();         // keep the screen on while a workout is under way, when the person asked for it (Settings › Training)
+  const wakeSync = () => { const S = m.state, P = m.prefs ? m.prefs() : null; wake.sync(!!(P && P.wake && S && S.startedAt && !S.saved && !S.past && !S.restDay)); };
+  addEventListener('hub:settings', (e) => { if (e.detail === 'training' && m.reloadPrefs) m.reloadPrefs().then(() => refresh()).catch(() => {}); });
   const hosts = new Set();
   async function refresh() {
     await ensure();      // a tap on the peek asks for a refresh before the first load: without this the held tap was lost
-    live.sync(m.state);
+    live.sync(m.state); wakeSync();
     const fa = document.activeElement, fw = fa && fa.closest && fa.closest('.widget[data-type="training"]'), fk = fw && (fa.dataset.act || fa.dataset.chg);      // keep keyboard focus through the redraw (A6)
     for (const el of document.querySelectorAll('.widget[data-type="training"]')) {
       const size = el.dataset.size, body = el.querySelector('.widget-body'); if (!body) continue;

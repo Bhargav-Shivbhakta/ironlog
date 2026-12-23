@@ -3,6 +3,7 @@
 import { addDays } from './civil.js';
 import { instant } from '../time/civil.js';
 import { createBuddy } from './buddy.js';
+import { emptyNight } from './read.js';
 import { reactionWarnings } from './ingredients.js';
 
 const clone = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
@@ -90,7 +91,6 @@ export function createExtras(E, d) {
     return store.create('skinCheckins', { date, kind, value: Number(value) });
   };
   // the night as the widget shows it: feel, spots, reactions, note, photos taken (a change saves at once; one Undo)
-  const emptyNight = () => ({ feel: '', spots: 0, react: [], note: '', photos: false, saved: false });
   out.night = async (date = today()) => {
     const rec = (await trackDoc())[date], spot = (await out.checkins('pimples')).find((c) => c.date === date), o = emptyNight();
     if (rec) { o.feel = rec.overall || ''; o.react = rec.reactions || []; o.note = rec.observation || ''; o.photos = rec.photos === '1'; o.saved = !!rec.savedAt; }

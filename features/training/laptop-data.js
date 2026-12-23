@@ -2,6 +2,7 @@
 // Pure: rows in, plain values out. rows = engine.history.rows('lift'): [{rowId, date, w: workout}], newest first or in any order.
 import { addDays, weekStartOf, daysBetween } from '../../engines/time/civil.js';
 import { countedSets, bestE1rm } from '../../engines/training/sets-core.js';
+import { n2 } from './model-read.js';
 
 const LB = 2.20462;
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -13,7 +14,7 @@ export const longDate = (d) => { const p = parts(d); return DAYL[p.wd] + ' ' + p
 export const nice = (d, today) => (d === today ? 'Today' : d === addDays(today, -1) ? 'Yesterday' : wdDayMon(d));
 const sorted = (rows) => rows.filter((r) => r && r.w && !r.w.deleted).slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 const kgOf = (w, unit) => (unit === 'lb' ? w / LB : w);
-export const n2 = (v) => String(Math.round(v * 100) / 100);
+export { n2 };
 
 // kg lifted per Monday week, the last `weeks` weeks up to today's week (weeks with nothing are 0)
 export function weeklyVolume(rows, today, weeks = 12, units = {}) {

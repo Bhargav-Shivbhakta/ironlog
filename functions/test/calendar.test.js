@@ -110,3 +110,25 @@ test('private link: serves the .ics it was given, updates it, stops when revoked
   await sh(c, 'feed.update', { ics: 'BEGIN:VCALENDAR\nX-NEW:1\nEND:VCALENDAR' }); assert.match((await share.serve(c, { method: 'GET', query: { f } })).body, /X-NEW/);
   await sh(c, 'feed.revoke'); assert.equal((await share.serve(c, { method: 'GET', query: { f } })).status, 404);
 });
+test('calendarPublic is rate limited (launch audit B8): per caller IP (a daily hash, never the IP) and per link; 429 with Retry-After', async () => {
+  const c = make([]); const s = [{ date: '2026-12-23', time: '10:00' }];
+  const p = new URL((await sh(c, 'book.publish', { title: 'Chat', minutes: 30, slots: s })).url).searchParams.get('p');
+  const L = c.plans.LIMITS; assert.ok(L.calendarPublicIp && L.calendarPublicLink, 'both limits are in config/plans.js LIMITS');
+  // one caller: allowed up to the IP limit in a minute, then 429 with Retry-After
+  let last; for (let i = 0; i < L.calendarPublicIp.limit; i++) { last = await share.serve(c, { method: 'GET', query: { p: 'x'.repeat(24) + i }, ip: '203.0.113.7' }); assert.equal(last.status, 404, 'unknown links still answer 404 until the limit'); }
+  const over = await share.serve(c, { method: 'GET', query: { p }, ip: '203.0.113.7' });
+  assert.equal(over.status, 429); assert.ok(Number(over.headers['retry-after']) > 0); assert.equal(over.headers['cache-control'], 'no-store');
+  const ipDocs = c._.db.paths('ipLimits/'); assert.ok(ipDocs.length >= 1 && !ipDocs.some((d) => d.includes('203.0.113.7')), 'the IP is never stored, only a hash');
+  assert.ok(!JSON.stringify(ipDocs.map((d) => c._.db.read(d))).includes('203.0.113'), 'nor in the counter');
+  assert.ok(ipDocs.every((d) => c._.db.read(d).expireAt), 'the counter carries expireAt (TTL)');
+  // a real link: many callers together stop at the per-link limit
+  for (let i = 0; i < L.calendarPublicLink.limit; i++) assert.equal((await share.serve(c, { method: 'GET', query: { p }, ip: `198.51.100.${i + 1}` })).status, 200);
+  assert.equal((await share.serve(c, { method: 'GET', query: { p }, ip: '192.0.2.200' })).status, 429, 'the link is limited across callers');
+  assert.equal((await share.serve(c, { method: 'POST', query: { p }, body: { t: '0', name: 'Lee', email: 'lee@example.com' }, ip: '192.0.2.201' })).status, 429, 'answers too');
+  // a minute later it opens again
+  c._.clock.t += 61 * 1000; assert.equal((await share.serve(c, { method: 'GET', query: { p }, ip: '203.0.113.7' })).status, 200);
+});
+test('calendarPublic: index.js passes the caller IP to serve and sends Retry-After', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.js'), 'utf8');
+  assert.match(src, /calShare\.serve\(calendarCtx\(\), \{ method: req\.method, query: req\.query \|\| \{\}, body: req\.body, ip: limit\.ipOf\(\{ rawRequest: req \}\) \}\)/);
+});

@@ -33,6 +33,8 @@ test('every screen draws real values, and every control is wired and named', asy
     for (const [, a] of h.matchAll(/data-act="t\.([a-z.]+)/g)) assert.ok(has(a, src), `${name}: t.${a} is a widget act`);
     for (const [, a] of h.matchAll(/data-act="tp\.([a-z.]+)/g)) assert.ok(has(a, pagesSrc), `${name}: tp.${a} is an app pages act`);
     for (const [, a] of h.matchAll(/data-tl="([a-z]+)/g)) assert.ok(has(a, lapSrc), `${name}: ${a} is a page act`);
+    // axe aria-prohibited-attr (launch audit B3): aria-label only on an element with a role that takes a name (a bare <i>/<span>/<div> has none)
+    for (const [el] of h.matchAll(/<(?:i|span|div|b|em|small)\b[^>]*\saria-label="[^"]*"[^>]*>/g)) assert.match(el, /\srole="[a-z]+"/, `${name}: aria-label on an element with no role: ${el.slice(0, 120)}`);
     for (const b of h.match(/<button[^>]*>[\s\S]*?<\/button>/g) || []) assert.ok(/aria-label="[^"]+"/.test(b) || /<\/svg>[^<\s][^<]*|>[^<\s][^<]*</.test(b.replace(/<svg[\s\S]*?<\/svg>/g, '')), `${name}: a button has a name: ${b.slice(0, 120)}`);
   }
   assert.match(S.today, /Bench press/); assert.match(S.today, /data-act="t\.tick\|0\|0" aria-pressed="true"/); assert.match(S.today, /data-chg="w\|0\|1"/);

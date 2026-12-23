@@ -4,11 +4,7 @@
 // Notes engine's own one-time move (engines/notes/legacy.js, the code of migrateLegacy). Copy only. Ids come from the old ids, so a second run
 // finds what it made. Deleted notes and lists arrive deleted (the Bin). The old list's colour and pin are carried too.
 // E = { LG: legacy.js, M: model.js, STEP }.
-const path = require('path');
-const { pathToFileURL } = require('url');
-const { payload, derivedId } = require('./util');
-const ROOT = path.join(__dirname, '..', '..');
-const esm = (p) => import(pathToFileURL(path.join(ROOT, p)).href);
+const { payload, derivedId, esm } = require('./util');
 const loadNotes = async () => ({ LG: await esm('engines/notes/legacy.js'), M: await esm('engines/notes/model.js') });
 
 const STICKY = /^todo-profiles\/([^/]+)\/data\/stickyNotes$/, LISTS = 'apps/checklist/data/state';

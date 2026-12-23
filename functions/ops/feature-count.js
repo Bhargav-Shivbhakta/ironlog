@@ -9,7 +9,9 @@
 //   Off switches: the person's own (Settings › Privacy, "Share anonymous usage counts"; also Global Privacy Control and Do Not Track: the client
 //   never sends, core/usage/counts.js), and ours: config/flags.killSwitch.featureCounts (admin site, Flags) makes this answer 204 and write nothing.
 // The admin site sums the last 30 days (admin/stats.js health -> features; admin/pages/ops.js "Feature use").
+// The same request may carry {"vitals":{...}}: real-user speed per door, kept as histogram bins only (ops/web-vitals.js, its own off switch).
 const { FEATURES } = require('./feature-names');
+const vitals = require('./web-vitals');
 
 const LIMITS = { bytes: 1024, names: 40, perName: 50, perInstanceMinute: 1200, shards: 10 };
 const KNOWN = new Set(FEATURES);
@@ -17,9 +19,10 @@ const dayOf = (ms) => new Date(ms).toISOString().slice(0, 10);
 const burst = { minute: 0, n: 0 };
 const okBurst = (now) => { const m = Math.floor(now / 60000); if (burst.minute !== m) { burst.minute = m; burst.n = 0; } burst.n++; return burst.n <= LIMITS.perInstanceMinute; };
 
-// the counts a body may add: known names only, whole numbers 1..50 each, at most 40 names
+// the counts a body may add: known names only, whole numbers 1..50 each, at most 40 names ({} when the body has vitals only)
 function clean(b) {
-  if (!b || typeof b !== 'object' || Array.isArray(b) || Object.keys(b).some((k) => k !== 'counts')) return null;
+  if (!b || typeof b !== 'object' || Array.isArray(b) || Object.keys(b).some((k) => k !== 'counts' && k !== 'vitals') || !('counts' in b || 'vitals' in b)) return null;
+  if (!('counts' in b)) return {};
   const c = b.counts; if (!c || typeof c !== 'object' || Array.isArray(c)) return null;
   const out = {}; let n = 0;
   for (const [name, v] of Object.entries(c)) {
@@ -36,11 +39,14 @@ async function handle(ctx, { method, rawBody }, { rnd = Math.random } = {}) {
   if (Buffer.byteLength(text) > LIMITS.bytes) return { status: 413, body: { code: 'input.tooLarge' } };
   let b; try { b = JSON.parse(text); } catch (_) { return { status: 400, body: { code: 'input.invalid' } }; }
   const counts = clean(b); if (!counts) return { status: 400, body: { code: 'input.invalid' } };
-  const flags = (await ctx.flags().catch(() => ({}))) || {};
-  if (flags.killSwitch && flags.killSwitch.featureCounts === true) return { status: 204, body: null };     // our off switch: nothing kept
-  if (!Object.keys(counts).length) return { status: 204, body: null };
+  const vit = 'vitals' in b ? vitals.clean(b.vitals) : null; if ('vitals' in b && !vit) return { status: 400, body: { code: 'input.invalid' } };
+  const flags = (await ctx.flags().catch(() => ({}))) || {}, ks = flags.killSwitch || {};
+  const keepCounts = ks.featureCounts !== true && Object.keys(counts).length > 0, keepVitals = !!vit && ks.webVitals !== true && Object.keys(vit.bins).length > 0;  // our off switches: nothing kept
+  if (!keepCounts && !keepVitals) return { status: 204, body: null };
   const now = ctx.now();
   if (!okBurst(now)) return { status: 429, body: { code: 'rate.limited' } };
+  if (keepVitals) { await vitals.keep(ctx, vit, { rnd, shards: LIMITS.shards }); ctx.log.info('web vitals', { fn: 'featureCount', count: Object.keys(vit.bins).length, outcome: 'counted' }); }
+  if (!keepCounts) return { status: 204, body: null };
   const day = dayOf(now), shard = Math.floor(rnd() * LIMITS.shards) % LIMITS.shards, ref = ctx.db.doc(`featureStats/${day}_${shard}`);
   await ctx.db.runTransaction(async (tx) => {
     const s = await tx.get(ref); const d = s.exists ? s.data() : { counts: {} };

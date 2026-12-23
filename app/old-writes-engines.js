@@ -8,8 +8,8 @@ import { createStore } from '../data/store/store.js';
 import { createBus } from '../core/bus/bus.js';
 import { createHubCore } from '../features/integration/hub-core.js';
 import { whoIs } from './old-writes-core.js';
+import { isFv } from '../data/store/fieldops.js';
 
-const isFv = (v) => v && typeof v === 'object' && typeof v.__fv === 'string';
 const denied = (e) => /permission[-_ ]denied|insufficient permissions/i.test(String((e && (e.code || '')) + ' ' + (e && e.message)));
 
 // data/store's backend interface on the compat SDK the old Hub already holds

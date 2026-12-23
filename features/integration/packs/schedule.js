@@ -11,14 +11,15 @@ export function scheduleRules(h) {
     plan: async (i) => (await native(id)).plan(i), apply: async (d) => (await native(id)).apply(d), undo: async (t) => (await native(id)).undo(t),
     loadMode: async () => (await modesOf())[id] || null,
     legacySet: async (m) => { const S = await h.engine('schedule'), st = await S.settings(); await S.saveSettings({ autoModes: { ...(st.autoModes || {}), [id]: m } }); }, ...extra });
+  // the app that starts a rule owns it (CEO 2026-12-23): the ticks of Training, Diet, Skin, Chores, To-Do and Focus are listed in those apps' settings
   const t = (id, title, when, input, extra) => ({ ...mk(id, when, input, extra), title });
   const rules = [
-    t('AUT-001', 'A workout ticks its Training block', ['workout.finished', 'cardio.saved'], (e) => ({ date: date(e) }), { needs: ['schedule', 'training'] }),
-    t('AUT-002', 'Meals eaten tick their meal block', ['meal.logged', 'meal.skipped'], (e) => ({ date: date(e) }), { needs: ['schedule', 'diet'] }),
-    t('AUT-003', 'Skin steps tick their skin block', ['skin.stepTicked'], (e) => ({ date: date(e) }), { needs: ['schedule', 'skin'] }),
-    t('AUT-004', 'Chores tick their chore block', ['chore.done'], (e) => ({ date: date(e) }), { needs: ['schedule', 'chores'] }),
-    t('AUT-005', 'Tasks tick their task block', ['task.done'], () => ({ date: h.today() }), { needs: ['schedule', 'todo'] }),
-    t('AUT-006', 'Focus time ticks a focus block', ['focus.ended'], () => ({ date: h.today() }), { needs: ['schedule'] }),
+    t('AUT-001', 'A workout ticks its Schedule block', ['workout.finished', 'cardio.saved'], (e) => ({ date: date(e) }), { needs: ['schedule', 'training'], app: 'training' }),
+    t('AUT-002', 'Meals you log tick their Schedule block', ['meal.logged', 'meal.skipped'], (e) => ({ date: date(e) }), { needs: ['schedule', 'diet'], app: 'diet' }),
+    t('AUT-003', 'Ticked steps tick their Schedule block', ['skin.stepTicked'], (e) => ({ date: date(e) }), { needs: ['schedule', 'skin'], app: 'skin' }),
+    t('AUT-004', 'A ticked chore ticks its Schedule block', ['chore.done'], (e) => ({ date: date(e) }), { needs: ['schedule', 'chores'], app: 'chores' }),
+    t('AUT-005', 'A ticked task ticks its Schedule block', ['task.done'], () => ({ date: h.today() }), { needs: ['schedule', 'todo'], app: 'todo' }),
+    t('AUT-006', 'Focus ticks its Schedule block', ['focus.ended'], () => ({ date: h.today() }), { needs: ['schedule'], app: 'clock' }),
     // AUT-007 only for a tick the person made (a rule's own tick never ticks things again: G-3)
     t('AUT-007', 'Ticking a block ticks what is linked to it', ['block.ticked'], (e) => (e.data.source === 'manual' && e.data.done ? { date: e.data.date, blockId: e.data.blockId } : null), { needs: ['schedule'] }),
     t('AUT-041', 'Skin and water follow your day', ['routine.changed', 'time.dayChanged'], () => ({ date: h.today() }), { default: 'ask', needs: ['schedule'] }),

@@ -1,6 +1,6 @@
 // The sheets of the approved mockup: block, event, Your day, week (list and grid), free time, search, categories, add. Each returns {t, sub, b, f, label}.
 // widget.js opens them in core/ui/sheet; D is the sheet's own draft state.
-import { ic, esc, btn, ibtn, tk, chip, seg, bar, dur, hmOf, hmShow, toggle } from './html.js';
+import { ic, esc, btn, ibtn, tk, chip, seg, bar, dur, hmOf, hmShow, timeIn, toggle } from './html.js';
 import { DAY_SHORT, DAY_LONG, LINK_LABEL, LINK_ICON, LINK_HEAD, dom, longDate } from './model.js';
 import { ref } from './widget-views.js';
 import { weekday, addDays } from '../../engines/time/civil.js';
@@ -39,7 +39,7 @@ export function event(m, D) {
   let b = (urlOf(x) ? `<div class="btnrow">${btn('b.link|' + ref(x), 'Join video call', 'btn--primary', 'video')}</div>` : x.where ? `<p class="status-line">${ic('map-pin', 'icon--s')}${esc(x.where)}</p>` : '');
   b += `<div class="fld"><label for="ev-n">Title</label><input class="input" id="ev-n" data-in="ev.title" value="${esc(d.title)}" autocomplete="off"></div>` +
     `<div class="fld"><span class="fl">Day</span><div class="chips" role="radiogroup" aria-label="Day">${days}</div></div>` +
-    `<div class="fld2"><div class="fld"><label for="ev-s">Starts</label><input class="input" id="ev-s" data-in="ev.start" inputmode="numeric" value="${esc(d.start)}"></div><div class="fld"><label for="ev-e">Ends</label><input class="input" id="ev-e" data-in="ev.end" inputmode="numeric" value="${esc(d.end)}"></div></div>` +
+    `<div class="fld2"><div class="fld"><label for="ev-s">Starts</label>${timeIn('ev-s', 'ev.start', d.start)}</div><div class="fld"><label for="ev-e">Ends</label>${timeIn('ev-e', 'ev.end', d.end)}</div></div>` +
     `<div class="fld"><span class="fl">Repeats</span><div class="chips" role="radiogroup" aria-label="Repeats">${[['once', 'Once'], ['daily', 'Daily'], ['weekly', 'Weekly'], ['every2weeks', 'Every 2 weeks'], ['monthly', 'Monthly'], ['yearly', 'Yearly']].map(([k, l]) => chip('ev.rep|' + k, l, d.repeat === k, 'radio')).join('')}</div></div>` +
     `<div class="fld"><label for="ev-loc">Place</label><input class="input" id="ev-loc" data-in="ev.location" value="${esc(d.location)}" placeholder="Add a place" autocomplete="off"></div>` +
     `<div class="fld"><label for="ev-notes">Notes</label><input class="input" id="ev-notes" data-in="ev.notes" value="${esc(d.notes)}" placeholder="Add a note" autocomplete="off"></div>` +
@@ -67,7 +67,7 @@ export function task(m, D) {
   let b = `<div class="fld"><label for="tk-n">Task</label><input class="input" id="tk-n" data-in="tk.title" value="${esc(f.title)}" autocomplete="off"></div>` +
     grp('Day', days.map(([k, l]) => chip('tk.day|' + k, esc(l), f.due === k, 'radio')).join('')) +
     `<div class="btnrow">${btn('tk.move', 'Move to tomorrow', 'btn--secondary', 'arrow-right')}</div>` +
-    `<div class="fld"><label for="tk-t">Time (optional)</label><input class="input" id="tk-t" data-in="tk.dueTime" inputmode="numeric" placeholder="09:00" value="${esc(f.dueTime)}" autocomplete="off"></div>` +
+    `<div class="fld"><label for="tk-t">Time (optional)</label>${timeIn('tk-t', 'tk.dueTime', f.dueTime, '09:00')}</div>` +
     grp('Priority', [[0, 'None'], [1, 'Low'], [2, 'Medium'], [3, 'High']].map(([k, l]) => chip('tk.pri|' + k, l, f.priority === k, 'radio')).join('')) +
     grp('Takes about', [15, 30, 45, 60, 90, 120].map((n) => chip('tk.est|' + n, n + ' min', f.est === n, 'radio')).join('')) +
     `<div class="fld"><label for="tk-no">Notes</label><input class="input" id="tk-no" data-in="tk.notes" value="${esc(f.notes)}" autocomplete="off"></div>` +

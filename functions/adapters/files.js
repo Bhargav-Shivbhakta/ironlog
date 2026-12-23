@@ -17,6 +17,7 @@
 const { fail } = require('../lib/errors');
 const { requireEntitled } = require('../lib/entitled'); const base = require('./base'); const bytes = require('../lib/bytes');
 const store = require('../lib/store');
+const { signedUrl } = require('../lib/signing');
 const AREAS = { note: 'h', task: 'd', chore: 'h' };      // area -> the bundle that pays for it
 const TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'text/plain']; const IMAGES = TYPES.slice(0, 3);
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -92,7 +93,7 @@ async function upload(ctx, req) {
 }
 async function url(ctx, req) {
   const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'files' }); const a = await authorise(ctx, uid, (req.data || {}).path); if (!a) fail('not.found'); await base.requireOn(ctx, 'storage', 'storage', []);
-  const link = await ctx.storage.signedUrl(a.real || req.data.path, ctx.plans.FILES.urlTtlSec); return { url: link, expiresAt: ctx.now() + ctx.plans.FILES.urlTtlSec * 1000 };
+  const link = await signedUrl(ctx, a.real || req.data.path, ctx.plans.FILES.urlTtlSec); return { url: link, expiresAt: ctx.now() + ctx.plans.FILES.urlTtlSec * 1000 };
 }
 async function drop(ctx, req, { area } = {}) {   // removing never needs a bundle: a lapsed account can always delete its own files
   const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'files' }); const a = await authorise(ctx, uid, (req.data || {}).path, { area }); if (!a) fail('not.found');

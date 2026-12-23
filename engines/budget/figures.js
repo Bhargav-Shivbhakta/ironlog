@@ -4,21 +4,21 @@ import { status as billStatus, daysAway, dueDate, isMonthly } from './bills.js';
 import { sharedBalance, unsettled, memberBalances } from './shared.js';
 import { pace } from './pace.js';
 import { debtsDueSoon, accountsMaturingSoon } from './wealth.js';
-import { monthKey, addDays, datesByDueDay, incomeDates, dim } from './dates.js';
+import { spendKey, spendRange, addDays, datesByDueDay, incomeDates } from './dates.js';
 import { carryIn } from './rollover.js';
 
 const n = (v) => Number(v) || 0;
 // one category's "my share" this month: a shared expense counts only what you bear
 function mySpendIn(book, scope, cat, key, me) {
-  const t = L(book, scope, 'transactions').filter((x) => x.type === 'expense' && x.categoryId === cat.id && monthKey(x.date) === key);
+  const t = L(book, scope, 'transactions').filter((x) => x.type === 'expense' && x.categoryId === cat.id && spendKey(x.date) === key);
   return scope === 'shared' ? t.reduce((s, x) => s + myShareOf(x, me), 0) : t.reduce((s, x) => s + n(x.amount), 0);
 }
 export function monthFigures(book, today, me) {
-  const key = monthKey(today), ov = overviewStats(book, today, me), rows = [];
+  const key = spendKey(today), ov = overviewStats(book, today, me), rows = [];
   ['personal', 'shared'].forEach((sc) => L(book, sc, 'categories').filter((c) => n(c.budget) > 0).forEach((c) => { const carry = carryIn(c, key, (k) => mySpendIn(book, sc, c, k, me)); rows.push({ id: c.id, scope: sc, name: c.name, budget: n(c.budget) + carry, carry, spent: Math.round(mySpendIn(book, sc, c, key, me) * 100) / 100, color: c.color }); }));
   const limit = rows.reduce((s, c) => s + c.budget, 0), spent = Math.round(ov.totalSpent * 100) / 100;
   const p = pace({ limit, spent, today });
-  return { limit, spent, left: limit - spent, pace: p, cats: rows, closest: rows.slice().sort((a, b) => b.spent / b.budget - a.spent / a.budget), hasLimit: limit > 0, day: p.day, days: p.days, daysLeft: p.daysLeft, income: Math.round(L(book, 'personal', 'transactions').concat(L(book, 'shared', 'transactions')).filter((t) => t.type === 'income' && monthKey(t.date) === key).reduce((s, t) => s + n(t.amount), 0) * 100) / 100 };
+  return { limit, spent, left: limit - spent, pace: p, cats: rows, closest: rows.slice().sort((a, b) => b.spent / b.budget - a.spent / a.budget), hasLimit: limit > 0, day: p.day, days: p.days, daysLeft: p.daysLeft, income: Math.round(L(book, 'personal', 'transactions').concat(L(book, 'shared', 'transactions')).filter((t) => t.type === 'income' && spendKey(t.date) === key).reduce((s, t) => s + n(t.amount), 0) * 100) / 100 };
 }
 // what is coming: bills (paid ones shown as paid), debt minimums, paydays, for the next 30 days
 export function coming(book, today, catName) {
@@ -50,8 +50,8 @@ export function projection(book, today, me) {
   const mf = monthFigures(book, today, me), snap = moneySnapshot(book, today), pts = []; let bal = snap.bank; pts.push(bal);
   const left = Math.max(0, mf.limit - mf.spent), dl = mf.daysLeft + 1, ev = upcomingEvents(book, addDays(today, 1), addDays(today, 30), today);
   for (let i = 1; i <= 30; i++) {
-    const d = addDays(today, i), same = d.slice(0, 7) === monthKey(today);
-    bal -= same ? left / Math.max(1, dl) : mf.limit / dim(+d.slice(0, 4), +d.slice(5, 7));
+    const d = addDays(today, i), same = spendKey(d) === spendKey(today);
+    bal -= same ? left / Math.max(1, dl) : mf.limit / spendRange(spendKey(d)).days;
     ev.filter((e) => e.date === d).forEach((e) => { bal += e.kind === 'in' ? e.amount : -e.amount; });
     pts.push(bal);
   }

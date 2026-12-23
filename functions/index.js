@@ -165,8 +165,10 @@ exports.calendarOauthCallback = onRequest(opts('calendar'), async (req, res) => 
   if (out.redirect) res.redirect(303, out.redirect); else res.status(out.status).type('text/plain').send(out.text);
 });
 // the booking and poll pages and the private .ics link, for people without the app: the 192-bit token in the address is the proof
+// rate limited per caller IP hash and per link (calendar/share.js serve; launch audit B8); out.headers carries Retry-After on a 429
+const limit = require('./lib/limit');
 exports.calendarPublic = onRequest(opts('calendar'), async (req, res) => {
-  const out = await calShare.serve(calendarCtx(), { method: req.method, query: req.query || {}, body: req.body }).catch(() => ({ status: 500, type: 'text/plain', body: 'Something went wrong.', headers: {} }));
+  const out = await calShare.serve(calendarCtx(), { method: req.method, query: req.query || {}, body: req.body, ip: limit.ipOf({ rawRequest: req }) }).catch(() => ({ status: 500, type: 'text/plain', body: 'Something went wrong.', headers: {} }));
   res.set(out.headers); res.status(out.status).type(out.type).send(out.body);
 });
 

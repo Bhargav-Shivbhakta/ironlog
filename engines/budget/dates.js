@@ -8,6 +8,22 @@ export const keyOf = (y, m1, d) => `${String(y).padStart(4, '0')}-${pad2(m1)}-${
 export const fromUTC = (t) => keyOf(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
 export const ymAdd = (y, m0, k) => { const t = m0 + k; return [y + Math.floor(t / 12), ((t % 12) + 12) % 12]; };
 export const monthKey = (d) => (d || '').slice(0, 7);
+// The budget month (Settings › Budget › Month starts on, LAUNCH must-have): spending, limits, pace and reviews count from day START of a month to the day
+// before START of the next. START 1 is the calendar month (the default, as before). A month that starts on day 2..15 is named for the month it starts in,
+// one that starts on 16..28 for the month it ends in (most of its days). Bills, repeats and net worth stay on calendar months (their due days are dates).
+let START = 1;
+export const setMonthStart = (d) => { START = Math.min(28, Math.max(1, Math.round(+d) || 1)); return START; };
+export const monthStart = () => START;
+const kAdd = (k, n) => { const [y, m] = ymAdd(+k.slice(0, 4), +k.slice(5, 7) - 1, n); return `${String(y).padStart(4, '0')}-${pad2(m + 1)}`; };
+export const spendKey = (d) => { if (!d) return ''; const k = d.slice(0, 7); if (START === 1) return k; const startK = +d.slice(8, 10) >= START ? k : kAdd(k, -1); return START <= 15 ? startK : kAdd(startK, 1); };
+// the first and last day of the budget month named `key`, and its length
+export function spendRange(key) {
+  if (START === 1) { const y = +key.slice(0, 4), m = +key.slice(5, 7); return { from: key + '-01', to: keyOf(y, m, dim(y, m)), days: dim(y, m) }; }
+  const sk = START <= 15 ? key : kAdd(key, -1), from = sk + '-' + pad2(START), nk = kAdd(sk, 1), to = addDays(nk + '-' + pad2(START), -1);
+  return { from, to, days: daysBetween(from, to) + 1 };
+}
+// where today sits in its budget month: {key, day (1..), days, from, to}
+export const spendPos = (today) => { const key = spendKey(today), r = spendRange(key); return { key, ...r, day: daysBetween(r.from, today) + 1 }; };
 export const endOfMonth = (today) => { const y = +today.slice(0, 4), m = +today.slice(5, 7); return keyOf(y, m, dim(y, m)); };
 export const addDaysStr = (s, n) => addDays(s, n);
 export const dateOk = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '') && !Number.isNaN(Date.parse(s + 'T00:00:00Z'));

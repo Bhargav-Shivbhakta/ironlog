@@ -1,7 +1,7 @@
 // The pinned Firebase SDK files served from our own origin (vendor/firebase/<version>/, review M7) and their SHA-384. Its own file, so a page with no
 // shell (the grocery helper page) can check the two files it needs without loading the door's backends.
-export const SDK_VERSION = '10.12.2';
-export const SDK_HASHES = {  "firebase-app.js": "sha384-eUWAOO+xeliY45HGUYtYeCYtZ2AuPpGmprwPu+2FVYB4gvq/qOkUb9H2B+pqSrAt",  "firebase-app-check.js": "sha384-WCWRtXtYXUNMx7uouvrAV2rlBoN+aM+ozatNgfuCfLO9Klb7k4GvBaiMcd5RoYm+",  "firebase-auth.js": "sha384-lpAq6pQ/yrDupodZau7aqZOM8ZCMTeg/PWwOMnCPcjPh2so8L7bazDqMwMiU9qFL",  "firebase-firestore.js": "sha384-bxxk/M8zl8fjDgiRWGrd8jDMVtSq5T0Z6BB6ZBzDp392HQDWko6TQglV8Ds0dkx3",  "firebase-functions.js": "sha384-+a2iYBiN8uClb+uvtKFygfatdVZ/k2hVqym5GPTb//aPQeObmcJUHUvJcCb+JcgI" };
+export const SDK_VERSION = '10.14.1';
+export const SDK_HASHES = {  "firebase-app.js": "sha384-Gg4ZHLZkTj6zmmmyw3G5jsXkgXjTL2eQ4v2eJR+vY0jTh9e2XjlamevDtBSO3fT9", "firebase-app-check.js": "sha384-xIMtumlB0u0xCXCsTbha9429fm7T2YiX8MxDiKWvnGpNrrnh1ovP9BuwTd/NXYvP", "firebase-auth.js": "sha384-Y+NHo6SmAlS41LWpa3pecP/H6iuEQ2SIHoMOjF5hPXXqWSxUqkZ8UT5I+AsL5Y+f", "firebase-firestore.js": "sha384-S1mbbMLJy++srOjerWApFWWkIl+Xgv4Szbp+qWUISmJSaN4Dbp4zCW3nEqHfCy/h", "firebase-functions.js": "sha384-Pv4FVIYXSn7oOaFh7+OWauj+HLoJTFhPuxs3wRdvZDJhrbtJFJBL6KMJb1EzrXBE" };
 
 async function sha384(buf) { const d = await globalThis.crypto.subtle.digest('SHA-384', buf); let b = ''; for (const x of new Uint8Array(d)) b += String.fromCharCode(x); return 'sha384-' + btoa(b); }
 export async function verifyFile(base, f, fetcher = globalThis.fetch) {

@@ -3,6 +3,8 @@
 // (Intl), never from toISOString (which is UTC and gives the wrong day in the evening west of Greenwich).
 const KEY = /^(\d{4})-(\d{2})-(\d{2})$/;
 export const pad = (n, w = 2) => String(n).padStart(w, '0');
+// milliseconds of a stored time: a number, a Date, a Firestore Timestamp ({toMillis} or {seconds}) or a date string; 0 when absent
+export const msOf = (x) => (x == null ? 0 : typeof x === 'number' ? x : x instanceof Date ? x.getTime() : typeof x.toMillis === 'function' ? x.toMillis() : x.seconds != null ? x.seconds * 1000 : Date.parse(x) || 0);
 const WEEKDAYS = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
 
 export function parseKey(key) {

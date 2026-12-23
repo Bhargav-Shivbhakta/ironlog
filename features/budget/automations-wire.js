@@ -1,18 +1,27 @@
 // Wires the Budget automations (engines/budget/automations.js) to events. Each rule runs in its mode: Do it (runs, toast with one Undo),
 // Ask me (toast "Do it"), Off (nothing). An Undo is remembered for the day, so a rule never redoes what you undid (AU-5).
-// The Automations engine does not exist yet; this is the Budget side of it, using the same plan / run / undo shape.
+// The modes have ONE owner, the shared automations engine (LAUNCH A16, features/integration/rule-modes.js): Budget's old settings.modes are copied
+// into it once. A rule the shared engine runs itself (AUT-010, AUT-011, AUT-036) is not run here as well; the rules only Budget runs (AUT-017,
+// AUT-B01, AUT-B03) keep their mode there too (packs/money.js, `holdOnly`). With no shared engine (tests, a page without the shell) Budget's own modes apply.
+import { sharedModes, copyOnce } from '../integration/rule-modes.js';
 import { dispatch, planBillPaid, planBillTask, planTripSpend, planEvening, modeFor } from '../../engines/budget/automations.js';
 import { paceAlert } from '../../engines/budget/pace.js';
 import { scoped } from '../../engines/budget/month.js';
 
 // deps: {bus, engine, notify({message, undo?, action?}), ownerHousehold, addTask?(task) (To-Do), clock?}
-export function wireAutomations({ bus, engine, notify, ownerHousehold = false, addTask = null, clock = () => new Date() }) {
-  const ledger = new Set(), offs = []; let eveningDone = '';
-  const ctx = async () => ({ settings: await engine.settings(), ownerHousehold, ledger, today: engine.today() });
+export function wireAutomations({ bus, engine, notify, ownerHousehold = false, addTask = null, clock = () => new Date(), shared = sharedModes }) {
+  const ledger = new Set(), offs = []; let eveningDone = '', S = null;
+  const sharedP = Promise.resolve().then(() => (shared ? shared() : null)).catch(() => null).then(async (x) => {
+    S = x; if (!S) return null;
+    try { const st = await engine.settings(); if (!st.modesCopied) await copyOnce(st.modes, () => engine.settings({ modesCopied: true }), S); } catch { /* copied next start */ }
+    return S;
+  });
+  const ctx = async (ruleId) => { await sharedP; return { settings: await engine.settings(), ownerHousehold, ledger, today: engine.today(), mode: S && S.has(ruleId) ? S.mode(ruleId) : null }; };
   const emit = (ruleId, ref) => { try { bus && bus.emit('automation.ran', { ruleId, ref: String(ref || '') }); } catch { /* not in the catalogue yet */ } };
   // run one rule: show what happened (Do it) or ask (Ask me)
   async function fire(ruleId, plan, run) {
-    const r = await dispatch(ruleId, plan, await ctx(), run);
+    await sharedP; if (S && S.runs(ruleId)) return { state: 'shared' };              // the shared engine runs it: never twice
+    const r = await dispatch(ruleId, plan, await ctx(ruleId), run);
     if (r.state === 'done') { emit(ruleId, plan && (plan.ref || plan.note)); notify({ message: r.note, undo: r.undo }); }
     else if (r.state === 'proposed') notify({ message: (plan.ask || r.note) + '?', action: { label: 'Do it', run: async () => { const d = await r.accept(); emit(ruleId, plan.note); notify({ message: d.note, undo: d.undo }); } } });
     return r;
@@ -55,5 +64,5 @@ export function wireAutomations({ bus, engine, notify, ownerHousehold = false, a
   on('tx.added', () => { pace().catch(() => {}); });
   on('task.done', (e) => { taskDone(e && (e.data ? e.data.ref : e.ref)).catch(() => {}); });
   const timer = typeof setInterval === 'function' ? setInterval(() => { evening().catch(() => {}); }, 60000) : null; if (timer && timer.unref) timer.unref();
-  return { repeats, taskDone, tripFinished, pace, billTasks, evening, modeFor: async (id) => modeFor(id, (await engine.settings()), { ownerHousehold }), dispose() { offs.forEach((f) => f()); if (timer) clearInterval(timer); } };
+  return { repeats, taskDone, tripFinished, pace, billTasks, evening, modeFor: async (id) => { await sharedP; return S && S.has(id) ? S.mode(id) : modeFor(id, (await engine.settings()), { ownerHousehold }); }, ready: () => sharedP, dispose() { offs.forEach((f) => f()); if (timer) clearInterval(timer); } };
 }

@@ -51,7 +51,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'       # firebase-tools 16 (test/rules, launch audit B7) needs Java 25
       - name: Install the rules test tools
         run: npm ci
         working-directory: test/rules

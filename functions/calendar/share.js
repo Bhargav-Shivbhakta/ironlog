@@ -74,12 +74,19 @@ function page(x) {
   return doc(x.title, `<p>${x.minutes} minutes${x.zone ? ' · ' + esc(x.zone) + ' time' : ''}</p><form method="post"><fieldset><legend>${x.kind === 'poll' ? 'Tick every time that works' : 'Pick a time'}</legend>${open.map((s, i) => `<label><input type="${kind}" name="t" value="${i}">${esc(nice(s))}</label>`).join('')}</fieldset><label for="n">Your name</label><input id="n" type="text" name="name" required maxlength="60">${x.kind === 'book' ? '<label for="e">Your email</label><input id="e" type="email" name="email" required maxlength="160">' : ''}<button>Send</button></form>`);
 }
 // -> {status, type, body, headers}
-async function serve(ctx, { method, query, body }) {
-  const out = (status, b, type = 'text/html; charset=utf-8') => ({ status, type, body: b, headers: HEADERS });
+// Rate limits (launch audit B8): per caller IP hash before the link is looked up (so guessing links costs the caller, not us), then per
+// link across every caller (config/plans.js LIMITS.calendarPublicIp / calendarPublicLink). Over a limit: 429 with Retry-After.
+async function serve(ctx, { method, query, body, ip }) {
+  const out = (status, b, type = 'text/html; charset=utf-8', extra) => ({ status, type, body: b, headers: extra ? { ...HEADERS, ...extra } : HEADERS });
   const gone = () => out(404, doc('Link not found', '<p>It may have been switched off.</p>'));
+  const overLimit = (r) => out(429, doc('Too many requests', '<p>Wait a minute, then open the link again.</p>'), undefined, { 'retry-after': String(Math.max(1, r.retryAfterSec || 60)) });
   if (!(((await ctx.flags()) || {}).adapters || {}).calendarShare?.enabled) return gone();
   const token = String(query.p || query.f || ''); if (!/^[\w-]{20,64}$/.test(token)) return gone();
-  const x = await get(ctx.db, `calendarShares/${crypto.sha256(token)}`); if (!x) return gone();
+  const byIp = await limit.ipHit(ctx, ip, 'calendarPublicIp'); if (!byIp.ok) return overLimit(byIp);
+  const key = crypto.sha256(token);
+  const x = await get(ctx.db, `calendarShares/${key}`); if (!x) return gone();
+  const byLink = await limit.count(ctx, `limits/_cal_${key.slice(0, 32)}`, 'calendarPublicLink', ctx.plans.LIMITS.calendarPublicLink.limit, ctx.plans.LIMITS.calendarPublicLink.windowSec);
+  if (!byLink.ok) return overLimit(byLink);
   const until = x.expireAt && x.expireAt.toMillis ? x.expireAt.toMillis() : +new Date(x.expireAt); if (until && until < ctx.now()) return gone();
   if (query.f) return x.kind === 'feed' && method === 'GET' ? out(200, x.ics, 'text/calendar; charset=utf-8') : gone();
   if (x.kind === 'feed') return gone();

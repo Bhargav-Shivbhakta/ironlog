@@ -9,14 +9,10 @@
 //             missing, as the old app reads it) -> H occasions/{old id} (engines/calendar/occasions.js validate; circle C -> close, O -> other)
 //             and H occasionCategories/{old id} (icon: cake / heart for the two built-in kinds, bell for the rest). Calendar meetings are
 //             Schedule events: the `schedule` copier copies them.
-const path = require('path'), { pathToFileURL } = require('url');
-const { payload } = require('./util');
-const ROOT = path.join(__dirname, '..', '..');
-const esm = (p) => import(pathToFileURL(path.join(ROOT, p)).href);
+const { payload, okId, esm } = require('./util');
 const loadClock = async () => ({ AL: await esm('engines/clock/alarms.js'), TM: await esm('engines/clock/timers.js'), SW: await esm('engines/clock/stopwatch.js'),
   CT: await esm('engines/clock/cities.js'), FL: await esm('engines/clock/focuslog.js'), Z: await esm('engines/time/civil.js') });
 const loadCalendar = async () => ({ O: await esm('engines/calendar/occasions.js') });
-const okId = (id) => typeof id === 'string' && /^[^/]{1,300}$/.test(id) && id !== '.' && id !== '..' && !/^__.*__$/.test(id);
 const CLOCK_KEYS = ['alarms', 'timers', 'stopwatch', 'focusSessions', 'focusGoal', 'history', 'worldCities'];
 const CAL = 'apps/calendar/data/';
 

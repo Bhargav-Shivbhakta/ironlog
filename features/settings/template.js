@@ -29,8 +29,7 @@ export function appPage(m) {
     ...(app === 'today' ? [] : [{ id: 'm-widget', kind: 'link', label: 'Today widget', to: 'app:today', row: 'edit', where: 'Today', value: () => '' }]),
     ...(app === 'today' ? [] : [{ id: 'm-icon', kind: 'link', label: 'App icon', to: 'appearance', row: 'icons', where: 'Appearance', value: (s) => (s.icons[app] ? 'Your icon' : 'Default') }]),
   ] });
-  if (m.automations) groups.push({ id: 'automations', title: '', rows: rows(m.automations) });          // an app whose engine runs its own rules (Chores)
-  else if (app !== 'today') groups.push({ id: 'automations', title: '', rows: [{ id: 'a-rules', kind: 'nav', label: 'Automations', to: 'auto:' + app, show: (s) => (!!s.auto && s.rulesOf(app).length > 0) || (m.rules || []).length > 0, value: (s) => { const n = s.rulesOf(app).length + (m.rules || []).length; return n + (n === 1 ? ' rule' : ' rules'); } }] });
+  if (app !== 'today') groups.push({ id: 'automations', title: '', rows: [...rows(m.automations), { id: 'a-rules', kind: 'nav', label: 'Automations', to: 'auto:' + app, show: (s) => (!!s.auto && s.rulesOf(app).length > 0) || (m.rules || []).length > 0, value: (s) => { const n = s.rulesOf(app).length + (m.rules || []).length; return n + (n === 1 ? ' rule' : ' rules'); } }] });          // an app whose engine also runs its own rules (Chores) adds its own row first
   groups.push({ id: 'data', title: 'Data', rows: rows(m.data) });
   groups.push({ id: 'about', title: 'About', rows: [
     ...(m.setup ? [{ id: 'b-setup', kind: 'nav', label: `Run ${name} setup again`, to: 'setup:' + app, syn: 'first run start questions' }] : []),

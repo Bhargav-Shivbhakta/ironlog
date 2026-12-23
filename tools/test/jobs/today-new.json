@@ -361,7 +361,7 @@
   ]
  },
  {
-  "name": "Settings: Today › Banner opens the banner options (phone; Today has its own 1-tap Banner button)",
+  "name": "Settings › Today › Banner still opens the banner options (phone: a second way in; the job is \"banner options from Today\", 1 tap)",
   "maxWidth": 700,
   "taps": 4,
   "steps": [
@@ -384,21 +384,19 @@
     "click": ".sheet [aria-label=Close]",
     "setup": true
    }
-  ]
+  ],
+  "once": true
  },
  {
-  "name": "Settings: Today › Banner opens the banner options (laptop: the only way in)",
+  "name": "Settings: Banner options (laptop: Settings… on the Today door opens Today settings, lead 2026-12-23)",
   "minWidth": 701,
-  "taps": 4,
+  "taps": 3,
   "steps": [
    {
     "click": "[data-act=\"hn.me\"]:visible"
    },
    {
     "click": "button:has-text(\"Settings\"):visible"
-   },
-   {
-    "click": ".sv a:has-text(\"Today\"):visible >> nth=0"
    },
    {
     "click": "[data-row=\"banner\"] button:visible, [data-row=\"banner\"] a:visible"

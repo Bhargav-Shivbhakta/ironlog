@@ -205,8 +205,8 @@
   ]
  },
  {
-  "name": "L: change units to oz (plan, settings, oz)",
-  "taps": 3,
+  "name": "L: change units to oz (plan, Water settings, Units, fl oz)",
+  "taps": 4,
   "daily": false,
   "steps": [
    {
@@ -216,12 +216,21 @@
     "click": ".sheet [data-act=\"wt.settings\"]"
    },
    {
-    "click": ".sheet [data-act=\"wt.unit|oz\"]"
+    "click": "[data-row=\"units\"] a"
    },
    {
-    "expect": "oz"
+    "click": "[data-row=\"u-drink\"] button:has-text(\"fl oz\")"
+   },
+   {
+    "expect": ".toast:has-text(\"fl oz\")"
+   },
+   {
+    "toast": true
    }
-  ]
+  ],
+  "page": "app/water/index.html",
+  "maxWidth": 700,
+  "once": true
  },
  {
   "name": "L: switch on the hot-day goal (plan, settings, switch): says plainly it is not available",
@@ -235,12 +244,14 @@
     "click": ".sheet [data-act=\"wt.settings\"]"
    },
    {
-    "click": ".sheet [data-act=\"wt.set|weatherGoal\"]"
+    "click": "[data-row=\"hot\"] input.toggle:visible"
    },
    {
-    "expect": "Not available"
+    "expect": ".toast:has-text(\"Not available\")"
    }
-  ]
+  ],
+  "page": "app/water/index.html",
+  "maxWidth": 700
  },
  {
   "name": "L: log a drink for earlier (+, when, Log)",
@@ -352,13 +363,15 @@
     "click": ".sheet [data-act=\"wt.settings\"]"
    },
    {
-    "expect": "Daily goal"
+    "expect": "[data-row=\"goal\"]"
    }
-  ]
+  ],
+  "page": "app/water/index.html",
+  "maxWidth": 700
  },
  {
-  "name": "L: type a goal (30 days, settings, type)",
-  "taps": 3,
+  "name": "L: pick a goal of 2,700 ml (30 days, Water settings, Daily goal, 2,700 ml)",
+  "taps": 4,
   "daily": false,
   "steps": [
    {
@@ -368,17 +381,20 @@
     "click": ".sheet [data-act=\"wt.settings\"]"
    },
    {
-    "fill": [
-     ".sheet [data-bind=\"set.goal\"]",
-     "2700"
-    ]
+    "click": "[data-row=\"goal\"] a"
    },
    {
-    "click": ".sheet .sheet-head h3"
+    "click": "button[role=option]:has-text(\"2,700 ml\")"
    },
    {
-    "expect": "Daily goal"
+    "expect": ".toast:has-text(\"2,700 ml\")"
+   },
+   {
+    "toast": true
    }
-  ]
+  ],
+  "once": true,
+  "page": "app/water/index.html",
+  "maxWidth": 700
  }
 ]

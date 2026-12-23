@@ -513,6 +513,8 @@ def build_css():
         root.append(f'--color-neutral-{k}: {v};')
     for k, v in items(get('color.night')):
         root.append(f'--color-night-{k}: {v};')
+    for k, v in items(get('color.wren')):
+        root.append(f'--color-wren-{k}: {v};')
     fam = lambda xs: ', '.join(f'"{x}"' if ' ' in x else x for x in xs)
     root += [f"--font-sans: {fam(get('font.family.sans'))};", f"--font-mono: {fam(get('font.family.mono'))};"]
     for k, v in items(get('font.weight')):

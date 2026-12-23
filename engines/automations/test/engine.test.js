@@ -81,3 +81,13 @@ test('with a store, proposals and runs are records of the kinds proposals and au
   await b.accept((await b.proposals())[0].id); assert.equal((await store.query('automationRuns', [])).filter((r) => !r.deleted).length >= 1, true, 'the run is a record');
   assert.equal((await b.proposals()).length, 0); a.stop();
 });
+// LAUNCH A16 (Settings v2): an app's rule that only the app runs keeps its mode here (holdOnly); an old app value is copied in once (copyMode)
+test('holdOnly rules never run here; copyMode copies the app value once, then this engine owns it', async () => {
+  const { A, bus, log } = setup(); let old = 'off'; const mirror = [];
+  A.register({ id: 'H1', app: 'a', title: 'Only the app runs me', holdOnly: true, default: 'do', loadMode: async () => old, legacySet: async (m) => { mirror.push(m); old = m; }, copyMode: true });
+  A.start(); bus.emit('x.happened', {}); await tick(); await A.idle(); assert.deepEqual(log, []);
+  assert.equal(A.rules().find((r) => r.id === 'H1').holdOnly, true);
+  await A.refresh(); assert.equal(A.mode('H1'), 'off', 'the old value is copied');
+  await A.setMode('H1', 'ask'); assert.deepEqual(mirror, ['ask'], 'the app copy is kept as a mirror');
+  old = 'do'; await A.refresh(); assert.equal(A.mode('H1'), 'ask', 'after the copy, a stray app value never wins');
+});

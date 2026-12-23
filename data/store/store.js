@@ -2,6 +2,7 @@
 // Imports only the bus and the kind registry; session, permission, history entry and denied-write handling
 // are plugged in once at start-up (architecture 02 §2.4a), so Data stays at the bottom of the layers.
 import { fv } from './fieldops.js';
+import { toQuery } from './query.js';
 import { splitBatches } from './batch.js';
 import { newId } from './ids.js';
 import { createBudget } from './budget.js';
@@ -138,7 +139,6 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
   const refOf = (r) => ({ kind: r.kind, id: r.id, owner: r.owner });
 
   // ---- reads ---------------------------------------------------------------------------------------------------
-  const toQuery = (where, o) => ({ where: o.includeDeleted ? where : [...where, ['deleted', '==', false]], orderBy: o.orderBy, limit: o.limit, after: o.after });
   async function get(r, o = {}) {
     const wait = breathe(); if (wait) await wait;
     const s = session(); const loc = locate(r.kind, r.id, r.owner, s); allow('read', loc, r.kind);

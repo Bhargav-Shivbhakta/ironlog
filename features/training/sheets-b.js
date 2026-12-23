@@ -1,16 +1,17 @@
 // Sheets, part 2: Plates, Add an exercise, Warm-up, Cardio, Guided session, Save now?, Workout finished.
 import { demo } from './demos.js';
 import { platesPerSide } from '../../engines/training/index.js';
+import { plateOpts } from './prefs.js';
 import { ic, esc, btn, tk, stepRow, effSeg, mmss, fmtN, dfmt, why } from './html.js';
 import { effortName } from './model-read.js';
 import { n2 } from './model.js';
 
 export function plates(m, D) {
-  const p = D.pl, e = m.curEx(), r = platesPerSide(p.w, p.unit), bar = p.unit === 'kg' ? 20 : 45, list = r && !r.below ? r.plates : [], big = Math.max(...list, 1);
+  const p = D.pl, e = m.curEx(), P = m.prefs ? m.prefs() : null, r = platesPerSide(p.w, p.unit, P ? plateOpts(P, p.unit) : {}), bar = r ? r.bar : p.unit === 'kg' ? 20 : 45, list = r && !r.below ? r.plates : [], big = Math.max(...list, 1);
   const vis = `<div class="plates" aria-hidden="true"><span class="barend"></span>${list.slice().reverse().map((x) => `<i class="${x < 10 ? 'sm' : ''}" style="height:${Math.round(30 + x / Math.max(big, 20) * 60)}px"></i>`).join('')}<span class="collar"></span><span class="barend" style="width:24px"></span></div>`;
   const seg = (act, cur) => ['kg', 'lb'].map((u) => `<button type="button" role="radio" aria-checked="${cur === u}" data-act="t.${act}|${u}">${u}</button>`).join('');
-  const note = r && r.below ? `<p class="wsub">That is lighter than the ${bar} ${p.unit} bar.</p>` : r && r.remainder > 0 ? `<p class="wsub">${n2(r.remainder * 2)} ${p.unit} can't be made with standard plates.</p>` : '';
-  return { t: 'Plates', sub: (e ? e.name + ' · ' : '') + 'bar ' + bar + ' ' + p.unit, b: `<div class="f2"><div class="fld"><label for="pl-w">Target weight</label><div class="input-wrap"><input class="input" id="pl-w" inputmode="decimal" autocomplete="off" value="${n2(p.w)}" data-chg="pl|w"><span class="affix">${p.unit}</span></div></div><div class="fld"><span class="l">Unit</span><div class="seg seg--block" role="radiogroup" aria-label="Plate unit">${seg('pl.unit', p.unit)}</div></div></div>${vis}<p class="lh">Each side</p><div class="plate-list" data-plates>${list.length ? list.map((x) => `<span>${n2(x)} ${p.unit}</span>`).join('') : '<span>Just the bar</span>'}</div>${note}`, f: '' };
+  const note = r && r.below ? `<p class="wsub">That is lighter than the ${bar} ${p.unit} bar.</p>` : r && r.remainder > 0 ? `<p class="wsub">${n2(r.remainder * 2)} ${p.unit} can't be made with ${P && P.plates && P.plates[p.unit] ? 'the plates you have' : 'standard plates'}.</p>` : '';
+  return { t: 'Plates', sub: (e ? e.name + ' · ' : '') + 'bar ' + bar + ' ' + p.unit, b: `<div class="f2"><div class="fld"><label for="pl-w">Target weight</label><div class="input-wrap"><input class="input" id="pl-w" inputmode="decimal" autocomplete="off" value="${n2(p.w)}" data-chg="pl|w"><span class="affix">${p.unit}</span></div></div><div class="fld"><span class="l">Unit</span><div class="seg seg--block" role="radiogroup" aria-label="Plate unit">${seg('pl.unit', p.unit)}</div></div></div>${vis}<p class="lh">Each side</p><div class="plate-list" data-plates>${list.length ? list.map((x) => `<span>${n2(x)} ${p.unit}</span>`).join('') : '<span>Just the bar</span>'}</div>${note}<p class="wsub"><a href="#settings?p=training-plates">${ic('settings', 'icon--s')}Your bar and plates</a></p>`, f: '' };
 }
 const MUSCLES = [['chest', 'Chest'], ['back', 'Back'], ['shoulders', 'Shoulders'], ['arms', 'Arms'], ['legs', 'Legs'], ['core', 'Core'], ['fullbody', 'Full body']];
 const segs = (label, act, cur, opts) => `<div class="fld"><span class="l">${label}</span><div class="seg seg--block" role="radiogroup" aria-label="${label}">${opts.map(([v, n]) => `<button type="button" role="radio" aria-checked="${cur === v}" data-act="t.${act}|${v}">${n}</button>`).join('')}</div></div>`;

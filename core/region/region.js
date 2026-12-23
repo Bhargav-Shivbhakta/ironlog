@@ -100,7 +100,7 @@ export function dateText(x, o = {}, r = read()) {
   return r.dateFormat === 'med' ? `${w}${mon} ${p.d}${yr ? ', ' + p.y : ''}` : `${w}${p.d} ${mon}${yr ? ' ' + p.y : ''}`;
 }
 const LB = 0.45359237;
-// 72.5 (kg) -> "72.5 kg" | "160 lb" | "11 st 6 lb"; kind 'body' or 'gym'
+// a weight in kg -> text in the person's unit, e.g. 10 (kg) -> "10 kg" | "22 lb" | "1 st 8 lb"; kind 'body' or 'gym'
 export function weightText(kg, kind = 'body', r = read()) {
   if (!Number.isFinite(kg)) return '—';
   const u = unit(kind, r);

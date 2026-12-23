@@ -32,6 +32,9 @@ export function mount(root) {
   let lead = null;
   const prev = root.previousElementSibling;
   if (prev && prev.classList.contains('ls')) { const bg = getComputedStyle(prev).backgroundColor; if (bg && bg !== 'rgba(0, 0, 0, 0)') { lead = document.createElement('i'); lead.style.background = bg; lead.className = 'lead'; sky.appendChild(lead); } }
+  /* dark skies (kit.css: predawn, dusk and night carry the on-dark ink); the lead-in is dark when its paper is */
+  const DARK = new Set(['predawn', 'dusk', 'night']);
+  const leadDark = !!lead && (() => { const m = /(\d+),\s*(\d+),\s*(\d+)/.exec(lead.style.background || getComputedStyle(prev).backgroundColor); return !!m && 0.2126 * m[1] + 0.7152 * m[2] + 0.0722 * m[3] < 128; })();
 
   /* scene timelines: p runs 0 to 1 while the scene is pinned */
   const RUN = {
@@ -174,8 +177,16 @@ export function mount(root) {
     /* with no hero, the 6:30 words show at once: the sky turns to dawn while the section comes up the screen, before they reach the middle */
     const enter = clamp((y + vh - pins[0].top) / vh), nh = pins[0].noHero;
     if (nh && pins[0].enter !== enter) { pins[0].enter = enter; pins[0].ran = false; }
-    if (pins[0].sky2) put(pins[0].sky2, undefined, k === 0 ? (nh ? es(enter, 0.05, 0.5) : es(P0(pins[0], p0), 0.1, 0.24)) : 0);
-    if (lead) put(lead, undefined, nh ? 1 - es(enter, 0.05, 0.5) : 1 - es(p0, 0, 0.1));
+    const dawnO = k === 0 ? (nh ? es(enter, 0.05, 0.5) : es(P0(pins[0], p0), 0.1, 0.24)) : 0, leadO = nh ? 1 - es(enter, 0.05, 0.5) : 1 - es(p0, 0, 0.1);
+    if (pins[0].sky2) put(pins[0].sky2, undefined, dawnO);
+    if (lead) put(lead, undefined, leadO);
+    /* the words of an hour far from the screen take the ink of the sky that is showing (launch audit B3, axe color-contrast): the sky is one
+       fixed layer behind every hour, so the 5:10 words (sand tone, dark ink) sat on the predawn sky until their hour came. Nobody could see
+       them there, but a screen reader's or a checker's view of the page could. They get their own ink back a screen and a half before they
+       reach the screen, well before they fade in (ap). */
+    const skyDark = lead && leadO >= 0.5 ? leadDark : pins[0].sky2 && dawnO >= 0.5 ? DARK.has('dawn') : DARK.has(s.tone);
+    secs.forEach((x) => { const c = x.__cp || (x.__cp = $('.copy', x.el)); if (!c) return; const far = x.top > y + vh * 1.5 || x.top + x.h < y - vh * 0.5;
+      const want = far && DARK.has(x.tone) !== skyDark ? (skyDark ? 'dark' : 'light') : ''; if ((c.dataset.far || '') !== want) { if (want) c.dataset.far = want; else delete c.dataset.far; } });
     secs.forEach((x) => {
       const run = RUN[x.id];
       if (!run || !x.live) return;

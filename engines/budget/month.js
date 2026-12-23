@@ -2,16 +2,16 @@
 // Ported from apps/budget.html (monthSpend … moneySnapshot, upcomingEvents, computeForecast, renderOverviewStats, charts).
 // `book` = {personal:{transactions, categories, bills, recurring, debts, accounts, investments, income}, shared:{same}, prefs:{acct:{}}}.
 import { RECUR_LABEL, BILL_MONTHS, BILL_FREQ_LABEL, INCOME_CATS, INCLUDED_BY_DEFAULT, round2 } from './core.js';
-import { monthKey, endOfMonth, datesByDueDay, incomeDates, recurDate, billStepDate, occurrencesWithin, occurrencesByDueDay, ymAdd, pad2, addDays, daysBetween } from './dates.js';
+import { monthKey, spendKey, endOfMonth, datesByDueDay, incomeDates, recurDate, billStepDate, occurrencesWithin, occurrencesByDueDay, ymAdd, pad2, addDays, daysBetween } from './dates.js';
 import { isMonthly, status as billStatus, occurrences as billOccurrences } from './bills.js';
 
 export const L = (book, scope, key) => (book && book[scope] && book[scope][key]) || [];
 export const scoped = (book, key) => ['personal', 'shared'].flatMap((sc) => L(book, sc, key).map((x) => Object.assign({ _scope: sc }, x)));
 export const allTxns = (book) => L(book, 'personal', 'transactions').concat(L(book, 'shared', 'transactions'));
 
-export const monthSpend = (txns, key) => txns.filter((t) => t.type === 'expense' && monthKey(t.date) === key).reduce((s, t) => s + Number(t.amount || 0), 0);
-export const monthIncome = (txns, key) => txns.filter((t) => t.type === 'income' && monthKey(t.date) === key).reduce((s, t) => s + Number(t.amount || 0), 0);
-export const categorySpend = (txns, catId, key) => txns.filter((t) => t.type === 'expense' && t.categoryId === catId && monthKey(t.date) === key).reduce((s, t) => s + Number(t.amount || 0), 0);
+export const monthSpend = (txns, key) => txns.filter((t) => t.type === 'expense' && spendKey(t.date) === key).reduce((s, t) => s + Number(t.amount || 0), 0);
+export const monthIncome = (txns, key) => txns.filter((t) => t.type === 'income' && spendKey(t.date) === key).reduce((s, t) => s + Number(t.amount || 0), 0);
+export const categorySpend = (txns, catId, key) => txns.filter((t) => t.type === 'expense' && t.categoryId === catId && spendKey(t.date) === key).reduce((s, t) => s + Number(t.amount || 0), 0);
 // What `me` really bears of a shared expense: if they paid, the total minus what the other owes back; if the other paid, just the owed part.
 export function myShareOf(t, me) {
   if (t.shares && t.shares[me] != null) return Number(t.shares[me]) || 0;          // split among several people: your own part
@@ -19,7 +19,7 @@ export function myShareOf(t, me) {
   const owed = (t.owedAmount != null && t.owedAmount !== '') ? Number(t.owedAmount) : Math.round(amt / 2 * 100) / 100;
   return t.who === me ? Math.max(0, amt - owed) : Math.min(amt, owed);
 }
-export const monthMyShareShared = (sharedTxns, key, me) => sharedTxns.filter((t) => t.type === 'expense' && monthKey(t.date) === key).reduce((s, t) => s + myShareOf(t, me), 0);
+export const monthMyShareShared = (sharedTxns, key, me) => sharedTxns.filter((t) => t.type === 'expense' && spendKey(t.date) === key).reduce((s, t) => s + myShareOf(t, me), 0);
 
 export function catLookup(book) {
   const find = (scope, id) => {
@@ -31,7 +31,7 @@ export function catLookup(book) {
 
 // ---- Overview ----
 export function overviewStats(book, today, me) {
-  const key = monthKey(today), P = L(book, 'personal', 'transactions'), S = L(book, 'shared', 'transactions');
+  const key = spendKey(today), P = L(book, 'personal', 'transactions'), S = L(book, 'shared', 'transactions');
   const mySpent = monthSpend(P, key), sharedSpent = monthSpend(S, key), totalSpent = mySpent + monthMyShareShared(S, key, me);
   const cats = L(book, 'personal', 'categories').map((c) => ({ scope: 'personal', c })).concat(L(book, 'shared', 'categories').map((c) => ({ scope: 'shared', c })));
   const budgeted = cats.filter((x) => (Number(x.c.budget) || 0) > 0);
@@ -42,19 +42,19 @@ export function overviewStats(book, today, me) {
 // spend per category this month: {name, color, amount}, biggest first, top 8
 // me (optional): a shared expense counts as your part only and its row says "(shared)", so the rows add up to "Spent"; without it the whole amounts (the live app's chart)
 export function categoryChart(book, today, me = null) {
-  const key = monthKey(today), by = {}, cl = catLookup(book);
-  ['personal', 'shared'].forEach((sc) => L(book, sc, 'transactions').filter((t) => t.type === 'expense' && monthKey(t.date) === key).forEach((t) => { const k = sc + ':' + t.categoryId; by[k] = (by[k] || 0) + (me && sc === 'shared' ? myShareOf(t, me) : Number(t.amount || 0)); }));
+  const key = spendKey(today), by = {}, cl = catLookup(book);
+  ['personal', 'shared'].forEach((sc) => L(book, sc, 'transactions').filter((t) => t.type === 'expense' && spendKey(t.date) === key).forEach((t) => { const k = sc + ':' + t.categoryId; by[k] = (by[k] || 0) + (me && sc === 'shared' ? myShareOf(t, me) : Number(t.amount || 0)); }));
   return Object.keys(by).map((k) => { const [sc, id] = [k.slice(0, k.indexOf(':')), k.slice(k.indexOf(':') + 1)]; return { name: cl.name(sc, id) + (me && sc === 'shared' ? ' (shared)' : ''), color: cl.color(sc, id), amount: Math.round(by[k] * 100) / 100 }; }).sort((a, b) => b.amount - a.amount).slice(0, 8);
 }
 // the last 6 months of "what you spent" (your own plus your share of shared)
 export function trend(book, today, me) {
-  const y = +today.slice(0, 4), m = +today.slice(5, 7) - 1, months = [];
+  const tk = spendKey(today), y = +tk.slice(0, 4), m = +tk.slice(5, 7) - 1, months = [];
   for (let i = 5; i >= 0; i--) { const [ty, tm] = ymAdd(y, m, -i); months.push(ty + '-' + pad2(tm + 1)); }
-  return months.map((k) => ({ key: k, total: monthSpend(L(book, 'personal', 'transactions'), k) + monthMyShareShared(L(book, 'shared', 'transactions'), k, me), current: k === monthKey(today) }));
+  return months.map((k) => ({ key: k, total: monthSpend(L(book, 'personal', 'transactions'), k) + monthMyShareShared(L(book, 'shared', 'transactions'), k, me), current: k === tk }));
 }
 // one category's progress for the month
 export function catProgress(cat, txns, today) {
-  const spent = categorySpend(txns, cat.id, monthKey(today)), budget = Number(cat.budget) || 0;
+  const spent = categorySpend(txns, cat.id, spendKey(today)), budget = Number(cat.budget) || 0;
   return { spent, budget, pct: budget > 0 ? Math.min(100, Math.round(spent / budget * 100)) : 0, over: budget > 0 && spent > budget };
 }
 

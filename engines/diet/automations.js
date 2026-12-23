@@ -22,11 +22,15 @@ export function trainingDayTargets(t, { trainingDay, goal, proteinMax }) {
   return { ...t, protein, kcal, raised, note: raised ? `Training day: ${kcal !== t.kcal ? '+' + (kcal - t.kcal) + ' kcal, ' : ''}+${protein - t.protein} g protein` : '' };
 }
 
-export function createAutomations({ kv, ports = {}, today }) {
+// shared: async () => {has(id), mode(id), setMode(id, m)} or null: the shell's one automations engine (LAUNCH A16). Where it has the rule, the mode is
+// read from and written there (it copies the old device value once and keeps the device key as a mirror); without it (tests, no shell) the device key.
+export function createAutomations({ kv, ports = {}, today, shared = null }) {
   const mem = {}, pending = {}, last = {};
   const def = (id) => AUTOMATIONS.find((a) => a.id === id);
-  const modeOf = async (id) => { if (mem[id]) return mem[id]; let v = null; if (kv) { try { v = await kv.get(KEY(id)); } catch { /* memory */ } } return (mem[id] = MODES.includes(v) ? v : def(id).fallback); };
-  const setMode = async (id, mode) => { if (!MODES.includes(mode) || !def(id)) return false; mem[id] = mode; if (kv) { try { await kv.set(KEY(id), mode); } catch { /* memory */ } } return true; };
+  let sp = null; const S = () => (sp = sp || Promise.resolve().then(() => (shared ? shared() : null)).catch(() => null));
+  const modeOf = async (id) => { const h = await S(); if (h && h.has(id)) { const m = h.mode(id); if (MODES.includes(m)) return m; }
+    if (mem[id]) return mem[id]; let v = null; if (kv) { try { v = await kv.get(KEY(id)); } catch { /* memory */ } } return (mem[id] = MODES.includes(v) ? v : def(id).fallback); };
+  const setMode = async (id, mode) => { if (!MODES.includes(mode) || !def(id)) return false; const h = await S(); if (h && h.has(id)) { await h.setMode(id, mode); return true; } mem[id] = mode; if (kv) { try { await kv.set(KEY(id), mode); } catch { /* memory */ } } return true; };
   const list = async () => Promise.all(AUTOMATIONS.map(async (a) => ({ ...a, mode: await modeOf(a.id), available: !a.needs || !!ports[a.needs] || false, paidStub: !!a.paid && !ports.ai })));
 
   // what each one would do now: {lines, label, apply(), undo(token)}

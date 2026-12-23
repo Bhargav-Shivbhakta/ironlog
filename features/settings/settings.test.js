@@ -65,7 +65,14 @@ test('the three ways into an app’s settings open the same page: Settings › A
     const page = byId(pages, 'app:' + a); assert.ok(page, a);
     assert.equal(apps.find((r) => r.app === a).to, page.id, `Settings › Apps › ${a}`);
     assert.equal(appRoute(a).params.p, page.id, `${a} route`);
-    if (a !== 'today') { const router = { current: () => ({ name: a + '-history', params: {} }) }; assert.equal(settingsHere(router).p, page.id, `Ctrl , in ${a}`); }
+    const router = { current: () => ({ name: a === 'today' ? 'today' : a + '-history', params: {} }) }; assert.equal(settingsHere(router).p, page.id, `Ctrl , in ${a}`);
+  }
+  // the phone's Profile › Settings on the Today door opens the Settings home (2 taps); inside another app it opens that app's page
+  assert.deepEqual(settingsHere({ current: () => ({ name: 'today', params: {} }) }, { phone: true }), {}, 'Profile › Settings on Today (phone)');
+  assert.equal(settingsHere({ current: () => ({ name: 'diet-history', params: {} }) }, { phone: true }).p, 'app:diet', 'Profile › Settings in Diet (phone)');
+  // the shell's own routes are not an app: Settings from Search or Apps opens the Settings home
+  for (const name of ['search', 'apps', 'insights']) assert.deepEqual(settingsHere({ current: () => ({ name, params: {} }) }), {}, `Ctrl , in ${name}`);
+  { const r = { current: () => ({ name: 'settings', params: { p: 'appearance' } }) }; assert.deepEqual(settingsHere(r), { p: 'appearance' }, 'Ctrl , in Settings stays');
   }
 });
 // "…" first row and the laptop Settings tab: wired app by app in stages 2 and 3 (features/<app> menus and laptop pages)

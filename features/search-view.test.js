@@ -43,6 +43,10 @@ test('the shell: 13 apps in three groups, one tab bar of four, the open app colo
   assert.equal(rows.filter((r) => r.includes('aria-current')).length, 1); assert.ok(rows.find((r) => r.includes('aria-current')).includes('data-app="budget"'));
   assert.ok(h.includes('data-act="paywall|pledge"') && h.includes('Pledge, not in your apps'), 'an app not owned offers Get');
   assert.match(h, /class="hn-grp is-fold"><button type="button" class="hn-gh" data-act="hn.fold\|Health" aria-expanded="false"/);
+  // axe button-name (launch audit B2): at 820 px the rail hides .hn-lbl, so each group's fold button carries its name itself
+  const folds = [...h.matchAll(/<button [^>]*class="hn-gh"[^>]*>/g)].map((m) => m[0]);
+  assert.equal(folds.length, GROUPS.length);
+  for (const [name] of GROUPS) assert.ok(folds.some((b) => b.includes(`data-act="hn.fold|${name}"`) && b.includes(`aria-label="${name}"`)), name + ' fold button is named');
   const bar = h.slice(h.indexOf('class="hn-bar"'));
   assert.match(bar, /data-app="budget"/, 'the tab bar takes the open app');
   assert.equal((bar.match(/class="hn-tab"/g) || []).length, 4);

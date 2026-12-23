@@ -24,4 +24,8 @@ function sink(fallbackTime) {
     report(key, n) { reported[key] = (reported[key] || 0) + (n === undefined ? 1 : n); },
   };
 }
-module.exports = { derivedId, toIso, bestTime, payload, sink };
+// An old id that is safe as a Firestore document id (no slash, not . or .., not __reserved__).
+const okId = (id) => typeof id === 'string' && /^[^/]{1,300}$/.test(id) && id !== '.' && id !== '..' && !/^__.*__$/.test(id);
+// Loads one of the app's ES modules (engines/...) by its repo path, from these CommonJS converters.
+const esm = (p) => import(require('url').pathToFileURL(require('path').join(__dirname, '..', '..', p)).href);
+module.exports = { derivedId, toIso, bestTime, payload, sink, okId, esm };

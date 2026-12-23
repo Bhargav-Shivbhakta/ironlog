@@ -26,7 +26,7 @@ export function maybeShow(doc = globalThis.document, { flag = COOKIE_NOTICE } = 
   const el = doc.createElement('div');
   el.setAttribute('data-cookie-notice', ''); el.setAttribute('role', 'region'); el.setAttribute('aria-label', NOTICE.title);
   el.className = 'notice';
-  el.style.cssText = 'position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:60;max-width:640px;margin:0 auto;align-items:center;box-shadow:var(--shadow-2,0 4px 16px rgba(0,0,0,.18))';
+  el.style.cssText = 'position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));z-index:60;max-width:640px;margin:0 auto;align-items:center;box-shadow:var(--shadow-2)';
   el.innerHTML = `<div class="notice-text"><p class="t-subhead"></p></div><a class="btn btn--plain btn--s" data-cookie-more></a><button type="button" class="btn btn--primary btn--s" data-cookie-ok>OK</button>`;
   el.querySelector('p').textContent = NOTICE.text;
   const more = el.querySelector('[data-cookie-more]'); more.textContent = 'More'; more.href = new URL(NOTICE.more, appRoot(w)).href;

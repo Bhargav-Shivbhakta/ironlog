@@ -22,23 +22,30 @@ export function createAutomations({ bus, store = null, kv = null, today, now = D
 
   function describe(r) {
     const locked = (r.needs || []).filter((a) => !owns(a)), m = modeSync(r);
-    return { id: r.id, app: r.app, kind: r.kind, title: r.title, modes: okModes(r), needs: r.needs || [], locked: locked.length ? 'Needs ' + locked.join(', ') : null, mode: m, label: MODE_LABEL[m], def: r.default || okModes(r)[0] };
+    return { id: r.id, app: r.app, kind: r.kind, title: r.title, modes: okModes(r), needs: r.needs || [], locked: locked.length ? 'Needs ' + locked.join(', ') : null, mode: m, label: MODE_LABEL[m], def: r.default || okModes(r)[0], holdOnly: !!r.holdOnly };
   }
-  // the app's own setting wins (its screen writes there), then the person's choice here, then the default
+  // the app's own setting wins (its screen writes there), then the person's choice here, then the default. setMode writes both (legacySet), so they never differ.
+  // `copyMode`: the app's old value is only copied here once (refreshOne); from then on this engine is the one owner and the app's copy a mirror (LAUNCH A16).
   function modeSync(r) {
     const lg = r.legacyMode ? r.legacyMode() : legacy.get(r.id) || null, own = st.modeOf(r.id);
-    return [lg, own, r.default || (r.kind === 'show' ? 'on' : 'do')].find((m) => m && okModes(r).includes(m));
+    return [...(r.copyMode ? [own, lg] : [lg, own]), r.default || (r.kind === 'show' ? 'on' : 'do')].find((m) => m && okModes(r).includes(m));
   }
   A.register = (list) => {
     for (const r of [].concat(list)) {
       if (!r.id || !r.app) throw new Error('A rule needs an id and an app');
+      if (r.holdOnly) { rules.set(r.id, { when: [], ...r, plan: () => null, apply: async () => null, undo: async () => null }); continue; }      // its app runs it; its mode lives here
       if (r.kind !== 'show' && (typeof r.plan !== 'function' || typeof r.apply !== 'function' || typeof r.undo !== 'function')) throw new Error(r.id + ': plan, apply and undo are required');
       rules.set(r.id, r);
     }
     return A;
   };
   // an app whose own screen keeps the mode (async: `loadMode`) is read before each run and by `refresh()` for the settings list
-  const refreshOne = async (r) => { if (r.loadMode) { try { legacy.set(r.id, await r.loadMode()); } catch { /* keep the last */ } } };
+  const refreshOne = async (r) => {
+    if (!r.loadMode) return;
+    try { legacy.set(r.id, await r.loadMode()); } catch { /* keep the last */ }
+    const v = legacy.get(r.id);
+    if (r.copyMode && v && okModes(r).includes(v) && !st.modeOf(r.id)) { try { await st.setMode(r.id, v); } catch { /* copied next time */ } }
+  };
   A.refresh = async () => { for (const r of rules.values()) await refreshOne(r); return A.rules(); };
   A.mode = (rid) => { const r = rules.get(rid); return r ? modeSync(r) : 'off'; };
   A.setMode = async (rid, mode) => {

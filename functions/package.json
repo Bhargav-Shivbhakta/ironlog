@@ -9,7 +9,7 @@
   },
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
-    "test:emulator": "firebase emulators:exec --only firestore,functions --project demo-homehub \"node --test test/emulator/*.test.js\""
+    "test:emulator": "firebase emulators:exec --only firestore --project demo-export \"node --test test/emulator/*.test.js\""
   },
   "dependencies": {
     "firebase-admin": "^14.7.0",

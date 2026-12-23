@@ -20,7 +20,7 @@ const STATE_MS = 10 * 60 * 1000, RATE = { limit: 60, windowSec: 60 }, MAX_ACCOUN
 const set = async (ctx, name, secrets) => { try { await base.requireOn(ctx, name, 'calendar', secrets); return true; } catch { return false; } };
 const onFor = (ctx, p) => set(ctx, PROVIDERS[p].flag, [...PROVIDERS[p].secrets, 'ENC_KEY_1']);
 const seal = (ctx, uid, v) => crypto.encrypt(ctx.secret, ctx.secret('ENC_CURRENT_KID') || '1', JSON.stringify(v), `calendar:${uid}`);
-const userDoc = (ctx, uid) => ctx.db.doc(`userSecrets/${uid}`);
+const { userSecretsDoc: userDoc } = require('../lib/store');
 async function accountsOf(ctx, uid) { const rec = await get(ctx.db, `userSecrets/${uid}`); return rec && rec.calendar ? JSON.parse(crypto.decrypt(ctx.secret, rec.calendar, `calendar:${uid}`)) : {}; }
 const saveAccounts = (ctx, uid, a) => userDoc(ctx, uid).set({ calendar: Object.keys(a).length ? seal(ctx, uid, a) : ctx.fieldDelete }, { merge: true });
 

@@ -5,12 +5,11 @@
 // The cycle and product defaults that the old app kept in code come from apps/grocery.html (grocery-code.js). E = the legacy module.
 const path = require('path');
 const { pathToFileURL } = require('url');
-const { payload, derivedId } = require('./util');
+const { payload, derivedId, okId } = require('./util');
 const { groceryCode } = require('./grocery-code');
 
 const loadGrocery = () => import(pathToFileURL(path.join(__dirname, '..', '..', 'engines', 'grocery', 'legacy.js')).href);
 const MODERN = 'apps/grocery-v4/data/modernState', INVENTORY = 'apps/grocery-v4/data/inventory';
-const okId = (id) => typeof id === 'string' && /^[^/]{1,300}$/.test(id) && id !== '.' && id !== '..' && !/^__.*__$/.test(id);
 
 function convertGrocery(docs, ctx, s, E, code = groceryCode()) {
   const modern = payload(docs[MODERN]); if (!modern || typeof modern !== 'object') return;

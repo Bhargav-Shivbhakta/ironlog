@@ -9,6 +9,20 @@ node tools/ci/submit.js --name rules --preset rules          # Firestore + Stora
 node tools/ci/submit.js --name all --preset node --preset build --preset journeys
 ```
 - Sends a snapshot (tracked changes + untracked files under code folders; refused if any file holds a private term or key-like text; nothing is committed to main) to `ci/<name>-<id>`.
+- **The private-terms file is required** (launch audit B10): with no `tools/check/private-terms.local.txt`, or one that lists no term,
+  nothing is sent (`not sent: no private-terms file …`). The owner makes it once on each computer that sends snapshots, and never commits it
+  (it is in `.gitignore`):
+  ```
+  cat > tools/check/private-terms.local.txt <<'TERMS'
+  # one private term a line (case does not matter): the owners' surnames, family names, street, employer, anything never to be public
+  <surname one>
+  <surname two>
+  TERMS
+  git check-ignore -v tools/check/private-terms.local.txt     # must print the .gitignore line; if it prints nothing, stop
+  ```
+  A git worktree has no copy of the file: send from it with `PRIVATE_TERMS_FILE=/path/to/private-terms.local.txt node tools/ci/submit.js …`.
+  The repository's own address (`rc-config.json` `surnameAllowedContext`) is not a hit. The rules check (P-9) reads the same file, and in
+  GitHub Actions the `RULES_CHECK_TERMS` secret.
 - Waits and prints `summary.txt` (PASS / FAIL / TIMEOUT per command); logs and screenshots are copied to `/tmp/ci/<name>-<id>/`.
 - Write screenshots to `$CI_SHOTS` to get them back. `--minutes N` sets each command's limit (default 15). `--no-wait` returns at once; read later with `node tools/ci/fetch.js <name> <sha>`.
 - The job always ends green (results are data), so nobody gets failure emails. Results live on branch `ci-results`.

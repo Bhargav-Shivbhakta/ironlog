@@ -2,6 +2,7 @@
 //   {title, start:{date, time|null, tz?}, end:{date, time|null}, allDay, place, url, notes, note (private), color, category, repeat (rule), skip:[dates], overrides:{date:{fields}}, rotation,
 //    alerts:[minutes before], invitees:[{email, name?, status}], travel:{minutes, buffer}, progress, countdown, source:{provider, externalId, accountId, uid, etag, readOnly}, kind}
 import { addDays, weekday } from '../time/civil.js';
+import { okTime } from '../schedule/clock.js';
 import { toMin, fromMin, at } from './dates.js';
 import { fromLive } from './repeat.js';
 
@@ -14,7 +15,6 @@ export const hexColor = (v) => (/^#[0-9a-f]{6}$/i.test(String(v || '')) ? String
 export const DEFAULT_ALERT = { event: 10, meeting: 15, trip: 1440, flight: 180, meal: 30, appointment: 60, block: 5, deadline: 1440 };
 export const ALERT_CHOICES = [['none', 'None'], [0, 'At the start'], [5, '5 min before'], [10, '10 min before'], [15, '15 min before'], [30, '30 min before'], [60, '1 hour before'], [1440, '1 day before']];
 const str = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
-const okTime = (t) => /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(t || ''));
 const isLink = (s) => /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(:\d+)?(\/\S*)?$/.test(String(s || '').trim()) && !/\s/.test(String(s || '').trim());
 export const looksLikeLink = isLink;
 export const urlOf = (s) => (/^https?:\/\//i.test(s) ? s : 'https://' + s);
