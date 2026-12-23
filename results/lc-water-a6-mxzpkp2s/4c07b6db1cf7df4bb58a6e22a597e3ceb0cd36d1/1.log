@@ -1,0 +1,14 @@
+$ node tools/test/launch/a6-keys.js water
+PASS labels: every control has a name (water, 390)
+FAIL tab: Tab reaches the controls (2 distinct) and only leaves them when it wraps (13 of 40 on <body>, 21 allowed) (water, 390)
+FAIL enter: no action control found on the page (water, 390)
+info escape: no control of the first 0 opened a sheet by keyboard (water, 390) (MANUAL)
+PASS motion: no animation over 1 ms with reduced motion on (0 taps) (water, 390)
+PASS labels: every control has a name (water, 1440)
+FAIL tab: Tab reaches the controls (2 distinct) and only leaves them when it wraps (13 of 40 on <body>, 21 allowed) (water, 1440)
+FAIL enter: no action control found on the page (water, 1440)
+info escape: no control of the first 0 opened a sheet by keyboard (water, 1440) (MANUAL)
+PASS motion: no animation over 1 ms with reduced motion on (0 taps) (water, 1440)
+4 FAILED
+
+
