@@ -1,0 +1,39 @@
+$ node tools/test/launch/a17-tokens.js skin --verbose
+info skin: 454 kit tokens; 76 files scanned
+info skin: var(--x) names not in design/tokens.css (app-local or kit-component vars; check they map to a token): t1 t2 p radius-l
+  8	features/skin/skin-app.css
+  6	features/skin/skin.css
+  4	features/skin/skin-progress.css
+  4	features/skin/skin-wide.css
+  4	features/skin/skin-widget.css
+  1	features/skin/skin-lap.css
+  features/skin/skin-app.css:55 shadow: box-shadow: inset 4px 0 0 var(--color-warning)
+  features/skin/skin-app.css:64 font: font: 600 1.35rem/1.3 ui-monospace,SFMono-Regular,Menlo,monospace
+  features/skin/skin-app.css:72 shadow: box-shadow: inset 0 0 0 1px var(--color-graphic)
+  features/skin/skin-app.css:93 shadow: box-shadow: 0 0 0 1px var(--color-line-strong)
+  features/skin/skin-app.css:97 shadow: box-shadow: inset 4px 0 0 var(--color-graphic)
+  features/skin/skin-app.css:105 colour: stroke: white
+  features/skin/skin-app.css:105 shadow: filter: drop-shadow(0 0 3px black)
+  features/skin/skin-app.css:113 font: font: 12pt/1.4 system-ui,sans-serif
+  features/skin/skin-lap.css:11 colour: background: color-mix(in srgb,var(--color-graphic) 45%,var(--color-sur
+  features/skin/skin-progress.css:9 colour: background: color-mix(in srgb,var(--color-graphic) 25%,var(--color-tra
+  features/skin/skin-progress.css:10 colour: background: color-mix(in srgb,var(--color-graphic) 50%,var(--color-tra
+  features/skin/skin-progress.css:11 colour: background: color-mix(in srgb,var(--color-graphic) 75%,var(--color-tra
+  features/skin/skin-progress.css:13 shadow: box-shadow: 0 0 0 2px var(--color-surface),0 0 0 4px var(--color-graph
+  features/skin/skin-wide.css:6 shadow: box-shadow: inset 0 0 0 1px var(--color-line)
+  features/skin/skin-wide.css:11 shadow: box-shadow: inset 1px 0 0 var(--color-line)
+  features/skin/skin-wide.css:15 shadow: box-shadow: inset 0 1px 0 var(--color-line)
+  features/skin/skin-wide.css:26 shadow: box-shadow: 0 0 0 2px var(--color-surface),0 0 0 4px var(--color-graph
+  features/skin/skin-widget.css:21 shadow: box-shadow: inset 0 1px 0 var(--color-line)
+  features/skin/skin-widget.css:24 font: font: 600 calc(.8125rem * var(--text-scale))/1 var(--font-sans)
+  features/skin/skin-widget.css:44 shadow: box-shadow: inset 0 0 0 1px var(--color-line-strong)
+  features/skin/skin-widget.css:52 shadow: box-shadow: 0 0 0 2px var(--color-surface)
+  features/skin/skin.css:5 shadow: box-shadow: inset 0 0 0 1px var(--color-line)
+  features/skin/skin.css:7 font: font: 700 calc(1.375rem * var(--text-scale))/1.2 var(--font-display)
+  features/skin/skin.css:8 font size: font-size: calc(1.625rem * var(--text-scale))
+  features/skin/skin.css:18 shadow: box-shadow: inset 0 1px 0 var(--color-line)
+  features/skin/skin.css:27 font: font: 700 calc(2.25rem * var(--text-scale))/1.1 var(--font-display)
+  features/skin/skin.css:34 font size: font-size: calc(1.375rem * var(--text-scale))
+FAIL skin: hand-written design values 27 {"shadow":15,"font":5,"colour":5,"font size":2}
+
+
