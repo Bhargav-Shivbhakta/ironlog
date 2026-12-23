@@ -1,0 +1,15 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/todo-tall.json --page "features/todo/dev.html?widgets=todo:T" --widths 1440
+PASS precision 1440 | daily  1 tap  | Tall: tick a task (Done)
+PASS precision 1440 | daily  0 taps | Tall: add a task by typing a day, time and priority (type, Return)
+PASS precision 1440 | daily  2 taps | Tall: give a task to the partner (menu, Give to)
+PASS precision 1440 | daily  2 taps | Tall: take a task back (menu, Take back)
+PASS precision 1440 | weekly 3 taps | Tall: select a task and move it to tomorrow (menu, Select, Tomorrow)
+PASS precision 1440 | weekly 3 taps | Tall: move a task to a list (menu, Move to list…, list)
+PASS precision 1440 | weekly 2 taps | Tall: move a task down (menu, Move down)
+PASS precision 1440 | weekly 3 taps | Tall: select a task and complete it (menu, Select, Complete)
+PASS precision 1440 | daily  1 tap  | Tall: show the finished tasks (Show done)
+PASS precision 1440 | daily  0 taps | Tall: see the groups Overdue, Today, Tomorrow (no tap)
+PASS precision 1440 | daily  1 tap  | Tall: morning check, one tap
+todo-tall.json: 11 job runs, 11 passed, 0 failed; 11 jobs (7 daily, max 2 taps; 4 weekly, max 3 taps)
+
+
