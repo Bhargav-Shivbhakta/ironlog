@@ -1,0 +1,7 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/training-tall.json --page "app/index.html?widgets=training:T" --widths 1440
+PASS precision 1440 | daily  1 tap  | T Tall: goal rings open the goals
+PASS precision 1440 | daily  1 tap  | T Tall: logger and up-next list on the page
+PASS precision 1440 | daily  1 tap  | T Tall: jump to an exercise in the list
+training-tall.json: 3 job runs, 3 passed, 0 failed; 3 jobs (3 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
