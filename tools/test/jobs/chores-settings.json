@@ -1,0 +1,171 @@
+[
+ {
+  "name": "People: who I am, the look, everyone in the home (More, Chores settings, People)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-act=\"c.menu|more\"]:visible"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.settings\"]"
+   },
+   {
+    "click": "[data-row=\"people\"] button:visible, [data-row=\"people\"] a:visible"
+   },
+   {
+    "expect": "You are Alex"
+   },
+   {
+    "expect": "Follows the Hub"
+   },
+   {
+    "expect": "People in this home"
+   }
+  ]
+ },
+ {
+  "name": "People: hand over Sam's chores, then Undo (More, Chores settings, People)",
+  "taps": 6,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-act=\"c.menu|more\"]:visible"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.settings\"]"
+   },
+   {
+    "click": "[data-row=\"people\"] button:visible, [data-row=\"people\"] a:visible"
+   },
+   {
+    "click": ".c-page [data-act=\"c.hand.pick|sam\"]"
+   },
+   {
+    "click": ".c-page [data-act=\"c.hand.go|sam~alex\"]"
+   },
+   {
+    "expect": "handed to"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "Backup: save a copy (More, Chores settings, Backup)",
+  "taps": 4,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-act=\"c.menu|more\"]:visible"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.settings\"]"
+   },
+   {
+    "click": "[data-row=\"backup\"] button:visible, [data-row=\"backup\"] a:visible"
+   },
+   {
+    "click": ".c-page [data-act=\"c.backup.save\"]"
+   },
+   {
+    "expect": "Backup saved"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "Backup: nothing to undo until a restore (More, Chores settings, Backup)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-act=\"c.menu|more\"]:visible"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.settings\"]"
+   },
+   {
+    "click": "[data-row=\"backup\"] button:visible, [data-row=\"backup\"] a:visible"
+   },
+   {
+    "expect": "Nothing to undo"
+   }
+  ]
+ },
+ {
+  "name": "Points: switch on, see them, switch the leaderboard on (More, Chores settings, Points)",
+  "taps": 5,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-act=\"c.menu|more\"]:visible"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.settings\"]"
+   },
+   {
+    "click": "[data-row=\"points\"] button:visible, [data-row=\"points\"] a:visible"
+   },
+   {
+    "click": ".c-page [data-act=\"c.pts.on|1\"]"
+   },
+   {
+    "expect": "Leaderboard"
+   },
+   {
+    "click": ".c-page [data-act=\"c.pts.board|1\"]"
+   },
+   {
+    "expect": "This week"
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "Weather: the way in (More, Chores settings, Weather); its page's jobs run on the dev page with the services on (chores-page-weather-on.json)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-act=\"c.menu|more\"]:visible"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.settings\"]"
+   },
+   {
+    "click": "[data-row=\"weather\"] button:visible, [data-row=\"weather\"] a:visible"
+   },
+   {
+    "expect": ".c-page"
+   }
+  ]
+ },
+ {
+  "name": "Helper links: the way in (More, Chores settings, Helper links); its page's jobs run on the dev page with the services on (chores-page-helpers-on.json)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-act=\"c.menu|more\"]:visible"
+   },
+   {
+    "click": ".cm-menu [data-act=\"c.settings\"]"
+   },
+   {
+    "click": "[data-row=\"helpers\"] button:visible, [data-row=\"helpers\"] a:visible"
+   },
+   {
+    "expect": ".c-page"
+   }
+  ]
+ }
+]

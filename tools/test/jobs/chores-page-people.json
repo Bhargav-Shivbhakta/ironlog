@@ -1,0 +1,16 @@
+[
+ {
+  "name": "People: invite someone (on its page; the way in, More › Chores settings › People, 3 taps, is counted on the real door in chores-settings.json)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".c-page [data-act=\"c.invite\"]"
+   },
+   {
+    "expect": "Invite code"
+   }
+  ],
+  "once": true
+ }
+]
