@@ -1,0 +1,74 @@
+$ node tools/audit-tmp/axe-doors.js
+PASS app/index.html @390: no violations
+FAIL app/index.html @820: critical:button-name(3) [button[data-act="hn.fold|Plan"] | button[data-act="hn.fold|Health"]]
+PASS app/index.html @1440: no violations
+PASS app/index.html#calendar @390: no violations
+FAIL app/index.html#calendar @820: critical:button-name(3) [button[data-act="hn.fold|Plan"] | button[data-act="hn.fold|Health"]]
+PASS app/index.html#calendar @1440: no violations
+PASS app/index.html#notes @390: no violations
+FAIL app/index.html#notes @820: critical:button-name(3) [button[data-act="hn.fold|Plan"] | button[data-act="hn.fold|Health"]]
+PASS app/index.html#notes @1440: no violations
+PASS app/training/ @390: no violations
+FAIL app/training/ @820: serious:aria-prohibited-attr(7) [.d | i[aria-label="Tuesday, rest"]]; critical:button-name(3) [button[data-act="hn.fold|Plan"] | button[data-act="hn.fold|Health"]]
+FAIL app/training/ @1440: serious:aria-prohibited-attr(7) [.d | i[aria-label="Tuesday, rest"]]
+PASS app/diet/ @390: no violations
+FAIL app/diet/ @820: critical:button-name(3) [button[data-act="hn.fold|Plan"] | button[data-act="hn.fold|Health"]]
+PASS app/diet/ @1440: no violations
+PASS app/todo/ @390: no violations
+FAIL app/todo/ @820: critical:button-name(3) [button[data-act="hn.fold|Plan"] | button[data-act="hn.fold|Health"]]
+PASS app/todo/ @1440: no violations
+PASS app/schedule/ @390: no violations
+FAIL app/schedule/ @820: critical:button-name(3) [button[data-act="hn.fold|Plan"] | button[data-act="hn.fold|Health"]]
+PASS app/schedule/ @1440: no violations
+PASS app/grocery/ @390: no violations
+FAIL app/grocery/ @820: critical:button-name(3) [button[data-act="hn.fold|Plan"] | button[data-act="hn.fold|Health"]]
+PASS app/grocery/ @1440: no violations
+PASS app/budget/ @390: no violations
+FAIL app/budget/ @820: critical:button-name(3) [button[data-act="hn.fold|Plan"] | button[data-act="hn.fold|Health"]]
+PASS app/budget/ @1440: no violations
+PASS app/skin/ @390: no violations
+FAIL app/skin/ @820: critical:button-name(3) [button[data-act="hn.fold|Plan"] | button[data-act="hn.fold|Health"]]
+PASS app/skin/ @1440: no violations
+PASS app/chores/ @390: no violations
+FAIL app/chores/ @820: critical:button-name(3) [button[data-act="hn.fold|Plan"] | button[data-act="hn.fold|Health"]]
+PASS app/chores/ @1440: no violations
+PASS app/pledge/ @390: no violations
+FAIL app/pledge/ @820: critical:button-name(3) [button[data-act="hn.fold|Plan"] | button[data-act="hn.fold|Health"]]
+PASS app/pledge/ @1440: no violations
+PASS app/clock/ @390: no violations
+FAIL app/clock/ @820: critical:button-name(3) [button[data-act="hn.fold|Plan"] | button[data-act="hn.fold|Health"]]
+PASS app/clock/ @1440: no violations
+PASS app/water/ @390: no violations
+FAIL app/water/ @820: critical:button-name(3) [button[data-act="hn.fold|Plan"] | button[data-act="hn.fold|Health"]]
+PASS app/water/ @1440: no violations
+PASS app/404.html @390: no violations
+PASS app/404.html @820: no violations
+PASS app/404.html @1440: no violations
+PASS app/500.html @390: no violations
+PASS app/500.html @820: no violations
+PASS app/500.html @1440: no violations
+PASS app/offline.html @390: no violations
+PASS app/offline.html @820: no violations
+PASS app/offline.html @1440: no violations
+PASS app/help/index.html @390: no violations
+PASS app/help/index.html @820: no violations
+PASS app/help/index.html @1440: no violations
+PASS app/legal/privacy.html @390: no violations
+PASS app/legal/privacy.html @820: no violations
+PASS app/legal/privacy.html @1440: no violations
+PASS app/legal/terms.html @390: no violations
+PASS app/legal/terms.html @820: no violations
+PASS app/legal/terms.html @1440: no violations
+FAIL site/index.html @390: serious:color-contrast(4) [time[datetime="17:10"] | #c1-day-story-3h--s-grocery > .pin > .copy > .blk[data-a="ch"] > .hour > .ap]
+FAIL site/index.html @820: serious:color-contrast(4) [time[datetime="17:10"] | #c1-day-story-3h--s-grocery > .pin > .copy > .blk[data-a="ch"] > .hour > .ap]
+FAIL site/index.html @1440: serious:color-contrast(4) [time[datetime="17:10"] | #c1-day-story-3h--s-grocery > .pin > .copy > .blk[data-a="ch"] > .hour > .ap]
+PASS site/404.html @390: no violations
+PASS site/404.html @820: no violations
+PASS site/404.html @1440: no violations
+PASS site/offline.html @390: no violations
+PASS site/offline.html @820: no violations
+PASS site/offline.html @1440: no violations
+SUMMARY serious/critical by rule: {"button-name":14,"aria-prohibited-attr":2,"color-contrast":3}
+AXE: 19 serious/critical
+
+
