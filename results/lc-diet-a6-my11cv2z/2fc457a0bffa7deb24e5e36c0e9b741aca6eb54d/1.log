@@ -1,0 +1,14 @@
+$ node tools/test/launch/a6-keys.js diet
+PASS labels: every control has a name (diet, 390)
+PASS tab: Tab reaches the controls (27 distinct) and only leaves them when it wraps (1 of 40 on <body>, 3 allowed) (diet, 390)
+PASS enter: focus stays on a control after Enter on d.day|-1 (diet, 390)
+PASS escape: the sheet from d.sheet|week closes on Escape and focus goes back to a control (diet, 390)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (diet, 390)
+PASS labels: every control has a name (diet, 1440)
+PASS tab: Tab reaches the controls (39 distinct) and only leaves them when it wraps (1 of 40 on <body>, 3 allowed) (diet, 1440)
+PASS enter: focus stays on a control after Enter on weather.open (it opened a sheet) (diet, 1440)
+PASS escape: the sheet from weather.open closes on Escape and focus goes back to a control (diet, 1440)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (diet, 1440)
+ALL PASS
+
+
