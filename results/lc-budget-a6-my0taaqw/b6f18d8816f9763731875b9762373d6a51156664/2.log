@@ -1,0 +1,22 @@
+$ THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/budget/preview.html?widgets=budget:L'
+buttons.js: 378 control-state measurements (342 labels, 168 icons) over features/budget/preview.html?widgets=budget:L · looks precision/almanac/daylight · light/dark · default/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/budget/preview.html?widgets=budget:L 390 precision light  rest 0s 0
+features/budget/preview.html?widgets=budget:L 390 precision dark  rest 5s 30
+features/budget/preview.html?widgets=budget:L 390 almanac light  rest 3s 60
+features/budget/preview.html?widgets=budget:L 390 almanac dark  rest 3s 90
+features/budget/preview.html?widgets=budget:L 390 daylight light  rest 3s 120
+features/budget/preview.html?widgets=budget:L 390 daylight dark  rest 3s 150
+features/budget/preview.html?widgets=budget:L 1440 precision light  rest 3s 180
+features/budget/preview.html?widgets=budget:L 1440 precision dark  rest 3s 213
+features/budget/preview.html?widgets=budget:L 1440 almanac light  rest 3s 246
+features/budget/preview.html?widgets=budget:L 1440 almanac dark  rest 3s 279
+features/budget/preview.html?widgets=budget:L 1440 daylight light  rest 3s 312
+features/budget/preview.html?widgets=budget:L 1440 daylight dark  rest 3s 345
+
+
