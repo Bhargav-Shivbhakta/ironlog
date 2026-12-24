@@ -1,0 +1,6 @@
+request: lc-grocery-static-my11c55j by builder
+PASS 0s #1 node tools/test/launch/a1-parity.js grocery
+PASS 1s #2 node tools/test/launch/a12-safe.js grocery
+PASS 1s #3 node --test --test-name-pattern='^grocery:|bug: grocery ' test/migration/release-migrate.test.js > /tmp/a13.log 2>&1; s=$?; cat /tmp/a13.log; grep -q '^# pass [1-9]' /tmp/a13.log && [ $s = 0 ]
+PASS 28s #4 node tools/test/launch/a14-unit.js grocery
+PASS 0s #5 node tools/test/launch/a17-tokens.js grocery --verbose
