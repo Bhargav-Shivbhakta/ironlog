@@ -1,0 +1,22 @@
+$ THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/todo/dev.html?widgets=todo:L'
+buttons.js: 552 control-state measurements (312 labels, 348 icons) over features/todo/dev.html?widgets=todo:L · looks precision/almanac/daylight · light/dark · default/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/todo/dev.html?widgets=todo:L 390 precision light  rest 0s 0
+features/todo/dev.html?widgets=todo:L 390 precision dark  rest 4s 49
+features/todo/dev.html?widgets=todo:L 390 almanac light  rest 3s 98
+features/todo/dev.html?widgets=todo:L 390 almanac dark  rest 4s 147
+features/todo/dev.html?widgets=todo:L 390 daylight light  rest 3s 196
+features/todo/dev.html?widgets=todo:L 390 daylight dark  rest 4s 245
+features/todo/dev.html?widgets=todo:L 1440 precision light  rest 4s 294
+features/todo/dev.html?widgets=todo:L 1440 precision dark  rest 3s 343
+features/todo/dev.html?widgets=todo:L 1440 almanac light  rest 4s 392
+features/todo/dev.html?widgets=todo:L 1440 almanac dark  rest 4s 441
+features/todo/dev.html?widgets=todo:L 1440 daylight light  rest 3s 490
+features/todo/dev.html?widgets=todo:L 1440 daylight dark  rest 4s 539
+
+
