@@ -1,0 +1,16 @@
+$ node tools/test/launch/a11-offline.js chores
+build: To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json. | (Use `node --trace-warnings ...` to show where the warning was created)
+PASS chores: the release build has app/index.html
+PASS the service worker controls the page after one visit (chores, 390)
+PASS the door draws offline (chores, 390)
+PASS chores's own controls found to tap offline: c.all.open, c.menu|more, c.fit|15, c.fit|30 (chores, 390)
+PASS every file came from the device offline, after taps on c.all.open, c.menu|more, c.fit|15, c.fit|30 (chores, 390)
+PASS no JS errors offline (chores, 390)
+PASS the service worker controls the page after one visit (chores, 1440)
+PASS the door draws offline (chores, 1440)
+PASS chores's own controls found to tap offline: c.add.open, c.fit|15, c.fit|30, c.fit|60 (chores, 1440)
+PASS every file came from the device offline, after taps on c.add.open, c.fit|15, c.fit|30, c.fit|60 (chores, 1440)
+PASS no JS errors offline (chores, 1440)
+ALL PASS
+
+
