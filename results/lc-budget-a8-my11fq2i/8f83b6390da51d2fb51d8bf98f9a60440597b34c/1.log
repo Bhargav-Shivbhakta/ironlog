@@ -1,0 +1,15 @@
+$ node tools/test/launch/a8-undo.js budget
+PASS every change shows Undo or asks first: 4 of 13 controls change data (budget 390)
+PASS Undo writes the change back (budget 390)
+WARN saves only a remembered choice (settings), no toast (budget 390): b.panel|add
+PASS no JS errors (budget 390)
+PASS a double tap makes one new record, not two (4 controls tried) (budget 390)
+WARN same millisecond: no two controls that change data on the first screen (budget 390)
+PASS every change shows Undo or asks first: 9 of 42 controls change data (budget 1440)
+PASS Undo writes the change back (budget 1440)
+PASS no JS errors (budget 1440)
+PASS a double tap makes one new record, not two (6 controls tried) (budget 1440)
+WARN same millisecond: no two controls that change data on the first screen (budget 1440)
+ALL PASS (3 warnings)
+
+
