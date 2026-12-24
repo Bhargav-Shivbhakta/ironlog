@@ -1,0 +1,31 @@
+$ node tools/test/launch/a10-speed.js pledge
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| pledge | 575 | 224 | 100 | 56 | 1.24 | 0.24 | 0.43 | - | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| pledge | 605 | 237 | 103 | 61 | 1.23 | 0.25 | 0.52 | - | - | 1.29 | 1 / 55 | 2 / 60 | 0 | 0 | BYTES LONGTASK |
+
+Worst frames, pledge phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  183 335ms  
+  1229 73ms  32 import.then  chunk-X4A76E63.js -1
+
+Worst frames, pledge laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  177 315ms  
+  1197 92ms  32 import.then  chunk-X4A76E63.js -1
+PASS pledge phone: ready cold 1.24 s, warm 0.24 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 100 KB gz by ready
+FAIL pledge laptop: ready cold 1.23 s, warm 0.25 s; long tasks cold 1 (worst 55 ms), warm 2 (worst 60 ms); 103 KB gz by ready | long task on a cold open 55 ms (1); long task on a warm open 60 ms (2)
+1 FAILED
+pledge phone cold ready 1.24 warm 0.24
+pledge laptop cold ready 1.23 warm 0.25
+
+
