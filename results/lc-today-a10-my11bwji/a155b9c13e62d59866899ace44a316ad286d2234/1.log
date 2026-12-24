@@ -1,0 +1,23 @@
+$ node tools/test/launch/a10-speed.js today
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 859 | 345 | 128 | 94 | 1.24 | 0.22 | 0.81 | - | - | 1.31 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 666 | 268 | 128 | 92 | 1.22 | 0.20 | 0.69 | 1.94 | 266 | 1.32 | 2 / 54 | 2 / 58 | 0 | 0 | BYTES LONGTASK |
+PASS today phone: ready cold 1.24 s, warm 0.22 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 128 KB gz by ready
+FAIL today laptop: ready cold 1.22 s, warm 0.20 s; long tasks cold 2 (worst 54 ms), warm 2 (worst 58 ms); 128 KB gz by ready | long task on a cold open 54 ms (2); long task on a warm open 58 ms (2)
+1 FAILED
+today phone cold ready 1.24 warm 0.22
+today laptop cold ready 1.22 warm 0.20
+
+
