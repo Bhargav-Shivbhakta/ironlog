@@ -1,0 +1,5 @@
+request: lc-chores-a3-my11fym7 by builder
+PASS 5s #1 node tools/test/shot.js 'app/chores/index.html' 390 "$CI_SHOTS/chores-door-390.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 5s #2 node tools/test/shot.js 'app/chores/index.html' 1024 "$CI_SHOTS/chores-door-1024.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 5s #3 node tools/test/shot.js 'app/chores/index.html' 1440 "$CI_SHOTS/chores-door-1440.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 186s #4 node tools/test/launch/only.js chores -- node tools/test/doors-open.js
