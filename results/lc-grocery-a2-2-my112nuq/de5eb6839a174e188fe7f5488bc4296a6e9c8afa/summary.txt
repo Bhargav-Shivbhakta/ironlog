@@ -1,0 +1,5 @@
+request: lc-grocery-a2-2-my112nuq by builder
+PASS 18s #1 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-tall.json --page "features/grocery/dev.html?widgets=cook:T&hour=12" --widths 1440
+PASS 8s #2 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-units.json --page "features/grocery/dev.html?widgets=cook:L&hour=12" --widths 390
+PASS 21s #3 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-wide.json --page "features/grocery/dev.html?widgets=cook:W&hour=12" --widths 1440
+PASS 22s #4 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-door-tabs.json --page "app/grocery/index.html" --widths 390
