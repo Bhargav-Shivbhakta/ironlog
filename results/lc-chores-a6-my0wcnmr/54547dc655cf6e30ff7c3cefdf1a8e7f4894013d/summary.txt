@@ -1,0 +1,3 @@
+request: lc-chores-a6-my0wcnmr by builder
+PASS 33s #1 node tools/test/launch/a6-keys.js chores
+PASS 42s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/chores/dev.html?widgets=chores:L'
