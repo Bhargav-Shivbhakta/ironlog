@@ -1,0 +1,6 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/skin-streak.json --page "features/skin/dev.html?widgets=skin-streak:S" --widths 390
+PASS precision 390 | daily  0 taps | S streak: 16 See streak and days complete
+PASS precision 390 | daily  1 tap  | S streak: open the Routine sheet
+skin-streak.json: 2 job runs, 2 passed, 0 failed; 2 jobs (2 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
