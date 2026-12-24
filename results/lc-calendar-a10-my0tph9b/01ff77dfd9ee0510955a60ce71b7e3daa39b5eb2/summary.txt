@@ -1,0 +1,4 @@
+request: lc-calendar-a10-my0tph9b by builder
+FAIL 29s #1 node tools/test/launch/a10-speed.js calendar
+    FAIL calendar phone: ready cold 1.33 s, warm 0.28 s; long tasks cold 1 (worst 65 ms), warm 1 (worst 59 ms); 105 KB gz by ready | long task on a cold open 65 ms (1); long task on a warm open 59 ms (1)
+    FAIL calendar laptop: ready cold 1.27 s, warm 0.21 s; long tasks cold 1 (worst 54 ms), warm 1 (worst 58 ms); 105 KB gz by ready | long task on a cold open 54 ms (1); long task on a warm open 58 ms (1)
