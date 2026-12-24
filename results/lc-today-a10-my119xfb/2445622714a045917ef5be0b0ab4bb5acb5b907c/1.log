@@ -1,0 +1,35 @@
+$ node tools/test/launch/a10-speed.js today
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 861 | 346 | 129 | 94 | 1.24 | 0.26 | 0.89 | - | - | 1.29 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 883 | 356 | 129 | 112 | 1.24 | 0.26 | 0.81 | 1.95 | 267 | 1.31 | 1 / 52 | 1 / 54 | 0 | 0 | BYTES LONGTASK |
+
+Worst frames, today phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  189 343ms  
+  1628 124ms  10 TimerHandler:setTimeout   -1
+  1437 107ms  34 Scheduler.yield.then  chunk-3AUKK2NC.js -1
+  1330 106ms  25 TimerHandler:setTimeout   -1
+
+Worst frames, today laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  181 341ms  
+  1450 72ms  25 TimerHandler:setTimeout   -1
+  1532 67ms  15 import.then  chunk-3AUKK2NC.js -1
+  1830 60ms  
+PASS today phone: ready cold 1.24 s, warm 0.26 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 129 KB gz by ready
+FAIL today laptop: ready cold 1.24 s, warm 0.26 s; long tasks cold 1 (worst 52 ms), warm 1 (worst 54 ms); 129 KB gz by ready | long task on a cold open 52 ms (1); long task on a warm open 54 ms (1)
+1 FAILED
+today phone cold ready 1.24 warm 0.26
+today laptop cold ready 1.24 warm 0.26
+
+
