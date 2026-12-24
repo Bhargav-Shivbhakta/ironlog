@@ -1,0 +1,2 @@
+request: lc-skin-a5-dark-1440-my0zkeb6 by builder
+PASS 15s #1 NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:L' --looks precision,almanac,daylight --widths 1440 --larger
