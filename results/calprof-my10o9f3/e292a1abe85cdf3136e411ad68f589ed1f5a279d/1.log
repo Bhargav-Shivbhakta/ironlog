@@ -1,0 +1,28 @@
+$ node tools/test/gaps-tmp/calprof.js
+1009.3 ms (idle) :-1
+786.9 ms (program) :-1
+162.5 ms localeUses24 time/clock-text.js:13
+23.9 ms clockText time/clock-text.js:16
+20.3 ms paint calendar/laptop.js:144
+18.7 ms (garbage collector) :-1
+10.7 ms replaceChildren :-1
+9.3 ms (anon) calendar/laptop.js:70
+7.3 ms focus :-1
+6.6 ms addDays time/civil.js:21
+6.2 ms uses24 time/clock-text.js:14
+5.5 ms replaceWith :-1
+4.8 ms query :3442
+4.3 ms querySelector :-1
+3.9 ms evaluate :227
+3.9 ms (anon) calendar/laptop.js:143
+3.6 ms visible calendar/views.js:10
+3.1 ms InjectedScript :5533
+3.0 ms setTimeout :-1
+2.8 ms (anon) :1
+2.3 ms extras calendar/laptop.js:156
+2.1 ms categorize schedule/categories.js:42
+2.1 ms shortDate region/now.js:10
+2.0 ms t calendar/strings.js:28
+2.0 ms list calendar/laptop.js:68
+
+
