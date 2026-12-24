@@ -1,0 +1,11 @@
+request: ntd-ph7-my113s8f by builder
+PASS 21s #1 node features/todo/phone-parity.js
+FAIL 80s #2 V=1 node tools/test/training-taps.js tools/test/jobs/notes-door.json --page 'app/index.html#notes' --widths 390,1440
+    FAIL precision 390 | daily  0 taps | Page: search (type) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | Page: Recently deleted (tab) | locator.waitFor: Unexpected token "=" while parsing selector ".nt-lap .nl-body[data-mode="deleted"],css=.nt-lap .nl-empty"
+    FAIL precision 1440 | daily  0 taps | Page: search (type) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | Page: Recently deleted (tab) | locator.waitFor: Unexpected token "=" while parsing selector ".nt-lap .nl-body[data-mode="deleted"],css=.nt-lap .nl-empty"
+PASS 15s #3 node features/notes/test/phone-page.js
+PASS 6s #4 node --test engines/notes/test/*.test.js features/notes/*.test.js engines/todo/test/*.test.js features/todo/*.test.js
+PASS 24s #5 node features/notes/test/markdown.js
+PASS 23s #6 node features/notes/test/tables-links.js
