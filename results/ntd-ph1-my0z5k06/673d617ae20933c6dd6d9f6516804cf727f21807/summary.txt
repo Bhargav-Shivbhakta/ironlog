@@ -1,0 +1,7 @@
+request: ntd-ph1-my0z5k06 by builder
+PASS 20s #1 node features/todo/phone-page-check.js
+FAIL 56s #2 node features/notes/test/phone-page.js
+    FAIL 390: ran page.waitForSelector: Timeout 25000ms exceeded.
+    FAIL 1440: ran page.waitForSelector: Timeout 25000ms exceeded.
+PASS 5s #3 node tools/test/shot.js 'app/index.html#todo' 390 $CI_SHOTS/todo-door-390.png
+PASS 5s #4 node tools/test/shot.js 'app/index.html#notes' 390 $CI_SHOTS/notes-door-390.png
