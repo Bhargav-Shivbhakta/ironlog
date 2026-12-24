@@ -1,0 +1,9 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/notes-wide.json --page "features/notes/dev.html?widgets=notes:W" --widths 1440
+PASS precision 1440 | daily  1 tap  | Wide: tick an item
+PASS precision 1440 | daily  2 taps | Wide: undo a tick from the toast
+PASS precision 1440 | daily  0 taps | Wide: see the other lists (no tap)
+PASS precision 1440 | daily  1 tap  | Wide: See all
+PASS precision 1440 | daily  0 taps | Wide: add an item (type, Return)
+notes-wide.json: 5 job runs, 5 passed, 0 failed; 5 jobs (5 daily, max 2 taps; 0 weekly, max 0 taps)
+
+
