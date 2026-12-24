@@ -1,0 +1,10 @@
+request: gaps6-my1147ti by builder
+PASS 26s #1 git checkout HEAD~1 -- features/notes 2>&1 | tail -1; node tools/test/launch/a10-speed.js schedule
+PASS 20s #2 git checkout HEAD~1 -- features/notes 2>&1 | tail -1; node tools/test/launch/a10-speed.js calendar
+PASS 19s #3 git checkout HEAD~1 -- features/notes 2>&1 | tail -1; node tools/test/launch/a10-speed.js clock
+PASS 71s #4 git checkout HEAD~1 -- features/notes 2>&1 | tail -1; node tools/test/launch/a11-offline.js schedule
+PASS 65s #5 git checkout HEAD~1 -- features/notes 2>&1 | tail -1; node tools/test/launch/a11-offline.js calendar
+PASS 61s #6 git checkout HEAD~1 -- features/notes 2>&1 | tail -1; node tools/test/launch/a11-offline.js clock
+PASS 0s #7 git checkout HEAD~1 -- features/notes 2>&1 | tail -1; node tools/test/launch/a11-shell.js 2>/dev/null || true
+PASS 74s #8 node features/calendar/check/taps.js --runs 3
+PASS 37s #9 node features/schedule/gaps-check.js

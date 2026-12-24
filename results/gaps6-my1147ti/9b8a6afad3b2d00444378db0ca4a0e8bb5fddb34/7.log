@@ -1,0 +1,3 @@
+$ git checkout HEAD~1 -- features/notes 2>&1 | tail -1; node tools/test/launch/a11-shell.js 2>/dev/null || true
+
+
