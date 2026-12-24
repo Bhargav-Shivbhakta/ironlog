@@ -1,0 +1,13 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/pledge-m.json --page "features/pledge/dev.html?widgets=pledge:M" --widths 390
+PASS precision 390 | daily  0 taps | M: 1 See every active pledge and what is kept today
+PASS precision 390 | daily  1 tap  | M: 2 Check in today (one tap)
+PASS precision 390 | daily  1 tap  | M: 2 Undo a check-in from the toast
+PASS precision 390 | weekly 3 taps | M: 3 Tick a past day (summary, pledge, day)
+PASS precision 390 | weekly 1 tap  | M: 4 See progress (summary opens All pledges)
+PASS precision 390 | weekly 1 tap  | M: 5 Linked pledges tick themselves
+PASS precision 390 | weekly 2 taps | M: 6 See the prize
+PASS precision 390 | weekly 2 taps | M: 7 Claim the prize (All pledges)
+PASS precision 390 | weekly 2 taps | M: 8 Start over (All pledges)
+pledge-m.json: 9 job runs, 9 passed, 0 failed; 9 jobs (3 daily, max 1 taps; 6 weekly, max 3 taps)
+
+
