@@ -1,0 +1,4 @@
+request: lc-training-a10-my0tp91s by builder
+FAIL 25s #1 node tools/test/launch/a10-speed.js training
+    FAIL training phone: ready cold 1.21 s, warm 0.20 s; long tasks cold 0 (worst 0 ms), warm 1 (worst 52 ms); 92 KB gz by ready | long task on a warm open 52 ms (1)
+    FAIL training laptop: ready cold 1.19 s, warm 0.17 s; long tasks cold 0 (worst 0 ms), warm 1 (worst 51 ms); 92 KB gz by ready | long task on a warm open 51 ms (1)
