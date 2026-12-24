@@ -1,0 +1,3 @@
+request: lc-clock-a6-my11hwg2 by builder
+PASS 32s #1 node tools/test/launch/a6-keys.js clock
+PASS 37s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/clock/dev.html?widgets=clock:L'
