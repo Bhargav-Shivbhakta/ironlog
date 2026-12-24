@@ -1,0 +1,20 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/grocery-wide.json --page "features/grocery/dev.html?widgets=grocery:W" --widths 1440
+PASS precision 1440 | daily  0 taps | W: see the list and progress (no tap)
+PASS precision 1440 | daily  1 tap  | W: tick an item bought
+PASS precision 1440 | daily  2 taps | W: tick, then Undo from the toast
+PASS precision 1440 | weekly 2 taps | W: enter quantity and price (item, Save)
+PASS precision 1440 | weekly 2 taps | W: remove an item (item, Remove)
+PASS precision 1440 | daily  2 taps | W: add from your products (Add, tap a product)
+PASS precision 1440 | daily  2 taps | W: add something new (Add, type, Add)
+PASS precision 1440 | weekly 2 taps | W: finish the trip (Finish, Complete)
+PASS precision 1440 | weekly 1 tap  | W: open the whole list (meter)
+PASS precision 1440 | weekly 2 taps | W: filter by category (list sheet chip)
+PASS precision 1440 | weekly 3 taps | W: pantry: set an amount (Pantry, row, Low)
+PASS precision 1440 | weekly 3 taps | W: scan: a wrong number says so plainly (Add, Scan, Look it up)
+PASS precision 1440 | weekly 2 taps | W: insights (More, Insights)
+PASS precision 1440 | weekly 2 taps | W: switch services on or off (More, Scan, receipts and helpers)
+PASS precision 1440 | weekly 2 taps | W: prices (More, Prices)
+PASS precision 1440 | weekly 2 taps | W: trips and budget (More, Trips)
+grocery-wide.json: 16 job runs, 16 passed, 0 failed; 16 jobs (5 daily, max 2 taps; 11 weekly, max 3 taps)
+
+
