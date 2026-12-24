@@ -262,3 +262,14 @@ Skin builder's record for LAUNCH A1 (table: features/skin/README.md, "Control by
   - Glass strength max 14%.
   - Laptop banner: CEO wants to see it first (screenshot pending).
 - 2026-12-23 (CEO): Banners: leave them out of this round. Keep the simple 2D Today banners the new app already has. The 'Your Window' 2D and 3D prototypes are parked in /home/claude/work/review/ (not in the repo).
+
+## 2026-12-23 (CEO answers, evening)
+- Notes and To-Do open as a full page on the phone. To-Do gets a Month tab.
+- Schedule: the timeline is the main view of the day.
+- Keep: Today's first page filled (Set up Today, Needs you), and Training, Diet, Grocery, Chores as full pages on the phone.
+- Grocery: List · Meals · Pantry · Cook tabs on top. Budget: full page with 6 tabs (Today, Spending, Bills, Money, Shared, Plan).
+- Today: drag a task onto a time, with "Plan a time" chips for people who don't drag.
+- Calendar follows Chores: a moved chore shows on its new day, a late chore shows on today.
+- Water: suggest a daily goal from body weight, as a general guide, not medical advice. Skin: no product score, facts only.
+- Open Food Facts and Open Beauty Facts on by default (only the barcode is sent).
+- Restart the laptop opening-speed fix.
