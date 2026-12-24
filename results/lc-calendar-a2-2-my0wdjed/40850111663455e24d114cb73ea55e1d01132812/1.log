@@ -1,0 +1,16 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/calendar-wide.json --page "features/calendar/dev.html?widgets=calendar:W" --widths 1440
+PASS precision 1440 | daily  0 taps | Wide: see today's next things (no tap)
+PASS precision 1440 | daily  1 tap  | Wide: open an event from the week (tap)
+PASS precision 1440 | daily  1 tap  | Wide: pick a day (day header)
+PASS precision 1440 | daily  2 taps | Wide: back to today (arrow, Today)
+PASS precision 1440 | daily  1 tap  | Wide: next week (arrow)
+PASS precision 1440 | weekly 3 taps | Wide: delete an event, then undo (open, Delete, Undo)
+PASS precision 1440 | daily  2 taps | Wide: move an event one hour later (open, +1 hour)
+PASS precision 1440 | weekly 3 taps | Wide: edit an event (open, Edit, Save)
+PASS precision 1440 | weekly 2 taps | Wide: see a clash warning when editing (open, Edit, time)
+PASS precision 1440 | daily  2 taps | Wide: add an event in plain words (Add, type, Add)
+PASS precision 1440 | daily  1 tap  | Wide: search (search icon, type)
+PASS precision 1440 | weekly 2 taps | Wide: show the week as an hour grid (More, switch)
+calendar-wide.json: 12 job runs, 12 passed, 0 failed; 12 jobs (8 daily, max 2 taps; 4 weekly, max 3 taps)
+
+
