@@ -1,0 +1,9 @@
+request: gaps-round2-my0tm32q by builder
+PASS 19s #1 V=1 node tools/test/training-taps.js tools/test/jobs/training-door.json --page "app/training/index.html" --widths 390
+PASS 8s #2 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-units.json --page "features/grocery/dev.html?widgets=cook:L&hour=12" --widths 390
+PASS 30s #3 node tools/test/time-format.js --page 'app/chores/index.html'
+PASS 38s #4 node tools/test/time-format.js --page 'app/index.html'
+PASS 13s #5 V=1 node tools/test/training-taps.js tools/test/jobs/chores-door.json --page "app/chores/index.html" --widths 390
+PASS 2s #6 node --test features/chores/*.test.js features/grocery/*.test.js features/training/*.test.js features/integration/chores-links.test.js
+    not ok 66 - CHR-131: a chore that is moved to later still shows on its due day in Calendar # TODO Calendar reads the chore records with the old rule and does not know about Move to later (CEO: should Calendar follow Chores here?)
+    error: |-
