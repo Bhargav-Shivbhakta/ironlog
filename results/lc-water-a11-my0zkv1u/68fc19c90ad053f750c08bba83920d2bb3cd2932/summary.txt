@@ -1,0 +1,11 @@
+request: lc-water-a11-my0zkv1u by builder
+FAIL 63s #1 node tools/test/launch/a11-offline.js water
+    FAIL water: the release build has app/index.html
+    FAIL the service worker controls the page after one visit (water, 390) | timeout
+    FAIL the door draws offline (water, 390)
+    FAIL water's own controls found to tap offline: none (water, 390)
+    FAIL every file came from the device offline (water, 390) | /app/water/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
+    FAIL the service worker controls the page after one visit (water, 1440) | timeout
+    FAIL the door draws offline (water, 1440)
+    FAIL water's own controls found to tap offline: none (water, 1440)
+    FAIL every file came from the device offline (water, 1440) | /app/water/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
