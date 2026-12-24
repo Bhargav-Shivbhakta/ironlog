@@ -1,0 +1,6 @@
+request: gaps3-my0zg1h7 by builder
+FAIL 75s #1 node features/calendar/check/taps.js --runs 3
+PASS 37s #2 node features/schedule/gaps-check.js
+PASS 148s #3 V=1 node tools/test/training-taps.js tools/test/jobs/clock-l.json --page 'features/clock/dev.html?widgets=clock:L' --widths 390,1440
+PASS 19s #4 node features/schedule/drag-check.js
+PASS 27s #5 SHOTS='cal-split-1440|app/index.html#calendar|1440|[data-act="cal.p.tab|day"]|[data-act="cal.p.split"];clk-focus-tags-390|features/clock/dev.html?widgets=clock:L|390|[data-act="ck.tab|L:focus"]|[data-act="ck.fo.own"];sch-door-390b|app/schedule/index.html|390;sch-plan-390|features/schedule/dev.html?widgets=schedule:L|390' node tools/test/gaps-tmp/shots.js

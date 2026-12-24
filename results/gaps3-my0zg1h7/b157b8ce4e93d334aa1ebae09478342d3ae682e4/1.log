@@ -1,0 +1,24 @@
+$ node features/calendar/check/taps.js --runs 3
+Calendar taps, median of 3, CPU 4x, dev tree
+
+| Where | Tap | Event ms (<= 100) | Longest task ms (<= 50) |
+|---|---|--:|--:|
+| phone | view: Day | 16 | 0 |
+| phone | view: Week | 16 | 50 |
+| phone | view: Month | 16 | 0 |
+| phone | view: List | 16 | 0 |
+| phone | next day on the strip | 16 | 0 |
+| phone | open a row | 16 | 0 |
+| phone | close the sheet | 24 | 0 |
+| phone | Both / Me | 32 | 0 |
+| laptop | tab: Week | 16 | 50 |
+| laptop | tab: Day | 16 | 0 |
+| laptop | tab: List | 16 | 88 FAIL |
+| laptop | tab: Month | 16 | 0 |
+| laptop | next month | 16 | 0 |
+| laptop | Today | 16 | 0 |
+| laptop | pick a day | 16 | 0 |
+| laptop | open an item | 16 | 0 |
+1 taps miss a target
+
+

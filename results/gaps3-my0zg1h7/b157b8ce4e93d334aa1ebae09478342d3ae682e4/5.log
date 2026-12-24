@@ -1,0 +1,13 @@
+$ SHOTS='cal-split-1440|app/index.html#calendar|1440|[data-act="cal.p.tab|day"]|[data-act="cal.p.split"];clk-focus-tags-390|features/clock/dev.html?widgets=clock:L|390|[data-act="ck.tab|L:focus"]|[data-act="ck.fo.own"];sch-door-390b|app/schedule/index.html|390;sch-plan-390|features/schedule/dev.html?widgets=schedule:L|390' node tools/test/gaps-tmp/shots.js
+cal-split-1440 miss [data-act="cal.p.tab
+cal-split-1440 miss day"]
+cal-split-1440 miss [data-act="cal.p.split"]
+cal-split-1440 errs []
+clk-focus-tags-390 miss [data-act="ck.tab
+clk-focus-tags-390 miss L:focus"]
+clk-focus-tags-390 miss [data-act="ck.fo.own"]
+clk-focus-tags-390 errs []
+sch-door-390b errs []
+sch-plan-390 errs []
+
+
