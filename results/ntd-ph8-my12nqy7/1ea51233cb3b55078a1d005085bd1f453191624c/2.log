@@ -1,0 +1,34 @@
+$ NODE_OPTIONS=--require=./tools/test/launch/dark.js node features/todo/phone-page-check.js
+PASS 390: the To-Do page opens full screen on the phone
+PASS 390: the page ends above the tab bar, which stays in reach
+PASS 390: no widget card and no second title behind the page
+PASS 390: today readable (dark) (27 texts)
+PASS 390: a task typed on the page is added
+PASS 390: tapping a task opens it over the list
+PASS 390: open readable (dark) (39 texts)
+PASS 390: closing the task goes back to the list
+PASS 390: the Month tab shows the month grid
+PASS 390: days show dots, not names
+PASS 390: picking a day lists its tasks
+PASS 390: tasks with no date are listed
+PASS 390: month readable (dark) (68 texts)
+PASS 390: next month and back to today
+PASS 390: no JS errors
+PASS 1440: the To-Do page opens
+PASS 1440: today readable (dark) (52 texts)
+PASS 1440: a task typed on the page is added
+PASS 1440: tapping a task opens it beside the list
+PASS 1440: open readable (dark) (68 texts)
+PASS 1440: closing the task goes back to the list
+PASS 1440: the Month tab shows the month grid
+PASS 1440: days show the task names
+PASS 1440: picking a day lists its tasks
+PASS 1440: tasks with no date are listed
+PASS 1440: month readable (dark) (97 texts)
+PASS 1440: dragging a task with no date onto a day moves it there
+PASS 1440: Undo puts it back with no date
+PASS 1440: next month and back to today
+PASS 1440: no JS errors
+ALL PASS
+
+

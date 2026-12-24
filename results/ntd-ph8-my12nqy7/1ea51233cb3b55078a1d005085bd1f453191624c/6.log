@@ -1,0 +1,16 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/notes-door.json --page 'app/index.html#notes' --widths 390,1440
+PASS precision 390 | daily  1 tap  | Page: start a checklist (New checklist, name, Return)
+PASS precision 390 | daily  1 tap  | Page: start a checklist and add an item (New checklist, name, item)
+PASS precision 390 | daily  1 tap  | Page: write a note (New note, name, Return)
+PASS precision 390 | weekly 1 tap  | Page: Templates (tab)
+FAIL precision 390 | daily  0 taps | Page: search (type) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 1 tap  | Page: Recently deleted (tab) | locator.waitFor: Unexpected token "=" while parsing selector ".nt-lap .nl-body[data-mode="deleted"],css=.nt-lap .nl-empty"
+PASS precision 1440 | daily  1 tap  | Page: start a checklist (New checklist, name, Return)
+PASS precision 1440 | daily  1 tap  | Page: start a checklist and add an item (New checklist, name, item)
+PASS precision 1440 | daily  1 tap  | Page: write a note (New note, name, Return)
+PASS precision 1440 | weekly 1 tap  | Page: Templates (tab)
+FAIL precision 1440 | daily  0 taps | Page: search (type) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 1440 | weekly 1 tap  | Page: Recently deleted (tab) | locator.waitFor: Unexpected token "=" while parsing selector ".nt-lap .nl-body[data-mode="deleted"],css=.nt-lap .nl-empty"
+notes-door.json: 12 job runs, 8 passed, 4 failed; 6 jobs (4 daily, max 1 taps; 2 weekly, max 1 taps)
+
+

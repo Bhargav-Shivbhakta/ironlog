@@ -1,0 +1,14 @@
+request: ntd-ph8-my12nqy7 by builder
+FAIL 21s #1 node features/todo/phone-page-check.js
+    FAIL 390: month readable (68 texts) 4.23:1 13px "24"
+    FAIL 1440: month readable (97 texts) 4.23:1 13px "24"
+PASS 21s #2 NODE_OPTIONS=--require=./tools/test/launch/dark.js node features/todo/phone-page-check.js
+PASS 17s #3 node features/notes/test/phone-page.js
+PASS 17s #4 NODE_OPTIONS=--require=./tools/test/launch/dark.js node features/notes/test/phone-page.js
+PASS 21s #5 node features/todo/phone-parity.js
+FAIL 79s #6 V=1 node tools/test/training-taps.js tools/test/jobs/notes-door.json --page 'app/index.html#notes' --widths 390,1440
+    FAIL precision 390 | daily  0 taps | Page: search (type) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 1 tap  | Page: Recently deleted (tab) | locator.waitFor: Unexpected token "=" while parsing selector ".nt-lap .nl-body[data-mode="deleted"],css=.nt-lap .nl-empty"
+    FAIL precision 1440 | daily  0 taps | Page: search (type) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | Page: Recently deleted (tab) | locator.waitFor: Unexpected token "=" while parsing selector ".nt-lap .nl-body[data-mode="deleted"],css=.nt-lap .nl-empty"
+PASS 55s #7 node --test engines/notes/test/*.test.js features/notes/*.test.js engines/todo/test/*.test.js features/todo/*.test.js && node features/notes/test/markdown.js && node features/notes/test/tables-links.js
