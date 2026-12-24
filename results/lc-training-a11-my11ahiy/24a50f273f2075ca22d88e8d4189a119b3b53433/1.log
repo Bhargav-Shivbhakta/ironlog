@@ -1,0 +1,16 @@
+$ node tools/test/launch/a11-offline.js training
+build: To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json. | (Use `node --trace-warnings ...` to show where the warning was created)
+PASS training: the release build has app/index.html
+PASS the service worker controls the page after one visit (training, 390)
+PASS the door draws offline (training, 390)
+PASS training's own controls found to tap offline: t.sheet|checkin, t.sheet|more, t.sheet|warm, t.go|-1 (training, 390)
+PASS every file came from the device offline, after taps on t.sheet|checkin, t.sheet|more, t.sheet|warm, t.go|-1 (training, 390)
+PASS no JS errors offline (training, 390)
+PASS the service worker controls the page after one visit (training, 1440)
+PASS the door draws offline (training, 1440)
+PASS training's own controls found to tap offline: t.day.open|2026-12-23, t.day.open|2026-12-22, t.day.open|2026-12-21, t.day.open|2026-12-20 (training, 1440)
+PASS every file came from the device offline, after taps on t.day.open|2026-12-23, t.day.open|2026-12-22, t.day.open|2026-12-21, t.day.open|2026-12-20 (training, 1440)
+PASS no JS errors offline (training, 1440)
+ALL PASS
+
+
