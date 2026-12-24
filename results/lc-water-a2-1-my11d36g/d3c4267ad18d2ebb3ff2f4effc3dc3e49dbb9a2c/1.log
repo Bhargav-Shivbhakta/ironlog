@@ -1,0 +1,26 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/water-l.json --page "features/water/dev.html?widgets=water:L" --widths 390
+PASS precision 390 | daily  1 tap  | L: log a drink with a named button
+PASS precision 390 | daily  2 taps | L: log a custom amount (+, then Log)
+PASS precision 390 | daily  1 tap  | L: mark the planned drink drunk (Drank it)
+PASS precision 390 | weekly 2 taps | L: plan a drink at a time (plan line, Add to plan)
+PASS precision 390 | daily  1 tap  | L: move the next drink later
+PASS precision 390 | daily  1 tap  | L: skip the next drink
+PASS precision 390 | daily  1 tap  | L: undo the last drink (Undo button)
+PASS precision 390 | daily  2 taps | L: undo from the toast after a drink
+PASS precision 390 | weekly 1 tap  | L: auto-plan the rest of the day
+PASS precision 390 | weekly 1 tap  | L: reminders on or off (bell)
+PASS precision 390 | daily  0 taps | L: see pace and streak (no tap)
+PASS precision 390 | weekly 1 tap  | L: see the last 30 days (7-day bars)
+PASS precision 390 | weekly 2 taps | L: open the water insights (30 days, Insights)
+PASS precision 390 | weekly 4 taps | L: change units to oz (plan, Water settings, Units, fl oz)
+PASS precision 390 | weekly 3 taps | L: switch on the hot-day goal (plan, Water settings, switch): says plainly what it needs
+PASS precision 390 | daily  2 taps | L: log a drink for earlier (+, when, Log)
+PASS precision 390 | daily  2 taps | L: skip a planned drink in the plan sheet
+PASS precision 390 | weekly 2 taps | L: bell off for one planned drink
+PASS precision 390 | weekly 3 taps | L: open a past day (30 days, bar, Open)
+PASS precision 390 | weekly 2 taps | L: see when you drink (30 days, When you drink)
+PASS precision 390 | weekly 2 taps | L: open Water settings (30 days, settings)
+PASS precision 390 | weekly 4 taps | L: pick a daily goal (30 days, Water settings, Daily goal, 91 fl oz)
+water-l.json: 22 job runs, 22 passed, 0 failed; 22 jobs (10 daily, max 2 taps; 12 weekly, max 3 taps)
+
+
