@@ -1,0 +1,8 @@
+$ SHOTS='sch-door-390|app/schedule/index.html|390;sch-door-1440|app/schedule/index.html|1440;sch-dev-L-390|features/schedule/dev.html?widgets=schedule:L|390;sch-dev-L-1440|features/schedule/dev.html?widgets=schedule:L|1440;sch-today-L|app/index.html|390' node tools/test/gaps-tmp/shots.js
+sch-door-390 errs []
+sch-door-1440 errs []
+sch-dev-L-390 errs []
+sch-dev-L-1440 errs []
+sch-today-L errs []
+
+

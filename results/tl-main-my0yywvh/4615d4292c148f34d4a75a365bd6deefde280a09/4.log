@@ -1,0 +1,51 @@
+$ node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L' --looks precision,almanac,daylight --widths 390,1440 --larger
+precision 390 | overlap:WARN(2) text13:FAIL(1) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedReviewTo 328>328
+  FAIL text13: 12.5px "20 min"
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedReviewTo 328>328
+precision 1440 | overlap:WARN(2) text13:FAIL(2) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 459>459
+  warn overlap: clipped Study session missedReviewTo 431>431
+  FAIL text13: 12.5px "20 min"
+  FAIL text13: 12.5px "10 min"
+precision 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(22) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 459>459
+  warn overlap: clipped Study session missedReviewTo 431>431
+almanac 390 | overlap:WARN(2) text13:FAIL(1) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedReviewTo 324>324
+  FAIL text13: 12.5px "20 min"
+almanac 390 +Larger | overlap:WARN(4) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 356>356
+  warn overlap: clipped Study session missedReviewTo 324>324
+  warn overlap: ellipsis Time passed, not ticked 155>150
+  warn overlap: ellipsis Smile Dental, Main Street 164>159
+almanac 1440 | overlap:WARN(2) text13:FAIL(2) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 459>459
+  warn overlap: clipped Study session missedReviewTo 427>427
+  FAIL text13: 12.5px "20 min"
+  FAIL text13: 12.5px "10 min"
+almanac 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 459>459
+  warn overlap: clipped Study session missedReviewTo 427>427
+daylight 390 | overlap:WARN(2) text13:FAIL(1) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 358>358
+  warn overlap: clipped Study session missedReviewTo 326>326
+  FAIL text13: 12.5px "20 min"
+daylight 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(17) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 358>358
+  warn overlap: clipped Study session missedReviewTo 326>326
+daylight 1440 | overlap:WARN(2) text13:FAIL(2) targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 461>461
+  warn overlap: clipped Study session missedReviewTo 429>429
+  FAIL text13: 12.5px "20 min"
+  FAIL text13: 12.5px "10 min"
+daylight 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 461>461
+  warn overlap: clipped Study session missedReviewTo 429>429
+RESULT: FAIL (6 failing checks, 12 warnings)
+
+

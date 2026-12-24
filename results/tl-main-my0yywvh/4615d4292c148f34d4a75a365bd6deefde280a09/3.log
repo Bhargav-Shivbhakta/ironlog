@@ -1,0 +1,30 @@
+$ node features/schedule/gaps-check.js
+PASS @390 the timeline has a "To place" tray (2 tasks)
+PASS @390 picking a task marks it and the timeline
+PASS @390 Next free time places it, with a toast (Book flights for March at 11:00 AMUndo)
+PASS @390 the task leaves the tray
+PASS @390 after a move onto Deep work: "Push the rest later" ( / toast: Study session moved to 8:30 AM. This overlaps with Deep work.Undo)
+PASS @390 Deep work slid to 9:15 to 11:15 (555-675)
+PASS @390 the toast says what moved
+PASS @390 Undo puts Deep work back
+PASS @390 Stays put and two steps were saved
+PASS @390 a block that stays put cannot be dragged
+PASS @390 the row on now names its step (Deep workNow · Write · 35 min left9:00 AM. Open)
+PASS @390 the block sheet draws the step ring
+PASS @390 no JS errors 
+PASS @1440 the timeline has a "To place" tray (2 tasks)
+PASS @1440 picking a task marks it and the timeline
+PASS @1440 Next free time places it, with a toast (Book flights for March at 11:00 AMUndo)
+PASS @1440 the task leaves the tray
+PASS @1440 after a move onto Deep work: "Push the rest later" ( / toast: Study session moved to 8:30 AM. This overlaps with Deep work.Undo)
+PASS @1440 Deep work slid to 9:15 to 11:15 (555-675)
+PASS @1440 the toast says what moved
+PASS @1440 Undo puts Deep work back
+PASS @1440 Stays put and two steps were saved
+PASS @1440 a block that stays put cannot be dragged
+PASS @1440 the row on now names its step (Deep workNow · Write · 35 min left9:00 AM. Open)
+PASS @1440 the block sheet draws the step ring
+PASS @1440 no JS errors 
+ALL PASS
+
+
