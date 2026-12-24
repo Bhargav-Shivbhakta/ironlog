@@ -1,0 +1,5 @@
+request: lc-pledge-static-my0t8ahr by builder
+PASS 0s #1 node tools/test/launch/a1-parity.js pledge
+PASS 1s #2 node tools/test/launch/a12-safe.js pledge
+PASS 15s #3 node tools/test/launch/a14-unit.js pledge
+PASS 0s #4 node tools/test/launch/a17-tokens.js pledge --verbose
