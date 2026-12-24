@@ -1,0 +1,9 @@
+request: lc-budget-a2-1-my0zkwje by builder
+PASS 11s #1 V=1 node tools/test/training-taps.js tools/test/jobs/budget-app-keys.json --page "features/budget/preview.html?widgets=budget:L&keys=1&svc=advisor,assistant,aiRecap" --widths 390
+FAIL 101s #2 V=1 node tools/test/training-taps.js tools/test/jobs/budget-app.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+    FAIL precision 390 | weekly 0 taps | Automations: set a rule to Off | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Connections: only what works shows | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Change the currency | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Budget month starts on payday | locator.click: Timeout 3000ms exceeded.
+PASS 9s #3 V=1 node tools/test/training-taps.js tools/test/jobs/budget-changes.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+PASS 6s #4 V=1 node tools/test/training-taps.js tools/test/jobs/budget-comments.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
