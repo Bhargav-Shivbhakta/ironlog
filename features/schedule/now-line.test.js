@@ -21,3 +21,12 @@ test('before the first or after the last block, and on other days: no line', () 
   assert.doesNotMatch(dayList(model(900, [B('Deep', 540, 660, 'past'), B('Lunch', 750, 795, 'past')]), 0, 8), /nowedge/);
   assert.doesNotMatch(dayList(model(700, its), 1, 8), /nowedge/, 'tomorrow has no now');
 });
+test('timed steps (rating gap 8): the row says which step is on and how long is left; the sheet draws a ring for it', async () => {
+  const { stepRing } = await import('./sheets.js'), { stepAt } = await import('../../engines/schedule/remind.js');
+  const steps = [{ title: 'Shower', minutes: 10 }, { title: 'Get dressed', minutes: 10 }, { title: 'Coffee', minutes: 10 }];
+  const its = [B('Morning', 420, 450, 'now', { steps })], h = dayList(model(433, its), 0, 8);
+  assert.match(h, /Now · Get dressed · 7 min left/);
+  const ring = stepRing(stepAt(steps, 13)); assert.match(ring, /Step 2 of 3: Get dressed, 7 min left/); assert.match(ring, /stroke-dashoffset="(\d+\.\d)"/);
+  const off = +ring.match(/stroke-dashoffset="(\d+\.\d)"/)[1], full = 2 * Math.PI * 26; assert.ok(Math.abs(off - full * 0.3) < 0.2, 'the ring is 70% full with 7 of 10 min left');
+  assert.match(dayList(model(460, [B('Morning', 420, 480, 'now', { steps })]), 0, 8), /Now · 20 min left/, 'after the last step: the block\'s own time');
+});

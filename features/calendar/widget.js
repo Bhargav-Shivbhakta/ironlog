@@ -67,7 +67,7 @@ export function installCalendar(deps) {
   let app = null, mounting = null;
   async function mountApp(el, tab) {
     await ensureUI();
-    await (mounting = mounting || import('./laptop.js').then((m) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL((window.__assets && window.__assets['features/calendar/laptop.css']) || 'features/calendar/laptop.css', new URL('../../', import.meta.url)).href; document.head.append(l); app = m.createPage(ctx); }));
+    await (mounting = mounting || import('./laptop.js').then((m) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL((window.__assets && window.__assets['features/calendar/laptop.css']) || 'features/calendar/laptop.css', new URL('../../', import.meta.url)).href; document.head.append(l); app = m.createPage(ctx); ctx.lap = app; }));          // ctx.lap: the laptop page, for the gear tab (Settings v2)
     await app.mount(el, tab);
   }
   const say = (message, undo, o = {}) => { const show = () => { toast({ message, kind: o.kind || 'ok', action: undo ? { label: t('Undo'), run: async () => { await undo(); await refresh(); toast({ message: t('Undone') }); placeToast(); } } : o.action || null }); placeToast(); };

@@ -163,3 +163,12 @@
 .cl .lday{content-visibility:auto;contain-intrinsic-size:auto 220px}
 /* a sheet opening over the page restyles it: keep that work inside the page */
 .door-screen[data-app="calendar"]{contain:layout style}
+
+/* Print (rating gap 13): acts.js printPage() puts a copy of the page in .cal-print; only that copy is printed, without its tools, tabs and menus */
+.cal-print{display:none}
+@media print{
+  body>:not(.cal-print){display:none!important}
+  .cal-print{display:block}
+  .cal-print .cl-tools>:not(.cl-nav),.cal-print .cl-nav button,.cal-print .cl-tabs,.cal-print .cl-menu{display:none}
+  .cal-print .mc,.cal-print .mrow{break-inside:avoid}
+}

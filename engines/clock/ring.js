@@ -34,3 +34,16 @@ export function checkDue(alarms, { now, lastCheck, fired = {}, zone = deviceZone
 export const dueTimers = (timers, now) => (timers || []).filter((t) => t.run && !t.rang && t.endAt <= now);
 // keep the fired map small: drop keys older than two days
 export function trimFired(fired, now) { const out = {}; for (const [k, v] of Object.entries(fired || {})) if (v && (v === true || now - v < 2 * 86400000)) out[k] = v === true ? now : v; return out; }
+
+// The early nudge (rating gap 7): a quiet "in 10 min" before a reminder with `pre` minutes, once per alarm+day. Same look-back as checkDue.
+export const preKey = (a, date) => a.id + ':pre:' + date;
+export function preDue(alarms, { now, lastCheck, fired = {}, zone = deviceZone() }) {
+  const from = Math.max(lastCheck, now - CFG.ring.catchUpMin * CFG.ring.minuteMs), start = Math.floor(from / CFG.ring.minuteMs) * CFG.ring.minuteMs;
+  for (let t = start; t <= now; t += CFG.ring.minuteMs) for (const a of alarms || []) {
+    if (!a.on || a.deleted || !a.pre) continue;
+    const z = toZone(t + a.pre * 60000, a.tz || zone);
+    if (a.time !== z.time || (a.days && a.days.length && !a.days.includes(z.weekday)) || (a.skip || []).includes(z.date)) continue;
+    const key = preKey(a, z.date); if (!fired[key]) return { alarm: a, key, minutes: a.pre };
+  }
+  return null;
+}

@@ -1,6 +1,6 @@
 [
  {
-  "name": "Settings: notifications explain themselves when unavailable",
+  "name": "Settings: alarms with the app closed explain themselves when unavailable (Clock, Clock settings, switch)",
   "taps": 3,
   "daily": false,
   "steps": [
@@ -8,16 +8,13 @@
     "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.sheet|clock\"]"
    },
    {
-    "click": ".sheet [data-act=\"ck.sheet|settings\"]"
+    "click": ".sheet [data-act=\"ck.settings\"]"
    },
    {
-    "expect": "Notifications when the app is closed"
+    "click": "[data-row=\"ring\"] input.toggle"
    },
    {
-    "click": ".sheet [data-act=\"ck.set.push\"]"
-   },
-   {
-    "expect": "Home Screen"
+    "expect": ".toast:has-text(\"Home Screen\")"
    }
   ]
  },
@@ -41,7 +38,7 @@
   ]
  },
  {
-  "name": "Settings: an automation mode changes to Off",
+  "name": "Settings: a Clock rule changes to Off (Clock, Clock settings, Off)",
   "taps": 3,
   "daily": false,
   "steps": [
@@ -49,13 +46,13 @@
     "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.sheet|clock\"]"
    },
    {
-    "click": ".sheet [data-act=\"ck.sheet|settings\"]"
+    "click": ".sheet [data-act=\"ck.settings\"]"
    },
    {
-    "click": ".sheet [data-act=\"ck.auto.mode|CLK-wake|off\"]"
+    "click": "[data-row=\"rule-CLK-wake\"] [role=radio]:text-is(\"Off\")"
    },
    {
-    "expect": "Off"
+    "expect": "[data-row=\"rule-CLK-wake\"] [role=radio][aria-checked=\"true\"]:text-is(\"Off\")"
    }
   ]
  },

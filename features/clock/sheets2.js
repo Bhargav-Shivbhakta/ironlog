@@ -2,22 +2,19 @@
 import { ic, esc, btn, ibtn, seg } from './html.js';
 import { dur, DAYN } from './model.js';
 import { groups, totals } from '../../engines/clock/history.js';
-import { MODE_LABEL } from '../../engines/schedule/automations.js';
 import * as FL from '../../engines/clock/focuslog.js';
 import * as SL from '../../engines/clock/sleep.js';
 import { ambientList } from '../../engines/clock/sounds.js';
 import * as TG from '../../engines/clock/together.js';
 
 const A = (n, a) => 'ck.' + n + (a != null ? '|' + a : '');
-const sw = (act, on, label) => `<label class="wl srow"><span class="t"><span class="ell">${label}</span></span><input type="checkbox" class="toggle" role="switch"${on ? ' checked' : ''} data-act="${act}" aria-label="${esc(label)}"></label>`;
+// Settings v2: snooze, focus, ringing with the app closed and Clock's own rules are rows of Settings › Clock (one home each, A16); this sheet
+// keeps what waits for an answer and what the rules did lately, with Undo
 export function settings(v, D) {
-  const p = v.p, N = v.E.native(), au = D.auto || { rules: [], modes: {}, props: [], runs: [] };
-  // Settings v2: snooze, focus rounds and sound are rows of Settings › Clock, the time format is Language and region (one home each, A16)
-  return { t: 'Alarms and Clock rules', sub: v.H.note, b:
-    `<p class="foot-note"><a href="#settings?p=${encodeURIComponent('app:clock')}">Snooze, focus and the time format: Clock settings</a></p>` +
-    `<p class="wsec">How ${v.H.plural.toLowerCase()} ring</p>${sw(A('set.push'), p.push.on, 'Notifications when the app is closed')}${D.pushMsg ? `<p class="foot-note">${esc(D.pushMsg)}</p>` : ''}` +
-    (N.available ? sw(A('set.native'), N.on, 'Use the phone\u2019s own alarm') : '') +
-    `<p class="wsec">Automations</p><ul class="wlist">${au.rules.map((r) => `<li class="rowstack"><span class="t"><span class="rh"><b class="ttl">${esc(r.title)}</b>${ibtn(A('auto.info', r.id), 'info', 'About ' + r.title)}</span>${D.info === r.id ? `<small>${esc(r.about)}</small>` : ''}${seg(r.title, (r.modes || ['do', 'ask', 'off']).map((m) => [m, MODE_LABEL[m]]), au.modes[r.id], A('auto.mode', r.id), 'seg--block')}</span></li>`).join('')}</ul>` +
+  const au = D.auto || { rules: [], modes: {}, props: [], runs: [] };
+  return { t: 'Waiting and recent', sub: v.H.note, b:
+    `<p class="foot-note"><a href="#settings?p=${encodeURIComponent('app:clock')}">Alarms, snooze, focus and Clock's rules: Clock settings</a></p>` +
+    (au.props.length || au.runs.length ? '' : `<p class="foot-note">Nothing waiting, and nothing done lately.</p>`) +
     (au.props.length ? `<p class="wsec">Waiting for you</p>${au.props.map((x) => `<div class="wl"><span class="t"><span class="ell">${esc(x.text)}</span></span>${btn(A('auto.yes', x.id), 'Yes', 'btn--primary')}${ibtn(A('auto.no', x.id), 'x', 'Not now')}</div>`).join('')}` : '') +
     (au.runs.length ? `<p class="wsec">Recent</p>${au.runs.filter((r) => !r.undone).slice(0, 3).map((r) => `<div class="wl"><span class="t"><span class="ell">${esc(r.text)}</span></span>${btn(A('auto.undo', r.id), 'Undo', 'btn--plain')}</div>`).join('')}` : ''),
     f: btn(A('sheet', 'clock'), 'Back', 'btn--neutral') + btn(A('sheet.close'), 'Done', 'btn--primary') };

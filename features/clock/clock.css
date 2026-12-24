@@ -184,3 +184,14 @@
 [data-app="clock"] .tpause .more{font-size:var(--type-footnote-size);font-weight:500;color:var(--color-ink-2);overflow:hidden;text-overflow:ellipsis}
 [data-app="clock"] .b-M .wfoot .icon-btn{flex:none}
 [data-app="clock"] .two-in>*{min-width:0} [data-app="clock"] .two-in .input{width:100%;min-width:0;box-sizing:border-box}
+
+/* Bedtime mode (rating gap 6): a dark, quiet screen from kit tokens; the big clock reads well from across a room */
+.wsheet[data-sheet-name="night"]{background:var(--color-ink);color:var(--color-surface)}
+.wsheet[data-sheet-name="night"] .sheet-body,.wsheet[data-sheet-name="night"] .sheet-foot,.wsheet[data-sheet-name="night"] h3{background:var(--color-ink);color:var(--color-surface)}
+.wsheet[data-sheet-name="night"] .field-label,.wsheet[data-sheet-name="night"] .foot-note,.wsheet[data-sheet-name="night"] .field-help{color:var(--color-surface)}
+[data-app="clock"] .night-c{display:grid;justify-items:center;gap:var(--space-2);padding:var(--space-6) 0;text-align:center}
+[data-app="clock"] .night-c .big{white-space:nowrap;font:var(--font-weight-semibold) var(--type-numeral-m-size)/1 var(--font-display);font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.04em}
+[data-app="clock"] .night-c p{margin:0}
+.wsheet[data-sheet-name="night"] .chip{background:transparent;color:var(--color-surface);box-shadow:inset 0 0 0 1px var(--color-ink-2)} /* token-ok: hairline in a token colour, not elevation */
+.wsheet[data-sheet-name="night"] .chip[aria-checked="true"]{background:var(--color-surface);color:var(--color-ink)}
+.wsheet[data-sheet-name="night"] .sheet-foot .btn--primary{background:var(--color-surface);color:var(--color-ink)}

@@ -190,3 +190,7 @@ IDs are from docs/features/clock.md. "in code" means the action was found in the
 - **Gap 8: world clock depth.** Each city in World time (sheet and laptop tab) shows sunrise and sunset in its own time, and a clock change in the next two weeks ("Clocks go forward 1 h on Sun 28 Mar"). `cities.js nextShift/depth`; tests `engines/clock/test/gaps.test.js` (3 zones plus a 30-minute zone and polar day/night).
 Jobs: `clock-l.json` (snooze limit, get louder, world depth), `clock-ring.json` (Stop then the day). The dev page's ring test reminder now has 2 snoozes and "Show my day".
 Parity: no control removed; the reminder form gains three rows.
+
+## Rating gaps, round 2 (2026-12-24)
+- **Gap 7:** per reminder "Early nudge" (10 or 30 min before: a toast and a soft chime; a not-urgent `pre-` push record) and "If you miss it: again every 5 or 10 min" (at most 6 times; Stop ends it). Lock screen: the plan's records carry `snoozeMax`/`snoozesLeft`, a snoozed record drops its Snooze button at 0, `actionFor` turns a Snooze with none left into Stop. **Server side (functions/push, not mine):** it must count lock-screen snoozes and repeat `nag` records with the app closed.
+- **Gap 6:** Bedtime mode (Clock sheet → Bedtime, 2 taps): a dark screen kept on with Wake Lock, a big clock, the next reminder, a code-made sound (Rain, Brown, Pink, Fan) that stops after 15/30/60 min or at the next reminder (max 10 h); the last choice is remembered on the device.

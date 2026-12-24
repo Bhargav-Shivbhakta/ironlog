@@ -43,3 +43,18 @@ export const chipChoices = (start, end) => { const len = end - start; return [-6
 // press-and-hold to lift (phones): a drag only starts after this long without scrolling (so scrolling never moves a block)
 export const HOLD_MS = 350, HOLD_SLOP_PX = 8;
 export const liftsOnHold = (heldMs, movedPx) => heldMs >= HOLD_MS && movedPx <= HOLD_SLOP_PX;
+
+// Push later items back (rating gap 9): after `moved` lands on the blocks after it, each one that now overlaps slides later just enough, in a chain, until
+// a gap absorbs the shift. A locked block ("Stays put"), an event or a done block stops the chain: -> {pushes:[{id, title, from:{start,end}, to:{start,end}}], blockedBy}
+export function ripple(moved, items, { hi = 1440 } = {}) {
+  const later = (items || []).filter((x) => x.id !== moved.id && !x.ghost && x.type !== 'travel' && x.type !== 'source' && x.end > moved.start && x.start >= moved.start).sort((a, b) => a.start - b.start || a.end - b.end);
+  const pushes = []; let end = moved.end;
+  for (const b of later) {
+    if (b.start >= end) break;
+    if (b.type !== 'block' || b.fixed || b.locked || b.done || b.movable === false) return { pushes, blockedBy: b.title || b.id };
+    const shift = end - b.start, to = { start: b.start + shift, end: b.end + shift };
+    if (to.end > hi) return { pushes, blockedBy: 'the end of the day' };
+    pushes.push({ id: b.id, title: b.title, from: { start: b.start, end: b.end }, to }); end = to.end;
+  }
+  return { pushes, blockedBy: null };
+}

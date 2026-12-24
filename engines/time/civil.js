@@ -32,6 +32,13 @@ export function weekStartOf(key, weekStart = 'mon') {
   const ws = normaliseWeekStart(weekStart);
   return addDays(key, -((weekday(key) - ws + 7) % 7));
 }
+// The person's first day of the week (Settings › Language and region; core/region/region.js sets it). Calendar, Schedule and Pledge follow it through
+// startOfWeek(); weekStartOf(key) without a second argument stays Monday, as before, for the engines that count ISO-style weeks.
+let PREF = 'mon';
+export const setWeekStart = (w) => { try { normaliseWeekStart(w); PREF = String(w).slice(0, 3).toLowerCase(); } catch { /* keep the last good one */ } return PREF; };
+export const weekStartPref = () => PREF;
+export const startOfWeek = (key) => weekStartOf(key, PREF);
+export const weekStartIndex = () => (normaliseWeekStart(PREF) + 6) % 7;          // 0 = Monday, the index of Monday-first day lists (Mon..Sun)
 export function weekOf(key, weekStart = 'mon') {
   const start = weekStartOf(key, weekStart);
   return { start, end: addDays(start, 6), days: Array.from({ length: 7 }, (_, i) => addDays(start, i)) };

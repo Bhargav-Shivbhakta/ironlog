@@ -69,7 +69,7 @@ export function createActions(X) {
     // settings
     'set.push': async (v, el) => { const r = el && el.checked === false ? await E.disablePush() : await E.enablePush(); D.pushMsg = r.error ? r.message : null; await X.show('settings'); return X.finish(r, true); },
     'set.native': async (v, el) => { const r = await E.useNative(!!(el && el.checked), 'alarmkit'); D.pushMsg = r.error ? r.message : null; await X.show('settings'); return X.finish(r, true); },
-    settings: () => { X.closeSheet?.(); return import('../settings/go.js').then((g) => g.openSettings('clock')); },          // Settings › Clock (Settings v2)
+    settings: () => { X.closeSheet?.(); const tab = document.querySelector('[data-app="clock"] [data-lp="settings"], [data-lp="settings"]'); if (tab && tab.offsetParent && location.hash.startsWith('#clock')) { tab.click(); return null; } return import('../settings/go.js').then((g) => g.openSettings('clock')); },          // laptop: the gear tab          // Settings › Clock (Settings v2)
     'set.snz': (m) => X.change(() => E.setPrefs({ snooze: +m }), { quiet: true }), 'set.h24': (v, el) => { setHours(el.checked ? '24' : '12'); return X.change(() => E.setPrefs({ hour24: !!el.checked }), { quiet: true }); },     // the Hub's one Time setting, kept in Clock's prefs too
     'set.amb': (id) => X.change(() => E.setPrefs({ focus: { ...C.prefs().focus, ambient: id } }), { quiet: true }),
     'set.rounds': (n) => X.change(() => E.setPrefs({ focus: { ...C.prefs().focus, rounds: +n } }), { quiet: true }),

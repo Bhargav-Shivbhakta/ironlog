@@ -27,6 +27,7 @@ export const SETTINGS = {
   ],
   groups: [
     { id: 'day', title: 'Your day', rows: [
+      { id: 'week', kind: 'link', label: 'First day of the week', to: 'region', row: 'week', where: 'Language and region', value: (s) => ({ sun: 'Sunday', mon: 'Monday', sat: 'Saturday' })[s.region.weekStart] || '' },
       { id: 'study', kind: 'toggle', label: 'Study blocks count as open time', owner: 'schedule.studyOpen', show: on, syn: 'free time study', value: (s) => st(s).studyOpen !== false, rec: true, set: (s, v) => put(s, { studyOpen: !!v }) },
     ] },
     { id: 'shows', title: 'What your day shows', help: 'Items from the other apps, drawn in your day. Nothing is copied: switching one off only hides it here.', rows: SHOWS.map(show) },

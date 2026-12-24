@@ -6,12 +6,12 @@ import { hourGrid } from './grid.js';
 import * as Vw from '../../engines/calendar/views.js';
 import * as M from '../../engines/calendar/model.js';
 import { addDays } from '../../engines/time/civil.js';
-import { shiftMonth, monthFirst } from '../../engines/calendar/dates.js';
+import { shiftMonth, monthFirst, byWeek, col } from '../../engines/calendar/dates.js';
 import { t } from '../../engines/calendar/strings.js';
 import { timesIn } from '../../core/ui/times-in.js';
 import { overlayRoot } from '../../core/ui/root.js';
 
-export const TABS = ['month', 'week', 'day', 'list'];
+export const TABS = ['month', 'week', 'day', 'list', 'settings'];          // settings: the gear, Calendar settings (Settings v2)
 const NAMES = { month: 'Month', week: 'Week', day: 'Day', list: 'List' };
 const SHORT = { event: 'Events', task: 'To-Do tasks', chore: 'Chores', routine: 'Schedule routines', reminder: 'Birthdays and yearly days', deadline: 'Bills and due days', holiday: 'Holidays', sub: 'Subscribed calendars', busy: 'Busy times' };
 const ICON = { task: 'circle-check', chore: 'spray-can', deadline: 'receipt', reminder: 'gift', routine: 'calendar-clock' };
@@ -35,11 +35,11 @@ function head(V, tab, bare) {
   if (bare) return `<header class="cl-hd"><h1>${esc(t('Calendar'))}</h1><div class="cl-tools">${b('cal.add', t('Add'), 'cl-pri', 'plus')}${more()}</div></header>`;
   const [label, prev, next, pl, nl] = period(V, tab);
   return `<header class="cl-hd"><h1>${esc(t('Calendar'))}</h1><div class="cl-tools"><div class="cl-nav">${ibtn(prev, 'chevron-left', pl)}<span class="lab">${esc(label)}</span>${ibtn(next, 'chevron-right', nl)}</div>${b('cal.today', esc(t('Today')))}${who(V)}${b('cal.p.show', esc(t('Show')), 'cl-sec', 'list-filter', ' aria-haspopup="dialog"')}${b('cal.add', esc(t('Add')), 'cl-pri', 'plus')}${more()}</div></header>`
-    + `<nav class="cl-tabs" aria-label="${esc(t('View'))}">${TABS.map((k) => `<button type="button" data-act="cal.p.tab|${k}"${k === tab ? ' aria-current="page"' : ''}>${esc(t(NAMES[k]))}</button>`).join('')}</nav>`;
+    + `<nav class="cl-tabs" aria-label="${esc(t('View'))}">${TABS.map((k) => `<button type="button" data-act="cal.p.tab|${k}"${k === tab ? ' aria-current="page"' : ''}${k === 'settings' ? ` aria-label="${esc(t('Calendar settings'))}"` : ''}>${k === 'settings' ? ic('settings') : esc(t(NAMES[k]))}</button>`).join('')}</nav>`;
 }
 
 // ---- month
-const gridDays = (mo) => { const first = monthFirst(mo + '-01'), start = monday(first), next = shiftMonth(mo, 1) + '-01', out = []; for (let d = start; d < next || dow(d) !== 0; d = addDays(d, 1)) out.push(d); return out; };
+const gridDays = (mo) => { const first = monthFirst(mo + '-01'), start = monday(first), next = shiftMonth(mo, 1) + '-01', out = []; for (let d = start; d < next || col(d) !== 0; d = addDays(d, 1)) out.push(d); return out; };
 // Month shows what is dated, not the daily routine: Schedule blocks stay in Day, Week and List unless "Routines in Month" is on (rating gap 7)
 export const monthItems = (V, d) => { const ev = V.day(d); return V.settings.filters.show.routineMonth ? ev : ev.filter((e) => e.src !== 'routine'); };
 export function month(V, sel) {
@@ -50,11 +50,11 @@ export function month(V, sel) {
     return `<div class="mc${out ? ' out' : ''}${d === V.today ? ' today' : ''}${dow(d) > 4 ? ' we' : ''}${d === V.sel ? ' on' : ''}${V.settings.filters.show.dim && d < V.today ? ' past' : ''}" role="gridcell" data-date="${d}"><button type="button" class="dn" data-act="cal.lday|${d}" aria-label="${esc(longDay(d))}"><span>${dn(d) === 1 ? MS[mon(d)] + ' ' : ''}${dn(d)}</span></button>${shown.map((e) => chip(V, e, sel)).join('')}${rest > 0 ? `<button type="button" class="mmore" data-act="cal.lday|${d}">${esc(t('{n} more', { n: rest }))}</button>` : ''}</div>`;
   });
   const rows = []; for (let i = 0; i < cells.length; i += 7) rows.push(`<div role="row" class="mrow">${cells.slice(i, i + 7).join('')}</div>`);
-  return `<div class="mg" role="grid" aria-label="${esc(moLabel(V.mo))}"><div class="mgh" role="row">${WD.map((w) => `<div role="columnheader">${w.slice(0, 3)}</div>`).join('')}</div><div class="mgb">${rows.join('')}</div></div>`;
+  return `<div class="mg" role="grid" aria-label="${esc(moLabel(V.mo))}"><div class="mgh" role="row">${byWeek(WD).map((w) => `<div role="columnheader">${w.slice(0, 3)}</div>`).join('')}</div><div class="mgb">${rows.join('')}</div></div>`;
 }
 
 // ---- day: the hour grid, and a column with the month, the Plan tray and what is coming
-const mini = (V) => `<div class="cl-mini" role="group" aria-label="${esc(moLabel(V.mo))}"><b>${esc(moLabel(V.mo))}</b><div class="g">${WD.map((w) => `<span class="wd" aria-hidden="true">${w[0]}</span>`).join('')}${gridDays(V.mo).map((d) => `<button type="button" data-act="cal.day|${d}" class="${d.slice(0, 7) !== V.mo ? 'out' : ''}${d === V.today ? ' today' : ''}${V.day(d).length ? ' has' : ''}" aria-label="${esc(longDay(d))}" aria-pressed="${d === V.sel}">${dn(d)}</button>`).join('')}</div></div>`;
+const mini = (V) => `<div class="cl-mini" role="group" aria-label="${esc(moLabel(V.mo))}"><b>${esc(moLabel(V.mo))}</b><div class="g">${byWeek(WD).map((w) => `<span class="wd" aria-hidden="true">${w[0]}</span>`).join('')}${gridDays(V.mo).map((d) => `<button type="button" data-act="cal.day|${d}" class="${d.slice(0, 7) !== V.mo ? 'out' : ''}${d === V.today ? ' today' : ''}${V.day(d).length ? ' has' : ''}" aria-label="${esc(longDay(d))}" aria-pressed="${d === V.sel}">${dn(d)}</button>`).join('')}</div></div>`;
 const rw = (icon, title, sub, act = '') => `<div class="rw"><span class="ci">${ic(icon, 'icon--s')}</span><div class="tx"><b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}</div>${act}</div>`;
 const soon = (V, d) => { const n = Math.round((Date.parse(d) - Date.parse(V.today)) / 864e5); return n === 0 ? t('today') : t('in {n} days', { n }); };
 function daySide(V, x) {
@@ -75,6 +75,7 @@ function list(V, x) {
 }
 
 export function page(V, tab, x = {}) {
+  if (tab === 'settings') return head(V, 'month').replace(/aria-current="page"/, '').replace('data-act="cal.p.tab|settings"', 'data-act="cal.p.tab|settings" aria-current="page"') + '<div data-sv-tab="calendar"></div>';          // Settings › Calendar in the tab
   const none = !V.all.length && !V.E.state().occasions.some((o) => !o.deleted);
   if (none) return head(V, tab, true) + `<div class="cl-empty"><span class="eic">${ic('calendar-days')}</span><h2>${esc(t('Nothing coming up'))}</h2><p>${esc(t('Add an event, or bring in another calendar.'))}</p><div>${b('cal.add', esc(t('Add an event')), 'cl-pri', 'plus')}${b('cal.sheet|accounts', esc(t('Other calendars')), 'cl-sec', 'calendar-check')}</div></div>`;
   const body = tab === 'month' ? month(V, x.sel) : tab === 'week' ? hourGrid(V, V.strip().map((s) => s.date), { act: 'cal.lday' })
@@ -142,6 +143,7 @@ export function createPage(ctx) {
   let painting = 0;
   const frame = () => new Promise((res) => { if (document.hidden) return setTimeout(res, 0); requestAnimationFrame(() => setTimeout(res, 0)); });
   async function paint(V) {
+    if (tab === 'settings' && el.querySelector('[data-sv-on]')) return;          // the settings tab draws itself
     const my = ++painting, a = document.activeElement, key = live() && el.contains(a) ? a.dataset.act || a.dataset.tgid : null, sc = el.querySelector('.tg-scroll'), y = sc ? sc.scrollTop : 0;
     x.sel = pop ? pop.id : null; const tpl = document.createElement('template'); tpl.innerHTML = page(V, tab, x);
     const later = [...tpl.content.querySelectorAll('.mrow,.lday,.tg-col,.stack')].map((n) => { const mark = document.createComment(''); n.replaceWith(mark); return [mark, n]; });

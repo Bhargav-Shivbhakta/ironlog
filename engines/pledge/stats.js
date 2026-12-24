@@ -1,6 +1,7 @@
 // Plain numbers from a pledge's log: rates, the weekday that fails, trend, best streak, the weekly recap, and the input the Insights engine reads (P1 to P3).
 // The live app showed counts only (ratings/pledge.md rows 6 and 27). Everything is counted over days that were really due (rest days and pauses are not misses).
 import { addDays, between, dow, isDue, calc, bestStreak, dueToday } from './core.js';
+import { startOfWeek } from '../time/civil.js';
 
 export const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 // due days in [from, to] up to today, with kept or not
@@ -24,8 +25,8 @@ function sentence(p, T, r, worst) {
   if (worst) return 'You miss most on ' + WD[worst.wd] + 's.';
   return r.share >= 0.85 ? 'You keep this one almost every day.' : r.share >= 0.6 ? 'You keep this most days.' : 'This one is hard. A smaller step may help.';
 }
-// the week that just ended (Sunday to Saturday, like the mockup) or the current one: ticks kept of ticks due, per pledge
-export function weekOf(T) { const s = addDays(T, -dow(T)); return { from: s, to: addDays(s, 6) }; }
+// the week that just ended or the current one, from the person's first day (Language and region; Sunday was the mockup's): ticks kept of ticks due, per pledge
+export function weekOf(T) { const s = startOfWeek(T); return { from: s, to: addDays(s, 6) }; }
 export function recap(pledges, T, week = weekOf(addDays(T, -7))) {
   const per = [];
   for (const p of pledges) {

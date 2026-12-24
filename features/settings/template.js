@@ -56,7 +56,7 @@ export function kindRows(s, app) {
   return (a ? a.kinds : []).filter((k) => !k.locked).map((k) => ({ id: 'kind-' + k.id, kind: 'toggle', label: k.label, owner: 'notify.kind.' + k.id, show: () => !!a.on, value: () => !!k.on, rec: true,
     set: async (s2, on) => { await s2.notifySet({ kinds: { [k.id]: on } }); return () => s2.notifySet({ kinds: { [k.id]: !on } }); } }));
 }
-// the placeholders 'kinds' and 'rules' become the live rows
+// the placeholders 'kinds' and 'rules' become the live rows ('rules' with from(s): an app's own rules, made from its engine when the page is drawn)
 export function expand(page, s) {
-  return { ...page, groups: page.groups.map((g) => ({ ...g, rows: g.rows.flatMap((r) => (r.kind === 'kinds' ? kindRows(s, page.app) : r.kind === 'rules' ? ruleRows(s, page.app) : [r])) })) };
+  return { ...page, groups: page.groups.map((g) => ({ ...g, rows: g.rows.flatMap((r) => (r.kind === 'kinds' ? kindRows(s, page.app) : r.kind === 'rules' ? (r.from ? r.from(s) || [] : ruleRows(s, page.app)) : [r])) })) };
 }

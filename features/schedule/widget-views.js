@@ -3,6 +3,7 @@ import { ic, esc, btn, tk, ibtn, chip, seg, bar, dur } from './html.js';
 import { DAY_SHORT, DAY_LONG, LINK_LABEL, dom, longDate } from './model.js';
 import { addDays, weekday } from '../../engines/time/civil.js';
 import { timeText } from '../../core/ui/time-text.js';
+import { stepAt } from '../../engines/schedule/remind.js';
 
 export const bannerHTML = (m) => {
   const b = m.b && m.b.banner; if (!b) return '';
@@ -17,7 +18,7 @@ const isEv = (x) => x.type === 'event' || x.type === 'travel' || x.type === 'sou
 export function sub(m, x) {
   const s = x.state;
   if (x.type === 'travel') return `<small>${x.minutes} min travel</small>`;
-  if (s === 'now' && x.type === 'block') return `<small class="nowsub">Now · ${dur(x.end - m.b.now)} left</small>`;
+  if (s === 'now' && x.type === 'block') { const st = x.steps && x.steps.length ? stepAt(x.steps, m.b.now - x.start) : null; return st && st.step ? `<small class="nowsub">Now · ${esc(st.step.title || 'Step ' + (st.index + 1))} · ${dur(st.left)} left</small>` : `<small class="nowsub">Now · ${dur(x.end - m.b.now)} left</small>`; }
   if (s === 'missed') return '<small class="miss">Time passed, not ticked</small>';
   const b = [];
   if (x.type === 'event') b.push(urlOf(x) ? 'Video call' : x.where || (x.shared ? 'Shared event' : 'Appointment'));

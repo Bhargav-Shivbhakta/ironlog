@@ -24,3 +24,25 @@ test('categories: "Breakfast" is a meal, not free time; a plain "Break" still is
   assert.equal(categorize('Break', DEFAULTS), 'free');
   assert.equal(categorize('Coffee break', DEFAULTS), 'free');
 });
+import { ripple } from '../timeline.js';
+import { setup } from './wiring.js';
+const blk = (id, start, end, o = {}) => ({ id, title: id, type: 'block', start, end, movable: true, ...o });
+test('ripple: later blocks slide just enough, a gap absorbs it, a locked block or an event stops it', () => {
+  const day = [blk('A', 540, 600), blk('B', 600, 660), blk('C', 660, 690), blk('D', 750, 780)];
+  const r = ripple({ id: 'A', start: 570, end: 630 }, day);
+  assert.deepEqual(r.pushes.map((p) => [p.id, p.to.start, p.to.end]), [['B', 630, 690], ['C', 690, 720]]); assert.equal(r.blockedBy, null, 'D is clear: the gap took the rest');
+  assert.equal(ripple({ id: 'A', start: 570, end: 630 }, [blk('A', 540, 600), blk('B', 600, 660, { fixed: true })]).blockedBy, 'B');
+  assert.equal(ripple({ id: 'A', start: 570, end: 630 }, [blk('A', 540, 600), { id: 'E', title: 'Dentist', type: 'event', start: 600, end: 630 }]).blockedBy, 'Dentist');
+  assert.equal(ripple({ id: 'A', start: 1380, end: 1430 }, [blk('A', 1300, 1350), blk('B', 1400, 1439)]).blockedBy, 'the end of the day');
+  assert.deepEqual(ripple({ id: 'A', start: 540, end: 600 }, day).pushes, [], 'nothing overlaps: nothing moves');
+});
+test('move and push: one call, one Undo for every block it moved; a locked block is never moved', async () => {
+  const S = setup(); await S.saveDay('Monday', [{ start: '10:00', end: '11:00', activity: 'Deep work' }, { start: '11:00', end: '12:00', activity: 'Study' }, { start: '12:00', end: '12:30', activity: 'Laundry' }]);
+  const D = '2026-12-14', get = async (t) => (await S.day(D)).blocks.find((b) => b.title === t);
+  const deep = await get('Deep work'), r = await S.moveAndPush(D, deep.id, { start: 630, end: 690 });
+  assert.match(r.msg, /2 blocks later/); assert.deepEqual([(await get('Study')).startHM, (await get('Laundry')).startHM], ['11:30', '12:30']);
+  await r.undo(); assert.deepEqual([(await get('Deep work')).startHM, (await get('Study')).startHM, (await get('Laundry')).startHM], ['10:00', '11:00', '12:00']);
+  await S.saveDay('Monday', [{ start: '10:00', end: '11:00', activity: 'Deep work' }, { start: '11:00', end: '12:00', activity: 'Study', fixed: true }]);
+  const d2 = await get('Deep work'), n = await S.moveAndPush(D, d2.id, { start: 630, end: 690 }); assert.equal(n.error, 'nothing'); assert.match(n.message, /Study stays put/);
+  assert.equal((await get('Study')).startHM, '11:00');
+});

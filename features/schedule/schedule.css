@@ -285,3 +285,20 @@
 [data-app="schedule"] .scard.scard--one.scard--missed{padding-block:0}
 [data-app="schedule"] .scard.scard--one.scard--missed .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 [data-app="schedule"] :is(.sumline,.lsub,.meter)[hidden]{display:none!important}
+/* the routine editor's steps (rating gap 8): name and minutes on one row, a remove button at the end */
+[data-app="schedule"] .steps-ed li{display:flex;align-items:center;gap:var(--space-2)}
+[data-app="schedule"] .steps-ed .input{flex:1;min-width:0}
+[data-app="schedule"] .steps-ed .input.mins{flex:0 0 5em}
+/* the step ring in the block sheet (rating gap 8) */
+[data-app="schedule"] .steprg{display:flex;align-items:center;gap:var(--space-3);margin:var(--space-3) 0}
+[data-app="schedule"] .steprg svg{width:64px;height:64px;flex:none;transform:rotate(-90deg)}
+[data-app="schedule"] .steprg circle{fill:none;stroke-width:6}
+[data-app="schedule"] .steprg .trk{stroke:var(--color-track)}
+[data-app="schedule"] .steprg .val{stroke:var(--color-accent);stroke-linecap:round}
+[data-app="schedule"] .steprg .t{display:grid;min-width:0}
+[data-app="schedule"] .steprg .t small{color:var(--color-ink-2);font-size:var(--type-footnote-size)}
+[data-app="schedule"] .steprg .t b{font-size:var(--type-headline-size)}
+[data-app="schedule"] .shl li.cur .t>span{font-weight:var(--font-weight-semibold)}
+/* the timeline tray (rating gap 7) */
+[data-app="schedule"] .tray .chip small{margin-inline-start:var(--space-1);color:var(--color-ink-2)}
+[data-app="schedule"] .tl.picking{cursor:copy;box-shadow:inset 0 0 0 2px var(--color-accent);border-radius:var(--radius-md)} /* token-ok: focus ring in a token colour, not elevation */

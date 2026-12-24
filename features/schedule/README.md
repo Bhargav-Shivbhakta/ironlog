@@ -222,3 +222,10 @@ The card is one line (count and Review) and the block on now plus the next two a
 - **Gap 10: an icon per category** on timeline blocks and laptop Today rows (`engines/schedule/categories.js ICONS/APP_ICONS/iconOf`, `m.catIcon`). Your own categories show "tag" (a picker in the category editor is not built). Test: `engines/schedule/test/gaps.test.js`.
 - Found on the way: "Breakfast" was sorted as Free time (the word "break" matched it). Free now has "=break", "coffee break", "tea break".
 Parity: nothing removed; every control in the table above still works (the row and timeline buttons are the same elements with an extra class).
+
+## Rating gaps, round 2 (2026-12-24)
+- **Gap 9:** "Push the rest later" under the timeline after a move lands on later blocks (`timeline.js ripple`, `S.moveAndPush`, one Undo for all). A block can "Stay put" (routine editor; `b.fixed`): never dragged, nudged, pushed or replanned.
+- **Gap 8:** timed steps in the routine editor (name and minutes); while the block is on, its row says the step and minutes left and the block sheet draws a step ring (`sheets.js stepRing`, `remind.js stepAt`).
+- **Gap 7:** "To place" tray in the timeline: pick a task, tap a time (or "Next free time"), Undo.
+- Bug fix: the time chips under the timeline (−30 … +60 min) always said "That did not work." (the block id was read as empty).
+- Proof: `features/schedule/gaps-check.js` (real clicks, 390 and 1440), `engines/schedule/test/gaps.test.js`, `now-line.test.js`.

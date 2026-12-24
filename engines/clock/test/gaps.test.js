@@ -60,3 +60,41 @@ test('wake reminder from the first block shows the day when stopped', async () =
   const E = await setup({ deps: { schedule: { blocks: async () => [{ id: 'b', start: '08:00', activity: 'Work' }], tick: async () => {} } } });
   await E.wakeAlarm(); const a = E.alarms().find((x) => /^wake:/.test(x.link || '')); assert.ok(a && a.brief && a.ramp);
 });
+test('early nudge: once per day, "in 10 min", before a reminder that has it', async () => {
+  const E = await setup();                                    // starts 06:00 UTC
+  await E.saveAlarm({ time: '6:30', label: 'Gym', days: [], pre: 10 });
+  E.advance(19); await E.tick(); assert.equal(E.preNudge(), null);
+  E.advance(1); await E.tick(); assert.deepEqual([E.preNudge().title, E.preNudge().minutes], ['Gym', 10]); E.clearPre();
+  E.advance(1); await E.tick(); assert.equal(E.preNudge(), null, 'not twice');
+  assert.equal(AL.normalise({ time: '7:00', pre: 7 }).alarm.pre, undefined, 'only the offered lengths');
+});
+test('ring again: a missed reminder is set to ring again in 5 min, at most 6 times; Stop ends it', async () => {
+  const E = await setup();
+  await E.saveAlarm({ time: '6:30', label: 'Pills', days: [], nag: 5 });
+  E.advance(31); await E.tick(); assert.ok(E.ringing());
+  const a = E.alarms()[0]; assert.equal(a.nags, 1); assert.equal(a.on, true, 'a one-time reminder stays on while it may ring again');
+  assert.equal(a.snoozedUntil, Date.UTC(2026, 11, 14, 6, 35), 'if nobody stops it (app closed, phone in a pocket) it comes back');
+  await E.stopRing(); const b = E.alarms()[0]; assert.equal(b.snoozedUntil, undefined); assert.equal(b.nags, undefined); assert.equal(b.on, false, 'Stop ends it; once means off');
+  let x = { id: 'n', nag: 5 }; let n = 0; while ((x = AL.nagNext(x, 0))) n++; assert.equal(n, 6);
+  assert.equal(AL.nagNext({ id: 'n' }, 0), null, 'off by default');
+});
+test('lock screen: Snooze only while snoozes are left; the nudge goes to the server too', async () => {
+  const PU = await import('../push.js');
+  const now = Date.UTC(2026, 11, 14, 6, 0), a = { id: 'a1', time: '06:30', days: [], on: true, snoozeMax: 2, snoozes: 2, snoozedUntil: now + 5 * 60000, pre: 10 };
+  const plan = PU.planReminders({ alarms: [a], now, zone: 'UTC' });
+  assert.deepEqual(plan.find((r) => r.id === 'snz-a1').actions, ['stop']); assert.equal(plan.find((r) => r.id === 'snz-a1').snoozesLeft, 0);
+  assert.equal(plan.find((r) => r.id === 'pre-a1').fireAt, Date.UTC(2026, 11, 14, 6, 20)); assert.equal(plan.find((r) => r.id === 'pre-a1').urgent, false);
+  assert.equal(plan.find((r) => r.id === 'alm-a1-o').snoozeMax, 2);
+  assert.deepEqual(PU.actionFor('alarms', 'a1', 'snooze', now, 9, 0), { type: 'stop', id: 'a1', reason: 'No snoozes left' });
+  assert.equal(PU.actionFor('alarms', 'a1', 'snooze', now, 9, 1).type, 'snooze');
+  const left = PU.planReminders({ alarms: [{ ...a, snoozes: 1 }], now, zone: 'UTC' }); assert.deepEqual(left.find((r) => r.id === 'snz-a1').actions, ['stop', 'snooze']);
+});
+test('bedtime mode: the sound stops by itself; "Morning" means the next reminder, at most 10 hours', async () => {
+  const S = await import('../sleep.js'), now = Date.UTC(2026, 11, 14, 22, 0);
+  const a = S.nightPlan({ sound: 'rain', minutes: 30, now }); assert.equal(a.until, now + 30 * 60000); assert.ok(S.nightOn(a, now)); assert.equal(S.nightLeftMin(a, now + 61000), 29);
+  assert.equal(S.nightOn(a, now + 31 * 60000), false, 'off after its time');
+  assert.equal(S.nightPlan({ sound: 'brown', minutes: 0, now, nextMs: now + 8 * 3600000 }).until, now + 8 * 3600000);
+  assert.equal(S.nightPlan({ sound: 'brown', minutes: 0, now, nextMs: null }).until, now + 10 * 3600000);
+  assert.equal(S.nightPlan({ sound: 'brown', minutes: 0, now, nextMs: now + 30 * 3600000 }).until, now + 10 * 3600000);
+  assert.deepEqual(S.nightPlan({ sound: '', now }), { sound: '', until: 0 }); assert.equal(S.nightOn(null, now), false);
+});

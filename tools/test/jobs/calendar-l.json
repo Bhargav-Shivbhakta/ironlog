@@ -634,8 +634,8 @@
   ]
  },
  {
-  "name": "L: set Calendar’s own rule to Off (More, Calendar settings, its own rules, Off)",
-  "taps": 4,
+  "name": "L: set Calendar’s own rule to Off (More, Calendar settings, Off)",
+  "taps": 3,
   "daily": false,
   "steps": [
    {
@@ -645,16 +645,12 @@
     "click": ".menu [data-act=\"cal.settings\"]"
    },
    {
-    "click": "[data-row=\"own\"] button"
+    "click": "[data-row=\"rule-CAL-02\"] [role=radio]:text-is(\"Off\")"
    },
    {
-    "click": ".sheet [data-act=\"cal.auto|CAL-02|off\"]"
-   },
-   {
-    "expect": ".sheet [data-act=\"cal.auto|CAL-02|off\"][aria-checked=\"true\"]"
+    "expect": "[data-row=\"rule-CAL-02\"] [role=radio][aria-checked=\"true\"]:text-is(\"Off\")"
    }
-  ],
-  "once": true
+  ]
  },
  {
   "name": "L: turn alerts on (More, Calendar settings, switch)",

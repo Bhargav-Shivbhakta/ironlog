@@ -4,6 +4,8 @@
 // The person's choices are kept on the device as JSON (localStorage `hub.region`) so a first paint can read them at once; the account's copy is
 // settings/region (features/settings/region-store.js). Pure apart from that one read; node tests pass the choices in.
 
+import { setWeekStart } from '../../engines/time/civil.js';          // the apps that follow the first day of the week read it there (startOfWeek)
+
 export const REGIONS = [
   // id, name, locale, currency, measurement system, date format
   ['US', 'United States', 'en-US', 'USD', 'us', 'med'], ['GB', 'United Kingdom', 'en-GB', 'GBP', 'uk', 'dmy-med'], ['IE', 'Ireland', 'en-IE', 'EUR', 'metric', 'dmy-med'],
@@ -62,7 +64,7 @@ export function read() {
   let raw = null; try { raw = store()?.getItem(KEY) || null; } catch { /* none */ }
   if (memo && raw === memoRaw) return memo;
   let saved = {}; try { saved = raw ? JSON.parse(raw) : {}; } catch { saved = {}; }
-  memoRaw = raw; memo = resolve(saved); return memo;
+  memoRaw = raw; memo = resolve(saved); setWeekStart(memo.weekStart); return memo;
 }
 // the saved choices only (what the account keeps)
 export function saved() { try { return JSON.parse(store()?.getItem(KEY) || '{}') || {}; } catch { return {}; } }
@@ -70,6 +72,7 @@ export function keep(next) {
   const clean = next && typeof next === 'object' ? next : {};
   try { const s = store(); if (s) { if (Object.keys(clean).length) s.setItem(KEY, JSON.stringify(clean)); else s.removeItem(KEY); s.setItem('hub.locale', resolve(clean).locale); } } catch { /* this visit only */ }
   memo = null;
+  setWeekStart(resolve(clean).weekStart);
   try { globalThis.dispatchEvent?.(new CustomEvent('hub:region', { detail: resolve(clean) })); } catch { /* no window (tests) */ }
   return resolve(clean);
 }

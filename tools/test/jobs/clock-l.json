@@ -357,5 +357,74 @@
     "expect": ".sheet .wdepth"
    }
   ]
+ },
+ {
+  "name": "Bedtime mode: tap the time, Bedtime (L)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act^=\"ck.sheet|clock\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.night.open\"]"
+   },
+   {
+    "expect": ".sheet .night-c"
+   },
+   {
+    "expect": ".sheet [data-act=\"ck.night.snd|rain\"]"
+   }
+  ]
+ },
+ {
+  "name": "New reminder with an early nudge: + Reminder, 10 min before, Save (L)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.al.new\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.al.pre|10\"]"
+   },
+   {
+    "expect": ".sheet [data-act=\"ck.al.pre|10\"][aria-checked=\"true\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.al.save\"]"
+   },
+   {
+    "expect": "Reminder set"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "New reminder that rings again if missed: + Reminder, Again every 5 min, Save (L)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.al.new\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.al.nag|5\"]"
+   },
+   {
+    "expect": ".sheet [data-act=\"ck.al.nag|5\"][aria-checked=\"true\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"ck.al.save\"]"
+   },
+   {
+    "expect": "Reminder set"
+   },
+   {
+    "toast": true
+   }
+  ]
  }
 ]

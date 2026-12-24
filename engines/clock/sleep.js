@@ -29,3 +29,13 @@ export const mergeNight = (log, n, cap = 120) => (n ? { ...Object.fromEntries(Ob
 export function recent(log, today, n = 14) { const out = []; for (let i = n - 1; i >= 0; i--) { const d = addDays(today, -i), x = (log || {})[d]; out.push({ date: d, weekday: weekday(d), hours: x ? x.hours : null, source: x ? x.source : null }); } return out; }
 export const average = (log, today, n = 7) => { const v = recent(log, today, n).filter((x) => x.hours != null); return v.length ? { hours: Math.round((v.reduce((s, x) => s + x.hours, 0) / v.length) * 10) / 10, n: v.length } : null; };
 export const dayName = (date) => DAYL[weekday(date)];
+
+// Bedtime mode (rating gap 6): a dim screen kept awake and a sound that stops by itself. Pure: the screen keeps {sound, until}; nothing is stored.
+export const NIGHT_LENGTHS = [15, 30, 60, 0];                       // minutes; 0 = until the next reminder (at most 10 hours)
+export function nightPlan({ sound = '', minutes = 30, now, nextMs = null }) {
+  if (!sound) return { sound: '', until: 0 };
+  const cap = now + 10 * 3600000, until = minutes ? now + minutes * 60000 : Math.min(nextMs && nextMs > now ? nextMs : cap, cap);
+  return { sound, until, minutes };
+}
+export const nightOn = (n, now) => !!(n && n.sound && n.until > now);
+export const nightLeftMin = (n, now) => (nightOn(n, now) ? Math.ceil((n.until - now) / 60000) : 0);

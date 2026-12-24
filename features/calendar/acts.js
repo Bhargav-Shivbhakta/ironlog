@@ -1,7 +1,7 @@
 // The actions of the widget: moving around, opening, adding and editing (the sheet's draft), moving, cancelling, deleting. Names are the mockup's with the prefix "cal.".
 // An engine write returns {msg, undo}; ctx.run shows it with Undo. Words come from engines/calendar/strings.js.
 import { addDays } from '../../engines/time/civil.js';
-import { monday, dow, shiftMonth, hm, dn, dayFrom } from '../../engines/calendar/dates.js';
+import { monday, dow, col, shiftMonth, hm, dn, dayFrom } from '../../engines/calendar/dates.js';
 import { t } from '../../engines/calendar/strings.js';
 import { esc } from './html.js';
 import * as R from '../../engines/calendar/repeat.js';
@@ -12,6 +12,13 @@ import * as M from '../../engines/calendar/model.js';
 import { nextAlerts, alertFields } from '../../engines/calendar/reminders.js';
 
 export const parseClock = (v) => { v = String(v || '').trim().toLowerCase(); const m = v.match(/^(\d{1,2})(?:[:.h ]?(\d{2}))?\s*(am|pm)?$/); if (!m) return null; let h = +m[1]; const mi = +(m[2] || 0); if (m[3] === 'pm' && h < 12) h += 12; if (m[3] === 'am' && h === 12) h = 0; return h > 23 || mi > 59 ? null : h * 60 + mi; };
+// Print (rating gap 13): a copy of the calendar page alone goes on the paper (laptop.css hides everything else while printing), then it is removed
+export function printPage(doc = typeof document !== 'undefined' ? document : null) {
+  const src = doc && doc.querySelector('.door-screen.cl'); if (!src || !doc.defaultView || !doc.defaultView.print) return false;
+  const box = doc.createElement('div'); box.className = 'cal-print'; box.setAttribute('aria-hidden', 'true'); box.append(src.cloneNode(true)); doc.body.append(box);
+  const done = () => { box.remove(); doc.defaultView.removeEventListener('afterprint', done); }; doc.defaultView.addEventListener('afterprint', done);
+  setTimeout(() => { doc.defaultView.print(); setTimeout(done, 1000); }, 50); return true;
+}
 export function makeActs(ctx) {
   const { engine, UI, say, run, refresh } = ctx, V = () => ctx.V(), E = engine;
   const setDay = (d) => { UI.sel = d; UI.wk = monday(d); UI.mo = d.slice(0, 7); }, stay = () => ({ noSheet: true });
@@ -24,7 +31,7 @@ export function makeActs(ctx) {
   const clash = async () => { const S = st(); if (!S || S.type !== 'edit') return; const d = S.draft; if (d.type !== 'event' || d.allDay || parseClock(d.start) == null) { S.clash = null; } else S.clash = await E.clashes({ id: d.id, date: d.date, startTime: hm(parseClock(d.start)), minutes: d.minutes, allDay: false }); const box = ctx.sheetEl() && ctx.sheetEl().querySelector('#f-clash'); if (box) { const { clashBox } = await import('./sheets.js'); box.innerHTML = clashBox(S); } };
   const A = {
     'cal.day': async (v) => { setDay(v); await refresh(nav); }, 'cal.today': async () => { setDay(V().today); await refresh(nav); }, 'cal.jump': async (v) => { setDay(v); ctx.closeSheet(); await refresh(nav); },
-    'cal.wk': async (n) => { UI.wk = addDays(monday(UI.wk || V().wk), 7 * +n); UI.sel = addDays(UI.wk, dow(UI.sel)); UI.mo = UI.sel.slice(0, 7); await refresh(nav); },
+    'cal.wk': async (n) => { UI.wk = addDays(monday(UI.wk || V().wk), 7 * +n); UI.sel = addDays(UI.wk, col(UI.sel)); UI.mo = UI.sel.slice(0, 7); await refresh(nav); },
     'cal.mo': async (n) => { UI.mo = shiftMonth(UI.mo, +n); const f = UI.mo === V().today.slice(0, 7) ? V().today : UI.mo + '-01'; setDay(f); await refresh(nav); },
     'cal.bmo': async (n) => { const S = st(); S.mo = shiftMonth(S.mo || UI.mo, +n); await ctx.redraw(); }, 'cal.mday': async (v) => { setDay(v); await refresh(nav); },
     'cal.who': async (v) => { await run(E.setFilter({ who: v }), { silent: true }); }, 'cal.view': async (v) => { const [size, view] = v.split('|'); UI.view[size] = view; await refresh({ sheet: false, nav: true }); },
@@ -38,7 +45,7 @@ export function makeActs(ctx) {
     'cal.kind.del': async (id) => { const S = st(); S.confirm = null; await run(E.removeCategory(id)); },
     'cal.kind.add': async (_, form) => { const S = st(), i = form.querySelector('#kind-in'), name = i ? i.value.trim() : ''; if (!name) { S.kerr = t('Type a name for the kind.'); await ctx.redraw(); return; } S.kerr = null; i.value = ''; i.blur(); await run(E.addCategory(name)); },
     'cal.item': async (id) => { await ctx.show('item', { id }); }, 'cal.sheet': async (v) => { const [name, ...rest] = v.split('|'); const s = {}; if (name === 'invite') s.id = rest[0] || null; if (name === 'cancel') { s.id = rest[0]; s.occ = rest[1]; } if (name === 'steps') s.taskId = rest[0]; await ctx.show(name, s); },
-    'cal.sheet.close': async () => ctx.closeSheet(), 'cal.sheet.cancel': async () => ctx.closeSheet(), 'cal.menu': async (v, tg) => { const [type, arg] = v.split('|'); ctx.openMenu(type, arg, tg); }, 'cal.menu.close': async () => ctx.closeMenu(),
+    'cal.sheet.close': async () => ctx.closeSheet(), 'cal.sheet.cancel': async () => ctx.closeSheet(), 'cal.menu': async (v, tg) => { const [type, arg] = v.split('|'); ctx.openMenu(type, arg, tg); }, 'cal.menu.close': async () => ctx.closeMenu(), 'cal.print': async () => { ctx.closeMenu(); printPage(); return stay(); },
     'cal.open': async (app) => { ctx.closeMenu(); ctx.onOpen(app || 'calendar'); }, 'cal.app': async (v) => { const [app, ref] = v.split('|'); ctx.onOpen(app, ref || undefined); }, 'cal.browse': async (v) => { const [tab, from] = v.split('|'); await ctx.show('browse', { tab, from: from || null, mo: UI.mo }); },
     'cal.grid': async () => { ctx.closeMenu(); const v = V().settings.view; await run(E.saveSettings({ view: { ...v, grid: !v.grid } }).then(() => ({ ok: true })), { silent: true }); },
     'cal.agenda': async () => { const S = st(); S.agenda = !S.agenda; await ctx.redraw(); },
@@ -60,7 +67,7 @@ export function makeActs(ctx) {
     'cal.f.rot': async (v) => { const d = st().draft, [i, L] = v.split('|'); const r = (V().settings.rotations || [])[+i]; d.rotation = v && r ? { id: r.id, pattern: r.pattern, unit: r.unit, anchor: r.anchor, on: L } : null; await ctx.redraw(); },
     'cal.focus': async (id) => { const it = V().byRef(id); if (!it) return; ctx.closeSheet(); if (ctx.deps.bus) try { ctx.deps.bus.emit('focus.requested', { title: it.title, minutes: it.dur || 25, from: 'calendar' }); } catch { /* not in the catalogue yet */ } ctx.onOpen('clock', { focus: { title: it.title, minutes: it.dur || 25 } }); },
     'cal.addcal': async (v) => { const [id, kind] = v.split('|'); if (kind === 'file') { const f = E.eventFile(id); if (f) ctx.saveFile(f.name, f.text, 'text/calendar'); return; } const l = E.addLinks ? E.addLinks(id) : null; const e = E.byId(id); const { addLinks } = await import('../../engines/calendar/ics.js'); const x = addLinks(e); ctx.openUrl(kind === 'google' ? x.google : x.outlook); void l; },
-    'cal.f.wk': async (n) => { const d = st().draft; d.wk = addDays(d.wk, 7 * +n); d.date = addDays(d.wk, dow(d.date)); await ctx.redraw(); await clash(); }, 'cal.f.day': async (v) => { const d = st().draft; d.date = v; d.wk = monday(v); await ctx.redraw(); await clash(); },
+    'cal.f.wk': async (n) => { const d = st().draft; d.wk = addDays(d.wk, 7 * +n); d.date = addDays(d.wk, col(d.date)); await ctx.redraw(); await clash(); }, 'cal.f.day': async (v) => { const d = st().draft; d.date = v; d.wk = monday(v); await ctx.redraw(); await clash(); },
     'cal.f.quick': async (v, el) => { const S = st(), d = S.draft; d.quick = el.value; const p = E.quick(el.value); S.preview = p && !p.empty ? p : null; if (p && !p.empty) { if (p.type === 'reminder') { d.type = 'reminder'; Object.assign(d, { name: p.draft.name || '', title: p.draft.name || '', month: p.draft.month, day: String(p.draft.day), categoryId: p.draft.categoryId || d.categoryId }); } else { const x = p.draft; Object.assign(d, { type: 'event', title: x.title || '', date: x.date || d.date, wk: monday(x.date || d.date), allDay: !!x.allDay, start: x.startTime || x.time ? hm(parseClock(x.startTime || x.time)) : d.start, minutes: x.minutes || d.minutes, place: x.place || x.url || '', rep: x.repeat ? R.choiceOf({ ...x.repeat, until: undefined }) : '', rule: x.repeat || null, until: (x.repeat && x.repeat.until) || '', kind: x.kind || 'event', tz: x.tz || '', alerts: x.alert != null ? x.alert : d.alerts, rotation: x.rotation || null }); if (x.invitees && x.invitees.length) S.invitees = x.invitees; } } fillFields(d); showPreview(S); await clash(); },
     'cal.f.save': async () => { const S = st(); if (!S || !S.draft) return; const d = S.draft; readForm(S);
       if (d.type === 'reminder') { const name = d.name || d.title; if (!String(name).trim()) { S.err = 'name'; await ctx.redraw(); return; } const day = parseInt(d.day, 10); if (!(day >= 1 && day <= 31)) { S.err = 'day'; await ctx.redraw(); return; }

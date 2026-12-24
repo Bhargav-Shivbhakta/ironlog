@@ -2,6 +2,7 @@
 // What shows, in which order, and what "heavy" means comes from the engine (golden-tested); this file only draws.
 import { ic, esc, ibtn, empty } from './html.js';
 import { WL, WS, MO, MS, APP, hmShow as hm, dn, mon, dow, shortDay, longDay, dayName, moLabel, subOf, appOf, fromNow, isoWeek, colorStyle } from './model.js';
+import { byWeek } from '../../engines/calendar/dates.js';          // day names turned to the person's first day of the week
 import { addDays } from '../../engines/time/civil.js';
 import { t } from '../../engines/calendar/strings.js';
 import { hourGrid } from './grid.js';
@@ -10,7 +11,7 @@ import * as Vw from '../../engines/calendar/views.js';
 const dots = (src) => `<span class="dots" aria-hidden="true">${(src || []).map((a) => `<i data-app="${esc(a)}"></i>`).join('')}</span>`;
 const cnt = (n) => (n ? t(n === 1 ? '{n} item' : '{n} items', { n }) : t('nothing'));
 export function strip(V, wk = V.wk, act = 'cal.day') {
-  return `<div class="weekstrip" role="group" aria-label="${esc(t('Week of {d}', { d: dn(wk) + ' ' + MO[mon(wk)] }))}">${V.strip(wk).map((s, i) => `<button type="button" data-act="${act}|${s.date}" aria-pressed="${s.sel}" class="${s.today ? 'is-today' : ''}${V.heavy.heavy[s.date] ? ' heavy' : ''}" >${WL[i]} <b>${dn(s.date)}</b><span class="sr-only">, ${esc(longDay(s.date) + (s.today ? ', ' + t('today') : '') + ', ' + cnt(s.n))}</span>${dots(s.src)}</button>`).join('')}</div>`;
+  return `<div class="weekstrip" role="group" aria-label="${esc(t('Week of {d}', { d: dn(wk) + ' ' + MO[mon(wk)] }))}">${V.strip(wk).map((s, i) => `<button type="button" data-act="${act}|${s.date}" aria-pressed="${s.sel}" class="${s.today ? 'is-today' : ''}${V.heavy.heavy[s.date] ? ' heavy' : ''}" >${WL[dow(s.date)]} <b>${dn(s.date)}</b><span class="sr-only">, ${esc(longDay(s.date) + (s.today ? ', ' + t('today') : '') + ', ' + cnt(s.n))}</span>${dots(s.src)}</button>`).join('')}</div>`;
 }
 // one row: time, source colour bar, title, quiet line. Important dated things are strong, routines faint (CR-09).
 export function row(V, it, o = {}) {
@@ -30,7 +31,7 @@ export function listBody(V, from, days = 30, o = {}) {
   return g.map((d) => `<div class="ag-day"><p class="dl-h">${esc(dayName(V, d.date) === longDay(d.date) ? longDay(d.date) : dayName(V, d.date) + ', ' + dn(d.date) + ' ' + MO[mon(d.date)])}</p><div class="dl">${d.items.map((i) => row(V, i)).join('')}</div></div>`).join('');
 }
 export function monthGridHtml(V, k7 = V.mo, act = 'cal.mday') {
-  const g = V.grid(k7), head = WL.map((w) => `<span class="wd" aria-hidden="true">${w}</span>`).join('');
+  const g = V.grid(k7), head = byWeek(WL).map((w) => `<span class="wd" aria-hidden="true">${w}</span>`).join('');
   return `<div class="mgrid" role="group" aria-label="${esc(moLabel(k7))}">${head}${g.cells.map((c) => (c ? `<button type="button" data-act="${act}|${c.date}" aria-pressed="${c.sel}" class="${c.today ? 'is-today' : ''}${c.past ? ' past' : ''}${c.heavy ? ' heavy' : ''}" aria-label="${esc(longDay(c.date) + (c.today ? ', ' + t('today') : '') + ', ' + cnt(c.n) + (c.heavy ? ', ' + t('busy week') : ''))}"><b>${dn(c.date)}</b>${c.strong ? `<span class="mn" aria-hidden="true">${c.strong}${c.faint ? `<i>+${c.faint}</i>` : ''}</span>` : ''}${dots(c.src)}</button>` : '<span></span>')).join('')}</div>`;
 }
 const whoSeg = (V, cls) => `<div class="seg cal-seg ${cls || ''}" role="radiogroup" aria-label="${esc(t('Whose calendar'))}">${[['both', t('Both')], ['me', t('Me')]].concat(V.partner ? [['partneronly', V.partnerName]] : []).map(([v, l]) => `<button type="button" role="radio" aria-checked="${V.f.who === v}" data-act="cal.who|${v}">${esc(l)}</button>`).join('')}</div>`;
@@ -62,7 +63,7 @@ const L = (V) => {
   return top + body + (v === 'month' || v === 'week' ? '' : `<div class="wfoot">${whoSeg(V)}${addBtn()}</div>`);
 };
 const W = (V) => {
-  const cols = V.strip().map((s, i) => `<div class="wcol${V.heavy.heavy[s.date] ? ' heavy' : ''}" data-date="${s.date}"><button type="button" class="wcol-h${s.today ? ' is-today' : ''}" data-act="cal.day|${s.date}" aria-pressed="${s.sel}">${WS[i]} <b>${dn(s.date)}</b><span class="sr-only">, ${esc(longDay(s.date) + (s.today ? ', ' + t('today') : ''))}</span></button><div class="wcol-l" data-fillcol>${V.day(s.date).map((it) => { const past = V.settings.filters.show.dim && V.past(it);
+  const cols = V.strip().map((s, i) => `<div class="wcol${V.heavy.heavy[s.date] ? ' heavy' : ''}" data-date="${s.date}"><button type="button" class="wcol-h${s.today ? ' is-today' : ''}" data-act="cal.day|${s.date}" aria-pressed="${s.sel}">${WS[dow(s.date)]} <b>${dn(s.date)}</b><span class="sr-only">, ${esc(longDay(s.date) + (s.today ? ', ' + t('today') : ''))}</span></button><div class="wcol-l" data-fillcol>${V.day(s.date).map((it) => { const past = V.settings.filters.show.dim && V.past(it);
     return `<button type="button" class="wc${past ? ' past' : ''}${it.done ? ' done' : ''}${it.src === 'routine' || it.src === 'chore' ? ' faint' : ''}" data-act="cal.item|${esc(it.id)}" data-app="${esc(appOf(it))}"${it.src === 'event' || it.src === 'routine' || it.src === 'task' ? (it.src === 'event' && !V.E.mayChange(V.E.byId(it.ref)) ? '' : ` data-drag="${esc(it.id)}"`) : ''}><span class="wc-tm">${esc((it.t == null ? (it.sub || t('All day')) : hm(it.t)) + (it.who === 'partner' ? ' \u00b7 ' + V.partnerName : ''))}</span><span class="wc-t">${esc(it.title)}</span></button>`; }).join('')}<button type="button" class="wc-more" data-act="cal.browse|list|${s.date}" hidden>${esc(t('0 more'))}</button></div></div>`).join('');
   const wk = V.wk, e = addDays(wk, 6);
   const now = V.sel !== V.today ? `<button type="button" class="btn btn--plain btn--s" data-act="cal.today">${esc(t('Today'))}</button>` : '';

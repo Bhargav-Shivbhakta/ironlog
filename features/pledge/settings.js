@@ -15,7 +15,7 @@ async function put(s, patch) {
 export const SETTINGS = {
   app: 'pledge',
   help: 'Reminders, rest days, what your partner sees, and your pledges.',
-  soon: 'First day of the week from Language and region, one reminder time and days for every pledge, sounds, the page Pledge opens on, Export pledge history, Delete Pledge data',
+  soon: 'One reminder time and days for every pledge, sounds, the page Pledge opens on, Export pledge history, Delete Pledge data',
   notifications: [
     { id: 'remind', kind: 'toggle', label: 'Pledge reminders', owner: 'pledge.remind', show: on, syn: 'remind nudge evening', value: (s) => st(s).remind !== false, rec: true, set: (s, v) => put(s, { remind: !!v }) },
   ],
@@ -26,6 +26,7 @@ export const SETTINGS = {
     { id: 'rest', title: 'Rest days', help: 'A rest day is not a miss: the streak keeps going. Each pledge can also be paused for an illness or a holiday.', rows: [
       { id: 'rest-days', kind: 'seg', label: 'Rest days a month', owner: 'pledge.restPerMonth', show: on, syn: 'skip day off streak', opts: [0, 1, 2, 3, 4].map((n) => [n, String(n)]),
         value: (s) => (st(s).restPerMonth == null ? 2 : st(s).restPerMonth), rec: 2, set: (s, v) => put(s, { restPerMonth: +v }) },
+      { id: 'week', kind: 'link', label: 'First day of the week', to: 'region', row: 'week', where: 'Language and region', value: (s) => ({ sun: 'Sunday', mon: 'Monday', sat: 'Saturday' })[s.region.weekStart] || '' },
     ] },
     // AI help, prize photos online and Health: switches that need a server key or the phone app; Pledge's own sheet shows only the ones that work here
     { id: 'connections', title: 'Connections', rows: [

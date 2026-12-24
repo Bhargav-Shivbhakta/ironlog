@@ -5,8 +5,14 @@ import { DAY_SHORT, DAY_LONG, LINK_LABEL, LINK_ICON, LINK_HEAD, dom, longDate } 
 import { ref } from './widget-views.js';
 import { weekday, addDays } from '../../engines/time/civil.js';
 import { chipChoices } from '../../engines/schedule/timeline.js';
+import { stepAt } from '../../engines/schedule/remind.js';
 
 const urlOf = (x) => x.link && x.link.app === 'url';
+// Timed steps (rating gap 8): a ring that empties as the step's minutes go, the step's name and what is left, while the block is on now
+export function stepRing(cur) {
+  const len = cur.step.minutes || 1, left = Math.max(0, cur.left), pct = Math.min(1, Math.max(0, left / len)), r = 26, c = 2 * Math.PI * r;
+  return `<div class="steprg" role="group" aria-label="${esc('Step ' + (cur.index + 1) + ' of ' + cur.of + ': ' + (cur.step.title || '') + ', ' + dur(left) + ' left')}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" class="trk"/><circle cx="32" cy="32" r="${r}" class="val" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - pct)).toFixed(1)}"/></svg><span class="t"><small>Step ${cur.index + 1} of ${cur.of}</small><b>${esc(cur.step.title || '')}</b><span>${dur(left)} left</span></span></div>`;
+}
 export const pill = (m, x) => {
   const s = x.state;
   if (s === 'now') return `<span class="status status--next">Now · ${dur(x.end - m.b.now)} left</span>`;
@@ -23,9 +29,12 @@ export function block(m, D) {
   const L = m.linkedList(x.date, x.id), cat = m.catMeta(x.cat), s = x.state;
   let b = `<div class="status-line">${pill(m, x)}<span class="lead-dot" style="--c:${cat.color}"></span>${esc(cat.label)}${x.moves && x.movedAt ? ' · moved' : ''}</div>` + (s === 'now' ? bar((m.b.now - x.start) / Math.max(1, x.end - x.start)) : '');
   b += `<div class="btnrow">${x.done ? btn('b.tick|' + ref(x), 'Mark not done', 'btn--secondary', 'rotate-ccw') : btn('b.tick|' + ref(x), 'Mark block done', 'btn--primary', 'check')}${x.link && x.link.app !== 'url' ? btn('b.link|' + ref(x), 'Open ' + esc(LINK_LABEL[x.link.app] || x.link.label || ''), 'btn--secondary', 'external-link') : x.link && x.type === 'block' ? btn('b.link|' + ref(x), 'Open link', 'btn--secondary', 'external-link') : ''}${x.type === 'block' && s !== 'done' ? btn('b.focus|' + ref(x), 'Focus', 'btn--secondary', 'timer') : ''}${x.type === 'block' && s !== 'done' ? btn('b.skip|' + ref(x), 'Skip today', 'btn--secondary', 'x') : ''}</div>`;
-  if (x.type === 'block') b += `<div class="shs"><h4>${ic('clock')}Time<small>${hmShow(x.startHM)} – ${hmShow(x.endHM)}</small></h4><div class="chips" role="group" aria-label="Move this block">${chipChoices(x.start, x.end).filter((c) => [-30, -15, 15, 30].includes(c.delta)).map((c) => chip('mv|' + ref(x) + '~' + c.start, (c.delta > 0 ? '+' : '−') + Math.abs(c.delta) + ' min', false)).join('')}${btn('tl.open|' + (x.date === m.b.today ? 0 : m.b.days.findIndex((d) => d.date === x.date)), 'Show on timeline', 'btn--secondary', 'calendar-clock')}</div></div>`;
+  if (x.type === 'block' && x.fixed) b += `<div class="shs"><h4>${ic('lock')}Stays put<small>${hmShow(x.startHM)} – ${hmShow(x.endHM)}</small></h4></div>`;
+  else if (x.type === 'block') b += `<div class="shs"><h4>${ic('clock')}Time<small>${hmShow(x.startHM)} – ${hmShow(x.endHM)}</small></h4><div class="chips" role="group" aria-label="Move this block">${chipChoices(x.start, x.end).filter((c) => [-30, -15, 15, 30].includes(c.delta)).map((c) => chip('mv|' + ref(x) + '~' + c.start, (c.delta > 0 ? '+' : '−') + Math.abs(c.delta) + ' min', false)).join('')}${btn('tl.open|' + (x.date === m.b.today ? 0 : m.b.days.findIndex((d) => d.date === x.date)), 'Show on timeline', 'btn--secondary', 'calendar-clock')}</div></div>`;
   for (const [app, items] of L) b += sec(LINK_ICON[app] || 'list-checks', LINK_HEAD[app] || app, items.filter((q) => !q.done).length + ' left', items.map((q) => linkRow(app, q, x.date)).join(''));
-  if (x.steps && x.steps.length) b += sec('list-checks', 'Steps', x.steps.length, x.steps.map((st) => `<li><span class="t"><span>${esc(st.title || st.name || String(st))}</span>${st.minutes ? `<small>${st.minutes} min</small>` : ''}</span></li>`).join(''));
+  if (x.steps && x.steps.length) { const cur = s === 'now' ? stepAt(x.steps, m.b.now - x.start) : null;
+    if (cur && cur.step) b += stepRing(cur);
+    b += sec('list-checks', 'Steps', x.steps.length, x.steps.map((st, i) => `<li${cur && cur.index === i ? ' class="cur" aria-current="step"' : ''}><span class="t"><span>${esc(st.title || st.name || String(st))}</span>${st.minutes ? `<small>${st.minutes} min</small>` : ''}</span></li>`).join('')); }
   if (x.notes) b += `<p class="note">${ic('message-square', 'icon--s')}${esc(x.notes)}</p>`;
   if (!L.length && !(x.steps || []).length) b += '<p class="empty-s">Nothing linked yet.</p>';
   if (x.type === 'block') b += `<div class="btnrow">${btn('rt.open', 'Edit routine', 'btn--secondary', 'pencil')}</div>`;

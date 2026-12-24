@@ -4,16 +4,16 @@ import { ic, page, seg, nav, b, ib, moreBtn, menu, bar, empty } from '../pages-a
 import { esc, dur, hmOf, hmShow } from './html.js';
 import { timesIn } from '../../core/ui/times-in.js';
 import { DAY_LONG, DAY_SHORT, MONTHS, LINK_LABEL, dom, longDate } from './model.js';
-import { addDays, weekday } from '../../engines/time/civil.js';
+import { addDays, weekday, startOfWeek } from '../../engines/time/civil.js';
 import { WEEK_ORDER } from '../../engines/schedule/blocks.js';
 
-export const TABS = [['today', 'Today'], ['week', 'This week'], ['routine', 'Routine'], ['insights', 'Insights']];
+export const TABS = [['today', 'Today'], ['week', 'This week'], ['routine', 'Routine'], ['insights', 'Insights'], ['settings', ic('settings') + '<span class="sr-only">Settings</span>']];     // the gear: Schedule settings (Settings v2)
 export const initPage = () => ({ tab: 'today', off: 0, woff: 0, sel: '', menu: false, day: '', span: 7 });
 const short = (d) => `${DAY_SHORT[weekday(d)]} ${dom(d)} ${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)}`;
 const ref = (x) => x.date + '~' + x.id;
 const mins = (t) => { const [h, mm] = String(t || '0:0').split(':'); return (+h || 0) * 60 + (+mm || 0); };
 const lenOf = (x) => { const a = mins(x.start), z = mins(x.end); return z >= a ? z - a : z + 1440 - a; };
-const monday = (d) => addDays(d, -((weekday(d) + 6) % 7));
+const monday = (d) => startOfWeek(d);          // the first day of the week (Language and region; the name stays)
 const tick = (act, on, label) => `<button type="button" class="icon-btn" role="checkbox" aria-checked="${!!on}" data-act="${esc(act)}" aria-label="${esc(label)}"><i class="rd">${on ? ic('check') : ''}</i></button>`;
 
 async function dayOf(ctx, date) {
@@ -115,7 +115,8 @@ export async function schedulePage(ctx) {
   const p = ctx.person ? ctx.person() : null;
   const who = p && p.on && p.name ? seg('Whose day', [['me', 'Mine'], ['them', p.name]], p.viewing ? 'them' : 'me', 'person.show') : '';
   let tools, body;
-  if (none && tab === 'routine') { tools = b('s.lpedit|' + DAY_LONG[weekday(today)], 'Add a block', 'pri', 'plus'); body = empty('calendar-clock', 'No routine yet', 'Start from a template, or add the first block of your day.', b('s.rt.starter', 'Start from a template', 'pri', 'layers') + b('s.lpedit|' + DAY_LONG[weekday(today)], 'Add a block', '', 'plus')); }
+  if (tab === 'settings') { tools = who; body = '<div data-sv-tab="schedule"></div>'; }          // Settings › Schedule in the tab
+  else if (none && tab === 'routine') { tools = b('s.lpedit|' + DAY_LONG[weekday(today)], 'Add a block', 'pri', 'plus'); body = empty('calendar-clock', 'No routine yet', 'Start from a template, or add the first block of your day.', b('s.rt.starter', 'Start from a template', 'pri', 'layers') + b('s.lpedit|' + DAY_LONG[weekday(today)], 'Add a block', '', 'plus')); }
   else if (tab === 'today') { tools = fpill + nav(short(addDays(today, P.off)), 'day', 's.lpd|-1', 's.lpd|1') + b('s.lpd|0', 'Today', 'sm') + b('s.add.open|' + addDays(today, P.off), 'Add', 'pri', 'plus'); body = await todayPage(); }
   else if (tab === 'week') { const s = addDays(monday(today), P.woff * 7); tools = fpill + nav(`${dom(s)} ${MONTHS[+s.slice(5, 7) - 1].slice(0, 3)} to ${dom(addDays(s, 6))} ${MONTHS[+addDays(s, 6).slice(5, 7) - 1].slice(0, 3)}`, 'week', 's.lpw|-1', 's.lpw|1') + b('s.lpw|0', 'This week', 'sm') + b('s.add.open|' + today, 'Add', 'pri', 'plus'); body = await weekPage(); }
   else if (tab === 'routine') { tools = fpill + b('s.lpedit|' + (P.day || DAY_LONG[weekday(today)]), 'Add a block', 'pri', 'plus'); body = await routinePage(); }
@@ -124,7 +125,7 @@ export async function schedulePage(ctx) {
   const over = P.menu ? menu([
     ['', [['search', 'Search Schedule', 's.srch.open'], ['calendar-days', 'Go to a day', 's.gt.open'], ['eye-off', m.ui.hidePast ? 'Show past blocks' : 'Hide past blocks', 's.past.tog']]],
     ['Plan', [['users', 'Find a time for both', 's.bt.open'], ['zap', 'Plan my tasks', 's.plan.open'], ['clock', 'Find free time', 's.ft.open'], ['list-checks', 'Your day: tasks and chores', 's.day.open'], ['calendar-clock', 'Timeline', 's.tl.open|0'], ['map-pin', 'Travel times and places', 's.set.open'], ['pause', 'Pause for a day or a week', 's.set.open'], ['chart-column', 'Insights', 's.ins.open']]],
-    ['Set up', [['tag', 'Categories', 's.cat.open'], ['lock', 'Sharing', 's.sh.open'], ['zap', 'Automations', 's.am.open'], ['bell', 'Reminders', 's.rem.open'], ['calendar-check', 'Google and Outlook', 's.cal.open'], ['settings', 'Settings, backup and calendar file', 's.set.open']]]]) : '';
+    ['Set up', [['tag', 'Categories', 's.cat.open'], ['lock', 'Sharing', 's.sh.open'], ['zap', 'Automations', 's.am.open'], ['bell', 'Reminders', 's.rem.open'], ['calendar-check', 'Google and Outlook', 's.cal.open'], ['settings', 'Schedule settings', 's.settings']]]]) : '';
   return page('schedule', 'Schedule', { tools, tabs: none && tab === 'routine' ? [] : TABS, tab, body, over });
 }
 // ---------- actions only the pages have ----------

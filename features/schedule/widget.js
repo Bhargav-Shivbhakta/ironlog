@@ -67,6 +67,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
   const pageCtx = () => ({ m, S, P: PG.P, person: deps.person });
   async function drawPage() {
     if (!PG.el || !PG.el.isConnected || !PG.code || !m.b) return;
+    if (PG.P.tab === 'settings' && !PG.P.menu && PG.el.querySelector('[data-sv-on]')) return;          // the settings tab draws itself
     const turn = ++PG.n, html = await PG.code.schedulePage(pageCtx()); if (turn !== PG.n) return;
     const back = PG.kit.keepFocus(PG.el), y = window.scrollY; PG.el.innerHTML = html; back(); window.scrollTo(0, y);
   }
@@ -116,6 +117,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     if (n === 'add') { const at = /~(\d\d:\d\d)$/.exec(arg || ''); if (at) arg = arg.slice(0, 10); const day = arg && /^\d{4}-/.test(arg) ? arg : arg !== undefined && arg !== '' && !isNaN(+arg) ? b.days[+arg].date : b.today, sl = day === b.today ? (b.free || []).map((q) => Math.ceil(Math.max(q.start, b.now + 10) / 15) * 15) : [540, 660, 840, 1080];
       D = { form: { kind: 'event', title: '', say: '', date: day, start: at ? at[1] : hmOf(sl[0] != null ? sl[0] : 660), len: 30, repeat: 'once', block: '', est: 20, trm: '' }, times: sl.map(hmOf), pv: null, err: '', blocks: b.days[0].blocks.filter((x) => ['work', 'chore'].includes(x.cat)) }; }
     if (n === 'timeline') D = { i: arg !== undefined && arg !== '' ? +arg : 0, sel: D.sel && name === 'timeline' ? D.sel : null, warn: '', push: null };
+    if (n === 'timeline') { try { D.tray = m.apps.tasks && m.apps.tasks.unplaced && m.apps.tasks.fit ? ((await m.apps.tasks.unplaced()) || []).slice(0, 12).map((t) => ({ id: String(t.id), title: t.title, minutes: t.minutes || 30 })) : []; } catch { D.tray = []; } D.pick = null; }
     if (n === 'replan') D = { aiNote: '' };
     if (n === 'review') { const c = b.cards.find((x) => x.kind === arg); D = { kind: arg, card: arg === 'weekly' ? await S.weekly(b.today) : c }; }
     if (n === 'both') { const prev = D.f && name === 'both' ? D.f : null; D = { f: prev || { minutes: 60, prefer: '', days: 14, title: '' }, res: null }; }
@@ -285,8 +287,10 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     // timeline
     'tl.open': (i) => show('timeline', i), 'tl.day': async (i) => { D.i = +i; D.sel = null; await redrawSheet(); },
     'tl.sel': async () => {},
-    'tl.nudge': async (a) => { const p = a.split('~'), d = p[0].slice(0, 10), id = p[0].slice(11), s = +p[1], e = +p[2]; const r = await S.moveBlock(d, id, { start: s, end: e, count: false }); if (r.error) { say({ msg: r.message || 'That did not work.', noUndo: true }); return; } D.push = r.overlap && r.overlap.length ? { date: d, id, start: s, end: e } : null; await refresh(); say({ msg: r.msg + (r.warning ? '. ' + r.warning : ''), undo: r.undo }); },
+    // date~id~start~end (the id was read as empty before, so every time chip under the timeline said "That did not work.")
+    'tl.nudge': async (a) => { const p = a.split('~'), e = +p.pop(), s = +p.pop(), d = p[0], id = p.slice(1).join('~'); const r = await S.moveBlock(d, id, { start: s, end: e, count: false }); if (r.error) { say({ msg: r.message || 'That did not work.', noUndo: true }); return; } D.push = r.overlap && r.overlap.length ? { date: d, id, start: s, end: e } : null; await refresh(); say({ msg: r.msg + (r.warning ? '. ' + r.warning : ''), undo: r.undo }); },
     // push later items back (rating gap 9): the blocks it now sits on slide later in a chain; locked ones and events stay put
+    'tl.pick': async (id) => { D.pick = D.pick === id ? null : id; await redrawSheet(); }, 'tl.place': async (s) => placeAt(+s),
     'tl.push': async () => { const q = D.push; if (!q) return; D.push = null; const r = await S.moveAndPush(q.date, q.id, { start: q.start, end: q.end }); if (r.error) { say({ msg: r.message, noUndo: true }); return redrawSheet(); } D.warn = ''; await refresh(); say({ msg: r.msg, undo: r.undo }); },
     // replan
     'rp.open': () => show('replan'),
@@ -346,7 +350,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     'ins.open': () => show('insights'), why: async (id) => { D.open.has(id) ? D.open.delete(id) : D.open.add(id); await redrawSheet(); },
     'ins.do': (id) => { if (/schedule\.editBlock/.test(id)) return show('routine'); if (/schedule\.open/.test(id)) return show('week'); return show('timeline', 1); },
     // settings
-    settings: () => { closeMenu?.(); closeSheet?.(); return import('../settings/go.js').then((g) => g.openSettings('schedule')); },          // the "…" first row (Settings v2)
+    settings: () => { closeMenu?.(); closeSheet?.(); if (PG.el && PG.el.isConnected) return goPage('settings'); return import('../settings/go.js').then((g) => g.openSettings('schedule')); },          // laptop: the gear tab          // the "…" first row (Settings v2)
     'set.open': () => show('settings'),
     'set.travel': async (v) => { const st = await S.settings(), prev = st.travel; await S.saveSettings({ travel: { ...(prev || {}), on: v === '1' } }); await m.load(); D.avail = await travelAvail(); await redrawSheet(); say({ msg: v === '1' ? 'Travel times on' : 'Travel times off', undo: async () => { await S.saveSettings({ travel: prev }); } }); },
     'set.mode': async (v) => { const st = await S.settings(); await S.saveSettings({ travel: { ...(st.travel || {}), mode: v } }); await m.load(); await redrawSheet(); },
@@ -369,7 +373,12 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
   function download(file, type, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = file; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 
   // each tick of the timeline selects a block (a tap that was not a drag)
+  // the tray (rating gap 7): a task picked from "To place" goes where the timeline is tapped, on the 5-minute grid
+  const placeAt = async (start) => { const q = D.tray && D.tray.find((x) => x.id === D.pick), d = m.b.days[D.i]; if (!q || !d) return; D.pick = null;
+    const token = await m.apps.tasks.fit(q.id, { date: d.date, start, end: start + q.minutes }); D.tray = D.tray.filter((x) => x.id !== q.id);
+    await run(Promise.resolve({ msg: q.title + ' at ' + hmOf(start), undo: async () => { if (m.apps.tasks.unfit) await m.apps.tasks.unfit(token || q.id); } })); await redrawSheet(); };
   document.addEventListener('click', (e) => {
+    const tl = e.target.closest && e.target.closest('#tl'); if (tl && name === 'timeline' && D.pick && !e.target.closest('.tl-it')) { const r = tl.getBoundingClientRect(), lo = +tl.dataset.lo, px = +tl.dataset.px; placeAt(Math.max(0, Math.round((lo + (e.clientY - r.top) / px) / 5) * 5)); return; }
     const it = e.target.closest && e.target.closest('.tl-it'); if (it && name === 'timeline') { if (dragged) { dragged = false; return; } D.sel = D.sel === it.dataset.ref.slice(11) ? null : it.dataset.ref.slice(11); redrawSheet(); return; }
     const t = e.target.closest('[data-act^="s."]'); if (!t) return;
     const a = t.dataset.act.slice(2), i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1);

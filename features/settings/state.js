@@ -8,7 +8,7 @@ import { APP_ORDER, NAMES } from './whole.js';
 
 const LEVEL = { view: 'View only', edit: 'Full edit' };
 // which region rows have an app reading them (a row shows only when it works, fix 4). Stages 2 and 3 add their apps' readers here.
-export const LIVE = new Set(['unit.temp', 'unit.wind', 'unit.drink', 'currency']);          // currency: Budget and Grocery read the one household record; drink: Water follows it
+export const LIVE = new Set(['unit.temp', 'unit.wind', 'unit.drink', 'currency', 'weekStart']);          // weekStart: Calendar, Schedule and Pledge follow it (engines/time/civil.js startOfWeek)          // currency: Budget and Grocery read the one household record; drink: Water follows it
 
 export async function loadState(ctx, need = []) {
   const [P, L, TT] = await Promise.all([import('../today/settings-prefs.js'), import('../today/settings-look.js'), import('../../core/ui/time-text.js')]);

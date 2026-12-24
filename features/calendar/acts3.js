@@ -28,7 +28,7 @@ export function makeActs3(ctx) {
     await refresh();
   };
   const A = {
-    'cal.settings': () => { ctx.closeMenu?.(); ctx.closeSheet?.(); return import('../settings/go.js').then((g) => g.openSettings('calendar')); },          // the "…" first row (Settings v2)
+    'cal.settings': () => { ctx.closeMenu?.(); ctx.closeSheet?.(); if (ctx.lap && ctx.lap.live && ctx.lap.live()) return ctx.lap.go('settings'); return import('../settings/go.js').then((g) => g.openSettings('calendar')); },          // laptop: the gear tab          // the "…" first row (Settings v2)
     'cal.set.chg': async (path, el) => { const top = path.split('.')[0]; await save({ [top]: setPath(S0(), path, !!el.checked)[top] }); }, 'cal.setv': async (v) => { const [path, val] = v.split('|'), top = path.split('.')[0]; await save({ [top]: setPath(S0(), path, val)[top] }); },
     'cal.sw.chg': async (k, el) => { await flip(k, !!el.checked); }, 'cal.sw': async (v) => { const [k, on] = v.split('|'); await flip(k, on === '1'); },
     'cal.auto': async (v) => { const [id, m] = v.split('|'); await E.automations.setMode(id, m); await again(); await refresh(); }, 'cal.auto.yes': async (k) => { const r = await E.automations.accept(k); await again(); if (r) say(r.msg || t('Done'), r.undo ? async () => { await E.automations.undo(r.runId); } : null); await refresh(); },

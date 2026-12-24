@@ -74,7 +74,7 @@ export function installPledge({ model: m, registry, today, look = () => document
   const act = {
     check: (id) => run(m.check(id)), slip: (id) => run(m.check(id)), day: (a) => { const [id, d] = a.split('~'); return run(m.check(id, d)); },
     claim: (id) => run(m.claim(id), { close: true }), restart: (id) => run(m.restart(id), { close: true }), sel: async (id) => { m.ui.sel = id; await refresh(); },
-    settings: () => { closeSheet(); openSettings('pledge'); },          // the menu's first row (Settings v2)
+    settings: () => { closeSheet(); const tab = document.querySelector('[data-lp="settings"]'); if (tab && tab.offsetParent && location.hash.startsWith('#pledge')) { tab.click(); return; } openSettings('pledge'); },          // laptop: the gear tab          // the menu's first row (Settings v2)
     sheet: (a) => { const [n, arg] = a.split('~'); return show(n, arg); }, new: () => show('new'), 'sheet.close': () => closeSheet(),
     del: async (id) => { const r = m.row(id), res = await eng.remove(id); closeSheet(); await m.load(); await refresh(); say({ msg: (r ? r.p.title : 'Pledge') + ' deleted', undo: res && res.undo }); },
     val: async (id) => { const r = m.row(id), v = D.val; if (v == null || v === '') return; const res = await eng.tick(id, undefined, { value: v }); await m.load(); await refresh(); say(res.error ? { msg: res.message, noUndo: true } : res.short ? { msg: 'Not quite there yet · ' + res.value + ' of ' + res.need, undo: res.undo } : { msg: 'Checked in · ' + r.p.title, undo: res.undo }); },

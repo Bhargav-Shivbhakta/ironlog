@@ -85,7 +85,7 @@ srv.listen(0, async () => {
       await p.mouse.move(2, 2); await p.waitForTimeout(2000); await tab('all'); await tab('deleted'); ok(tag + ' Empty now: gone after 7 s', (await p.locator('.toast button:has-text("Undo")').count()) === 0 && (await p.locator(`${lap} .nl-row`).count()) === 0);
       await tab('templates'); await p.click(`${lap} [data-act="nt.tpl|s|0"]`); await p.waitForSelector(`${lap} .ned .nt-items li`); ok(tag + ' use a starter', true);
       await menuItem('Save as a template'); await tab('templates'); await p.click(`${lap} [data-act^="nt.laptpldel|"] >> nth=0`); await p.waitForTimeout(400); ok(tag + ' delete a template', true);
-      await p.keyboard.press('Control+Comma'); await p.waitForSelector(sheet); ok(tag + ' Ctrl and comma opens settings', /Notes settings/.test(await p.textContent(`${sheet} h3`))); await close();
+      await p.keyboard.press('Control+Comma'); await p.waitForSelector(`${lap} [data-sv-tab="notes"] [data-row="show"]`, { timeout: 8000 }).catch(() => {}); ok(tag + ' Ctrl and comma opens the Settings tab (Settings › Notes)', (await p.locator(`${lap} [data-sv-tab="notes"] [data-row="show"]`).count()) === 1 && (await p.locator(`${lap} [data-act="nt.laptab|settings"][aria-selected="true"]`).count()) === 1); await tab('all');
       await p.click(`${lap} [data-act="nt.new"]`); await p.waitForSelector(`${sheet} [data-key="newname"]`); await shot('new'); await close();
       await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(500); ok(tag + ' narrow window: the page steps aside', (await p.locator(lap).count()) === 0);
       await p.setViewportSize({ width, height }); await p.waitForSelector(lap); ok(tag + ' wide again: the page is back', true);

@@ -40,8 +40,8 @@ L = [see('L', 'Do this first'), tick('L'), undo('L'), add('L'),
   job("L: add a set of tasks from a template (More, Templates, Add)", 3, False, c(T + '[data-act="td.menu|tmore|L"]'), c('.menu [data-act="td.sheet|templates"]'), c('css=:is(.sheet,.t-page) [data-act^="td.tpl|"]'), {"expect": "Added"}, *tail),
   job("L: see the insight cards (More, Insights)", 2, False, c(T + '[data-act="td.menu|tmore|L"]'), c('.menu [data-act="td.sheet|insights"]'), {"expect": "Insights"}),
   job("L: see recently deleted tasks (More, Recently deleted)", 2, False, c(T + '[data-act="td.menu|tmore|L"]'), c('.menu [data-act="td.sheet|bin"]'), {"expect": "Recently deleted"}),
-  job("L: turn reminders on (More, Settings, switch)", 3, False, c(T + '[data-act="td.menu|tmore|L"]'), c('.menu [data-act="td.sheet|settings"]'), c('css=:is(.sheet,.t-page) [data-chg="td.set|remind.on"]'), {"expect": "Reminders show while the app is open"}),
-  job("L: set an automation to Ask me (More, Settings, Ask me)", 3, False, c(T + '[data-act="td.menu|tmore|L"]'), c('.menu [data-act="td.sheet|settings"]'), c('css=:is(.sheet,.t-page) [data-act="td.auto|AUT-010|ask"]'), {"expect": 'css=:is(.sheet,.t-page) [data-act="td.auto|AUT-010|ask"][aria-checked="true"]'}),
+  job("L: turn reminders on (More, To-Do settings, switch)", 3, False, c(T + '[data-act="td.menu|tmore|L"]'), c('.menu [data-act="td.settings"]'), c('[data-row="remind"] input.toggle'), {"expect": '[data-row="remind"] input.toggle:checked'}),          # Settings v2: Settings › To-Do
+  job("L: set To-Do\u2019s own rule to Ask me (More, To-Do settings, Ask me)", 3, False, c(T + '[data-act="td.menu|tmore|L"]'), c('.menu [data-act="td.settings"]'), c('[data-row="rule-AUT-017"] [role=radio]:text-is("Ask me")'), {"expect": '[data-row="rule-AUT-017"] [role=radio][aria-checked="true"]:text-is("Ask me")'}),
   job("L: export a backup (More, Import and export, Save a backup)", 3, False, c(T + '[data-act="td.menu|tmore|L"]'), c('.menu [data-act="td.sheet|exchange"]'), c('css=:is(.sheet,.t-page) [data-act="td.exp|json"]'), {"expect": "Saved a backup"}, *tail),
   job("L: see done today (no tap, then one)", 1, True, c(T + '[data-act="td.view|L|done"]'), {"expect": "Send the weekly report"})]
 M = [see('M', 'Pay the water bill'), tick('M'), undo('M')]
@@ -88,7 +88,7 @@ D = [job("Door: add a task (type, Return)", 0, True, ANEW, {"expect": "Added"}, 
   job("Door: open New task and cancel it", 2, False, c(A + '[data-act^="td.new|"]:visible'), c(SH + '[data-act="td.sheet.close"]'), {"wait": 700}, gone),
   job("Door: open Search and close it", 2, False, c(A + '[data-act="td.sheet|search"]:visible'), c('css=:is(.sheet [data-act="sheet.close"],.t-page-head [data-act="td.sheet.close"])'), {"wait": 700}, {"expect": 'css=body:not(:has(.sheet, .t-page))'}),
   job("Door: add a task with all details (More details, name, Add task)", 2, False, c(A + '[data-act^="td.new|"]:visible'), {"type": [SH + '[data-in="td.ts.n"]', "Order a cake"]}, c(SH + '[data-act="td.ts.add"]'), {"expect": "Added"}, *tail),
-  job("Door: turn reminders on (More, Settings, switch)", 3, False, c(A + ':is([data-act^="td.menu|tmore|"],[data-act^="td.menu|lapmore|"]):visible'), c('.menu [data-act="td.sheet|settings"]'), c(SH + '[data-chg="td.set|remind.on"]'), {"expect": "Reminders show while the app is open"})]
+  job("Door: turn reminders on (More, To-Do settings, switch)", 3, False, c(A + ':is([data-act^="td.menu|tmore|"],[data-act^="td.menu|lapmore|"]):visible'), c('.menu [data-act="td.settings"]'), c('[data-row="remind"] input.toggle'), {"expect": '[data-row="remind"] input.toggle:checked'})]
 d = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'test', 'jobs')
 out = {'todo-s': S, 'todo-m': M, 'todo-l': L, 'todo-wide': Wd, 'todo-tall': Tl, 'todo-upnext-s': US, 'todo-upnext-m': UM, 'todo-upnext-l': UL, 'todo-door': D}
 for n, j in out.items(): json.dump(j, open(os.path.join(d, n + '.json'), 'w'), indent=1)

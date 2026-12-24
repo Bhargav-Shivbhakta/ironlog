@@ -201,7 +201,7 @@
   ]
  },
  {
-  "name": "Door: turn reminders on (More, Settings, switch)",
+  "name": "Door: turn reminders on (More, To-Do settings, switch)",
   "taps": 3,
   "daily": false,
   "steps": [
@@ -209,13 +209,13 @@
     "click": "css=:is(.widget[data-type=\"todo\"],.td-lap) :is([data-act^=\"td.menu|tmore|\"],[data-act^=\"td.menu|lapmore|\"]):visible"
    },
    {
-    "click": ".menu [data-act=\"td.sheet|settings\"]"
+    "click": ".menu [data-act=\"td.settings\"]"
    },
    {
-    "click": "css=:is(.sheet,.t-page) [data-chg=\"td.set|remind.on\"]"
+    "click": "[data-row=\"remind\"] input.toggle"
    },
    {
-    "expect": "Reminders show while the app is open"
+    "expect": "[data-row=\"remind\"] input.toggle:checked"
    }
   ]
  }

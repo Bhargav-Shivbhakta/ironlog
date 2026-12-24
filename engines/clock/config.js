@@ -9,7 +9,7 @@ export const CFG = {
   call: { from: 8 * 60, to: 21 * 60 + 30 },                                  // a good hour to call someone, local to them
   night: { from: 19, to: 6 },                                                // fallback day/night by clock when no place is known
   together: { max: 5, staleSec: 45 },
-  alarm: { labelMax: 60, maxAlarms: 60 },
+  alarm: { labelMax: 60, maxAlarms: 60, pre: [10, 30], nag: [5, 10], nagTimes: 6 },     // early nudge minutes; ring again every N min, at most nagTimes times
   reminders: { door: 'clock', link: '#clock', horizonDays: 8 },
   auto: { focusBlockMin: 25, pledgeMin: 15 },
 };

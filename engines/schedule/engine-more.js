@@ -1,9 +1,9 @@
 // The rest of the engine: moving and resizing, events, replan, the reviews, "find a time for both", sharing, travel, exports, search, copy and the one-time import.
-import { addDays, weekday } from '../time/civil.js';
+import { addDays, weekday, startOfWeek } from '../time/civil.js';
 import { toMin, hm, okTime, isoOf } from './clock.js';
 import { WEEK_ORDER, dayName, migrateOld, withIds, legacyTicks, resolveDay } from './blocks.js';
 import { conflicts } from './agenda.js';
-import { overlapping, warning } from './timeline.js';
+import { overlapping, warning, ripple } from './timeline.js';
 import * as R from './replan.js';
 import * as V from './review.js';
 import * as P from './parse.js';
@@ -45,6 +45,16 @@ export function createMore(S) {
   M.restore = async (t) => {
     if (t.kind === 'event') await put('events', t.id, t.prev, t.owner);
     else { await put('blockDone', `${t.od}_${t.id}`, { date: t.od, blockId: t.id, done: t.done, source: t.source, ...t.prev }); emit('agenda.changed', { dates: [t.od, t.td] }); }
+  };
+  // move one block and slide the ones after it that it now sits on (ripple); one Undo puts every one back
+  M.moveAndPush = async (date, id, to) => {
+    const day = await S.day(date), it = day.items.find((x) => x.id === id); if (!it) return { error: 'missing' };
+    const len = it.end - it.start, s = minOf(to.start), e = to.end != null ? minOf(to.end) : s + len;
+    const plan = ripple({ id, start: s, end: e }, day.items); if (!plan.pushes.length) return { error: 'nothing', message: plan.blockedBy ? plan.blockedBy + ' stays put, so nothing can slide.' : 'Nothing after it needs to move.' };
+    const done = []; const r0 = await M.moveBlock(date, id, { start: s, end: e, count: false }); if (r0.error) return r0; done.push(r0);
+    for (const p of plan.pushes) { const r = await M.moveBlock(date, p.id, { start: p.to.start, end: p.to.end, count: false }); if (!r.error) done.push(r); }
+    const n = done.length - 1;
+    return { msg: it.title + ' at ' + hm(s % 1440) + (n ? ', ' + n + (n === 1 ? ' block' : ' blocks') + ' later' : '') + (plan.blockedBy ? ' (' + plan.blockedBy + ' stays put)' : ''), pushes: plan.pushes, undo: async () => { for (const r of done.slice().reverse()) await r.undo(); } };
   };
   M.resizeBlock = (date, id, start, end) => M.moveBlock(date, id, { start, end, count: false });
   // a missed block the person chooses to skip today: it is not offered again
@@ -131,7 +141,7 @@ export function createMore(S) {
     return M.applyMoves(moves);
   };
   M.weekly = async (date) => {
-    const mon = addDays(date || S.today(), -((weekday(date || S.today()) + 6) % 7)), days = []; const { cats } = await S.categories();
+    const mon = startOfWeek(date || S.today()), days = [];          // the week the review covers starts on the person's first day (Language and region) const { cats } = await S.categories();
     for (let i = 0; i < 7; i++) { const d = addDays(mon, i); if (d > S.rnow().date) break; days.push({ date: d, items: asReview(await S.day(d)) }); }
     return V.weekly(days, (k) => ({ label: (cats.find((c) => c.key === k) || { label: k }).label }));
   };

@@ -18,6 +18,7 @@ const running = (v) => {
   return rows.length ? `<div class="lp-card"><h2 class="lp-hh">Running</h2>${rows.join('')}</div>` : '';
 };
 const pages = {
+  settings: () => '<div data-sv-tab="clock"></div>',          // Settings › Clock, drawn in the tab (features/settings/page.js mountTab)
   overview(v, x) {
     const n = v.next, bed = x.sleep && x.sleep.plan;
     const next = n ? `<div class="lp-rw"><span class="lp-ci a">${ic('bell')}</span><div class="lp-tx"><b>Next: ${esc(n.alarm.label || v.H.noun)} at ${esc(v.disp(n.alarm.time))}</b><span>${esc(v.when(n))}</span></div>${btn('ck.al.edit|' + n.alarm.id, 'Open')}</div>` : '';
@@ -79,7 +80,7 @@ function historyData(E) {
 export async function mountLaptop(el, { handle, tab }) {
   const { widget, engine: E } = handle;
   const page = mountPage(el, { app: 'clock', title: 'Clock', tab: tab || 'overview',
-    tabs: [['overview', 'Overview'], ['reminders', 'Reminders'], ['timers', 'Timers'], ['focus', 'Focus'], ['stopwatch', 'Stopwatch'], ['world', 'World'], '|', ['history', 'History']],
+    tabs: [['overview', 'Overview'], ['reminders', 'Reminders'], ['timers', 'Timers'], ['focus', 'Focus'], ['stopwatch', 'Stopwatch'], ['world', 'World'], '|', ['history', 'History'], ['settings', ic('settings') + '<span class="sr-only">Settings</span>']],     // the gear: Clock settings (Settings v2)
     draw: async (t) => {
       await widget.ensure(); if (t === 'world' && !UI.coords) { try { UI.coords = (await import('../../engines/clock/geo-data.js')).TZ_COORDS; } catch { UI.coords = null; } }
       const v = viewOf(E, UI), x = { today: E.C.today(), sleep: null, ...(t === 'history' ? historyData(E) : {}) };

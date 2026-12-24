@@ -1,6 +1,6 @@
 // The Pledge model for the widget and the sheets: one board built from the engine (engines/pledge), plus the plain words for each row.
 // Status words here are the person's: 'active', 'kept' (every tick you need; prize waiting), 'failed' (too many misses), 'claimed' (prize taken).
-import { addDays, weekday as dow, daysBetween } from '../../engines/time/civil.js';
+import { addDays, weekday as dow, daysBetween, startOfWeek, weekStartIndex } from '../../engines/time/civil.js';
 import { SRC } from '../../engines/pledge/sources.js';
 import { isDue, weekNow } from '../../engines/pledge/core.js';
 import { clock } from '../../engines/pledge/stats.js';
@@ -41,13 +41,13 @@ export function createModel({ engine, today, people = () => [], me = () => '', k
     return c.streak + '-day streak · ' + (short || !pz ? left : left + ' · ' + plural(c.need, 'more tick') + ' for ' + pz);
   }
   const b = () => m.b;
-  // this week, Monday to Sunday: one stamp per day
+  // this week, from the person's first day (Language and region): one stamp per day
   function week(r) {
-    const t = b().today, s = addDays(t, -mon(t)), end = r.c.end, out = [];
+    const t = b().today, s = startOfWeek(t), end = r.c.end, out = [];
     for (let k = 0; k < 7; k++) { const d = addDays(s, k); let cls, state;
       if (d < r.p.start || d > end) { cls = 'none'; state = 'not in this pledge'; } else if (!isDue(r.v, d) && !(r.v.log && r.v.log[d])) { cls = 'rest'; state = 'rest day'; }
       else if (r.v.log && r.v.log[d]) { cls = 'on'; state = 'kept'; } else if (d < t) { cls = 'miss'; state = 'missed'; } else { cls = 'open'; state = 'not yet'; }
-      out.push({ date: d, label: WD[k], cls: cls + (d === t ? ' today' : ''), state, ok: !r.linked && !r.quit && d <= t && cls !== 'none' && cls !== 'rest' }); }
+      out.push({ date: d, label: WD[mon(d)], cls: cls + (d === t ? ' today' : ''), state, ok: !r.linked && !r.quit && d <= t && cls !== 'none' && cls !== 'rest' }); }
     return out;
   }
   // every day of the pledge as calendar cells (Monday first), with the blank cells before day one
@@ -56,7 +56,7 @@ export function createModel({ engine, today, people = () => [], me = () => '', k
     for (let i = 0; i < n; i++) { const d = addDays(r.p.start, i); let cls, state; const on = !!(r.v.log && r.v.log[d]);
       if (!isDue(r.v, d) && !on) { cls = 'rest'; state = 'rest day'; } else if (on) { cls = 'on'; state = 'kept'; } else if (d < t) { cls = 'miss'; state = 'missed'; } else if (d === t) { cls = 'open'; state = 'not yet'; } else { cls = 'fut'; state = 'to come'; }
       cells.push({ date: d, n: +d.slice(8), cls: cls + (d === t ? ' today' : ''), state, ok: !r.linked && !r.quit && d <= t && cls !== 'rest' }); }
-    return { pad: mon(r.p.start), cells };
+    return { pad: (mon(r.p.start) - weekStartIndex() + 7) % 7, cells };          // blank cells before day one, in a week drawn from the person's first day
   }
   // actions: each returns {msg, undo?} for the toast
   const note = (res, ok, off) => (res.error ? { msg: res.message || 'Could not do that', noUndo: true, err: true } : { msg: res.on === false ? off : ok, undo: res.undo });

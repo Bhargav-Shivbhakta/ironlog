@@ -13,11 +13,11 @@ import { escapeHTML as esc } from '../../core/widgets/frame.js';
 import { installKeepFocus } from '../keep-focus-apps.js';
 
 // sheets load when first opened (first paint needs only the widget): name -> [file, export]
-const SRC = { brief: ['sheets2', 'brief'], clock: ['sheets', 'clock'], world: ['sheets', 'world'], alarm: ['sheets', 'alarm'], convert: ['sheets2', 'convertSheet'], timer: ['sheets', 'timer'], ring: ['sheets', 'ring'], settings: ['sheets2', 'settings'], more: ['sheets2', 'more'], sleep: ['sheets2', 'sleep'], link: ['sheets2', 'link'], goal: ['sheets2', 'goal'], history: ['sheets2', 'history'], insights: ['sheets2', 'insights'], together: ['sheets2', 'together'], map: ['map', 'mapSheet'] };
+const SRC = { night: ['sheets2', 'night'], brief: ['sheets2', 'brief'], clock: ['sheets', 'clock'], world: ['sheets', 'world'], alarm: ['sheets', 'alarm'], convert: ['sheets2', 'convertSheet'], timer: ['sheets', 'timer'], ring: ['sheets', 'ring'], settings: ['sheets2', 'settings'], more: ['sheets2', 'more'], sleep: ['sheets2', 'sleep'], link: ['sheets2', 'link'], goal: ['sheets2', 'goal'], history: ['sheets2', 'history'], insights: ['sheets2', 'insights'], together: ['sheets2', 'together'], map: ['map', 'mapSheet'] };
 const loaded = {};
 const SHEETS = new Proxy({}, { get: (_, n) => loaded[n] });                  // SHEETS[name] is the function once its file has loaded
 async function loadSheet(n) { if (!loaded[n]) { const [f, fn] = SRC[n]; const m = await import('./' + f + '.js'); loaded[n] = m[fn]; if (f === 'map') { loaded.mapMod = m; } } return loaded[n]; }
-const DETENT = { clock: 'large', world: 'large', alarm: 'large', timer: 'large', ring: 'medium', settings: 'large', more: 'medium', sleep: 'large', link: 'large', goal: 'large', history: 'large', insights: 'large', together: 'medium', map: 'large', convert: 'large', brief: 'medium' };
+const DETENT = { clock: 'large', world: 'large', alarm: 'large', timer: 'large', ring: 'medium', settings: 'large', more: 'medium', sleep: 'large', link: 'large', goal: 'large', history: 'large', insights: 'large', together: 'medium', map: 'large', convert: 'large', brief: 'medium', night: 'large' };
 // deps: {engine, auto, registry, kv?, audio?, openApp?}
 // sound and automations load on first use (they are not needed to draw the widget)
 function lazyAudio(make) {
@@ -51,8 +51,16 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
     fit(); watchSizes(); redraw(false, null, v); showRing(); syncAmbient(v); if (host) host.refresh();
   }
   let amb = ''; const FC_ON = () => E.focus().phase !== 'idle';
-  function syncAmbient(v) {                                                // a quiet sound while a focus work phase runs; stops with it
-    const want = v.focusOn && !v.f.paused && v.f.phase === 'work' ? v.prefsFocus.ambient || '' : '';
+  // bedtime mode: keep the screen on (Wake Lock) while its sheet is open; the sound runs to its own end time even after the sheet closes
+  let lock = null;
+  async function nightScreen(on) {
+    if (!on) { if (lock) { try { await lock.release(); } catch { /* already released */ } lock = null; } return true; }
+    try { if (navigator.wakeLock && navigator.wakeLock.request) { lock = await navigator.wakeLock.request('screen'); return true; } } catch { /* refused: low battery or not visible */ }
+    return false;
+  }
+  function syncAmbient(v) {                                                // a quiet sound while a focus work phase runs, or the bedtime sound until its end time
+    const night = D.night && D.night.sound && D.night.until > v.now ? D.night.sound : '';
+    const want = night || (v.focusOn && !v.f.paused && v.f.phase === 'work' ? v.prefsFocus.ambient || '' : '');
     if (want === amb) return; amb = want; if (want) { if (!audio.ambient(want)) amb = ''; } else audio.stopAmbient();
   }
   function updateLive() {                                                  // text only, every second: no flicker, no lost focus
@@ -105,7 +113,7 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
       if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove();
       handle.body.scrollTop = 0; name = n; handle.el.dataset.sheetName = n; handle.el.dataset.detent = DETENT[n]; return;
     }
-    const open = spot(n) || openSheet; handle = open({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n], mark: n === 'alarm' && D.al && D.al.id ? 'ck.al.edit|' + D.al.id : '', onClose: () => { if (me === handle) { handle = null; name = null; if (n === 'ring') audio.stop(); } } });
+    const open = spot(n) || openSheet; handle = open({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[n], mark: n === 'alarm' && D.al && D.al.id ? 'ck.al.edit|' + D.al.id : '', onClose: () => { if (me === handle) { handle = null; name = null; if (n === 'ring') audio.stop(); if (n === 'night') nightScreen(false); } } });
     const me = handle; name = n; handle.el.dataset.app = 'clock'; handle.el.dataset.sheetName = n; handle.el.classList.add('wsheet'); setHead(handle.el.querySelector('h3'), c);
     handle.el.addEventListener('input', onInput);
   }
@@ -130,7 +138,7 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
 
   document.addEventListener('click', (e) => { const m = e.target.closest('.wsheet [data-act="ck.map.tap"]'); if (m && D.map) { D.pick = loaded.mapMod.pickAt(e, m.querySelector('svg'), D.map.coords); if (D.pick) act['map.add'](); else redraw(); } });
   document.addEventListener('pointerdown', () => audio.unlock && audio.unlock(), { once: true, capture: true });     // browsers keep sound off until the first touch (CLK-026)
-  const X = { E, getAuto, UI, D, audio, change, finish, say, show, closeSheet, redraw, refresh, nextRing, openApp, today: () => E.C.today(),
+  const X = { E, getAuto, UI, D, audio, change, finish, say, show, closeSheet, redraw, refresh, nextRing, openApp, nightScreen, syncAmbient: () => syncAmbient(V()), today: () => E.C.today(),
     download: (file, text) => { try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = file; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); } catch { say('Could not export here', null, 'error'); } } };
   const { act, inputs } = createActions(X);
   document.addEventListener('click', (e) => {
@@ -148,7 +156,7 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
   const timer = setInterval(async () => {
     if (typeof document !== 'undefined' && document.hidden && !E.ringing()) return;
     try { await ensure(); if (document.querySelector('.has-view')) return updateLive();                  // someone else's day: watch only, never ring or write
-      const did = await E.tick(); if (did || E.ringing()) await refresh(); else updateLive(); } catch { /* next tick */ }
+      const did = await E.tick(); const pre = E.preNudge && E.preNudge(); if (pre) { E.clearPre(); try { audio.preview('chime'); } catch { /* no sound yet */ } say(pre.title + ' in ' + pre.minutes + ' min'); } if (did || E.ringing()) await refresh(); else updateLive(); } catch { /* next tick */ }
   }, tickMs);
   // another app asks for a focus session (Calendar: onOpen('clock', {focus}); bus event focus.requested). focus: {label|title, blockId?, eventId?, taskId?, minutes?}
   async function focusFrom(f = {}) {

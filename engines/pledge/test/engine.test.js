@@ -124,10 +124,17 @@ test('weekly pledge: ticks this week against the target, and a chore pledge can 
   const c = await e.add(mk({ title: 'Dishes daily', kind: 'linked', src: { type: 'chore', id: 'c1', name: 'Dishes' } })); assert.ok(!c.error, c.message);
 });
 test('recap: a weekly pledge that started after last week is not counted, and a part week is capped', async () => {
-  const ST = await import('../stats.js'), base = { kind: 'own', mode: 'perweek', perWeek: 3, length: 21, misses: 0, log: {} }, T = '2026-12-14', week = ST.weekOf('2026-12-07');   // Sun 6 to Sat 12 Dec
+  const C = await import('../../time/civil.js'); C.setWeekStart('sun');          // weeks start on Sunday here (Language and region); see the test below for Monday
+  const ST = await import('../stats.js'), base = { kind: 'own', mode: 'perweek', perWeek: 3, length: 21, misses: 0, log: {} }, T = '2026-12-14', week = ST.weekOf('2026-12-07'); C.setWeekStart('mon');   // Sun 6 to Sat 12 Dec
   const none = ST.recap([{ ...base, id: 'a', title: 'New', start: '2026-12-13' }], T, week); assert.equal(none.total, 0); assert.equal(none.per.length, 0);
   const part = ST.recap([{ ...base, id: 'b', title: 'Part', start: '2026-12-11', log: { '2026-12-11': 1, '2026-12-12': 1 } }], T, week); assert.deepEqual([part.per[0].kept, part.per[0].total], [2, 2]);   // 2 days of the week: target 2, not 3
   const full = ST.recap([{ ...base, id: 'c', title: 'Full', start: '2026-12-06', log: { '2026-12-06': 1, '2026-12-08': 1, '2026-12-10': 1, '2026-12-11': 1 } }], T, week); assert.deepEqual([full.per[0].kept, full.per[0].total], [3, 3]);
+});
+// Settings v2: Pledge's week follows the first day of the week in Language and region (engines/time/civil.js startOfWeek)
+test('the week follows the first day of the week: Sunday, Monday or Saturday', async () => {
+  const C = await import('../../time/civil.js'), ST = await import('../stats.js');
+  for (const [ws, from] of [['sun', '2026-12-06'], ['mon', '2026-12-07'], ['sat', '2026-12-05']]) { C.setWeekStart(ws); assert.deepEqual(ST.weekOf('2026-12-10'), { from, to: C.addDays(from, 6) }, ws); }
+  C.setWeekStart('mon');
 });
 test('weekly pledge: the target is met at exactly the target (not before, not only after), and a chore pledge needs a chore', async () => {
   const { weekNow } = await import('../core.js'), { checkSource } = await import('../sources.js'), p = { mode: 'perweek', perWeek: 3, start: '2026-12-14', length: 14, days: [0, 1, 2, 3, 4, 5, 6], log: {} };

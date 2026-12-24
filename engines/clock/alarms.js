@@ -13,7 +13,9 @@ export function normalise(f, old = {}) {
   const sound = ['own', ...SOUND_IDS].includes(f.sound != null ? f.sound : old.sound) ? (f.sound != null ? f.sound : old.sound) : 'chime';
   const a = { ...old, id: old.id || f.id, time, label: clean(f.label != null ? f.label : old.label, CFG.alarm.labelMax), days, sound, on: f.on != null ? !!f.on : old.on != null ? !!old.on : true };
   if (f.snoozeMax !== undefined) f = { ...f, snoozeMax: SNOOZE_MAX.includes(+f.snoozeMax) ? +f.snoozeMax : null };
-  for (const k of ['tz', 'ramp', 'link', 'snooze', 'mission', 'snoozeMax', 'brief']) if (f[k] !== undefined) { if (f[k] == null || f[k] === false || f[k] === '') delete a[k]; else a[k] = f[k]; }
+  if (f.pre !== undefined) f = { ...f, pre: CFG.alarm.pre.includes(+f.pre) ? +f.pre : null };
+  if (f.nag !== undefined) f = { ...f, nag: CFG.alarm.nag.includes(+f.nag) ? +f.nag : null };
+  for (const k of ['tz', 'ramp', 'link', 'snooze', 'mission', 'snoozeMax', 'brief', 'pre', 'nag']) if (f[k] !== undefined) { if (f[k] == null || f[k] === false || f[k] === '') delete a[k]; else a[k] = f[k]; }
   if (a.tz && !/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)+$|^UTC$/.test(a.tz)) delete a.tz;
   return { alarm: a };
 }
@@ -57,6 +59,9 @@ export const SNOOZE_MAX = [1, 2, 3];
 export const snoozesLeft = (a) => (a && a.snoozeMax ? Math.max(0, a.snoozeMax - (a.snoozes || 0)) : Infinity);
 export const canSnooze = (a) => snoozesLeft(a) > 0;
 export const snoozeLeftText = (a) => { const n = snoozesLeft(a); return n === Infinity ? '' : n === 0 ? 'No snoozes left' : n === 1 ? '1 snooze left' : n + ' snoozes left'; };
+// Ring again until stopped (rating gap 7): when it rings and nobody stops it, it rings again in `nag` minutes, at most CFG.alarm.nagTimes times
+export const nagNext = (a, at) => (a && a.nag && (a.nags || 0) < CFG.alarm.nagTimes ? { ...a, on: true, snoozedUntil: at + a.nag * 60000, nags: (a.nags || 0) + 1 } : null);
+export const clearNags = (a) => { if (!a || !a.nags) return a; const w = { ...a }; delete w.nags; return w; };
 export const clearSnoozes = (a) => { if (!a || !a.snoozes) return a; const w = { ...a }; delete w.snoozes; return w; };
 export const afterRing = (a) => (isOnce(a) ? { ...a, on: false, snoozedUntil: undefined } : { ...a, snoozedUntil: undefined });
 export { presetOf, PRESETS, toMin };
