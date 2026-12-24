@@ -1,0 +1,11 @@
+$ node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L' --looks precision,almanac,daylight --widths 390 --larger
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+  warn overlap: clipped Budget widget, large 358>358
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(18) toast:n/a js:PASS
+RESULT: PASS (1 warnings)
+
+
