@@ -1,0 +1,6 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-changes.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+FAIL precision 390 | weekly 2 taps | Recent changes: undo back to a point (menu, Recent changes, Undo back to here; Undo offered) | locator.click: Timeout 3000ms exceeded.
+PASS precision 390 | weekly 3 taps | React to a shared transaction (Recent, the row, Thanks)
+budget-changes.json: 2 job runs, 1 passed, 1 failed; 2 jobs (0 daily, max -Infinity taps; 2 weekly, max 3 taps)
+
+
