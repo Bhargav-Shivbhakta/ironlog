@@ -1,0 +1,6 @@
+request: gaps-dbg3-my0tawu8 by builder
+PASS 25s #1 node features/schedule/gaps-check.js
+PASS 8s #2 node tools/test/gaps-tmp/mock-tl.js
+PASS 19s #3 node features/schedule/drag-check.js
+PASS 8s #4 node tools/test/gaps-tmp/csp.js
+PASS 356s #5 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-l.json --page 'features/schedule/dev.html?widgets=schedule:L' --widths 390,1440
