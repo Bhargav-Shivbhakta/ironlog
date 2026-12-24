@@ -1,0 +1,11 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/chores-settings.json --page "app/chores/index.html" --widths 390
+PASS precision 390 | weekly 3 taps | People: who I am, the look, everyone in the home (More, Chores settings, People)
+PASS precision 390 | weekly 6 taps | People: hand over Sam's chores, then Undo (More, Chores settings, People)
+PASS precision 390 | weekly 4 taps | Backup: save a copy (More, Chores settings, Backup)
+PASS precision 390 | weekly 3 taps | Backup: nothing to undo until a restore (More, Chores settings, Backup)
+PASS precision 390 | weekly 5 taps | Points: switch on, see them, switch the leaderboard on (More, Chores settings, Points)
+PASS precision 390 | weekly 3 taps | Weather: the way in (More, Chores settings, Weather); its page's jobs run on the dev page with the services on (chores-page-weather-on.json)
+PASS precision 390 | weekly 3 taps | Helper links: the way in (More, Chores settings, Helper links); its page's jobs run on the dev page with the services on (chores-page-helpers-on.json)
+chores-settings.json: 7 job runs, 7 passed, 0 failed; 7 jobs (0 daily, max -Infinity taps; 7 weekly, max 3 taps)
+
+
