@@ -6,7 +6,7 @@ import { SEASONS, seasonLabel } from '../../engines/chores/season.js';
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const pill = (m, r) => { const d = m.doneEntry(r.id), cls = d ? 'done' : r.moved ? 'plan' : r.status === 'overdue' ? 'danger' : r.status === 'today' ? 'next' : 'plan';
-  return `<span class="status status--${cls}">${d ? ic('check', 'icon--s') : ''}${esc(cap(d ? 'Done today' : r.pill.text))}</span>`; };
+  return `<span class="status status--${cls}">${d ? ic('check', 'icon--s') : ''}${esc(cap(d ? 'Done today' : m.pillText(r)))}</span>`; };
 
 export function chore(m, D) {
   const r = m.rowOf(D.id); if (!r) return { t: 'Chore', b: '<p class="empty-s">This chore is gone.</p>' };
@@ -41,7 +41,7 @@ export function chore(m, D) {
 export function lists(m) {
   const d = m.doneRows(), mv = m.b.moved, ppl = [m.me(), ...m.others()];
   const b = `<div class="shs"><h4>${ic('circle-check')}Done today<small>${d.length}</small></h4><ul class="shl" role="list">${d.length ? d.map((h) => { const r = m.rowOf(h.choreId); return `<li>${av(m.real(m.doneBy(h)[0]), m.idx(m.doneBy(h)[0]), m.doneBy(h)[0] === m.me())}<span class="t"><span>${esc(r ? r.name : h.task || 'Chore')}</span><small>${esc(m.doneTxt(h))}${h.notes ? ' · “' + esc(h.notes) + '”' : ''}</small></span><button type="button" class="lnk lnk--quiet" data-act="c.done|${h.choreId}">Undo</button></li>`; }).join('') : '<li><span class="t">Nothing yet today</span></li>'}</ul></div>` +
-    `<div class="shs"><h4>${ic('clock')}Moved to later<small>${mv.length}</small></h4><ul class="shl" role="list">${mv.length ? mv.map((r) => `<li>${av(m.real(r.who), m.idx(r.who), r.who === m.me())}<span class="t"><span>${esc(r.name)}</span><small>${esc(r.pill.text)}</small></span><button type="button" class="lnk" data-act="c.back|${r.id}">Bring back</button></li>`).join('') : '<li><span class="t">Nothing moved</span></li>'}</ul></div>` +
+    `<div class="shs"><h4>${ic('clock')}Moved to later<small>${mv.length}</small></h4><ul class="shl" role="list">${mv.length ? mv.map((r) => `<li>${av(m.real(r.who), m.idx(r.who), r.who === m.me())}<span class="t"><span>${esc(r.name)}</span><small>${esc(m.pillText(r))}</small></span><button type="button" class="lnk" data-act="c.back|${r.id}">Bring back</button></li>`).join('') : '<li><span class="t">Nothing moved</span></li>'}</ul></div>` +
     `<div class="tiles2">${ppl.slice(0, 6).map((p) => `<div><b>${m.b.week[p] || 0}</b><small>${p === m.me() ? 'You' : esc(m.name(p))} this week</small></div>`).join('')}</div>`;
   return { t: 'Done and moved', sub: longDate(m.b.today), b };
 }

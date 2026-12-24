@@ -141,7 +141,7 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     addset: () => m.act.addSet().then(done), rmset: () => m.act.rmSet().then(done), same: () => m.act.same().then(done), skip: () => m.act.skip().then(done),
     'rest.add': () => m.act.restAdd(15).then(done), 'rest.minus': () => m.act.restAdd(-15).then(done), 'rest.skip': () => m.act.restSkip().then(done), eff: (v) => m.act.effort(v).then(done),
     unit: (u) => m.act.unit(u).then(done), remove: () => { closeSheet(); return m.act.remove().then(done); }, restore: (i) => m.act.restore(+i).then(done),
-    warm: (i) => m.act.warm(+i).then(done), superset: (i) => m.act.superset(+i).then(done),
+    warm: (i) => m.act.warm(+i).then(done), 'warmsets.add': () => { closeSheet(); return m.act.warmSets().then(done); }, superset: (i) => m.act.superset(+i).then(done),
     settype: (k) => m.act.setType(D.so[0], D.so[1], k).then(done), rpe: (v) => m.act.setType(D.so[0], D.so[1], undefined, +v || null).then(done),
     // check-in
     'ck.seg': (v) => { D.ck.seg = v; redrawSheet(); },

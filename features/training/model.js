@@ -9,8 +9,8 @@ import { createProgressPhotos } from './photos.js';
 import { loadLibrary, PRESETS } from './library.js';
 import { buildProgramme, draftFromPlan, validate, dietProgramme } from './programme.js';
 import { addDays, weekday, daysBetween } from '../../engines/time/civil.js';
-import { readPrefs, restFor, PREFS } from './prefs.js';
-import { dayName, readinessFor, suggestedRestFor, startRest, remainingSec, addRest, fmtSec, nextTimeTip, buildCardioEntry, estimateCardioKcal, estimateCardioSteps, isWarmup } from '../../engines/training/index.js';
+import { readPrefs, restFor, PREFS, plateOpts } from './prefs.js';
+import { dayName, readinessFor, suggestedRestFor, startRest, remainingSec, addRest, fmtSec, nextTimeTip, buildCardioEntry, estimateCardioKcal, estimateCardioSteps, isWarmup, warmupRamp } from '../../engines/training/index.js';
 
 export { EFFORT, effortName, n2 } from './model-read.js';
 import { extrasOf } from './model-extras.js';
@@ -99,6 +99,7 @@ export function createModel(deps) {
     }
     await persist(); return msg;
   }
+  const noBarFor = (e) => /dumbbell|machine|cable|kettlebell|band|fly|raise|curl|pushdown|push-up|pull-up|chin-up|dip/i.test(e.name || '');       // by the exercise's name: no empty-bar set for these
   const act = {
     quick: (min) => run(async () => { const { keep, minutes } = quickChoose(S.ex, min); snap(); let off = 0;
       for (const e of S.ex) { if (e.removed || e.skip) continue; if (!(e.id in keep)) { if (e.sets.some((s) => !s.d)) { e.removed = true; off++; } continue; } while (e.sets.filter((s) => !s.d).length > keep[e.id]) { const k = e.sets.map((s) => s.d).lastIndexOf(false); e.sets.splice(k, 1); } }
@@ -121,6 +122,12 @@ export function createModel(deps) {
     restSkip: () => run(async () => { if (S.rest.on) await engine.rests.save(S.ex[S.rest.ex].id, null); S.rest = { on: false }; return null; }),
     restDone: () => run(async () => { if (!S.rest.on) return null; const e = S.ex[S.rest.ex], nx = nextSet(curEx() || e); S.rest = { on: false, over: true }; await engine.rests.save(e.id, null); const c = curEx();
       return { msg: 'Rest is over' + (nx && c ? ' · ' + c.name + ', set ' + (c.sets.indexOf(nx) + 1) : ''), icon: 'bell', noUndo: true }; }),
+    // warm-up sets before the working weight (engines/training/plates.js warmupRamp): put in front of the first working set; warm-up sets not done yet are replaced
+    warmSets: () => run(async () => { const e = curEx(); if (!e) return null; const work = (e.sets.find((s) => !isWarmup(s)) || {}).w, ramp = warmupRamp(work, e.unit, { ...plateOpts(P, e.unit), noBar: noBarFor(e) });
+      if (!ramp.length) return { msg: 'No warm-up sets needed at ' + n2(work || 0) + ' ' + e.unit, noUndo: true };
+      snap(); e.sets = e.sets.filter((s) => s.d || !isWarmup(s)); const at = Math.max(0, e.sets.findIndex((s) => !isWarmup(s)));
+      e.sets.splice(at, 0, ...ramp.map((x) => ({ w: x.weight, r: x.reps, e: '', d: false, pr: false, type: 'warmup', rpe: null })));
+      return { msg: ramp.length + ' warm-up ' + (ramp.length === 1 ? 'set' : 'sets') + ' added to ' + e.name }; }),
     addSet: () => run(async () => { const e = curEx(); snap(); const l = e.sets[e.sets.length - 1]; e.sets.push({ w: l ? l.w : 0, r: 0, e: '', d: false, pr: false, type: 'working', rpe: null }); return { msg: 'Set ' + e.sets.length + ' added' }; }),
     rmSet: () => run(async () => { const e = curEx(); if (e.sets.length < 2) return null; snap(); const x = e.sets.pop(); if (x.d) await persist(); return { msg: 'Set ' + (e.sets.length + 1) + ' removed' }; }),
     same: () => run(async () => { const e = curEx(); snap(); e.sets.forEach((s, i) => { if (!s.d && e.last[i]) { s.w = e.last[i][0]; s.r = e.last[i][1]; } }); return { msg: 'Filled in from last time' }; }),
@@ -198,6 +205,6 @@ export function createModel(deps) {
   async function providers() { const out = []; for (const p of PROVIDERS) { const on = !!(await kv.get('training.adapter.' + p.id)), st = deps.connect && deps.connect.status ? await deps.connect.status(p.id).catch(() => null) : null; out.push({ ...p, on, state: providerState(p, on, st) }); } return out; }
   act.provider = (id, on) => run(async () => { await kv.set('training.adapter.' + id, !!on); const p = PROVIDERS.find((x) => x.id === id); return { msg: p.name + (on ? ' import on' : ' import off'), noUndo: true }; });
   act.photosOn = (on) => run(async () => { await photos.setOn(on); return { msg: on ? 'Progress photos on' : 'Progress photos off', noUndo: true }; });
-  return { prefs: () => P, reloadPrefs, rev: () => rev, day: day_, today, decor: decor(() => S, anyDone), photos, providers, aiOn, voiceSupported: () => true, deps, load, profile, now, get state() { return S; }, act, undo, canUndo, live, curEx, nextSet, setsDone, anyDone, vol, prs, restLeft, readiness, lastTxt, week, cardioEst, tips, checkinDraft, guided, resetGuided, units, startInfo, store: deps.store, circle: async () => (deps.sharing ? circleViews({ engine, people: await deps.sharing.people().catch(() => []), today: today() }) : []), canCoach: async () => (deps.sharing ? (await deps.sharing.people().catch(() => [])).filter((x) => x.role === 'client') : []), equipment: async () => (await kv.get('training.equipment')) || PRESETS.gym, media: async () => !!(await kv.get('training.media')), makeLong, programme: async () => { const r = await deps.store.get({ kind: 'trainingPlan', id: 'plan' }).catch(() => null); return draftFromPlan(r && r.json ? (typeof r.json === 'string' ? JSON.parse(r.json) : r.json) : null, today()); },
+  return { warmRamp: () => { const e = curEx(); if (!e) return []; return warmupRamp((e.sets.find((s) => !isWarmup(s)) || {}).w, e.unit, { ...plateOpts(P, e.unit), noBar: noBarFor(e) }); }, prefs: () => P, reloadPrefs, rev: () => rev, day: day_, today, decor: decor(() => S, anyDone), photos, providers, aiOn, voiceSupported: () => true, deps, load, profile, now, get state() { return S; }, act, undo, canUndo, live, curEx, nextSet, setsDone, anyDone, vol, prs, restLeft, readiness, lastTxt, week, cardioEst, tips, checkinDraft, guided, resetGuided, units, startInfo, store: deps.store, circle: async () => (deps.sharing ? circleViews({ engine, people: await deps.sharing.people().catch(() => []), today: today() }) : []), canCoach: async () => (deps.sharing ? (await deps.sharing.people().catch(() => [])).filter((x) => x.role === 'client') : []), equipment: async () => (await kv.get('training.equipment')) || PRESETS.gym, media: async () => !!(await kv.get('training.media')), makeLong, programme: async () => { const r = await deps.store.get({ kind: 'trainingPlan', id: 'plan' }).catch(() => null); return draftFromPlan(r && r.json ? (typeof r.json === 'string' ? JSON.parse(r.json) : r.json) : null, today()); },
     on: (fn) => { listeners.add(fn); return () => listeners.delete(fn); }, emit: () => listeners.forEach((f) => f()) };
 }

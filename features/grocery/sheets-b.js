@@ -72,12 +72,15 @@ export function helperSheet(m, X) { const r = X.helper;
 
 // ---- Cook together ----
 import { plates, potLine, serveBtn, method, slotSeg } from './cook-views.js';
+import { convertQty } from '../../engines/grocery/units.js';
 const qty = (q) => String(Math.round(q * 10) / 10);
 const clockWords = (s) => (s % 3600 === 0 ? s / 3600 + ' h' : s >= 60 ? Math.round(s / 60) + ' min' : s + ' s');
 export function cookSheet(m, X) { const C = X.cook; if (!C || !C.people.some((p) => p.has)) return { t: 'Cooking', b: note('Nothing planned to cook in this meal.') };
   const T = C.totals, t = C.ticks || {}, n = T.filter((x, i) => t[i]).length, sn = C.method.filter((x, i) => (C.steps || {})[i]).length;
-  return { t: 'Cooking ' + C.slot.toLowerCase(), sub: C.dish, b: slotSeg(C) + plates(C, { full: 1, log: 1 }) + (C.pot ? list([potLine(C).replace('class="wl potl"', 'class="row potl"')]) : '') +
-    sec('You need in total', list(T.map((x, i) => { const on = !!t[i]; return `<div class="row${on ? ' done' : ''}"><button type="button" class="tick" data-act="c.tick|${i}" aria-pressed="${on}" aria-label="${on ? 'Untick ' : 'Got it: '}${esc(x.name)}"><span>${ic('check')}</span></button><span class="row-text"><span class="row-title">${esc(x.name)}</span></span><span class="v">${esc(qty(x.qty) + ' ' + x.unit)}</span></div>`; })) || note('Nothing to gather.'), n + ' of ' + T.length + ' ticked') +
+  const U = X.units || 'recipe', amount = (x) => { const c = convertQty(x.qty, x.unit, U); return qty(c.qty) + ' ' + c.unit; };
+  return { t: 'Cooking ' + C.slot.toLowerCase(), sub: C.dish + (X.awake ? ' · ' + X.awake : ''), b: slotSeg(C) + plates(C, { full: 1, log: 1 }) + (C.pot ? list([potLine(C).replace('class="wl potl"', 'class="row potl"')]) : '') +
+    (T.length ? seg('Units', [['recipe', 'As written'], ['metric', 'Metric'], ['us', 'US']], U, 'c.units', true) : '') +
+    sec('You need in total', list(T.map((x, i) => { const on = !!t[i]; return `<div class="row${on ? ' done' : ''}"><button type="button" class="tick" data-act="c.tick|${i}" aria-pressed="${on}" aria-label="${on ? 'Untick ' : 'Got it: '}${esc(x.name)}"><span>${ic('check')}</span></button><span class="row-text"><span class="row-title">${esc(x.name)}</span></span><span class="v">${esc(amount(x))}</span></div>`; })) || note('Nothing to gather.'), n + ' of ' + T.length + ' ticked') +
     (!C.method.length ? '' : sec('Method', list(C.method.map((x, i) => { const on = !!(C.steps || {})[i]; return `<div class="row${on ? ' done' : ''}"><button type="button" class="tick" data-act="c.step|${i}" aria-pressed="${on}" aria-label="${on ? 'Untick step ' : 'Step done: '}${i + 1}"><span>${ic('check')}</span></button><span class="row-text"><span class="row-title">${esc(x)}</span><span class="row-sub">Step ${i + 1}</span>${(C.timerSec || [])[i] ? `<span class="inline-actions">${btn('c.timer|' + i, clockWords(C.timerSec[i]) + ' timer', 'btn--secondary btn--s', 'timer')}</span>` : ''}</span></div>`; })), sn + ' of ' + C.method.length + ' done')) +
     (C.shared ? '' : note('Serve asks them to log their plate.')), f: serveBtn(C).replace(/btn btn--s btn--primary/, 'btn btn--primary btn--block') }; }
 export function weightSheet(m, X) { const C = X.cook, p = C && C.pot; if (!p) return { t: 'Cooked weight', b: note('This meal is not cooked in a big pot.') };

@@ -1,0 +1,40 @@
+[
+ {
+  "name": "Cook: amounts in US units (open Cook, US)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"cook\"] [data-act=\"c.cook\"]"
+   },
+   {
+    "expect": ".sheet >> text=You need in total"
+   },
+   {
+    "click": ".sheet [data-act=\"c.units|us\"]"
+   },
+   {
+    "expect": "css=.sheet [aria-checked=\"true\"][data-act=\"c.units|us\"]"
+   },
+   {
+    "expect": "css=.sheet .v:has-text(\"oz\"), .sheet .v:has-text(\"cups\"), .sheet .v:has-text(\"tbsp\")"
+   }
+  ]
+ },
+ {
+  "name": "Cook: back to the recipe's own units (open Cook, As written)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"cook\"] [data-act=\"c.cook\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"c.units|recipe\"]"
+   },
+   {
+    "expect": "css=.sheet [aria-checked=\"true\"][data-act=\"c.units|recipe\"]"
+   }
+  ]
+ }
+]

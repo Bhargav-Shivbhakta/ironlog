@@ -36,5 +36,30 @@
     "toast": true
    }
   ]
+ },
+ {
+  "name": "Door (phone): warm-up sets for the first lift (Warm-up, Add)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|warm\"]"
+   },
+   {
+    "expect": "Warm-up sets for"
+   },
+   {
+    "click": ".sheet [data-act=\"t.warmsets.add\"]"
+   },
+   {
+    "expect": "warm-up sets added"
+   },
+   {
+    "toast": true
+   }
+  ]
  }
 ]

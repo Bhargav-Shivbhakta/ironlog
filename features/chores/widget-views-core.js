@@ -29,7 +29,7 @@ export const headTitle = (m, size) => (size === 'W' ? 'Chores for the home' : 'C
 export function bodyS(m) {
   const l = m.mine(), c = l[0], o = otherLeft(m);
   if (!c) return `<p class="nowk">You are clear</p><p class="nown nown--plain"><span>Nothing due</span></p><p class="wsub">${o ? (m.others().length === 1 ? esc(m.name(m.others()[0])) + ' has ' : 'Others have ') + o + ' left today' : 'All done for today'}</p>`;
-  return `<p class="nowk">${c.status === 'overdue' ? `<span class="late">${esc(c.pill.text)}</span>` : 'Next for you'} · ${l.length} left</p><button type="button" class="nown" data-act="c.open|${c.id}" aria-label="${esc(c.name)}. Open chore"><span>${esc(c.name)}</span></button><div class="wfoot">${btn('done|' + c.id, 'Done', 'btn--secondary')}</div>`;
+  return `<p class="nowk">${c.status === 'overdue' ? `<span class="late">${esc(m.pillText(c))}</span>` : 'Next for you'} · ${l.length} left</p><button type="button" class="nown" data-act="c.open|${c.id}" aria-label="${esc(c.name)}. Open chore"><span>${esc(c.name)}</span></button><div class="wfoot">${btn('done|' + c.id, 'Done', 'btn--secondary')}</div>`;
 }
 export function bodyM(m) { const l = m.b.mine; return l.length ? rows(m, l.slice(0, 2), { later: 1 }) : `<p class="empty-s">You are clear.${otherLeft(m) ? (m.others().length === 1 ? ' ' + esc(m.name(m.others()[0])) + ' has ' : ' Others have ') + otherLeft(m) + ' left.' : ''}</p>`; }
 export function bodyL(m) { const l = listFor(m);

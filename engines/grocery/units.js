@@ -25,3 +25,19 @@ export function toPurchase(unit, qty, p) {
   if (base == null) return null;
   const per = UNIT_BASE[p.purchaseUnit]; return per == null ? null : base / per;
 }
+
+// Cook's "You need in total" in the units a person cooks in (rating 2026-12-23, Paprika and AnyList: unit conversion): 'metric' (g, kg, ml, l), 'us' (oz, lb, cups,
+// tbsp, tsp) or 'recipe' (as written). Only weights and volumes change; pieces, cloves and the like stay. -> {qty, unit}
+const VOL_ML = { ml: 1, l: 1000, cup: 236.588, cups: 236.588, tbsp: 14.787, tsp: 4.929, 'fl oz': 29.574, gallon: 3785.41 }, WT_G = { g: 1, kg: 1000, oz: 28.3495, lb: 453.592 };
+const step = (v, s) => Math.round(Math.round(v / s) * s * 100) / 100;
+export function convertQty(qty, unit, system = 'recipe') {
+  const u0 = String(unit || ''), m = u0.match(/^(.*?)( dry)?$/), u = m[1].trim().toLowerCase(), tail = m[2] || '', q = +qty;
+  if (system === 'recipe' || !isFinite(q)) return { qty: q, unit: u0 };
+  if (WT_G[u] != null) { const g = q * WT_G[u];
+    if (system === 'metric') return g >= 1000 ? { qty: step(g / 1000, 0.05), unit: 'kg' + tail } : { qty: step(g, g < 20 ? 1 : 5), unit: 'g' + tail };
+    return g >= 453.592 ? { qty: step(g / 453.592, 0.05), unit: 'lb' + tail } : { qty: step(g / 28.3495, 0.25), unit: 'oz' + tail }; }
+  if (VOL_ML[u] != null) { const ml = q * VOL_ML[u];
+    if (system === 'metric') return ml >= 1000 ? { qty: step(ml / 1000, 0.05), unit: 'l' } : { qty: step(ml, ml < 20 ? 1 : 5), unit: 'ml' };
+    if (ml >= 59) return { qty: step(ml / 236.588, 0.25), unit: 'cups' }; if (ml >= 14) return { qty: step(ml / 14.787, 0.5), unit: 'tbsp' }; return { qty: step(ml / 4.929, 0.25), unit: 'tsp' }; }
+  return { qty: q, unit: u0 };
+}

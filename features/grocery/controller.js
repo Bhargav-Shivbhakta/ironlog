@@ -19,6 +19,7 @@ import { savePeek } from './peek.js';
 import { openPage, PAGE_VIEWS, routeOf, viewOf, takeOver } from './pages.js';
 import PLUGINS from './g10-index.js';
 import { openSettings } from '../settings/go.js';
+import { createWake } from './wake.js';
 
 const SHEETS = { list: A.listSheet, item: A.itemSheet, add: A.addSheet, pantry: A.pantrySheet, finish: A.finishSheet, scan: B.scanSheet, receipt: B.receiptSheet, ai: B.aiSheet, prices: B.pricesSheet, more: B.moreSheet, settings: B.settingsSheet, history: B.historySheet, insights: B.insightsSheet, warn: B.warnSheet, starter: B.starterSheet, helper: B.helperSheet, cook: B.cookSheet, weight: B.weightSheet, subs: B.subsSheet, offers: B.offersSheet, photo: B.photoSheet, products: PC.productsSheet, product: PC.productSheet };
 const DETENT = { products: 'large', product: 'large', list: 'large', pantry: 'large', finish: 'large', settings: 'large', history: 'large', insights: 'large', offers: 'large', photo: 'large', subs: 'large', starter: 'large', cook: 'large', add: 'large' };
@@ -30,6 +31,8 @@ export function installController({ model: m, cook, registry, today, onAction = 
   if (cook && cook.diet && m.ports && !m.ports.diet) m.ports.diet = cook.diet;   // meals for the smart list come from the same Diet port Cook reads
   const keep = (type, size, body) => { try { const u = typeof uid === 'function' ? uid() : uid; savePeek(type, u, size, look(), body); } catch { /* no cache */ } return body; };
   let forcePage = false, leaving = false, routing = false, handle = null, name = null, X = {}, C = null, loaded = false, stopCam = null, rec = null;
+  const wake = createWake(), UNITS_KEY = 'grocery.cookUnits';          // Cook keeps the screen on while it is open; its units are this device's choice
+  try { X.units = localStorage.getItem(UNITS_KEY) || 'recipe'; } catch { X.units = 'recipe'; }
   const reload = async () => { await m.load(); setCurrency(regionSymbol()); C = cook ? await cook.model() : null; if (X.cook) X.cook = C; loaded = true; };
   const ensure = () => (loaded ? Promise.resolve() : reload());
 
@@ -70,7 +73,7 @@ export function installController({ model: m, cook, registry, today, onAction = 
     if (n === 'history') X.hfilter = '';
   }
   const setHead = (h3, c) => { h3.innerHTML = esc(c.t) + (c.sub ? `<span class="sub">${esc(c.sub)}</span>` : ''); };
-  const stopAll = () => { if (stopCam) { stopCam(); stopCam = null; } if (rec) { try { rec.stop(); } catch { /* done */ } rec = null; } };
+  const stopAll = () => { wake.off(); X.awake = ''; if (stopCam) { stopCam(); stopCam = null; } if (rec) { try { rec.stop(); } catch { /* done */ } rec = null; } };
   async function show(n, arg) {
     if (await takeOver(n, arg)) { closeSheet(); return; }   // laptop: laptop.js draws this page
     if (name === 'scan' && n !== 'scan') stopAll();
@@ -87,6 +90,7 @@ export function installController({ model: m, cook, registry, today, onAction = 
       if (asPage) { handle.body.innerHTML = c.b; if (c.f) { const f = document.createElement('div'); f.className = 'sheet-foot'; f.innerHTML = c.f; handle.el.append(f); } if (router && !routing) router.go(routeOf(n)); }
       handle.el.dataset.sheetName = n; setHead(handle.el.querySelector('h3'), c); handle.el.addEventListener('change', onChange); handle.el.addEventListener('input', onInput); }
     handle.el.dataset.app = n === 'cook' || n === 'weight' ? 'diet' : 'grocery';
+    if (n === 'cook') wake.on((t) => { X.awake = t; if (name === 'cook') redrawSheet(); }); else wake.off();
     if (n === 'scan' && !(m.ui.scan && m.ui.scan.ok)) beginScan();
     if (n === 'weight') onInput({ target: { id: 'cw' } });
     if (n === 'offers') { await G.loadOffers(); redrawSheetForce('offers'); }
@@ -162,6 +166,7 @@ export function installController({ model: m, cook, registry, today, onAction = 
     'c.slot': async (s) => { cook.pick(s); C = await cook.model(); X.cook = C; await refresh(); }, 'c.cook': () => show('cook'), 'c.weight': () => show('weight'),
     'c.serve': async () => { const r = await cook.serve(); await done({ msg: r.msg, undoCook: true }); }, 'c.unserve': async () => { const r = await cook.unserve(); await done({ ...r, noUndo: true }); },
     'c.log': async (i) => { const p = C.people[+i]; const r = await cook.serve(p.pid); await done({ msg: r.msg, noUndo: true }); }, 'c.unlog': async (i) => { const r = await cook.unlog(C.people[+i].pid); await done({ ...(r || {}), noUndo: true }); },
+    'c.units': (u) => { X.units = ['metric', 'us'].includes(u) ? u : 'recipe'; try { localStorage.setItem(UNITS_KEY, X.units); } catch { /* no storage: this visit only */ } redrawSheet(); },
     'c.tick': async (i) => { await cook.tick(+i); await refresh(); X.cook = C; redrawSheet(); }, 'c.step': async (i) => { await cook.step(+i); await refresh(); X.cook = C; redrawSheet(); }, 'c.timer': async (i) => { await done(await cook.timer(+i)); },
     'c.saveweight': async () => { const p = C.pot, v = (document.getElementById('cw') || {}).value, inPot = !!(document.getElementById('cw-pot') || {}).checked, r = await cook.weight(v, inPot, p.emptyG, p.id);
       if (r.error) { toast({ message: r.error, kind: 'error' }); placeToast(); return; } closeSheet(); await done({ msg: 'Cooked weight saved: ' + Math.round(r.grams).toLocaleString('en-US') + ' g', noUndo: true }); },

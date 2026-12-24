@@ -20,14 +20,17 @@ export function createRead({ engine, who, people, nameOf, today, kv, hour24 }) {
   async function load() { S.b = await engine.board(me(), { fit: S.fit }); S.fair = await engine.fair.view(); S.setup = await engine.setup.done(); S.pts = await engine.points.get(); return S; }
   const live = () => S.b;
 
+  // the engine writes its pills in 12-hour time ("Past 6:00 PM", golden-tested against the old app): shown in the Hub's Time setting instead (LAUNCH A7)
+  const localTimes = (t) => String(t == null ? '' : t).replace(/\b(1[0-2]|[1-9]):([0-5]\d) ([AP])M\b/g, (_, h, mm, ap) => fmtT(String((+h % 12) + (ap === 'P' ? 12 : 0)).padStart(2, '0') + ':' + mm));
+  const pillText = (r) => localTimes(r && r.pill ? r.pill.text : '');
   // ---- how a row reads (the mockup's status(), from the engine's own pill) ----
   const sub = (r, o = {}) => {
     const parts = [r.room, r.minutes + ' min']; if (o.who && r.who && r.who !== me()) parts.push(name(r.who));
     const d = r.done, early = S.fit && r.status !== 'today' && r.status !== 'overdue';
-    if (d) parts.push('Done today'); else if (r.moved) parts.push(r.pill.text);
-    else if (r.status === 'overdue') parts.push(`<span class="late">${r.pill.text}</span>`);
-    else if (r.status === 'today') { if (r.dueTime) parts.push(r.pill.cls === 'overdue' ? `<span class="late">${r.pill.text}</span>` : 'by ' + fmtT(r.dueTime)); }
-    else parts.push(early ? 'Early, ' + r.pill.text.toLowerCase() : r.pill.text);
+    if (d) parts.push('Done today'); else if (r.moved) parts.push(pillText(r));
+    else if (r.status === 'overdue') parts.push(`<span class="late">${pillText(r)}</span>`);
+    else if (r.status === 'today') { if (r.dueTime) parts.push(r.pill.cls === 'overdue' ? `<span class="late">${pillText(r)}</span>` : 'by ' + fmtT(r.dueTime)); }
+    else parts.push(early ? 'Early, ' + pillText(r).toLowerCase() : pillText(r));
     if (r.plannedAt && !d) parts.push('planned ' + fmtT(r.plannedAt));
     if (r.passedBy && r.passedBy.by) parts.push('passed on by ' + (r.passedBy.by === me() ? 'you' : name(r.passedBy.by)));
     return parts;
@@ -48,6 +51,6 @@ export function createRead({ engine, who, people, nameOf, today, kv, hour24 }) {
       .sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || (a.status === 'asneeded' ? 1 : 0) - (b.status === 'asneeded' ? 1 : 0) || String(a.nd || '9').localeCompare(String(b.nd || '9')));
   }
 
-  return { use24, fmtT, E, S, kv, who, people, nameOf, today, load, live, name, real, others, idx, me, sub, doneBy, doneTxt, mine, forPerson, doneRows, counts, rowOf, doneEntry, allList,
+  return { use24, fmtT, localTimes, pillText, E, S, kv, who, people, nameOf, today, load, live, name, real, others, idx, me, sub, doneBy, doneTxt, mine, forPerson, doneRows, counts, rowOf, doneEntry, allList,
     get b() { return S.b; }, get ui() { return S; } };
 }

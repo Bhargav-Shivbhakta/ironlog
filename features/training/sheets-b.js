@@ -26,8 +26,9 @@ export function add(m, D) {
     segs('Keep it', 'add.set|keep', a.keep || 'today', [['today', 'Just today'], ['every', 'Every ' + S.day]]), f: btn('add.save', (a.keep === 'every' ? 'Add every ' + S.day : 'Add to today'), 'btn--primary btn--block', 'plus') };
 }
 export function warm(m) {
-  const S = m.state, wd = S.warm.filter((w) => w[1]).length;
-  return { t: 'Warm-up', sub: wd + ' of ' + S.warm.length + ' done', b: `<div class="grp" style="padding:0 6px 0 14px">${S.warm.map((w, i) => `<div class="wl${w[1] ? ' done' : ''}"><span class="t">${esc(w[0])}</span>${tk('warm|' + i, w[1], w[0])}</div>`).join('')}</div>`, f: btn('close', 'Done', 'btn--primary btn--block') };
+  const S = m.state, wd = S.warm.filter((w) => w[1]).length, e = m.curEx ? m.curEx() : null, R = e && m.warmRamp ? m.warmRamp() : [];
+  const sets = R.length ? `<p class="lh">Warm-up sets for ${esc(e.name)}</p>` + rampList(e, R) + btn('warmsets.add', 'Add ' + R.length + ' warm-up ' + (R.length === 1 ? 'set' : 'sets'), 'btn--secondary btn--block', 'plus') : '';
+  return { t: 'Warm-up', sub: wd + ' of ' + S.warm.length + ' done', b: `<div class="grp" style="padding:0 6px 0 14px">${S.warm.map((w, i) => `<div class="wl${w[1] ? ' done' : ''}"><span class="t">${esc(w[0])}</span>${tk('warm|' + i, w[1], w[0])}</div>`).join('')}</div>` + sets, f: btn('close', 'Done', 'btn--primary btn--block') };
 }
 const field = (id, label, val, chg, extra) => `<div class="fld"><label for="${id}">${label}</label><input class="input" id="${id}" autocomplete="off" value="${esc(val ?? '')}" data-chg="${chg}" ${extra || ''}></div>`;
 // what the watch said about a saved session (TRN-105)
@@ -95,3 +96,7 @@ export function start(m, D) {
   return { t: 'Programme start date', sub: 'Moves every phase by the same number of days', b: `<p class="wsub">${i.start ? dfmt(i.start, true) + ' to ' + dfmt(i.end, true) : ''}${i.edited ? ' · was ' + dfmt(i.orig, true) : ''}</p><div class="fld"><label for="st-d">New start date</label><input class="input" id="st-d" type="date" value="${esc(i.pick || i.start || '')}" data-chg="st"></div>`,
     f: btn('st.save', 'Move the start', 'btn--primary btn--block', 'check') + (i.edited ? btn('st.reset', 'Back to ' + dfmt(i.orig, true), 'btn--neutral btn--block', 'undo-2') : '') };
 }
+
+// Warm-up sets (rating 2026-12-23, Strong's warm-up calculator): the ramp up to the current exercise's working weight with the plates for each side (warm() above shows it)
+const rampList = (e, R) => { const work = (e.sets.find((s) => s.type !== 'warmup') || {}).w, side = (p) => (!p ? '' : p.below || !p.plates.length ? 'Bar only' : p.plates.map(n2).join(' + ') + ' ' + e.unit + ' a side');
+  return `<ul class="list grp">${R.map((x) => `<li class="row"><span class="row-text"><span class="row-title">${n2(x.weight)} ${e.unit} × ${x.reps}</span><span class="row-sub">${[x.pct == null ? 'Empty bar' : x.pct + '% of ' + n2(work) + ' ' + e.unit, side(x.plates)].filter(Boolean).join(' · ')}</span></span></li>`).join('')}</ul>`; };
