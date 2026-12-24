@@ -1,0 +1,5 @@
+request: lc-training-a2-2-my11c3v2 by builder
+PASS 85s #1 V=1 node tools/test/training-taps.js tools/test/jobs/training-pages.json --page "app/index.html?widgets=training:L" --widths 390
+PASS 26s #2 V=1 node tools/test/training-taps.js tools/test/jobs/training-s.json --page "app/index.html?widgets=training:S" --widths 390
+PASS 22s #3 V=1 node tools/test/training-taps.js tools/test/jobs/training-tall.json --page "app/index.html?widgets=training:T" --widths 1440
+PASS 23s #4 V=1 node tools/test/training-taps.js tools/test/jobs/training-wide.json --page "app/index.html?widgets=training:W" --widths 1440
