@@ -1,0 +1,5 @@
+request: lc-todo-a2-1-my0wd077 by builder
+PASS 65s #1 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page "app/todo/index.html" --widths 390,1440
+PASS 94s #2 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page "app/index.html?widgets=todo:L" --widths 390,1440
+PASS 101s #3 V=1 node tools/test/training-taps.js tools/test/jobs/todo-l.json --page "features/todo/dev.html?widgets=todo:L" --widths 390
+PASS 10s #4 V=1 node tools/test/training-taps.js tools/test/jobs/todo-m.json --page "features/todo/dev.html?widgets=todo:M" --widths 390
