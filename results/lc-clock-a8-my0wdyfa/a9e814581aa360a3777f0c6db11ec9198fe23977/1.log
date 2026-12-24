@@ -1,0 +1,15 @@
+$ node tools/test/launch/a8-undo.js clock
+PASS every change shows Undo or asks first: 2 of 9 controls change data (clock 390)
+PASS Undo writes the change back (clock 390)
+WARN saves only a remembered choice (settings), no toast (clock 390): ck.tab|L:alarms
+PASS no JS errors (clock 390)
+PASS a double tap makes one new record, not two (2 controls tried) (clock 390)
+WARN same millisecond: no two controls that change data on the first screen (clock 390)
+PASS every change shows Undo or asks first: 0 of 53 controls change data (clock 1440)
+PASS Undo writes the change back (clock 1440)
+PASS no JS errors (clock 1440)
+PASS a double tap makes one new record, not two (0 controls tried) (clock 1440)
+WARN same millisecond: no two controls that change data on the first screen (clock 1440)
+ALL PASS (3 warnings)
+
+
