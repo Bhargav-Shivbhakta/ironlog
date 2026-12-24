@@ -2,6 +2,7 @@
 // Rules: a supporter or squad member sees the title (if the owner allows), streak, days left, misses and the prize name, never the source data (steps, weight, meals),
 // never notes or numbers. A pledge title can reveal health, so `hideTitle` shows "A pledge". Strava-derived data is never part of a view (the view has no source data at all).
 import { calc, dueToday } from './core.js';
+import { addDays } from '../time/civil.js';
 
 export const ROLES = ['supporter', 'referee'];
 // `titles` is the owner's switch "Show pledge names to my partners" (default off): off, or `hideTitle` on the pledge, shows "A pledge" and no prize name.
@@ -15,7 +16,7 @@ export function view(p, T, { level = 'view', titles = false } = {}) {
 // It never holds notes, numbers, source data, the why or the link. `reply` and `claimReply` (each with its writer, `replyBy` / `claimReplyBy`) are written by the partner, never by this function.
 export function proofFor(p, T) {
   const s = p && p.supporter; if (!s || s.role !== 'referee' || s.state !== 'agreed' || p.proofShare !== true) return null;
-  const from = new Date(Date.parse(T + 'T12:00:00Z') - 6 * 864e5).toISOString().slice(0, 10), d = Object.keys(p.proofs || {}).filter((k) => k >= from && k <= T && /^data:image\/jpeg;base64,/.test(p.proofs[k])).sort().pop();
+  const from = addDays(T, -6), d = Object.keys(p.proofs || {}).filter((k) => k >= from && k <= T && /^data:image\/jpeg;base64,/.test(p.proofs[k])).sort().pop();
   return d ? { date: d, img: p.proofs[d] } : null;
 }
 export function shareRecord(p, T, { titles = false } = {}) {
