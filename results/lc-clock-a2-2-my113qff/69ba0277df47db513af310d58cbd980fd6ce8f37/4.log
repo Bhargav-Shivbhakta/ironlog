@@ -1,0 +1,6 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/clock-wide.json --page "features/clock/dev.html?widgets=clock:W" --widths 1440
+PASS precision 1440 | daily  0 taps | See today's focus minutes against the goal (Wide)
+PASS precision 1440 | daily  0 taps | Next reminder and world times at a glance (Wide)
+clock-wide.json: 2 job runs, 2 passed, 0 failed; 2 jobs (2 daily, max 0 taps; 0 weekly, max 0 taps)
+
+
