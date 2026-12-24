@@ -1,0 +1,31 @@
+$ node tools/test/launch/a10-speed.js diet
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| diet | 672 | 265 | 96 | 63 | 1.23 | 0.23 | 0.62 | - | - | 1.25 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| diet | 702 | 277 | 104 | 68 | 1.24 | 0.24 | 1.08 | - | - | 1.30 | 1 / 56 | 2 / 58 | 0 | 0 | BYTES LONGTASK |
+
+Worst frames, diet phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  182 321ms  
+  1213 73ms  31 import.then  chunk-X4A76E63.js -1
+
+Worst frames, diet laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  176 317ms  
+  1207 89ms  30 import.then  chunk-X4A76E63.js -1
+PASS diet phone: ready cold 1.23 s, warm 0.23 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 96 KB gz by ready
+FAIL diet laptop: ready cold 1.24 s, warm 0.24 s; long tasks cold 1 (worst 56 ms), warm 2 (worst 58 ms); 104 KB gz by ready | long task on a cold open 56 ms (1); long task on a warm open 58 ms (2)
+1 FAILED
+diet phone cold ready 1.23 warm 0.23
+diet laptop cold ready 1.24 warm 0.24
+
+
