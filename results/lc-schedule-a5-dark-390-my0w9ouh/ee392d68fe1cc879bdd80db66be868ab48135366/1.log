@@ -1,0 +1,16 @@
+$ NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L' --looks precision,almanac,daylight --widths 390 --larger
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a js:PASS
+  warn overlap: clipped Study session missedReviewTo 338>328
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a js:PASS
+  warn overlap: clipped Study session missedReviewTo 338>328
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a js:PASS
+  warn overlap: clipped Study session missedReviewTo 336>326
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a js:PASS
+  warn overlap: clipped Study session missedReviewTo 336>326
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a js:PASS
+  warn overlap: clipped Study session missedReviewTo 336>326
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(21) toast:n/a js:PASS
+  warn overlap: clipped Study session missedReviewTo 336>326
+RESULT: PASS (6 warnings)
+
+
