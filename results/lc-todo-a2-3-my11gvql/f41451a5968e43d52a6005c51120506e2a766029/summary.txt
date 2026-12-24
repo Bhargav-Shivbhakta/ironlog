@@ -1,0 +1,3 @@
+request: lc-todo-a2-3-my11gvql by builder
+PASS 7s #1 V=1 node tools/test/training-taps.js tools/test/jobs/todo-upnext-s.json --page "features/todo/dev.html?widgets=upnext:S" --widths 390
+PASS 12s #2 V=1 node tools/test/training-taps.js tools/test/jobs/todo-wide.json --page "features/todo/dev.html?widgets=todo:W" --widths 1440
