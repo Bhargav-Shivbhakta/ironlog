@@ -1,0 +1,5 @@
+request: lc-budget-a2-2-my0w8k5c by builder
+PASS 40s #1 V=1 node tools/test/training-taps.js tools/test/jobs/budget-core.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+PASS 37s #2 V=1 node tools/test/training-taps.js tools/test/jobs/budget-finish.json --page "features/budget/preview.html?widgets=budget:L&keys=1&svc=advisor,assistant,aiRecap" --widths 390
+PASS 6s #3 V=1 node tools/test/training-taps.js tools/test/jobs/budget-future.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+PASS 12s #4 V=1 node tools/test/training-taps.js tools/test/jobs/budget-plan.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
