@@ -1,0 +1,22 @@
+$ THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/notes/dev.html?widgets=notes:L'
+buttons.js: 504 control-state measurements (294 labels, 318 icons) over features/notes/dev.html?widgets=notes:L · looks precision/almanac/daylight · light/dark · default/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/notes/dev.html?widgets=notes:L 390 precision light  rest 0s 0
+features/notes/dev.html?widgets=notes:L 390 precision dark  rest 7s 42
+features/notes/dev.html?widgets=notes:L 390 almanac light  rest 7s 84
+features/notes/dev.html?widgets=notes:L 390 almanac dark  rest 6s 126
+features/notes/dev.html?widgets=notes:L 390 daylight light  rest 6s 168
+features/notes/dev.html?widgets=notes:L 390 daylight dark  rest 6s 210
+features/notes/dev.html?widgets=notes:L 1440 precision light  rest 6s 252
+features/notes/dev.html?widgets=notes:L 1440 precision dark  rest 6s 301
+features/notes/dev.html?widgets=notes:L 1440 almanac light  rest 6s 350
+features/notes/dev.html?widgets=notes:L 1440 almanac dark  rest 6s 399
+features/notes/dev.html?widgets=notes:L 1440 daylight light  rest 6s 448
+features/notes/dev.html?widgets=notes:L 1440 daylight dark  rest 6s 497
+
+
