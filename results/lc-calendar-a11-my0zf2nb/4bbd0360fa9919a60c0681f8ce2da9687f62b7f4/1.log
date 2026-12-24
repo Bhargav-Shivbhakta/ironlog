@@ -1,0 +1,18 @@
+$ node tools/test/launch/a11-offline.js calendar
+build: Build failed with 1 error: | features/notes/laptop.js:164:338: ERROR: Expected ";" but found "chevron"
+FAIL calendar: the release build has app/index.html
+FAIL the service worker controls the page after one visit (calendar, 390) | timeout
+FAIL the door draws offline (calendar, 390)
+  {"text":0,"acts":0}
+FAIL calendar's own controls found to tap offline: none (calendar, 390)
+FAIL every file came from the device offline (calendar, 390) | /app/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
+PASS no JS errors offline (calendar, 390)
+FAIL the service worker controls the page after one visit (calendar, 1440) | timeout
+FAIL the door draws offline (calendar, 1440)
+  {"text":0,"acts":0}
+FAIL calendar's own controls found to tap offline: none (calendar, 1440)
+FAIL every file came from the device offline (calendar, 1440) | /app/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
+PASS no JS errors offline (calendar, 1440)
+9 FAILED
+
+
