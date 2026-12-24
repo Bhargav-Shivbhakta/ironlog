@@ -1,0 +1,8 @@
+request: lc-notes-a3-my124qv0 by builder
+PASS 5s #1 node tools/test/shot.js 'app/index.html#notes' 390 "$CI_SHOTS/notes-door-390.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 5s #2 node tools/test/shot.js 'app/index.html#notes' 1024 "$CI_SHOTS/notes-door-1024.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 5s #3 node tools/test/shot.js 'app/index.html#notes' 1440 "$CI_SHOTS/notes-door-1440.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+FAIL 188s #4 node tools/test/launch/only.js notes -- node tools/test/doors-open.js
+    FAIL  todo (todo, phone) widget not filled (ready, 0);
+    FAIL  notes (today, phone) widget not filled (ready, 0);
+    FAIL notes (today, phone) widget not filled (ready, 0);
