@@ -1,0 +1,9 @@
+$ node tools/test/launch/a1-parity.js budget
+info budget: 59 feature ids in docs/features, 59 home-map rows: {"App":31,"Engine-only":5,"Widget":17,"Sheet":6}
+PASS budget: the original's feature list has ids
+PASS budget: every feature id has a home-map row
+PASS budget: no feature UNHOMED
+PASS budget: features/budget/README.md has a control-by-control parity section
+ALL PASS
+
+
