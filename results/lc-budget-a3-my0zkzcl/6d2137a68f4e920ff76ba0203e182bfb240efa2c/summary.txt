@@ -1,0 +1,9 @@
+request: lc-budget-a3-my0zkzcl by builder
+PASS 5s #1 node tools/test/shot.js 'app/budget/index.html' 390 "$CI_SHOTS/budget-door-390.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 6s #2 node tools/test/shot.js 'app/budget/index.html' 1024 "$CI_SHOTS/budget-door-1024.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 5s #3 node tools/test/shot.js 'app/budget/index.html' 1440 "$CI_SHOTS/budget-door-1440.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+FAIL 189s #4 node tools/test/launch/only.js budget -- node tools/test/doors-open.js
+    FAIL  todo (todo, phone) widget not filled (ready, 0);
+    FAIL  budget (budget, phone) widget not filled (undefined, 0);
+    FAIL  notes (today, laptop) laptop page not drawn; not full width (0%);
+    FAIL budget (budget, phone) widget not filled (undefined, 0);
