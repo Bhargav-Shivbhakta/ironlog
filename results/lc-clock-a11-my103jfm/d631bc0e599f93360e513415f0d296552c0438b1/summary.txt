@@ -1,0 +1,11 @@
+request: lc-clock-a11-my103jfm by builder
+FAIL 64s #1 node tools/test/launch/a11-offline.js clock
+    FAIL clock: the release build has app/index.html
+    FAIL the service worker controls the page after one visit (clock, 390) | timeout
+    FAIL the door draws offline (clock, 390)
+    FAIL clock's own controls found to tap offline: none (clock, 390)
+    FAIL every file came from the device offline (clock, 390) | /app/clock/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
+    FAIL the service worker controls the page after one visit (clock, 1440) | timeout
+    FAIL the door draws offline (clock, 1440)
+    FAIL clock's own controls found to tap offline: none (clock, 1440)
+    FAIL every file came from the device offline (clock, 1440) | /app/clock/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
