@@ -1,0 +1,7 @@
+request: lc-training-a2-1-my11c37j by builder
+FAIL 181s #1 V=1 node tools/test/training-taps.js tools/test/jobs/training-core.json --page "app/index.html?widgets=training:L" --widths 390
+    FAIL precision 390 | weekly 1 tap  | 4 Back to the plan after a swap | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | 5 Daily check-in, filled in from yesterday, then Save | locator.click: Timeout 3000ms exceeded.
+PASS 24s #2 V=1 node tools/test/training-taps.js tools/test/jobs/training-door.json --page "app/training/index.html" --widths 390
+PASS 230s #3 V=1 node tools/test/training-taps.js tools/test/jobs/training-laptop.json --page "app/index.html?widgets=training:L" --widths 390
+PASS 50s #4 V=1 node tools/test/training-taps.js tools/test/jobs/training-m.json --page "app/index.html?widgets=training:M" --widths 390

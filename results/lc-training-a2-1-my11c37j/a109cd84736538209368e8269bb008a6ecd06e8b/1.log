@@ -1,0 +1,25 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/training-core.json --page "app/index.html?widgets=training:L" --widths 390
+PASS precision 390 | daily  0 taps | 1 See today's workout and whether it is logged
+PASS precision 390 | daily  1 tap  | 2 See readiness and its reasons
+PASS precision 390 | daily  1 tap  | 3 Preview the whole workout
+PASS precision 390 | weekly 3 taps | 4 Swap today for another day
+PASS precision 390 | weekly 3 taps | 4 Take a rest day
+FAIL precision 390 | weekly 1 tap  | 4 Back to the plan after a swap | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | 5 Daily check-in, filled in from yesterday, then Save | locator.click: Timeout 3000ms exceeded.
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.reload: Timeout 30000ms exceeded.
+Call log:
+  - waiting for navigation until "load"
+    - navigated to "http://hub.test/app/index.html?widgets=training:L"
+
+    at r.reload (/home/runner/work/ironlog/ironlog/tools/test/lib/open.js:15:29)
+    at /home/runner/work/ironlog/ironlog/tools/test/training-taps.js:46:550 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
+
+
