@@ -1,0 +1,18 @@
+$ node tools/test/launch/a11-offline.js clock
+build: Build failed with 1 error: | features/notes/laptop.js:164:338: ERROR: Expected ";" but found "chevron"
+FAIL clock: the release build has app/index.html
+FAIL the service worker controls the page after one visit (clock, 390) | timeout
+FAIL the door draws offline (clock, 390)
+  {"text":0,"acts":0}
+FAIL clock's own controls found to tap offline: none (clock, 390)
+FAIL every file came from the device offline (clock, 390) | /app/clock/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
+PASS no JS errors offline (clock, 390)
+FAIL the service worker controls the page after one visit (clock, 1440) | timeout
+FAIL the door draws offline (clock, 1440)
+  {"text":0,"acts":0}
+FAIL clock's own controls found to tap offline: none (clock, 1440)
+FAIL every file came from the device offline (clock, 1440) | /app/clock/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
+PASS no JS errors offline (clock, 1440)
+9 FAILED
+
+
