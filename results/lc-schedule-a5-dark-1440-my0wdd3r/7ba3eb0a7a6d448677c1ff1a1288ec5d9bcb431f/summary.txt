@@ -1,0 +1,2 @@
+request: lc-schedule-a5-dark-1440-my0wdd3r by builder
+PASS 14s #1 NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L' --looks precision,almanac,daylight --widths 1440 --larger
