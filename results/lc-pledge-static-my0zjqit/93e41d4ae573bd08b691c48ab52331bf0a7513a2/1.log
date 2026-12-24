@@ -1,0 +1,9 @@
+$ node tools/test/launch/a1-parity.js pledge
+info pledge: 54 feature ids in docs/features, 54 home-map rows: {"Engine-only":27,"Widget":14,"App":13}
+PASS pledge: the original's feature list has ids
+PASS pledge: every feature id has a home-map row
+PASS pledge: no feature UNHOMED
+PASS pledge: features/pledge/README.md has a control-by-control parity section
+ALL PASS
+
+
