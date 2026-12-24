@@ -1,0 +1,17 @@
+$ node features/schedule/drag-check.js
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForSelector: Timeout 4000ms exceeded.
+Call log:
+  - waiting for locator('.tl-it') to be visible
+
+    at go (/home/runner/work/ironlog/ironlog/features/schedule/drag-check.js:7:187)
+    at /home/runner/work/ironlog/ironlog/async /home/runner/work/ironlog/ironlog/features/schedule/drag-check.js:11:43 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
+
+

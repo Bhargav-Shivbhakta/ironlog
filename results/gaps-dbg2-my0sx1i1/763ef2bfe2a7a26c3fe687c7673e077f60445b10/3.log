@@ -1,0 +1,27 @@
+$ node tools/test/gaps-tmp/shots.js
+schedule-steps-ring-390 errs ["Unexpected token ':'"]
+clock-bedtime-390 errs []
+clock-bedtime-1440 errs []
+clock-nudge-again-1440 errs []
+schedule-steps-editor-390 miss .widget [data-act="s.menu|more"]
+schedule-steps-editor-390 miss [data-act="s.rt.open"]
+schedule-steps-editor-390 miss .sheet [data-act^="s.rt.edit|"]
+schedule-steps-editor-390 miss scroll:.sheet [data-act="s.rt.step.add"]
+schedule-steps-editor-390 miss .sheet [data-act="s.rt.fixed|1"]
+schedule-steps-editor-390 miss .sheet [data-act="s.rt.step.add"]
+schedule-steps-editor-390 miss fill:[data-in="rt.step.0.title"]=Shower
+schedule-steps-editor-390 miss fill:[data-in="rt.step.0.minutes"]=10
+schedule-steps-editor-390 miss .sheet [data-act="s.rt.step.add"]
+schedule-steps-editor-390 miss fill:[data-in="rt.step.1.title"]=Get dressed
+schedule-steps-editor-390 errs ["Unexpected token ':'"]
+schedule-steps-editor-1440 miss .widget [data-act="s.menu|more"]
+schedule-steps-editor-1440 miss [data-act="s.rt.open"]
+schedule-steps-editor-1440 miss .sheet [data-act^="s.rt.edit|"]
+schedule-steps-editor-1440 miss scroll:.sheet [data-act="s.rt.step.add"]
+schedule-steps-editor-1440 miss .sheet [data-act="s.rt.step.add"]
+schedule-steps-editor-1440 miss fill:[data-in="rt.step.0.title"]=Shower
+schedule-steps-editor-1440 miss fill:[data-in="rt.step.0.minutes"]=10
+schedule-steps-editor-1440 errs ["Unexpected token ':'"]
+calendar-print-1440 errs []
+
+

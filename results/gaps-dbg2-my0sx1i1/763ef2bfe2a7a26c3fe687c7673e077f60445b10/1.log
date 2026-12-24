@@ -1,0 +1,10 @@
+$ node features/schedule/gaps-check.js
+page.waitForSelector: Timeout 5000ms exceeded.
+Call log:
+  - waiting for locator('.tl-it') to be visible
+
+    at /home/runner/work/ironlog/ironlog/features/schedule/gaps-check.js:17:43 {
+  name: 'TimeoutError'
+}
+
+

@@ -1,0 +1,16 @@
+$ node tools/test/gaps-tmp/mock-tl.js
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForSelector: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.tl-it') to be visible
+
+    at /home/runner/work/ironlog/ironlog/tools/test/gaps-tmp/mock-tl.js:6:163 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
+
+
