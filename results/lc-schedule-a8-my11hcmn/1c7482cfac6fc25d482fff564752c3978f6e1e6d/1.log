@@ -1,0 +1,15 @@
+$ node tools/test/launch/a8-undo.js schedule
+FAIL every change shows Undo or asks first: 8 of 17 controls change data (schedule 390) | ["s.v|0 → update reminders, create reminders (no toast)","s.v|1 → update reminders, create reminders (no toast)","s.v|week → update reminders, create reminders (no toast)","s.v.day|0 → update reminders, create reminders (no toast)"]
+PASS Undo writes the change back (schedule 390)
+WARN saves only a remembered choice (settings), no toast (schedule 390): s.add.open
+PASS no JS errors (schedule 390)
+FAIL a double tap makes one new record, not two (6 controls tried) (schedule 390) | ["s.v|0: 48 × reminders","s.v|1: 48 × reminders","s.v|week: 48 × reminders","s.b.tick|2026-12-24~b-0630-morning-run: 72 × reminders","s.b.tick|2026-12-24~b-0700-breakfast: 72 × reminders"]
+PASS two changes in the same millisecond both reach the store (s.v|0 + s.v|1) (schedule 390)
+PASS every change shows Undo or asks first: 10 of 30 controls change data (schedule 1440)
+PASS Undo writes the change back (schedule 1440)
+PASS no JS errors (schedule 1440)
+FAIL a double tap makes one new record, not two (6 controls tried) (schedule 1440) | ["s.b.tick|2026-12-24~b-0630-morning-run: 72 × reminders","s.b.tick|2026-12-24~b-0700-breakfast: 72 × reminders","s.b.tick|2026-12-24~b-0730-morning-skin: 63 × reminders","s.b.tick|2026-12-24~b-0800-study-session: 63 × reminders","s.b.tick|2026-12-24~b-0900-deep-work: 63 × reminders","s.b.tick|2026-
+PASS two changes in the same millisecond both reach the store (s.b.tick|2026-12-24~b-0630-morning-run + s.b.tick|2026-12-24~b-0700-breakfast) (schedule 1440)
+3 FAILED
+
+
