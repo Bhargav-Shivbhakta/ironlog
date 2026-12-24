@@ -1,0 +1,4 @@
+request: lc-water-a2-2-my11aza4 by builder
+PASS 5s #1 V=1 node tools/test/training-taps.js tools/test/jobs/water-s.json --page "features/water/dev.html?widgets=water:S" --widths 390
+PASS 29s #2 V=1 node tools/test/training-taps.js tools/test/jobs/water-tall.json --page "features/water/dev.html?widgets=water:T" --widths 1440
+PASS 21s #3 V=1 node tools/test/training-taps.js tools/test/jobs/water-wide.json --page "features/water/dev.html?widgets=water:W" --widths 1440
