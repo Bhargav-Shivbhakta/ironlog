@@ -9,7 +9,7 @@ const gen = (d = 0) => { let o = ''; for (let i = 0, n = 1 + Math.floor(R() * 4)
 const cases = ['', null, 'plain text', 'two\nlines', '<b>x</b>', '<script>alert(1)</script>ok', '<img src=x onerror=y>', '<ul style="list-style-type:square"><li>a</li></ul>', '<font face="Arial" color=red>t</font>', '<h1>big</h1><div>x</div>', '<p>one</p><p>two</p>'];
 while (cases.length < 400) cases.push(gen());
 // headings and a note checklist are kept on purpose now (gap 2, 2026-12-23; README "Differences"); those inputs are checked by features/notes/test/markdown.js
-for (let i = cases.length - 1; i >= 0; i--) if (/<h[1-3][ >]/i.test(String(cases[i]))) cases.splice(i, 1);
+for (let i = cases.length - 1; i >= 0; i--) if (/<(h[1-3]|table|thead|tbody|tr|td|th)[ >]/i.test(String(cases[i]))) cases.splice(i, 1);
 const b = await chromium.launch(), p = await b.newPage(); await p.setContent('<body></body>');
 const out = await p.evaluate(({ live, mine, cases }) => { const w = {}; (new Function('window', live))(w); const N = w.NotesCore || w.N || Object.values(w).find((v) => v && v.sanitize); const M = (new Function(mine + '; return {sanitize, display, plain};'))(); const bad = [];
   cases.forEach((c, i) => { for (const f of ['sanitize', 'display', 'plain']) { let a, b2; try { a = N[f](c); } catch (e) { a = 'ERR'; } try { b2 = M[f](c); } catch (e) { b2 = 'ERR'; } if (a !== b2) bad.push([i, f, String(c).slice(0, 80), a, b2]); } }); return { n: cases.length * 3, bad: bad.slice(0, 5), nbad: bad.length }; }, { live, mine, cases });

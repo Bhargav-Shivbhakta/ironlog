@@ -1,4 +1,4 @@
-// The note editor's Markdown helpers (gap 2, 2026-12-23): start-of-line shortcuts ("# " heading, "- " bullets, "1. " numbers,
+// The note editor's Markdown helpers (gap 2, 2026-12-23) and tables (gap 10): start-of-line shortcuts ("# " heading, "- " bullets, "1. " numbers,
 // "[ ] " checklist), Markdown paste, the text-style menu, and ticking a checklist line (tap its box, or Ctrl/Cmd+Enter).
 // Every change goes through the browser's own editing commands, so Ctrl/Cmd+Z undoes it, and through an input event, so it is saved.
 import { shortcutFor, looksLikeMarkdown, mdToHtml } from '../../engines/notes/markdown.js';
@@ -73,7 +73,35 @@ export function onKey(e) {
   const c = caretBlock(ed), li = c && c.block.closest && c.block.closest('li'); if (!li || !li.parentNode.classList.contains('chk')) return false;
   e.preventDefault(); return tickLine(li);
 }
+// tables (gap 10, 2026-12-23): the Table menu inserts one or adds and removes rows and columns where the cursor is; Tab and Shift+Tab move
+// between cells, and Tab in the last cell adds a row. Inserting goes through the browser's editing command (Ctrl/Cmd+Z undoes it).
+const cellOf = (ed) => { const sel = ed.ownerDocument.getSelection(), n = sel && sel.anchorNode; const el = n && (n.nodeType === 1 ? n : n.parentNode); const c = el && el.closest && el.closest('td,th'); return c && ed.contains(c) ? c : null; };
+const caretIn = (cell) => { const d = cell.ownerDocument, r = d.createRange(); r.selectNodeContents(cell); r.collapse(false); const s = d.getSelection(); s.removeAllRanges(); s.addRange(r); };
+const newRow = (like) => { const tr = like.ownerDocument.createElement('tr'); for (let i = 0; i < like.cells.length; i++) { const td = like.ownerDocument.createElement('td'); td.innerHTML = '<br>'; tr.append(td); } return tr; };
+export function tableAction(ed, what) {
+  if (!ed) return false; ed.focus(); const doc = ed.ownerDocument;
+  if (what === 'insert') { if (cellOf(ed)) return false; doc.execCommand('insertHTML', false, '<table data-new="1"><tbody><tr><th><br></th><th><br></th></tr><tr><td><br></td><td><br></td></tr></tbody></table><div><br></div>');
+    const t = ed.querySelector('table[data-new]'); if (t) { t.removeAttribute('data-new'); caretIn(t.rows[0].cells[0]); } changed(ed); return true; }   // the cursor goes to the first cell
+  const cell = cellOf(ed); if (!cell) return false; const tr = cell.parentNode, table = tr.closest('table'), col = cell.cellIndex, rows = [...table.rows];
+  if (what === 'row') { const r = newRow(tr); tr.after(r); caretIn(r.cells[Math.min(col, r.cells.length - 1)]); }
+  else if (what === 'col') { if (rows[0].cells.length >= 12) return false; for (const r of rows) { const c = doc.createElement(r.cells[col] && r.cells[col].tagName === 'TH' ? 'th' : 'td'); c.innerHTML = '<br>'; r.cells[col] ? r.cells[col].after(c) : r.append(c); } caretIn(tr.cells[col + 1]); }
+  else if (what === 'delrow') { if (rows.length <= 1) { table.remove(); } else { const next = tr.nextElementSibling || tr.previousElementSibling; tr.remove(); caretIn(next.cells[Math.min(col, next.cells.length - 1)]); } }
+  else if (what === 'delcol') { if (rows[0].cells.length <= 1) { table.remove(); } else { for (const r of rows) if (r.cells[col]) r.cells[col].remove(); caretIn(tr.cells[Math.max(0, col - 1)]); } }
+  else return false;
+  changed(ed); return true;
+}
+function onTab(e) {
+  if (e.key !== 'Tab' || e.ctrlKey || e.metaKey || e.altKey) return false; const ed = edOf(e.target); if (!ed) return false; const cell = cellOf(ed); if (!cell) return false;
+  const cells = [...cell.closest('table').querySelectorAll('td,th')], i = cells.indexOf(cell); e.preventDefault();
+  if (e.shiftKey) { if (i > 0) caretIn(cells[i - 1]); return true; }
+  const row = cell.parentNode, table = row.closest('table');
+  if (row === table.rows[table.rows.length - 1] && table.rows.length > 1 && ![...row.cells].some((c) => c.textContent.trim())) {          // Tab on an empty last row leaves the table (the row goes), so Tab never traps the keyboard
+    row.remove(); let after = table.nextElementSibling; if (!after) { after = ed.ownerDocument.createElement('div'); after.innerHTML = '<br>'; table.after(after); } caretIn(after); changed(ed); return true; }
+  if (i < cells.length - 1) { caretIn(cells[i + 1]); return true; }
+  const r = newRow(row); row.after(r); caretIn(r.cells[0]); changed(ed); return true;
+}
 export function wireEditor(el) {
+  el.addEventListener('keydown', onTab);
   el.addEventListener('input', onShortcut); el.addEventListener('paste', onPaste);
   el.addEventListener('mousedown', onClick); el.addEventListener('keydown', onKey);
 }

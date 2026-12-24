@@ -198,3 +198,7 @@
 .nt-fmtbar .wrow2{flex-wrap:wrap}
 .nt-fmtbar .wrow2 .select-wrap{flex:1 1 7.5em}   /* Text style, Font and List style wrap to a second row before a name is cut (gap 2) */
 .nt-smart-sel .select-wrap{flex:1 1 9em;min-width:0}   /* the smart folder form: Date, Tag and Folder wrap before a word is cut (gap 3) */
+/* tables in a note (gap 10, 2026-12-23): hairlines in token colours; a wide table scrolls inside the note instead of being cut */
+.nt-ed table,.ntext table{border-collapse:collapse;margin:var(--space-2) 0;display:block;max-width:100%;overflow-x:auto}
+.nt-ed th,.nt-ed td,.ntext th,.ntext td{border:1px solid var(--color-line-strong);padding:var(--space-1) var(--space-2);min-width:4em;vertical-align:top;text-align:start}
+.nt-ed th,.ntext th{background:var(--color-fill);font-weight:600}

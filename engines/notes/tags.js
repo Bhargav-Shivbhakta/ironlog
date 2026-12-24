@@ -39,8 +39,13 @@ export const addTag = (tags, t) => { const x = String(t || '').toLowerCase().rep
 export const removeTag = (tags, t) => (tags.includes(t) ? tags.filter((x) => x !== t) : null);
 // linked notes: [[Title]] in a note's text; backlinks are the notes that link to a title
 export const linksIn = (html) => { const out = new Set(); String(htmlToText(html)).replace(/\[\[([^\]]{1,120})\]\]/g, (m, t) => { out.add(t.trim()); return m; }); return [...out]; };
+// [[Title#Heading]] links to a heading inside a note (gap 10, 2026-12-23): {title, heading}; "#" only splits when a title comes before it
+export const splitLink = (t) => { const s = String(t || ''), i = s.indexOf('#'); return i > 0 ? { title: s.slice(0, i).trim(), heading: s.slice(i + 1).trim() } : { title: s.trim(), heading: '' }; };
 export function backlinks(heads, target) {
   const want = String(target.title || '').trim().toLowerCase(); if (!want) return [];
-  return heads.filter((h) => h.id !== target.id && !h.locked && h.type === 'note' && linksIn(h.html).some((t) => t.toLowerCase() === want));
+  return heads.filter((h) => h.id !== target.id && !h.locked && h.type === 'note' && linksIn(h.html).some((t) => splitLink(t).title.toLowerCase() === want));
 }
-export const resolveLink = (heads, title) => heads.find((h) => !h.locked && String(h.title || '').trim().toLowerCase() === String(title).trim().toLowerCase()) || null;
+export const resolveLink = (heads, title) => { const want = splitLink(title).title.toLowerCase(); return heads.find((h) => !h.locked && String(h.title || '').trim().toLowerCase() === want) || null; };
+// the headings of a note, in order: [{level, text}] (h1-h3)
+export const headingsIn = (html) => { const out = []; String(html || '').replace(/<h([1-3])\b[^>]*>([\s\S]*?)<\/h\1>/gi, (m, l, inner) => { const text = htmlToText(inner); if (text) out.push({ level: +l, text }); return m; }); return out; };
+export const hasHeading = (html, heading) => !!heading && headingsIn(html).some((x) => x.text.toLowerCase() === String(heading).trim().toLowerCase());

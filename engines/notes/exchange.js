@@ -10,7 +10,7 @@ const safeName = (s) => (String(s || 'Untitled').replace(/[\\/:*?"<>|\u0000-\u00
 // ---- export ----
 export function toMarkdown(head, items = []) {
   if (head.locked) return null; const tags = (head.tags || []).length ? '\n\n' + head.tags.map((t) => '#' + t.replace(/\s+/g, '-')).join(' ') : '', due = head.due ? '\n\nDue: ' + head.due : '';
-  if (head.type === 'note') return '# ' + (head.title || 'Untitled') + '\n\n' + noteLines(head.html).map((l) => (l.h ? '#'.repeat(l.h + 1) + ' ' + l.t : l.b ? '**' + l.t + '**' : l.t.startsWith('• ') ? '- ' + l.t.slice(2) : /^\[[ x]\] /.test(l.t) ? '- ' + l.t : l.t)).join('\n') + due + tags + '\n';
+  if (head.type === 'note') return '# ' + (head.title || 'Untitled') + '\n\n' + noteLines(head.html).map((l, i, all) => (l.row ? '| ' + l.t + ' |' + (l.head ? '\n|' + ' --- |'.repeat(l.t.split(' | ').length) : '') + (all[i + 1] && all[i + 1].row ? '' : '\n') : l.h ? '#'.repeat(l.h + 1) + ' ' + l.t : l.b ? '**' + l.t + '**' : l.t.startsWith('• ') ? '- ' + l.t.slice(2) : /^\[[ x]\] /.test(l.t) ? '- ' + l.t : l.t)).join('\n').replace(/\n+$/, '') + due + tags + '\n';
   const kids = (id) => items.filter((i) => i.parent === id), top = items.filter((i) => !i.parent || !items.some((x) => x.id === i.parent)), line = (i, d) => '  '.repeat(d) + '- [' + (i.done ? 'x' : ' ') + '] ' + i.t + (i.assignee ? ' (' + i.assignee + ')' : '');
   return '# ' + (head.title || 'Untitled') + '\n\n' + top.flatMap((t) => [line(t, 0), ...kids(t.id).map((c) => line(c, 1))]).join('\n') + due + tags + '\n';
 }

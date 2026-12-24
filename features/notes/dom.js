@@ -1,6 +1,6 @@
 // The note editor's DOM rules, ported from assets/notes-core.js (N.sanitize, N.display, N.plain). A golden test (test/dom.golden.mjs) compares them with the live code in a real browser.
-const KEEP = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, STRIKE: 1, UL: 1, OL: 1, LI: 1, BR: 1, DIV: 1, P: 1, FONT: 1, SPAN: 1, H1: 1, H2: 1, H3: 1 }, LS = /^(decimal|lower-alpha|upper-roman|disc|circle|square)$/, TAGS = /<\/?(b|strong|i|em|u|s|font|span|ul|ol|li|div|p|br|h[1-3])[ \/>]/i;
-// New on purpose (gap 2, 2026-12-23; the golden test leaves these out): headings h1-h3, and a checklist inside a note: <ul class="chk"> with <li class="done">.
+const KEEP = { B: 1, STRONG: 1, I: 1, EM: 1, U: 1, S: 1, STRIKE: 1, UL: 1, OL: 1, LI: 1, BR: 1, DIV: 1, P: 1, FONT: 1, SPAN: 1, H1: 1, H2: 1, H3: 1, TABLE: 1, THEAD: 1, TBODY: 1, TR: 1, TH: 1, TD: 1 }, LS = /^(decimal|lower-alpha|upper-roman|disc|circle|square)$/, TAGS = /<\/?(b|strong|i|em|u|s|font|span|ul|ol|li|div|p|br|h[1-3]|table|tr|td|th)[ \/>]/i;
+// New on purpose (gap 2 and 10, 2026-12-23; the golden test leaves these out): tables (table, thead, tbody, tr, th, td; no attributes), headings h1-h3, and a checklist inside a note: <ul class="chk"> with <li class="done">.
 const CLS = { UL: 'chk', LI: 'done' };
 import { escHtml as esc } from '../../core/text/escape.js';
 export function sanitize(html) {

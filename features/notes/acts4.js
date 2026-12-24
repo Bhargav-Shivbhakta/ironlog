@@ -24,6 +24,11 @@ export function makeActs4(ctx) {
     'nt.verback': async (v) => { const [id, vid] = P(v); await ctx.run(E.restoreVersion(id, vid), { noSheet: true }); await show('history', { id }); },
     // today's note (gap 10): opens it, making it the first time each day (Undo on the toast)
     'nt.daily': async () => { ctx.closeMenu?.(); const r = await E.dailyNote(); if (!r) return; if (r.made) await ctx.run(Promise.resolve(r.made), { noSheet: true }); if (ctx.UI) ctx.UI.cur = ctx.UI.peek = r.id; await show('note', { id: r.id }); },
+    // a link to a heading (gap 10): open the note and put that heading at the top, with the cursor on it
+    'nt.pickh': async (v) => { const [id, ...rest] = P(v), want = rest.join('|').trim().toLowerCase(); if (ctx.UI) ctx.UI.cur = ctx.UI.peek = id; await show('note', { id });
+      await new Promise((r) => setTimeout(r, 150)); const el = ctx.sheetEl && ctx.sheetEl(), hd = el && [...el.querySelectorAll('.nt-ed h1, .nt-ed h2, .nt-ed h3')].find((h) => h.textContent.trim().toLowerCase() === want);
+      if (!hd) return; hd.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      try { hd.closest('.nt-ed').focus({ preventScroll: true }); const sel = getSelection(), r = document.createRange(); r.selectNodeContents(hd); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); } catch { /* the heading still shows */ } },
     'nt.smart.del': async (v) => { await ctx.run(E.removeSmart(v), { noSheet: true }); await show('folders', {}); },
   };
 }

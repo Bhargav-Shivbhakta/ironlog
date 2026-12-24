@@ -23,8 +23,8 @@ export const SHEETS3 = {
   links(V, S) {
     const E = V.engine, L = V.by.get(S.id); if (!L) return { t: 'Links', b: '' }; if (L.locked) return { t: 'Links', b: `<div class="sheet-body">${note('Locked: links are not read')}</div>` };
     const back = E.backlinks(L.id), out = E.links(L.id);
-    return { t: 'Links', b: `<div class="sheet-body"><p class="sh-sub">Linked from</p>${back.length ? list(back.map((h) => row('notebook-pen', h.title || 'Untitled', '', '', 'pick|' + h.id)).join('')) : '<p class="nt-empty">No links here yet</p>' + why('Type [[' + L.n + ']] in another note to link it.')}
-      <p class="sh-sub">Links in this note</p>${out.length ? list(out.map((x) => (x.to ? row('link', x.title, 'Open it', '', 'pick|' + x.to) : row('plus', x.title, 'Not made yet', '', 'mklink|' + L.id + '|' + x.title))).join('')) : '<p class="nt-empty">No links</p>'}</div>` };
+    return { t: 'Links', b: `<div class="sheet-body"><p class="sh-sub">Linked from</p>${back.length ? list(back.map((h) => row('notebook-pen', h.title || 'Untitled', '', '', 'pick|' + h.id)).join('')) : '<p class="nt-empty">No links here yet</p>' + why('Type [[' + L.n + ']] in another note to link it' + (E.headings(L.id)[0] ? ', or [[' + L.n + '#' + E.headings(L.id)[0].text + ']] to link to a heading.' : '.'))}
+      <p class="sh-sub">Links in this note</p>${out.length ? list(out.map((x) => (x.to && x.heading ? row('heading', x.title + ' › ' + x.heading, x.found ? 'Open it at that heading' : 'No heading with that name: opens the note', '', 'pickh|' + x.to + '|' + x.heading) : x.to ? row('link', x.title, 'Open it', '', 'pick|' + x.to) : row('plus', x.title, 'Not made yet', '', 'mklink|' + L.id + '|' + x.title))).join('')) : '<p class="nt-empty">No links</p>'}</div>` };
   },
   // the AI helper's answer: a summary, or a checklist it found in the text (nothing is changed until the person says so)
   ai(V, S) {

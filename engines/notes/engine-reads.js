@@ -2,7 +2,7 @@
 import * as LST from './list.js';
 import * as M from './model.js';
 import { dueShort, dueInfo, dueLong, ago, duePresets, msOf } from './dates.js';
-import { sortNotes, countTags, folders, backlinks, linksIn, resolveLink } from './tags.js';
+import { sortNotes, countTags, folders, backlinks, linksIn, resolveLink, splitLink, headingsIn, hasHeading } from './tags.js';
 import { search } from './search.js';
 import { groupBy } from './sectiongroup.js';
 import { SEC } from './lazies.js';
@@ -38,7 +38,8 @@ export function createReads(c, api) {
     // ---- search across notes, lists and tasks (locked notes are never in the index) ----
     search: (q, o = {}) => (String(q || '').trim() ? search(c.idx, q, { limit: o.limit || 30, kinds: o.kinds || null, titleOf: Object.fromEntries(liveHeads().map((h) => [h.id, h.title])) }) : []),
     tags: () => countTags(visible()), folders: () => folders(visible()), byTag: (tag) => visible().filter((h) => h.tags.some((t) => t === tag || t.startsWith(tag + '/'))),
-    backlinks: (id) => { const h = head(id); return h && !h.locked ? backlinks(visible(), h) : []; }, links: (id) => { const h = head(id); return h && !h.locked ? linksIn(h.html).map((t) => ({ title: t, to: (resolveLink(visible(), t) || {}).id || null })) : []; },
+    backlinks: (id) => { const h = head(id); return h && !h.locked ? backlinks(visible(), h) : []; }, links: (id) => { const h = head(id); return h && !h.locked ? linksIn(h.html).map((t) => { const s = splitLink(t), to = resolveLink(visible(), t); return { title: s.title, heading: s.heading, raw: t, to: to ? to.id : null, found: !s.heading || (!!to && hasHeading(to.html, s.heading)) }; }) : []; },
+    headings: (id) => { const h = head(id); return h && !h.locked && h.type === 'note' ? headingsIn(h.html) : []; },
     counts: () => { const v = visible(); return { lists: v.filter((h) => h.type === 'list').length, notes: v.filter((h) => h.type === 'note').length, archived: liveHeads().filter((h) => h.archived && !h.template).length, bin: api.bin().length, locked: v.filter((h) => h.locked).length }; },
     // input for the Insights engine (engines/insights K5 reads kind `notes`, so heads are handed in that shape)
     insightsInput: () => ({ notes: visible().filter((h) => h.type === 'note').map((h) => ({ id: h.id, pin: !!h.pin, deleted: false })) }),
