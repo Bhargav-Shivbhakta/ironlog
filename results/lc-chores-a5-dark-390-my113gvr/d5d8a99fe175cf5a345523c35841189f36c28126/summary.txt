@@ -1,0 +1,2 @@
+request: lc-chores-a5-dark-390-my113gvr by builder
+PASS 34s #1 NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:L' --looks precision,almanac,daylight --widths 390 --larger
