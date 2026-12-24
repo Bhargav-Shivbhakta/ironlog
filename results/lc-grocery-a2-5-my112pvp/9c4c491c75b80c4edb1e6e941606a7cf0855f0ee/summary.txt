@@ -1,0 +1,10 @@
+request: lc-grocery-a2-5-my112pvp by builder
+PASS 15s #1 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-products.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390
+PASS 16s #2 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-s.json --page "features/grocery/dev.html?widgets=grocery:S" --widths 390
+FAIL 96s #3 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390
+    FAIL precision 390 | daily  0 taps | shop: start shopping (list, Start shopping) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | shop: tick into the cart | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | shop: tick, then Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | shop: why this total | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | shop: item amount and price, back to shopping | locator.click: Timeout 3000ms exceeded.
+PASS 47s #4 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-tall.json --page "features/grocery/dev.html?widgets=grocery:T" --widths 1440
