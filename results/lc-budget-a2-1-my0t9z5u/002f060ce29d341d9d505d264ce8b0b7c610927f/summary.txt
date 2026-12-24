@@ -1,0 +1,6 @@
+request: lc-budget-a2-1-my0t9z5u by builder
+PASS 11s #1 V=1 node tools/test/training-taps.js tools/test/jobs/budget-app-keys.json --page "features/budget/preview.html?widgets=budget:L&keys=1&svc=advisor,assistant,aiRecap" --widths 390
+PASS 82s #2 V=1 node tools/test/training-taps.js tools/test/jobs/budget-app.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+FAIL 10s #3 V=1 node tools/test/training-taps.js tools/test/jobs/budget-comments.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+    FAIL precision 390 | weekly 0 taps | Comment on a shared transaction (two taps, Undo offered) | locator.click: Timeout 3000ms exceeded.
+PASS 40s #4 V=1 node tools/test/training-taps.js tools/test/jobs/budget-core.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
