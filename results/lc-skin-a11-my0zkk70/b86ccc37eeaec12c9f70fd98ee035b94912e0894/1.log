@@ -1,0 +1,18 @@
+$ node tools/test/launch/a11-offline.js skin
+build: Build failed with 1 error: | features/notes/laptop.js:164:338: ERROR: Expected ";" but found "chevron"
+FAIL skin: the release build has app/index.html
+FAIL the service worker controls the page after one visit (skin, 390) | timeout
+FAIL the door draws offline (skin, 390)
+  {"text":0,"acts":0}
+FAIL skin's own controls found to tap offline: none (skin, 390)
+FAIL every file came from the device offline (skin, 390) | /app/skin/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
+PASS no JS errors offline (skin, 390)
+FAIL the service worker controls the page after one visit (skin, 1440) | timeout
+FAIL the door draws offline (skin, 1440)
+  {"text":0,"acts":0}
+FAIL skin's own controls found to tap offline: none (skin, 1440)
+FAIL every file came from the device offline (skin, 1440) | /app/skin/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
+PASS no JS errors offline (skin, 1440)
+9 FAILED
+
+

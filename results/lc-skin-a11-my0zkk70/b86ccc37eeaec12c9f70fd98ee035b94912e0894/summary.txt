@@ -1,0 +1,11 @@
+request: lc-skin-a11-my0zkk70 by builder
+FAIL 63s #1 node tools/test/launch/a11-offline.js skin
+    FAIL skin: the release build has app/index.html
+    FAIL the service worker controls the page after one visit (skin, 390) | timeout
+    FAIL the door draws offline (skin, 390)
+    FAIL skin's own controls found to tap offline: none (skin, 390)
+    FAIL every file came from the device offline (skin, 390) | /app/skin/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
+    FAIL the service worker controls the page after one visit (skin, 1440) | timeout
+    FAIL the door draws offline (skin, 1440)
+    FAIL skin's own controls found to tap offline: none (skin, 1440)
+    FAIL every file came from the device offline (skin, 1440) | /app/skin/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
