@@ -1,0 +1,14 @@
+$ node tools/test/launch/a6-keys.js notes
+PASS labels: every control has a name (notes, 390)
+PASS tab: Tab reaches the controls (9 distinct) and only leaves them when it wraps (4 of 40 on <body>, 6 allowed) (notes, 390)
+PASS enter: focus stays on a control after Enter on nt.search (it opened a sheet) (notes, 390)
+PASS escape: the sheet from nt.search closes on Escape and focus goes back to a control (notes, 390)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (notes, 390)
+PASS labels: every control has a name (notes, 1440)
+PASS tab: Tab reaches the controls (33 distinct) and only leaves them when it wraps (1 of 40 on <body>, 3 allowed) (notes, 1440)
+PASS enter: focus stays on a control after Enter on weather.open (it opened a sheet) (notes, 1440)
+PASS escape: the sheet from weather.open closes on Escape and focus goes back to a control (notes, 1440)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (notes, 1440)
+ALL PASS
+
+
