@@ -1,0 +1,5 @@
+request: lspeed-ab1-my101sk4 by builder
+PASS 284s #1 bash tools/perf/ab-a10.sh base
+    error: can't open patch '/home/runner/work/ironlog/ironlog/tools/perf/ab-prev.patch': No such file or directory
+PASS 268s #2 bash tools/perf/ab-a10.sh new
+PASS 265s #3 bash tools/perf/ab-a10.sh prev

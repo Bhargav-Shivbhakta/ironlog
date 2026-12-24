@@ -1,0 +1,60 @@
+$ bash tools/perf/ab-a10.sh base
+PREV APPLY FAIL
+AB base today phone PASS cold 1205 warm 168 lt cold 0/0 warm 0/0 
+AB base training phone PASS cold 1202 warm 195 lt cold 0/0 warm 1/50 
+AB base diet phone PASS cold 1189 warm 157 lt cold 0/0 warm 0/0 
+AB base todo phone PASS cold 1185 warm 164 lt cold 0/0 warm 0/0 
+AB base schedule phone PASS cold 1210 warm 183 lt cold 1/50 warm 0/0 
+AB base grocery phone PASS cold 1209 warm 180 lt cold 0/0 warm 0/0 
+AB base budget phone PASS cold 1207 warm 181 lt cold 0/0 warm 0/0 
+AB base skin phone PASS cold 1184 warm 161 lt cold 0/0 warm 0/0 
+AB base chores phone FAIL cold 1212 warm 187 lt cold 1/53 warm 1/52 LTc,LTw
+AB base pledge phone PASS cold 1204 warm 172 lt cold 0/0 warm 0/0 
+AB base water phone PASS cold 1202 warm 181 lt cold 0/0 warm 0/0 
+AB base clock phone PASS cold 1207 warm 170 lt cold 0/0 warm 0/0 
+AB base notes phone PASS cold 1257 warm 162 lt cold 0/0 warm 0/0 
+AB base calendar phone FAIL cold 1282 warm 190 lt cold 1/52 warm 0/0 LTc
+AB base today laptop PASS cold 1196 warm 146 lt cold 0/0 warm 0/0 
+AB base training laptop FAIL cold 1183 warm 151 lt cold 1/51 warm 1/52 LTc,LTw
+AB base diet laptop FAIL cold 1184 warm 150 lt cold 1/52 warm 1/54 LTc,LTw
+AB base todo laptop FAIL cold 1180 warm 157 lt cold 1/52 warm 1/55 LTc,LTw
+AB base schedule laptop FAIL cold 1185 warm 159 lt cold 0/0 warm 1/55 LTw
+AB base grocery laptop FAIL cold 1183 warm 154 lt cold 0/0 warm 1/55 LTw
+AB base budget laptop FAIL cold 1184 warm 162 lt cold 1/50 warm 1/51 LTw
+AB base skin laptop FAIL cold 1184 warm 162 lt cold 1/50 warm 1/52 LTw
+AB base chores laptop FAIL cold 1180 warm 156 lt cold 1/51 warm 1/52 LTc,LTw
+AB base pledge laptop PASS cold 1184 warm 156 lt cold 1/50 warm 1/50 
+AB base water laptop FAIL cold 1187 warm 157 lt cold 0/0 warm 1/51 LTw
+AB base clock laptop FAIL cold 1189 warm 167 lt cold 0/0 warm 1/55 LTw
+AB base notes laptop FAIL cold 1257 warm 171 lt cold 0/0 warm 1/55 LTw
+AB base calendar laptop FAIL cold 1260 warm 174 lt cold 0/0 warm 1/55 LTw
++ ROOT=/home/runner/work/ironlog/ironlog
+++ npm root -g
++ export NODE_PATH=/opt/hostedtoolcache/node/22.24.0/x64/lib/node_modules
++ NODE_PATH=/opt/hostedtoolcache/node/22.24.0/x64/lib/node_modules
++ WHICH=base
++ '[' -d /tmp/ab-base ']'
++ git worktree add --detach /tmp/ab-base HEAD~1
++ build /tmp/ab-base /tmp/d-base
++ cd /tmp/ab-base
++ node tools/release/build.js --no-budget --out /tmp/d-base
++ '[' -d /tmp/ab-prev ']'
++ git worktree add --detach /tmp/ab-prev HEAD~1
++ cd /tmp/ab-prev
++ git apply /home/runner/work/ironlog/ironlog/tools/perf/ab-prev.patch
+error: can't open patch '/home/runner/work/ironlog/ironlog/tools/perf/ab-prev.patch': No such file or directory
++ echo 'PREV APPLY FAIL'
++ build /tmp/ab-prev /tmp/d-prev
++ cd /tmp/ab-prev
++ node tools/release/build.js --no-budget --out /tmp/d-prev
++ '[' -d /tmp/d-new ']'
++ build /home/runner/work/ironlog/ironlog /tmp/d-new
++ cd /home/runner/work/ironlog/ironlog
++ node tools/release/build.js --no-budget --out /tmp/d-new
++ for d in $WHICH
++ node tools/perf/profile.js --root /tmp/d-base --runs 3 --loaf --json /tmp/ab-base.json
++ node -e $'\nconst d=JSON.parse(require("fs").readFileSync(process.argv[1]));for(const r of d.res){const c=r.cold,w=r.warm;const f=[];if(c.readyMs==null||c.readyMs>1500)f.push("cold");if(w.readyMs==null||w.readyMs>500)f.push("warm");if(c.longMax>50)f.push("LTc");if(w.longMax>50)f.push("LTw");if(r.errs&&r.errs.length)f.push("ERR:"+r.errs[0]);console.log(`AB ${process.argv[2]} ${r.door} ${r.vp} ${f.length?"FAIL":"PASS"} cold ${c.readyMs} warm ${w.readyMs} lt cold ${c.longTasks}/${c.longMax} warm ${w.longTasks}/${w.longMax} ${f.join(",")}`)}' /tmp/ab-base.json base
++ mkdir -p /home/runner/work/ironlog/ironlog/out/shots
++ cp /tmp/ab-base.txt /tmp/ab-base.json /home/runner/work/ironlog/ironlog/out/shots/
+
+
