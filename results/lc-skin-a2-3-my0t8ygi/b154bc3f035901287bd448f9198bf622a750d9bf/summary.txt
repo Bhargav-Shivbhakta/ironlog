@@ -1,0 +1,5 @@
+request: lc-skin-a2-3-my0t8ygi by builder
+PASS 7s #1 V=1 node tools/test/training-taps.js tools/test/jobs/skin-streak.json --page "features/skin/dev.html?widgets=skin-streak:S" --widths 390
+PASS 7s #2 V=1 node tools/test/training-taps.js tools/test/jobs/skin-tall-inline.json --page "features/skin/dev.html?widgets=skin:L" --widths 1440
+PASS 45s #3 V=1 node tools/test/training-taps.js tools/test/jobs/skin-tall.json --page "features/skin/dev.html?widgets=skin:T" --widths 1440
+PASS 7s #4 V=1 node tools/test/training-taps.js tools/test/jobs/skin-wide-inline.json --page "features/skin/dev.html?widgets=skin:L" --widths 1440
