@@ -1,0 +1,5 @@
+request: lc-schedule-a6-my0ze557 by builder
+PASS 32s #1 node tools/test/launch/a6-keys.js schedule
+FAIL 151s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/schedule/dev.html?widgets=schedule:L'
+    FAIL features/schedule/dev.html?widgets=schedule:L 390 precision dark rest disabled · button.tick "Tick Study session" · icon #423337 on #68676E 2.13
+    FAIL features/schedule/dev.html?widgets=schedule:L 390 daylight dark rest disabled · button.tick "Tick Study session" · icon #2C1D2C on #626575 2.76
