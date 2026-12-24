@@ -1,0 +1,8 @@
+request: ntd-r6-my0t91d4 by builder
+PASS 24s #1 node features/notes/test/tables-links.js
+PASS 37s #2 node features/notes/test/dark-check.js
+FAIL 248s #3 node features/notes/test/laptop.js
+    FAIL 1440 run page.waitForSelector: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('.sheet.wsheet:not(.is-leaving)') to be visible |
+    FAIL 1280-larger run page.waitForSelector: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('.sheet.wsheet:not(.is-leaving)') to be visible |
+    FAIL 1024-larger run page.waitForSelector: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('.sheet.wsheet:not(.is-leaving)') to be visible |
+PASS 4s #4 node --test engines/notes/test/*.test.js features/notes/*.test.js

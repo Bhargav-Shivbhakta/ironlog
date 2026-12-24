@@ -1,0 +1,170 @@
+$ node features/notes/test/laptop.js
+PASS 1440 all: nothing outside or clipped
+PASS 1440 lists: nothing outside or clipped
+PASS 1440 notes: nothing outside or clipped
+PASS 1440 detail: nothing outside or clipped
+PASS 1440 templates: nothing outside or clipped
+PASS 1440 archive: nothing outside or clipped
+PASS 1440 deleted: nothing outside or clipped
+PASS 1440 more: nothing outside or clipped
+PASS 1440 listmenu: nothing outside or clipped
+PASS 1440 listmore: nothing outside or clipped
+PASS 1440 history: nothing outside or clipped
+PASS 1440 reset: nothing outside or clipped
+PASS 1440 files: nothing outside or clipped
+PASS 1440 due: nothing outside or clipped
+PASS 1440 the due date shows on the editor
+PASS 1440 a tag from the laptop
+PASS 1440 empty: nothing outside or clipped
+PASS 1440 empty page offers three ways in
+PASS 1440 a new checklist opens in the editor
+PASS 1440 add keeps the cursor in the box
+PASS 1440 a tick updates the row, the count and the list beside it
+PASS 1440 Undo
+PASS 1440 change an item
+PASS 1440 move earlier
+PASS 1440 the name updates the list as it is typed
+PASS 1440 the cursor stays in the name
+PASS 1440 pin
+PASS 1440 change to a note
+PASS 1440 note text is kept and the cursor stays
+PASS 1440 note colour
+PASS 1440 search finds it
+PASS 1440 archive
+PASS 1440 open from the archive
+PASS 1440 delete
+PASS 1440 delete forever after two taps
+PASS 1440 Undo brings it back
+PASS 1440 Empty now: Undo is still there at 6 s
+PASS 1440 Empty now: gone after 7 s
+PASS 1440 use a starter
+PASS 1440 delete a template
+FAIL 1440 run page.waitForSelector: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('.sheet.wsheet:not(.is-leaving)') to be visible | 
+PASS 1440 no errors
+PASS 1440-dark all: nothing outside or clipped
+PASS 1440-dark lists: nothing outside or clipped
+PASS 1440-dark notes: nothing outside or clipped
+PASS 1440-dark detail: nothing outside or clipped
+PASS 1440-dark templates: nothing outside or clipped
+PASS 1440-dark archive: nothing outside or clipped
+PASS 1440-dark deleted: nothing outside or clipped
+PASS 1440-dark more: nothing outside or clipped
+PASS 1440-dark listmenu: nothing outside or clipped
+PASS 1440-dark listmore: nothing outside or clipped
+PASS 1440-dark history: nothing outside or clipped
+PASS 1440-dark reset: nothing outside or clipped
+PASS 1440-dark files: nothing outside or clipped
+PASS 1440-dark due: nothing outside or clipped
+PASS 1440-dark the due date shows on the editor
+PASS 1440-dark a tag from the laptop
+PASS 1440-dark empty: nothing outside or clipped
+PASS 1440-dark empty page offers three ways in
+PASS 1440-dark a new checklist opens in the editor
+PASS 1440-dark no errors
+PASS 1280-larger all: nothing outside or clipped
+PASS 1280-larger lists: nothing outside or clipped
+PASS 1280-larger notes: nothing outside or clipped
+PASS 1280-larger detail: nothing outside or clipped
+PASS 1280-larger templates: nothing outside or clipped
+PASS 1280-larger archive: nothing outside or clipped
+PASS 1280-larger deleted: nothing outside or clipped
+PASS 1280-larger more: nothing outside or clipped
+PASS 1280-larger listmenu: nothing outside or clipped
+PASS 1280-larger listmore: nothing outside or clipped
+PASS 1280-larger history: nothing outside or clipped
+PASS 1280-larger reset: nothing outside or clipped
+PASS 1280-larger files: nothing outside or clipped
+PASS 1280-larger due: nothing outside or clipped
+PASS 1280-larger the due date shows on the editor
+PASS 1280-larger a tag from the laptop
+PASS 1280-larger empty: nothing outside or clipped
+PASS 1280-larger empty page offers three ways in
+PASS 1280-larger a new checklist opens in the editor
+PASS 1280-larger add keeps the cursor in the box
+PASS 1280-larger a tick updates the row, the count and the list beside it
+PASS 1280-larger Undo
+PASS 1280-larger change an item
+PASS 1280-larger move earlier
+PASS 1280-larger the name updates the list as it is typed
+PASS 1280-larger the cursor stays in the name
+PASS 1280-larger pin
+PASS 1280-larger change to a note
+PASS 1280-larger note text is kept and the cursor stays
+PASS 1280-larger note colour
+PASS 1280-larger search finds it
+PASS 1280-larger archive
+PASS 1280-larger open from the archive
+PASS 1280-larger delete
+PASS 1280-larger delete forever after two taps
+PASS 1280-larger Undo brings it back
+PASS 1280-larger Empty now: Undo is still there at 6 s
+PASS 1280-larger Empty now: gone after 7 s
+PASS 1280-larger use a starter
+PASS 1280-larger delete a template
+FAIL 1280-larger run page.waitForSelector: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('.sheet.wsheet:not(.is-leaving)') to be visible | 
+PASS 1280-larger no errors
+PASS 1024-larger all: nothing outside or clipped
+PASS 1024-larger lists: nothing outside or clipped
+PASS 1024-larger notes: nothing outside or clipped
+PASS 1024-larger detail: nothing outside or clipped
+PASS 1024-larger templates: nothing outside or clipped
+PASS 1024-larger archive: nothing outside or clipped
+PASS 1024-larger deleted: nothing outside or clipped
+PASS 1024-larger more: nothing outside or clipped
+PASS 1024-larger listmenu: nothing outside or clipped
+PASS 1024-larger listmore: nothing outside or clipped
+PASS 1024-larger history: nothing outside or clipped
+PASS 1024-larger reset: nothing outside or clipped
+PASS 1024-larger files: nothing outside or clipped
+PASS 1024-larger due: nothing outside or clipped
+PASS 1024-larger the due date shows on the editor
+PASS 1024-larger a tag from the laptop
+PASS 1024-larger empty: nothing outside or clipped
+PASS 1024-larger empty page offers three ways in
+PASS 1024-larger a new checklist opens in the editor
+PASS 1024-larger add keeps the cursor in the box
+PASS 1024-larger a tick updates the row, the count and the list beside it
+PASS 1024-larger Undo
+PASS 1024-larger change an item
+PASS 1024-larger move earlier
+PASS 1024-larger the name updates the list as it is typed
+PASS 1024-larger the cursor stays in the name
+PASS 1024-larger pin
+PASS 1024-larger change to a note
+PASS 1024-larger note text is kept and the cursor stays
+PASS 1024-larger note colour
+PASS 1024-larger search finds it
+PASS 1024-larger archive
+PASS 1024-larger open from the archive
+PASS 1024-larger delete
+PASS 1024-larger delete forever after two taps
+PASS 1024-larger Undo brings it back
+PASS 1024-larger Empty now: Undo is still there at 6 s
+PASS 1024-larger Empty now: gone after 7 s
+PASS 1024-larger use a starter
+PASS 1024-larger delete a template
+FAIL 1024-larger run page.waitForSelector: Timeout 30000ms exceeded. | Call log: |   - waiting for locator('.sheet.wsheet:not(.is-leaving)') to be visible | 
+PASS 1024-larger no errors
+PASS 1024-dark-larger all: nothing outside or clipped
+PASS 1024-dark-larger lists: nothing outside or clipped
+PASS 1024-dark-larger notes: nothing outside or clipped
+PASS 1024-dark-larger detail: nothing outside or clipped
+PASS 1024-dark-larger templates: nothing outside or clipped
+PASS 1024-dark-larger archive: nothing outside or clipped
+PASS 1024-dark-larger deleted: nothing outside or clipped
+PASS 1024-dark-larger more: nothing outside or clipped
+PASS 1024-dark-larger listmenu: nothing outside or clipped
+PASS 1024-dark-larger listmore: nothing outside or clipped
+PASS 1024-dark-larger history: nothing outside or clipped
+PASS 1024-dark-larger reset: nothing outside or clipped
+PASS 1024-dark-larger files: nothing outside or clipped
+PASS 1024-dark-larger due: nothing outside or clipped
+PASS 1024-dark-larger the due date shows on the editor
+PASS 1024-dark-larger a tag from the laptop
+PASS 1024-dark-larger empty: nothing outside or clipped
+PASS 1024-dark-larger empty page offers three ways in
+PASS 1024-dark-larger a new checklist opens in the editor
+PASS 1024-dark-larger no errors
+TOTAL FAIL 3
+
+
