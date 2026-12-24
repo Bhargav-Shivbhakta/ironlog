@@ -1,0 +1,20 @@
+$ node features/todo/phone-parity.js
+todo: widget 15 families, page 21
+  widget: open td.add td.digest td.filter td.menu td.new td.open td.rowmenu td.select td.settings td.sheet td.task td.tick td.view td.waiting
+  page:   lap:open lap:tab td.add td.cant td.date td.del td.digest td.filter td.give td.menu td.move td.new td.rowmove td.select td.settings td.sheet td.snooze td.snoozeto td.task td.tick un.menu
+PASS todo: every control of the old phone page is on the new one (or its own name for it is listed)
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForSelector: Timeout 25000ms exceeded.
+Call log:
+  - waiting for locator('.nt-lap') to be visible
+
+    at /home/runner/work/ironlog/ironlog/features/todo/phone-parity.js:24:19 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
+
+

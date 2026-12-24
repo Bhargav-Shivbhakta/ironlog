@@ -1,0 +1,6 @@
+request: ntd-ph4-my103zqd by builder
+FAIL 56s #1 node features/notes/test/phone-page.js
+    FAIL 390: ran page.waitForSelector: Timeout 25000ms exceeded.
+    FAIL 1440: ran page.waitForSelector: Timeout 25000ms exceeded.
+FAIL 42s #2 node features/todo/phone-parity.js
+PASS 19s #3 node features/todo/phone-page-check.js
