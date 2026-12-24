@@ -1,0 +1,5 @@
+request: lc-budget-a3-my0w8kqd by builder
+PASS 6s #1 node tools/test/shot.js 'app/budget/index.html' 390 "$CI_SHOTS/budget-door-390.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 5s #2 node tools/test/shot.js 'app/budget/index.html' 1024 "$CI_SHOTS/budget-door-1024.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 5s #3 node tools/test/shot.js 'app/budget/index.html' 1440 "$CI_SHOTS/budget-door-1440.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 190s #4 node tools/test/launch/only.js budget -- node tools/test/doors-open.js
