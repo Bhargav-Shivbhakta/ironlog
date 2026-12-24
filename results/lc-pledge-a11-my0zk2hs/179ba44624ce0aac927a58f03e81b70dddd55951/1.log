@@ -1,0 +1,18 @@
+$ node tools/test/launch/a11-offline.js pledge
+build: Build failed with 1 error: | features/notes/laptop.js:164:338: ERROR: Expected ";" but found "chevron"
+FAIL pledge: the release build has app/index.html
+FAIL the service worker controls the page after one visit (pledge, 390) | timeout
+FAIL the door draws offline (pledge, 390)
+  {"text":0,"acts":0}
+FAIL pledge's own controls found to tap offline: none (pledge, 390)
+FAIL every file came from the device offline (pledge, 390) | /app/pledge/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
+PASS no JS errors offline (pledge, 390)
+FAIL the service worker controls the page after one visit (pledge, 1440) | timeout
+FAIL the door draws offline (pledge, 1440)
+  {"text":0,"acts":0}
+FAIL pledge's own controls found to tap offline: none (pledge, 1440)
+FAIL every file came from the device offline (pledge, 1440) | /app/pledge/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
+PASS no JS errors offline (pledge, 1440)
+9 FAILED
+
+
