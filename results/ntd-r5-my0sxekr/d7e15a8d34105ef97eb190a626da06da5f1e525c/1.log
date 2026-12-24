@@ -1,0 +1,20 @@
+$ node features/notes/test/tables-links.js
+PASS 390: the Table menu inserts a table and Tab moves between cells
+PASS 390: Tab in the last cell adds a row
+PASS 390: Tab on an empty last row leaves the table
+PASS 390: Add a column adds a cell to every row
+PASS 390: Delete this column takes it away
+PASS 390: a pasted Markdown table becomes a table
+PASS 390: the heading link opens the note at that heading
+PASS 390: no JS errors
+PASS 1440: the Table menu inserts a table and Tab moves between cells
+PASS 1440: Tab in the last cell adds a row
+PASS 1440: Tab on an empty last row leaves the table
+PASS 1440: Add a column adds a cell to every row
+PASS 1440: Delete this column takes it away
+PASS 1440: a pasted Markdown table becomes a table
+PASS 1440: the heading link opens the note at that heading
+PASS 1440: no JS errors
+ALL PASS
+
+

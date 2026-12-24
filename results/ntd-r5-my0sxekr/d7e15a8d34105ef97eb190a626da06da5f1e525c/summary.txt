@@ -1,0 +1,8 @@
+request: ntd-r5-my0sxekr by builder
+PASS 23s #1 node features/notes/test/tables-links.js
+PASS 36s #2 node features/notes/test/dark-check.js
+PASS 24s #3 node features/notes/test/markdown.js
+PASS 207s #4 V=1 node tools/test/training-taps.js tools/test/jobs/notes-l.json --page 'features/notes/dev.html?widgets=notes:L' --widths 390,1440
+PASS 5s #5 node --test engines/notes/test/*.test.js features/notes/*.test.js engines/todo/test/*.test.js features/todo/*.test.js && node --test --test-name-pattern='^notes:|bug: notes ' test/migration/release-migrate.test.js
+PASS 0s #6 node tools/test/launch/a17-tokens.js notes
+PASS 46s #7 node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L' --looks precision,almanac,daylight --widths 390,1440 --larger
