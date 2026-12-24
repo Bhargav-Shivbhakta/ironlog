@@ -32,7 +32,9 @@ export function enterApp({ win, router, registry, owned, ROUTES: table }) {
   const doc = win.document, root = doc.getElementById('app-root'), html = doc.documentElement;
   const rel = 'features/integration/app-entry.css', link = doc.createElement('link'); link.rel = 'stylesheet';
   link.href = new URL((win.__assets && win.__assets[rel]) || rel, new URL('../', import.meta.url)).href; doc.head.append(link);
-  const wide = () => win.innerWidth >= 701;
+  // a media query, not innerWidth: innerWidth makes the browser finish style and layout first, and this runs right after the shell draws
+  // (30-38 ms of forced layout inside the first draw on every app door, A10 2026-12-23); it is the CSS breakpoint's own test
+  const mqWide = win.matchMedia ? win.matchMedia('(min-width: 701px)') : null, wide = () => (mqWide ? mqWide.matches : win.innerWidth >= 701);
   const screens = {}, shown = {};   // shown: the screen in use per app (laptop and phone screens differ)
                  // app -> {el, open(tab)}: the app's own screen, kept while the door is open
   const here = () => { const r = router.current(); const app = r && appOf(r.name); return app && owned(app) ? { app, name: r.name, sub: r.name.slice(app.length + 1) } : null; };
@@ -93,7 +95,8 @@ export function enterApp({ win, router, registry, owned, ROUTES: table }) {
     if (TABS[at.app].includes(tab) && tab !== (at.sub || TABS[at.app][0])) win.setTimeout(() => router.go(`${at.app}-${tab}`), 0);
   }, true);
   router.on(() => open(true).catch(failed));
-  new win.MutationObserver(place).observe(root, { childList: true });
+  // the shell's draw replaces the page, or (its very first draw, features/app.js) fills #main a frame after the shell: either way place the screen
+  new win.MutationObserver((ms) => { if (ms.some((m) => m.target === root || m.target.id === 'main')) place(); }).observe(root, { childList: true, subtree: true });
   let was = wide(); win.addEventListener('resize', () => { if (wide() !== was) { was = wide(); open(false).catch(failed); } });
   return open(true).catch(failed);
 }

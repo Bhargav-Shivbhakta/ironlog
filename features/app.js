@@ -11,8 +11,9 @@ import { toast } from '../core/ui/toast.js';
 import { sheetCount } from '../core/ui/sheet.js';
 import { icon as ic } from '../core/ui/icon.js';
 import { placeToast } from './toast-place.js';
-import { yieldToMain } from '../core/ui/yield.js';
+import { yieldToMain, yieldFrame } from '../core/ui/yield.js';
 import { whenNotTyping } from '../core/ui/typing.js';
+import { isWide } from '../core/ui/viewport.js';
 
 export function createApp({ root, door, router, registry, owned, store, time, identity, doorUrl, hub = null, signOut = null, account = identity, people = null }) {
   const doc = root.ownerDocument, win = doc.defaultView;
@@ -34,8 +35,8 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   // the biggest size an app's page can use: the wide one on a laptop where the app has it, else Large
   // a routed page of an app ('diet-library') is drawn over that app's own widget
   const kindOf = (name) => (registry.get(name) ? name : name.split('-')[0]);
-  const pageSize = (name) => (typeof window !== 'undefined' && window.innerWidth >= 701 && registry.supports(name, 'W') ? 'W' : 'L');
-  let stopGuard = null, busy = false, dirty = false, search = '', today = null, todayP = null;
+  const pageSize = (name) => (typeof window !== 'undefined' && isWide() && registry.supports(name, 'W') ? 'W' : 'L');      // no forced layout in the draw
+  let firstDraw = true, stopGuard = null, busy = false, dirty = false, search = '', today = null, todayP = null;
   // Today's own behaviour (board, edit, swipe, sheets: ~45 KB) loads when Today is drawn or when one of its actions is needed; another door's landing screen does not carry it
   const ensureToday = () => todayP || (todayP = Promise.all([import('./today/today.js'), boardSheet()]).then(([{ createToday }]) => (today = createToday({ store, registry, owned, time, identity, notify, render: () => render(), viewing: () => !!people?.viewing, open: (app) => act('open', app) }))));
   // a toast waits until a sheet that is closing has left the screen, so it never sits on top of the sheet's buttons
@@ -87,21 +88,25 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     const route = router.current() || { name: door.landing }, name = route.name;
     const keep = document.activeElement?.dataset?.act, content = root.querySelector('.content'), scroll = content ? +content.dataset.last || 0 : 0;      // the place kept by the scroll listener below: reading scrollTop would force the whole layout inside this task
     const base = { route: name, app: name === 'today' || ['apps', 'search', 'settings', 'insights', 'notfound'].includes(name) ? 'today' : name, title: router.current()?.title || 'Today', owned, name: nameOf(), big: false, panelOn: true, groups: groups(), folded: prefs.getJSON('navFold', []), me: meRow() };
-    let v = null, html;
+    let v = null, html, args;
     if (name === 'today') {
       const [t, tb] = await Promise.all([ensureToday(), import('./chrome-tools.js')]); v = await t.view();
-      html = shellHTML({ ...base, ...v.tools, toolsHTML: tb.toolbarHTML({ ...base, ...v.tools }), main: v.main, sky: v.sky, panel: v.panel, paged: v.paged, phoneEditBar: v.phoneEditBar, edit: v.tools.edit });
+      args = { ...base, ...v.tools, toolsHTML: tb.toolbarHTML({ ...base, ...v.tools }), main: v.main, sky: v.sky, panel: v.panel, paged: v.paged, phoneEditBar: v.phoneEditBar, edit: v.tools.edit };
     } else {
       const partner = identity.partner()?.displayName || '';
       const main = name === 'notfound' ? (await import('./not-found.js')).notFoundView({ door: door.id, landing: door.landing }) : name === 'apps' ? (await import('./apps-edit.js')).appsView({ owned, saved: prefs.getJSON('apps', null) }) : name === 'search' ? (await import('./search-view.js')).pageHTML(search) : name === 'insights' ? (await import('./today/insights-page.js')).pageHTML() : name === 'settings' ? await (await import('./settings/page.js')).view(route.params || {}, settingsCtx)
         : landingView({ app: name, title: base.title, inToday: door.id === 'today', widget: widgetHTML({ id: 'landing-' + name, type: kindOf(name), size: pageSize(kindOf(name)) }, { registry, owned, edit: false, size: pageSize(kindOf(name)) }) });
       // the sky band is for Today's own pages only: another app's header stays on its own background
       const band = (document.documentElement.dataset.look === 'daylight' && base.app === 'today' && name !== 'settings') ? '<div class="sky sky--band" aria-hidden="true"><canvas data-sky="app:today"></canvas><div class="noise"></div></div>' : '';
-      html = shellHTML({ ...base, main: band + main });
+      args = { ...base, main: band + main };
     }
+    html = shellHTML(args);
     root.removeAttribute('data-ready');           // set again once the widgets in view have their bodies (tests and tools wait for it)
     const kept = root.dataset.snapshot ? new Map([...root.querySelectorAll('.widget[data-id][data-state="ready"]')].map((w) => [w.dataset.id + '|' + w.dataset.size, w.outerHTML])) : null;      // the snapshot's filled widgets
-    root.innerHTML = html;
+    // the very first draw, with no snapshot on screen: the shell's frame in one frame, the main area in the next (A10: their first style and
+    // layout together were the one 55-75 ms task on a laptop door). Later draws, and a snapshot already shown, are one step as before.
+    if (firstDraw && !root.dataset.snapshot && args.main) { firstDraw = false; root.innerHTML = shellHTML({ ...args, main: '' }); await yieldFrame(); const m = root.querySelector('#main'); if (m) m.innerHTML = args.main; else root.innerHTML = html; }
+    else { firstDraw = false; root.innerHTML = html; }
     if (kept) for (const w of root.querySelectorAll('.widget[data-id][data-state="loading"]')) { const old = kept.get(w.dataset.id + '|' + w.dataset.size); if (old) { const t = document.createElement('template'); t.innerHTML = old; w.replaceWith(t.content.firstElementChild); } }     // shown until the fresh body arrives: no flash back to a skeleton
     document.title = titled(name === 'today' ? 'Today' : base.title);
     if (/data:image/.test(prefs.get('icons', ''))) (await import('./today/settings-prefs.js')).paintIcons(root);       // uploaded pictures as app icons
@@ -178,7 +183,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   import('../core/usage/counts.js').then((c) => c.follow(router)).catch(() => {});      // anonymous screen counts (MK-5): off in Settings › Privacy
   import('./privacy/cookie-notice.js').then((m) => m.maybeShow(document)).catch(() => {});     // the essential-cookies notice (LG-4): its switch is off until the lawyer decides
   const mo = new MutationObserver(() => rerender()); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-text-size', 'data-look', 'data-size'] });
-  let w = window.innerWidth; window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - w) > 0) { w = window.innerWidth; rerender(); } });
+  let w = null; window.addEventListener('resize', () => { const nw = window.innerWidth; if (nw !== w) { w = nw; rerender(); } });      // read on resize only: a read at start forced a layout in the boot's task
   if (prefs.get('hidePrivate') === '1') import('./today/privacy.js').then((m) => m.setHidden(doc, true)).catch(() => {});
   voice();
   // what Settings v2 reads and calls (features/settings/page.js): the same engines and sheets as everything else
