@@ -1,0 +1,18 @@
+$ node tools/test/launch/a11-offline.js today --shell
+build: Build failed with 1 error: | features/notes/laptop.js:164:338: ERROR: Expected ";" but found "chevron"
+FAIL today: the release build has app/index.html
+FAIL the service worker controls the page after one visit (today, 390) | timeout
+FAIL the door draws offline (today, 390)
+  {"text":0,"acts":0}
+FAIL shell controls found to tap offline: none (today, 390)
+FAIL every file came from the device offline (today, 390) | /app/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
+PASS no JS errors offline (today, 390)
+FAIL the service worker controls the page after one visit (today, 1440) | timeout
+FAIL the door draws offline (today, 1440)
+  {"text":0,"acts":0}
+PASS shell controls found to tap offline: Ctrl , (today, 1440)
+FAIL every file came from the device offline, after taps on Ctrl , (today, 1440) | /app/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
+PASS no JS errors offline (today, 1440)
+8 FAILED
+
+
