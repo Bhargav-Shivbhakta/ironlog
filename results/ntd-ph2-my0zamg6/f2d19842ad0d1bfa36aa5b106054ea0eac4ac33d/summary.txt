@@ -1,0 +1,6 @@
+request: ntd-ph2-my0zamg6 by builder
+FAIL 56s #1 node features/notes/test/phone-page.js
+    FAIL 390: ran page.waitForSelector: Timeout 25000ms exceeded.
+    FAIL 1440: ran page.waitForSelector: Timeout 25000ms exceeded.
+FAIL 42s #2 node features/todo/phone-parity.js
+    FAIL todo: every control of the old phone page is on the new one (or its own name for it is listed) missing: open td.rowmenu
