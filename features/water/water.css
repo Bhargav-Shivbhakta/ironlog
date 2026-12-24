@@ -51,3 +51,13 @@ select.input{width:100%;min-height:var(--touch-min)}
 .needs.due{gap:var(--space-1);padding-left:var(--space-2);flex-wrap:wrap}
 .needs.due .t{flex:1 1 88px}
 .needs.due .btn{padding-inline:var(--space-3)}
+/* month calendar (month-sheet.js): a cell per day, filled by its share of the goal; a reached goal is the full accent */
+.wm-rec{margin:0 0 var(--space-3)}
+.wm-nav{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);margin-bottom:var(--space-2)}
+.wm-h,.wm-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-1)}
+.wm-h span{text-align:center;color:var(--color-ink-2);font-size:var(--type-footnote-size);line-height:var(--type-footnote-line)}
+.wm-c{appearance:none;border:0;min-height:var(--touch-min);border-radius:var(--radius-sm);display:grid;place-items:center;font:inherit;font-size:var(--type-footnote-size);font-weight:var(--font-weight-semibold);color:var(--color-ink);cursor:pointer;background:linear-gradient(to top,var(--color-accent-soft) var(--p,0%),var(--color-fill) var(--p,0%))}
+.wm-c.hit{background:var(--color-accent-ink);color:var(--color-on-accent)}
+.wm-c.none{color:var(--color-ink-2)}
+.wm-c.today{box-shadow:inset 0 0 0 var(--ring-base) var(--color-accent-ink)}
+.wm-c.fut{background:transparent;color:var(--color-ink-3);cursor:default}

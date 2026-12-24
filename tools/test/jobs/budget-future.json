@@ -1,0 +1,14 @@
+[
+ {
+  "name": "Years ahead: what you could have in 5 to 30 years (two taps), growth changed (three)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   { "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]" },
+   { "click": ".sheet [data-act=\"b.future\"]" },
+   { "expect": "In 10 years" },
+   { "click": ".sheet [data-act=\"b.fgrow|6\"]" },
+   { "expect": ".sheet [data-act=\"b.fgrow|6\"][aria-pressed=\"true\"], .sheet [data-act=\"b.fgrow|6\"][aria-checked=\"true\"]" }
+  ]
+ }
+]

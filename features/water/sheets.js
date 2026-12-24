@@ -48,7 +48,7 @@ export function plan(v, D) {
 
 export function days(v) {
   return { t: 'Last 30 days', sub: `${on(v, 'showStreak') ? v.streak + '-day streak · ' : ''}goal ${big(v, v.goal)}`,
-    b: chart30(v, false) + `<div class="wrow2">${on(v, 'showPattern') ? btn('wt.pattern', 'When you drink', 'btn--secondary', 'clock') : ''}${btn('wt.insights', 'Insights', 'btn--secondary', 'chart-column')}${btn('wt.year', 'This year', 'btn--secondary', 'calendar-days')}${btn('wt.settings', 'Water settings', 'btn--plain', 'settings')}</div>` };
+    b: chart30(v, false) + `<div class="wrow2">${on(v, 'showPattern') ? btn('wt.pattern', 'When you drink', 'btn--secondary', 'clock') : ''}${btn('wt.insights', 'Insights', 'btn--secondary', 'chart-column')}${btn('wt.month', 'Month', 'btn--secondary', 'calendar-check')}${btn('wt.year', 'This year', 'btn--secondary', 'calendar-days')}${btn('wt.settings', 'Water settings', 'btn--plain', 'settings')}</div>` };
 }
 
 // a past day: its drinks, its plan, logging and Undo on that day (live waterView). D.day = {date, total, goal, plan, sips, first}

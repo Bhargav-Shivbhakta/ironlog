@@ -9,6 +9,7 @@ import { loadFacts, needsOf, earliest } from './readers.js';
 import { claimStep, confirmStep, rejectStep } from './share.js';
 import { createMore } from './engine-more.js';
 import { cleanSave } from './quit.js';
+import { cleanMood } from './mood.js';
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const NEW = { why: '', kind: 'own', mode: 'days', days: [0, 1, 2, 3, 4, 5, 6], perWeek: 3, length: 28, misses: 0, log: {}, claimed: null, remind: { on: true, onlyIfNotDone: true, early: true } };
@@ -97,6 +98,10 @@ export function createPledge(deps) {
   }
   async function slipToggle(id, d, was) { const p = row(id), snap = back(id, ['slips', 'log']); const r = await write(id, { ['slips.' + d]: was ? 1 : undefined }); return r.error ? r : { on: !was, slip: was, date: d, calc: calcOf(row(id)), undo: () => write(id, snap) }; }
   async function note(id, date, text) { const snap = back(id, ['notes']); const r = await write(id, { ['notes.' + date]: String(text || '').slice(0, 200) || undefined }); return r.error ? r : { undo: () => write(id, snap) }; }
+  // rating gap 7: one mood word a day (mood.js); the same value again clears it
+  async function mood(id, date, v) { const p = row(id); if (!p) return { error: 'missing' }; const snap = back(id, ['moods']), n = cleanMood(v), was = (p.moods || {})[date]; const r = await write(id, { ['moods.' + date]: n && n !== was ? n : undefined }); return r.error ? r : { on: !!(n && n !== was), undo: () => write(id, snap) }; }
+  // rating gap 6: a proof photo for a day (shrunk on the device to a small JPEG); null removes it; Undo puts it back
+  async function proof(id, date, img) { const p = row(id); if (!p) return { error: 'missing' }; if (img && !(/^data:image\/jpeg;base64,/.test(img) && img.length <= 60000)) return { error: 'too-big', message: 'That photo is too big. Try another.' }; const snap = back(id, ['proofs']); const r = await write(id, { ['proofs.' + date]: img || undefined }); if (r.error) return r; await more.api.publish(id); return { undo: async () => { await write(id, snap); await more.api.publish(id); } }; }
   async function claim(id) {
     const p = row(id); if (!p) return { error: 'missing' }; const c = calcOf(p); if (c.status !== 'earned') return { error: 'not-earned', message: 'Not kept yet.' };
     const s = claimStep(p, now()), snap = back(id, ['claimed', 'claim']), r = await write(id, { claimed: s.claimed || undefined, claim: s.claim || undefined }); if (r.error) return r;
@@ -114,6 +119,6 @@ export function createPledge(deps) {
     return { calc: calcOf(row(id)), undo: () => write(id, snap) };
   }
   const more = createMore({ deps, S, T, nowMin, now, ports, row, view, calcOf, write, set, back, emit, clone, load, list, loadFacts, needsOf, earliest, evaluate, tickBase: tick });
-  const api = { load, list, get: (id) => view(row(id)), raw: row, view, calc: calcOf, due: (p) => dueToday(view(p), T()), add, edit, remove, bin, recover, tick, note, claim, confirm, restart, today: T, ...more.api };
+  const api = { load, list, get: (id) => view(row(id)), raw: row, view, calc: calcOf, due: (p) => dueToday(view(p), T()), add, edit, remove, bin, recover, tick, note, mood, proof, claim, confirm, restart, today: T, ...more.api };
   return api;
 }

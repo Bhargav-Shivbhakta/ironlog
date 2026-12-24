@@ -1,0 +1,24 @@
+[
+ {
+  "name": "Month calendar from the 30 days (two taps), last week in plain words",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   { "click": ".widget[data-type=\"water\"] [data-act=\"wt.days\"]" },
+   { "click": ".sheet [data-act=\"wt.month\"]" },
+   { "expect": ".sheet .wm-g button" },
+   { "expect": "days at goal" }
+  ]
+ },
+ {
+  "name": "Month calendar: a past day opens its day (three taps)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   { "click": ".widget[data-type=\"water\"] [data-act=\"wt.days\"]" },
+   { "click": ".sheet [data-act=\"wt.month\"]" },
+   { "click": ".sheet .wm-g button:not(.today)" },
+   { "expect": ".sheet .daynav" }
+  ]
+ }
+]

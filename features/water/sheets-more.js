@@ -2,17 +2,20 @@
 import { ic, esc, btn, ibtn } from './html.js';
 import { fmt, litres } from '../../engines/water/units.js';
 import { dshort } from './views-core.js';
+import { GROUPS } from '../../engines/water/drinks.js';
 
 const big = (v, ml) => fmt(v.w, ml);
-const about = (x) => [x.caf ? `about ${x.caf} mg caffeine` : '', x.kcal ? `${x.kcal} kcal` : ''].filter(Boolean).join(' · ');
+const about = (x) => [x.caf ? `about ${x.caf} mg caffeine` : '', x.kcal ? `${x.kcal} kcal` : '', x.na >= 20 ? `sodium ${x.na} mg` : '', x.k >= 20 ? `potassium ${x.k} mg` : ''].filter(Boolean).join(' · ');
+// about 150 drinks: grouped in the picker (own drinks first, then the groups of engines/water/drinks.js)
+const optsOf = (v, D) => { const o = (d) => `<option value="${esc(d.id)}"${d.id === D.drink ? ' selected' : ''}>${esc(d.name)}</option>`, own = v.drinks.filter((d) => !d.g); return (own.length ? `<optgroup label="My drinks">${own.map(o).join('')}</optgroup>` : '') + GROUPS.map(([g, l]) => { const ds = v.drinks.filter((d) => d.g === g); return ds.length ? `<optgroup label="${esc(l)}">${ds.map(o).join('')}</optgroup>` : ''; }).join(''); };
 // in the Custom amount sheet: the one-tap drinks, and which drink the amount below is
 export function drinkPick(v, D) {
   return (v.quick.length ? `<div class="chips" role="group" aria-label="Log a drink now">${v.quick.map((d) => `<button type="button" class="chip" data-act="wt.quick|${esc(d.id)}" aria-label="Log ${esc(d.name)}, ${big(v, d.ml)}">${esc(d.name)} ${big(v, d.ml)}</button>`).join('')}</div>` : '') +
-    `<div class="frow"><label class="lab" for="wt-drink">Drink</label><select class="input" id="wt-drink" data-bind="cu.drink">${v.drinks.map((d) => `<option value="${esc(d.id)}"${d.id === D.drink ? ' selected' : ''}>${esc(d.name)}</option>`).join('')}</select></div>`;
+    `<div class="frow"><label class="lab" for="wt-drink">Drink</label><select class="input" id="wt-drink" data-bind="cu.drink">${optsOf(v, D)}</select></div>`;
 }
 export function drinkNote(v, D) {
   const d = v.drinks.find((x) => x.id === D.drink), ml = +D.cu || 0; if (!d || d.id === 'water' || !ml) return '';
-  return [d.pct < 100 ? `Counts as ${big(v, Math.round(ml * d.pct / 100))}` : '', about({ caf: Math.round(d.caf * ml / 100), kcal: Math.round(d.kcal * ml / 100) })].filter(Boolean).join(' · ');
+  return [d.pct < 100 ? `Counts as ${big(v, Math.round(ml * d.pct / 100))}` : '', about({ caf: Math.round(d.caf * ml / 100), kcal: Math.round(d.kcal * ml / 100), na: Math.round((d.na || 0) * ml / 100), k: Math.round((d.k || 0) * ml / 100) })].filter(Boolean).join(' · ');
 }
 const person = (v, r, pokable) => `<li><div class="row"><span class="row-text"><span class="row-title">${esc(r.me ? 'You' : r.name)}</span><span class="row-sub">${r.hits} day${r.hits === 1 ? '' : 's'} at goal · ${r.today}% today</span></span>` +
   (pokable && !r.me ? `<button type="button" class="btn btn--secondary btn--s" data-act="wt.poke|${esc(r.uid)}~${esc(r.where === 'home' ? '' : r.where)}" aria-label="Poke ${esc(r.name)}">Poke</button>` : '') + '</div></li>';

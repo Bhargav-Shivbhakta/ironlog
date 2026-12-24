@@ -4,10 +4,18 @@
   "taps": 1,
   "daily": true,
   "steps": [
-   { "click": "text=No takeaway on weeknights" },
-   { "expect": "Since last slip" },
-   { "expect": "Saved" },
-   { "expect": "Time back" }
+   {
+    "click": "text=No takeaway on weeknights"
+   },
+   {
+    "expect": "Since last slip"
+   },
+   {
+    "expect": "Saved"
+   },
+   {
+    "expect": "Time back"
+   }
   ]
  },
  {
@@ -15,9 +23,15 @@
   "taps": 2,
   "daily": true,
   "steps": [
-   { "click": "text=Practise guitar" },
-   { "click": ".sheet [data-act^=\"p.timer.go|\"]" },
-   { "expect": ".sheet .pl-clock[role=\"timer\"]" }
+   {
+    "click": "text=Practise guitar"
+   },
+   {
+    "click": ".sheet [data-act^=\"p.timer.go|\"]"
+   },
+   {
+    "expect": ".sheet .pl-clock[role=\"timer\"]"
+   }
   ]
  },
  {
@@ -25,12 +39,24 @@
   "taps": 3,
   "daily": false,
   "steps": [
-   { "click": "text=Practise guitar" },
-   { "click": ".sheet [data-act^=\"p.timer.go|\"]" },
-   { "click": ".sheet [data-act^=\"p.timer.stop|\"]" },
-   { "expect": "Timer stopped" },
-   { "toast": true },
-   { "expect": ".toast [data-act=\"undo\"]" }
+   {
+    "click": "text=Practise guitar"
+   },
+   {
+    "click": ".sheet [data-act^=\"p.timer.go|\"]"
+   },
+   {
+    "click": ".sheet [data-act^=\"p.timer.stop|\"]"
+   },
+   {
+    "expect": "Timer stopped"
+   },
+   {
+    "toast": true
+   },
+   {
+    "expect": ".toast [data-act=\"undo\"]"
+   }
   ]
  },
  {
@@ -39,14 +65,36 @@
   "once": true,
   "daily": false,
   "steps": [
-   { "click": ".widget[data-type=\"pledge\"] [data-act=\"p.new\"]" },
-   { "click": ".sheet [data-act=\"p.use|own\"]" },
-   { "type": [".sheet [data-in=\"p.f.title\"]", "No energy drinks"] },
-   { "click": ".sheet [data-act=\"p.f.more\"]" },
-   { "click": ".sheet [data-chg=\"p.f.quit\"]" },
-   { "type": [".sheet [data-in=\"p.f.save.money\"]", "3"] },
-   { "click": ".sheet [data-act=\"p.f.save\"]" },
-   { "expect": "No energy drinks started" }
+   {
+    "click": ".widget[data-type=\"pledge\"] [data-act=\"p.new\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.use|own\"]"
+   },
+   {
+    "type": [
+     ".sheet [data-in=\"p.f.title\"]",
+     "No energy drinks"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"p.f.more\"]"
+   },
+   {
+    "click": ".sheet [data-chg=\"p.f.quit\"]"
+   },
+   {
+    "type": [
+     ".sheet [data-in=\"p.f.save.money\"]",
+     "3"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"p.f.save\"]"
+   },
+   {
+    "expect": "No energy drinks started"
+   }
   ]
  },
  {
@@ -55,13 +103,52 @@
   "once": true,
   "daily": false,
   "steps": [
-   { "click": ".widget[data-type=\"pledge\"] [data-act=\"p.new\"]" },
-   { "click": ".sheet [data-act=\"p.use|own\"]" },
-   { "type": [".sheet [data-in=\"p.f.title\"]", "Sketch every day"] },
-   { "click": ".sheet [data-act=\"p.f.more\"]" },
-   { "click": ".sheet [data-chg=\"p.f.timer\"]" },
-   { "click": ".sheet [data-act=\"p.f.save\"]" },
-   { "expect": "Sketch every day started" }
+   {
+    "click": ".widget[data-type=\"pledge\"] [data-act=\"p.new\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.use|own\"]"
+   },
+   {
+    "type": [
+     ".sheet [data-in=\"p.f.title\"]",
+     "Sketch every day"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"p.f.more\"]"
+   },
+   {
+    "click": ".sheet [data-chg=\"p.f.timer\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"p.f.save\"]"
+   },
+   {
+    "expect": "Sketch every day started"
+   }
+  ]
+ },
+ {
+  "name": "Mood: how it felt today, one word (two taps)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": "text=Practise guitar"
+   },
+   {
+    "click": ".sheet [data-act$=\"~4\"][data-act^=\"p.mood|\"]"
+   },
+   {
+    "expect": "text=Saved: Good"
+   },
+   {
+    "toast": true
+   },
+   {
+    "expect": ".toast [data-act=\"undo\"]"
+   }
   ]
  }
 ]

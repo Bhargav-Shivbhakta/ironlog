@@ -5,6 +5,12 @@ import { plural, dayName, WEEK } from './model.js';
 import { quitTally, minutesText } from '../../engines/pledge/quit.js';
 import { moneyText } from '../../core/region/region.js';
 import { runOf, readText, finished, wake } from './timer.js';
+import { MOODS } from '../../engines/pledge/mood.js';
+// rating gap 7: how today felt, one word, on any pledge that is due (tap the same word again to clear it)
+// rating gap 6: a photo that shows it was done (kept on the pledge; a referee sees it only if you switch that on in Partner)
+const proofRow = (m, r) => { if (r.st !== 'active' || !r.dueToday || r.linked) return ''; const img = (r.p.proofs || {})[m.b.today];
+  return `<div class="sgroup"><h4>Photo for today</h4>${img ? `<div class="pl-proof"><img src="${esc(img)}" alt="Today’s photo for ${esc(r.p.title)}">${btn('proofrm|' + r.id, 'Remove', 'btn--neutral', 'trash-2')}</div>` : `<label class="btn btn--secondary btn--s filebtn">${ic('camera', 'icon--s')}<span>Add a photo</span><input type="file" accept="image/*" data-chg="p.proof|${esc(r.id)}" hidden></label>`}</div>`; };
+const moodRow = (m, r) => (r.st === 'active' && r.dueToday ? `<div class="sgroup"><h4>How did it feel today?</h4><div class="chips" role="group" aria-label="How did it feel today">${MOODS.map(([v, w]) => `<button type="button" class="chip" data-act="p.mood|${esc(r.id)}~${v}" aria-pressed="${(r.p.moods || {})[m.b.today] === v}">${w}</button>`).join('')}</div></div>` : '');
 
 // a pledge with a timer, due and not kept yet: Start, or the running clock with Stop (and Done for a stopwatch)
 function timerBox(r) {
@@ -44,7 +50,7 @@ export function ticket(m, D) {
   return { t: esc(r.p.title), sub: how(m, r), label: 'Pledge ' + esc(r.p.title),
     b: `<div class="wrow">${pillFor(r, m)}${r.p.why ? `<p class="why grow">“${esc(r.p.why)}”</p>` : ''}</div>` +
       `<div class="kv"><div><small>${q ? 'Since last slip' : 'Streak'}</small><b>${q ? q.since : c.streak}</b><small>days</small></div><div><small>Kept</small><b>${c.done}</b><small>of ${Math.max(1, c.totalDue - c.allowed)} needed</small></div><div><small>Missed</small><b>${c.missed}</b><small>${c.allowed} allowed</small></div><div><small>Left</small><b>${c.daysLeft}</b><small>of ${r.p.length} days</small></div></div>` +
-      back + timerBox(r) + prize(m, r) + milestone(r) + num + noteBox +
+      back + timerBox(r) + prize(m, r) + milestone(r) + num + moodRow(m, r) + proofRow(m, r) + noteBox +
       `<div class="sgroup"><h4>${r.p.mode === 'perweek' ? 'This week and before' : 'Every day'} <small>· ${r.linked ? 'filled in by ' + esc(m.srcName(r.p)) : r.quit ? 'tap a day to mark a slip' : 'tap a past day to tick or untick it'}</small></h4>${bigCal(m, r)}</div>` +
       recent + (r.st === 'kept' ? '<p class="prose-2">Kept: you have every tick you need. Claim the prize, then start a new round whenever you like.</p>' : '') +
       (r.st === 'active' && !r.dueToday ? '<p class="prose-2">Nothing due today: this pledge is resting.</p>' : '') +

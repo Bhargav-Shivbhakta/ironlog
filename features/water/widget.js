@@ -27,8 +27,9 @@ import { openSettings } from '../settings/go.js';
 const ONCE = /^(add|dadd|plan|ptick|duntick|ptnow|clog|llog|addplan|rm|lsip|skip|dskip|undo|dundo|accept)$/;
 
 const missedSheet = (v) => ({ t: `${v.plan.filter((p) => p.s === 'missed').length} planned drinks missed`, sub: `${big(v, v.total)} of ${big(v, v.goal)} so far`, b: `<div class="slist plist">${v.plan.filter((p) => p.s === 'missed').map((p) => `<div class="wl"><span class="t">${timeText(p.time)} · ${fmt(v.w, p.ml)}<small>Missed</small></span>${SH.rowActs(v, p, false)}</div>`).join('') || '<p class="wsub">Nothing is missed</p>'}</div>` });
-const SHEETS = { missed: missedSheet, custom: SH.custom, plan: SH.plan, days: SH.days, day: SH.day, pattern: SH.pattern, settings: SH.settings, insights: (v, D) => insightsSheet(D.ins || {}), friends: friendsSheet, year: yearSheet };
-const DETENT = { custom: 'large', plan: 'large', days: 'medium', day: 'large', pattern: 'medium', settings: 'large', insights: 'large', friends: 'large', year: 'medium', missed: 'medium' };
+let MS = null;   // the month calendar (month-sheet.js), loaded when first opened
+const SHEETS = { month: (v, D) => MS.month(v, D), missed: missedSheet, custom: SH.custom, plan: SH.plan, days: SH.days, day: SH.day, pattern: SH.pattern, settings: SH.settings, insights: (v, D) => insightsSheet(D.ins || {}), friends: friendsSheet, year: yearSheet };
+const DETENT = { month: 'large', custom: 'large', plan: 'large', days: 'medium', day: 'large', pattern: 'medium', settings: 'large', insights: 'large', friends: 'large', year: 'medium', missed: 'medium' };
 // deps: {engine (engines/water), registry, look?, kv?, today, notify?: (title, body, {kind, at?, key?}) => void (the hub's h.notifier('water'): the one Notifications engine rings it; the widget never uses the browser's Notification itself), and notify.requestPermission: () => Promise<'granted'|'denied'|'none'>}
 export function installWater({ store = null, friends = null, bus = null, engine, registry, look = () => document.documentElement.dataset.look || 'precision', kv = null, today, notify = null }) {
   let pq = null;
@@ -158,6 +159,7 @@ export function installWater({ store = null, friends = null, bus = null, engine,
     },
     quick: async (id) => { const d = engine.drinks().find((x) => x.id === id), date = D.date; if (!d) return; if (!date) closeSheet(); await addDrink(d.ml, d.name, { drink: id, ...(date ? { date, at: null } : {}) }); if (date) await show('day'); },
     year: async () => { D.year = null; await show('year'); D.year = await engine.year(); redrawSheet(); },
+    month: async (k) => { MS = MS || (await import('./month-sheet.js')); D.mon = k || null; await show('month'); },
     dnew: async () => { const o = D.own; if (!String(o.name || '').trim()) return warn('Name the drink'); await change(async () => { const d = await engine.addDrinkType({ name: o.name, ml: o.ml ?? 250, pct: o.pct ?? 100, caf: o.caf ?? 0 }); if (!d) return false; D.own = {}; return d.name + ' added'; }); },
     drm: (id) => change(async () => { const d = await engine.removeDrinkType(id); return d ? d.name + ' removed' : false; }),
     export: async () => { await ensure(); save('water-backup.json', JSON.stringify(await engine.exportAll()), 'application/json'); toast({ message: 'Backup saved to your downloads' }); placeToast(); },

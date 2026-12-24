@@ -7,6 +7,7 @@ import { monthReview, yearReview, aggregate } from '../../engines/budget/reviews
 import * as NW from '../../engines/budget/networth.js';
 import * as WI from '../../engines/budget/whatif.js';
 import * as PL from '../../engines/budget/plan.js';
+import * as LR from '../../engines/budget/longrange.js';
 import * as SU from '../../engines/budget/settleup.js';
 import * as AD from '../../engines/budget/advisor.js';
 import * as AS from '../../engines/budget/assistant.js';
@@ -16,7 +17,7 @@ import { investmentStats } from '../../engines/budget/wealth.js';
 import { addDays, ymAdd, pad2 } from '../../engines/budget/dates.js';
 
 const n = (v) => Number(v) || 0, num = (v) => { v = parseFloat(String(v || '').replace(/[^0-9.]/g, '')); return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0; };
-export const EXTRA_SHEETS = ['history', 'reviews', 'networth', 'whatif', 'bplan', 'settleup', 'advisor', 'assistant'];
+export const EXTRA_SHEETS = ['history', 'reviews', 'networth', 'whatif', 'bplan', 'future', 'settleup', 'advisor', 'assistant'];
 const inp = (id, label, bind, val, o = {}) => field(id, esc(label) + (o.opt ? ' <span class="ink-3">(optional)</span>' : ''), `<div class="input-wrap"><input class="input" id="${id}" ${o.type ? `type="${o.type}"` : 'inputmode="decimal" autocomplete="off"'} data-bind="${bind}" value="${esc(val == null ? '' : val)}" placeholder="${esc(o.ph || '')}">${o.sym ? `<span class="affix">${esc(o.sym)}</span>` : ''}</div>`);
 const errP = (e) => (e ? `<p class="ferr" role="alert">${ic('info', 'icon--s')}${esc(e)}</p>` : '');
 const cmpt = (head, rows, fm, cap) => `<table class="cmpt"><caption class="sr-only">${esc(cap)}</caption><thead><tr>${head.map((h, i) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${esc(r.name)}</th>${r.cells.map((c) => `<td>${c == null ? '–' : fm(c)}</td>`).join('')}${r.diff === undefined ? '' : `<td>${r.diff == null ? '–' : fm(r.diff, true)}</td>`}</tr>`).join('')}</tbody></table>`;
@@ -94,6 +95,17 @@ export function createExtras({ m, eng, D, services = null, done, show, redraw, r
         (s.length ? `<div class="frow"><span class="lab">Budgets</span><div class="slist">${s.map(row).join('')}</div></div>` : '') +
         (f.length ? `<div class="frow"><span class="lab">Set aside for bills that are not monthly</span><div class="slist">${f.map((x) => `<div class="wl"><span class="t">${esc(x.name)}<small>${$(x.amount, { round: 1 })} every ${x.cycle} months${x.nextDue ? ' · next ' + esc(niceDay(x.nextDue)) : ''}</small></span><span class="v">${$(x.perMonth, { round: 1 })} a month</span></div>`).join('')}<div class="wl"><span class="t"><b>Each month</b></span><span class="v"><b>${$(tot, { round: 1 })}</b></span></div></div></div>` : ''),
       f: ch.length > 1 ? `<button type="button" class="btn btn--primary" data-act="b.plall">${ic('check', 'icon--s')}Use all ${ch.length}</button>` : '' };
+  }
+  // ---------- Years ahead (rating gap 9): what you own if you keep saving what you save now; the growth rate and the amount are yours to change ----------
+  function future() {
+    const F = E.fu || (E.fu = { growth: 4, monthly: '' }), p = LR.project(book(), today(), m.me, { years: 40, growth: F.growth, monthly: F.monthly === '' ? null : num(F.monthly) }), ms = LR.milestones(p);
+    const head = p.monthly > 0 ? `Saving ${$(p.monthly, { round: 1 })} a month, you could have ${$(ms[ms.length - 1] ? ms[ms.length - 1].value : p.start, { round: 1 })} in ${ms.length ? ms[ms.length - 1].year : 0} years.` : 'Nothing is left over each month yet, so this only shows growth on what you have.';
+    return { t: 'Years ahead', sub: 'If you keep going as now',
+      b: `<p class="t-subhead" data-fu-head>${esc(head)}</p>` + `<div class="frow"><span class="lab">Growth a year, after prices rise</span>${chips('Growth a year', [['0', '0%'], ['2', '2%'], ['4', '4%'], ['6', '6%']], String(F.growth), 'fgrow')}</div>` +
+        inp('fu-m', 'Saved each month', 'fu.monthly', F.monthly, { sym: m.sym, ph: String(p.monthly), opt: true }) +
+        `<div class="frow"><span class="lab">What you could have</span><div class="slist">${[{ year: 0, value: p.start, saved: 0, growth: 0 }, ...ms].map((r) => `<div class="wl"><span class="t">${r.year ? 'In ' + r.year + ' years' : 'Now'}${r.year ? `<small>${$(r.saved, { round: 1 })} saved · ${$(r.growth, { round: 1 })} growth</small>` : ''}</span><span class="v">${$(r.value, { round: 1 })}</span></div>`).join('')}</div></div>` +
+        (p.target > 0 ? `<p class="wsub">25 years of your spending is ${$(p.target, { round: 1 })}. ${p.reach == null ? 'Not reached in 40 years at this pace.' : p.reach === 0 ? 'You have that already.' : 'At this pace you reach it in ' + p.reach + ' years.'}</p>` : '') +
+        `<p class="wsub">Plain arithmetic, not advice. Returns are never sure.</p>` };
   }
   const niceDay = (k) => new Date(k + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: k.slice(0, 4) === today().slice(0, 4) ? undefined : 'numeric', timeZone: 'UTC' });
   const setBudget = async (sc, id, v) => { const c = L(book(), sc, 'categories').find((x) => x.id === id); if (!c) return null; const { _scope, ...rest } = c; return eng.put('categories', sc, { ...rest, budget: v }, id); };
@@ -192,15 +204,17 @@ export function createExtras({ m, eng, D, services = null, done, show, redraw, r
   const ymKey = (t, k) => { const [y, mo] = ymAdd(+t.slice(0, 4), +t.slice(5, 7) - 1, k); return y + '-' + pad2(mo + 1); };
   // typing never rebuilds the sheet (the box keeps its focus); the History list updates in place
   function bind(name, el) {
-    const [g, k] = name.split('.'); if (!['h', 'wi', 'su', 'ad', 'as'].includes(g)) return null; const v = el.value;
+    const [g, k] = name.split('.'); if (!['h', 'wi', 'su', 'ad', 'as', 'fu'].includes(g)) return null; const v = el.value;
+    if (g === 'fu') { (E.fu = E.fu || { growth: 4, monthly: '' })[k] = v; return 'change'; }
     if (g === 'h') { E.h.f[k] = v; E.h.limit = 40; liveRes(el); return 'change-free'; }
     if (g === 'wi') { E.wi.draft[k] = v; E.wi.err = ''; } else if (g === 'su') { (E.su.edit = E.su.edit || {})[k] = v; E.su.err = ''; } else if (g === 'ad') E.ad.f[k] = v; else E.as.f[k] = v;
     return 'change-free';
   }
   Object.assign(acts, {
-    bplan: () => show('bplan'),       // not 'plan': b.plan|<strategy> is the debt payoff plan
+    bplan: () => show('bplan'),
+    future: () => show('future'), fgrow: (v) => { E.fu.growth = +v; return redraw(true); },       // not 'plan': b.plan|<strategy> is the debt payoff plan
     pluse: async (a) => { const [sc, id] = a.split('|'), x = PL.suggestBudgets(book(), today()).find((y) => y.scope === sc && y.id === id); if (!x) return; const r = await setBudget(sc, id, x.suggested); if (!r) return; await reload(); return done({ msg: `${x.name}: ${$(x.suggested, { round: 1 })} a month`, undo: async () => { await r.undo(); await reload(); } }); },
     plall: async () => { const ch = PL.suggestBudgets(book(), today()).filter((x) => x.change !== 0 && x.suggested > 0), undos = []; for (const x of ch) { const r = await setBudget(x.scope, x.id, x.suggested); if (r) undos.push(r.undo); } await reload(); return done({ msg: `${undos.length} budgets set from your spending`, undo: async () => { for (const u of undos.reverse()) await u(); await reload(); } }); },
   });
-  return { sheets: { history, reviews, networth, whatif, bplan: plan, settleup, advisor, assistant }, acts, bind, E };
+  return { sheets: { history, reviews, networth, whatif, bplan: plan, future, settleup, advisor, assistant }, acts, bind, E };
 }

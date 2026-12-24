@@ -24,6 +24,10 @@ export function makeActs(ctx) {
     else await ctx.run(m.check(id)); ctx.redraw(); };
   timer.onFinish((id, run) => tickNow(id, run));
   return {
+    proof: async (id, el) => { const f = el && el.files && el.files[0]; if (!f) return; const { shrink } = await import('./sheets-edit.js'); const img = await shrink(f, 360, 0.6), r = await eng.proof(id, m.T(), img); await m.load(); fin(ctx, r, 'Photo added'); await ctx.refresh(); },
+    proofrm: async (id) => { const r = await eng.proof(id, m.T(), null); await m.load(); fin(ctx, r, 'Photo removed'); await ctx.refresh(); },
+    proofshare: async (id) => { const p = m.row(id) && m.row(id).p; if (!p) return; R(eng.edit(id, { proofShare: !p.proofShare }), p.proofShare ? 'Photos kept to you' : 'Photos shown to your partner'); },
+    mood: async (a) => { const [id, v] = a.split('~'), r = await eng.mood(id, m.T(), +v); await m.load(); fin(ctx, r, r.on ? 'Saved: ' + (['', 'Hard', 'Low', 'Okay', 'Good', 'Great'][+v] || '') : 'Cleared'); await ctx.refresh(); },
     'timer.go': (id) => { const r = m.row(id); if (!r || !r.p.timer) return; timer.start(id, r.p.timer.min); ctx.redraw(); },
     'timer.stop': (id) => { const run = timer.stop(id); ctx.redraw(); if (run) ctx.say({ msg: 'Timer stopped', undo: () => { timer.restore(id, run); ctx.redraw(); } }); },
     'timer.done': async (id) => { const run = timer.stop(id); if (run) await tickNow(id, run); },

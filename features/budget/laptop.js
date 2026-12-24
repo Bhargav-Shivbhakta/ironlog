@@ -198,7 +198,7 @@ export function budgetPage(ctx) {
   const over = P.menu ? menu([
     ['', [['settings', 'Budget settings', 'b.settings']]],
     ['Look back', [['chart-column', 'Month and year reviews', 'b.reviews'], ['lightbulb', 'Insights', 'b.sec|charts'], ['search', 'History and search', 'b.history'], ['sparkles', 'Recap and ask', 'b.sec|ai']]],
-    ['Plan', [['list-checks', 'Plan the budget', 'b.bplan'], ['target', 'Goals', 'b.sec|goals'], ['utensils', 'Food limit', 'b.sec|food'], ['wand-sparkles', 'What if…', 'b.whatif'], ['repeat', 'Subscriptions', 'b.lptab|subs']]],
+    ['Plan', [['list-checks', 'Plan the budget', 'b.bplan'], ['target', 'Goals', 'b.sec|goals'], ['utensils', 'Food limit', 'b.sec|food'], ['wand-sparkles', 'What if…', 'b.whatif'], ['activity', 'Years ahead', 'b.future'], ['repeat', 'Subscriptions', 'b.lptab|subs']]],
     ['Bring in and out', [['inbox', 'New from bank or file', 'b.review'], ['upload', 'Import a file', 'b.import'], ['camera', 'Receipt photo', 'b.sec|receipts'], ['download', 'Export to a file', 'b.export']]],
     ['Share', [['users', 'Settle up', 'b.settleup'], ['users', 'Groups', 'b.groups'], ['link', 'Advisor link', 'b.advisor'], ['message-circle', 'Assistant connector', 'b.assistant']]],
     ['Set up', [['tag', 'Categories', 'b.sec|categories'], ['layout-grid', 'Everything in Budget', 'b.menu']]]]) : '';

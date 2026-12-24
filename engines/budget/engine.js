@@ -58,6 +58,12 @@ export function createBudget({ store, bus, today, now = Date.now, me, partner = 
     await st.update(ref(scope, 'transactions', id), fields);
     return { ok: true, msg: 'Saved', undo: async () => st.update(ref(scope, 'transactions', id), before) };
   }
+  // rating gap 8: a short comment on a shared transaction (who, when, what; at most 40 kept); Undo takes it back
+  async function commentTxn(scope, id, text) {
+    const t = await one(scope, 'transactions', id); if (!t) return { ok: false, error: 'Not found' }; const x = String(text || '').trim().slice(0, 280); if (!x) return { ok: false, error: 'Write a comment' };
+    const before = Array.isArray(t.comments) ? t.comments : [], next = [...before, { by: me, at: now(), text: x }].slice(-40);
+    await st.update(ref(scope, 'transactions', id), { comments: next }); return { ok: true, msg: 'Comment added', undo: async () => st.update(ref(scope, 'transactions', id), { comments: before.length ? before : null }) };
+  }
   const deleteTxn = async (scope, id) => { const undo = await del(scope, 'transactions', id); return { ok: true, msg: 'Deleted', undo }; };
   async function againTxn(scope, id) {
     const t = await one(scope, 'transactions', id); if (!t) return { ok: false };
@@ -148,5 +154,5 @@ export function createBudget({ store, bus, today, now = Date.now, me, partner = 
     for (const [kind, list] of Object.entries(mine)) if (KINDS[kind] && Array.isArray(list)) for (const x of list) if (x && x.id) undos.push(await del('personal', KINDS[kind], x.id));
     return { ok: true, count: undos.length, msg: undos.length ? 'Your Budget data is deleted' : 'Nothing of yours to delete', undo: async () => { for (const u of undos.reverse()) await u(); } };
   }
-  return { deleteMine, book, bookWin, recordNetWorth, cache, settings, today, me, partner, members: memberList, names, get currency() { return currencyCode(); }, loadCurrency, setCurrency: setHouseholdCurrency, setReceipt, derived, addTxn, editTxn, deleteTxn, againTxn, repeatTxn, runMaterialize, payBill, unpayBill, settleUp, unsettleTxn, pendingRepeats, put, remove, saveBill, mk, ref, del, toRec, fromRec, emit, ids, now, store };
+  return { deleteMine, book, bookWin, recordNetWorth, cache, settings, today, me, partner, members: memberList, names, get currency() { return currencyCode(); }, loadCurrency, setCurrency: setHouseholdCurrency, setReceipt, derived, addTxn, editTxn, commentTxn, deleteTxn, againTxn, repeatTxn, runMaterialize, payBill, unpayBill, settleUp, unsettleTxn, pendingRepeats, put, remove, saveBill, mk, ref, del, toRec, fromRec, emit, ids, now, store };
 }

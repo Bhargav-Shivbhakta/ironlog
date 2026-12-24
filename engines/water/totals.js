@@ -30,7 +30,7 @@ export function hourPattern(w, dates) {
 }
 // a day's drinks: caffeine, energy, and what else than water was drunk
 export function extrasOf(sips) {
-  let caffeine = 0, kcal = 0; const by = new Map();
-  for (const s of sips || []) { caffeine += s.caf || 0; kcal += s.kcal || 0; if (s.drink) { const x = by.get(s.drink) || { id: s.drink, name: s.name || s.drink, vol: 0, n: 0 }; x.vol += s.vol || s.ml; x.n += 1; by.set(s.drink, x); } }
-  return { caffeine, kcal, others: [...by.values()].sort((a, b) => b.vol - a.vol) };
+  let caffeine = 0, kcal = 0, sodium = 0, potassium = 0; const by = new Map();
+  for (const s of sips || []) { caffeine += s.caf || 0; kcal += s.kcal || 0; sodium += s.na || 0; potassium += s.k || 0; if (s.drink) { const x = by.get(s.drink) || { id: s.drink, name: s.name || s.drink, vol: 0, n: 0 }; x.vol += s.vol || s.ml; x.n += 1; by.set(s.drink, x); } }
+  return { caffeine, kcal, sodium, potassium, others: [...by.values()].sort((a, b) => b.vol - a.vol) };
 }

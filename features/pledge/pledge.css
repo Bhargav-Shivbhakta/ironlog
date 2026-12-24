@@ -290,3 +290,7 @@
   .papp .pc-tab[aria-current="page"]::after { content: ""; position: absolute; inset-inline: var(--space-2); bottom: 0; height: 3px; border-radius: var(--radius-full); background: var(--color-accent-ink); }
   .papp .pc-main { order: 2; }
 }
+/* proof photos (rating gap 6): today's on the pledge, and a partner's small one in the lists */
+[data-app="pledge"] .pl-proof { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+[data-app="pledge"] .pl-proof img { width: calc(var(--touch-min) * 2); height: calc(var(--touch-min) * 2); object-fit: cover; border-radius: var(--radius-md); }
+.pl-proof-s { width: var(--touch-min); height: var(--touch-min); object-fit: cover; border-radius: var(--radius-sm); flex: none; }

@@ -1,0 +1,33 @@
+[
+ {
+  "name": "Comment on a shared transaction (Recent, the row, Add; Undo offered)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "click": "[data-act=\"b.panel|recent\"]"
+   },
+   {
+    "click": "[data-act^=\"b.edit|shared|\"]"
+   },
+   {
+    "fill": [
+     "#tx-cmt",
+     "Split the receipt later"
+    ]
+   },
+   {
+    "click": ".sheet [data-act=\"b.cmt\"]"
+   },
+   {
+    "expect": "text=Split the receipt later"
+   },
+   {
+    "toast": true
+   },
+   {
+    "expect": ".toast [data-act=\"undo\"]"
+   }
+  ]
+ }
+]
