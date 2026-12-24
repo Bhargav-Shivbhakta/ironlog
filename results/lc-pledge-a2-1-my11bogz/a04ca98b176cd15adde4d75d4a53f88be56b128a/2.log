@@ -1,0 +1,10 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/pledge-gaps.json --page "features/pledge/dev.html?widgets=pledge:L&extra=1" --widths 390
+PASS precision 390 | daily  1 tap  | Quit pledge: days since the last slip, money saved and time back (one tap)
+PASS precision 390 | daily  2 taps | Timer pledge: start the timer from the pledge (two taps)
+PASS precision 390 | weekly 3 taps | Timer pledge: Stop offers Undo
+PASS precision 390 | weekly 5 taps | Setup: a quit pledge that counts the money it saves
+PASS precision 390 | weekly 5 taps | Setup: a pledge with a 20-minute timer
+PASS precision 390 | daily  2 taps | Mood: how it felt today, one word (two taps)
+pledge-gaps.json: 6 job runs, 6 passed, 0 failed; 6 jobs (3 daily, max 2 taps; 3 weekly, max 3 taps)
+
+
