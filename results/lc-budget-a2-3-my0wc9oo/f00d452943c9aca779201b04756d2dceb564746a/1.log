@@ -1,0 +1,9 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-polish.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+PASS precision 390 | weekly 3 taps | Import an OFX file
+PASS precision 390 | weekly 3 taps | Percent split: live total and error beside the fields
+PASS precision 390 | weekly 2 taps | Repeat edit form is open
+PASS precision 390 | weekly 2 taps | Import result shown
+PASS precision 390 | weekly 3 taps | Edit the 5th of 5 repeats
+budget-polish.json: 5 job runs, 5 passed, 0 failed; 5 jobs (0 daily, max -Infinity taps; 5 weekly, max 3 taps)
+
+
