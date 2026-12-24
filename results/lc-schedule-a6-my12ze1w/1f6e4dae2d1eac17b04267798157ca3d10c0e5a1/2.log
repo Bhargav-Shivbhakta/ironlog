@@ -1,0 +1,24 @@
+$ THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/schedule/dev.html?widgets=schedule:L'
+buttons.js: 709 control-state measurements (492 labels, 277 icons) over features/schedule/dev.html?widgets=schedule:L · looks precision/almanac/daylight · light/dark · default/pressed/disabled/selected
+below target: 1 (1 distinct)
+  FAIL features/schedule/dev.html?widgets=schedule:L 1440 precision dark rest disabled · button.tick "Tick Wind down" · icon #2F3034 on #63676D 2.32
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/schedule/dev.html?widgets=schedule:L 390 precision light  rest 0s 0
+features/schedule/dev.html?widgets=schedule:L 390 precision dark  rest 10s 78
+features/schedule/dev.html?widgets=schedule:L 390 almanac light  rest 14s 156
+features/schedule/dev.html?widgets=schedule:L 390 almanac dark  rest 9s 234
+features/schedule/dev.html?widgets=schedule:L 390 daylight light  rest 9s 312
+features/schedule/dev.html?widgets=schedule:L 390 daylight dark  rest 9s 390
+features/schedule/dev.html?widgets=schedule:L 1440 precision light  rest 14s 468
+features/schedule/dev.html?widgets=schedule:L 1440 precision dark  rest 9s 546
+unstable after 5 takes: Tick Wind down, Wind down0 of 2 steps9:30 PM. Open
+features/schedule/dev.html?widgets=schedule:L 1440 almanac light  rest 16s 624
+features/schedule/dev.html?widgets=schedule:L 1440 almanac dark  rest 9s 702
+features/schedule/dev.html?widgets=schedule:L 1440 daylight light  rest 12s 780
+features/schedule/dev.html?widgets=schedule:L 1440 daylight dark  rest 9s 858
+
+
