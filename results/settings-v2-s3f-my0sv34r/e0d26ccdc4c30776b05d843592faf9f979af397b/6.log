@@ -1,0 +1,13 @@
+$ node tools/test/ui-check.js 'app/todo/index.html#todo?tab=settings' --widths 1440 --no-toast
+precision 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(62) js:PASS
+  warn overlap: clipped Wrenna12:11AMThu Dec 24Set y 1812>1440
+  warn overlap: ellipsis Set your place 89>87
+almanac 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(62) js:PASS
+  warn overlap: clipped Wrenna12:11AMThu Dec 24Set y 1812>1440
+  warn overlap: ellipsis Set your place 89>87
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(62) js:PASS
+  warn overlap: clipped Wrenna12:11AMThu Dec 24Set y 1812>1440
+  warn overlap: ellipsis Set your place 89>87
+RESULT: PASS (3 warnings)
+
+

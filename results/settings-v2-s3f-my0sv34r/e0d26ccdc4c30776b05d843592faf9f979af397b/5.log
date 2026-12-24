@@ -1,0 +1,28 @@
+$ node tools/test/ui-check.js 'app/index.html#settings?p=region' --widths 390,1440 --larger --no-toast
+precision 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) js:PASS
+precision 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) js:PASS
+precision 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(72) js:PASS
+  warn overlap: clipped Wrenna12:10AMThu Dec 24Set y 1812>1440
+  warn overlap: ellipsis Set your place 89>87
+precision 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(72) js:PASS
+  warn overlap: clipped Wrenna12:10AMThu Dec 24Set y 1812>1440
+  warn overlap: ellipsis Set your place 89>87
+almanac 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(23) js:PASS
+almanac 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(23) js:PASS
+almanac 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(72) js:PASS
+  warn overlap: clipped Wrenna12:10AMThu Dec 24Set y 1812>1440
+  warn overlap: ellipsis Set your place 89>87
+almanac 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(72) js:PASS
+  warn overlap: clipped Wrenna12:10AMThu Dec 24Set y 1812>1440
+  warn overlap: ellipsis Set your place 89>87
+daylight 390 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) js:PASS
+daylight 390 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(26) js:PASS
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(72) js:PASS
+  warn overlap: clipped Wrenna12:10AMThu Dec 24Set y 1812>1440
+  warn overlap: ellipsis Set your place 89>87
+daylight 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(72) js:PASS
+  warn overlap: clipped Wrenna12:11AMThu Dec 24Set y 1812>1440
+  warn overlap: ellipsis Set your place 89>87
+RESULT: PASS (6 warnings)
+
+

@@ -1,0 +1,10 @@
+request: settings-v2-s3f-my0sv34r by builder
+FAIL 126s #1 all node tests
+PASS 3s #2 functions tests
+PASS 63s #3 node tools/test/ui-check.js 'app/index.html#settings?p=app:calendar' --widths 390,1440 --larger --no-toast
+PASS 63s #4 node tools/test/ui-check.js 'app/clock/index.html#settings?p=app:clock' --widths 390,1440 --larger --no-toast
+PASS 63s #5 node tools/test/ui-check.js 'app/index.html#settings?p=region' --widths 390,1440 --larger --no-toast
+PASS 17s #6 node tools/test/ui-check.js 'app/todo/index.html#todo?tab=settings' --widths 1440 --no-toast
+PASS 17s #7 node tools/test/ui-check.js 'app/schedule/index.html#schedule-settings' --widths 1440 --no-toast
+PASS 178s #8 V=1 node tools/test/training-taps.js tools/test/jobs/calendar-l.json --page 'features/calendar/dev.html?widgets=calendar:L' --widths 390
+PASS 27s #9 V=1 node tools/test/training-taps.js tools/test/jobs/clock-sheets.json --page 'features/clock/dev.html?widgets=clock:L' --widths 390

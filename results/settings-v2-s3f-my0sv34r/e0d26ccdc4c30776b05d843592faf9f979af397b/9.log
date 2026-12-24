@@ -1,0 +1,11 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/clock-sheets.json --page 'features/clock/dev.html?widgets=clock:L' --widths 390
+PASS precision 390 | weekly 3 taps | Settings: alarms with the app closed explain themselves when unavailable (Clock, Clock settings, switch)
+PASS precision 390 | weekly 3 taps | Settings: snooze length 15 min (Clock, Clock settings, 15 min)
+PASS precision 390 | weekly 3 taps | Settings: a Clock rule changes to Off (Clock, Clock settings, Off)
+PASS precision 390 | weekly 3 taps | Sleep and wake sheet opens from More
+PASS precision 390 | weekly 3 taps | Focus on a block of the day
+PASS precision 390 | weekly 3 taps | World map: open from World time, tap the map to add that city
+PASS precision 390 | weekly 3 taps | Start and end a focus session straight away (nothing to save yet)
+clock-sheets.json: 7 job runs, 7 passed, 0 failed; 7 jobs (0 daily, max -Infinity taps; 7 weekly, max 3 taps)
+
+
