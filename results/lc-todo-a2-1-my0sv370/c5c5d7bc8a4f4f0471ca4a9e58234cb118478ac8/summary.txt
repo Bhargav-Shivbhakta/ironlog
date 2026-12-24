@@ -1,0 +1,9 @@
+request: lc-todo-a2-1-my0sv370 by builder
+FAIL 75s #1 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page "app/todo/index.html" --widths 390,1440
+    FAIL precision 390 | weekly 1 tap  | Door: turn reminders on (More, Settings, switch) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | Door: turn reminders on (More, Settings, switch) | locator.click: Timeout 3000ms exceeded.
+FAIL 96s #2 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page "app/index.html?widgets=todo:L" --widths 390,1440
+    FAIL precision 390 | weekly 1 tap  | Door: turn reminders on (More, Settings, switch) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 1440 | weekly 1 tap  | Door: turn reminders on (More, Settings, switch) | locator.click: Timeout 3000ms exceeded.
+PASS 100s #3 V=1 node tools/test/training-taps.js tools/test/jobs/todo-l.json --page "features/todo/dev.html?widgets=todo:L" --widths 390
+PASS 9s #4 V=1 node tools/test/training-taps.js tools/test/jobs/todo-m.json --page "features/todo/dev.html?widgets=todo:M" --widths 390
