@@ -1,0 +1,21 @@
+$ node tools/test/today-plan-time.js --widths 390,1440
+PASS 390: the late task is in Needs you with Plan
+PASS 390: free-time chips on 15-minute marks 06:00 07:00 07:45
+PASS 390: the task is at 06:00 today (2026-12-24,06:00,2026-12-24)
+PASS 390: toast "Pay the plumber at 6:00 AM todayUndo"
+PASS 390: Undo puts it back (2026-12-23,,2026-12-24)
+PASS 390: free times show as drop rows (3)
+PASS 390: the row under the finger says "Drop at 6:00 AM"
+PASS 390: dropped: the task has a time today (2026-12-24,06:00,2026-12-24)
+PASS 390: the drop rows are gone
+PASS 390: no JS errors 
+PASS 1440: the late task is in Needs you with Plan
+PASS 1440: on the laptop board the task is in the To-Do widget (Needs you does not repeat it, A16)
+PASS 1440: free times show as drop rows (6)
+PASS 1440: the row under the finger says "Drop at 6:00 AM"
+PASS 1440: dropped: the task has a time today (2026-12-24,06:00,2026-12-24)
+PASS 1440: the drop rows are gone
+PASS 1440: no JS errors 
+ALL PASS
+
+

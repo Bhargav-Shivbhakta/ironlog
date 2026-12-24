@@ -1,0 +1,8 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/training-door.json --page "app/training/index.html" --widths 390
+PASS precision 390 | daily  0 taps | Door (phone): the header's tools sit alone at the top, Check in is a small tinted button
+PASS precision 390 | daily  2 taps | Door (phone): Check in from the header, then Save
+PASS precision 390 | daily  2 taps | Door (phone): warm-up sets for the first lift (Warm-up, Add)
+PASS precision 390 | weekly 3 taps | A session made for you (More, Make me a session, Use)
+training-door.json: 4 job runs, 4 passed, 0 failed; 4 jobs (3 daily, max 2 taps; 1 weekly, max 3 taps)
+
+

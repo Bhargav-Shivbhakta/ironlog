@@ -1,0 +1,42 @@
+$ node tools/test/grocery-import.js --widths 390,1440
+PASS 390: From another app asks for a file
+PASS 390: the AnyList items are there to check, the bought one is not
+FAIL 390: Add 4
+PASS 390: on the list
+PASS 390: the Paprika recipes are listed
+PASS 390: the picked recipe's ingredients to check
+PASS 390: no JS errors 
+PASS 1440: From another app asks for a file
+PASS 1440: the AnyList items are there to check, the bought one is not
+FAIL 1440: Add 4
+PASS 1440: on the list
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.widget[data-type="grocery"] [data-act="g.add"]')
+    - locator resolved to <button type="button" data-act="g.add" aria-label="Add an item" class="icon-btn icon-btn--tinted">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+
+    at open (/home/runner/work/ironlog/ironlog/tools/test/grocery-import.js:18:40)
+    at /home/runner/work/ironlog/ironlog/tools/test/grocery-import.js:24:11 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.24.0
+
+

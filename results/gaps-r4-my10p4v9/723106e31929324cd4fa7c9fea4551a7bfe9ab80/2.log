@@ -1,0 +1,18 @@
+$ node tools/test/diet-scan-cam.js --widths 390,1440
+PASS 390: Log food has Scan a barcode
+PASS 390: on by default (no "switched off")
+PASS 390: the live camera is in the frame
+PASS 390: read from the camera, only the number sent (https://world.openfoodfacts.org/api/v2/product/5012345678900?app_name=HomeHub&fields=code,product_name,brands,serving_quantity,nutriments,allergens_tags,traces_tags,states_tags)
+PASS 390: the product is shown to add
+PASS 390: the camera is off once the number is read
+PASS 390: no JS errors 
+PASS 1440: Log food has Scan a barcode
+PASS 1440: on by default (no "switched off")
+PASS 1440: the live camera is in the frame
+PASS 1440: read from the camera, only the number sent (https://world.openfoodfacts.org/api/v2/product/5012345678900?app_name=HomeHub&fields=code,product_name,brands,serving_quantity,nutriments,allergens_tags,traces_tags,states_tags)
+PASS 1440: the product is shown to add
+PASS 1440: the camera is off once the number is read
+PASS 1440: no JS errors 
+ALL PASS
+
+

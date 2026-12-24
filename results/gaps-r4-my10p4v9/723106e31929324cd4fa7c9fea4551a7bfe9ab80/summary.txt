@@ -1,0 +1,10 @@
+request: gaps-r4-my10p4v9 by builder
+PASS 32s #1 node tools/test/today-plan-time.js --widths 390,1440
+PASS 12s #2 node tools/test/diet-scan-cam.js --widths 390,1440
+FAIL 45s #3 node tools/test/grocery-import.js --widths 390,1440
+    FAIL 390: Add 4
+    FAIL 1440: Add 4
+PASS 21s #4 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-door-tabs.json --page "app/grocery/index.html" --widths 390
+PASS 25s #5 V=1 node tools/test/training-taps.js tools/test/jobs/training-door.json --page "app/training/index.html" --widths 390
+PASS 6s #6 V=1 node tools/test/training-taps.js tools/test/jobs/diet-schedule.json --page "features/diet/dev.html?widgets=diet:L" --widths 390
+PASS 16s #7 node --test features/today/*.test.js features/training/*.test.js features/diet/*.test.js features/grocery/*.test.js engines/diet/test/*.test.js engines/grocery/test/*.test.js tools/release/peek-chunk.test.js
