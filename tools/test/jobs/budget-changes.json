@@ -1,0 +1,29 @@
+[
+ {
+  "name": "Recent changes: undo back to a point (menu, Recent changes, Undo back to here; Undo offered)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   { "click": ".widget[data-type=\"budget\"] [data-act=\"b.menu\"]" },
+   { "click": ".sheet [data-act=\"b.changes\"]" },
+   { "expect": "Recent changes" },
+   { "click": ".sheet [data-act^=\"b.chundo|\"]" },
+   { "expect": "text=/Undid \\d+ change/" },
+   { "toast": true },
+   { "expect": ".toast [data-act=\"undo\"]" }
+  ]
+ },
+ {
+  "name": "React to a shared transaction (Recent, the row, Thanks)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   { "click": "[data-act=\"b.panel|recent\"]" },
+   { "click": "[data-act^=\"b.edit|shared|\"]" },
+   { "click": ".sheet [data-act=\"b.react|thanks\"]" },
+   { "expect": "Reaction added" },
+   { "toast": true },
+   { "expect": ".toast [data-act=\"undo\"]" }
+  ]
+ }
+]

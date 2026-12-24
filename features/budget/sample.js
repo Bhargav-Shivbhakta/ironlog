@@ -26,6 +26,8 @@ export async function seedSample({ engine }, today) {
   for (let k = 1; k <= 3; k++) for (let j = 0; j < names.length; j++) await T('personal', names[j], 245 + ((k * 37 + j * 53) % 140), d(-30 * k - j * 3 - 2), { note: notes[names[j]], t: 1 });
   for (let k = 1; k <= 3; k++) await E.mk('personal', 'transactions', { amount: 2100, type: 'income', categoryId: 'inc-paycheck', who: null, note: 'Salary', date: d(-30 * k - 16), createdAt: 400 });
   await E.put('investments', 'personal', { name: 'Index fund', basis: 3000, value: 3400 });
+  // one logged change with the same values (nothing moves), so Recent changes has an entry to show and undo
+  { const t = (await E.book()).personal.transactions.find((x) => x.note === 'Coffee'); if (t && E.editTxn) await E.editTxn('personal', t.id, { amount: String(t.amount), scope: 'personal', type: t.type, categoryId: t.categoryId, note: t.note, date: t.date }); }
   const h = {}; [[5, 3900], [4, 4150], [3, 4300], [2, 4620], [1, 4890]].forEach(([k, net]) => { h[addDays(today, -30 * k).slice(0, 7)] = { date: addDays(today, -30 * k), accounts: net - 3000, invest: 3000, debt: 900, net }; });
   await E.settings({ splitUsual: { Groceries: { alex: 50, sam: 30, priya: 20 } }, goals: [{ id: 'g-trip', name: 'Holiday', target: 1200, saved: 700, due: addDays(today, 120), startDate: addDays(today, -120), contributions: [{ date: addDays(today, -60), amount: 700 }] }], netWorth: h, payHandles: { sam: { venmo: 'sam-demo' } } });
 }

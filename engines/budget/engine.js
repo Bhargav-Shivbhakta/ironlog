@@ -13,6 +13,7 @@ import { createCache } from './cache.js';
 import { record as recordNW } from './networth.js';
 import { recurNext } from './dates.js';
 import { setCurrency, currencyCode, CURRENCIES } from './core.js';
+import * as CL from './changelog.js';
 
 const KINDS = { transactions: 'transactions', categories: 'budgetCategories', bills: 'bills', recurring: 'recurring', debts: 'debts', accounts: 'accounts', investments: 'investments', income: 'incomeSources', taxReturns: 'taxReturns' };
 const clean = (o) => { const r = {}; for (const [k, v] of Object.entries(o)) if (v !== undefined) r[k] = v; return r; };
@@ -38,6 +39,19 @@ export function createBudget({ store, bus, today, now = Date.now, me, partner = 
   const find = (b, scope, k, id) => L(b, scope, k).find((x) => x.id === id);
   const del = async (scope, kind, id) => { await st.softDelete(ref(scope, kind, id)); return async () => st.restore(ref(scope, kind, id)); };
 
+  // ---- edit history (changelog.js): every add, change and delete of a transaction, with Undo back to any point ----
+  const LOGREF = { kind: 'settings', id: 'budgetLog' };
+  let logList = null;
+  const logRead = async () => { if (!logList) { try { logList = ((await store.get(LOGREF)) || {}).entries || []; } catch { logList = []; } } return logList; };
+  const logWrite = async (list) => { logList = list; try { await store.create('settings', { entries: list }, { id: 'budgetLog' }); } catch { /* offline: kept in memory, saved with the next change */ } };
+  const logIt = async (e) => logWrite(CL.push(await logRead(), { id: ids(), at: now(), ...e }));
+  const logOps = { remove: (sc, id) => st.softDelete(ref(sc, 'transactions', id)), restore: (sc, id) => st.restore(ref(sc, 'transactions', id)), update: (sc, id, rec) => st.update(ref(sc, 'transactions', id), rec) };
+  async function history() { return (await logRead()).slice(); }
+  async function undoTo(entryId) {
+    const was = (await logRead()).slice(), r = await CL.undoTo(was, entryId, logOps); if (!r.done.length) return { ok: false, error: 'Nothing to undo' };
+    await logWrite(r.list); return { ok: true, n: r.done.length, msg: r.done.length === 1 ? 'Undid 1 change' : `Undid ${r.done.length} changes`, undo: async () => { await r.redo(); await logWrite(was); } };
+  }
+  const nameOf = (t) => (t && (t.note || '')) || 'Transaction';
   async function addTxn(form) {
     const id = ids(), r = buildTxn(form, { today: today(), id, now: now() }); if (r.error) return { ok: false, error: r.error };
     if (r.series) {
@@ -47,6 +61,7 @@ export function createBudget({ store, bus, today, now = Date.now, me, partner = 
     await mk(r.scope, 'transactions', r.txn, id); emit('tx.added', { scope: r.scope });
     const b = await bookWin(); const c = r.txn.categoryId && find(b, r.scope, 'categories', r.txn.categoryId);
     if (c && Number(c.budget) > 0 && r.txn.type === 'expense') { const sp = categorySpend(L(b, r.scope, 'transactions'), c.id, spendKey(today())); if (sp > c.budget && sp - r.txn.amount <= c.budget) emit('budget.exceeded', { categoryId: c.id }); }
+    await logIt({ kind: 'add', scope: r.scope, tx: id, label: nameOf(r.txn) + ' added' });
     return { ok: true, id, msg: 'Saved', undo: async () => { await del(r.scope, 'transactions', id); } };
   }
   async function editTxn(scope, id, form) {
@@ -55,16 +70,23 @@ export function createBudget({ store, bus, today, now = Date.now, me, partner = 
     if (r.scope !== scope) { await del(scope, 'transactions', id); await mk(r.scope, 'transactions', r.txn, id); return { ok: true, msg: 'Saved', undo: async () => { await del(r.scope, 'transactions', id); await st.restore(ref(scope, 'transactions', id)); } }; }
     const fields = toRec(r.txn); const before = toRec(t);
     for (const k of Object.keys(before)) if (!(k in fields)) fields[k] = null;
-    await st.update(ref(scope, 'transactions', id), fields);
+    await st.update(ref(scope, 'transactions', id), fields); await logIt({ kind: 'edit', scope, tx: id, label: nameOf(r.txn) + ' changed', before, after: fields });
     return { ok: true, msg: 'Saved', undo: async () => st.update(ref(scope, 'transactions', id), before) };
   }
   // rating gap 8: a short comment on a shared transaction (who, when, what; at most 40 kept); Undo takes it back
+  // reactions: one per person on a shared transaction (ok, thanks, ask); the same again takes it away
+  async function reactTxn(scope, id, kind) {
+    if (!['ok', 'thanks', 'ask'].includes(kind)) return { ok: false, error: 'Unknown reaction' };
+    const t = await one(scope, 'transactions', id); if (!t) return { ok: false, error: 'Not found' }; const before = { ...(t.reactions || {}) }, next = { ...before };
+    if (next[me] === kind) delete next[me]; else next[me] = kind;
+    await st.update(ref(scope, 'transactions', id), { reactions: Object.keys(next).length ? next : null }); return { ok: true, on: next[me] === kind, msg: next[me] === kind ? 'Reaction added' : 'Reaction removed', undo: async () => st.update(ref(scope, 'transactions', id), { reactions: Object.keys(before).length ? before : null }) };
+  }
   async function commentTxn(scope, id, text) {
     const t = await one(scope, 'transactions', id); if (!t) return { ok: false, error: 'Not found' }; const x = String(text || '').trim().slice(0, 280); if (!x) return { ok: false, error: 'Write a comment' };
     const before = Array.isArray(t.comments) ? t.comments : [], next = [...before, { by: me, at: now(), text: x }].slice(-40);
     await st.update(ref(scope, 'transactions', id), { comments: next }); return { ok: true, msg: 'Comment added', undo: async () => st.update(ref(scope, 'transactions', id), { comments: before.length ? before : null }) };
   }
-  const deleteTxn = async (scope, id) => { const undo = await del(scope, 'transactions', id); return { ok: true, msg: 'Deleted', undo }; };
+  const deleteTxn = async (scope, id) => { const t = await one(scope, 'transactions', id), undo = await del(scope, 'transactions', id); await logIt({ kind: 'delete', scope, tx: id, label: nameOf(t) + ' deleted' }); return { ok: true, msg: 'Deleted', undo }; };
   async function againTxn(scope, id) {
     const t = await one(scope, 'transactions', id); if (!t) return { ok: false };
     const c = { ...t, id: ids(), date: today(), createdAt: now() }; delete c.settled; delete c.recurId; delete c.billId; delete c.status;
@@ -154,5 +176,5 @@ export function createBudget({ store, bus, today, now = Date.now, me, partner = 
     for (const [kind, list] of Object.entries(mine)) if (KINDS[kind] && Array.isArray(list)) for (const x of list) if (x && x.id) undos.push(await del('personal', KINDS[kind], x.id));
     return { ok: true, count: undos.length, msg: undos.length ? 'Your Budget data is deleted' : 'Nothing of yours to delete', undo: async () => { for (const u of undos.reverse()) await u(); } };
   }
-  return { deleteMine, book, bookWin, recordNetWorth, cache, settings, today, me, partner, members: memberList, names, get currency() { return currencyCode(); }, loadCurrency, setCurrency: setHouseholdCurrency, setReceipt, derived, addTxn, editTxn, commentTxn, deleteTxn, againTxn, repeatTxn, runMaterialize, payBill, unpayBill, settleUp, unsettleTxn, pendingRepeats, put, remove, saveBill, mk, ref, del, toRec, fromRec, emit, ids, now, store };
+  return { deleteMine, book, bookWin, recordNetWorth, cache, settings, today, me, partner, members: memberList, names, get currency() { return currencyCode(); }, loadCurrency, setCurrency: setHouseholdCurrency, setReceipt, derived, addTxn, editTxn, commentTxn, reactTxn, history, undoTo, deleteTxn, againTxn, repeatTxn, runMaterialize, payBill, unpayBill, settleUp, unsettleTxn, pendingRepeats, put, remove, saveBill, mk, ref, del, toRec, fromRec, emit, ids, now, store };
 }

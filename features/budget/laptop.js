@@ -197,7 +197,7 @@ export function budgetPage(ctx) {
   const body = none && tab === 'today' && P.tab !== 'subs' ? empty('wallet', 'Start your budget', 'Add what you spend as it happens, or bring in a file from your bank.', b('b.new', 'Add expense', 'pri', 'plus') + b('b.import', 'Import a file', '', 'upload')) : PAGES[tab]();
   const over = P.menu ? menu([
     ['', [['settings', 'Budget settings', 'b.settings']]],
-    ['Look back', [['chart-column', 'Month and year reviews', 'b.reviews'], ['lightbulb', 'Insights', 'b.sec|charts'], ['search', 'History and search', 'b.history'], ['sparkles', 'Recap and ask', 'b.sec|ai']]],
+    ['Look back', [['chart-column', 'Month and year reviews', 'b.reviews'], ['lightbulb', 'Insights', 'b.sec|charts'], ['search', 'History and search', 'b.history'], ['history', 'Recent changes', 'b.changes'], ['sparkles', 'Recap and ask', 'b.sec|ai']]],
     ['Plan', [['list-checks', 'Plan the budget', 'b.bplan'], ['target', 'Goals', 'b.sec|goals'], ['utensils', 'Food limit', 'b.sec|food'], ['wand-sparkles', 'What if…', 'b.whatif'], ['activity', 'Years ahead', 'b.future'], ['repeat', 'Subscriptions', 'b.lptab|subs']]],
     ['Bring in and out', [['inbox', 'New from bank or file', 'b.review'], ['upload', 'Import a file', 'b.import'], ['camera', 'Receipt photo', 'b.sec|receipts'], ['download', 'Export to a file', 'b.export']]],
     ['Share', [['users', 'Settle up', 'b.settleup'], ['users', 'Groups', 'b.groups'], ['link', 'Advisor link', 'b.advisor'], ['message-circle', 'Assistant connector', 'b.assistant']]],

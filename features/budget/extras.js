@@ -17,7 +17,7 @@ import { investmentStats } from '../../engines/budget/wealth.js';
 import { addDays, ymAdd, pad2 } from '../../engines/budget/dates.js';
 
 const n = (v) => Number(v) || 0, num = (v) => { v = parseFloat(String(v || '').replace(/[^0-9.]/g, '')); return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0; };
-export const EXTRA_SHEETS = ['history', 'reviews', 'networth', 'whatif', 'bplan', 'future', 'settleup', 'advisor', 'assistant'];
+export const EXTRA_SHEETS = ['history', 'reviews', 'networth', 'whatif', 'bplan', 'future', 'changes', 'settleup', 'advisor', 'assistant'];
 const inp = (id, label, bind, val, o = {}) => field(id, esc(label) + (o.opt ? ' <span class="ink-3">(optional)</span>' : ''), `<div class="input-wrap"><input class="input" id="${id}" ${o.type ? `type="${o.type}"` : 'inputmode="decimal" autocomplete="off"'} data-bind="${bind}" value="${esc(val == null ? '' : val)}" placeholder="${esc(o.ph || '')}">${o.sym ? `<span class="affix">${esc(o.sym)}</span>` : ''}</div>`);
 const errP = (e) => (e ? `<p class="ferr" role="alert">${ic('info', 'icon--s')}${esc(e)}</p>` : '');
 const cmpt = (head, rows, fm, cap) => `<table class="cmpt"><caption class="sr-only">${esc(cap)}</caption><thead><tr>${head.map((h, i) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><th scope="row">${esc(r.name)}</th>${r.cells.map((c) => `<td>${c == null ? '–' : fm(c)}</td>`).join('')}${r.diff === undefined ? '' : `<td>${r.diff == null ? '–' : fm(r.diff, true)}</td>`}</tr>`).join('')}</tbody></table>`;
@@ -97,6 +97,13 @@ export function createExtras({ m, eng, D, services = null, done, show, redraw, r
       f: ch.length > 1 ? `<button type="button" class="btn btn--primary" data-act="b.plall">${ic('check', 'icon--s')}Use all ${ch.length}</button>` : '' };
   }
   // ---------- Years ahead (rating gap 9): what you own if you keep saving what you save now; the growth rate and the amount are yours to change ----------
+  // ---------- Recent changes (rating gap 8): every add, change and delete of a transaction; undo back to any point in one step ----------
+  const when = (t) => { const d = new Date(t), k = d.toLocaleDateString('en-CA'); return (k === today() ? 'Today' : niceDay(k)) + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
+  function changes() {
+    const l = E.ch || [];
+    return { t: 'Recent changes', sub: l.length ? 'The last ' + l.length : 'Nothing changed yet',
+      b: l.length ? `<div class="slist">${l.map((e, i) => `<div class="wl"><span class="t">${esc(e.label)}<small>${esc(when(e.at))}</small></span>${btn('chundo|' + esc(e.id), i === 0 ? 'Undo' : 'Undo back to here', 'btn--secondary', 'undo-2', i === 0 ? `Undo: ${e.label}` : `Undo ${i + 1} changes, back to: ${e.label}`)}</div>`).join('')}</div>` : '<p class="t-subhead">Transactions you add, change or delete show here.</p>' };
+  }
   function future() {
     const F = E.fu || (E.fu = { growth: 4, monthly: '' }), p = LR.project(book(), today(), m.me, { years: 40, growth: F.growth, monthly: F.monthly === '' ? null : num(F.monthly) }), ms = LR.milestones(p);
     const head = p.monthly > 0 ? `Saving ${$(p.monthly, { round: 1 })} a month, you could have ${$(ms[ms.length - 1] ? ms[ms.length - 1].value : p.start, { round: 1 })} in ${ms.length ? ms[ms.length - 1].year : 0} years.` : 'Nothing is left over each month yet, so this only shows growth on what you have.';
@@ -212,9 +219,11 @@ export function createExtras({ m, eng, D, services = null, done, show, redraw, r
   }
   Object.assign(acts, {
     bplan: () => show('bplan'),
+    changes: async () => { E.ch = await eng.history(); return show('changes'); },
+    chundo: async (id) => { const r = await eng.undoTo(id); if (r.ok === false) return done({ msg: r.error, noUndo: true }); E.ch = await eng.history(); await reload(); await redraw(true); return done({ msg: r.msg, undo: async () => { await r.undo(); E.ch = await eng.history(); await reload(); await redraw(true); } }); },
     future: () => show('future'), fgrow: (v) => { E.fu.growth = +v; return redraw(true); },       // not 'plan': b.plan|<strategy> is the debt payoff plan
     pluse: async (a) => { const [sc, id] = a.split('|'), x = PL.suggestBudgets(book(), today()).find((y) => y.scope === sc && y.id === id); if (!x) return; const r = await setBudget(sc, id, x.suggested); if (!r) return; await reload(); return done({ msg: `${x.name}: ${$(x.suggested, { round: 1 })} a month`, undo: async () => { await r.undo(); await reload(); } }); },
     plall: async () => { const ch = PL.suggestBudgets(book(), today()).filter((x) => x.change !== 0 && x.suggested > 0), undos = []; for (const x of ch) { const r = await setBudget(x.scope, x.id, x.suggested); if (r) undos.push(r.undo); } await reload(); return done({ msg: `${undos.length} budgets set from your spending`, undo: async () => { for (const u of undos.reverse()) await u(); await reload(); } }); },
   });
-  return { sheets: { history, reviews, networth, whatif, bplan: plan, future, settleup, advisor, assistant }, acts, bind, E };
+  return { sheets: { history, reviews, networth, whatif, bplan: plan, future, changes, settleup, advisor, assistant }, acts, bind, E };
 }
