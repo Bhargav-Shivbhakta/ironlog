@@ -1,0 +1,8 @@
+request: lc-grocery-a2-4-my112ot4 by builder
+PASS 24s #1 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-g10.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390
+FAIL 66s #2 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-l.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390
+    FAIL precision 390 | weekly 0 taps | L: open the whole list (meter) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: filter by category (list sheet chip) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | L: pantry: set an amount (Pantry, row, Low) | locator.click: Timeout 3000ms exceeded.
+PASS 53s #3 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-laptop.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390
+PASS 26s #4 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-m.json --page "features/grocery/dev.html?widgets=grocery:M" --widths 390
