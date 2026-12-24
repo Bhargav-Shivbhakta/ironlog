@@ -1,0 +1,43 @@
+$ node tools/test/launch/only.js skin -- node tools/test/doors-open.js
+PASS  training (training, phone)
+PASS  training (training, laptop)
+PASS  diet (diet, phone)
+PASS  diet (diet, laptop)
+FAIL  todo (todo, phone) widget not filled (ready, 0);
+PASS  todo (todo, laptop)
+PASS  schedule (schedule, phone)
+PASS  schedule (schedule, laptop)
+PASS  grocery (grocery, phone)
+PASS  grocery (grocery, laptop)
+FAIL  budget (budget, phone) widget not filled (undefined, 0);
+PASS  budget (budget, laptop)
+PASS  skin (skin, phone)
+PASS  skin (skin, laptop)
+PASS  chores (chores, phone)
+PASS  chores (chores, laptop)
+PASS  pledge (pledge, phone)
+PASS  pledge (pledge, laptop)
+PASS  calendar (today, phone)
+PASS  calendar (today, laptop)
+PASS  clock (today, phone)
+PASS  clock (today, laptop)
+PASS  water (today, phone)
+PASS  water (today, laptop)
+PASS  notes (today, phone)
+FAIL  notes (today, laptop) laptop page not drawn; not full width (0%);
+PASS  deep link #training-progress (phone)
+PASS  deep link #training-progress (laptop)
+PASS  deep link #diet-progress (phone)
+PASS  deep link #diet-progress (laptop)
+PASS  deep link #todo-board (phone)
+PASS  deep link #todo-board (laptop)
+PASS  deep link #chores-history (phone)
+PASS  deep link #chores-history (laptop)
+PASS  deep link #skin-shelf (phone)
+PASS  deep link #skin-shelf (laptop)
+PASS  deep link #pledge-recap (phone)
+PASS  deep link #pledge-recap (laptop)
+
+only.js skin: 4 lines name the app, 0 FAIL
+
+
