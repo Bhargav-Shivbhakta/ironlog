@@ -1,0 +1,2 @@
+request: lc-calendar-a5-dark-390-my0wdlh3 by builder
+PASS 13s #1 NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:L' --looks precision,almanac,daylight --widths 390 --larger
