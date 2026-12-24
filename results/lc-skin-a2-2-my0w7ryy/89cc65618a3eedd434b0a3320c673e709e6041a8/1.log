@@ -1,0 +1,5 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/skin-layer.json --page "features/skin/dev.html?widgets=skin:L&ing=1&time=08:00" --widths 390
+PASS precision 390 | weekly 3 taps | Routine: put the steps in the usual order (Undo offered)
+skin-layer.json: 1 job runs, 1 passed, 0 failed; 1 jobs (0 daily, max -Infinity taps; 1 weekly, max 3 taps)
+
+
