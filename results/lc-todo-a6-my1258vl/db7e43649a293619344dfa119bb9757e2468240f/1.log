@@ -1,0 +1,14 @@
+$ node tools/test/launch/a6-keys.js todo
+PASS labels: every control has a name (todo, 390)
+PASS tab: Tab reaches the controls (18 distinct) and only leaves them when it wraps (2 of 40 on <body>, 4 allowed) (todo, 390)
+FAIL enter: focus stays on a control after Enter on td.menu|filter|L (todo, 390)
+PASS escape: the sheet from td.new|P closes on Escape and focus goes back to a control (todo, 390)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (todo, 390)
+PASS labels: every control has a name (todo, 1440)
+PASS tab: Tab reaches the controls (36 distinct) and only leaves them when it wraps (1 of 40 on <body>, 3 allowed) (todo, 1440)
+PASS enter: focus stays on a control after Enter on weather.open (it opened a sheet) (todo, 1440)
+PASS escape: the sheet from weather.open closes on Escape and focus goes back to a control (todo, 1440)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (todo, 1440)
+1 FAILED
+
+

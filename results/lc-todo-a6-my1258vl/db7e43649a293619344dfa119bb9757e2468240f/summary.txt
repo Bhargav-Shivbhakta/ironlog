@@ -1,0 +1,4 @@
+request: lc-todo-a6-my1258vl by builder
+FAIL 41s #1 node tools/test/launch/a6-keys.js todo
+    FAIL enter: focus stays on a control after Enter on td.menu|filter|L (todo, 390)
+PASS 41s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/todo/dev.html?widgets=todo:L'
