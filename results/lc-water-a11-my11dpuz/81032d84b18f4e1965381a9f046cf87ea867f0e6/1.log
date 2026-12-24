@@ -1,0 +1,16 @@
+$ node tools/test/launch/a11-offline.js water
+build: To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json. | (Use `node --trace-warnings ...` to show where the warning was created)
+PASS water: the release build has app/index.html
+PASS the service worker controls the page after one visit (water, 390)
+PASS the door draws offline (water, 390)
+PASS water's own controls found to tap offline: wt.plan|p2, wt.plan|p3, wt.plan|p4, wt.plan|p5 (water, 390)
+PASS every file came from the device offline, after taps on wt.plan|p2, wt.plan|p3, wt.plan|p4, wt.plan|p5 (water, 390)
+PASS no JS errors offline (water, 390)
+PASS the service worker controls the page after one visit (water, 1440)
+PASS the door draws offline (water, 1440)
+PASS water's own controls found to tap offline: wt.tab|day, wt.tab|plan, wt.tab|insights, wt.tab|settings (water, 1440)
+PASS every file came from the device offline, after taps on wt.tab|day, wt.tab|plan, wt.tab|insights, wt.tab|settings (water, 1440)
+PASS no JS errors offline (water, 1440)
+ALL PASS
+
+
