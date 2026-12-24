@@ -1,0 +1,16 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/notes-door.json --page 'app/index.html#notes' --widths 390,1440
+FAIL precision 390 | daily  0 taps | Page: start a checklist (New checklist, name, Return) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | daily  0 taps | Page: start a checklist and add an item (New checklist, name, item) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | daily  0 taps | Page: write a note (New note, name, Return) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | weekly 0 taps | Page: Templates (tab) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | daily  0 taps | Page: search (type) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | weekly 0 taps | Page: Recently deleted (tab) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | daily  0 taps | Page: start a checklist (New checklist, name, Return) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | daily  0 taps | Page: start a checklist and add an item (New checklist, name, item) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | daily  0 taps | Page: write a note (New note, name, Return) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | weekly 0 taps | Page: Templates (tab) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | daily  0 taps | Page: search (type) | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 1440 | weekly 0 taps | Page: Recently deleted (tab) | locator.waitFor: Timeout 2500ms exceeded.
+notes-door.json: 12 job runs, 0 passed, 12 failed; 6 jobs (4 daily, max 1 taps; 2 weekly, max 1 taps)
+
+

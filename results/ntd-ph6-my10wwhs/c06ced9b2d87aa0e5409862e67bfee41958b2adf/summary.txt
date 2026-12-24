@@ -1,0 +1,18 @@
+request: ntd-ph6-my10wwhs by builder
+FAIL 22s #1 node features/todo/phone-parity.js
+    FAIL notes: every control of the old phone page is on the new one (or its own name for it is listed) missing: nt.item nt.daily
+FAIL 95s #2 V=1 node tools/test/training-taps.js tools/test/jobs/notes-door.json --page 'app/index.html#notes' --widths 390,1440
+    FAIL precision 390 | daily  0 taps | Page: start a checklist (New checklist, name, Return) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | Page: start a checklist and add an item (New checklist, name, item) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | Page: write a note (New note, name, Return) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Page: Templates (tab) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | Page: search (type) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Page: Recently deleted (tab) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Page: start a checklist (New checklist, name, Return) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Page: start a checklist and add an item (New checklist, name, item) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Page: write a note (New note, name, Return) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Page: Templates (tab) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | daily  0 taps | Page: search (type) | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 1440 | weekly 0 taps | Page: Recently deleted (tab) | locator.waitFor: Timeout 2500ms exceeded.
+PASS 42s #3 V=1 node tools/test/training-taps.js tools/test/jobs/todo-page.json --page 'app/todo/index.html' --widths 390,1440
+PASS 15s #4 node features/notes/test/phone-page.js

@@ -1,0 +1,12 @@
+$ node features/todo/phone-parity.js
+todo: widget 15 families, page 21
+  widget: open td.add td.digest td.filter td.menu td.new td.open td.rowmenu td.select td.settings td.sheet td.task td.tick td.view td.waiting
+  page:   lap:open lap:tab td.add td.cant td.date td.del td.digest td.filter td.give td.menu td.move td.new td.rowmove td.select td.settings td.sheet td.snooze td.snoozeto td.task td.tick un.menu
+PASS todo: every control of the old phone page is on the new one (or its own name for it is listed)
+notes: widget 16 families, page 22
+  widget: nt.all nt.arrange nt.chip nt.clear nt.daily nt.item nt.jot nt.menu nt.mic nt.new nt.search nt.settings nt.sheet nt.task nt.tick open
+  page:   nt.additem nt.archive nt.clear nt.del nt.edit nt.hide nt.kind nt.lapback nt.lapdesel nt.lappin nt.laptab nt.menu nt.mic nt.new nt.pick nt.sheet nt.sug nt.task nt.tick nt.title nt.tpl.save nt.untick
+FAIL notes: every control of the old phone page is on the new one (or its own name for it is listed) missing: nt.item nt.daily
+1 FAILED
+
+
