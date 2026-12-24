@@ -1,0 +1,43 @@
+$ node tools/test/launch/only.js budget -- node tools/test/doors-open.js
+PASS  training (training, phone)
+PASS  training (training, laptop)
+PASS  diet (diet, phone)
+PASS  diet (diet, laptop)
+FAIL  todo (todo, phone) widget not filled (ready, 0);
+PASS  todo (todo, laptop)
+PASS  schedule (schedule, phone)
+PASS  schedule (schedule, laptop)
+PASS  grocery (grocery, phone)
+PASS  grocery (grocery, laptop)
+PASS  budget (budget, phone)
+PASS  budget (budget, laptop)
+PASS  skin (skin, phone)
+PASS  skin (skin, laptop)
+PASS  chores (chores, phone)
+PASS  chores (chores, laptop)
+PASS  pledge (pledge, phone)
+PASS  pledge (pledge, laptop)
+PASS  calendar (today, phone)
+PASS  calendar (today, laptop)
+PASS  clock (today, phone)
+PASS  clock (today, laptop)
+PASS  water (today, phone)
+PASS  water (today, laptop)
+FAIL  notes (today, phone) widget not filled (ready, 0);
+PASS  notes (today, laptop)
+PASS  deep link #training-progress (phone)
+PASS  deep link #training-progress (laptop)
+PASS  deep link #diet-progress (phone)
+PASS  deep link #diet-progress (laptop)
+PASS  deep link #todo-board (phone)
+PASS  deep link #todo-board (laptop)
+PASS  deep link #chores-history (phone)
+PASS  deep link #chores-history (laptop)
+PASS  deep link #skin-shelf (phone)
+PASS  deep link #skin-shelf (laptop)
+PASS  deep link #pledge-recap (phone)
+PASS  deep link #pledge-recap (laptop)
+
+only.js budget: 2 lines name the app, 0 FAIL
+
+
