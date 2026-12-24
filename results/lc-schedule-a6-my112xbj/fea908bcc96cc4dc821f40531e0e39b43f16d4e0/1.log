@@ -1,0 +1,14 @@
+$ node tools/test/launch/a6-keys.js schedule
+PASS labels: every control has a name (schedule, 390)
+PASS tab: Tab reaches the controls (37 distinct) and only leaves them when it wraps (1 of 40 on <body>, 3 allowed) (schedule, 390)
+PASS enter: focus stays on a control after Enter on s.srch.open (it opened a sheet) (schedule, 390)
+PASS escape: the sheet from s.srch.open closes on Escape and focus goes back to a control (schedule, 390)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (schedule, 390)
+PASS labels: every control has a name (schedule, 1440)
+PASS tab: Tab reaches the controls (38 distinct) and only leaves them when it wraps (0 of 40 on <body>, 3 allowed) (schedule, 1440)
+PASS enter: focus stays on a control after Enter on weather.open (it opened a sheet) (schedule, 1440)
+PASS escape: the sheet from weather.open closes on Escape and focus goes back to a control (schedule, 1440)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (schedule, 1440)
+ALL PASS
+
+

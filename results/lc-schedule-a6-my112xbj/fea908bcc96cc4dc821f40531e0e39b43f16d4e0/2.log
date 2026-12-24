@@ -1,0 +1,30 @@
+$ THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/schedule/dev.html?widgets=schedule:L'
+buttons.js: 709 control-state measurements (492 labels, 277 icons) over features/schedule/dev.html?widgets=schedule:L · looks precision/almanac/daylight · light/dark · default/pressed/disabled/selected
+below target: 1 (1 distinct)
+  FAIL features/schedule/dev.html?widgets=schedule:L 390 precision dark rest disabled · button.tick "Tick Lunch with Sam" · icon #3F3732 on #67686C 2.09
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/schedule/dev.html?widgets=schedule:L 390 precision light  rest 0s 0
+unstable after 5 takes: Open To-Do, 2 tasks · 3 chores left5 h 45 min free ·
+features/schedule/dev.html?widgets=schedule:L 390 precision dark  rest 15s 78
+unstable after 5 takes: Open To-Do, 2 tasks · 3 chores left5 h 45 min free ·
+unstable after 5 takes: 1 h 30 min free, Tick Lunch with Sam, Lunch with Sam620 kcal planned12:30 PM. 
+features/schedule/dev.html?widgets=schedule:L 390 almanac light  rest 19s 156
+unstable after 5 takes: Open To-Do, 2 tasks · 3 chores left5 h 45 min free ·
+features/schedule/dev.html?widgets=schedule:L 390 almanac dark  rest 15s 234
+unstable after 5 takes: Open To-Do, 2 tasks · 3 chores left5 h 45 min free ·
+features/schedule/dev.html?widgets=schedule:L 390 daylight light  rest 15s 312
+unstable after 5 takes: Open To-Do, 2 tasks · 3 chores left5 h 45 min free ·
+features/schedule/dev.html?widgets=schedule:L 390 daylight dark  rest 15s 390
+unstable after 5 takes: Open To-Do, 2 tasks · 3 chores left5 h 45 min free ·
+features/schedule/dev.html?widgets=schedule:L 1440 precision light  rest 13s 468
+features/schedule/dev.html?widgets=schedule:L 1440 precision dark  rest 8s 546
+features/schedule/dev.html?widgets=schedule:L 1440 almanac light  rest 12s 624
+features/schedule/dev.html?widgets=schedule:L 1440 almanac dark  rest 10s 702
+features/schedule/dev.html?widgets=schedule:L 1440 daylight light  rest 10s 780
+features/schedule/dev.html?widgets=schedule:L 1440 daylight dark  rest 10s 858
+
+
