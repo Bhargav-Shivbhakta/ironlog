@@ -1,0 +1,15 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/pledge-app.json --page "features/pledge/app.html" --widths 390
+PASS precision 390 | daily  0 taps | App: Today tab shows the ring and every pledge
+PASS precision 390 | daily  2 taps | App: check in from the Today tab (one tap) and Undo
+PASS precision 390 | weekly 2 taps | App: a past day ticks from the pledge's sheet (two taps)
+PASS precision 390 | weekly 1 tap  | App: New pledge from the Today tab (one tap)
+PASS precision 390 | weekly 2 taps | App: Pledges tab lists active pledges and New pledge opens the form
+PASS precision 390 | weekly 3 taps | App: Recap tab shows the recap and Why? opens the full recap
+PASS precision 390 | weekly 2 taps | App: Partner tab and People
+PASS precision 390 | weekly 1 tap  | App: Pledge settings from the header gear
+PASS precision 390 | daily  1 tap  | App: Claim a kept pledge from the Today tab
+PASS precision 390 | weekly 2 taps | App: Remind me at 8 pm from the Recap tab (two taps) and Undo
+PASS precision 390 | weekly 3 taps | App: change a pledge from the Today list (pencil, a field, Save)
+pledge-app.json: 11 job runs, 11 passed, 0 failed; 11 jobs (3 daily, max 2 taps; 8 weekly, max 3 taps)
+
+
