@@ -1,0 +1,7 @@
+$ node tools/test/launch/a17-tokens.js todo --verbose
+info todo: 528 kit tokens; 69 files scanned
+info todo: live old-Hub files, not counted (untouchable): apps/todo-v2.css apps/todo-v2.js
+info todo: var(--x) names not in design/tokens.css (app-local or kit-component vars; check they map to a token): td-side fill row z-menu
+PASS todo: hand-written design values 0 {}
+
+

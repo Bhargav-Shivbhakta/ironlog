@@ -1,0 +1,6 @@
+request: lc-todo-static-my11ehps by builder
+PASS 0s #1 node tools/test/launch/a1-parity.js todo
+PASS 1s #2 node tools/test/launch/a12-safe.js todo
+PASS 0s #3 node --test --test-name-pattern='^todo:|bug: todo ' test/migration/release-migrate.test.js > /tmp/a13.log 2>&1; s=$?; cat /tmp/a13.log; grep -q '^# pass [1-9]' /tmp/a13.log && [ $s = 0 ]
+PASS 18s #4 node tools/test/launch/a14-unit.js todo
+PASS 0s #5 node tools/test/launch/a17-tokens.js todo --verbose
