@@ -1,0 +1,8 @@
+request: gaps5-my10rp6e by builder
+PASS 27s #1 git checkout HEAD~1 -- features/notes 2>&1 | tail -1; node tools/test/launch/a10-speed.js schedule
+PASS 20s #2 git checkout HEAD~1 -- features/notes 2>&1 | tail -1; node tools/test/launch/a10-speed.js calendar
+PASS 20s #3 git checkout HEAD~1 -- features/notes 2>&1 | tail -1; node tools/test/launch/a10-speed.js clock
+PASS 72s #4 git checkout HEAD~1 -- features/notes 2>&1 | tail -1; node tools/test/launch/a11-offline.js schedule
+PASS 66s #5 git checkout HEAD~1 -- features/notes 2>&1 | tail -1; node tools/test/launch/a11-offline.js calendar
+PASS 62s #6 git checkout HEAD~1 -- features/notes 2>&1 | tail -1; node tools/test/launch/a11-offline.js clock
+PASS 74s #7 node features/calendar/check/taps.js --runs 3
