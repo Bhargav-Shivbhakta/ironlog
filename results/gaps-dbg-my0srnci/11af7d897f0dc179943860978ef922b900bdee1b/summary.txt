@@ -1,0 +1,7 @@
+request: gaps-dbg-my0srnci by builder
+PASS 8s #1 node tools/test/gaps-tmp/csp.js
+FAIL 12s #2 node features/schedule/gaps-check.js
+    FAIL @390 after a move onto Deep work: "Push the rest later" ( / toast: That did not work.)
+    FAIL @1440 after a move onto Deep work: "Push the rest later" ( / toast: That did not work.)
+PASS 8s #3 node tools/test/gaps-tmp/mock-tl.js
+PASS 54s #4 node tools/test/gaps-tmp/shots.js
