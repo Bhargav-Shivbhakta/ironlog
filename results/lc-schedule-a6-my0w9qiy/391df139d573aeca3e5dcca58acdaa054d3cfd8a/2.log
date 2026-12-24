@@ -1,0 +1,22 @@
+$ THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/schedule/dev.html?widgets=schedule:L'
+buttons.js: 300 control-state measurements (228 labels, 132 icons) over features/schedule/dev.html?widgets=schedule:L · looks precision/almanac/daylight · light/dark · default/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 12
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/schedule/dev.html?widgets=schedule:L 390 precision light  rest 0s 0
+features/schedule/dev.html?widgets=schedule:L 390 precision dark  rest 4s 25
+features/schedule/dev.html?widgets=schedule:L 390 almanac light  rest 5s 50
+features/schedule/dev.html?widgets=schedule:L 390 almanac dark  rest 4s 75
+features/schedule/dev.html?widgets=schedule:L 390 daylight light  rest 4s 100
+features/schedule/dev.html?widgets=schedule:L 390 daylight dark  rest 4s 125
+features/schedule/dev.html?widgets=schedule:L 1440 precision light  rest 4s 150
+features/schedule/dev.html?widgets=schedule:L 1440 precision dark  rest 4s 175
+features/schedule/dev.html?widgets=schedule:L 1440 almanac light  rest 4s 200
+features/schedule/dev.html?widgets=schedule:L 1440 almanac dark  rest 4s 225
+features/schedule/dev.html?widgets=schedule:L 1440 daylight light  rest 4s 250
+features/schedule/dev.html?widgets=schedule:L 1440 daylight dark  rest 5s 275
+
+
