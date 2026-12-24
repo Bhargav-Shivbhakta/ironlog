@@ -1,0 +1,5 @@
+request: lc-skin-static-my0t8u04 by builder
+PASS 0s #1 node tools/test/launch/a1-parity.js skin
+PASS 1s #2 node tools/test/launch/a12-safe.js skin
+PASS 20s #3 node tools/test/launch/a14-unit.js skin
+PASS 0s #4 node tools/test/launch/a17-tokens.js skin --verbose
