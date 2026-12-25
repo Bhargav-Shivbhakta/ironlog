@@ -1,0 +1,5 @@
+request: lc-pledge-a2-1-my2qo1fq by builder
+PASS 33s #1 V=1 node tools/test/training-taps.js tools/test/jobs/pledge-app.json --page "features/pledge/app.html" --widths 390
+PASS 23s #2 V=1 node tools/test/training-taps.js tools/test/jobs/pledge-gaps.json --page "features/pledge/dev.html?widgets=pledge:L&extra=1" --widths 390
+PASS 25s #3 V=1 node tools/test/training-taps.js tools/test/jobs/pledge-l.json --page "features/pledge/dev.html?widgets=pledge:L" --widths 390
+PASS 27s #4 V=1 node tools/test/training-taps.js tools/test/jobs/pledge-m.json --page "features/pledge/dev.html?widgets=pledge:M" --widths 390
