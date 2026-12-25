@@ -1,0 +1,16 @@
+$ node tools/test/launch/a11-offline.js training
+build:  | Build failed: a widget is over its first-paint budget (see the list above). Fix it, or record the debt with --write-budget (debts only go down).
+PASS training: the release build has app/index.html
+PASS the service worker controls the page after one visit (training, 390)
+PASS the door draws offline (training, 390)
+PASS training's own controls found to tap offline: t.sheet|more, t.sheet|ready, t.sheet|checkin, t.sheet|warm (training, 390)
+PASS every file came from the device offline, after taps on t.sheet|more, t.sheet|ready, t.sheet|checkin, t.sheet|warm (training, 390)
+PASS no JS errors offline (training, 390)
+PASS the service worker controls the page after one visit (training, 1440)
+PASS the door draws offline (training, 1440)
+PASS training's own controls found to tap offline: t.day.open|2026-12-24, t.day.open|2026-12-23, t.day.open|2026-12-22, t.day.open|2026-12-21 (training, 1440)
+PASS every file came from the device offline, after taps on t.day.open|2026-12-24, t.day.open|2026-12-23, t.day.open|2026-12-22, t.day.open|2026-12-21 (training, 1440)
+PASS no JS errors offline (training, 1440)
+ALL PASS
+
+
