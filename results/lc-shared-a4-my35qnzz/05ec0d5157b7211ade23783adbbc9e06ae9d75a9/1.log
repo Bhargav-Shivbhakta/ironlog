@@ -1,0 +1,104 @@
+$ node tools/test/nav-check.js
+laptop 1440 x 900
+  ok   the sidebar mark is the Wrenna icon, light cut ([[true,150,"icon-light-small.svg"]])
+  ok   sidebar 256 px with Today, Search and 13 apps (256 px, 15 rows)
+  ok   all 13 apps and the profile row fit at 900 px tall, no scrolling
+  ok   no New / Add button in the navigation
+  ok   Today is the selected row (today)
+  ok   the hover highlight sits on the row under the pointer
+  ok   the sidebar clock shows the current time (3:56PM)
+  ok   weather line: Set your place
+  ok   the chevron shows on hover
+  ok   Health folds (rows hidden, aria-expanded false)
+  ok   folding is remembered after a reload
+  ok   and opens again
+  ok   the collapse button folds the sidebar to a 60 px icon rail (60)
+  ok   a tooltip names the icon under the pointer
+  ok   resting on the rail peeks the sidebar open over the content
+  ok   and it closes when the pointer leaves
+  ok   the rail is remembered after a reload
+  ok   Ctrl \ opens the sidebar again
+  ok   double click reloads, the sidebar unchanged
+  ok   profile menu: AAlexYour account | Settings…Ctrl , | Help | Full screen | Close window | Sign out
+  ok   arrow keys move through the menu
+  ok   Escape closes it and focus goes back to the profile row
+  ok   Settings… opens the Settings page
+  ok   Full screen from the menu
+  ok   Ctrl K opens Search, cursor in the field, the page behind inert
+  ok   typing "milk": the Top Hit adds it to Grocery (Add milk to GroceryShopping listEditAdd)
+  ok   More ways to add, and the preview pane
+  ok   Enter adds it, Search closes, the toast has Undo
+  ok   Tab turns "grocery" into a scope token inside the field
+  ok   with the token only Grocery results (grocery)
+  ok   arrow keys move the selection (aria-activedescendant)
+  ok   Backspace in an empty field takes the token out
+  ok   a question gets the answer card (here: Answers need AIAI is off: there is no AI key yet.)
+  ok   Wren (the mascot) is on the answer card
+  ok   Escape clears, then closes Search
+  ok   Ctrl Shift N opens the Add sheet
+  ok   Ctrl , opens the Settings page (Settings v2: a full page, not a window)
+  ok   Escape closes it
+  ok   the clock opens Clock
+  ok   Clock is now the selected row
+  ok   Back returns
+  ok   Tab reaches 22 sidebar controls, each named, each with a visible focus ring
+  ok   Arrow Down moves to the next row
+  ok   Enter on Search opens it
+  ok   focus is back on the Search row
+  ok   Budget open: its row is selected in its own colour (rgb(248, 243, 230))
+  ok   JS errors: none
+  ok   light 1440 sidebar: contrast ok, 13 px ok, overlap ok
+  info light 1440 sidebar: below 44 px (pointer rows): none
+  ok   light 1440 profile menu: contrast ok, 13 px ok, overlap ok
+  info light 1440 profile menu: below 44 px (pointer rows): none
+  ok   light 1440 Search: contrast ok, 13 px ok, overlap ok
+  info light 1440 Search: below 44 px (pointer rows): none
+  ok   light 1440 icon rail: contrast ok, 13 px ok, overlap ok
+  info light 1440 icon rail: below 44 px (pointer rows): none
+  ok   light laptop: no JS errors
+  ok   dark: the sidebar mark is the dark cut
+  ok   dark 1440 sidebar: contrast ok, 13 px ok, overlap ok
+  info dark 1440 sidebar: below 44 px (pointer rows): none
+  ok   dark 1440 profile menu: contrast ok, 13 px ok, overlap ok
+  info dark 1440 profile menu: below 44 px (pointer rows): none
+  ok   dark 1440 Search: contrast ok, 13 px ok, overlap ok
+  info dark 1440 Search: below 44 px (pointer rows): none
+  ok   dark 1440 icon rail: contrast ok, 13 px ok, overlap ok
+  info dark 1440 icon rail: below 44 px (pointer rows): none
+  ok   dark laptop: no JS errors
+phone 390 light
+  ok   one full-width bar: Today · Apps · Search · AProfile
+  ok   Today selected
+  ok   light 390 Today: contrast ok, 13 px ok, overlap ok
+  ok   light 390 Today: 44 px targets ok
+  ok   light 390 account sheet: contrast ok, 13 px ok, overlap ok
+  ok   light 390 account sheet: 44 px targets ok
+  ok   light 390 Search: contrast ok, 13 px ok, overlap ok
+  ok   light 390 Search: 44 px targets ok
+  ok   light 390 Apps: contrast ok, 13 px ok, overlap ok
+  ok   light 390 Apps: 44 px targets ok
+  ok   no sidebar, no New button on the phone
+  ok   Profile opens the Profile page: Alex | Settings | Help | Sign out
+  ok   Search tab: the full-screen Search
+  ok   Top Hit card: Add milk to Grocery, with Edit and Add
+  ok   Add adds it, with a toast
+  ok   Apps: the icon grid (13 apps)
+  ok   Grocery open: the Apps tab is selected in Grocery’s colour (color(srgb 0.119529 0.351373 0.207059))
+  ok   JS errors: none
+phone 390 dark
+  ok   one full-width bar: Today · Apps · Search · AProfile
+  ok   Today selected
+  ok   dark 390 Today: contrast ok, 13 px ok, overlap ok
+  ok   dark 390 Today: 44 px targets ok
+  ok   dark 390 account sheet: contrast ok, 13 px ok, overlap ok
+  ok   dark 390 account sheet: 44 px targets ok
+  ok   dark 390 Search: contrast ok, 13 px ok, overlap ok
+  ok   dark 390 Search: 44 px targets ok
+  ok   dark 390 Apps: contrast ok, 13 px ok, overlap ok
+  ok   dark 390 Apps: 44 px targets ok
+  ok   no sidebar, no New button on the phone
+  ok   JS errors: none
+  ok   sign-in shows the Wrenna icon and wordmark (the theme's cut), named for screen readers
+all passed
+
+
