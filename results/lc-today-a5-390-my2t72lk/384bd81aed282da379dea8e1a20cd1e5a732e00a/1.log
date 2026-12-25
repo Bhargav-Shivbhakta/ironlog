@@ -1,0 +1,18 @@
+$ node tools/test/ui-check.js 'app/index.html' --looks precision,almanac,daylight --widths 390 --larger
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(27) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2340>390
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(27) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2340>390
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(19) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2340>390
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(19) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2340>390
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:FAIL(1/17) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL contrast: 1.05:1 14px "Week"
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:FAIL(1/17) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2340>390
+  FAIL contrast: 1.05:1 15px "Week"
+RESULT: FAIL (2 failing checks, 6 warnings)
+
+
