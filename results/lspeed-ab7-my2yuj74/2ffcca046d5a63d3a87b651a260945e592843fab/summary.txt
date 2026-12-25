@@ -1,0 +1,8 @@
+request: lspeed-ab7-my2yuj74 by builder
+PASS 50s #1 CPU=6 ONLY=skin bash tools/perf/ab-a10.sh base
+    error: No valid patches in input (allow with "--allow-empty")
+PASS 23s #2 CPU=6 ONLY=skin bash tools/perf/ab-a10.sh new
+PASS 23s #3 CPU=6 ONLY=skin bash tools/perf/ab-a10.sh base
+PASS 23s #4 CPU=6 ONLY=skin bash tools/perf/ab-a10.sh new
+PASS 281s #5 bash tools/perf/ab-a10.sh base
+PASS 281s #6 bash tools/perf/ab-a10.sh new

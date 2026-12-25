@@ -1,0 +1,188 @@
+today phone cold ready 1.26 warm 0.27
+training phone cold ready 1.26 warm 0.29
+diet phone cold ready 1.25 warm 0.28
+todo phone cold ready 1.24 warm 0.31
+schedule phone cold ready 1.25 warm 0.27
+grocery phone cold ready 1.24 warm 0.30
+budget phone cold ready 1.25 warm 0.28
+skin phone cold ready 1.25 warm 0.31
+chores phone cold ready 1.24 warm 0.30
+pledge phone cold ready 1.25 warm 0.27
+water phone cold ready 1.24 warm 0.28
+clock phone cold ready 1.24 warm 0.27
+notes phone cold ready 1.33 warm 0.29
+calendar phone cold ready 1.33 warm 0.29
+today laptop cold ready 1.25 warm 0.26
+training laptop cold ready 1.25 warm 0.32
+diet laptop cold ready 1.25 warm 0.31
+todo laptop cold ready 1.25 warm 0.30
+schedule laptop cold ready 1.25 warm 0.28
+grocery laptop cold ready 1.25 warm 0.28
+budget laptop cold ready 1.25 warm 0.28
+skin laptop cold ready 1.25 warm 0.28
+chores laptop cold ready 1.25 warm 0.30
+pledge laptop cold ready 1.24 warm 0.27
+water laptop cold ready 1.24 warm 0.28
+clock laptop cold ready 1.25 warm 0.28
+notes laptop cold ready 1.33 warm 0.30
+calendar laptop cold ready 1.33 warm 0.28
+Measuring ../../../../../tmp/d-new, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 855 | 343 | 131 | 97 | 1.26 | 0.27 | 0.84 | - | - | 1.32 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| training | 841 | 326 | 102 | 90 | 1.26 | 0.29 | 0.73 | - | - | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| diet | 671 | 264 | 105 | 66 | 1.25 | 0.28 | 0.68 | - | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| todo | 562 | 223 | 104 | 57 | 1.24 | 0.31 | 0.63 | - | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| schedule | 783 | 298 | 105 | 64 | 1.25 | 0.27 | 0.51 | - | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| grocery | 499 | 199 | 99 | 46 | 1.24 | 0.30 | 0.60 | - | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| budget | 630 | 246 | 103 | 60 | 1.25 | 0.28 | 0.48 | - | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| skin | 583 | 229 | 108 | 63 | 1.25 | 0.31 | 0.83 | - | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| chores | 563 | 222 | 104 | 60 | 1.24 | 0.30 | 0.65 | - | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| pledge | 571 | 223 | 105 | 58 | 1.25 | 0.27 | 0.46 | - | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| water | 741 | 295 | 103 | 84 | 1.24 | 0.28 | 0.69 | - | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| clock | 633 | 251 | 104 | 77 | 1.24 | 0.27 | 0.85 | - | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| notes | 596 | 234 | 120 | 66 | 1.33 | 0.29 | 0.66 | - | - | 1.36 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| calendar | 638 | 249 | 122 | 70 | 1.33 | 0.29 | 0.52 | - | - | 1.35 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 893 | 361 | 131 | 118 | 1.25 | 0.26 | 0.74 | 2.03 | 359 | 1.33 | 1 / 53 | 2 / 52 | 0 | 0 | BYTES LONGTASK |
+| training | 871 | 339 | 107 | 96 | 1.25 | 0.32 | - | - | - | 1.29 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| diet | 702 | 277 | 106 | 72 | 1.25 | 0.31 | 1.06 | - | - | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| todo | 593 | 236 | 104 | 63 | 1.25 | 0.30 | 0.72 | - | - | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| schedule | 813 | 311 | 105 | 70 | 1.25 | 0.28 | 0.57 | - | - | 1.29 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| grocery | 649 | 262 | 105 | 84 | 1.25 | 0.28 | 0.59 | - | - | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| budget | 660 | 259 | 103 | 66 | 1.25 | 0.28 | 0.56 | - | - | 1.29 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| skin | 613 | 242 | 94 | 69 | 1.25 | 0.28 | 0.91 | - | - | 1.29 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| chores | 593 | 235 | 105 | 66 | 1.25 | 0.30 | 1.08 | - | - | 1.29 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| pledge | 602 | 236 | 105 | 64 | 1.24 | 0.27 | 0.56 | - | - | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| water | 764 | 305 | 103 | 89 | 1.24 | 0.28 | 0.79 | - | - | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| clock | 664 | 264 | 104 | 83 | 1.25 | 0.28 | 0.93 | - | - | 1.29 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| notes | 608 | 239 | 121 | 68 | 1.33 | 0.30 | 0.75 | - | - | 1.37 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| calendar | 651 | 254 | 122 | 72 | 1.33 | 0.28 | 0.58 | - | - | 1.37 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+Worst frames, today phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  189 360ms  
+  1680 133ms  11 TimerHandler:setTimeout   -1
+  1476 112ms  10 Scheduler.yield.then  chunk-RN4U4OES.js -1
+  1364 110ms  27 TimerHandler:setTimeout   -1
+
+Worst frames, training phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  179 323ms  
+  1216 58ms  34 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, diet phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  181 324ms  
+  1218 53ms  30 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, todo phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 328ms  
+  1207 51ms  29 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, schedule phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 321ms  
+  1213 50ms  29 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, grocery phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  181 323ms  
+
+Worst frames, budget phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  182 327ms  5 http://hub.test/app/budget/index.html?seed=0  index.html?seed=0 0
+  1213 51ms  30 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, skin phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  183 323ms  5 http://hub.test/app/skin/index.html?seed=0  index.html?seed=0 0
+  1215 55ms  32 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, chores phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  179 325ms  5 http://hub.test/app/chores/index.html?seed=0  index.html?seed=0 0
+  1203 56ms  29 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, pledge phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 324ms  
+  1207 50ms  29 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, water phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 321ms  
+  1207 51ms  29 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, clock phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  179 321ms  
+  1212 57ms  29 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, notes phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  183 345ms  
+  1300 52ms  30 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, calendar phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  182 344ms  
+  1299 52ms  29 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, today laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  183 344ms  
+  1476 77ms  23 TimerHandler:setTimeout   -1
+  1375 68ms  
+  1561 63ms  12 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, training laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  181 322ms  
+  1424 79ms  
+  1217 69ms  33 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, diet laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 317ms  
+  1209 68ms  32 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, todo laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  181 327ms  
+  1215 63ms  27 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, schedule laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 319ms  
+  1215 68ms  31 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, grocery laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  181 319ms  
+  1211 66ms  30 import.then  chunk-RN4U4OES.js -1
+  1825 57ms  
+
+Worst frames, budget laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 325ms  
+  1210 65ms  29 import.then  chunk-RN4U4OES.js -1
+  1814 50ms  
+
+Worst frames, skin laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 319ms  
+  1212 69ms  33 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, chores laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 321ms  
+  1216 71ms  32 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, pledge laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  181 320ms  
+  1213 67ms  31 import.then  chunk-RN4U4OES.js -1
+  1419 58ms  
+
+Worst frames, water laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 321ms  
+  1214 66ms  30 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, clock laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 323ms  
+  1215 67ms  30 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, notes laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  181 350ms  
+  1300 66ms  30 import.then  chunk-RN4U4OES.js -1
+
+Worst frames, calendar laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  183 343ms  
+  1302 66ms  30 import.then  chunk-RN4U4OES.js -1
+  1915 55ms  
