@@ -1,0 +1,5 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/chores-page-weather-on.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&svcon=1&page=weather" --widths 390
+PASS precision 390 | weekly 1 tap  | Weather: set the place, see what to move (on its page; the way in, More › Chores settings › Weather, 3 taps, is counted on the real door in chores-settings.json)
+chores-page-weather-on.json: 1 job runs, 1 passed, 0 failed; 1 jobs (0 daily, max -Infinity taps; 1 weekly, max 0 taps)
+
+
