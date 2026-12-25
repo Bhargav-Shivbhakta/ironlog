@@ -1,0 +1,12 @@
+request: lc-shared-a9-rules-my39tjvx by builder
+FAIL 98s #1 cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub "node --test --test-concurrency=1 *.test.js"
+    not ok 192 - M5 own data: a free or lapsed person writes free kinds only; reads and deletes stay open; the claim must be a live end time
+    error: |-
+    not ok 193 - M5 one bundle opens its own kinds only
+    error: |-
+    not ok 194 - CEO bundles: Calendar (events, occasions) and Clock (alarms, focus sessions) are free; Notes and lists need Home
+    error: |-
+    not ok 195 - M5 tasks are basic: free without paid fields; repeat or reminderRule needs Day
+    error: |-
+    not ok 205 - closed: nobody makes a household, a membership or their own profile from the app
+    error: 'Expected request to fail, but it succeeded.'
