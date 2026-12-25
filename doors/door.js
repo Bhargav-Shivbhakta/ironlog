@@ -22,6 +22,7 @@ import { setHub } from '../features/hub-ref.js';
 import * as prefs from '../features/today/prefs-store.js';
 
 export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwned } = {}) {
+  await yieldToMain();               // the boot runs in a task of its own, not inside the shell module's evaluation (A10 2026-12-25: they were one 30-45 ms task)
   if (/[?&]own=all/.test(win.location.search)) owned = () => true;          // development hook: every app unlocked
   const door = DOORS[doorId]; if (!door) throw new Error('Unknown door ' + doorId);
   const siteRoot = new URL('../', import.meta.url), appRoot = new URL('app/', siteRoot);
@@ -133,7 +134,9 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   const app = createApp({ root: win.document.getElementById('app-root'), door, router, registry, owned, store, time, identity: view ? view.viewIdentity(identity) : identity, account: identity, people, hub: () => hubP, signOut, doorUrl: (a) => { const p = doorPath(a); return p ? new URL(p, appRoot).href : null; } });
   // an app's door opens the whole app (doors/app-entry.js): loaded when an app is opened, never for Today (the shell budget). It adds routes, so a first one is awaited.
   const entry = (n) => n === 'today' || import('./app-entry.js').then((m) => m.enterApp({ win, router, registry, owned, ROUTES })).catch(console.error);
-  await yieldToMain(); router.on((r) => { registry.routed(r); entry(r.name); }); await entry(win.location.hash.slice(1).split('?')[0] || door.landing); router.start();
+  await yieldToMain(); router.on((r) => { registry.routed(r); entry(r.name); }); await entry(win.location.hash.slice(1).split('?')[0] || door.landing);
+  await yieldToMain();               // router.start() draws at once (its listener renders): the app's entry and the first draw's script were still one task (A10 2026-12-25, 33 ms of script)
+  router.start();
   await yieldToMain();               // the app's entry and the shell's first draw in two tasks, not one (A10: together they were the one 55-80 ms task on open)
   await app.render();
   switching().then((m) => m.followSwitch({ store: bk.dataStore, was: switchOn, viewing: !!viewing, people, clearScreen, win, app })).catch(() => {}); win.setTimeout(() => startRules().catch(() => {}), 0);
