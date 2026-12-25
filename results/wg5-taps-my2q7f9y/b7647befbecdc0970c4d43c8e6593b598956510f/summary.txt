@@ -1,0 +1,6 @@
+request: wg5-taps-my2q7f9y by builder
+PASS 8s #1 release build + budget
+PASS 60s #2 node tools/test/training-taps.js tools/test/jobs/training-gyms.json --page "app/index.html?widgets=training:L" --widths 390,1440
+PASS 51s #3 node tools/test/training-taps.js tools/test/jobs/training-share.json --page "app/index.html?widgets=training:L" --widths 390,1440
+FAIL 0s #4 node tools/test/tapcount-all.js --only chores-time,chores-need
+PASS 164s #5 node tools/test/peek-compare.js training --kept --widths 390 --themes light
