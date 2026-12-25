@@ -1,0 +1,11 @@
+request: lc-today-a6-my2t74ud by builder
+PASS 48s #1 node tools/test/launch/a6-keys.js today
+FAIL 820s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'app/index.html'
+    FAIL app/index.html 390 daylight light rest default · button. "Week" · label #3E4045 on #154472 1.04
+    FAIL app/index.html 390 daylight light rest pressed · button. "Week" · label #3E4045 on #154472 1.04
+    FAIL app/index.html 390 daylight light rest disabled · button. "Week" · label #3E4045 on #154472 1.04
+    FAIL app/index.html 390 daylight light rest selected · button. "Day" · label #3E4045 on #124271 1.01
+    FAIL app/index.html 1440 daylight light rest default · button. "Week" · label #3E4045 on #0F3B69 1.09
+    FAIL app/index.html 1440 daylight light rest pressed · button. "Week" · label #3E4045 on #0F3B69 1.09
+    FAIL app/index.html 1440 daylight light rest disabled · button. "Week" · label #3E4045 on #0F3B69 1.09
+    FAIL app/index.html 1440 daylight light rest selected · button. "Day" · label #3E4045 on #0F3C69 1.08
