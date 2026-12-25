@@ -1,0 +1,24 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page "app/todo/index.html" --widths 390,1440
+PASS precision 390 | daily  0 taps | Door: add a task (type, Return)
+PASS precision 390 | daily  1 tap  | Door: tick a task
+PASS precision 390 | daily  2 taps | Door: undo a tick from the toast
+PASS precision 390 | daily  2 taps | Door: move a task to tomorrow
+PASS precision 390 | daily  2 taps | Door: delete a task
+PASS precision 390 | daily  2 taps | Door: give a task to the partner
+PASS precision 390 | weekly 2 taps | Door: open New task and cancel it
+PASS precision 390 | weekly 2 taps | Door: open Search and close it
+PASS precision 390 | weekly 2 taps | Door: add a task with all details (More details, name, Add task)
+PASS precision 390 | weekly 3 taps | Door: turn reminders on (More, To-Do settings, switch)
+PASS precision 1440 | daily  0 taps | Door: add a task (type, Return)
+PASS precision 1440 | daily  1 tap  | Door: tick a task
+PASS precision 1440 | daily  2 taps | Door: undo a tick from the toast
+PASS precision 1440 | daily  2 taps | Door: move a task to tomorrow
+PASS precision 1440 | daily  2 taps | Door: delete a task
+PASS precision 1440 | daily  2 taps | Door: give a task to the partner
+PASS precision 1440 | weekly 2 taps | Door: open New task and cancel it
+PASS precision 1440 | weekly 2 taps | Door: open Search and close it
+PASS precision 1440 | weekly 2 taps | Door: add a task with all details (More details, name, Add task)
+PASS precision 1440 | weekly 3 taps | Door: turn reminders on (More, To-Do settings, switch)
+todo-door.json: 20 job runs, 20 passed, 0 failed; 10 jobs (6 daily, max 2 taps; 4 weekly, max 3 taps)
+
+
