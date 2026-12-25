@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { setup } from './wiring.js';
 import * as AL from '../alarms.js';
 import { nextShift, shiftWords, depth } from '../cities.js';
-import { morning } from '../brief.js';
+import { morning, weatherLine } from '../brief.js';
 
 test('snooze limit: 2 snoozes, then only Stop; the count starts again after Stop', async () => {
   const E = await setup();
@@ -149,4 +149,13 @@ test('briefing with Calendar: timed events join the blocks in time order, all-da
   const E = await setup({ deps: { schedule: { blocks: async () => [], tick: async () => {} }, calendar: { events: async () => [{ id: 'e', title: 'Team call', t: 540 }] } } });
   assert.deepEqual((await E.briefing()).items.map((i) => i.title), ['Team call']);
   const F = await setup({ deps: { calendar: { events: async () => { throw new Error('x'); } } } }); assert.equal((await F.briefing()).items.length, 0, 'a Calendar that fails leaves a calm brief');
+});
+test('briefing with weather: Today\'s last reading as one line, rain under 30 % left out, nothing known no line', async () => {
+  assert.equal(weatherLine({ now: '12°', words: 'Light rain', high: '15°', rain: 60 }), 'Weather: 12° and light rain, high of 15°, 60% chance of rain.');
+  assert.equal(weatherLine({ now: '', words: 'Overcast', high: '9°', rain: 10 }), 'Weather: Overcast, high of 9°.');
+  assert.equal(weatherLine(null), ''); assert.equal(weatherLine({}), '');
+  const b = morning({ blocks: [], nowMin: 420, weather: { now: '3°', words: 'Clear sky' } });
+  assert.equal(b.weather, 'Weather: 3° and clear sky.'); assert.match(b.speech, /Weather: 3° and clear sky\./);
+  const E = await setup({ deps: { weather: { today: async () => ({ high: '20°' }) } } }); assert.equal((await E.briefing()).weather, 'Weather: High of 20°.');
+  const F = await setup({ deps: { weather: { today: async () => { throw new Error('x'); } } } }); assert.equal((await F.briefing()).weather, '', 'weather that fails leaves the brief without it');
 });

@@ -18,15 +18,8 @@ export function sunFor(dateKey) {
   const [y, m, d] = dateKey.split('-').map(Number);
   return sunTimes(dateKey, p.lat, p.lon, -new Date(y, m - 1, d, 12).getTimezoneOffset());
 }
-export const CODES = {
-  0: ['sun', 'Clear sky'], 1: ['sun', 'Mostly clear'], 2: ['cloud-sun', 'Partly cloudy'], 3: ['cloud', 'Overcast'], 45: ['cloud', 'Foggy'], 48: ['cloud', 'Freezing fog'],
-  51: ['cloud-rain', 'Light drizzle'], 53: ['cloud-rain', 'Drizzle'], 55: ['cloud-rain', 'Heavy drizzle'], 56: ['cloud-rain', 'Freezing drizzle'], 57: ['cloud-rain', 'Freezing drizzle'],
-  61: ['cloud-rain', 'Light rain'], 63: ['cloud-rain', 'Rain'], 65: ['cloud-rain', 'Heavy rain'], 66: ['cloud-rain', 'Freezing rain'], 67: ['cloud-rain', 'Freezing rain'],
-  71: ['cloud', 'Light snow'], 73: ['cloud', 'Snow'], 75: ['cloud', 'Heavy snow'], 77: ['cloud', 'Snow grains'],
-  80: ['cloud-rain', 'Rain showers'], 81: ['cloud-rain', 'Rain showers'], 82: ['cloud-rain', 'Violent showers'], 85: ['cloud', 'Snow showers'], 86: ['cloud', 'Snow showers'],
-  95: ['zap', 'Thunderstorm'], 96: ['zap', 'Thunderstorm, hail'], 99: ['zap', 'Thunderstorm, hail'],
-};
-export const codeOf = (c) => CODES[c] || ['cloud', 'Unknown'];
+export { CODES, codeOf } from './weather-codes.js';
+import { codeOf } from './weather-codes.js';
 export const defaultUnit = (lang) => (/-(US|LR|MM)$/i.test(lang || '') ? 'F' : 'C');
 export const temp = (c, unit) => (Number.isFinite(c) ? Math.round(unit === 'F' ? c * 9 / 5 + 32 : c) + '°' : '—');
 export const wind = (kmh, unit) => (Number.isFinite(kmh) ? (unit === 'F' ? `${Math.round(kmh * 0.621371)} mph` : `${Math.round(kmh)} km/h`) : '—');

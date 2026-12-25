@@ -64,9 +64,14 @@
 .madd .icon-btn .icon{width:20px;height:20px;stroke-width:2.25}
 /* one-line running-out suggestion */
 .sug--one{min-height:44px;padding-block:0}
-.sug--one .trow{flex-direction:row;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+.sug--one .trow{flex-direction:row;align-items:center;justify-content:flex-start;text-align:start;gap:6px;white-space:nowrap;overflow:hidden}
 .sug--one .trow small{display:inline;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .sug--one .trow small::before{content:"· ";}
 .widget--L .sug--one{margin-bottom:0}
 .widget--L .widget-body{gap:var(--space-1)}
 
+/* an empty list (widget-views.js againRows): the empty line on top, what is usually bought under it, one Add each */
+.gempty{display:flex;flex-direction:column;flex:1;min-height:0}
+.gempty .allbought{flex:none;min-height:56px}
+.gempty:not(:has(.glabel)) .allbought{flex:1}
+.gempty .glabel{margin-top:var(--space-2)}

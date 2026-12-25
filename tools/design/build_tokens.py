@@ -357,6 +357,10 @@ def look_measure():
                         lab = ink if 'navc' in lab and '80%' not in lab else (mix(ink, '#000000', 0.2) if '80%' in lab else lab)
                         chk(f'{key} selected tab label over {back}', lab, cur_bg, 4.5)
                 t = get(f'look.{lk}.tick')
+                # an empty tick is only its ring: 3:1 on every surface a tick sits on (A6: Precision's ring was 2.8:1 on the grey fill, Daylight's thin ring read 2:1)
+                for back in ('surface', 'fill', 'bg', 'sec'):
+                    if str(c.get(back, '')).startswith('#'):
+                        chk(f'empty tick ring / {back} (3:1)', t['stroke'], c[back], 3.0)
                 if t['check'] == 'ink':
                     chk('tick mark / done fill', c['ink'], t['done-fill'], 3.0)
                 for back_y in ((0.0, 0.1, 0.2, 0.3) if get(f'look.{lk}.banner') == 'sky' else ()):

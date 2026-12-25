@@ -6,6 +6,7 @@ import { placeToast } from '../toast-place.js';
 import { addDays } from '../../engines/time/civil.js';
 import { planWeek, sliderRange, groceryLines, setAllergy, setNone, createAutomations, MODES, netCarbs, cleanKeto, cleanRing, fasting, meds, recipeImport } from '../../engines/diet/index.js';
 import { widgetBody, headTools } from './widget-views.js';
+import { fitDiet } from './widget-views-core.js';
 import { REF, TAGS } from './ref.js';
 import { esc, ic, meter } from './html.js';
 import { openPage, pageStyles, PAGE_VIEWS, routeOf, viewOf } from './pages.js';
@@ -46,7 +47,8 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   }
   async function trainSet(r) { if (kv && r) { await kv.set('diet.trainday.' + m.v.date, { protein: r.protein, kcal: r.kcal, note: r.note }); m.v.trainNote = r.note; m.v.goals = { ...m.v.goals, protein: r.protein, calories: r.kcal }; } }
   async function reload() { await m.load(); await decorate(); }
-  registry.register({ type: 'diet', app: 'diet', title: 'Diet', icon: 'apple', async load(size) { await ensure(); return { body: widgetBody(m.v, size, look()), tools: headTools(m.v, size) }; } });
+  registry.register({ type: 'diet', app: 'diet', title: 'Diet', icon: 'apple', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fitDiet())); return { body: widgetBody(m.v, size, look()), tools: headTools(m.v, size) }; } });
+  window.addEventListener('resize', () => fitDiet());
 
   // ---------- drawing ----------
   async function refresh() {
@@ -59,6 +61,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
       if (t && row) { if (!tools) { tools = document.createElement('span'); tools.className = 'wtools'; row.append(tools); } tools.innerHTML = t; }
       if (on && !el.contains(document.activeElement)) { const to = [...el.querySelectorAll('[data-act]')].find((x) => x.getAttribute('data-act') === on) || el.querySelector('[data-act^="d."]'); if (to) to.focus({ preventScroll: true }); }
     }
+    fitDiet();
     await redrawSheet();
   }
   const say = (r) => { if (!r || !r.msg) return;

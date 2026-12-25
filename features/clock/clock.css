@@ -220,3 +220,16 @@
 [data-app="clock"] .hd-city b{font-size:var(--type-headline-size);font-variant-numeric:tabular-nums}
 [data-app="clock"] .hd-runs{display:flex;flex-wrap:wrap;gap:var(--space-2);justify-self:stretch}
 @media (prefers-reduced-motion:no-preference){[data-app="clock"] .hd-dial .val{transition:stroke-dashoffset var(--motion-slow) var(--ease-standard)}}
+/* quick starts on an empty Clock and the nap timers (rating gaps 2026-12-25): Clock's own page only; Today's widget keeps its one line */
+[data-app="clock"] .ck-start,[data-app="clock"] .ck-naps{display:none}
+:is([data-app-page="clock"], html[data-clock-hero]) [data-app="clock"] .ck-start{display:block;margin-top:var(--space-2)}
+:is([data-app-page="clock"], html[data-clock-hero]) [data-app="clock"] .ck-naps{display:flex;flex-wrap:wrap;margin-bottom:6px}
+/* the phone page (rating gap, the full-page pattern of To-Do and Notes): clock's own door shows the widget as the page, no card around it, one title (the
+   page's); the card's title link opened this same page, so it goes, its tools stay. No "Back to Today" under it: the tab bar's Today is there */
+@media (max-width:700px){
+  .wgrid-wrap[data-app-page="clock"] .widget[data-app="clock"]{background:none;border:0;box-shadow:none;border-radius:0;padding-inline:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .wgrid-wrap[data-app-page="clock"] .widget[data-app="clock"] > .whrow > .widget-head{display:none}
+  .wgrid-wrap[data-app-page="clock"] .widget[data-app="clock"] > .whrow{justify-content:flex-end}
+  .wgrid-wrap[data-app-page="clock"] .widget[data-app="clock"] > .whrow:not(:has(.wtools,.avatar)){display:none}
+  .wgrid-wrap[data-app-page="clock"] + p:has(> a[data-act="nav|today"]){display:none}
+}

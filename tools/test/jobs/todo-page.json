@@ -147,5 +147,59 @@
     "expect": "css=.td-lap .mcell.today"
    }
   ]
+ },
+ {
+  "name": "Page: the Board tab, last in the row (Board)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": "css=.td-lap [data-lap=\"tab|board\"]"
+   },
+   {
+    "expect": "css=.td-lap .board .bq"
+   }
+  ]
+ },
+ {
+  "name": "Page: the Done tab (Done)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": "css=.td-lap [data-lap=\"tab|done\"]"
+   },
+   {
+    "expect": "css=.td-lap .tdtabs [aria-current][data-lap=\"tab|done\"]"
+   }
+  ]
+ },
+ {
+  "name": "Page: a task with all details (type, details, Add task)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "type": [
+     "css=.td-lap [data-in=\"td.add|P\"]",
+     "Order a cake"
+    ]
+   },
+   {
+    "click": "css=.td-lap [data-act=\"td.new|P\"]:visible"
+   },
+   {
+    "expect": "css=:is(.sheet,.t-page) [data-in=\"td.ts.n\"]"
+   },
+   {
+    "click": "css=:is(.sheet,.t-page) [data-act=\"td.ts.add\"]"
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
  }
 ]

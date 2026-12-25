@@ -319,3 +319,12 @@
 /* the guided evening: each block not done, with its choice under it (rating gap 12) */
 [data-app="schedule"] .rv-left li{display:block;padding:var(--space-2) 0}
 [data-app="schedule"] .rv-left .chips{margin-top:var(--space-1)}
+/* the phone page (rating gap, the full-page pattern of To-Do and Notes): schedule's own door shows the widget as the page, no card around it, one title (the
+   page's); the card's title link opened this same page, so it goes, its tools stay. No "Back to Today" under it: the tab bar's Today is there */
+@media (max-width:700px){
+  .wgrid-wrap[data-app-page="schedule"] .widget[data-app="schedule"]{background:none;border:0;box-shadow:none;border-radius:0;padding-inline:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .wgrid-wrap[data-app-page="schedule"] .widget[data-app="schedule"] > .whrow > .widget-head{display:none}
+  .wgrid-wrap[data-app-page="schedule"] .widget[data-app="schedule"] > .whrow{justify-content:flex-end}
+  .wgrid-wrap[data-app-page="schedule"] .widget[data-app="schedule"] > .whrow:not(:has(.wtools,.avatar)){display:none}
+  .wgrid-wrap[data-app-page="schedule"] + p:has(> a[data-act="nav|today"]){display:none}
+}

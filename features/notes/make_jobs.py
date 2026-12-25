@@ -62,7 +62,10 @@ PG = [job("Page: start a checklist (New checklist, name, Return)", 1, True, *MAK
   job("Page: Templates (tab)", 1, False, *OPEN, c(G + '[data-act="nt.laptab|templates"]'), {"expect": G + '.nl-body[data-mode="templates"]'}),
   {**job("Page: search (type)", 1, True, *MAKE('check', 'Picnic'), {"type": [G + '.nl-search input', "pic"]}, {"expect": G + '.nl-col :text("Picnic")'}), "minWidth": 701},
   {**job("Page: back to all notes and search (All notes, type)", 2, True, *MAKE('check', 'Picnic'), c(G + '[data-act="nt.lapdesel"]'), {"type": [G + '.nl-search input', "pic"]}, {"expect": G + '.nl-col :text("Picnic")'}), "maxWidth": 700},
-  job("Page: Recently deleted (tab)", 1, False, *OPEN, c(G + '[data-act="nt.laptab|deleted"]'), {"expect": G + '.nl-body[data-mode="deleted"]'})]
+  job("Page: Recently deleted (tab)", 1, False, *OPEN, c(G + '[data-act="nt.laptab|deleted"]'), {"expect": G + '.nl-body[data-mode="deleted"]'}),
+  # the end of the sideways tab row on the phone: Archive and the settings gear stay reachable in one tap
+  job("Page: Archive (tab)", 1, False, *OPEN, c(G + '[data-act="nt.laptab|archive"]'), {"expect": G + '.nl-tabs [aria-selected="true"][data-act="nt.laptab|archive"]'}),
+  job("Page: Notes settings (the gear tab)", 1, False, *OPEN, c(G + '[data-act="nt.laptab|settings"]'), {"expect": G + '.nl-body[data-mode="settings"]'})]
 out = {'notes-s': S, 'notes-m': M, 'notes-l': L, 'notes-wide': Wd, 'notes-tall': Tl}
 out['notes-door'] = [{**j, 'keepHash': True} for j in PG]          # the runner keeps #notes when it resets the page
 only = os.environ.get('ONLY')        # ONLY=notes-door writes that file alone

@@ -17,7 +17,7 @@ function plan() {
     const app = f.split('-')[0]; const sz = size(f); const lap = /wide|tall/.test(f) ? '1440' : '390';   // the tap count does not depend on width; one width keeps each run under the time limit
     let page;
     if (app === 'today') page = 'app/index.html';                                         // Today has no dev page: its jobs run on the real door (shell, profile menu, search)
-    else if (/^(training|diet|grocery|chores)-door(-\w+)?\.json$/.test(f)) page = `app/${app}/index.html`;     // the app's real door on the phone (the app drawn as the page, rating gaps 2026-12-23)
+    else if (/^(training|diet|grocery|chores|clock)-door(-\w+)?\.json$/.test(f)) page = `app/${app}/index.html`;     // the app's real door on the phone (the app drawn as the page, rating gaps 2026-12-23; Clock's empty quick starts and naps)
     else if (/clock-hero/.test(f)) page = dev('clock', 'clock:L', '&hero=1&running=1');    // the phone door's hero (dial, next pill, world strip, running chips)
     else if (app === 'training') page = `app/index.html?widgets=training:${L[sz] || 'L'}`;
     else if (app === 'water') page = dev('water', `water:${L[sz] || 'L'}`);

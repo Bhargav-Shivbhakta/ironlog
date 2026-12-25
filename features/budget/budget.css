@@ -165,16 +165,27 @@
 .pa[data-app="budget"] .tabs2{margin:calc(-1 * var(--space-4)) 0 var(--space-5);padding-left:var(--space-2);border-left:var(--ring-base) solid var(--color-line)}
 /* the phone page (CEO 2026-12-23, mockup-door.html): one tab strip on top that scrolls, the tools on one wrapping row, the widget's quick add on Today.
    Header "Add expense" is the same form as quick add's More details, so on the phone it is left to quick add (one control per screen, A16). */
-.pa[data-app="budget"] .b-phone{display:none}
+.pa[data-app="budget"] .b-phone,.pa[data-app="budget"] .b-more{display:none}
 @media (max-width:700px){
-  .pa[data-app="budget"] .hd{flex-wrap:wrap;gap:var(--space-2)}
+  .pa[data-app="budget"] .hd{flex-wrap:wrap;gap:var(--space-2);margin-top:0}
+  .pa[data-app="budget"] .hd h1{margin:0}
   .pa[data-app="budget"] .hd .tools{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:var(--space-2);margin:0}
   .pa[data-app="budget"] .cols>.col:first-child{display:flex;flex-direction:column}
   .pa[data-app="budget"] .cols>.col:first-child>*{order:2}
   .pa[data-app="budget"] .cols>.col:first-child>.hero{order:0}
   .pa[data-app="budget"] .cols>.col:first-child>.b-phone{order:1}
   .pa[data-app="budget"] .hd .tools [data-act="b.new"]{display:none}
-  .pa[data-app="budget"] > .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--space-4));padding-inline:var(--space-4)}
+  /* rating 2026-12-25: the six tabs and the gear fit one row at 390 px (tighter tabs); with larger text they wrap to a second row, never cut */
+  .pa[data-app="budget"] > .tabs{flex-wrap:wrap;gap:var(--space-1) 0;margin-bottom:var(--space-4)}
+  .pa[data-app="budget"] > .tabs a{padding:0 var(--space-2)}
+  .pa[data-app="budget"] > .tabs a[data-app-tab="settings"]{display:none}          /* Budget settings is the first row of ⋯ on the phone */
+  .pa[data-app="budget"] .cc-d .full{display:none}
+  .pa[data-app="budget"] .cc-d .short{display:inline}
+  .pa[data-app="budget"] .cc-d span.in,.pa[data-app="budget"] .cc-d span.out{display:none}
+  .pa[data-app="budget"] .cc-d.ev::after{content:"";width:var(--space-2);height:var(--space-2);border-radius:var(--radius-full);background:var(--color-accent-ink)}
+  /* a lighter Today: three categories and the last two days, each with its All link */
+  .pa[data-app="budget"][data-page="today"] .b-old{display:none}
+  .pa[data-app="budget"] .b-more{display:block}
   .pa[data-app="budget"] .tabs2{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:calc(-1 * var(--space-3))}
   .pa[data-app="budget"] .b-phone{display:grid;gap:var(--space-3);margin-bottom:var(--space-4)}
   .pa[data-app="budget"] .b-qadd{display:grid;gap:var(--space-2)}
@@ -184,3 +195,18 @@
   .pa[data-app="budget"] .kv b{overflow-wrap:normal;white-space:nowrap;font-size:var(--type-title-2-size)}
   .pa[data-app="budget"] table{display:block;overflow-x:auto;max-width:100%}
 }
+/* Bills › Month ahead: the cash-flow calendar (laptop.js cashPage); the phone shows a short balance ("$1.8k") and a dot for a day with something due */
+.pa[data-app="budget"] .cc-d .short{display:none}
+.pa[data-app="budget"] .cc-nav{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);margin-bottom:var(--space-3)}
+.pa[data-app="budget"] .cc-h,.pa[data-app="budget"] .cc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-1)}
+.pa[data-app="budget"] .cc-h span{text-align:center;color:var(--color-ink-2);font-size:var(--type-footnote-size);line-height:var(--type-footnote-line)}
+.pa[data-app="budget"] .cc-d{appearance:none;border:0;border-radius:var(--radius-sm);background:var(--color-fill);min-height:calc(var(--touch-min) * 1.6);padding:var(--space-1);display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-half);font:inherit;color:var(--color-ink);cursor:pointer;min-width:0;overflow:hidden;text-align:start}
+.pa[data-app="budget"] .cc-d b{font-size:var(--type-footnote-size);line-height:var(--type-footnote-line)}
+.pa[data-app="budget"] .cc-d span,.pa[data-app="budget"] .cc-d small{font-size:var(--type-caption-size);line-height:var(--type-caption-line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-variant-numeric:tabular-nums}
+.pa[data-app="budget"] .cc-d .in{color:var(--color-success)}
+.pa[data-app="budget"] .cc-d .out{color:var(--color-ink)}
+.pa[data-app="budget"] .cc-d small{color:var(--color-ink-2)}
+.pa[data-app="budget"] .cc-d.past{background:transparent;color:var(--color-ink-3)}
+.pa[data-app="budget"] .cc-d.low small{color:var(--color-danger)}
+.pa[data-app="budget"] .cc-d.today{box-shadow:inset 0 0 0 var(--ring-base) var(--color-accent-ink)}
+.pa[data-app="budget"] .cc-d.on{background:var(--color-accent-soft)}

@@ -99,7 +99,11 @@ PG = [job("Page: add a task (type, Return)", 0, True, GNEW("Buy rice today 11pm"
   job("Page: open the Month tab (Month)", 1, False, c(G + '[data-lap="tab|month"]'), {"expect": G + '.mgrid .mcell.today'}),
   job("Page: Month, pick a day and see its tasks (Month, day)", 2, False, GNEW("Call the dentist tomorrow"), c(G + '[data-lap="tab|month"]'), c(G + '.mcell:has(.mdots i):not(.today) .mnum'), {"expect": G + '.mday .trw:has-text("Call the dentist")'}),
   job("Page: Month, move a task to tomorrow (Month, task, Tomorrow)", 3, False, GNEW("Call the dentist today"), c(G + '[data-lap="tab|month"]'), c(G + '.mday .trw:has-text("Call the dentist") [data-lap^="open|"]'), c(G + '.insp [data-act^="td.move|"][data-act$="|1"]'), {"expect": 'Moved to tomorrow'}, *tail),
-  job("Page: Month, the next month and back (next, Today)", 2, False, c(G + '[data-lap="tab|month"]', setup=True), c(G + '[data-lap="month|next"]'), c(G + '[data-lap="month|today"]'), {"expect": G + '.mcell.today'})]
+  job("Page: Month, the next month and back (next, Today)", 2, False, c(G + '[data-lap="tab|month"]', setup=True), c(G + '[data-lap="month|next"]'), c(G + '[data-lap="month|today"]'), {"expect": G + '.mcell.today'}),
+  # the last tabs of the sideways row (the phone row scrolls; the open tab stays in view) and the one New task (on the phone: the add row's details button)
+  job("Page: the Board tab, last in the row (Board)", 1, False, c(G + '[data-lap="tab|board"]'), {"expect": G + '.board .bq'}),
+  job("Page: the Done tab (Done)", 1, False, c(G + '[data-lap="tab|done"]'), {"expect": G + '.tdtabs [aria-current][data-lap="tab|done"]'}),
+  job("Page: a task with all details (type, details, Add task)", 2, False, {"type": [G + '[data-in="td.add|P"]', "Order a cake"]}, c(G + '[data-act="td.new|P"]:visible'), {"expect": SH + '[data-in="td.ts.n"]'}, c(SH + '[data-act="td.ts.add"]'), {"expect": "Added"}, *tail)]
 out = {'todo-s': S, 'todo-m': M, 'todo-l': L, 'todo-wide': Wd, 'todo-tall': Tl, 'todo-upnext-s': US, 'todo-upnext-m': UM, 'todo-upnext-l': UL, 'todo-door': D}
 out['todo-page'] = PG
 only = os.environ.get('ONLY')        # ONLY=todo-page writes that file alone (the others carry hand edits that are not in this script)

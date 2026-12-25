@@ -9,7 +9,7 @@
 
 export const APPS = ['training', 'diet', 'todo', 'schedule', 'grocery', 'budget', 'skin', 'chores', 'pledge', 'calendar', 'clock', 'notes', 'water'];
 // budget 'settings': Settings v2's laptop tab (features/settings/page.js mountTab)
-const TABS = { budget: ['today', 'overview', 'tx', 'bills', 'subs', 'accounts', 'invest', 'income', 'debt', 'shared', 'forecast', 'tax', 'settings'], schedule: ['today', 'week', 'routine', 'insights', 'settings'], calendar: ['month', 'week', 'day', 'list', 'settings'], water: ['day', 'plan', 'insights', 'settings'], skin: ['today', 'routine', 'shelf', 'photos', 'insights', 'settings'], pledge: ['today', 'pledges', 'recap', 'partner', 'settings'], training: ['today', 'progress', 'history', 'programme', 'settings'] };
+const TABS = { budget: ['today', 'overview', 'tx', 'bills', 'cash', 'subs', 'accounts', 'invest', 'income', 'debt', 'shared', 'forecast', 'tax', 'settings'], schedule: ['today', 'week', 'routine', 'insights', 'settings'], calendar: ['month', 'week', 'day', 'list', 'settings'], water: ['day', 'plan', 'insights', 'settings'], skin: ['today', 'routine', 'shelf', 'photos', 'insights', 'settings'], pledge: ['today', 'pledges', 'recap', 'partner', 'settings'], training: ['today', 'progress', 'history', 'programme', 'settings'] };
 // the pages of an app that a laptop lists beside its title (each is a route already; "Recently deleted" of Training is reached from History)
 export const PAGE_LINKS = {
   training: ['progress', 'history', 'backup'],

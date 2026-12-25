@@ -22,7 +22,7 @@ export function cantdo(V, S) {
 }
 export function capture(V, S) {
   const P = S.preview || [], ai = V.status.ai;
-  return { t: 'Paste or say a list', b: note('One task per line, or a whole email. You check them first.')
+  return { t: S.share ? 'Shared to To-Do' : 'Paste or say a list', b: note(S.share ? 'Check it, then add it.' : 'One task per line, or a whole email. You check them first.')
     + `<textarea class="input" data-in="td.cap.text" rows="5" placeholder="Call the plumber Thursday, buy rice, ask Sam about the parcel" aria-label="A list of tasks" maxlength="4000">${esc(S.text || '')}</textarea>`
     + `<div class="chips">${btn('td.cap.go', 'Check them', 'btn--primary btn--s', 'list-checks')}${V.status.voice ? btn('td.cap.say', 'Say it', 'btn--secondary btn--s', 'mic') : ''}${ai ? btn('td.cap.ai', 'Split better', 'btn--secondary btn--s', 'sparkles') : btn('td.sheet|settings', 'AI is off', 'btn--plain btn--s', 'sparkles')}</div>`
     + (S.msg ? `<div class="notice">${ic('info')}<div class="notice-text"><p>${esc(S.msg)}</p></div></div>` : '')

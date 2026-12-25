@@ -191,5 +191,45 @@
    }
   ],
   "keepHash": true
+ },
+ {
+  "name": "Page: Archive (tab)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "expect": "css=.nt-lap"
+   },
+   {
+    "click": "css=.nt-lap [data-act=\"nt.laptab|archive\"]"
+   },
+   {
+    "expect": "css=.nt-lap .nl-tabs [aria-selected=\"true\"][data-act=\"nt.laptab|archive\"]"
+   }
+  ],
+  "keepHash": true
+ },
+ {
+  "name": "Page: Notes settings (the gear tab)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "expect": "css=.nt-lap"
+   },
+   {
+    "click": "css=.nt-lap [data-act=\"nt.laptab|settings\"]"
+   },
+   {
+    "expect": "css=.nt-lap .nl-body[data-mode=\"settings\"]"
+   }
+  ],
+  "keepHash": true
  }
 ]

@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const css = fs.readFileSync(new URL('./app-entry.css', import.meta.url), 'utf8'), phone = css.slice(css.indexOf('@media (max-width:700px){'), css.indexOf('@media (min-width:701px){'));
-const APPS = ['training', 'diet', 'grocery', 'chores'], sel = ':is(' + APPS.map((a) => `html[data-app-door="${a}"]`).join(',') + ') .wgrid-wrap[data-app-page] .wgrid>.widget';
-test('phone only: the four doors lose the card edge and the repeated name, and keep the tools', () => {
+const APPS = ['training', 'diet', 'grocery', 'chores', 'water'], sel = ':is(' + APPS.map((a) => `html[data-app-door="${a}"]`).join(',') + ') .wgrid-wrap[data-app-page] .wgrid>.widget';
+test('phone only: the five doors lose the card edge and the repeated name, and keep the tools', () => {
   assert.ok(phone.includes(sel + '{background:transparent;border:0;box-shadow:none;border-radius:0;padding-inline:0;overflow:visible}'));
   assert.ok(phone.includes(sel + '>.whrow>.widget-head{display:none}'), 'the name link is hidden');
   assert.ok(phone.includes(sel + '>.whrow{justify-content:flex-end;margin-inline-end:0}'), 'the tools stay, at the end of the row');

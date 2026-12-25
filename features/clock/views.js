@@ -4,6 +4,7 @@ import { ic, esc, btn, ibtn } from './html.js';
 import { DAYL, DAYN, dur } from './model.js';
 import { daysText, presetOf } from '../../engines/clock/time.js';
 import { relText } from '../../engines/clock/alarms.js';
+import { STARTERS, NAPS } from './starts.js';
 
 const A = (n, a) => 'ck.' + n + (a != null ? '|' + a : '');
 const fitA = (n) => (n ? ` data-fit="${n}"` : '');
@@ -30,11 +31,17 @@ export function cityRow(v, c, fit) {
 }
 const recent = (v, big) => v.suggestions.filter((s) => !v.timers.some((t) => t.name === s[0])).slice(0, 3).map((s, i) => `<div class="wl"${big || !i ? '' : fitA(32 + i)}><span class="lead">${ic('history')}</span><span class="t"><span class="ell">${esc(s[0])}</span><small>${Math.round(s[1] / 60)} min</small></span>${ibtn(A('tm.go', v.suggestions.indexOf(s)), 'play', 'Start ' + s[0] + ' timer, ' + Math.round(s[1] / 60) + ' min', 'icon-btn--tinted')}</div>`).join('');
 // the tabbed panel: L, Wide, Tall and the Clock sheet
+// Clock's own page with no reminders: the two most set ones, each opening the reminder sheet filled in (nothing is saved until Save). Clock's page only
+// (clock.css: .ck-start), so Today's widget keeps its one line.
+const starters = (v) => `<div class="ck-start"><p class="wsec">Start with</p><div class="rows">${Object.entries(STARTERS).map(([k, [name, t, d]]) => `<div class="wl"><button type="button" class="hit" data-act="${A('al.start', k)}" aria-label="New ${v.H.noun.toLowerCase()}: ${name}, ${v.disp(t)}, ${d === 'wd' ? 'weekdays' : 'every day'}"><span class="lead">${ic(k === 'wake' ? 'sunrise' : 'bed')}</span><span class="t"><span class="ell">${name}</span><small>${v.disp(t)} \u00b7 ${d === 'wd' ? 'Weekdays' : 'Every day'}</small></span><span class="v">${ic('plus', 'icon--s')}</span></button></div>`).join('')}</div></div>`;
+// nap timers (rating gap 7): a short rest, a long one, one sleep cycle. Clock's page only (clock.css: .ck-naps)
+const naps = () => `<div class="qchips ck-naps" role="group" aria-label="Nap timers">${NAPS.map(([m, n], i) => `<button type="button" class="chip" data-act="${A('tm.nap', i)}">${ic('bed', 'icon--s')}${n} ${m} min</button>`).join('')}</div>`;
 export function panel(v, key, big, col, nom) {
   const tab = v.tabOf(key), f = v.f, T = [['alarms', v.H.plural, false], ['timers', 'Timers', v.run.length > 0], ['focus', 'Focus', v.focusOn], ['sw', 'Stopwatch', v.sw.run]];
   let o = `<div class="seg seg--block tabs4" role="tablist" aria-label="Clock tools">${T.map((t) => `<button type="button" role="tab" aria-selected="${tab === t[0]}" data-act="${A('tab', key + ':' + t[0])}">${t[1]}${t[2] ? '<i class="dot" aria-hidden="true"></i><span class="sr-only"> (running)</span>' : ''}</button>`).join('')}</div><div class="pbody" role="tabpanel" aria-label="${T.find((t) => t[0] === tab)[1]}">`;
-  if (tab === 'alarms') o += `<div class="rows">${v.byTime.map((a, i) => alarmRow(v, a, big ? 0 : 10 + i)).join('')}</div>${v.byTime.length ? '' : `<p class="empty-line">${ic('bell')}No ${v.H.plural.toLowerCase()} yet.</p>`}<div class="pfoot">${btn(A('al.new'), v.H.noun, 'btn--secondary', 'plus')}${big ? '' : btn(A('sheet', 'clock:alarms:' + key), 'All ' + v.H.plural.toLowerCase(), 'btn--plain')}</div>`;
+  if (tab === 'alarms') o += `<div class="rows">${v.byTime.map((a, i) => alarmRow(v, a, big ? 0 : 10 + i)).join('')}</div>${v.byTime.length ? '' : `<p class="empty-line">${ic('bell')}No ${v.H.plural.toLowerCase()} yet.</p>${starters(v)}`}<div class="pfoot">${btn(A('al.new'), v.H.noun, 'btn--secondary', 'plus')}${big ? '' : btn(A('sheet', 'clock:alarms:' + key), 'All ' + v.H.plural.toLowerCase(), 'btn--plain')}</div>`;
   else if (tab === 'timers') {
+    o += naps();
     o += `<div class="qchips">${[5, 10, 20].map((m) => `<button type="button" class="chip" data-act="${A('tm.quick', m)}">${m} min</button>`).join('')}<button type="button" class="chip" data-act="${A('tm.new')}">${ic('plus', 'icon--s')}Named</button></div>`;
     o += v.timers.length ? `<div class="rows">${v.timers.map((t, i) => timerRow(v, t, big ? 0 : 12 + i)).join('')}</div>` : `<p class="empty-line">${ic('timer')}No timers. Tap a length to start one.</p>`;
     const r = recent(v, big); o += r ? `<div class="tsec"${big ? '' : fitA(31)}><p class="wsec">Recent</p><div class="rows">${r}</div></div>` : '';

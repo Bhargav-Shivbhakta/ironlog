@@ -1,0 +1,33 @@
+[
+ {
+  "name": "Door, no reminders yet: Wake up from the quick starts opens the reminder filled in, Save (2 taps)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {"expect": ".ck-start [data-act=\"ck.al.start|wake\"]"},
+   {"click": ".ck-start [data-act=\"ck.al.start|wake\"]"},
+   {"expect": ".sheet [data-act=\"ck.al.save\"]"},
+   {"click": ".sheet [data-act=\"ck.al.save\"]"},
+   {"expect": "Wake up"}
+  ]
+ },
+ {
+  "name": "Door, no reminders yet: Bedtime from the quick starts opens the reminder filled in (1 tap)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {"click": ".ck-start [data-act=\"ck.al.start|bed\"]"},
+   {"expect": ".sheet [data-act=\"ck.al.save\"]"}
+  ]
+ },
+ {
+  "name": "Door: a 20 minute power nap from the Timers tab (2 taps)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {"click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:timers\"]"},
+   {"click": ".ck-naps [data-act=\"ck.tm.nap|0\"]"},
+   {"expect": "Power nap"}
+  ]
+ }
+]

@@ -64,3 +64,6 @@
 .widget[data-type="diet"] .hero{display:flex;align-items:center;gap:var(--space-4)}
 .widget[data-type="diet"] .hero .macros{flex:1;display:grid;min-width:0}
 .widget[data-type="diet"] .dr .dr-c b{font-size:max(var(--type-footnote-size),calc(var(--d) * var(--fs)))}
+/* extra meal rows show only while they fit (widget-views-core.js fitDiet) */
+[data-type="diet"] .dw-mrow.xr{display:none!important}
+[data-type="diet"] .dw-mrow.xr.xr-on{display:flex!important}

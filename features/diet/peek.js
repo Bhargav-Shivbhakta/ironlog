@@ -5,7 +5,7 @@
 // the faster-pace line and the training-day offer (both need the pace and automation code).
 // A tap before that is held and nothing is lost: the full widget is asked for (ctx.ensure), it loads the day and redraws, and the same tap is replayed on the same control
 // (found by its kind and place, because the rows now carry their stored ids). The pressed state comes from core/ui/press.js at the shell, so it shows at once.
-import { BODIES_CORE, headTools } from './widget-views-core.js';
+import { BODIES_CORE, headTools, fitDiet } from './widget-views-core.js';
 import { readBase, readExtras, withPlan, dayView, pinView } from '../../engines/diet/read.js';
 
 // the widget's stylesheet comes first: the body is not drawn until it is in (lazy.js c.styled, 2 s at most). Only diet-widget.css (the sheets' and pages' rules come with the full app).
@@ -24,6 +24,7 @@ export async function peek(h, reg, c = {}) {      // lazy.js PEEKS: via('../diet
     const x = await read(), wide = size === 'W' || size === 'T', X = wide ? (await Promise.all([import('./widget-views-wide.js'), style(c, 'diet-wide')]))[0] : null;
     await (x.ex.ring && x.ex.ring.mode === 'single' ? import('./widget-views-single.js') : import('./widget-views-ring.js'));
     const v = { ...dayView(x.S, x.b.me, { today: x.t, off: 0, targets: x.b.targets, habits: x.ex.habits, trainday: x.tr, ring: x.ex.ring }), ...pinView(x.S, x.ex.pinId), ref: wide ? (await import('./ref.js')).REF : null, openProposal: x.ex.openProposal, fasterLine: '', trainProposal: '', needed: [], lows: [] };
+    requestAnimationFrame(() => requestAnimationFrame(() => fitDiet()));          // the same row fit as the full widget
     return { body: (BODIES_CORE[size] || (wide ? X.BODIES_WIDE[size] : BODIES_CORE.L))(v, look()), tools: headTools(v, size) }; } });
   const hold = c.hold && c.hold('diet', { widget: '.widget[data-type="diet"]', ctl: '[data-act^="d."]', kind });   // taps before the full widget are held and replayed once on the same control
   return { upgraded: () => hold && hold.done() };

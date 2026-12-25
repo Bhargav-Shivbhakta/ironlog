@@ -19,5 +19,14 @@ export async function registerTodo({ registry, bus, today, nowMin, kv = null, en
   const upnext = createUpNext({ sources: src, today, nowMin, bus, kv, enabled: () => (eng.settings().upnext || {}).sources || null, tomorrowFrom: (eng.settings().upnext || {}).tomorrowFrom || 1080,
     partner: () => { const c = eng.ctx(); return (c.people || []).find((p) => p.id !== c.me) || null; } });
   const widget = hookLaptop(installTodo({ engine: eng, store: st, upnext, services, registry, today, kv, bus, onOpen, router, blocks: blocks || (() => eng.blockLabels()), look, here }));
+  // the "Shared to Wrenna" picker sends words here (features/notes/acts3.js nt.shtodo): they wait in the capture sheet until the person adds them
+  if (typeof location !== 'undefined' && /[?&]todoshare=1(&|$)/.test(location.hash)) {
+    const q = new URLSearchParams(location.hash.slice(location.hash.indexOf('?') + 1)), share = { title: q.get('title') || '', text: q.get('text') || '', url: q.get('url') || '' };
+    if (history.replaceState) history.replaceState(history.state, '', location.pathname + location.search + '#todo');     // first, so a reload never asks again
+    // shown once the door has drawn its first screen: on a laptop the sheet is a page, and the door's first #todo route would close a page opened before it
+    let wait = !!(share.title || share.text || share.url), timer = 0;
+    const show = () => { if (!wait) return; wait = false; clearTimeout(timer); widget.loadUi().then(() => widget.show('capture', { text: [share.title, share.text, share.url].filter(Boolean).join('\n'), preview: widget.ctx.previewShare(share), share })).catch((e) => console.error(e)); };
+    if (wait) { const route = widget.route; widget.route = async (r) => { const out = await route(r); show(); return out; }; timer = setTimeout(show, 4000); }          // a door that never routes to To-Do still shows it
+  }
   return { widget, engine: eng, upnext, services, dev: d };
 }

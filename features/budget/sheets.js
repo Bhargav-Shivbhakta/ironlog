@@ -3,6 +3,7 @@
 import { ic, esc, btn, seg, chips, bar, money, dayName, niceDate } from './html.js';
 import { catMeter, projLine, sharedHead, sharedRow, billRow } from './views.js';
 import { CURRENCIES } from '../../engines/budget/core.js';
+import { dateKey } from '../../engines/time/civil.js';
 
 const fx = (m) => (v, o) => money(v, o, m.sym);
 // by percent: two people type only their own part, the other covers the rest; more people each get a field and a running total
@@ -36,7 +37,7 @@ export const partsLeft = (m, d) => { const amt = parseFloat(String(d.amt || '').
   return Math.abs(left) < 0.005 ? 'Every part placed' : left > 0 ? fx(m)(left) + ' left to place' : fx(m)(-left) + ' too much'; };
 // rating gap 8: comments on a shared transaction, oldest first; anyone who can change it can add one (Undo in the toast)
 function commentsRow(m, d) {
-  const list = (d.comments || []).map((c) => `<div class="wl"><span class="t">${esc(c.text)}<small>${esc(c.by === m.me ? 'You' : m.nameOf(c.by) || 'Someone')} · ${esc(niceDate(new Date(c.at).toISOString().slice(0, 10), m.today()))}</small></span></div>`).join('');
+  const list = (d.comments || []).map((c) => `<div class="wl"><span class="t">${esc(c.text)}<small>${esc(c.by === m.me ? 'You' : m.nameOf(c.by) || 'Someone')} · ${esc(niceDate(dateKey(c.at), m.today()))}</small></span></div>`).join('');
   const R = d.reactions || {}, cnt = (k) => Object.values(R).filter((x) => x === k).length, mine = R[m.me];
   const reacts = `<div class="chips" role="group" aria-label="Reactions">${[['ok', 'check', 'Looks right'], ['thanks', 'heart', 'Thanks'], ['ask', 'circle-help', 'Question']].map(([k, i, l]) => `<button type="button" class="chip" data-act="b.react|${k}" aria-pressed="${mine === k}">${ic(i, 'icon--s')}${l}${cnt(k) ? ' · ' + cnt(k) : ''}</button>`).join('')}</div>`;
   return `<div class="frow"><span class="lab">Comments</span>${reacts}${list ? `<div class="slist">${list}</div>` : ''}<div class="wrow2"><input class="input" id="tx-cmt" autocomplete="off" maxlength="280" aria-label="A comment" placeholder="Add a comment" data-bind="cmt" value="${esc(d.cmt || '')}">${btn('cmt', 'Add', 'btn--secondary', 'message-square')}</div></div>`;

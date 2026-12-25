@@ -5,7 +5,9 @@ export function fit(root = document) {
     // the day's timeline (CEO 2026-12-24): it takes the room the card has left and scrolls inside it, opened at the time now
     const tl = b.querySelector('.dtl'); if (tl) { tl.style.maxHeight = ''; const others = b.scrollHeight - tl.offsetHeight; tl.style.maxHeight = Math.max(200, b.clientHeight - others - 4) + 'px';
       const at = tl.querySelector('.wl.now, .wl.nowedge, .dtl-gap.nowgap') || [...tl.querySelectorAll('.wl')].find((x) => !x.classList.contains('done') && !x.classList.contains('past') && !x.classList.contains('missed'));
-      if (at && !tl.dataset.placed) { tl.scrollTop = Math.max(0, at.offsetTop - tl.offsetTop - 24); tl.dataset.placed = '1'; } }
+      // opened on a row's edge, never part way into one: the row before now shows whole above it when it is short, else now's row is first
+      if (at && !tl.dataset.placed) { const top = (e) => e.getBoundingClientRect().top - tl.getBoundingClientRect().top + tl.scrollTop, prev = at.previousElementSibling;
+        const y = prev && top(at) - top(prev) <= tl.clientHeight / 3 ? top(prev) : top(at); tl.scrollTop = Math.max(0, Math.round(y)); tl.dataset.placed = '1'; } }
     const r = [...b.querySelectorAll('.fitrow')]; r.forEach((x) => { x.hidden = false; });
     // what goes first: later rows, then the look-back row, the "now" row last of all
     const order = [...r.filter((x) => !x.classList.contains('fitlead') && !x.classList.contains('now')).reverse(), ...r.filter((x) => x.classList.contains('fitlead')), ...r.filter((x) => x.classList.contains('now') && !x.classList.contains('fitlead'))];

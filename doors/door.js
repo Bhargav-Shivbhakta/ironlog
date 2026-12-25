@@ -88,7 +88,7 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   const switchOn = prefs.get('switchPerson') === '1', viewing = switchOn && partnerKey && prefs.get('viewAs') === partnerKey ? partnerKey : null;
   if ((prefs.get('viewed') || null) !== viewing) { await Promise.all([clearSnapshots(kv), clearPeeks(kv, ls)]).catch(() => {}); prefs.set('viewed', viewing); }       // nothing kept of the other person's screen, or of mine on theirs
   const switching = () => import('../features/today/settings-switch.js'), view = viewing ? await switching() : null;       // loaded only when needed (the shell budget)
-  const core = { bus, kv, today: todayKey, nowMin, hhmm, now: () => time.now(), owns: owned, call: bk.call, community: bk.community, reauth: (password) => identity.reauth(password), ...(bk.levelOf ? { levelOf: bk.levelOf } : {}), ...(real ? { me: myKey, people: ids, names: Object.fromEntries(mem.map((m) => [m.uid, m.displayName])) } : {}) };
+  const core = { bus, kv, today: todayKey, nowMin, hhmm, now: () => time.now(), owns: owned, household: () => (identity.household() || {}).hid || (real ? null : 'home'), call: bk.call, community: bk.community, reauth: (password) => identity.reauth(password), ...(bk.levelOf ? { levelOf: bk.levelOf } : {}), ...(real ? { me: myKey, people: ids, names: Object.fromEntries(mem.map((m) => [m.uid, m.displayName])) } : {}) };
   if (bk.levelOf && identity.partner()) bk.levelOf(identity.partner().uid, 'events');     // start reading what the partner lets me change, so it is known before the first tap
   const seeding = bk.devSeed && !/[?&]seed=0/.test(win.location.search);
   const hubP = hubMod.then(async ({ createHubCore }) => {

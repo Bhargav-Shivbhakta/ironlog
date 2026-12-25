@@ -1,0 +1,13 @@
+[
+ {
+  "name": "First visit: the starters are on Today; one tap on a starter begins it",
+  "taps": 1,
+  "daily": false,
+  "page": "features/skin/dev.html?widgets=skin:L&app=today&empty=1",
+  "steps": [
+   { "expect": "Start a routine" },
+   { "click": ".scr [data-act^=\"k.begin|\"]" },
+   { "expect": "Routine started" }
+  ]
+ }
+]

@@ -10,6 +10,7 @@ import { addDays, weekday, daysBetween, timeShort, timesIn, MON3 } from '../../e
 import { PRIORITIES } from '../../engines/todo/model.js';
 import { weekStartOf } from '../../engines/time/civil.js';
 import { yieldToMain, yieldFrame } from '../../core/ui/yield.js';
+import { watchEdges } from '../../core/ui/scroll-edges.js';
 import { monthGrid, monthOf, stepMonth, byDay, longDay, startMonthDrag } from './month.js';
 
 export const TABS = [['today', 'Today'], ['upcoming', 'Upcoming'], ['week', 'This week'], ['month', 'Month'], ['someday', 'Someday'], ['all', 'All'], ['done', 'Done'], ['board', 'Board'], ['settings', ic('settings') + '<span class="sr-only">Settings</span>']];     // the gear: To-Do settings (Settings v2)
@@ -77,7 +78,7 @@ export function createLaptop(ctx) {
     const d = UI.draft.P || '', p = d.trim() ? V.engine.parse(d) : null, f = fil();
     const chip = f ? `<div class="fline">Showing <button type="button" class="chip on" data-act="td.filter.clear|P" aria-label="Show all tasks again">${esc(f.list ? V.engine.listName(f.list) : f.tag ? '@' + f.tag : f.name)}${ic('x')}</button></div>` : '';
     return `${focusHTML(V)}<form class="qadd" data-form="td.add|P" autocomplete="off">${ic('plus')}<input name="q" data-in="td.add|P" value="${esc(d)}" placeholder="New task" aria-label="Add a task. Type a day, a time, #list, @tag or ! for high priority" maxlength="400">`
-      + `${V.status.voice ? `<button type="button" class="ibtn" data-act="td.voice|P" aria-label="Say a task">${ic('mic')}</button>` : ''}<span class="kbd" aria-hidden="true">Enter</span></form><div class="parse" id="pp-P"${p ? '' : ' hidden'}>${parseChips(V, p)}</div>${chip}`;
+      + `${V.status.voice ? `<button type="button" class="ibtn" data-act="td.voice|P" aria-label="Say a task">${ic('mic')}</button>` : ''}${phone() ? `<button type="button" class="ibtn" data-act="td.new|P" aria-label="New task with all details">${ic('maximize-2')}</button>` : '<span class="kbd" aria-hidden="true">Enter</span>'}</form><div class="parse" id="pp-P"${p ? '' : ' hidden'}>${parseChips(V, p)}</div>${chip}`;
   }
 
   // ---------- the side column of Today, Upcoming: the ring and Up next ----------
@@ -191,10 +192,12 @@ export function createLaptop(ctx) {
   };
 
   function page(V) {
-    const n = view(V, 'today').filter((t) => !t.done).length, f = fil();
-    return `<header class="hd"><h1>To-Do</h1><div class="tools"><button type="button" class="ibtn" data-act="td.sheet|search" aria-label="Search tasks">${ic('search')}</button>${btn('data-act="td.menu|filter|P" aria-haspopup="menu"', esc(!f ? 'Every list' : f.list ? V.engine.listName(f.list) : f.tag ? '@' + f.tag : f.name), 'lb-sec', 'list-filter')}${btn('data-act="td.new|P"', 'New task', 'lb-pri', 'plus')}<button type="button" class="ibtn" data-act="td.menu|lapmore|${st.tab}" aria-label="More To-Do actions" aria-haspopup="menu">${ic('ellipsis')}</button></div></header>`
+    const n = view(V, 'today').filter((t) => !t.done).length, f = fil(), body = PAGES[st.tab](V);
+    // one "New task" on the phone: where the tab has the add row (or the all-done offer), that is it, and its own button opens all the details
+    const one = phone() && !(st.open && V.byId(st.open)) && /data-(form|act)="td\.(add|new)\|P"/.test(body);          // an open task hides the list (and its add row)
+    return `<header class="hd"><h1>To-Do</h1><div class="tools"><button type="button" class="ibtn" data-act="td.sheet|search" aria-label="Search tasks">${ic('search')}</button>${btn('data-act="td.menu|filter|P" aria-haspopup="menu"', esc(!f ? 'Every list' : f.list ? V.engine.listName(f.list) : f.tag ? '@' + f.tag : f.name), 'lb-sec', 'list-filter')}${one ? '' : btn('data-act="td.new|P"', 'New task', 'lb-pri', 'plus')}<button type="button" class="ibtn" data-act="td.menu|lapmore|${st.tab}" aria-label="More To-Do actions" aria-haspopup="menu">${ic('ellipsis')}</button></div></header>`
       + `<nav class="tdtabs" aria-label="To-Do views">${TABS.map(([k, l]) => `${k === 'board' || k === 'settings' ? '<i class="dv" aria-hidden="true"></i>' : ''}<button type="button" data-lap="tab|${k}"${st.tab === k ? ' aria-current="page"' : ''}>${l}${k === 'today' && n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}</nav>`
-      + `<div class="body1">${PAGES[st.tab](V)}</div>`;
+      + `<div class="body1">${body}</div>`;
   }
 
   const keyOf = (x) => { if (!x || !el || !el.contains(x)) return null; for (const a of ['lap', 'act', 'in']) if (x.dataset[a]) return `[data-${a}="${CSS.escape(x.dataset[a])}"]`; return x.classList.contains('dhandle') ? `[data-tid="${CSS.escape(x.closest('[data-tid]').dataset.tid)}"] .dhandle` : null; };
@@ -209,6 +212,7 @@ export function createLaptop(ctx) {
     const list = had && key ? [...el.querySelectorAll('.chk')].indexOf(active) : -1;
     const html = page(V); if (first) { await yieldToMain(); if (mine !== seq || !el) return; }
     el.innerHTML = html; el.dataset.tab = st.tab; if (!first) el.scrollTop = y;
+    watchEdges(el.querySelector('.tdtabs'), '[aria-current]', 'todo-tabs');          // the phone row scrolls: where it was, the open tab in view, a fade at the end with more
     if (first) { const rest = el.querySelector('.cols>:not(.main1)'); if (rest) { const to = rest.parentNode; rest.remove(); await yieldFrame(); if (mine !== seq || !el) return; to.append(rest); } return; }
     if (key) { const n = el.querySelector(key) || (list >= 0 ? el.querySelectorAll('.chk')[Math.min(list, el.querySelectorAll('.chk').length - 1)] : null);
       if (n) { if (inText && value && n.value === '' && UI.draft.P) n.value = value; n.focus({ preventScroll: true }); if (caret != null && n.setSelectionRange) try { n.setSelectionRange(caret, caret); } catch { /* no caret */ } } }
