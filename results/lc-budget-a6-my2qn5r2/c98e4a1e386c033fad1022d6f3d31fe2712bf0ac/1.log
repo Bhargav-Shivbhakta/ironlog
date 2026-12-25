@@ -1,0 +1,14 @@
+$ node tools/test/launch/a6-keys.js budget
+PASS labels: every control has a name (budget, 390)
+PASS tab: Tab reaches the controls (38 distinct) and only leaves them when it wraps (0 of 40 on <body>, 3 allowed) (budget, 390)
+PASS enter: focus stays on a control after Enter on b.lpm|-1 (budget, 390)
+PASS escape: the sheet from b.lprow|categories|personal|ba5mxqeuz closes on Escape and focus goes back to a control (budget, 390)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (budget, 390)
+PASS labels: every control has a name (budget, 1440)
+PASS tab: Tab reaches the controls (37 distinct) and only leaves them when it wraps (0 of 40 on <body>, 3 allowed) (budget, 1440)
+PASS enter: focus stays on a control after Enter on weather.open (it opened a sheet) (budget, 1440)
+PASS escape: the sheet from weather.open closes on Escape and focus goes back to a control (budget, 1440)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (budget, 1440)
+ALL PASS
+
+
