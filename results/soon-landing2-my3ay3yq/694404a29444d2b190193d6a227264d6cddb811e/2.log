@@ -1,0 +1,44 @@
+$ (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/a11y-check.mjs
+PASS site/index.html 390 keyboard: 86 stops, reaches the footer
+PASS site/index.html 390 axe WCAG 2.1 AA: no serious or critical violations
+PASS site/index.html 390 reduced motion: html.rm set
+PASS site/index.html 1440 keyboard: 87 stops, reaches the footer
+PASS site/index.html 1440 axe WCAG 2.1 AA: no serious or critical violations
+PASS site/index.html 1440 reduced motion: html.rm set
+PASS site/landing/mix/ 390 keyboard: 83 stops, reaches the footer
+PASS site/landing/mix/ 390 axe WCAG 2.1 AA: no serious or critical violations
+PASS site/landing/mix/ 390 reduced motion: html.rm set
+PASS site/landing/mix/ 1440 keyboard: 84 stops, reaches the footer
+PASS site/landing/mix/ 1440 axe WCAG 2.1 AA: no serious or critical violations
+PASS site/landing/mix/ 1440 reduced motion: html.rm set
+PASS site/landing/c1/ 390 keyboard: 14 stops, reaches the footer
+PASS site/landing/c1/ 390 axe WCAG 2.1 AA: no serious or critical violations
+PASS site/landing/c1/ 390 reduced motion: html.rm set
+PASS site/landing/c1/ 1440 keyboard: 15 stops, reaches the footer
+PASS site/landing/c1/ 1440 axe WCAG 2.1 AA: no serious or critical violations
+PASS site/landing/c1/ 1440 reduced motion: html.rm set
+PASS site/landing/c2/ 390 keyboard: 109 stops, reaches the footer
+PASS site/landing/c2/ 390 axe WCAG 2.1 AA: no serious or critical violations
+PASS site/landing/c2/ 390 reduced motion: html.rm set
+PASS site/landing/c2/ 1440 keyboard: 110 stops, reaches the footer
+PASS site/landing/c2/ 1440 axe WCAG 2.1 AA: no serious or critical violations
+PASS site/landing/c2/ 1440 reduced motion: html.rm set
+PASS site/landing/c3/ 390 keyboard: 29 stops, reaches the footer
+PASS site/landing/c3/ 390 axe WCAG 2.1 AA: no serious or critical violations
+PASS site/landing/c3/ 390 reduced motion: html.rm set
+PASS site/landing/c3/ 1440 keyboard: 32 stops, reaches the footer
+PASS site/landing/c3/ 1440 axe WCAG 2.1 AA: no serious or critical violations
+PASS site/landing/c3/ 1440 reduced motion: html.rm set
+PASS site/index.html 390 dark setting: opts out of forced dark, the same page
+PASS site/index.html 1440 dark setting: opts out of forced dark, the same page
+PASS site/landing/mix/ 390 dark setting: opts out of forced dark, the same page
+PASS site/landing/mix/ 1440 dark setting: opts out of forced dark, the same page
+PASS site/landing/c1/ 390 dark setting: opts out of forced dark, the same page
+PASS site/landing/c1/ 1440 dark setting: opts out of forced dark, the same page
+PASS site/landing/c2/ 390 dark setting: opts out of forced dark, the same page
+PASS site/landing/c2/ 1440 dark setting: opts out of forced dark, the same page
+PASS site/landing/c3/ 390 dark setting: opts out of forced dark, the same page
+PASS site/landing/c3/ 1440 dark setting: opts out of forced dark, the same page
+RESULT: PASS
+
+

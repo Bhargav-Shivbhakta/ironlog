@@ -1,0 +1,14 @@
+$ git log --oneline -2; git checkout HEAD~1 -- site design tools/landing && git status --short | head -3; (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/compare.mjs --out /tmp/base-cmp --widths 1440,390 --step 1
+694404a ci snapshot soon-landing2-my3ay3yq
+4dbdaf4 Calendar: quick add on the phone page ('Dinner Fri 7pm', Undo), side by side on phone Day and laptop Week, laptop first screen 585 to 466 KB; Undo right after add now removes the event; no double heading on direct loads
+M  site/index.html
+M  site/landing/README.md
+M  site/landing/assemble.js
+c1 1440: height 13180 vs 13276; 15 stops, 6 over 0.3%: 1800px 3.93%, 5400px 33.85%, 8100px 62.46%, 9900px 1.09%, 11700px 1.25%, 12280px 6.59%
+c1 390: height 12977 vs 13223; 16 stops, 7 over 0.3%: 1688px 6.70%, 3376px 0.58%, 5064px 39.78%, 7596px 80.30%, 9284px 2.99%, 11816px 11.08%, 12133px 23.39%
+c2 1440: height 5811 vs 6021; 7 stops, 6 over 0.3%: 0px 3.98%, 900px 1.08%, 1800px 9.78%, 2700px 0.33%, 4500px 1.22%, 4911px 19.01%
+c2 390: height 9264 vs 9787; 11 stops, 11 over 0.3%: 0px 5.63%, 844px 15.40%, 1688px 11.03%, 2532px 17.61%, 3376px 15.85%, 4220px 11.81%, 5064px 23.22%, 5908px 26.01%, 6752px 21.13%, 7596px 26.65%, 8420px 38.72%
+c3 1440: height 12117 vs 10185; 14 stops, 13 over 0.3%: 900px 1.63%, 1800px 1.85%, 2700px 1.66%, 3600px 24.62%, 4500px 18.75%, 5400px 10.06%, 6300px 9.67%, 7200px 95.57%, 8100px 16.66%, 9000px 77.38%, 9900px 35.07%, 10800px 14.83%, 11217px 12.04%
+c3 390: height 14086 vs 12326; 17 stops, 16 over 0.3%: 844px 2.83%, 1688px 3.03%, 2532px 2.87%, 3376px 24.08%, 4220px 17.54%, 5064px 15.40%, 5908px 17.92%, 6752px 19.70%, 7596px 70.98%, 8440px 74.79%, 9284px 54.40%, 10128px 89.25%, 10972px 28.63%, 11816px 24.55%, 12660px 26.32%, 13242px 21.79%
+
+
