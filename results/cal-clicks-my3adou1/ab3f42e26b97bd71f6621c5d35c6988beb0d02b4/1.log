@@ -1,0 +1,65 @@
+$ node features/calendar/check/clicks.js
+PASS fits: L list 390 | {"out":[],"cut":[],"small":[]}
+PASS fits: L day 390 | {"out":[],"cut":[],"small":[]}
+PASS fits: L week 390 | {"out":[],"cut":[],"small":[]}
+PASS fits: L month 390 | {"out":[],"cut":[],"small":[]}
+PASS L month: tapping 18 shows that day 390
+PASS L: Today button when another day is shown 390
+PASS fits: L other day 390 | {"out":[],"cut":[],"small":[]}
+PASS L: Today goes back 390
+PASS L week: 7 days, each says +n for what it hides 390 | [{"all":5,"hidden":4,"more":"+4"},{"all":4,"hidden":3,"more":"+3"},{"all":4,"hidden":3,"more":"+3"},{"all":3,"hidden":2,"more":"+2"},{"all":3,"hidden":2,"more":"+2"},{"all":3,"hidden":2,"more":"+2"},{"all":1,"hidden":0,"more":""}]
+PASS L week as an hour grid 390
+PASS fits: L week grid 390 | {"out":[],"cut":[],"small":[]}
+PASS L week back to rows
+PASS no JS errors 390
+PASS fits: L list 390 larger | {"out":[],"cut":[],"small":[]}
+PASS fits: L day 390 larger | {"out":[],"cut":[],"small":[]}
+PASS fits: L week 390 larger | {"out":[],"cut":[],"small":[]}
+PASS fits: L month 390 larger | {"out":[],"cut":[],"small":[]}
+PASS L month: tapping 18 shows that day 390 larger
+PASS L: Today button when another day is shown 390 larger
+PASS fits: L other day 390 larger | {"out":[],"cut":[],"small":[]}
+PASS L: Today goes back 390 larger
+PASS L week: 7 days, each says +n for what it hides 390 larger | [{"all":5,"hidden":4,"more":"+4"},{"all":4,"hidden":3,"more":"+3"},{"all":4,"hidden":3,"more":"+3"},{"all":3,"hidden":2,"more":"+2"},{"all":3,"hidden":2,"more":"+2"},{"all":3,"hidden":2,"more":"+2"},{"all":1,"hidden":0,"more":""}]
+PASS no JS errors 390 larger
+PASS More menu is a styled panel inside the screen | {"bg":"rgb(255, 255, 255)","radius":18,"in":true,"low":0,"n":23}
+PASS L list: Today button after next week
+PASS form offers cal.f.alert|5
+PASS form offers cal.f.alert|15
+PASS form offers cal.f.set|color|#E0574E
+PASS form offers cal.f.set|whose|partner
+PASS ends before the first day is refused
+PASS toast says the day in words | Added Swim lesson · Mon 14 Dec, 10:00 Undo
+PASS saved with end day, colour and 15 min | {"r":{"freq":"weekly","every":1,"until":"2026-12-24"},"c":"#E0574E","a":[10,15]}
+PASS the colour shows on the card
+PASS an event on the partner’s calendar alone
+PASS Clear all
+PASS Show all
+PASS yearly sheet lists every day, far ones too | Birthdays and yearly days Add a birthday or yearly day January 9 Jan Our anniversary Anniversary December 19 Dec Jo Birthday 29 Dec Robin Birthday Kinds Birthday 2 days Anniversary 1 day Add
+PASS yearly day added, in words | Added Kim's birthday · 9 Mar Undo
+PASS Kim (March) is listed
+PASS a far yearly day opens
+PASS a yearly day is edited
+PASS a yearly day is deleted
+PASS a kind is added
+PASS a kind is deleted after a confirm
+PASS a task has Open in To-Do
+PASS a chore row shows and has Open in Chores
+PASS a routine block opens its linked task
+PASS the partner’s event has Edit
+PASS no JS errors (controls)
+PASS fits: W 820 larger | {"out":[],"cut":[],"small":[]}
+PASS Wide: Today button W 820 larger
+PASS Wide: Today goes back W 820 larger
+PASS no JS errors W 820 larger
+PASS fits: W 1440 | {"out":[],"cut":[],"small":[]}
+PASS Wide: Today button W 1440
+PASS Wide: Today goes back W 1440
+PASS no JS errors W 1440
+PASS fits: T 820 | {"out":[],"cut":[],"small":[]}
+PASS no JS errors T 820
+PASS fits: T 1440 larger | {"out":[],"cut":[],"small":[]}
+PASS no JS errors T 1440 larger
+ALL PASS
+
+
