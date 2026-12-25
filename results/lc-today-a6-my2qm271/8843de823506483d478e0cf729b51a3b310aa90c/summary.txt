@@ -1,0 +1,4 @@
+request: lc-today-a6-my2qm271 by builder
+PASS 32s #1 node tools/test/launch/a6-keys.js today
+FAIL 804s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'app/index.html'
+    FAIL app/index.html 1440 daylight light rest disabled · button.tick "Tick Morning run" · icon #FAFAFB on #AFB3BA 2.02
