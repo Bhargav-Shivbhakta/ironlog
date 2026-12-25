@@ -1,0 +1,19 @@
+$ node tools/test/shot.js 'app/budget/index.html#budget-cash' 390 /budget-cash-390.png
+node:internal/fs/promises:639
+  return new FileHandle(await PromisePrototypeThen(
+                        ^
+
+Error: EACCES: permission denied, open '/budget-cash-390.png'
+    at async open (node:internal/fs/promises:639:25)
+    at async Object.writeFile (node:internal/fs/promises:1222:14)
+    at async Page.screenshot (/opt/hostedtoolcache/node/22.24.0/x64/lib/node_modules/playwright/node_modules/playwright-core/lib/client/page.js:526:7)
+    at async /home/runner/work/ironlog/ironlog/tools/test/shot.js:7:30 {
+  errno: -13,
+  code: 'EACCES',
+  syscall: 'open',
+  path: '/budget-cash-390.png'
+}
+
+Node.js v22.24.0
+
+
