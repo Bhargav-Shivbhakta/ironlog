@@ -1,0 +1,30 @@
+$ node tools/release/build.js --no-minify --out /tmp/after >/dev/null 2>&1; node tools/perf/longtasks.js --root /tmp/after --doors clock,chores,pledge,training --vp laptop --runs 2 --min 40 --net 2>&1 | grep -E '^##|ms at' ; node tools/test/launch/a10-speed.js clock 2>&1 | grep -E 'PASS|FAIL'; node tools/release/build.js --out /tmp/aftm >/dev/null 2>&1; git checkout HEAD -- features/laptop/shell.js; node tools/release/build.js --out /tmp/before >/dev/null 2>&1; node tools/perf/shotdiff.js /tmp/before /tmp/aftm --doors clock,chores,pledge,training,today --themed clock 2>&1 | tail -15
+## clock laptop: 1 task(s) over 40 ms
+  99 ms at 544 ms
+## clock laptop: 0 task(s) over 40 ms
+## chores laptop: 0 task(s) over 40 ms
+## chores laptop: 0 task(s) over 40 ms
+## pledge laptop: 0 task(s) over 40 ms
+## pledge laptop: 0 task(s) over 40 ms
+## training laptop: 0 task(s) over 40 ms
+## training laptop: 0 task(s) over 40 ms
+PASS clock phone: ready cold 1.21 s, warm 0.21 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 104 KB gz by ready
+PASS clock laptop: ready cold 1.21 s, warm 0.21 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 104 KB gz by ready
+ALL PASS
+clock-1440-switch-almanac same
+clock-1440-switch-back same
+clock-1440-sheet same
+clock-1440-sheet-dark same
+chores-390-base same
+chores-1440-base same
+pledge-390-base same
+pledge-1440-base same
+training-390-base same
+training-1440-base same
+today-390-base same
+today-1440-base same
+
+30/30 screens identical
+
+
+
