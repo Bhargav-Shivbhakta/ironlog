@@ -1,0 +1,19 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-core.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+FAIL precision 390 | daily  0 taps | See money left against the budget, and the pace | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | daily  0 taps | Quick add: amount and category | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Quick add: Mine or Shared, who paid | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Undo | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Full transaction: income, date, note, split, repeat | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | See recent transactions | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Filter recent: All, Mine, Shared | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Edit, delete or repeat a transaction | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | See what is coming up: bills, paydays, debt minimums | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | daily  0 taps | Things needing action: bills due, unsettled | locator.waitFor: Timeout 2500ms exceeded.
+FAIL precision 390 | weekly 0 taps | Pay or unpay a bill | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Who owes whom; settle all or one | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Category budgets progress | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | 30-day projected balance | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | JS errors: Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input
+budget-core.json: 14 job runs, 0 passed, 14 failed; 14 jobs (6 daily, max 2 taps; 8 weekly, max 3 taps)
+
+

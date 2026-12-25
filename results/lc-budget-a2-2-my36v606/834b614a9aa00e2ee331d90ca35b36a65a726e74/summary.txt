@@ -1,0 +1,35 @@
+request: lc-budget-a2-2-my36v606 by builder
+FAIL 10s #1 V=1 node tools/test/training-taps.js tools/test/jobs/budget-comments.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+    FAIL precision 390 | weekly 0 taps | Comment on a shared transaction (Recent, the row, Add; Undo offered) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | JS errors: Unexpected end of input | Unexpected end of input
+FAIL 99s #2 V=1 node tools/test/training-taps.js tools/test/jobs/budget-core.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+    FAIL precision 390 | daily  0 taps | See money left against the budget, and the pace | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | daily  0 taps | Quick add: amount and category | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Quick add: Mine or Shared, who paid | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Full transaction: income, date, note, split, repeat | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | See recent transactions | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Filter recent: All, Mine, Shared | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Edit, delete or repeat a transaction | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | See what is coming up: bills, paydays, debt minimums | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | Things needing action: bills due, unsettled | locator.waitFor: Timeout 2500ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Pay or unpay a bill | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Who owes whom; settle all or one | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Category budgets progress | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | 30-day projected balance | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | JS errors: Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input
+FAIL 83s #3 V=1 node tools/test/training-taps.js tools/test/jobs/budget-finish.json --page "features/budget/preview.html?widgets=budget:L&keys=1&svc=advisor,assistant,aiRecap" --widths 390
+    FAIL precision 390 | weekly 0 taps | Search every transaction | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Filter by category and month | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Repeat every 2 weeks until a date | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | What if I spend less | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Month review with Why? | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Year review | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Net worth line and save | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Settle up with a payment link | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Advisor link | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Connect an assistant | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | JS errors: Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input
+FAIL 10s #4 V=1 node tools/test/training-taps.js tools/test/jobs/budget-future.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+    FAIL precision 390 | weekly 0 taps | Years ahead: what you could have in 5 to 30 years (two taps), growth changed (three) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | JS errors: Unexpected end of input | Unexpected end of input

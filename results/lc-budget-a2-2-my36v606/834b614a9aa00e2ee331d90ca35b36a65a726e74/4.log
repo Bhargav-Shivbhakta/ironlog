@@ -1,0 +1,6 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-future.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+FAIL precision 390 | weekly 0 taps | Years ahead: what you could have in 5 to 30 years (two taps), growth changed (three) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | JS errors: Unexpected end of input | Unexpected end of input
+budget-future.json: 1 job runs, 0 passed, 1 failed; 1 jobs (0 daily, max -Infinity taps; 1 weekly, max 3 taps)
+
+
