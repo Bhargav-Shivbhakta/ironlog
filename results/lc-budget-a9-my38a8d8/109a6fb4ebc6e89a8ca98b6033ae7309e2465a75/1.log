@@ -1,0 +1,19 @@
+$ node tools/test/view-only.js budget
+PASS the widget is drawn (budget, view)
+PASS no Today edit mode (budget, view)
+PASS says it is view only (budget, view)
+PASS the store can be watched (budget, view)
+PASS nothing written after 1 taps (budget, view)
+PASS no field left to type a change into (budget, view)
+PASS nothing offered that the store has to refuse (budget, view)
+PASS no JS errors (budget, view)
+PASS the widget is drawn (budget, own)
+PASS the store can be watched (budget, own)
+PASS nothing written after 15 taps (budget, own)
+PASS nothing offered that the store has to refuse (budget, own)
+PASS no JS errors (budget, own)
+PASS the widget is drawn (budget, edit)
+PASS with edit the controls stay (budget, edit)
+ALL PASS
+
+
