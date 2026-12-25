@@ -1,0 +1,13 @@
+$ node tools/test/ui-check.js 'app/index.html' --looks precision,almanac,daylight --widths 1440 --larger
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(88) toast:PASS js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(87) toast:PASS js:PASS
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(77) toast:PASS js:PASS
+  warn overlap: clipped Clock widget, size S 179>172
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(78) toast:PASS js:PASS
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(1/85) toast:PASS js:PASS
+  FAIL contrast: 1.09:1 14px "Week"
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(1/85) toast:PASS js:PASS
+  FAIL contrast: 1.09:1 15px "Week"
+RESULT: FAIL (2 failing checks, 1 warnings)
+
+
