@@ -1,0 +1,10 @@
+$ node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L' --looks precision,almanac,daylight --widths 1440 --larger
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+RESULT: PASS (0 warnings)
+
+
