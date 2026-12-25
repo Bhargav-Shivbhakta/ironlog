@@ -1,0 +1,31 @@
+$ node tools/test/launch/a10-speed.js clock
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| clock | 637 | 252 | 105 | 78 | 1.21 | 0.19 | 0.71 | - | - | 1.23 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| clock | 667 | 265 | 105 | 85 | 1.18 | 0.19 | 0.71 | - | - | 1.21 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+Worst frames, clock phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  183 313ms  
+  503 77ms  68 TimerHandler:setTimeout s index.html?seed=0 329
+
+Worst frames, clock laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  179 307ms  
+  1168 53ms  23 import.then  chunk-TIFLVFUI.js -1
+PASS clock phone: ready cold 1.21 s, warm 0.19 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 105 KB gz by ready
+PASS clock laptop: ready cold 1.18 s, warm 0.19 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 105 KB gz by ready
+ALL PASS
+clock phone cold ready 1.21 warm 0.19
+clock laptop cold ready 1.18 warm 0.19
+
+
