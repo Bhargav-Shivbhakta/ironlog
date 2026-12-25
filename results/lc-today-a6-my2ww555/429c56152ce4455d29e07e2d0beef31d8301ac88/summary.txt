@@ -1,0 +1,4 @@
+request: lc-today-a6-my2ww555 by builder
+PASS 48s #1 node tools/test/launch/a6-keys.js today
+FAIL 848s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'app/index.html'
+    FAIL app/index.html 1440 daylight light rest default · button.tick "Tick Morning run" · icon #EAEAEC on #ADB0B6 1.81
