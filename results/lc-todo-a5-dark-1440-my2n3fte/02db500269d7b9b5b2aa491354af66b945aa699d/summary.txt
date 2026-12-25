@@ -1,0 +1,2 @@
+request: lc-todo-a5-dark-1440-my2n3fte by builder
+PASS 16s #1 NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'features/todo/dev.html?widgets=todo:L' --looks precision,almanac,daylight --widths 1440 --larger
