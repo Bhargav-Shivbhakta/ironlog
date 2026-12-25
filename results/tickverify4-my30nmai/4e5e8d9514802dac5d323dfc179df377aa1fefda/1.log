@@ -1,0 +1,13 @@
+$ env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html | grep -E 'tick|below|measurements'; echo ==old-colours; sed -i 's/#646A74/#8E949D/' design/tokens.css; sed -i '/an unticked tick/,+1d' features/schedule/schedule.css; env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html | grep -E 'tick|below'
+buttons.js: 76 control-state measurements (67 labels, 44 icons) over app/index.html · looks daylight · light · default
+below target: 0 (0 distinct)
+  ok daylight | light | default | button.rowbtn | Morning runTime passed, not ticked6:30 A | #575D69/#FFFFFF |  6.61 
+  app/index.html daylight light rest 1440 button.tick "Done: Laundry" in widget widget--M under svg.icon
+==old-colours
+below target: 1 (1 distinct)
+  FAIL app/index.html 1440 daylight light rest default · button.tick "Tick Morning run" · icon #FAFAFB on #AFB3BA 2.02
+  ok daylight | light | default | button.tick | Tick Morning run |  | #FAFAFB/#AFB3BA  2.02
+  ok daylight | light | default | button.rowbtn | Morning runTime passed, not ticked6:30 A | #575D69/#FFFFFF |  6.61 
+  app/index.html daylight light rest 1440 button.tick "Done: Laundry" in widget widget--M under svg.icon
+
+
