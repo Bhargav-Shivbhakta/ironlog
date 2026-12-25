@@ -1,0 +1,7 @@
+request: lc-pledge-a3-my2nni0z by builder
+PASS 6s #1 node tools/test/shot.js 'app/pledge/index.html' 390 "$CI_SHOTS/pledge-door-390.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 5s #2 node tools/test/shot.js 'app/pledge/index.html' 1024 "$CI_SHOTS/pledge-door-1024.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 5s #3 node tools/test/shot.js 'app/pledge/index.html' 1440 "$CI_SHOTS/pledge-door-1440.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 193s #4 node tools/test/launch/only.js pledge -- node tools/test/doors-open.js
+    FAIL  todo (todo, phone) app screen not drawn;
+    FAIL  notes (today, phone) app screen not drawn;
