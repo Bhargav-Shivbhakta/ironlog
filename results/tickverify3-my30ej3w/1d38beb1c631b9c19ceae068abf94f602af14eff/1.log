@@ -1,0 +1,5 @@
+$ sed -i 's/notShown.slice(0, 50)/notShown.slice(0, 900)/' tools/test/buttons.js; env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html | grep -iE 'Tick |below'
+below target: 0 (0 distinct)
+  app/index.html daylight light rest 1440 button.tick "Done: Laundry" in widget widget--M under svg.icon
+
+

@@ -1,0 +1,2 @@
+request: tickverify3-my30ej3w by builder
+PASS 67s #1 sed -i 's/notShown.slice(0, 50)/notShown.slice(0, 900)/' tools/test/buttons.js; env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html | grep -iE 'Tick |below'
