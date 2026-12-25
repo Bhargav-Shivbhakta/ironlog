@@ -1,0 +1,615 @@
+{
+ "when": "2026-12-25T13:27:47.380Z",
+ "net": "slow4g",
+ "runs": 3,
+ "res": [
+  {
+   "door": "today",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1295,
+    "contentMs": 2114,
+    "snapMs": null,
+    "fcp": 1396,
+    "bytesRaw": 915287,
+    "bytesGz": 370136,
+    "bytesAtReady": 133937,
+    "bytesAtContent": 368461,
+    "outGz": 0,
+    "files": 119,
+    "req": 119,
+    "missing": [],
+    "ltl": [
+     [
+      1480,
+      63
+     ],
+     [
+      1781,
+      55
+     ],
+     [
+      1930,
+      68
+     ]
+    ],
+    "longTasks": 3,
+    "longMs": 186,
+    "longMax": 68,
+    "loaf": [
+     {
+      "t": 187,
+      "d": 357,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1543,
+      "d": 89,
+      "blk": 19,
+      "s": []
+     },
+     {
+      "t": 1676,
+      "d": 86,
+      "blk": 0,
+      "s": [
+       "19 import.then  chunk-BKJIVV6F.js -1"
+      ]
+     },
+     {
+      "t": 1913,
+      "d": 84,
+      "blk": 19,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 474,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 327,
+    "contentMs": 902,
+    "snapMs": null,
+    "fcp": 498,
+    "bytesRaw": 940592,
+    "bytesGz": 378765,
+    "bytesAtReady": 135000,
+    "bytesAtContent": 274135,
+    "outGz": 0,
+    "files": 129,
+    "req": 129,
+    "missing": [],
+    "ltl": [
+     [
+      615,
+      66
+     ],
+     [
+      946,
+      59
+     ]
+    ],
+    "longTasks": 2,
+    "longMs": 136,
+    "longMax": 69,
+    "loaf": [
+     {
+      "t": 891,
+      "d": 113,
+      "blk": 25,
+      "s": [
+       "5 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 381,
+      "d": 111,
+      "blk": 23,
+      "s": [
+       "30 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 749,
+      "d": 95,
+      "blk": 0,
+      "s": [
+       "19 import.then  chunk-BKJIVV6F.js -1"
+      ]
+     },
+     {
+      "t": 9,
+      "d": 94,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/index.html?seed=0  index.html?seed=0 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 486,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "todo",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1292,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1336,
+    "bytesRaw": 606832,
+    "bytesGz": 241423,
+    "bytesAtReady": 106579,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 63,
+    "req": 63,
+    "missing": [],
+    "ltl": [
+     [
+      981,
+      50
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 50,
+    "longMax": 50,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 333,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/todo/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1250,
+      "d": 81,
+      "blk": 25,
+      "s": [
+       "37 import.then  chunk-BKJIVV6F.js -1"
+      ]
+     },
+     {
+      "t": 1462,
+      "d": 61,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1865,
+      "d": 56,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 212,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 352,
+    "contentMs": 875,
+    "snapMs": null,
+    "fcp": 429,
+    "bytesRaw": 776490,
+    "bytesGz": 310001,
+    "bytesAtReady": 106579,
+    "bytesAtContent": 290516,
+    "outGz": 0,
+    "files": 91,
+    "req": 91,
+    "missing": [],
+    "ltl": [
+     [
+      151,
+      54
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 54,
+    "longMax": 52,
+    "loaf": [
+     {
+      "t": 289,
+      "d": 134,
+      "blk": 34,
+      "s": [
+       "38 import.then  chunk-BKJIVV6F.js -1"
+      ]
+     },
+     {
+      "t": 503,
+      "d": 85,
+      "blk": 5,
+      "s": [
+       "5 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 81,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 142,
+      "d": 72,
+      "blk": 6,
+      "s": [
+       "7 TimerHandler:setTimeout s index.html?seed=0 329",
+       "48 http://hub.test/assets/boot-KVAHALE2.js  boot-KVAHALE2.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "budget",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1289,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1333,
+    "bytesRaw": 675870,
+    "bytesGz": 265285,
+    "bytesAtReady": 105935,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 66,
+    "req": 66,
+    "missing": [],
+    "ltl": [
+     [
+      981,
+      51
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 50,
+    "longMax": 50,
+    "loaf": [
+     {
+      "t": 181,
+      "d": 337,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/budget/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1253,
+      "d": 85,
+      "blk": 29,
+      "s": [
+       "39 import.then  chunk-BKJIVV6F.js -1"
+      ]
+     },
+     {
+      "t": 1473,
+      "d": 64,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 981,
+      "d": 51,
+      "blk": 1,
+      "s": [
+       "46 http://hub.test/assets/boot-KVAHALE2.js  boot-KVAHALE2.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 386,
+    "contentMs": 700,
+    "snapMs": null,
+    "fcp": 434,
+    "bytesRaw": 857715,
+    "bytesGz": 328926,
+    "bytesAtReady": 105935,
+    "bytesAtContent": 267533,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "ltl": [
+     [
+      161,
+      53
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 53,
+    "longMax": 53,
+    "loaf": [
+     {
+      "t": 298,
+      "d": 130,
+      "blk": 26,
+      "s": [
+       "36 import.then  chunk-BKJIVV6F.js -1"
+      ]
+     },
+     {
+      "t": 8,
+      "d": 80,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 513,
+      "d": 77,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 153,
+      "d": 72,
+      "blk": 4,
+      "s": [
+       "7 TimerHandler:setTimeout s index.html?seed=0 329",
+       "48 http://hub.test/assets/boot-KVAHALE2.js  boot-KVAHALE2.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 193,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "skin",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1301,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1348,
+    "bytesRaw": 628008,
+    "bytesGz": 247585,
+    "bytesAtReady": 103148,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 69,
+    "req": 69,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 1,
+    "longMs": 51,
+    "longMax": 51,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 412,
+      "blk": 64,
+      "s": [
+       "5 http://hub.test/app/skin/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1401,
+      "d": 84,
+      "blk": 28,
+      "s": [
+       "41 import.then  chunk-BKJIVV6F.js -1"
+      ]
+     },
+     {
+      "t": 1312,
+      "d": 80,
+      "blk": 29,
+      "s": []
+     },
+     {
+      "t": 1616,
+      "d": 58,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 436,
+    "contentMs": 1054,
+    "snapMs": null,
+    "fcp": 439,
+    "bytesRaw": 752775,
+    "bytesGz": 293609,
+    "bytesAtReady": 183327,
+    "bytesAtContent": 284392,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "ltl": [
+     [
+      163,
+      51
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 54,
+    "longMax": 52,
+    "loaf": [
+     {
+      "t": 294,
+      "d": 139,
+      "blk": 33,
+      "s": [
+       "42 import.then  chunk-BKJIVV6F.js -1"
+      ]
+     },
+     {
+      "t": 514,
+      "d": 83,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 5,
+      "d": 82,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/skin/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 152,
+      "d": 72,
+      "blk": 2,
+      "s": [
+       "9 TimerHandler:setTimeout s index.html?seed=0 329",
+       "45 http://hub.test/assets/boot-KVAHALE2.js  boot-KVAHALE2.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "clock",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1287,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1334,
+    "bytesRaw": 679543,
+    "bytesGz": 269886,
+    "bytesAtReady": 106388,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 83,
+    "req": 83,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 336,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1252,
+      "d": 82,
+      "blk": 27,
+      "s": [
+       "37 import.then  chunk-BKJIVV6F.js -1"
+      ]
+     },
+     {
+      "t": 1864,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 982,
+      "d": 50,
+      "blk": 0,
+      "s": [
+       "43 http://hub.test/assets/boot-KVAHALE2.js  boot-KVAHALE2.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 334,
+    "contentMs": 1087,
+    "snapMs": null,
+    "fcp": 425,
+    "bytesRaw": 761009,
+    "bytesGz": 296346,
+    "bytesAtReady": 106388,
+    "bytesAtContent": 288276,
+    "outGz": 0,
+    "files": 97,
+    "req": 97,
+    "missing": [],
+    "ltl": [
+     [
+      160,
+      54
+     ],
+     [
+      450,
+      51
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 54,
+    "longMax": 54,
+    "loaf": [
+     {
+      "t": 298,
+      "d": 132,
+      "blk": 31,
+      "s": [
+       "39 import.then  chunk-BKJIVV6F.js -1"
+      ]
+     },
+     {
+      "t": 517,
+      "d": 86,
+      "blk": 7,
+      "s": []
+     },
+     {
+      "t": 6,
+      "d": 80,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 149,
+      "d": 75,
+      "blk": 5,
+      "s": [
+       "8 TimerHandler:setTimeout s index.html?seed=0 329",
+       "48 http://hub.test/assets/boot-KVAHALE2.js  boot-KVAHALE2.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 234,
+    "errs": 0
+   },
+   "errs": []
+  }
+ ],
+ "tap": []
+}
