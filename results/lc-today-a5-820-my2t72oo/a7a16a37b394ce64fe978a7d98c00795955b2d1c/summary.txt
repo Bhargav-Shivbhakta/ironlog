@@ -1,0 +1,4 @@
+request: lc-today-a5-820-my2t72oo by builder
+FAIL 32s #1 node tools/test/ui-check.js 'app/index.html' --looks precision,almanac,daylight --widths 820 --larger
+    FAIL contrast: 1.06:1 14px "Week"
+    FAIL contrast: 1.06:1 15px "Week"
