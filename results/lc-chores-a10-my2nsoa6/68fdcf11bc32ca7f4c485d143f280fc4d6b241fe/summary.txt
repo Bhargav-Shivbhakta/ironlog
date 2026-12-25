@@ -1,0 +1,4 @@
+request: lc-chores-a10-my2nsoa6 by builder
+FAIL 30s #1 node tools/test/launch/a10-speed.js chores
+    FAIL chores phone: ready cold 1.27 s, warm 0.26 s; long tasks cold 1 (worst 69 ms), warm 1 (worst 66 ms); 92 KB gz by ready | long task on a cold open 69 ms (1); long task on a warm open 66 ms (1)
+    FAIL chores laptop: ready cold 1.24 s, warm 0.23 s; long tasks cold 1 (worst 63 ms), warm 1 (worst 68 ms); 92 KB gz by ready | long task on a cold open 63 ms (1); long task on a warm open 68 ms (1)
