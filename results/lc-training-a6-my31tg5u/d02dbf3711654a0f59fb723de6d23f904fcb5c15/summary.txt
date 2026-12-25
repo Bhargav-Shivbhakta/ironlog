@@ -1,0 +1,6 @@
+request: lc-training-a6-my31tg5u by builder
+PASS 33s #1 node tools/test/launch/a6-keys.js training
+FAIL 1809s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'app/index.html?widgets=training:L'
+    FAIL app/index.html?widgets=training:L 1440 precision light trn-warm default · button.tick "5 minutes easy on the bike" · icon #8E949D on #F4F5F7 2.8
+    FAIL app/index.html?widgets=training:L 1440 precision light trn-warm pressed · button.tick "5 minutes easy on the bike" · icon #8E949D on #F4F5F7 2.8
+    FAIL app/index.html?widgets=training:L 1440 precision light trn-warm disabled · button.tick "5 minutes easy on the bike" · icon #8E949D on #F4F5F7 2.8
