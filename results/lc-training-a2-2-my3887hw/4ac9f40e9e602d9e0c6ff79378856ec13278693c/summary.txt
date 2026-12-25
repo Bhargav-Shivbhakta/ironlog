@@ -1,0 +1,5 @@
+request: lc-training-a2-2-my3887hw by builder
+PASS 49s #1 V=1 node tools/test/training-taps.js tools/test/jobs/training-m.json --page "app/index.html?widgets=training:M" --widths 390
+PASS 84s #2 V=1 node tools/test/training-taps.js tools/test/jobs/training-pages.json --page "app/index.html?widgets=training:L" --widths 390
+PASS 26s #3 V=1 node tools/test/training-taps.js tools/test/jobs/training-s.json --page "app/index.html?widgets=training:S" --widths 390
+PASS 29s #4 V=1 node tools/test/training-taps.js tools/test/jobs/training-share.json --page "app/index.html?widgets=training:L" --widths 390
