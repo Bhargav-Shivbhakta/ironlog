@@ -1,0 +1,55 @@
+$ node tools/release/build.js --no-minify >/dev/null 2>&1; node tools/perf/longtasks.js --root dist --doors clock --vp laptop --runs 2 --min 40 --net 2>&1 | head -80; node tools/perf/longtasks.js --root dist --doors clock --vp laptop --runs 2 --min 40 2>&1 | head -60
+## clock laptop: 2 task(s) over 40 ms
+  47 ms at 589 ms
+    steps: layout 42
+    self: step index.html:83 44\n    layouts: 42 ms, 12/14 boxes
+  64 ms at 5382 ms
+    steps: layout 35 | style 2
+    self: (anon) chunk-J4WTECQU.js:104 41 | dayLong chunk-3P46M54L.js:40 5 | (program) 4 | createChores chunk-VXYO3JYQ.js:1444 2\n    layouts: 35 ms, 11/258 boxes
+## clock laptop: 5 task(s) over 40 ms
+  41 ms at 1100 ms
+    steps: eval module 32 | style 5
+    self: (anon) chunk-G2EB2ZWV.js:1 18 | (program) 7 | boot chunk-G2EB2ZWV.js:2586 2 | addEventListener 2
+  46 ms at 1373 ms
+    steps: html 5
+    self: draw chunk-G2EB2ZWV.js:3680 10 | enterApp chunk-G2EB2ZWV.js:4828 3 | (program) 3 | render chunk-G2EB2ZWV.js:3662 3 | shortDate chunk-G2EB2ZWV.js:3154 2 | localeUses24 chunk-G2EB2ZWV.js:3098 2
+  45 ms at 1424 ms
+    steps: layout 37 | style 2
+    self: (program) 46\n    layouts: 37 ms, 5/6 boxes
+  43 ms at 2004 ms
+    steps: layout 34 | paint 4
+    self: (program) 43\n    layouts: 34 ms, 275/284 boxes
+  53 ms at 5423 ms
+    steps: layout 24
+    self: (anon) chunk-J4WTECQU.js:104 30 | dayLong chunk-3P46M54L.js:40 4 | createChores chunk-VXYO3JYQ.js:1444 3 | (program) 3\n    layouts: 24 ms, 11/258 boxes
+## clock laptop: 5 task(s) over 40 ms
+  47 ms at 161 ms
+    steps: layout 44
+    self: step index.html:83 45\n    layouts: 44 ms, 12/14 boxes
+  45 ms at 485 ms
+    steps: layout 34 | paint 4 | style 4
+    self: (program) 45\n    layouts: 34 ms, 5/6 boxes
+  49 ms at 555 ms
+    steps: layout 25 | style 12 | paint 3 | prepaint 3
+    self: (program) 49\n    layouts: 25 ms, 251/256 boxes
+  46 ms at 682 ms
+    steps: layout 31 | style 6 | paint 3 | prepaint 2
+    self: (program) 47\n    layouts: 31 ms, 5/6 boxes
+  59 ms at 1207 ms
+    steps: layout 31 | html 3
+    self: (anon) chunk-J4WTECQU.js:104 37 | dayLong chunk-3P46M54L.js:40 3 | (program) 3 | createChores chunk-VXYO3JYQ.js:1444 2 | overview chunk-3P46M54L.js:56 2\n    layouts: 31 ms, 11/258 boxes
+## clock laptop: 4 task(s) over 40 ms
+  44 ms at 383 ms
+    steps: layout 33 | paint 4 | style 3
+    self: (program) 42\n    layouts: 33 ms, 5/6 boxes
+  50 ms at 450 ms
+    steps: layout 29 | style 12 | paint 3
+    self: (program) 51\n    layouts: 29 ms, 251/256 boxes
+  55 ms at 584 ms
+    steps: layout 40 | style 5 | paint 4 | prepaint 2
+    self: (program) 55\n    layouts: 40 ms, 5/6 boxes
+  56 ms at 1084 ms
+    steps: layout 26 | html 3 | eval module 3 | style 2
+    self: (anon) chunk-J4WTECQU.js:104 34 | dayLong chunk-3P46M54L.js:40 4 | (anon) chunk-VXYO3JYQ.js:316 3 | createChores chunk-VXYO3JYQ.js:1444 2\n    layouts: 26 ms, 11/258 boxes
+
+

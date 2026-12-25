@@ -1,0 +1,2 @@
+request: clock-lt-my344jwp by builder
+PASS 37s #1 node tools/release/build.js --no-minify >/dev/null 2>&1; node tools/perf/longtasks.js --root dist --doors clock --vp laptop --runs 2 --min 40 --net 2>&1 | head -80; node tools/perf/longtasks.js --root dist --doors clock --vp laptop --runs 2 --min 40 2>&1 | head -60
