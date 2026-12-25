@@ -1,0 +1,5 @@
+request: lc-grocery-a2-1-my2qof0i by builder
+PASS 7s #1 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-dinner.json --page "features/grocery/dev.html?widgets=cook:L" --widths 390
+PASS 19s #2 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-l.json --page "features/grocery/dev.html?widgets=cook:L&hour=12" --widths 390
+PASS 9s #3 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-m.json --page "features/grocery/dev.html?widgets=cook:M&hour=12" --widths 390
+PASS 9s #4 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-s.json --page "features/grocery/dev.html?widgets=cook:S&hour=12" --widths 390
