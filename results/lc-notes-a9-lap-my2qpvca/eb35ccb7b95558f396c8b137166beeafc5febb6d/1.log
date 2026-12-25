@@ -1,0 +1,13 @@
+$ node tools/test/view-only.js lap:notes
+PASS the page is drawn (notes laptop page, view)
+PASS the store can be watched (notes laptop page, view)
+PASS nothing written after 11 taps (notes laptop page, view)
+PASS nothing offered that the store has to refuse (notes laptop page, view)
+FAIL no field left to type a change into (notes laptop page, view) | ["<input type=\"checkbox\" class=\"toggle\" role=\"switch\" data-sv=\"set|app:notes|n-all","<input type=\"checkbox\" class=\"toggle\" role=\"switch\" data-sv=\"set|app:notes|pin\" ","<input type=\"checkbox\" class=\"toggle\" role=\"switch\" data-sv=\"set|app:notes|switc","<input type=\"checkbox\" class=\"toggle\" role=\"switch\" data-sv=\"set|app:notes|learn"]
+PASS no JS errors (notes laptop page, view)
+PASS the page is drawn (notes laptop page, edit)
+PASS with edit the controls stay (notes laptop page, edit)
+PASS no JS errors (notes laptop page, edit)
+1 FAILED
+
+
