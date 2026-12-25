@@ -202,3 +202,8 @@
 .nt-ed table,.ntext table{border-collapse:collapse;margin:var(--space-2) 0;display:block;max-width:100%;overflow-x:auto}
 .nt-ed th,.nt-ed td,.ntext th,.ntext td{border:1px solid var(--color-line-strong);padding:var(--space-1) var(--space-2);min-width:4em;vertical-align:top;text-align:start}
 .nt-ed th,.ntext th{background:var(--color-fill);font-weight:600}
+/* a third level in a checklist (gap 10, 2026-12-24): one more step in */
+.wl.sub.sub2{padding-inline-start:calc(28px + var(--space-6))}
+.nt-it.sub.sub2 .nt-row{padding-inline-start:calc(34px + var(--space-6))}
+.nt-it.sub.sub2 .nt-bar{padding-inline-start:calc(44px + var(--space-6))}
+.nt-it.sub.sub2::before{left:calc(108px + var(--space-6))}

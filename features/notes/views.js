@@ -8,7 +8,7 @@ const av = (V, id, cls) => `<span class="avatar ${V.people[1] && id === V.people
 export const tick = (V, L, x) => { const mx = mixed(L, x); return `<button type="button" class="tick" data-act="nt.tick|${L.id}|${x.id}" aria-pressed="${mx ? 'mixed' : !!x.done}" aria-label="${x.done ? 'Untick ' : 'Tick '}${esc(x.t)}"${L.canWrite || L.canTick ? '' : ' disabled'}><span>${ic(mx ? 'minus' : 'check')}</span></button>`; };
 export function wrow(V, L, x, o = {}) {
   const who = L.share === 'both' && x.assignee && !o.noav ? av(V, x.assignee) : '';
-  return `<div class="wl nw-it${x.done ? ' done' : ''}${x.parent && o.indent ? ' sub' : ''}${o.xr ? ' xr' : ''}">${tick(V, L, x)}<button type="button" class="t nw-txt" data-act="nt.item|${L.id}|${x.id}" aria-label="${esc(x.t)}: edit in the note sheet"><span class="tt">${esc(x.t)}</span></button>${who}</div>`;
+  return `<div class="wl nw-it${x.done ? ' done' : ''}${x.parent && o.indent ? (L.items && L.items.some((y) => y.id === x.parent && y.parent) ? ' sub sub2' : ' sub') : ''}${o.xr ? ' xr' : ''}">${tick(V, L, x)}<button type="button" class="t nw-txt" data-act="nt.item|${L.id}|${x.id}" aria-label="${esc(x.t)}: edit in the note sheet"><span class="tt">${esc(x.t)}</span></button>${who}</div>`;
 }
 export const titleBtn = (V, L) => `<button type="button" class="nw-title" data-act="nt.open|${L.id}" aria-label="Open ${esc(L.n || 'Untitled')}: ${esc(summary(L, V.today))}"><b>${dot(L)}${esc(L.n || 'Untitled')}</b><small>${esc(summary(L, V.today))}</small></button>`;
 export function notePrev(V, L, n, grow) {

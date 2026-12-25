@@ -328,3 +328,9 @@ Release build with emulators (A10, A11, and the page beside the sidebar): `featu
 ## Two people editing one note at once (gap 8, built)
 A save carries the text the edit started from (`setHtml(id, html, {base})`, set when the editor takes focus). If the note changed on another device since, the two edits are joined block by block (`engines/notes/merge3.js`: lines, headings, lists and tables are blocks; a block only one side changed takes that side; a block both changed keeps both versions, theirs first). The editor then shows the joined text and says so on a toast. This is not live co-editing letter by letter (a CRDT); it keeps everything both people typed. Tests: `engines/notes/test/merge3.test.js` (two phones on one server).
 On the phone the page sits before the shell in reading and Tab order, and the shell under it leaves the page, so nothing hidden can take focus (A6). `tools/test/doors-open.js` expects the page on the phone.
+
+## A third level in a checklist (gap 10, deeper outline; built 2026-12-24)
+An item can sit inside a sub-item (three levels at most, `engines/notes/list.js` `MAX_DEPTH`). Indent on a sub-item (the item's tools, or Tab while editing it) puts it inside the sub-item above; Outdent takes it out one level; a sub-item with items inside counts through them, a tick takes everything inside, delete takes everything inside, Move earlier / later keeps them together. Lists of two levels behave exactly as the live app (golden-list.test.js leaves only the new sub-item Indent out). Tests: `engines/notes/test/list-depth.test.js`, `features/notes/test/list-depth.js` (browser, 390 and 1440).
+
+## Offline proof (A11b)
+`test/rules/offline-notes.test.js` (rules emulator): with the network off, a new list, an added and a ticked item, an edited note and a deleted one show at once and reach the server on reconnect.

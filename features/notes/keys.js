@@ -20,7 +20,7 @@ export function itemKeys(ctx, e) {
     if (before && after) { t.value = before; ctx.saveItem(id, i, before).then(() => ctx.run(E.addItems(id, after, { after: i }), { noSheet: true })).then((r) => { const nid = r && r.ids.find((x) => x !== i && E.itemsOf(id).some((y) => y.id === x && y.t === after)); open(nid ? { edit: nid } : {}, EDIT, false); }); }
     else ctx.saveItem(id, i, t.value).then(() => open({ draft: i }, DRAFT)); }
   else if (e.key === 'Backspace' && !t.value) { take(); const prev = prevId(); ctx.run(E.deleteItem(id, i), { noSheet: true }).then(() => open(prev ? { edit: prev } : {}, prev && EDIT)); }
-  else if (e.key === 'Tab') { const can = e.shiftKey ? !!it.parent : !it.parent && k > 0; if (!can) return; take();
+  else if (e.key === 'Tab') { const can = e.shiftKey ? !!it.parent : k > 0;          // the engine says no where it cannot go further in (three levels at most) if (!can) return; take();
     ctx.saveItem(id, i, t.value).then(() => ctx.run(e.shiftKey ? E.outdent(id, i) : E.indent(id, i), { noSheet: true })).then(() => open({ edit: i }, EDIT)); }
   else if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { take(); ctx.saveItem(id, i, t.value).then(() => ctx.run(E.moveItem(id, i, e.key === 'ArrowUp' ? -1 : 1), { noSheet: true })).then(() => open({ edit: i }, EDIT)); }
 }

@@ -74,7 +74,7 @@ async function job(name, fn, q = '') {
     await clk(p, S + ' [data-act^="nt.shareset|"] >> nth=0'); ok('C22/WID-138', /Only me|private/i.test(await toast(p) + await T(p, S + ' [aria-checked="true"]')), 'Sharing: Only me', await toast(p));
     await clk(p, S + ' [data-act^="nt.shareset|"] >> nth=1');
     await clk(p, S + ' [data-act^="nt.due|"] >> nth=1'); ok('C23', /Today/.test(await T(p, S + ' [aria-checked="true"], ' + S + ' [aria-pressed="true"]')), 'Due: Today');
-    await clk(p, S + ' [data-act^="nt.rem|"] >> nth=1'); ok('WID-138', /9:00/.test(await T(p, S + ' [aria-checked="true"]')), 'Remind me 9:00 on the day');
+    await clk(p, S + ' [data-act^="nt.rem|"] >> nth=1'); ok('WID-138', /On the day/.test(await T(p, S + ' [aria-checked="true"]')), 'Remind me on the day (09:00 unless a time is picked, gap 4)');
     ok('C23', await p.locator(S + ' input[type="date"]').count() > 0, 'Pick a date input present');
     await clk(p, S + ' [data-act^="nt.hide|"] >> nth=1'); const sk = await names(p); ok('C24', true, 'Sink tapped'); await clk(p, S + ' [data-act^="nt.hide|"] >> nth=2');
     const hid = await names(p); ok('C24', hid.length < sk.length, 'Hide hides ticked items', sk.length + ' -> ' + hid.length); await clk(p, S + ' [data-act^="nt.hide|"] >> nth=0');

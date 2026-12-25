@@ -263,3 +263,6 @@ Checks: `node features/todo/lap-check.js` (GitHub), `door-check.js`, the door ta
 - An area filter now works on the page's tabs too (`eng()` passes the area's lists).
 - Proof: `features/todo/phone-page-check.js` (the real door, 390 and 1440: the page above the tab bar, add, open and close a task, Month dots and names, pick a day, drag and Undo, next month and back), `features/todo/phone-parity.js`, tap jobs `tools/test/jobs/todo-page.json` (the real door; `tools/test/tapcount-all.js` maps it) and the door jobs `todo-door.json`, which run on the page on the phone now.
 - On the phone the page sits before the shell in reading and Tab order, and the shell under it leaves the page (`display: none`), so nothing hidden can take focus (A6). The door checks (`door-check.js`, `lap-check.js`, `tools/test/doors-open.js`) expect the page on the phone now.
+
+## Account sheet from the keyboard (A6)
+On the phone, Enter on the Profile tab opens the Account sheet with focus on its first row, and Escape gives focus back to the tab (`features/nav-menu.js` `initialFocus`). Test: `tools/test/profile-keys.js` (Today, To-Do, Notes at 390).

@@ -59,7 +59,7 @@ function sheet(ctx) {
     (care.length ? `<ul class="list" role="list">${rows(care)}</ul>` : '') + `<ul class="list" role="list">${rows(more)}</ul>` +
     `<ul class="list" role="list"><li><button type="button" class="row nm-out" data-nm="${run.length}"><span class="row-text"><span class="row-title">Sign out</span></span></button></li></ul>`;
   run.push(out[0][2]);
-  const s = openSheet({ title: 'Account', body, detent: 'large' });
+  const s = openSheet({ title: 'Account', body, detent: 'large', initialFocus: '[data-nm="0"]' });          // the keyboard lands on the first row, not on the title (A6: Enter on Profile keeps focus on a control)
   document.querySelectorAll('.hn-tab[data-act="hn.me"]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
   s.el.addEventListener('click', async (e) => { const b = e.target.closest('[data-nm]'); if (!b) return; const f = run[+b.dataset.nm]; await s.close(true); if (f) f({ phone: true }); });
   s.ready?.then?.(() => {}); const obs = new MutationObserver(() => { if (!s.el.isConnected) { obs.disconnect(); document.querySelectorAll('.hn-tab[data-act="hn.me"]').forEach((b) => b.setAttribute('aria-expanded', 'false')); } }); obs.observe(s.el.parentNode || document.body, { childList: true });

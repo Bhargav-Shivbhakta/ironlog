@@ -44,7 +44,8 @@ test('indent, outdent, drop on, move earlier / later: same as live, for every it
   for (const s of SEEDS.slice(0, 120)) {
     const { l, mine } = fresh(s), grouped = L.regroup(mine), lg = clone(l); lg.items = clone(toNew(grouped)).map((x) => { const { assignee, ...q } = x; return assignee ? { ...q, a: assignee } : q; });
     for (const it of grouped) {
-      let a = clone(lg), ok = N.indent(a, it.id), r = L.indent(grouped, it.id); assert.equal(ok, !!r, 'indent ' + s + it.id); if (r) assert.equal(J(shape(toNew(a.items))), J(shape(r)));
+      // a sub-item indents into the sub-item above it now (a third level, gap 10, 2026-12-24); the live app had two levels, so that case is checked in list-depth.test.js
+      let a = clone(lg), ok = N.indent(a, it.id), r = it.parent ? null : L.indent(grouped, it.id); if (!it.parent) { assert.equal(ok, !!r, 'indent ' + s + it.id); if (r) assert.equal(J(shape(toNew(a.items))), J(shape(r))); }
       a = clone(lg); ok = N.outdent(a, it.id); r = L.outdent(grouped, it.id); assert.equal(ok, !!r, 'outdent'); if (r) assert.equal(J(shape(toNew(a.items))), J(shape(r)));
       for (const dir of [-1, 1]) { a = clone(lg); ok = N.move(a, it.id, dir); r = L.move(grouped, it.id, dir); assert.equal(ok, !!r, 'move'); if (r) assert.equal(J(shape(toNew(a.items))), J(shape(r))); }
       for (const to of grouped.slice(0, 5)) { a = clone(lg); ok = N.dropOn(a, it.id, to.id); r = L.dropOn(grouped, it.id, to.id); assert.equal(ok, !!r, 'drop'); if (r) assert.equal(J(shape(toNew(a.items))), J(shape(r))); }
