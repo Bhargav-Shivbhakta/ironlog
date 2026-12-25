@@ -55,3 +55,12 @@ export function bodyL(v) {
   return banner(v) + `<div class="hero dw-hero">${ringBtn(v, 102)}<div class="macros">${meter('Protein', fmt(v.t.protein) + ' / ' + v.goals.protein + ' g', v.t.protein / v.goals.protein)}${habitsLink(v)}</div></div>` + mrows(v, 2, 2) + (v.pan || '') + footBtns(v);
 }
 export const BODIES_CORE = { S: bodyS, M: bodyM, L: bodyL };
+// The row fit (LAUNCH A5 "never clipped"): the low-stock line, then the extra meal rows (.xr) while the card has room, so the "Something else"
+// button is never cut (the order the Today card already had; the dev page showed every row and cut the button). The full widget and the peek both call it after a draw.
+export function fitDiet(root = document) {
+  root.querySelectorAll('.widget[data-type="diet"] .widget-body').forEach((b) => {
+    const xs = [...b.querySelectorAll('.dw-mrow.xr')], pan = b.querySelector(':scope > .dw-pan'), over = () => b.scrollHeight > b.clientHeight + 0.5;
+    xs.forEach((x) => x.classList.remove('xr-on')); if (pan) { pan.style.display = ''; if (over()) pan.style.display = 'none'; }     // the low-stock line first (a meal needs it today); .dw-pan sets display, so [hidden] would not hide it
+    for (const x of xs) { x.classList.add('xr-on'); if (over()) { x.classList.remove('xr-on'); break; } }          // then the day's other meals while they fit
+  });
+}

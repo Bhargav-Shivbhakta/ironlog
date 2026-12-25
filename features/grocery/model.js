@@ -35,6 +35,13 @@ export function createModel({ engine: g, services, automations, people = () => [
       predicted: wk === active ? await g.predicted() : [], low: await g.lowStock(), rows: await g.pantryRows(), people: people(), svc: await services.settingsRows(), auto: automations.modes(), autoLocked: automations.locked ? automations.locked() : {}, proposals: automations.proposals.slice(), log: automations.log.slice(0, 8), nonce: Math.random() };
     D.check = {}; if (D.people.length) for (const x of items) if (x.cat === 'food') D.check[x.id] = x.pid ? checkForPeople(products.find((p) => p.id === x.pid), D.people) : checkForPeople(null, D.people);   // only food is checked: soap and cream carry no allergen tags
     D.due = wk === active ? await g.staples.due() : [];
+    // an empty list shows something to add at once (widget-views.js againRows): what is usually bought, else what is running low at home, else your products
+    D.again = null;
+    if (wk === active && !items.length) {
+      const rec = g.recents ? await g.recents(6).catch(() => []) : [], low = rec.length ? [] : await g.staples.low().catch(() => []);
+      D.again = rec.length ? { title: 'Usually on your list', icon: 'rotate-ccw', items: rec } : low.length ? { title: 'Running low at home', icon: 'package', items: low.map((x) => ({ id: x.productId, name: x.name, store: x.why })) }
+        : products.length ? { title: 'Your products', icon: 'plus', items: products.filter((p) => !p.deleted && !p.archived).slice(0, 6) } : null;
+    }
     D.cards = await g.cards(); D.canFinish = wk === active && !D.cur.done; D.shared = D.people.length > 1; D.queued = (await services.queued()).length;
     m.D = D; return D;
   };

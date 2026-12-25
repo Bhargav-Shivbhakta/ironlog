@@ -8,6 +8,7 @@ import { suggest } from './weather.js';
 import { newRecord, liveLinks, checkTick } from './helper.js';
 import { statusFor } from './rules.js';
 import { summary as moneySummary } from './allowance.js';
+import { badgesOf } from './badges.js';
 
 export function createExt(c) {
   const { store, d, kv } = c, today = () => d.today(), me = () => d.me(), people = () => d.people();
@@ -32,6 +33,9 @@ export function createExt(c) {
     get: async () => pointsSettings((await c.hh()).points),
     async set(patch) { const cur = await pts.get(), nw = { ...cur, ...patch, ...(patch.on === false ? { leaderboard: false } : {}) }; await setHH({ points: nw }); return { ok: true, settings: nw, before: cur }; },
     async standings(period) { const s = await pts.get(); if (!s.on) return { off: true }; const S = await c.load({ days: 400 }); return { ...standings(S.history, S.chores, people(), today(), period || s.period), board: s.leaderboard && !(await c.mine()).hideBoard }; },
+    // badges (badges.js): each person's and each helper's, from the history; on whether points are on or not
+    async badges() { const S = await c.load({ days: 400 }), helpers = [...new Set(((await c.hh()).helpers || []).map((x) => x.label).filter(Boolean))];
+      return [...people().map((p) => ({ id: p, helper: false })), ...helpers.map((l) => ({ id: l, helper: true }))].map((x) => ({ ...x, ...badgesOf(S.history, S.chores, x.id) })); },
     async balance(person) { const s = await pts.get(), S = await c.load({ days: 400 }), p = person || me(); return { ...balanceOf(S.history, S.chores, p, s.redeemed, today()), streak: streakOf(S.history, p, today()) }; },
     async hideBoard(on = true) { await setMine({ hideBoard: on }); return { ok: true, hidden: on }; },
     async addReward(name, cost) { const s = await pts.get(), r = newReward(name, cost, uid('rw')); if (r.error) return { error: r.error, message: r.error === 'name' ? 'Give the reward a name' : 'Cost: 1 point or more' }; await setHH({ points: { ...s, rewards: [...s.rewards, r.reward] } }); return { ok: true, reward: r.reward }; },
@@ -102,6 +106,14 @@ export function createExt(c) {
     },
     async revoke(id) { await syncOn(); const r = await svc.helper.revoke(id); if (r.error && r.error !== 'nokey' && r.error !== 'off') return r;
       const cur = (await c.hh()).helpers || []; await setHH({ helpers: cur.map((x) => (x.id === id ? { ...x, revoked: true } : x)) }); return { ok: true }; },
+    // parent approval (features/integration/helper-ticks.js): the ticks a helper made that wait for a yes or no, with the chore's name; a chore that is gone is left out
+    async waiting() { const p = d.helperTicks; if (!p) return []; const list = await p.pending().catch(() => []); if (!list.length) return []; const S = await c.load();
+      return list.map((t) => ({ ...t, chore: (S.chores.find((x) => x.id === t.choreId && !x.deleted) || {}).name })).filter((t) => t.chore); },
+    // yes: the chore is done by the helper's name (Undo takes the tick off again); no: the tick is set aside and nothing is marked
+    async approve(tick) { const p = d.helperTicks; if (!p) return { error: 'offline', message: 'This needs the household to be in sync.' };
+      const dec = await p.decide(tick.id, 'confirmed'); if (dec.error) return dec;
+      const r = await helper.accept({ linkId: tick.linkId, choreId: tick.choreId, at: tick.at }); if (!r.error) await p.applied(tick.id).catch(() => {}); return r; },
+    async notDone(tick) { const p = d.helperTicks; if (!p) return { error: 'offline', message: 'This needs the household to be in sync.' }; return p.decide(tick.id, 'dismissed'); },
     // a tick from a helper link (the server hands it over): counts as done, with the link's label as who did it
     async accept({ linkId, choreId, at }) {
       const cur = (await c.hh()).helpers || [], link = cur.find((x) => x.id === linkId), chk = checkTick(link, choreId, at || c.now()); if (chk.error) return chk;

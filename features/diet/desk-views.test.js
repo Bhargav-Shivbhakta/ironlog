@@ -10,9 +10,10 @@ const model = (rows) => {
 };
 
 test('laptop Day keeps every control of the widget', () => {
-  const s = dayScreen(model([row('a', 'eaten'), row('b', 'planned'), row('c', 'planned')]), {}), h = s.r + s.b;
+  const s = dayScreen(model([row('a', 'eaten'), row('b', 'planned'), row('c', 'planned')]), { svc: { photo: true } }), h = s.r + s.b;
   for (const a of ['d.day|-1', 'd.day|1', 'd.sheet|week', 'd.menu', 'd.sheet|log', 'd.sheet|day', 'd.unrow|a', 'd.eat|b', 'd.skip|b', 'd.sheet|meal|b', 'd.eat|c', 'd.wcopy', 'd.whey', 'd.habit|h', 'd.sheet|habits', 'd.sheet|pantry', 'd.x.addlow|p1', 'd.logall', 'd.x.open|photo', 'd.x.open|scan']) assert.ok(h.includes(`data-act="${a}"`), a);
   assert.ok(!h.includes('<b>Walk</b>'), 'a habit name is escaped');
+  const off = dayScreen(model([row('b', 'planned')]), { svc: { photo: false } }); assert.ok(!(off.r + off.b).includes('d.x.open|photo'), 'Photo of a meal is not offered while the AI is off (rating 2026-12-25)'); assert.ok((off.r + off.b).includes('d.x.open|scan'));
 });
 test('laptop Day with nothing on it says so and offers to log', () => {
   const s = dayScreen(model([]), {});

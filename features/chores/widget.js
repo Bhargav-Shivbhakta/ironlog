@@ -26,14 +26,14 @@ export const allClear = (m) => { try { const k = m.counts(); return !k.left && !
 
 // deps: {model, registry, today, look?, kv?, router?}
 export function installChores({ model: m, registry, today, look = () => document.documentElement.dataset.look || 'precision', router = null }) {
-  let loading = null, host = null, hostP = null, page = null;
+  let loading = null, host = null, hostP = null, page = null, waited = false;
   const eng = m.engine; installKeepFocus();
   if (typeof document !== 'undefined' && !document.querySelector('link[data-chores-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./chores.css', import.meta.url).href; l.dataset.choresCss = '1'; document.head.append(l); }
   const ensure = () => (m.b ? Promise.resolve() : (loading = loading || m.load()));
   const metaText = (size) => headMeta(m, size), decorate = () => decorateFor(m);
 
   registry.register({ type: 'chores', app: 'chores', title: 'Chores', icon: 'spray-can',
-    async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => { decorate(); fit(); })); return { body: widgetBody(m, size), tools: headTools(m, size), meta: size === 'M' ? metaText('M') : '' }; } });
+    async load(size) { await ensure(); if (!waited) { waited = true; idle(readWaiting); } requestAnimationFrame(() => requestAnimationFrame(() => { decorate(); fit(); })); return { body: widgetBody(m, size), tools: headTools(m, size), meta: size === 'M' ? metaText('M') : '' }; } });
 
   async function refresh() {
     for (const el of document.querySelectorAll('.widget[data-type="chores"]')) {
@@ -47,6 +47,11 @@ export function installChores({ model: m, registry, today, look = () => document
     decorate(); fit(); if (host) host.redrawSheet(); if (page) page.refresh();
   }
   window.addEventListener('resize', () => fit());
+  // a helper's ticks that wait for a yes or no (a server read): after the first screen, and again when the app comes back to the front
+  m.waiting = m.waiting || [];
+  const readWaiting = () => (eng && eng.helper && eng.helper.waiting ? eng.helper.waiting().then((w) => { const was = JSON.stringify(m.waiting); m.waiting = w || []; if (JSON.stringify(m.waiting) !== was) refresh(); }).catch(() => {}) : null);
+  const idle = (f) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 1500));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) readWaiting(); });
 
   // ---------- toast with Undo ----------
   const say = (r) => { if (!r || !r.msg) return;

@@ -7,9 +7,16 @@ import { HELPER_DAYS, leftText } from '../../engines/chores/helper.js';
 
 const DAYS = [[1, 'Mon'], [2, 'Tue'], [3, 'Wed'], [4, 'Thu'], [5, 'Fri'], [6, 'Sat'], [0, 'Sun']];
 
+// each person's badges (engines/chores/badges.js), a helper's under the helper's name, and the next one with how far along it is
+function badgesSec(m, D) {
+  const rows = (D.badges || []).filter((x) => x.got.length || x.counts.done).map((x) => li(`${x.helper ? `<span class="row-lead" aria-hidden="true">${ic('heart-handshake')}</span>` : av(m.real(x.id), m.idx(x.id), x.id === m.me())}${t2(x.helper ? esc(x.id) : m.name(x.id),
+    (x.got.length ? x.got.map((g) => g.name).join(' · ') : 'No badges yet') + (x.next ? ' · next: ' + x.next.name + ', ' + x.next.have + ' of ' + x.next.need : ''))}<span class="ch-badges" aria-hidden="true">${x.got.slice(-3).map((g) => ic(g.icon, 'icon--s')).join('')}</span>`));
+  return sec('star', 'Badges', '', rows.length ? list(rows) : empty('Badges come with the chores you do: the first one, ten, a week in a row, every room.'));
+}
 function points(m, D) {
   const s = D.s, st = D.st;
   let b = sec('trophy', 'Points', '', note('Points count effort. Off until you switch them on.') + onOff('pts.on', s.on, 'Points'));
+  b += badgesSec(m, D);          // badges show whether points are on or not
   if (!s.on) return b;
   b += sec('star', 'You', '', `<div class="tiles2"><div><b>${D.bal.left}</b><small>to spend</small></div><div><b>${D.bal.earned}</b><small>earned</small></div><div><b>${D.bal.spent}</b><small>spent</small></div><div><b>${D.bal.streak}</b><small>${D.bal.streak === 1 ? 'day' : 'days'} in a row</small></div></div>`);
   b += sec('users', 'Leaderboard', '', note('Everyone sees it. Anyone can hide it for themselves.') + onOff('pts.board', s.leaderboard, 'Leaderboard') +
@@ -68,7 +75,7 @@ export const views = { points: (m, D) => ({ t: 'Points and rewards', sub: D.s.on
 export function prepare({ m, eng }) {
   const allRows = () => m.b.all.slice().sort((a, b) => a.name.localeCompare(b.name));
   return {
-    points: async () => { const s = await eng.points.get(), st = await eng.points.standings(); return { s, st, bal: await eng.points.balance(), rw: { name: '', cost: '' }, err: '' }; },
+    points: async () => { const s = await eng.points.get(), st = await eng.points.standings(); return { s, st, bal: await eng.points.balance(), badges: eng.points.badges ? await eng.points.badges().catch(() => []) : [], rw: { name: '', cost: '' }, err: '' }; },
     season: async (arg, D) => { await m.load(); const proj = D.proj || { name: '', jobs: '', from: '', to: '', day: 6, who: m.people().slice(), touched: false };
       return { resting: await eng.season.resting(), seasonal: m.b.all.filter((r) => r.season), all: allRows(), hemi: D.hemi || 'north', ssq: '', ss: { id: '', from: '', to: '', fromDate: '', toDate: '' }, proj, pv: null, errS: '', errP: '' }; },
     weather: async (arg, D) => { await m.load(); return { w: await eng.weather.suggest(), place: await eng.weather.place(), lat: '', lng: '', all: allRows(), needs: m.b.all.filter((r) => r.weather), pick: '', wxq: '', need: 'dry', err: '' }; },

@@ -109,6 +109,12 @@ export function createHost({ m, eng, refresh, say, run, router = null, loadApp, 
     // the laptop page's All chores: pick several, then delete them with one Undo
     ck: async (v) => { const lp = laptop(); if (!lp) return; if (v !== '*del') return lp.pick(v); const ids = lp.picked(); for (const id of ids) await eng.remove(id); lp.pick('*none'); await m.load(); await refresh(); say({ msg: ids.length + (ids.length === 1 ? ' chore deleted' : ' chores deleted'), undo: async () => { for (const id of ids) await eng.restore(id); await m.load(); } }); },
     mark: (id) => { const took = D.watch && D.watch.id === id ? Math.max(1, Math.round((Date.now() - D.watch.from) / 60000)) : D.took || undefined; stopWatch(); return run(m.done(id, { when: D.when, note: (D.note || '').trim() || undefined, ...(took ? { took } : {}) }), { close: true }); },
+    // parent approval of a helper's tick (widget-views-core.js okCard): yes marks it done by the helper (Undo takes it off); no sets it aside
+    hok: async (id) => { const t = (m.waiting || []).find((x) => x.id === id); if (!t) return; const r = await eng.helper.approve(t);
+      if (r.error) return say({ msg: r.message || 'That did not work. Try again.', noUndo: true }); m.waiting = m.waiting.filter((x) => x.id !== id); await m.load(); await refresh();
+      say({ msg: t.chore + ' done by ' + t.label, undo: r.entry ? async () => { await eng.undo(r.entry.id); await m.load(); } : undefined, noUndo: !r.entry }); },
+    hno: async (id) => { const t = (m.waiting || []).find((x) => x.id === id); if (!t) return; const r = await eng.helper.notDone(t);
+      if (r.error) return say({ msg: r.message || 'That did not work. Try again.', noUndo: true }); m.waiting = m.waiting.filter((x) => x.id !== id); await refresh(); say({ msg: t.chore + ': not done, nothing marked', noUndo: true }); },
     took: (n) => { D.took = D.took === +n ? 0 : +n; stopWatch(); redrawSheet(); },
     watch: (v) => { if (v === 'stop') { const t = D.watch ? Math.max(1, Math.round((Date.now() - D.watch.from) / 60000)) : 0; stopWatch(); D.took = t; } else { D.took = 0; D.watch = { id: v, from: Date.now() }; tickWatch(); } redrawSheet(); },
     when: (w) => { D.when = w; redrawSheet(); },

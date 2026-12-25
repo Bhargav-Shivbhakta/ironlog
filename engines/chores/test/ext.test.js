@@ -146,3 +146,15 @@ test('helperAutoConfirm: off by default, written to the household settings/chore
   assert.equal((await store.get({ kind: 'settings', id: 'chores', owner: null })).helperAutoConfirm, true);
   await chores.helper.setAutoConfirm('yes'); assert.equal(await chores.helper.autoConfirm(), false, 'only a real true turns it on');
 });
+test('parent approval: a helper tick waits; Approve marks it done by the helper and Undo takes it off; Not done marks nothing; badges come with the history', async () => {
+  let clock = 1e12; const call = async () => ({ id: 'hl1', url: 'https://x.test/h/abc', expiresAt: clock + 7 * 86400000 }), ticks = [{ id: 'hl1__a__d', hid: 'h1', linkId: 'hl1', choreId: 'a', label: 'Mia', at: clock, state: 'pending' }, { id: 'hl1__b__d', hid: 'h1', linkId: 'hl1', choreId: 'b', label: 'Mia', at: clock, state: 'pending' }], said = [];
+  const helperTicks = { pending: async () => ticks.filter((t) => t.state === 'pending'), decide: async (id, st) => { ticks.find((t) => t.id === id).state = st; said.push([id, st]); return { ok: true }; }, applied: async (id) => { said.push([id, 'applied']); return { ok: true }; } };
+  const { chores, store } = setup({ extra: { call, flags: FLAGS, now: () => clock, helperTicks } }); await seed(store, [['a', chore('Toys')], ['b', chore('Kitchen')]]); await chores.services.set('helper', true);
+  await chores.helper.create({ label: 'Mia', choreIds: ['a', 'b'], days: 7 });
+  const w = await chores.helper.waiting(); assert.deepEqual(w.map((t) => [t.choreId, t.chore]), [['a', 'Toys'], ['b', 'Kitchen']]);
+  const r = await chores.helper.approve(w[0]); assert.equal(r.ok, true); assert.deepEqual((await chores.board('alex')).done[0].doers, ['Mia']); assert.deepEqual(said.slice(0, 2), [['hl1__a__d', 'confirmed'], ['hl1__a__d', 'applied']]);
+  const b = await chores.points.badges(); assert.deepEqual(b.find((x) => x.id === 'Mia').got.map((x) => x.id), ['first']); assert.equal(b.find((x) => x.id === 'Mia').helper, true);
+  await chores.undo(r.entry.id); assert.equal((await chores.board('alex')).done.length, 0, 'Undo takes the tick off');
+  assert.equal((await chores.helper.notDone(w[1])).ok, true); assert.deepEqual(said.at(-1), ['hl1__b__d', 'dismissed']); assert.equal((await chores.board('alex')).done.length, 0, 'nothing marked');
+  assert.deepEqual(await chores.helper.waiting(), []);
+});

@@ -35,8 +35,12 @@ export function bodyS(m) {
   return `<p class="nowk">${c.status === 'overdue' ? `<span class="late">${esc(m.pillText(c))}</span>` : 'Next for you'} · ${l.length} left</p><button type="button" class="nown" data-act="c.open|${c.id}" aria-label="${esc(c.name)}. Open chore"><span>${esc(c.name)}</span></button><div class="wfoot">${btn('done|' + c.id, 'Done', 'btn--secondary')}</div>`;
 }
 export function bodyM(m) { const l = m.b.mine; return l.length ? rows(m, l.slice(0, 2), { later: 1 }) : `<p class="empty-s">You are clear.${otherLeft(m) ? (m.others().length === 1 ? ' ' + esc(m.name(m.others()[0])) + ' has ' : ' Others have ') + otherLeft(m) + ' left.' : ''}</p>`; }
+// parent approval: a helper's tick (a child or a cleaner on a link) waits for a yes or no (features/integration/helper-ticks.js); the oldest first, and how many more
+export function okCard(m) { const w = m.waiting || []; if (!w.length) return ''; const t = w[0], more = w.length - 1;
+  return `<div class="ch-ok" role="group" aria-label="Waiting for your OK"><span class="ch-ok-ic" aria-hidden="true">${ic('circle-check')}</span><span class="t"><span class="tt">${esc(t.label)} did <b>${esc(t.chore)}</b></span><small>Needs your OK${more > 0 ? ' · ' + more + ' more' : ''}</small></span>` +
+    `<span class="ch-ok-b">${btn('hno|' + t.id, 'Not done', 'btn--plain', '', ` aria-label="${esc(t.chore)} was not done"`)}${btn('hok|' + t.id, 'Approve', 'btn--primary', '', ` aria-label="Approve ${esc(t.chore)}, done by ${esc(t.label)}"`)}</span></div>`; }
 export function bodyL(m) { const l = listFor(m);
-  return countLine(m) + fitRow(m) + planHead(m) + (l.length ? rows(m, l, { later: 1, av: !m.ui.fit }, 3) : '<p class="empty-s">Nothing due. You are clear.</p>') + footLine(m); }
+  return okCard(m) + countLine(m) + fitRow(m) + planHead(m) + (l.length ? rows(m, l, { later: 1, av: !m.ui.fit }, 3) : '<p class="empty-s">Nothing due. You are clear.</p>') + footLine(m); }
 // no chores yet: one tap to the room setup (the starter library)
 export const emptyBody = (m, size) => `<div class="empty-s" style="display:grid;gap:10px"><p>No chores yet.</p>${btn('setup.open', 'Pick your rooms', 'btn--primary', 'spray-can')}${size === 'S' ? '' : btn('add.open', 'Add a chore', 'btn--secondary', 'plus')}</div>`;
 export const BODIES_CORE = { S: bodyS, M: bodyM, L: bodyL };
