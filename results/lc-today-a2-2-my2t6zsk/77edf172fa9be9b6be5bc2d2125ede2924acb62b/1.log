@@ -1,0 +1,16 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/today-settings.json --page "app/index.html" --widths 390,1440
+PASS precision 390 | daily  2 taps | add a task from Today, then Undo
+PASS precision 390 | weekly 2 taps | add a shared task
+PASS precision 390 | weekly 4 taps | dark appearance
+PASS precision 390 | weekly 3 taps | turn Switch person on
+PASS precision 390 | weekly 3 taps | switch to the other person
+PASS precision 390 | weekly 1 tap  | back to me
+PASS precision 1440 | daily  2 taps | add a task from Today, then Undo
+PASS precision 1440 | weekly 2 taps | add a shared task
+PASS precision 1440 | weekly 4 taps | dark appearance
+PASS precision 1440 | weekly 3 taps | turn Switch person on
+PASS precision 1440 | weekly 3 taps | switch to the other person
+PASS precision 1440 | weekly 1 tap  | back to me
+today-settings.json: 12 job runs, 12 passed, 0 failed; 6 jobs (1 daily, max 2 taps; 5 weekly, max 3 taps)
+
+
