@@ -1,0 +1,1940 @@
+{
+ "when": "2026-12-25T10:38:30.540Z",
+ "net": "slow4g",
+ "runs": 3,
+ "res": [
+  {
+   "door": "today",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1202,
+    "contentMs": 1964,
+    "snapMs": null,
+    "fcp": 1241,
+    "bytesRaw": 874233,
+    "bytesGz": 351044,
+    "bytesAtReady": 134018,
+    "bytesAtContent": 349371,
+    "outGz": 0,
+    "files": 95,
+    "req": 95,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 189,
+      "d": 337,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1392,
+      "d": 98,
+      "blk": 0,
+      "s": [
+       "9 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 1267,
+      "d": 84,
+      "blk": 0,
+      "s": [
+       "16 TimerHandler:setTimeout   -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 534,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 172,
+    "contentMs": 491,
+    "snapMs": null,
+    "fcp": 258,
+    "bytesRaw": 1055993,
+    "bytesGz": 424934,
+    "bytesAtReady": 135081,
+    "bytesAtContent": 248895,
+    "outGz": 0,
+    "files": 124,
+    "req": 124,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 270,
+      "d": 101,
+      "blk": 0,
+      "s": [
+       "17 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 406,
+      "d": 88,
+      "blk": 0,
+      "s": [
+       "13 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 52,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 535,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "training",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1183,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1199,
+    "bytesRaw": 861098,
+    "bytesGz": 334242,
+    "bytesAtReady": 110427,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 309,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 209,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 189,
+    "contentMs": 568,
+    "snapMs": null,
+    "fcp": 228,
+    "bytesRaw": 1084341,
+    "bytesGz": 421698,
+    "bytesAtReady": 104979,
+    "bytesAtContent": 343836,
+    "outGz": 0,
+    "files": 127,
+    "req": 127,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 204,
+      "d": 61,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 5,
+      "d": 54,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/training/index.html?seed=0  index.html?seed=0 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 214,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "diet",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1186,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1202,
+    "bytesRaw": 687831,
+    "bytesGz": 270811,
+    "bytesAtReady": 95848,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 66,
+    "req": 66,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 311,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 181,
+    "contentMs": 477,
+    "snapMs": null,
+    "fcp": 219,
+    "bytesRaw": 804762,
+    "bytesGz": 317755,
+    "bytesAtReady": 108036,
+    "bytesAtContent": 274658,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 152,
+      "d": 68,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 6,
+      "d": 50,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 231,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "todo",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1179,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1194,
+    "bytesRaw": 576167,
+    "bytesGz": 228265,
+    "bytesAtReady": 106665,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 57,
+    "req": 57,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 307,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 212,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 183,
+    "contentMs": 456,
+    "snapMs": null,
+    "fcp": 221,
+    "bytesRaw": 758500,
+    "bytesGz": 302286,
+    "bytesAtReady": 106665,
+    "bytesAtContent": 276553,
+    "outGz": 0,
+    "files": 86,
+    "req": 86,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 159,
+      "d": 59,
+      "blk": 0,
+      "s": [
+       "20 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     },
+     {
+      "t": 4,
+      "d": 52,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 211,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "schedule",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1204,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1219,
+    "bytesRaw": 802110,
+    "bytesGz": 305488,
+    "bytesAtReady": 107178,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 64,
+    "req": 64,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 312,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1182,
+      "d": 66,
+      "blk": 12,
+      "s": [
+       "48 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 187,
+    "contentMs": 323,
+    "snapMs": null,
+    "fcp": 214,
+    "bytesRaw": 997840,
+    "bytesGz": 382926,
+    "bytesAtReady": 107980,
+    "bytesAtContent": 307919,
+    "outGz": 0,
+    "files": 91,
+    "req": 91,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 158,
+      "d": 66,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 7,
+      "d": 53,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 200,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "grocery",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1181,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1196,
+    "bytesRaw": 511339,
+    "bytesGz": 203687,
+    "bytesAtReady": 101003,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 46,
+    "req": 46,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 307,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 200,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 213,
+    "contentMs": 461,
+    "snapMs": null,
+    "fcp": 231,
+    "bytesRaw": 701692,
+    "bytesGz": 280832,
+    "bytesAtReady": 101003,
+    "bytesAtContent": 213031,
+    "outGz": 0,
+    "files": 79,
+    "req": 79,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 159,
+      "d": 63,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 5,
+      "d": 52,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 199,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "budget",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1187,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1204,
+    "bytesRaw": 645205,
+    "bytesGz": 252106,
+    "bytesAtReady": 106019,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 60,
+    "req": 60,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 315,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 193,
+    "contentMs": 310,
+    "snapMs": null,
+    "fcp": 213,
+    "bytesRaw": 846441,
+    "bytesGz": 324160,
+    "bytesAtReady": 105617,
+    "bytesAtContent": 252106,
+    "outGz": 0,
+    "files": 75,
+    "req": 75,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 210,
+      "d": 55,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 159,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 5,
+      "d": 50,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/budget/index.html?seed=0  index.html?seed=0 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 189,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "skin",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1181,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1196,
+    "bytesRaw": 597300,
+    "bytesGz": 234387,
+    "bytesAtReady": 103233,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 63,
+    "req": 63,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 309,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 193,
+    "contentMs": 606,
+    "snapMs": null,
+    "fcp": 217,
+    "bytesRaw": 773934,
+    "bytesGz": 300908,
+    "bytesAtReady": 110493,
+    "bytesAtContent": 249272,
+    "outGz": 0,
+    "files": 88,
+    "req": 88,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 167,
+      "d": 72,
+      "blk": 0,
+      "s": [
+       "25 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     },
+     {
+      "t": 4,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 211,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "chores",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1190,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1206,
+    "bytesRaw": 576369,
+    "bytesGz": 227509,
+    "bytesAtReady": 107216,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 60,
+    "req": 60,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 307,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 213,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 195,
+    "contentMs": 495,
+    "snapMs": null,
+    "fcp": 221,
+    "bytesRaw": 793892,
+    "bytesGz": 305833,
+    "bytesAtReady": 107216,
+    "bytesAtContent": 272173,
+    "outGz": 0,
+    "files": 86,
+    "req": 86,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 152,
+      "d": 65,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 6,
+      "d": 53,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 226,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "pledge",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1196,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1211,
+    "bytesRaw": 585276,
+    "bytesGz": 228141,
+    "bytesAtReady": 107189,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 58,
+    "req": 58,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 315,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 183,
+    "contentMs": 301,
+    "snapMs": null,
+    "fcp": 223,
+    "bytesRaw": 729713,
+    "bytesGz": 280662,
+    "bytesAtReady": 107189,
+    "bytesAtContent": 231974,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 198,
+      "d": 86,
+      "blk": 0,
+      "s": [
+       "29 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     },
+     {
+      "t": 4,
+      "d": 62,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "water",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1181,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1197,
+    "bytesRaw": 758907,
+    "bytesGz": 302361,
+    "bytesAtReady": 103269,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 84,
+    "req": 84,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 309,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 202,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 202,
+    "contentMs": 520,
+    "snapMs": null,
+    "fcp": 249,
+    "bytesRaw": 855310,
+    "bytesGz": 337027,
+    "bytesAtReady": 105813,
+    "bytesAtContent": 308682,
+    "outGz": 0,
+    "files": 101,
+    "req": 101,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 178,
+      "d": 68,
+      "blk": 0,
+      "s": [
+       "21 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 54,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 252,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "clock",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1189,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1206,
+    "bytesRaw": 644034,
+    "bytesGz": 255483,
+    "bytesAtReady": 105266,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 77,
+    "req": 77,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 178,
+      "d": 311,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 188,
+    "contentMs": 667,
+    "snapMs": null,
+    "fcp": 226,
+    "bytesRaw": 755341,
+    "bytesGz": 296737,
+    "bytesAtReady": 106068,
+    "bytesAtContent": 266777,
+    "outGz": 0,
+    "files": 98,
+    "req": 98,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 148,
+      "d": 74,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 218,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "notes",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1287,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1305,
+    "bytesRaw": 610116,
+    "bytesGz": 239221,
+    "bytesAtReady": 124090,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 66,
+    "req": 66,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 181,
+      "d": 335,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 217,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 196,
+    "contentMs": 493,
+    "snapMs": null,
+    "fcp": 241,
+    "bytesRaw": 741348,
+    "bytesGz": 294473,
+    "bytesAtReady": 117703,
+    "bytesAtContent": 245320,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 171,
+      "d": 67,
+      "blk": 0,
+      "s": [
+       "21 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 53,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 214,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "calendar",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1270,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1286,
+    "bytesRaw": 653859,
+    "bytesGz": 254587,
+    "bytesAtReady": 125390,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 70,
+    "req": 70,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 181,
+      "d": 331,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 217,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 191,
+    "contentMs": 323,
+    "snapMs": null,
+    "fcp": 231,
+    "bytesRaw": 771610,
+    "bytesGz": 297791,
+    "bytesAtReady": 125390,
+    "bytesAtContent": 256472,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 162,
+      "d": 65,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 4,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 217,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "today",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1205,
+    "contentMs": 1871,
+    "snapMs": null,
+    "fcp": 1265,
+    "bytesRaw": 913563,
+    "bytesGz": 369149,
+    "bytesAtReady": 134018,
+    "bytesAtContent": 271082,
+    "outGz": 0,
+    "files": 116,
+    "req": 116,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 331,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1214,
+      "d": 51,
+      "blk": 0,
+      "s": [
+       "17 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 1398,
+      "d": 51,
+      "blk": 0,
+      "s": [
+       "7 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 473,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 169,
+    "contentMs": 444,
+    "snapMs": null,
+    "fcp": 253,
+    "bytesRaw": 1045426,
+    "bytesGz": 420317,
+    "bytesAtReady": 135081,
+    "bytesAtContent": 283162,
+    "outGz": 0,
+    "files": 150,
+    "req": 150,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 189,
+      "d": 69,
+      "blk": 0,
+      "s": [
+       "15 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 451,
+      "d": 69,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 4,
+      "d": 50,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 567,
+      "d": 50,
+      "blk": 0,
+      "s": [
+       "9 TimerHandler:setTimeout   -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 489,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "training",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1175,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1201,
+    "bytesRaw": 891984,
+    "bytesGz": 347490,
+    "bytesAtReady": 110025,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 96,
+    "req": 96,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 178,
+      "d": 307,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 205,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 177,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 220,
+    "bytesRaw": 1075191,
+    "bytesGz": 419488,
+    "bytesAtReady": 106044,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 117,
+    "req": 117,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 154,
+      "d": 75,
+      "blk": 0,
+      "s": [
+       "19 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 209,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "diet",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1182,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1207,
+    "bytesRaw": 718717,
+    "bytesGz": 284059,
+    "bytesAtReady": 108838,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 72,
+    "req": 72,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 306,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 192,
+    "contentMs": 842,
+    "snapMs": null,
+    "fcp": 238,
+    "bytesRaw": 834941,
+    "bytesGz": 330775,
+    "bytesAtReady": 108838,
+    "bytesAtContent": 303452,
+    "outGz": 0,
+    "files": 99,
+    "req": 99,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 146,
+      "d": 67,
+      "blk": 0,
+      "s": [
+       "19 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 235,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "todo",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1190,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1220,
+    "bytesRaw": 607053,
+    "bytesGz": 241513,
+    "bytesAtReady": 95849,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 63,
+    "req": 63,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 307,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 212,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 188,
+    "contentMs": 509,
+    "snapMs": null,
+    "fcp": 235,
+    "bytesRaw": 793243,
+    "bytesGz": 317284,
+    "bytesAtReady": 106816,
+    "bytesAtContent": 289801,
+    "outGz": 0,
+    "files": 92,
+    "req": 92,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 158,
+      "d": 66,
+      "blk": 0,
+      "s": [
+       "19 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 50,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "schedule",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1179,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1206,
+    "bytesRaw": 832996,
+    "bytesGz": 318736,
+    "bytesAtReady": 107980,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 70,
+    "req": 70,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 306,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 207,
+    "contentMs": 384,
+    "snapMs": null,
+    "fcp": 256,
+    "bytesRaw": 1021379,
+    "bytesGz": 392900,
+    "bytesAtReady": 107980,
+    "bytesAtContent": 320827,
+    "outGz": 0,
+    "files": 96,
+    "req": 96,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 208,
+      "d": 63,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 6,
+      "d": 54,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 204,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "grocery",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1179,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1207,
+    "bytesRaw": 664613,
+    "bytesGz": 267985,
+    "bytesAtReady": 107788,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 84,
+    "req": 84,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 306,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 203,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 184,
+    "contentMs": 373,
+    "snapMs": null,
+    "fcp": 246,
+    "bytesRaw": 864230,
+    "bytesGz": 345670,
+    "bytesAtReady": 101436,
+    "bytesAtContent": 269158,
+    "outGz": 0,
+    "files": 110,
+    "req": 110,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 161,
+      "d": 79,
+      "blk": 0,
+      "s": [
+       "20 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 53,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "budget",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1182,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1208,
+    "bytesRaw": 676091,
+    "bytesGz": 265354,
+    "bytesAtReady": 106019,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 66,
+    "req": 66,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 178,
+      "d": 308,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 195,
+    "contentMs": 357,
+    "snapMs": null,
+    "fcp": 236,
+    "bytesRaw": 1011788,
+    "bytesGz": 389069,
+    "bytesAtReady": 106019,
+    "bytesAtContent": 266501,
+    "outGz": 0,
+    "files": 95,
+    "req": 95,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 164,
+      "d": 80,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 5,
+      "d": 54,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 193,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "skin",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1186,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1213,
+    "bytesRaw": 628186,
+    "bytesGz": 247635,
+    "bytesAtReady": 101452,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 69,
+    "req": 69,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 178,
+      "d": 306,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 221,
+    "contentMs": 702,
+    "snapMs": null,
+    "fcp": 248,
+    "bytesRaw": 797700,
+    "bytesGz": 311050,
+    "bytesAtReady": 110493,
+    "bytesAtContent": 283632,
+    "outGz": 0,
+    "files": 94,
+    "req": 94,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 168,
+      "d": 87,
+      "blk": 0,
+      "s": [
+       "22 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "chores",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1185,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1212,
+    "bytesRaw": 607255,
+    "bytesGz": 240757,
+    "bytesAtReady": 107216,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 66,
+    "req": 66,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 178,
+      "d": 307,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 202,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 194,
+    "contentMs": 832,
+    "snapMs": null,
+    "fcp": 236,
+    "bytesRaw": 802153,
+    "bytesGz": 310438,
+    "bytesAtReady": 107216,
+    "bytesAtContent": 308951,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 149,
+      "d": 68,
+      "blk": 0,
+      "s": [
+       "19 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 219,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "pledge",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1182,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1206,
+    "bytesRaw": 616162,
+    "bytesGz": 241389,
+    "bytesAtReady": 107340,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 64,
+    "req": 64,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 307,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 176,
+    "contentMs": 336,
+    "snapMs": null,
+    "fcp": 229,
+    "bytesRaw": 790714,
+    "bytesGz": 304937,
+    "bytesAtReady": 106787,
+    "bytesAtContent": 245222,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 204,
+      "d": 57,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 149,
+      "d": 55,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 205,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "water",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1175,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1202,
+    "bytesRaw": 782446,
+    "bytesGz": 312335,
+    "bytesAtReady": 105813,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 307,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 202,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 195,
+    "contentMs": 542,
+    "snapMs": null,
+    "fcp": 223,
+    "bytesRaw": 929146,
+    "bytesGz": 365474,
+    "bytesAtReady": 105813,
+    "bytesAtContent": 322348,
+    "outGz": 0,
+    "files": 113,
+    "req": 113,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 150,
+      "d": 67,
+      "blk": 0,
+      "s": [
+       "19 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     },
+     {
+      "t": 3,
+      "d": 63,
+      "blk": 0,
+      "s": [
+       "20 TimerHandler:setTimeout s index.html?seed=0 329"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 231,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "clock",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1175,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1200,
+    "bytesRaw": 674920,
+    "bytesGz": 268731,
+    "bytesAtReady": 106068,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 83,
+    "req": 83,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 178,
+      "d": 309,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 164,
+    "contentMs": 653,
+    "snapMs": null,
+    "fcp": 208,
+    "bytesRaw": 810733,
+    "bytesGz": 312819,
+    "bytesAtReady": 106068,
+    "bytesAtContent": 284765,
+    "outGz": 0,
+    "files": 103,
+    "req": 103,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 148,
+      "d": 65,
+      "blk": 0,
+      "s": [
+       "18 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 194,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "notes",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1263,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1287,
+    "bytesRaw": 622907,
+    "bytesGz": 244579,
+    "bytesAtReady": 124090,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 68,
+    "req": 68,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 181,
+      "d": 327,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 217,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 180,
+    "contentMs": 502,
+    "snapMs": null,
+    "fcp": 225,
+    "bytesRaw": 754139,
+    "bytesGz": 299831,
+    "bytesAtReady": 124090,
+    "bytesAtContent": 257711,
+    "outGz": 0,
+    "files": 92,
+    "req": 92,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 150,
+      "d": 65,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 218,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "calendar",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1266,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1292,
+    "bytesRaw": 666650,
+    "bytesGz": 259945,
+    "bytesAtReady": 125390,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 72,
+    "req": 72,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 328,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 217,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 194,
+    "contentMs": 341,
+    "snapMs": null,
+    "fcp": 232,
+    "bytesRaw": 849748,
+    "bytesGz": 328985,
+    "bytesAtReady": 122846,
+    "bytesAtContent": 261830,
+    "outGz": 0,
+    "files": 100,
+    "req": 100,
+    "missing": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 144,
+      "d": 66,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 209,
+    "errs": 0
+   },
+   "errs": []
+  }
+ ],
+ "tap": []
+}
