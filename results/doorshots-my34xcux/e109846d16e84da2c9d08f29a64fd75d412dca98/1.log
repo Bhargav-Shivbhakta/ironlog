@@ -1,0 +1,7 @@
+$ for a in schedule calendar clock; do node tools/test/shot.js "app/index.html#$a" 390 $CI_SHOTS/$a-390.png; done; NOW=x node tools/test/shot.js 'app/clock/index.html' 390 $CI_SHOTS/clockdoor-390.png
+saved /home/runner/work/ironlog/ironlog/out/shots/schedule-390.png errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/calendar-390.png errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/clock-390.png errors: none
+saved /home/runner/work/ironlog/ironlog/out/shots/clockdoor-390.png errors: none
+
+
