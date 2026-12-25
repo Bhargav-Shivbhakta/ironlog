@@ -1,0 +1,5 @@
+request: lc-chores-a2-3-my3bt4tx by builder
+PASS 5s #1 V=1 node tools/test/training-taps.js tools/test/jobs/chores-page-people.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&merge=1&page=people" --widths 390
+PASS 5s #2 V=1 node tools/test/training-taps.js tools/test/jobs/chores-page-points-on.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&svcon=1&page=points" --widths 390
+PASS 5s #3 V=1 node tools/test/training-taps.js tools/test/jobs/chores-page-weather-on.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&svcon=1&page=weather" --widths 390
+PASS 16s #4 V=1 node tools/test/training-taps.js tools/test/jobs/chores-s.json --page "features/chores/dev.html?widgets=chores:S" --widths 390
