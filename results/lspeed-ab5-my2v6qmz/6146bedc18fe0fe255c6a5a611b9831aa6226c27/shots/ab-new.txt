@@ -1,0 +1,47 @@
+today laptop cold ready 1.31 warm 0.35
+todo laptop cold ready 1.31 warm 0.37
+budget laptop cold ready 1.31 warm 0.36
+skin laptop cold ready 1.31 warm 0.47
+clock laptop cold ready 1.31 warm 0.38
+Measuring ../../../../../tmp/d-new, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 893 | 361 | 131 | 117 | 1.31 | 0.35 | 0.93 | 2.16 | 339 | 1.42 | 5 / 79 | 5 / 75 | 0 | 0 | BYTES LONGTASK |
+| todo | 593 | 236 | 104 | 63 | 1.31 | 0.37 | 0.87 | - | - | 1.36 | 2 / 56 | 2 / 55 | 0 | 0 | BYTES LONGTASK |
+| budget | 660 | 259 | 104 | 66 | 1.31 | 0.36 | 0.70 | - | - | 1.37 | 1 / 58 | 2 / 57 | 0 | 0 | BYTES LONGTASK |
+| skin | 613 | 242 | 108 | 69 | 1.31 | 0.47 | 1.06 | - | - | 1.36 | 1 / 58 | 2 / 56 | 0 | 0 | BYTES LONGTASK |
+| clock | 659 | 262 | 104 | 83 | 1.31 | 0.38 | 1.09 | - | - | 1.37 | 1 / 57 | 2 / 59 | 0 | 0 | BYTES LONGTASK |
+
+Worst frames, today laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  194 362ms  5 http://hub.test/app/index.html?seed=0  index.html?seed=0 0
+  1347 94ms  37 IDBTransaction.oncomplete   -1
+  1599 94ms  
+  1966 89ms  
+
+Worst frames, todo laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  179 336ms  5 http://hub.test/app/todo/index.html?seed=0  index.html?seed=0 0
+  1263 89ms  39 import.then  chunk-KJH6LVPL.js -1
+  1878 68ms  
+  982 59ms  53 http://hub.test/assets/boot-2IQKQUHN.js  boot-2IQKQUHN.js 0
+
+Worst frames, budget laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  179 342ms  5 http://hub.test/app/budget/index.html?seed=0  index.html?seed=0 0
+  1268 94ms  40 import.then  chunk-KJH6LVPL.js -1
+  988 60ms  53 http://hub.test/assets/boot-2IQKQUHN.js  boot-2IQKQUHN.js 0
+  1885 53ms  
+
+Worst frames, skin laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 331ms  6 http://hub.test/app/skin/index.html?seed=0  index.html?seed=0 0
+  1257 97ms  46 import.then  chunk-KJH6LVPL.js -1
+  1898 60ms  
+  1479 59ms  
+
+Worst frames, clock laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  182 342ms  5 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0
+  1271 92ms  42 import.then  chunk-KJH6LVPL.js -1
+  988 58ms  51 http://hub.test/assets/boot-2IQKQUHN.js  boot-2IQKQUHN.js 0
+  1885 53ms  

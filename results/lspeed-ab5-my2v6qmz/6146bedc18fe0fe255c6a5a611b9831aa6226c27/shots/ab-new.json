@@ -1,0 +1,555 @@
+{
+ "when": "2026-12-25T10:52:09.944Z",
+ "net": "slow4g",
+ "runs": 3,
+ "res": [
+  {
+   "door": "today",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1310,
+    "contentMs": 2160,
+    "snapMs": null,
+    "fcp": 1418,
+    "bytesRaw": 913958,
+    "bytesGz": 369402,
+    "bytesAtReady": 134018,
+    "bytesAtContent": 346835,
+    "outGz": 0,
+    "files": 117,
+    "req": 117,
+    "missing": [],
+    "longTasks": 5,
+    "longMs": 320,
+    "longMax": 79,
+    "loaf": [
+     {
+      "t": 194,
+      "d": 362,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1347,
+      "d": 94,
+      "blk": 43,
+      "s": [
+       "37 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 1599,
+      "d": 94,
+      "blk": 28,
+      "s": []
+     },
+     {
+      "t": 1966,
+      "d": 89,
+      "blk": 29,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 474,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 349,
+    "contentMs": 933,
+    "snapMs": null,
+    "fcp": 531,
+    "bytesRaw": 961534,
+    "bytesGz": 387881,
+    "bytesAtReady": 135081,
+    "bytesAtContent": 360235,
+    "outGz": 0,
+    "files": 134,
+    "req": 134,
+    "missing": [],
+    "longTasks": 5,
+    "longMs": 298,
+    "longMax": 75,
+    "loaf": [
+     {
+      "t": 965,
+      "d": 137,
+      "blk": 47,
+      "s": [
+       "20 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     },
+     {
+      "t": 412,
+      "d": 125,
+      "blk": 36,
+      "s": [
+       "36 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 13,
+      "d": 97,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 549,
+      "d": 83,
+      "blk": 24,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 487,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "todo",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1308,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1361,
+    "bytesRaw": 607053,
+    "bytesGz": 241513,
+    "bytesAtReady": 106263,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 63,
+    "req": 63,
+    "missing": [],
+    "longTasks": 2,
+    "longMs": 108,
+    "longMax": 56,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 336,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/todo/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1263,
+      "d": 89,
+      "blk": 34,
+      "s": [
+       "39 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     },
+     {
+      "t": 1878,
+      "d": 68,
+      "blk": 5,
+      "s": []
+     },
+     {
+      "t": 982,
+      "d": 59,
+      "blk": 9,
+      "s": [
+       "53 http://hub.test/assets/boot-2IQKQUHN.js  boot-2IQKQUHN.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 216,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 366,
+    "contentMs": 866,
+    "snapMs": null,
+    "fcp": 460,
+    "bytesRaw": 777839,
+    "bytesGz": 310423,
+    "bytesAtReady": 106665,
+    "bytesAtContent": 296834,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "longTasks": 2,
+    "longMs": 106,
+    "longMax": 55,
+    "loaf": [
+     {
+      "t": 317,
+      "d": 136,
+      "blk": 37,
+      "s": [
+       "42 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 98,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/todo/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 171,
+      "d": 75,
+      "blk": 5,
+      "s": [
+       "10 TimerHandler:setTimeout s index.html?seed=0 329",
+       "48 http://hub.test/assets/boot-2IQKQUHN.js  boot-2IQKQUHN.js 0"
+      ]
+     },
+     {
+      "t": 463,
+      "d": 61,
+      "blk": 3,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "budget",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1313,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1368,
+    "bytesRaw": 676091,
+    "bytesGz": 265354,
+    "bytesAtReady": 106019,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 66,
+    "req": 66,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 58,
+    "longMax": 58,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 342,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/budget/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1268,
+      "d": 94,
+      "blk": 37,
+      "s": [
+       "40 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     },
+     {
+      "t": 988,
+      "d": 60,
+      "blk": 10,
+      "s": [
+       "53 http://hub.test/assets/boot-2IQKQUHN.js  boot-2IQKQUHN.js 0"
+      ]
+     },
+     {
+      "t": 1885,
+      "d": 53,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 362,
+    "contentMs": 702,
+    "snapMs": null,
+    "fcp": 442,
+    "bytesRaw": 856386,
+    "bytesGz": 328185,
+    "bytesAtReady": 106019,
+    "bytesAtContent": 266799,
+    "outGz": 0,
+    "files": 79,
+    "req": 79,
+    "missing": [],
+    "longTasks": 2,
+    "longMs": 109,
+    "longMax": 57,
+    "loaf": [
+     {
+      "t": 304,
+      "d": 130,
+      "blk": 33,
+      "s": [
+       "40 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 84,
+      "blk": 0,
+      "s": [
+       "7 http://hub.test/app/budget/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 159,
+      "d": 75,
+      "blk": 7,
+      "s": [
+       "9 TimerHandler:setTimeout s index.html?seed=0 329",
+       "49 http://hub.test/assets/boot-2IQKQUHN.js  boot-2IQKQUHN.js 0"
+      ]
+     },
+     {
+      "t": 441,
+      "d": 61,
+      "blk": 9,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 193,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "skin",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1311,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1365,
+    "bytesRaw": 628186,
+    "bytesGz": 247635,
+    "bytesAtReady": 110493,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 69,
+    "req": 69,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 58,
+    "longMax": 58,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 331,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/skin/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1257,
+      "d": 97,
+      "blk": 41,
+      "s": [
+       "46 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     },
+     {
+      "t": 1898,
+      "d": 60,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1479,
+      "d": 59,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 470,
+    "contentMs": 1062,
+    "snapMs": null,
+    "fcp": 470,
+    "bytesRaw": 751403,
+    "bytesGz": 292849,
+    "bytesAtReady": 183413,
+    "bytesAtContent": 283632,
+    "outGz": 0,
+    "files": 87,
+    "req": 87,
+    "missing": [],
+    "longTasks": 2,
+    "longMs": 110,
+    "longMax": 56,
+    "loaf": [
+     {
+      "t": 316,
+      "d": 148,
+      "blk": 44,
+      "s": [
+       "47 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 89,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/skin/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 170,
+      "d": 77,
+      "blk": 6,
+      "s": [
+       "10 TimerHandler:setTimeout s index.html?seed=0 329",
+       "49 http://hub.test/assets/boot-2IQKQUHN.js  boot-2IQKQUHN.js 0"
+      ]
+     },
+     {
+      "t": 474,
+      "d": 71,
+      "blk": 7,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "clock",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1313,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1369,
+    "bytesRaw": 674920,
+    "bytesGz": 268731,
+    "bytesAtReady": 106068,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 83,
+    "req": 83,
+    "missing": [],
+    "longTasks": 1,
+    "longMs": 57,
+    "longMax": 57,
+    "loaf": [
+     {
+      "t": 182,
+      "d": 342,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1271,
+      "d": 92,
+      "blk": 36,
+      "s": [
+       "42 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     },
+     {
+      "t": 988,
+      "d": 58,
+      "blk": 8,
+      "s": [
+       "51 http://hub.test/assets/boot-2IQKQUHN.js  boot-2IQKQUHN.js 0"
+      ]
+     },
+     {
+      "t": 1885,
+      "d": 53,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 378,
+    "contentMs": 1094,
+    "snapMs": null,
+    "fcp": 463,
+    "bytesRaw": 758050,
+    "bytesGz": 296265,
+    "bytesAtReady": 106068,
+    "bytesAtContent": 284765,
+    "outGz": 0,
+    "files": 96,
+    "req": 96,
+    "missing": [],
+    "longTasks": 2,
+    "longMs": 116,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 320,
+      "d": 135,
+      "blk": 36,
+      "s": [
+       "40 import.then  chunk-KJH6LVPL.js -1"
+      ]
+     },
+     {
+      "t": 463,
+      "d": 94,
+      "blk": 21,
+      "s": [
+       "5 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 8,
+      "d": 90,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 169,
+      "d": 78,
+      "blk": 6,
+      "s": [
+       "11 TimerHandler:setTimeout s index.html?seed=0 329",
+       "49 http://hub.test/assets/boot-2IQKQUHN.js  boot-2IQKQUHN.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 234,
+    "errs": 0
+   },
+   "errs": []
+  }
+ ],
+ "tap": []
+}

@@ -1,0 +1,47 @@
+today laptop cold ready 1.31 warm 0.35
+todo laptop cold ready 1.31 warm 0.36
+budget laptop cold ready 1.31 warm 0.37
+skin laptop cold ready 1.31 warm 0.47
+clock laptop cold ready 1.30 warm 0.37
+Measuring ../../../../../tmp/d-base, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 780 | 314 | 131 | 103 | 1.31 | 0.35 | 0.99 | 2.20 | - | 1.42 | 5 / 80 | 4 / 80 | 0 | 0 | BYTES LONGTASK |
+| todo | 593 | 236 | 104 | 63 | 1.31 | 0.36 | 0.91 | - | - | 1.36 | 2 / 58 | 2 / 59 | 0 | 0 | BYTES LONGTASK |
+| budget | 660 | 259 | 101 | 66 | 1.31 | 0.37 | 0.77 | - | - | 1.36 | 1 / 56 | 2 / 66 | 0 | 0 | BYTES LONGTASK |
+| skin | 613 | 242 | 108 | 69 | 1.31 | 0.47 | 1.10 | - | - | 1.37 | 1 / 55 | 2 / 58 | 0 | 0 | BYTES LONGTASK |
+| clock | 659 | 262 | 104 | 83 | 1.30 | 0.37 | 1.14 | - | - | 1.35 | 1 / 55 | 2 / 60 | 0 | 0 | BYTES LONGTASK |
+
+Worst frames, today laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  190 357ms  5 http://hub.test/app/index.html?seed=0  index.html?seed=0 0
+  1949 101ms  
+  1336 91ms  37 IDBTransaction.oncomplete   -1
+  1602 90ms  
+
+Worst frames, todo laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 329ms  
+  1265 97ms  40 import.then  chunk-SWMOKXLY.js -1
+  1481 65ms  
+  1884 63ms  
+
+Worst frames, budget laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 333ms  5 http://hub.test/app/budget/index.html?seed=0  index.html?seed=0 0
+  1279 97ms  42 import.then  chunk-SWMOKXLY.js -1
+  1488 80ms  
+  985 73ms  65 http://hub.test/assets/boot-A3UFWDIZ.js  boot-A3UFWDIZ.js 0
+
+Worst frames, skin laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  181 347ms  5 http://hub.test/app/skin/index.html?seed=0  index.html?seed=0 0
+  1273 102ms  48 import.then  chunk-SWMOKXLY.js -1
+  1496 60ms  
+  1917 60ms  
+
+Worst frames, clock laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 335ms  5 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0
+  1256 89ms  41 import.then  chunk-SWMOKXLY.js -1
+  1472 66ms  
+  1870 59ms  
