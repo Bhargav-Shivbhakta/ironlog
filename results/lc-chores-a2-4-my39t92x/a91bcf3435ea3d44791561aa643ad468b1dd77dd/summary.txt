@@ -1,0 +1,12 @@
+request: lc-chores-a2-4-my39t92x by builder
+FAIL 40s #1 V=1 node tools/test/training-taps.js tools/test/jobs/chores-settings.json --page "app/chores/index.html" --widths 390
+    FAIL precision 390 | weekly 0 taps | People: who I am, the look, everyone in the home (More, Chores settings, People) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | People: hand over Sam's chores, then Undo (More, Chores settings, People) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Backup: save a copy (More, Chores settings, Backup) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Backup: nothing to undo until a restore (More, Chores settings, Backup) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Points: switch on, see them, switch the leaderboard on (More, Chores settings, Points) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Weather: the way in (More, Chores settings, Weather); its page's jobs run on the dev page with the services on (chores-page-weather-on.json) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Helper links: the way in (More, Chores settings, Helper links); its page's jobs run on the dev page with the services on (chores-page-helpers-on.json) | locator.click: Timeout 3000ms exceeded.
+PASS 12s #2 V=1 node tools/test/training-taps.js tools/test/jobs/chores-setup.json --page "features/chores/dev.html?widgets=chores:L&empty=1" --widths 390
+PASS 62s #3 V=1 node tools/test/training-taps.js tools/test/jobs/chores-tall.json --page "features/chores/dev.html?widgets=chores:T" --widths 1440
+PASS 15s #4 V=1 node tools/test/training-taps.js tools/test/jobs/chores-time.json --page "features/chores/dev.html?widgets=chores:L" --widths 390
