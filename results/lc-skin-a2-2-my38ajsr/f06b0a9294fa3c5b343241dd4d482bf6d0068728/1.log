@@ -1,0 +1,23 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/skin-l.json --page "features/skin/dev.html?widgets=skin:L" --widths 390
+PASS precision 390 | daily  1 tap  | L: 1 Tick a step (one tap)
+PASS precision 390 | daily  1 tap  | L: 1 Undo from the toast
+PASS precision 390 | daily  0 taps | L: 2 See product and amount under a step
+PASS precision 390 | daily  1 tap  | L: 3 Read a step's instructions (tap the name)
+PASS precision 390 | daily  1 tap  | L: 6 Wait timer starts by itself on the tick
+PASS precision 390 | daily  0 taps | L: 13 See product stock (low, out)
+PASS precision 390 | weekly 2 taps | L: 14 Mark a product refilled (step, Refilled)
+PASS precision 390 | daily  0 taps | L: 16 See streak
+PASS precision 390 | daily  1 tap  | L: 4 Due note for a step that is not due today (Shower section)
+PASS precision 390 | weekly 2 taps | L: 5 Tick all (menu, Tick all)
+PASS precision 390 | daily  1 tap  | L: 7 How it feels: Better (saves on the tap)
+PASS precision 390 | daily  2 taps | L: 8 Reaction (Details, a reaction)
+PASS precision 390 | daily  2 taps | L: 8 One observation (Details, type)
+PASS precision 390 | weekly 3 taps | L: 9 Look at another day (menu, All steps, day arrow)
+PASS precision 390 | weekly 2 taps | L: 10 Weekly check-in (prompt, Save)
+PASS precision 390 | weekly 2 taps | L: 11 Weekly review notes (type, Save)
+PASS precision 390 | weekly 2 taps | L: 12 Face photos taken today (Details, toggle)
+PASS precision 390 | daily  1 tap  | L: 15 Send a running-low product to Grocery (basket)
+PASS precision 390 | weekly 3 taps | L: 15 Send all running-low products (menu, Products, Send all)
+skin-l.json: 19 job runs, 19 passed, 0 failed; 19 jobs (12 daily, max 2 taps; 7 weekly, max 3 taps)
+
+
