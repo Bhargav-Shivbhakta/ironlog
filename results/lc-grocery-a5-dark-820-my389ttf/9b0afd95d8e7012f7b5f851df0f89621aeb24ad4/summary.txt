@@ -1,0 +1,2 @@
+request: lc-grocery-a5-dark-820-my389ttf by builder
+PASS 13s #1 NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L' --looks precision,almanac,daylight --widths 820 --larger
