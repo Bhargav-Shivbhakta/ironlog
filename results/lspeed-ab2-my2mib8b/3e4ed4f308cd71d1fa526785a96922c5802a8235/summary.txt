@@ -1,0 +1,7 @@
+request: lspeed-ab2-my2mib8b by builder
+PASS 286s #1 bash tools/perf/ab-a10.sh base
+PASS 278s #2 bash tools/perf/ab-a10.sh new
+PASS 268s #3 bash tools/perf/ab-a10.sh prev
+PASS 266s #4 bash tools/perf/ab-a10.sh base
+PASS 279s #5 bash tools/perf/ab-a10.sh new
+PASS 267s #6 bash tools/perf/ab-a10.sh prev
