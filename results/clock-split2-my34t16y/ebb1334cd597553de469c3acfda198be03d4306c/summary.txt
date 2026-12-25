@@ -1,0 +1,2 @@
+request: clock-split2-my34t16y by builder
+PASS 42s #1 node tools/release/build.js --no-minify --out /tmp/after >/dev/null 2>&1; node tools/perf/longtasks.js --root /tmp/after --doors clock --vp laptop --runs 4 --min 40 --net 2>&1 | head -40

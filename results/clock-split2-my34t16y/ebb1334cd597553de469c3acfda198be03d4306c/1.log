@@ -1,0 +1,7 @@
+$ node tools/release/build.js --no-minify --out /tmp/after >/dev/null 2>&1; node tools/perf/longtasks.js --root /tmp/after --doors clock --vp laptop --runs 4 --min 40 --net 2>&1 | head -40
+## clock laptop: 0 task(s) over 40 ms
+## clock laptop: 0 task(s) over 40 ms
+## clock laptop: 0 task(s) over 40 ms
+## clock laptop: 0 task(s) over 40 ms
+
+
