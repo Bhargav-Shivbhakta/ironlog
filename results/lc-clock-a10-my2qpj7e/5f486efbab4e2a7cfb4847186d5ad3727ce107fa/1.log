@@ -1,0 +1,35 @@
+$ node tools/test/launch/a10-speed.js clock
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| clock | 637 | 253 | 103 | 75 | 1.34 | 0.42 | 1.14 | - | - | 1.37 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| clock | 667 | 265 | 101 | 80 | 1.35 | 0.44 | 1.33 | - | - | 1.41 | 3 / 55 | 4 / 71 | 0 | 0 | BYTES LONGTASK |
+
+Worst frames, clock phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  198 388ms  12 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0 || 8 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0
+  1342 90ms  50 import.then  chunk-P45TU6PL.js -1
+  1568 72ms  
+  1066 50ms  45 http://hub.test/assets/boot-5ZDIVR5C.js  boot-5ZDIVR5C.js 0
+
+Worst frames, clock laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  182 346ms  8 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0
+  1291 109ms  49 import.then  chunk-P45TU6PL.js -1
+  1513 70ms  
+  1924 57ms  
+PASS clock phone: ready cold 1.34 s, warm 0.42 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 103 KB gz by ready
+FAIL clock laptop: ready cold 1.35 s, warm 0.44 s; long tasks cold 3 (worst 55 ms), warm 4 (worst 71 ms); 101 KB gz by ready | long task on a cold open 55 ms (3); long task on a warm open 71 ms (4)
+1 FAILED
+clock phone cold ready 1.34 warm 0.42
+clock laptop cold ready 1.35 warm 0.44
+
+
