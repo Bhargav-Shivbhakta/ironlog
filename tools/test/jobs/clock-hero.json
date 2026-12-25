@@ -1,0 +1,86 @@
+[
+ {
+  "name": "Door: see the time, the next reminder and how long until it (no tap)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "expect": ".widget[data-type=\"clock\"] .lhero .hd-dial"
+   },
+   {
+    "expect": ".widget[data-type=\"clock\"] .lhero .hd-next"
+   }
+  ]
+ },
+ {
+  "name": "Door: the dial opens World time (1 tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] .lhero .hd-dial"
+   },
+   {
+    "expect": "World time"
+   }
+  ]
+ },
+ {
+  "name": "Door: the next-reminder pill opens it to edit (1 tap)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] .lhero .hd-next"
+   },
+   {
+    "expect": ".sheet [data-act=\"ck.al.save\"]"
+   }
+  ]
+ },
+ {
+  "name": "Door: a city in the world strip opens World time (1 tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] .lhero .hd-city"
+   },
+   {
+    "expect": "World time"
+   }
+  ]
+ },
+ {
+  "name": "Door: a running chip opens its tab in the Clock sheet (1 tap)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] .lhero .hd-run"
+   },
+   {
+    "expect": ".sheet"
+   }
+  ]
+ },
+ {
+  "name": "Door: the tabs and list under the hero still work: Timers, 10 min (2 taps)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tab|L:timers\"]"
+   },
+   {
+    "click": ".widget[data-type=\"clock\"] [data-act=\"ck.tm.quick|10\"]"
+   },
+   {
+    "expect": "10 min timer started"
+   },
+   {
+    "toast": true
+   }
+  ]
+ }
+]

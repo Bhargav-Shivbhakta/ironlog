@@ -4,7 +4,7 @@ import { openSheet } from '../../core/ui/sheet.js';
 import { toast } from '../../core/ui/toast.js';
 import { placeToast } from '../toast-place.js';
 import { viewOf } from './model.js';
-import { body } from './views.js';
+import { body, ringOf as ringOfV, RING_C } from './views.js';
 import { fit } from './fit.js';
 import { createActions } from './actions.js';
 import { dur } from '../../engines/clock/time.js';
@@ -72,6 +72,7 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
     const v = V(); syncAmbient(v); const set = (el, t) => { if (el.textContent !== t) el.textContent = t; };
     for (const el of els) {
       const k = el.dataset.live;
+      if (k === 'ring' || k === 'next-in') { const r = ringOfV(v); if (k === 'ring') el.setAttribute('stroke-dashoffset', (RING_C * (1 - r.pct)).toFixed(1)); else set(el, r.inText); continue; }
       if (k === 'clock') set(el, v.clock); else if (k === 'focus') set(el, dur(v.fLeft)); else if (k === 'sw') set(el, v.swFmt(v.swMs));
       else if (k === 'fbar') el.style.width = v.fProg + '%';
       else if (k.startsWith('city:')) { const c = v.cities.find((x) => x.id === k.slice(5)); if (c) set(el, c.text.replace(/^0/, '')); }

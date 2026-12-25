@@ -18,6 +18,7 @@ function plan() {
     let page;
     if (app === 'today') page = 'app/index.html';                                         // Today has no dev page: its jobs run on the real door (shell, profile menu, search)
     else if (/^(training|diet|grocery|chores)-door(-\w+)?\.json$/.test(f)) page = `app/${app}/index.html`;     // the app's real door on the phone (the app drawn as the page, rating gaps 2026-12-23)
+    else if (/clock-hero/.test(f)) page = dev('clock', 'clock:L', '&hero=1&running=1');    // the phone door's hero (dial, next pill, world strip, running chips)
     else if (app === 'training') page = `app/index.html?widgets=training:${L[sz] || 'L'}`;
     else if (app === 'water') page = dev('water', `water:${L[sz] || 'L'}`);
     else if (app === 'budget') page = `features/budget/preview.html?widgets=budget:L` + (/keys|finish/.test(f) ? '&keys=1&svc=advisor,assistant,aiRecap' : '');

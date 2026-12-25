@@ -3,6 +3,7 @@ import * as FL from '../../engines/clock/focuslog.js';
 import { ic, esc, btn, ibtn } from './html.js';
 import { DAYL, DAYN, dur } from './model.js';
 import { daysText, presetOf } from '../../engines/clock/time.js';
+import { relText } from '../../engines/clock/alarms.js';
 
 const A = (n, a) => 'ck.' + n + (a != null ? '|' + a : '');
 const fitA = (n) => (n ? ` data-fit="${n}"` : '');
@@ -61,6 +62,22 @@ function lhead(v) {
   return `<div class="lhd"><button type="button" class="hit" data-act="${A('sheet', 'world')}" aria-label="World time"><span class="t-big" data-live="clock">${v.clock}</span><span class="wsub">${v.dateS}${c ? ' \u00b7 ' + esc(c.label) + ' <span data-live="city:' + c.id + '">' + c.text.replace(/^0/, '') + '</span>' : ''}</span></button>` +
     (n ? `<button type="button" class="nx" data-act="${A('al.edit', n.alarm.id)}" aria-label="Next ${v.H.noun.toLowerCase()} ${v.when(n)} ${v.disp(n.alarm.time)}, edit">${ic('bell')}<span>${v.when(n) === 'today' ? '' : v.when(n) === 'tomorrow' ? 'Tmrw ' : v.when(n) + ' '}${v.disp(n.alarm.time)}</span></button>` : '') + '</div>';
 }
+// The phone door's hero (CEO approved 2026-12-25, MOCKUP-clock-door-hero-390): the time inside a ring that fills toward the next reminder (a day out
+// is empty, the minute it rings is full), the next reminder as a pill, the world strip, and what is running as chips. Shown only on Clock's own page
+// (clock.css: [data-app-page="clock"]); everywhere else L keeps its compact header, so Today's board is unchanged. Same actions as the compact header.
+// the hero is drawn only on Clock's own page (the shell's landing, [data-app-page="clock"]) or the dev page with ?hero=1; one header, never two in the page
+export const heroOn = () => typeof document !== 'undefined' && !!document.documentElement && (document.documentElement.hasAttribute('data-clock-hero') || !!document.querySelector('[data-app-page="clock"]'));
+export const RING_R = 104, RING_C = 2 * Math.PI * RING_R;
+export const ringOf = (v) => { const n = v.next, diff = n ? Math.max(0, n.ms - v.now) : null; return { pct: diff == null ? 0 : Math.max(0, Math.min(1, 1 - diff / 86400000)), inText: diff == null ? '' : relText(diff) }; };
+function lhero(v) {
+  const n = v.next, r = ringOf(v), wd = n ? (v.when(n) === 'today' ? '' : v.when(n) === 'tomorrow' ? 'Tmrw ' : v.when(n) + ' ') : '';
+  const dial = `<button type="button" class="hd-dial" data-act="${A('sheet', 'world')}" aria-label="${esc(v.clock + ', ' + v.dateL + '. World time')}"><svg viewBox="0 0 236 236" aria-hidden="true"><circle cx="118" cy="118" r="${RING_R}" class="trk"/><circle cx="118" cy="118" r="${RING_R}" class="val" data-live="ring" stroke-dasharray="${RING_C.toFixed(1)}" stroke-dashoffset="${(RING_C * (1 - r.pct)).toFixed(1)}"/></svg><span class="hd-t"><b data-live="clock">${v.clock}</b><small>${esc(v.dateL)}</small></span></button>`;
+  const pill = n ? `<button type="button" class="btn btn--s btn--secondary hd-next" data-act="${A('al.edit', n.alarm.id)}" aria-label="${esc('Next ' + v.H.noun.toLowerCase() + ' ' + wd + v.disp(n.alarm.time) + ', ' + r.inText + ', edit')}">${ic('bell', 'icon--s')}<span>${esc(wd + v.disp(n.alarm.time))} · <span data-live="next-in">${esc(r.inText)}</span></span></button>` : '';      // no reminder on: the list below has its own "+ Reminder" (A16, once per screen)
+  const strip = v.cities.length ? `<div class="hd-strip" role="group" aria-label="World time">${v.cities.map((c) => `<button type="button" class="hd-city" data-act="${A('sheet', 'world')}" aria-label="${esc(c.label + ', ' + c.text + ', ' + (c.night ? 'night' : 'day'))}"><small>${ic(c.night ? 'moon' : 'sun', 'icon--s')}<span class="ell">${esc(c.label)}</span></small><b data-live="city:${c.id}">${esc(c.text.replace(/^0/, ''))}</b></button>`).join('')}</div>` : '';
+  const f = v.f, run = v.run.map((t) => `<button type="button" class="chip hd-run" data-act="${A('sheet', 'clock:timers')}" aria-label="${esc(t.name + ' timer, open Timers')}">${ic('timer', 'icon--s')}${esc(t.name)} <span data-live="t:${t.id}">${dur(v.tLeft(t))}</span></button>`).join('')
+    + (v.focusOn ? `<button type="button" class="chip hd-run" data-act="${A('sheet', 'clock:focus')}" aria-label="Focus, open Focus">${ic('target', 'icon--s')}${esc(f.phase === 'work' ? f.label || 'Focus' : 'Break')} <span data-live="focus">${dur(v.fLeft)}</span></button>` : '');
+  return `<div class="lhero">${dial}${pill}${strip}${run ? `<div class="hd-runs">${run}</div>` : ''}</div>`;
+}
 function wcol(v, tall) {
   const n = v.next, w = n && v.when(n), wd = w === 'tomorrow' ? 'Tomorrow' : w === 'today' ? 'Today' : w;
   return `<div class="wcol${tall ? '' : ' fitcol'}"><button type="button" class="hit" style="display:grid;align-content:start" data-act="${A('sheet', 'world')}" aria-label="World time"><span class="hero-t" data-live="clock">${v.clock}</span><span class="hero-d">${v.dateL}</span></button>` +
@@ -88,7 +105,7 @@ export function body(v, size, key) {
     else tf = btn(A('tm.new'), 'Timer', 'btn--secondary', 'timer');
     return `<p class="wsub ell" data-fit="8"><span data-live="clock">${v.clock}</span> \u00b7 ${v.dateS}</p><div class="rows">${o}</div><div class="wfoot" data-fit="1">${tf}${v.focusOn ? '' : btn(A('fo.start'), 'Focus ' + v.prefsFocus.work, 'btn--secondary', 'play')}</div>`;
   }
-  if (size === 'L') return lhead(v) + panel(v, key);
+  if (size === 'L') return (heroOn() ? lhero(v) : lhead(v)) + panel(v, key);
   if (size === 'W') return wcol(v) + panel(v, key, false, true, true);
   const tb = v.tabOf(key); let extra = '';
   if (tb !== 'alarms') extra = `<div class="tsec" data-fit="40"><p class="wsec">${v.H.plural}</p><div class="rows">${v.byTime.map((a, i) => alarmRow(v, a, i ? 41 + i : 0)).join('')}</div></div>`;
