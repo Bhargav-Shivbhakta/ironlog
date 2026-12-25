@@ -1,0 +1,2 @@
+request: tickverify7-my31h1ty by builder
+PASS 440s #1 env PROGRESS=0 WIDTHS=390,1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html | grep -E 'tick|below|measurements' | head -30; echo ==old-colour; sed -i 's/#646A74/#8E949D/' design/tokens.css; env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html | grep -E 'tick|below'

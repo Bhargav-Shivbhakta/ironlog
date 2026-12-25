@@ -1,0 +1,20 @@
+$ env PROGRESS=0 WIDTHS=390,1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html | grep -E 'tick|below|measurements' | head -30; echo ==old-colour; sed -i 's/#646A74/#8E949D/' design/tokens.css; env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html | grep -E 'tick|below'
+buttons.js: 288 control-state measurements (243 labels, 162 icons) over app/index.html · looks precision/almanac/daylight · light · default
+below target: 0 (0 distinct)
+  ok precision | light | default | button.tick | Tick Morning run |  | #8E949D/#FFFFFF  3.06
+  ok precision | light | default | button.rowbtn | Morning runTime passed, not ticked6:30 A | #5B616A/#FFFFFF |  6.24 
+  ok precision | light | default | button.tick | Set 1 done |  | #8E949D/#FFFFFF  3.06
+  ok almanac | light | default | button.tick | Tick Morning run |  | #8E8576/#FFFCF6  3.56
+  ok almanac | light | default | button.rowbtn | Morning runTime passed, not ticked6:30 A | #26221D/#FFFCF6 |  15.43 
+  ok almanac | light | default | button.tick | Set 1 done |  | #8E8576/#FFFCF6  3.56
+  ok daylight | light | default | button.tick | Tick Morning run |  | #646A74/#FFFFFF  5.45
+  ok daylight | light | default | button.rowbtn | Morning runTime passed, not ticked6:30 A | #575D69/#FFFFFF |  6.61 
+  ok daylight | light | default | button.tick | Set 1 done |  | #646A74/#FFFFFF  5.45
+==old-colour
+below target: 0 (0 distinct)
+  ok daylight | light | default | button.tick | Tick Morning run |  | #8E949D/#FFFFFF  3.06
+  ok daylight | light | default | button.rowbtn | Morning runTime passed, not ticked6:30 A | #575D69/#FFFFFF |  6.61 
+  ok daylight | light | default | button.tick | Set 1 done |  | #8E949D/#FFFFFF  3.06
+  app/index.html daylight light rest 1440 button.tick "Done: Laundry" in widget widget--M under svg.icon
+
+
