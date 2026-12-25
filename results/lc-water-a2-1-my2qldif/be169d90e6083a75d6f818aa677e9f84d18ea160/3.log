@@ -1,0 +1,7 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/water-m.json --page "features/water/dev.html?widgets=water:M" --widths 390
+PASS precision 390 | daily  1 tap  | M: log a drink with a named button
+PASS precision 390 | daily  2 taps | M: log a custom amount (+, then Log)
+PASS precision 390 | daily  1 tap  | M: mark the planned drink drunk (Drank it)
+water-m.json: 3 job runs, 3 passed, 0 failed; 3 jobs (3 daily, max 2 taps; 0 weekly, max 0 taps)
+
+
