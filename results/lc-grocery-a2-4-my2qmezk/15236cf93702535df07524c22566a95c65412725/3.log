@@ -1,0 +1,38 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/grocery-laptop.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390
+SKIP precision 390 | Laptop: tick an item on the list | not for this width
+SKIP precision 390 | Laptop: open an item and save its price | not for this width
+SKIP precision 390 | Laptop: add something new from the Add page | not for this width
+SKIP precision 390 | Laptop: paste a list, check, add | not for this width
+SKIP precision 390 | Laptop: find in the pantry | not for this width
+SKIP precision 390 | Laptop: set how much is left | not for this width
+SKIP precision 390 | Laptop: start shopping and tick | not for this width
+SKIP precision 390 | Laptop: finish the trip | not for this width
+SKIP precision 390 | Laptop: open a cycle and save it | not for this width
+SKIP precision 390 | Laptop: add the meals to the list | not for this width
+SKIP precision 390 | Laptop: ask for something | not for this width
+SKIP precision 390 | Laptop: switch an automation off | not for this width
+SKIP precision 390 | Laptop: copy the list to send | not for this width
+SKIP precision 390 | Laptop: Grocery settings from More (the gear tab) | not for this width
+SKIP precision 390 | Laptop: open Trips and budget from More | not for this width
+SKIP precision 390 | Laptop: cook, pick a meal | not for this width
+SKIP precision 390 | Laptop: next week and back | not for this width
+PASS precision 1440 | daily  1 tap  | Laptop: tick an item on the list
+PASS precision 1440 | daily  2 taps | Laptop: open an item and save its price
+PASS precision 1440 | daily  2 taps | Laptop: add something new from the Add page
+PASS precision 1440 | weekly 3 taps | Laptop: paste a list, check, add
+PASS precision 1440 | weekly 1 tap  | Laptop: find in the pantry
+PASS precision 1440 | weekly 2 taps | Laptop: set how much is left
+PASS precision 1440 | daily  2 taps | Laptop: start shopping and tick
+PASS precision 1440 | weekly 3 taps | Laptop: finish the trip
+PASS precision 1440 | weekly 3 taps | Laptop: open a cycle and save it
+PASS precision 1440 | weekly 2 taps | Laptop: add the meals to the list
+PASS precision 1440 | weekly 2 taps | Laptop: ask for something
+PASS precision 1440 | weekly 2 taps | Laptop: switch an automation off
+PASS precision 1440 | weekly 2 taps | Laptop: copy the list to send
+PASS precision 1440 | weekly 2 taps | Laptop: Grocery settings from More (the gear tab)
+PASS precision 1440 | weekly 2 taps | Laptop: open Trips and budget from More
+PASS precision 1440 | weekly 2 taps | Laptop: cook, pick a meal
+PASS precision 1440 | weekly 2 taps | Laptop: next week and back
+grocery-laptop.json: 17 job runs, 17 passed, 0 failed; 17 jobs (4 daily, max 2 taps; 13 weekly, max 3 taps)
+
+
