@@ -1,0 +1,2 @@
+request: tickdbg-my30xsv3 by builder
+FAIL 145s #1 env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 DEBUG=$CI_SHOTS/new node tools/test/buttons.js app/index.html | grep -E 'Tick M'; sed -i 's/#646A74/#8E949D/' design/tokens.css; env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 DEBUG=$CI_SHOTS/old node tools/test/buttons.js app/index.html | grep -E 'Tick M'
