@@ -284,3 +284,4 @@ Skin builder's record for LAUNCH A1 (table: features/skin/README.md, "Control by
 - Training phone page: no empty band; Check in in the page, Skip/Cardio/Save under the sets, Up next below.
 - Diet card: a low-stock warning sits inside its meal row.
 - Today: an event Schedule already shows today appears once, in Schedule.
+- Launch stage: coming soon. The landing page takes waitlist emails only; for now only the two owners use the platform, and no one else can create an account or household.
