@@ -19,7 +19,7 @@ export function createExtra({ m, app, services, show, redraw, database = null })
   const msg = (text, extra) => ({ msg: text, noUndo: true, ...extra });
   async function loadBuddy() { const s = await E.stats(), c = (await E.day()).completion; await E.buddy.publish(s.streakShown, c.total > 0 && c.done === c.total); X.buddy = await E.buddy.state(); }
   async function lookup(code) {
-    const r = await db.barcode(code); if (!r.ok) { X.say = r.say; return; }
+    const r = await db.barcode(code); X.miss = !r.ok && r.code === 'not_found' ? String(code) : ''; if (!r.ok) { X.say = r.say; return; }
     X.say = ''; if (X.found.some((f) => f.item.code === r.item.code)) { X.say = 'Already in the list.'; return; } if (X.one) X.found = []; X.found.push({ item: r.item, on: true });
   }
   async function shelfPhoto(file) {
@@ -78,7 +78,7 @@ export function createExtra({ m, app, services, show, redraw, database = null })
       for (const it of picked) await E.addProduct({ name: it.name, size: it.size, ingredients: it.ingredients, category: it.category });
       X.found = []; await m.load(); return { msg: picked.length === 1 ? picked[0].name + ' added' : picked.length + ' products added', undo: async () => { for (const _ of picked) await E.undo(); await m.load(); }, close: true };
     },
-    async xsearch() { X.q = (document.getElementById('sk-q') || {}).value || X.q; const r = await db.search(X.q); X.results = r.ok ? r.items : []; X.qsay = r.ok ? (r.items.length ? '' : 'Nothing found. Type it instead.') : r.say; return null; },
+    async xsearch() { X.q = (document.getElementById('sk-q') || {}).value || X.q; const r = await db.search(X.q); X.results = r.ok ? r.items : []; X.qsay = r.ok ? (r.items.length ? '' : 'Nothing found. Type it instead.') : r.say; X.qmiss = (r.ok && !r.items.length) || r.code === 'not_found'; return null; },
     async xuse(i) { const it = X.results[+i]; if (!it) return null; await app.act.dset('name', it.name); Object.assign(A.draft, { size: it.size || A.draft.size, ingredients: it.ingredients, category: it.category }); await app.act.dset('mySlot', A.draft.mySlot); await app.act.dset('name', it.name); X.results = []; return msg(it.name + ' filled in'); },
     async xreact(arg) {
       const [id, what] = arg.split('~'), p = m.prodOf(id); if (!p) return null; const cur = (p.reaction && p.reaction.what) || [], next = cur.includes(what) ? cur.filter((x) => x !== what) : [...cur, what];

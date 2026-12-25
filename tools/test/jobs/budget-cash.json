@@ -1,0 +1,15 @@
+[
+ {
+  "name": "Bills › Month ahead: the month's bills and pay with the projected balance, a day opens its list",
+  "taps": 3,
+  "daily": false,
+  "page": "app/budget/index.html",
+  "steps": [
+   { "click": ".pa [data-app-tab=\"bills\"]" },
+   { "click": ".pa [data-app-tab=\"cash\"]" },
+   { "expect": "at the end of the month" },
+   { "click": ".pa .cc-d:not(.past)" },
+   { "expect": "in the accounts at the end of the day" }
+  ]
+ }
+]

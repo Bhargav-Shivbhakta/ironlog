@@ -1,0 +1,13 @@
+[
+ {
+  "name": "First visit: ideas instead of an empty ring; one tap on an idea opens it ready to start",
+  "taps": 1,
+  "daily": false,
+  "page": "features/pledge/app.html?empty=1",
+  "steps": [
+   { "expect": "Make one promise you can keep" },
+   { "click": ".pc-ideas [data-act^=\"p.newFrom|\"]" },
+   { "expect": ".sheet [data-act=\"p.f.save\"]" }
+  ]
+ }
+]

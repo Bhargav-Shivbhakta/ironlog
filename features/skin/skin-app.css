@@ -149,3 +149,12 @@
   .scr[data-app="skin"] .d-ptab[aria-current="page"]::after{content:"";position:absolute;inset-inline:var(--space-2);bottom:0;height:3px;border-radius:var(--radius-full);background:var(--color-accent-ink)}
   .scr[data-app="skin"] .scr-b{order:2}
 }
+/* phone door (rating 2026-12-25): the shell's large title is the header, as on Training and Water; the gear stays top right */
+@media (max-width:700px){
+  .door-screen .scr[data-app="skin"] .d-top>.app-mark,.door-screen .scr[data-app="skin"] .d-top-t{display:none}
+  .door-screen .scr[data-app="skin"] .d-top{justify-content:flex-end;min-height:0;padding:0}
+}
+[data-app="skin"] .d-start{display:flex;flex-wrap:wrap;gap:var(--space-2)}
+@media (max-width:700px){
+  html .door-screen .scr[data-app="skin"]{border:0;border-radius:0;box-shadow:none;background:transparent}
+}

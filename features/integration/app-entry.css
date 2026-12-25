@@ -3,25 +3,27 @@ html[data-app-door] .wgrid-wrap[data-app-page] .wgrid{display:block}
 html[data-app-door] .wgrid-wrap[data-app-page] .wgrid>.widget{width:100%;height:calc(100dvh - 228px);min-height:420px}
 html[data-app-door][data-door="today"] .wgrid-wrap[data-app-page] .wgrid>.widget{height:calc(100dvh - 280px)}          /* room for Back to Today */
 html[data-app-door] .door-pages{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-/* Skin and Pledge bring their own header */
-html[data-app-door="skin"] .content>.lt,html[data-app-door="skin"] .content>.lt:has(+[data-app-page] .door-screen),html[data-app-door="water"] .content>.lt:has(+[data-app-page] .door-screen),html[data-app-door="pledge"] .content>.lt,.content>.lt:has(+[data-app-page] .door-screen .pa){display:none}
+/* Water (laptop page) and Budget bring their own page title; Skin and Pledge do only on a laptop (below) */
+html[data-app-door="water"] .content>.lt:has(+[data-app-page] .door-screen),.content>.lt:has(+[data-app-page] .door-screen .pa){display:none}
 .door-screen{min-width:0}
 .door-screen .scr[data-app="skin"]{border:0;border-radius:0;box-shadow:none;overflow:visible}
 @media (max-width:700px){
   html[data-app-door] .door-pages{display:none}
-  /* Training, Diet, Grocery and Chores on the phone: the app is the page, not a card on it. No card edge, and the head's name link (it opens this same page and
+  /* Training, Diet, Grocery, Chores and Water (rating 2026-12-25) on the phone: the app is the page, not a card on it. No card edge, and the head's name link (it opens this same page and
      repeats the page title) is left out; the head's tools stay at the top. */
   html[data-app-door="grocery"] .wgrid-wrap[data-app-page] .widget[data-type="grocery"] .gtabs{display:flex}
   html[data-app-door="grocery"] .wgrid-wrap[data-app-page] .widget[data-type="grocery"] .wfoot [data-act="g.pantry"]{display:none}          /* Pantry is in the row above: once per screen (A16) */
-  :is(html[data-app-door="training"],html[data-app-door="diet"],html[data-app-door="grocery"],html[data-app-door="chores"]) .wgrid-wrap[data-app-page] .wgrid>.widget{background:transparent;border:0;box-shadow:none;border-radius:0;padding-inline:0;overflow:visible}
-  :is(html[data-app-door="training"],html[data-app-door="diet"],html[data-app-door="grocery"],html[data-app-door="chores"]) .wgrid-wrap[data-app-page] .wgrid>.widget>.whrow>.widget-head{display:none}
-  :is(html[data-app-door="training"],html[data-app-door="diet"],html[data-app-door="grocery"],html[data-app-door="chores"]) .wgrid-wrap[data-app-page] .wgrid>.widget>.whrow{justify-content:flex-end;margin-inline-end:0}
+  :is(html[data-app-door="training"],html[data-app-door="diet"],html[data-app-door="grocery"],html[data-app-door="chores"],html[data-app-door="water"]) .wgrid-wrap[data-app-page] .wgrid>.widget{background:transparent;border:0;box-shadow:none;border-radius:0;padding-inline:0;overflow:visible}
+  :is(html[data-app-door="training"],html[data-app-door="diet"],html[data-app-door="grocery"],html[data-app-door="chores"],html[data-app-door="water"]) .wgrid-wrap[data-app-page] .wgrid>.widget>.whrow>.widget-head{display:none}
+  :is(html[data-app-door="training"],html[data-app-door="diet"],html[data-app-door="grocery"],html[data-app-door="chores"],html[data-app-door="water"]) .wgrid-wrap[data-app-page] .wgrid>.widget>.whrow{justify-content:flex-end;margin-inline-end:0}
   .door-screen .scr[data-app="skin"]{min-height:calc(100dvh - 110px)}
   .door-screen .d-ptabs{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:5}
   .door-screen .pc-tabs{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px))}
   .door-screen.papp .pc-shell{min-height:calc(100dvh - 180px);padding-bottom:0}
 }
 @media (min-width:701px){
+  /* Skin and Pledge on a laptop: their own page header (on the phone the shell's large title is the header, as on every door) */
+  html[data-app-door="skin"] .content>.lt,html[data-app-door="pledge"] .content>.lt{display:none}
   html[data-app-door] .wgrid-wrap[data-app-page] .wgrid>.widget{height:calc(100dvh - 190px);min-height:480px}
   html[data-app-door] .content>.lt{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-5)}
   .door-screen.papp .pc-shell{min-height:calc(100dvh - 80px)}

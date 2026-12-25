@@ -294,3 +294,12 @@
 [data-app="pledge"] .pl-proof { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 [data-app="pledge"] .pl-proof img { width: calc(var(--touch-min) * 2); height: calc(var(--touch-min) * 2); object-fit: cover; border-radius: var(--radius-md); }
 .pl-proof-s { width: var(--touch-min); height: var(--touch-min); object-fit: cover; border-radius: var(--radius-sm); flex: none; }
+/* phone door (rating 2026-12-25): the shell's large title is the header, as on Training and Water, so the app's own mark and name step aside;
+   the gear stays at the top right, with no empty band above the tabs */
+@media (max-width: 700px) {
+  .door-screen.papp .pc-mark, .door-screen.papp .pc-title { display: none; }
+  .door-screen.papp .pc-head { justify-content: flex-end; min-height: 0; padding: 0 var(--space-2) 0 0; }
+}
+.papp .pc-empty { display: grid; gap: var(--space-3); justify-items: start; }
+.papp .pc-empty h1 { margin: 0; }
+.papp .pc-ideas { display: grid; gap: var(--space-2); }

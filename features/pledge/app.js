@@ -37,6 +37,8 @@ function ideas(m) {
 const cols = (a, b) => `<div class="pc-cols"><div class="pc-col">${a}</div>${b ? `<div class="pc-col">${b}</div>` : ''}</div>`;
 export const tabHTML = {
   today(m, S) {
+    // a first visit (rating 2026-12-25): ideas to start from, not a "0 of 0" ring and a 0-day streak
+    if (!m.rows().length) return cols(`<div class="pc-empty"><h1 class="t-title-1">Make one promise you can keep</h1><div class="btnrow">${btn('new', 'New pledge', 'btn--primary', 'plus')}</div></div>${ideas(m)}`, '');
     const d = m.due(), k = m.kept(), rows = m.order(), note = notices(m, S.offers, S.hidden), done = k.length === d.length && d.length;
     const top = `<div class="pc-top"><div class="pring-w">${ring(k.length, d.length)}</div><div class="pc-sum"><h1 class="t-title-1">Today</h1><span class="d-src" data-app="pledge">${ic('flame', 'icon--s')}${m.best()}-day streak</span><p class="wsub">${done ? 'Every pledge kept today' : `${k.length} of ${d.length} kept today`}</p></div></div>`;
     const list = `<div class="pc-listw"><ul class="pc-list sbox" aria-label="Today's pledges">${rows.map((r) => `<li class="tp pc-prow">${prow(m, r, { short: true, tag: true })}${ibtn('sheet|edit~' + r.id, 'pencil', 'Change ' + r.p.title)}</li>`).join('') || '<li><p class="prose-2">No pledges yet.</p></li>'}</ul><div class="btnrow">${btn('new', 'New pledge', 'btn--secondary', 'plus')}</div></div>`;

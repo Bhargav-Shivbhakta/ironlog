@@ -38,7 +38,8 @@ export function installBudget({ model: m, registry, look = () => document.docume
   // A6: the card is redrawn after most actions, which replaces the button that had focus or opened the sheet. It is found again by its action.
   let opener = null;
   const mark = () => { const a = document.activeElement; return a && a.dataset && a.dataset.act && !a.closest('.sheet') ? { act: a.dataset.act, id: a.id } : null; };
-  const refocus = (o) => { const a = document.activeElement; if (!o || (a && a !== document.body && a.isConnected)) return; const el = [...document.querySelectorAll('.widget[data-type="budget"] [data-act]')].find((x) => x.dataset.act === o.act && x.offsetParent !== null) || document.querySelector('.widget[data-type="budget"] [data-act="b.menu"], .widget[data-type="budget"] [data-act="b.month"]'); if (el) el.focus({ preventScroll: true }); };
+  // back to the control that opened a sheet: in the widget, or on the Budget page (the phone door since 2026-12-23)
+  const refocus = (o) => { const a = document.activeElement; if (!o || (a && a !== document.body && a.isConnected)) return; const el = [...document.querySelectorAll('.widget[data-type="budget"] [data-act], .pa[data-app="budget"] [data-act]')].find((x) => x.dataset.act === o.act && x.offsetParent !== null) || document.querySelector('.widget[data-type="budget"] [data-act="b.menu"], .widget[data-type="budget"] [data-act="b.month"], .pa[data-app="budget"] [data-act="b.lpmore"]'); if (el) el.focus({ preventScroll: true }); };
   async function refresh() {
     const had = mark() || (handle ? null : opener);
     await reload();

@@ -14,13 +14,14 @@ import { recurNext, summary as recurSummary } from '../../engines/budget/recurri
 import { incomeDates } from '../../engines/budget/dates.js';
 import { computeTaxReturn, TAX_TABLES, readTaxForm } from '../../engines/budget/tax.js';
 import { createBudgetInsights, dataFromBook } from '../../engines/budget/insights.js';
+import { cashMonth, monthKeys } from '../../engines/budget/cashcal.js';
 import { spendKey, addDays, ymAdd, pad2 } from '../../engines/budget/dates.js';
 
-export const TABS = [['today', 'Today'], '|', ['overview', 'Overview'], ['tx', 'Transactions'], ['bills', 'Bills'], ['subs', 'Subscriptions'], '|', ['accounts', 'Accounts'], ['invest', 'Investments'], ['income', 'Income'], ['debt', 'Debt'], '|', ['shared', 'Shared'], ['forecast', 'Forecast'], ['tax', 'Tax'],      // short names: the row fits one line at 1440 with the gear
+export const TABS = [['today', 'Today'], '|', ['overview', 'Overview'], ['tx', 'Transactions'], ['bills', 'Bills'], ['subs', 'Subscriptions'], '|', ['accounts', 'Accounts'], ['invest', 'Investments'], ['income', 'Income'], ['debt', 'Debt'], '|', ['shared', 'Shared'], ['forecast', 'Forecast'], ['cash', 'Month ahead'], ['tax', 'Tax'],      // short names: the row fits one line at 1440 with the gear
   ['settings', ic('settings', 'icon--s') + '<span class="sr-only">Settings</span>']];      // the Settings tab: a gear, so the row still fits
 // CEO 2026-12-23 (mockup-door.html): six tabs on top; a tab that holds more than one page shows them as a second row. Every page of TABS
 // stays reachable at its own address (#budget-<page>), so no control or link is lost (TABS above is the full list).
-export const GROUPS = [['today', 'Today', ['today']], ['spending', 'Spending', ['overview', 'tx', 'subs']], ['bills', 'Bills', ['bills']], ['money', 'Money', ['accounts', 'invest', 'income', 'debt']], ['shared', 'Shared', ['shared']], ['plan', 'Plan', ['forecast', 'tax']]];
+export const GROUPS = [['today', 'Today', ['today']], ['spending', 'Spending', ['overview', 'tx', 'subs']], ['bills', 'Bills', ['bills', 'cash']], ['money', 'Money', ['accounts', 'invest', 'income', 'debt']], ['shared', 'Shared', ['shared']], ['plan', 'Plan', ['forecast', 'tax']]];
 const NAMES = Object.fromEntries(TABS.filter(Array.isArray));
 export const groupOf = (t) => GROUPS.find((g) => g[2].includes(t)) || null;
 export function topTabs(tab) { const g = groupOf(tab); return [...GROUPS.map((x) => [x === g ? tab : x[2][0], x[1]]), TABS[TABS.length - 1]]; }
@@ -68,9 +69,9 @@ export function budgetPage(ctx) {
     // the phone page (CEO 2026-12-23): the widget's quick add and Needs you sit on Today, as the door had them; the laptop has Add expense in the header
     const phone = cur ? `<div class="b-phone">${needsLine(m, v)}<div class="b-qadd">${panelAdd(m, v)}</div></div>` : '';
     return `<div class="cols"><div class="col">${phone}<div class="hero"><div class="big">${cents(spent)}${limit ? `<small>of ${$(limit, { round: 1 })}</small>` : ''}</div>${limit ? bar(spent / limit, spent > limit) : ''}<div class="row2"><span>${limit ? (spent > limit ? $(spent - limit, { round: 1 }) + ' over' : $(limit - spent, { round: 1 }) + ' left') : 'No budget set'}</span><span>${cur ? left + ' days to go' : esc(monthName)}</span></div></div>
-      <h2 class="hh">Categories</h2>${catRows.map((r) => `<button type="button" class="cat" data-act="b.lprow|categories|${r.scope}|${esc(r.id)}">${ic(catIcon(r.name))}<span>${esc(r.name)}</span>${bar(r.budget ? r.spent / r.budget : 0, r.budget && r.spent > r.budget)}<span>${cents(r.spent)}</span></button>`).join('') || '<p class="sub">No spending yet.</p>'}
+      <h2 class="hh">Categories</h2>${catRows.map((r, ci) => `<button type="button" class="cat${ci > 2 ? ' b-old' : ''}" data-act="b.lprow|categories|${r.scope}|${esc(r.id)}">${ic(catIcon(r.name))}<span>${esc(r.name)}</span>${bar(r.budget ? r.spent / r.budget : 0, r.budget && r.spent > r.budget)}<span>${cents(r.spent)}</span></button>`).join('') || '<p class="sub">No spending yet.</p>'}<div class="b-more">${b('b.lptab|overview', 'All categories', '', 'chevron-right')}</div>
       ${cur && coming.length ? `<div class="blk"><h2 class="hh">Coming up</h2>${coming.map((c) => rowBtn('b.lptab|bills', 'calendar-days', c.name, `${niceDate(c.date, today)}${c.scope === 'shared' ? ', shared' : ''}`, amt(cents(c.amount)))).join('')}</div>` : ''}</div>
-      <div class="col">${owe}${reviewBox}${Object.entries(groups).map(([d, l]) => `<div class="blk"><h2 class="hh">${esc(dayHead(d))}</h2>${l.map((t) => rowBtn(`b.lpopen|${t._scope}|${t.id}`, catIcon(catName(t)), txName(t), `${catName(t)}, ${who(t)}`, amt((t.type === 'income' ? '+ ' : '') + cents(n(t.amount))))).join('')}</div>`).join('')}</div></div>`;
+      <div class="col">${owe}${reviewBox}${Object.entries(groups).map(([d, l], gi) => `<div class="blk${gi > 1 ? ' b-old' : ''}"><h2 class="hh">${esc(dayHead(d))}</h2>${l.map((t) => rowBtn(`b.lpopen|${t._scope}|${t.id}`, catIcon(catName(t)), txName(t), `${catName(t)}, ${who(t)}`, amt((t.type === 'income' ? '+ ' : '') + cents(n(t.amount))))).join('')}</div>`).join('')}<div class="b-more">${b('b.lptab|tx', 'All transactions', '', 'chevron-right')}</div></div></div>`;
   }
   // ---------- Overview ----------
   function overviewPage() {
@@ -108,6 +109,18 @@ export function budgetPage(ctx) {
       <div class="foot">${b(`b.del|${sel._scope}|${sel.id}`, 'Delete', 'dng', 'trash-2')}<span class="sp"></span>${b(`b.edit|${sel._scope}|${sel.id}`, 'Edit', 'pri', 'pencil')}</div></aside></div>`;
   }
   // ---------- Bills ----------
+  // Bills › Month ahead (rating 2026-12-25): this month and the next three as a calendar of bills, pay and repeats, with the balance projected
+  // to the end of each day; a day opens its list. Nothing here changes data.
+  function cashPage() {
+    const short = (v) => { const a = Math.abs(v), s = v < 0 ? '−' : ''; return a >= 1000 ? s + m.sym + (Math.round(a / 100) / 10).toLocaleString('en-US') + 'k' : s + m.sym + Math.round(a).toLocaleString('en-US'); };
+    const keys = monthKeys(today, 4), k = keys[Math.max(0, Math.min(3, P.cm || 0))], g = cashMonth(book, k, today, { catName: (sc, id) => cl.name(sc, id) || 'Repeat' });
+    const sel = g.cells.find((c) => c.date === P.cday) || null, title = new Date(k + '-15T12:00:00Z').toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+    const cell = (c) => `<button type="button" class="cc-d${c.past ? ' past' : ''}${c.events.length ? ' ev' : ''}${c.low ? ' low' : ''}${c.date === today ? ' today' : ''}${sel === c ? ' on' : ''}" data-act="b.lpcday|${c.date}" aria-pressed="${sel === c}" aria-label="${esc(niceDate(c.date, today))}${c.past ? '' : ': ' + (c.events.length ? c.events.length + ' due, ' : '') + 'about ' + cents(c.balance) + ' left'}"><b>${c.n}</b>${c.in ? `<span class="in">+${cents(c.in)}</span>` : ''}${c.out ? `<span class="out">−${cents(c.out)}</span>` : ''}${c.past ? '' : `<small><span class="full">${cents(c.balance)}</span><span class="short" aria-hidden="true">${short(c.balance)}</span></small>`}</button>`;
+    const list = sel ? `<div class="blk"><h2 class="hh">${esc(niceDate(sel.date, today))}</h2>${sel.events.length ? sel.events.map((e) => rowBtn(e.kind === 'in' ? 'b.lptab|income' : 'b.lptab|bills', e.kind === 'in' ? 'wallet' : 'calendar-days', e.title, e.sub, amt((e.kind === 'in' ? '+ ' : '− ') + cents(e.amount)))).join('') : '<p class="lite">Nothing due.</p>'}${sel.balance != null ? `<p class="lite">About ${cents(sel.balance)} in the accounts at the end of the day.</p>` : ''}</div>` : '';
+    return `<div class="cols"><div class="col"><div class="cc-nav">${ib('b.lpcm|-1', 'chevron-left', 'Earlier month', (P.cm || 0) <= 0 ? ' disabled' : '')}<b>${esc(title)}</b>${ib('b.lpcm|1', 'chevron-right', 'Later month', (P.cm || 0) >= 3 ? ' disabled' : '')}</div>` +
+      `<div class="cc" role="group" aria-label="${esc(title)}"><div class="cc-h">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => `<span>${x}</span>`).join('')}</div><div class="cc-g">${'<span></span>'.repeat(g.pad)}${g.cells.map(cell).join('')}</div></div></div>` +
+      `<div class="col"><div class="hero"><div class="big">${g.end == null ? '—' : cents(g.end)}<small>at the end of the month</small></div>${g.lowest ? `<div class="row2"><span>Lowest: ${cents(g.lowest.balance)}, ${esc(niceDate(g.lowest.date, today))}</span></div>` : ''}</div>${list}<p class="lite">From your account balances, bills, pay and repeats. Spending you have not planned is not in it.</p></div></div>`;
+  }
   function billsPage() {
     const bills = scoped(book, 'bills').filter((x) => scopes.includes(x._scope)), recur = scoped(book, 'recurring').filter((x) => scopes.includes(x._scope)), found = app.repeatsList();
     const still = v.coming.filter((c) => c.kind === 'bill' && !c.paid).reduce((s, c) => s + n(c.amount), 0), paid = bills.filter((x) => status(x, today) === 'paid').reduce((s, x) => s + n(x.amount), 0);
@@ -199,10 +212,10 @@ export function budgetPage(ctx) {
   }
   const subsPage = () => { if (!ctx.subs) return ''; const s = ctx.subs.view(pageKit); return `<div class="col">${ctx.subs.U.view === 'list' ? '' : `<h2 class="hh">${esc(s.t)}</h2>`}${s.b}<div class="acts">${s.f}</div></div>`; };
   const settingsPage = () => '<div data-sv-tab="budget"></div>';        // Settings v2 draws Budget settings here (features/settings/page.js mountTab)
-  const PAGES = { settings: settingsPage, subs: subsPage, today: todayPage, overview: overviewPage, tx: txPage, bills: billsPage, accounts: accountsPage, invest: investPage, income: incomePage, debt: debtPage, shared: sharedPage, forecast: forecastPage, tax: taxPage };
+  const PAGES = { cash: cashPage, settings: settingsPage, subs: subsPage, today: todayPage, overview: overviewPage, tx: txPage, bills: billsPage, accounts: accountsPage, invest: investPage, income: incomePage, debt: debtPage, shared: sharedPage, forecast: forecastPage, tax: taxPage };
   const tab = PAGES[P.tab] ? P.tab : 'today';
   const none = !['personal', 'shared'].some((sc) => ['transactions', 'accounts', 'bills', 'income'].some((k) => L(book, sc, k).length));
-  const month = !['accounts', 'invest', 'debt', 'forecast', 'tax', 'subs', 'settings'].includes(tab) ? nav(monthName, 'month', 'b.lpm|-1', 'b.lpm|1') + seg('Whose money', [['personal', 'Mine'], ['shared', 'Shared'], ['both', 'Both']], P.scope, 'b.lps') : '';
+  const month = !['accounts', 'invest', 'debt', 'forecast', 'cash', 'tax', 'subs', 'settings'].includes(tab) ? nav(monthName, 'month', 'b.lpm|-1', 'b.lpm|1') + seg('Whose money', [['personal', 'Mine'], ['shared', 'Shared'], ['both', 'Both']], P.scope, 'b.lps') : '';
   const tools = (none ? '' : month) + b('b.new', 'Add expense', 'pri', 'plus') + moreBtn('b.lpmore', P.menu);
   const body = none && tab === 'today' && P.tab !== 'subs' ? empty('wallet', 'Start your budget', 'Add what you spend as it happens, or bring in a file from your bank.', b('b.new', 'Add expense', 'pri', 'plus') + b('b.import', 'Import a file', '', 'upload')) : PAGES[tab]();
   const over = P.menu ? menu([
@@ -225,6 +238,7 @@ export function pageActs(ctx) {
   const { P, D, app, draw, go, appActs, show, closeMenu, done } = ctx;
   const form = (name, arg) => { app.A.from = 'widget'; return appActs()[name](arg); };
   return {
+    lpcm: (d) => { P.cm = Math.max(0, Math.min(3, (P.cm || 0) + +d)); P.cday = ''; return draw(); }, lpcday: (d) => { P.cday = P.cday === d ? '' : d; return draw(); },
     lptab: (t) => go(t), lpm: (d) => { P.month = Math.min(0, P.month + +d); P.sel = ''; return draw(); }, lps: (s) => { P.scope = s; P.sel = ''; return draw(); },
     lpopen: (a) => { P.sel = a; return P.tab === 'tx' ? draw() : go('tx'); }, lpclose: () => { P.sel = ''; return draw(); },
     lpmore: () => { P.menu = !P.menu; return draw(); },

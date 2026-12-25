@@ -4,7 +4,9 @@ import { ic, esc, btn, plural } from './html.js';
 import { longDate } from './model-core.js';
 import { REACTIONS } from '../../engines/skin/ingredients.js';
 import { checkList, shelfHits, LISTS } from '../../engines/skin/check.js';
-import { CREDIT } from '../../engines/skin/database.js';
+import { CREDIT, HOST } from '../../engines/skin/database.js';
+// rating 2026-12-25: a product the database does not have can be added there by the person (opens Open Beauty Facts; nothing is sent from here)
+const missLink = (code) => `<p class="d-line">${ic('external-link', 'icon--s')}<a href="${HOST}/${code ? 'product/' + encodeURIComponent(code) : ''}" target="_blank" rel="noopener noreferrer">Add it to Open Beauty Facts</a></p>`;
 import { FACE_BOX } from './camera.js';
 
 const note = (text, icn = 'info', cls = '') => `<div class="notice${cls}" role="status">${ic(icn)}<div class="notice-text"><p>${esc(text)}</p></div></div>`;
@@ -17,7 +19,7 @@ export function scan(m, D, app) {
   const X = app.A.x, on = !(app.A.settings && app.A.settings.productDb === false), found = X.found, n = found.filter((f) => f.on).length;
   const body = !on ? dbConsent(false) : (X.live ? `<video id="sk-scanv" class="sk-video" playsinline muted aria-label="Camera"></video>` + btn('xstop', 'Stop camera', 'btn--neutral', 'x') : `<div class="d-two">${btn('xlive', 'Scan with camera', 'btn--primary', 'scan-barcode')}<label class="btn btn--secondary btn--s" for="sk-shelf">${ic('image')}<span>Photo of my shelf</span></label><input id="sk-shelf" class="sr-only" type="file" accept="image/*" data-chg="xshelf"></div>`) +
     `<div class="sgroup"><h4><label for="sk-code">Barcode number</label></h4><div class="wrow">${input('sk-code', 'xcode', X.code, 'Barcode number', ' inputmode="numeric"')}${btn('xfind', 'Find', 'btn--secondary', 'search')}</div></div>` +
-    (X.say ? note(X.say) : '') + (found.length ? `<ul class="list" aria-label="Found">${found.map((f, i) => pickRow('xpick|' + i, f.item.name, [f.item.size, plural(f.item.ingredients.length, 'ingredient')].filter(Boolean).join(' · '), f.on)).join('')}</ul><p class="prose-2">${esc(CREDIT)}</p>` : '');
+    (X.say ? note(X.say) : '') + (X.miss && X.say ? missLink(X.miss) : '') + (found.length ? `<ul class="list" aria-label="Found">${found.map((f, i) => pickRow('xpick|' + i, f.item.name, [f.item.size, plural(f.item.ingredients.length, 'ingredient')].filter(Boolean).join(' · '), f.on)).join('')}</ul><p class="prose-2">${esc(CREDIT)}</p>` : '');
   return { t: X.one ? 'Scan the barcode' : 'Scan my shelf', sub: 'Check each one before it is added', b: body,
     f: n ? `<button type="button" class="btn btn--primary btn--block" data-act="k.xadd">${ic('plus', 'icon--s')}<span>${X.one ? 'Use this product' : 'Add ' + plural(n, 'product')}</span></button>` : '' };
 }
@@ -88,6 +90,6 @@ export function productMore(m, D, app) {
 export function addMore(m, D, app) {
   const X = app.A.x, on = !(app.A.settings && app.A.settings.productDb === false), d = app.A.draft;
   return `<div class="sgroup"><h4><label for="sk-q">Product database</label></h4>` + (!on ? dbConsent(false) : `<div class="wrow">${input('sk-q', 'xq', X.q, 'Search the product database')}${btn('xsearch', 'Search', 'btn--secondary', 'search')}</div>` +
-    (X.qsay ? note(X.qsay) : '') + (X.results.length ? `<ul class="list">${X.results.map((r, i) => `<li><button type="button" class="row" data-act="k.xuse|${i}"><span class="row-text"><span class="row-title">${esc(r.name)}</span><span class="row-sub">${esc([r.size, plural(r.ingredients.length, 'ingredient')].filter(Boolean).join(' · '))}</span></span></button></li>`).join('')}</ul><p class="prose-2">${esc(CREDIT)}</p>` : '')) +
+    (X.qsay ? note(X.qsay) + (X.qmiss ? missLink('') : '') : '') + (X.results.length ? `<ul class="list">${X.results.map((r, i) => `<li><button type="button" class="row" data-act="k.xuse|${i}"><span class="row-text"><span class="row-title">${esc(r.name)}</span><span class="row-sub">${esc([r.size, plural(r.ingredients.length, 'ingredient')].filter(Boolean).join(' · '))}</span></span></button></li>`).join('')}</ul><p class="prose-2">${esc(CREDIT)}</p>` : '')) +
     (d && d.ingredients && d.ingredients.length ? `<p class="d-line">${ic('check', 'icon--s')}<span>${plural(d.ingredients.length, 'ingredient')} filled in</span></p>` : '') + '</div>';
 }
