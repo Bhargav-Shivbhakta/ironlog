@@ -1,0 +1,2 @@
+request: doorpages2-my35glka by builder
+PASS 66s #1 node tools/test/door-pages.js 2>&1 | grep -E 'FAIL|ALL PASS|FAILED'; node tools/test/launch/a10-speed.js clock 2>&1 | grep -E 'PASS|FAIL'
