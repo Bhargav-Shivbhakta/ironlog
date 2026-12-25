@@ -1,0 +1,3 @@
+request: lc-grocery-a6-my38bpl4 by builder
+PASS 33s #1 node tools/test/launch/a6-keys.js grocery
+PASS 40s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/grocery/dev.html?widgets=grocery:L'
