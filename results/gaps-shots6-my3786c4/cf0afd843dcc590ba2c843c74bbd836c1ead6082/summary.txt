@@ -1,0 +1,4 @@
+request: gaps-shots6-my3786c4 by builder
+PASS 5s #1 node tools/test/shot.js 'app/budget/index.html' 390 "$CI_SHOTS/budget-today-390.png"
+PASS 5s #2 node tools/test/shot.js 'app/budget/index.html#budget-cash' 390 "$CI_SHOTS/budget-cash-390.png"
+PASS 5s #3 node tools/test/shot.js 'app/budget/index.html' 1440 "$CI_SHOTS/budget-today-1440.png"
