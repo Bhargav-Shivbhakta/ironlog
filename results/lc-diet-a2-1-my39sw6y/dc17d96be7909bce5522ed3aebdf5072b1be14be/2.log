@@ -1,0 +1,30 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/diet-core.json --page "features/diet/dev.html?widgets=diet:L" --widths 390
+PASS precision 390 | daily  0 taps | 1 See kcal left, protein and meals eaten
+PASS precision 390 | daily  1 tap  | 2 See carbs, fat, sugar and micronutrients
+PASS precision 390 | daily  1 tap  | 3 Ate as planned (one tap)
+PASS precision 390 | daily  2 taps | 4 Pick which option of a meal you ate
+PASS precision 390 | daily  1 tap  | 5 Skip a meal, with Undo
+PASS precision 390 | daily  2 taps | 6 Set a meal's status
+PASS precision 390 | daily  1 tap  | 7 See what is in a meal
+PASS precision 390 | daily  2 taps | 8 Change the amount eaten
+PASS precision 390 | daily  2 taps | 9 Replace a planned meal with a saved one
+FAIL precision 390 | daily  0 taps | 10 Remove an eaten entry, with Undo | locator.click: Timeout 3000ms exceeded.
+PASS precision 390 | daily  2 taps | 11 Log unplanned food by numbers (type 300)
+PASS precision 390 | daily  2 taps | 12 Log a food from recent
+PASS precision 390 | daily  2 taps | 13 Allergen check before logging a peanut food (safe choice first)
+PASS precision 390 | weekly 3 taps | 14 Add a planned meal to a past day
+PASS precision 390 | daily  2 taps | 15 Log the whole standard plan as eaten
+PASS precision 390 | daily  1 tap  | 16 Protein rescue: pinned food in one tap
+PASS precision 390 | daily  1 tap  | 17 Look at another day
+PASS precision 390 | daily  2 taps | 18 Week view and copy the previous day
+FAIL precision 390 | daily  0 taps | 19 Running low: add to this week's Grocery list (from the meal's row) | locator.click: Timeout 3000ms exceeded.
+PASS precision 390 | weekly 3 taps | 20 Restock the pantry
+PASS precision 390 | daily  2 taps | 21 Daily habit ticks
+PASS precision 390 | weekly 3 taps | 22 Plan my week from the pantry with a money limit
+PASS precision 390 | weekly 3 taps | 23 Weekly check
+PASS precision 390 | weekly 3 taps | 24 Insight cards with Why?
+PASS precision 390 | daily  2 taps | 25 Diet settings: one page from the first row of "…"
+PASS precision 390 | weekly 2 taps | 26 Allergies: change from settings
+diet-core.json: 26 job runs, 24 passed, 2 failed; 26 jobs (20 daily, max 2 taps; 6 weekly, max 3 taps)
+
+
