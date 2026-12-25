@@ -1,0 +1,2 @@
+request: lc-notes-a5-dark-390-my38d43d by builder
+PASS 25s #1 NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L' --looks precision,almanac,daylight --widths 390 --larger
