@@ -1,0 +1,58 @@
+$ export NODE_PATH=$(npm root -g); node tools/release/build-head.tmp.js --out /tmp/A --no-budget >/dev/null 2>&1; node tools/release/build.js --out /tmp/B --no-budget >/dev/null 2>&1; node tools/perf/shotdiff.js /tmp/A /tmp/B --doors today,notes,calendar,todo --themed today,notes --shots $CI_SHOTS
+today-390-base same
+today-390-dark same
+today-390-auto same
+today-390-almanac same
+today-390-daylight same
+today-390-daylight-dark same
+today-390-switch-dark same
+today-390-switch-almanac same
+today-390-switch-back same
+today-390-sheet same
+today-390-sheet-dark same
+today-1440-base DIFF 1
+today-1440-dark same
+today-1440-auto same
+today-1440-almanac DIFF 6
+today-1440-daylight DIFF 37
+today-1440-daylight-dark same
+today-1440-switch-dark DIFF 30
+today-1440-switch-almanac same
+today-1440-switch-back DIFF 6
+today-1440-sheet same
+today-1440-sheet-dark same
+notes-390-base same
+notes-390-dark same
+notes-390-auto same
+notes-390-almanac same
+notes-390-daylight same
+notes-390-daylight-dark same
+notes-390-switch-dark same
+notes-390-switch-almanac same
+notes-390-switch-back same
+notes-390-sheet same
+notes-390-sheet-dark same
+notes-1440-base same
+notes-1440-dark same
+notes-1440-auto same
+notes-1440-almanac same
+notes-1440-daylight same
+notes-1440-daylight-dark same
+notes-1440-switch-dark same
+notes-1440-switch-almanac same
+notes-1440-switch-back same
+notes-1440-sheet same
+notes-1440-sheet-dark same
+calendar-390-base same
+calendar-1440-base same
+todo-390-base same
+todo-1440-base same
+
+43/48 screens identical
+DIFF today-1440-base: 1 px; elements with different computed styles: 0
+DIFF today-1440-almanac: 6 px; elements with different computed styles: 0
+DIFF today-1440-daylight: 37 px; elements with different computed styles: 0
+DIFF today-1440-switch-dark: 30 px; elements with different computed styles: 0
+DIFF today-1440-switch-back: 6 px; elements with different computed styles: 0
+
+

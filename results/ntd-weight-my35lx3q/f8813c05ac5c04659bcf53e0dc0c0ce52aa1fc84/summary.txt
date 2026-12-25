@@ -1,0 +1,3 @@
+request: ntd-weight-my35lx3q by builder
+FAIL 733s #1 export NODE_PATH=$(npm root -g); node tools/release/build-head.tmp.js --out /tmp/A --no-budget >/dev/null 2>&1; node tools/release/build.js --out /tmp/B --no-budget >/dev/null 2>&1; node tools/perf/shotdiff.js /tmp/A /tmp/B --doors today,notes,calendar,todo --themed today,notes --shots $CI_SHOTS
+PASS 132s #2 export NODE_PATH=$(npm root -g); node tools/release/build-head.tmp.js --out /tmp/A --no-budget >/dev/null 2>&1; node tools/release/build.js --out /tmp/B --no-budget >/dev/null 2>&1; echo BEFORE; node tools/perf/profile.js --root /tmp/A --only today,notes,calendar --runs 3; echo AFTER; node tools/perf/profile.js --root /tmp/B --only today,notes,calendar --runs 3 --reqs

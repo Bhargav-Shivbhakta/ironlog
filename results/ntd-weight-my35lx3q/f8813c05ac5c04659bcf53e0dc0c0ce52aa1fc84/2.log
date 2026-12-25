@@ -1,0 +1,643 @@
+$ export NODE_PATH=$(npm root -g); node tools/release/build-head.tmp.js --out /tmp/A --no-budget >/dev/null 2>&1; node tools/release/build.js --out /tmp/B --no-budget >/dev/null 2>&1; echo BEFORE; node tools/perf/profile.js --root /tmp/A --only today,notes,calendar --runs 3; echo AFTER; node tools/perf/profile.js --root /tmp/B --only today,notes,calendar --runs 3 --reqs
+BEFORE
+Measuring ../../../../../tmp/A, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 857 | 344 | 132 | 96 | 1.24 | 0.21 | 0.57 | - | - | 1.30 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| notes | 598 | 235 | 120 | 67 | 1.32 | 0.26 | 0.59 | - | - | 1.34 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| calendar | 642 | 250 | 121 | 71 | 1.31 | 0.23 | 0.40 | - | - | 1.33 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 896 | 362 | 132 | 117 | 1.23 | 0.22 | 0.56 | 1.90 | 362 | 1.30 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| notes | 610 | 240 | 122 | 69 | 1.32 | 0.26 | 0.65 | - | - | 1.35 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| calendar | 654 | 255 | 116 | 73 | 1.31 | 0.25 | 0.51 | - | - | 1.34 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+AFTER
+requests before ready (1250 ms):
+      7    5.3 KB gz  app/index.html?seed=0
+    218   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    219    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    220    4.3 KB gz  features/today/today-WFFIP2WP.css
+    220    4.5 KB gz  features/today/today-board-03D95DF7.css
+    221    1.0 KB gz  app/config.js
+    222    0.1 KB gz  assets/warm-intl.js
+    552   12.7 KB gz  assets/chunk-7GCUAAZI.js
+    552    2.3 KB gz  assets/chunk-VYCS4VMJ.js
+    553    4.7 KB gz  assets/chunk-7V44TFF6.js
+    553    0.6 KB gz  assets/chunk-N27N2ORS.js
+    553    2.5 KB gz  assets/chunk-56JOXTMP.js
+    554    3.2 KB gz  assets/chunk-P53SSROF.js
+    554    0.2 KB gz  assets/chunk-MZS2F3MN.js
+    554    1.1 KB gz  assets/chunk-5QHKMC3X.js
+    554    3.2 KB gz  assets/chunk-JODJJTMA.js
+    555    0.3 KB gz  assets/chunk-3QUQODUF.js
+    555    1.2 KB gz  assets/chunk-E7LWKCTJ.js
+    555    0.2 KB gz  assets/chunk-I4QSGDRP.js
+    556    2.5 KB gz  assets/chunk-LAJD4FDO.js
+    556    0.2 KB gz  assets/chunk-ZRKFD2EL.js
+    556    0.1 KB gz  assets/chunk-RIMWP6M5.js
+    556    0.5 KB gz  assets/chunk-U2WGS6YP.js
+    575   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    576    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    576    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    576    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    577    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    577    2.3 KB gz  assets/chunk-UUATQX3H.js
+    577    0.0 KB gz  assets/boot-GQGE734A.js
+   1214    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1245    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1245    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1245    0.1 KB gz  assets/chunk-A7LYUNZM.js
+requests before ready (223 ms):
+
+requests before ready (1236 ms):
+      2    5.3 KB gz  app/index.html?seed=0
+    210   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    211    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    211    4.3 KB gz  features/today/today-WFFIP2WP.css
+    212    4.5 KB gz  features/today/today-board-03D95DF7.css
+    212    1.0 KB gz  app/config.js
+    212    0.1 KB gz  assets/warm-intl.js
+    541   12.7 KB gz  assets/chunk-7GCUAAZI.js
+    542    2.3 KB gz  assets/chunk-VYCS4VMJ.js
+    542    4.7 KB gz  assets/chunk-7V44TFF6.js
+    542    0.6 KB gz  assets/chunk-N27N2ORS.js
+    543    2.5 KB gz  assets/chunk-56JOXTMP.js
+    543    3.2 KB gz  assets/chunk-P53SSROF.js
+    543    0.2 KB gz  assets/chunk-MZS2F3MN.js
+    544    1.1 KB gz  assets/chunk-5QHKMC3X.js
+    545    3.2 KB gz  assets/chunk-JODJJTMA.js
+    545    0.3 KB gz  assets/chunk-3QUQODUF.js
+    545    1.2 KB gz  assets/chunk-E7LWKCTJ.js
+    545    0.2 KB gz  assets/chunk-I4QSGDRP.js
+    545    2.5 KB gz  assets/chunk-LAJD4FDO.js
+    545    0.2 KB gz  assets/chunk-ZRKFD2EL.js
+    546    0.1 KB gz  assets/chunk-RIMWP6M5.js
+    546    0.5 KB gz  assets/chunk-U2WGS6YP.js
+    549   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    550    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    550    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    550    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    550    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    550    2.3 KB gz  assets/chunk-UUATQX3H.js
+    551    0.0 KB gz  assets/boot-GQGE734A.js
+   1203    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1231    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1231    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1232    0.1 KB gz  assets/chunk-A7LYUNZM.js
+requests before ready (237 ms):
+
+requests before ready (1248 ms):
+      2    5.3 KB gz  app/index.html?seed=0
+    210   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    210    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    211    4.3 KB gz  features/today/today-WFFIP2WP.css
+    211    4.5 KB gz  features/today/today-board-03D95DF7.css
+    211    1.0 KB gz  app/config.js
+    212    0.1 KB gz  assets/warm-intl.js
+    544   12.7 KB gz  assets/chunk-7GCUAAZI.js
+    544    2.3 KB gz  assets/chunk-VYCS4VMJ.js
+    545    4.7 KB gz  assets/chunk-7V44TFF6.js
+    546    0.6 KB gz  assets/chunk-N27N2ORS.js
+    546    2.5 KB gz  assets/chunk-56JOXTMP.js
+    546    3.2 KB gz  assets/chunk-P53SSROF.js
+    546    0.2 KB gz  assets/chunk-MZS2F3MN.js
+    546    1.1 KB gz  assets/chunk-5QHKMC3X.js
+    546    3.2 KB gz  assets/chunk-JODJJTMA.js
+    547    0.3 KB gz  assets/chunk-3QUQODUF.js
+    547    1.2 KB gz  assets/chunk-E7LWKCTJ.js
+    547    0.2 KB gz  assets/chunk-I4QSGDRP.js
+    547    2.5 KB gz  assets/chunk-LAJD4FDO.js
+    547    0.2 KB gz  assets/chunk-ZRKFD2EL.js
+    547    0.1 KB gz  assets/chunk-RIMWP6M5.js
+    548    0.5 KB gz  assets/chunk-U2WGS6YP.js
+    551   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    562    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    563    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    563    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    563    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    563    2.3 KB gz  assets/chunk-UUATQX3H.js
+    563    0.0 KB gz  assets/boot-GQGE734A.js
+   1210    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1240    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1241    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1241    0.1 KB gz  assets/chunk-A7LYUNZM.js
+requests before ready (227 ms):
+
+requests before ready (1249 ms):
+      3    5.3 KB gz  app/index.html?seed=0
+    211   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    211    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    212    4.3 KB gz  features/today/today-WFFIP2WP.css
+    212    4.5 KB gz  features/today/today-board-03D95DF7.css
+    212    1.0 KB gz  app/config.js
+    213    0.1 KB gz  assets/warm-intl.js
+    539   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    540    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    540    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    540    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    540    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    541    2.3 KB gz  assets/chunk-UUATQX3H.js
+    541    0.0 KB gz  assets/boot-GQGE734A.js
+   1023    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1053    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1053    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1054    0.1 KB gz  assets/chunk-A7LYUNZM.js
+   1054    0.1 KB gz  assets/chunk-RIMWP6M5.js
+   1054    0.1 KB gz  assets/chunk-IITTPZTM.js
+   1184    1.0 KB gz  assets/chunk-JLBK4FTI.js
+   1221    0.8 KB gz  assets/chunk-PJ7Z4U4Y.js
+   1228    0.6 KB gz  features/integration/app-entry-RBC6XSVX.css
+   1248    4.3 KB gz  design/kit/icons-76D6C71F.svg
+   1249    3.8 KB gz  features/notes/notes-OSZFNTL3.css
+   1249    1.7 KB gz  assets/chunk-ZM7BNB5M.js
+   1249    0.4 KB gz  design/brand/wrenna/icon-light-small.svg
+requests before ready (236 ms):
+
+requests before ready (1237 ms):
+      3    5.3 KB gz  app/index.html?seed=0
+    212   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    213    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    213    4.3 KB gz  features/today/today-WFFIP2WP.css
+    213    4.5 KB gz  features/today/today-board-03D95DF7.css
+    214    1.0 KB gz  app/config.js
+    214    0.1 KB gz  assets/warm-intl.js
+    543   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    543    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    543    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    544    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    544    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    544    2.3 KB gz  assets/chunk-UUATQX3H.js
+    544    0.0 KB gz  assets/boot-GQGE734A.js
+   1019    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1044    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1044    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1044    0.1 KB gz  assets/chunk-A7LYUNZM.js
+   1044    0.1 KB gz  assets/chunk-RIMWP6M5.js
+   1045    0.1 KB gz  assets/chunk-IITTPZTM.js
+   1179    1.0 KB gz  assets/chunk-JLBK4FTI.js
+   1212    0.8 KB gz  assets/chunk-PJ7Z4U4Y.js
+   1217    0.6 KB gz  features/integration/app-entry-RBC6XSVX.css
+   1236    4.3 KB gz  design/kit/icons-76D6C71F.svg
+   1236    3.8 KB gz  features/notes/notes-OSZFNTL3.css
+   1237    1.7 KB gz  assets/chunk-ZM7BNB5M.js
+   1237    0.4 KB gz  design/brand/wrenna/icon-light-small.svg
+   1237    0.4 KB gz  design/brand/wrenna/icon-dark-small.svg
+requests before ready (235 ms):
+
+requests before ready (1240 ms):
+      2    5.3 KB gz  app/index.html?seed=0
+    210   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    210    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    210    4.3 KB gz  features/today/today-WFFIP2WP.css
+    211    4.5 KB gz  features/today/today-board-03D95DF7.css
+    211    1.0 KB gz  app/config.js
+    211    0.1 KB gz  assets/warm-intl.js
+    537   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    538    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    538    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    538    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    538    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    538    2.3 KB gz  assets/chunk-UUATQX3H.js
+    539    0.0 KB gz  assets/boot-GQGE734A.js
+   1016    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1044    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1045    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1045    0.1 KB gz  assets/chunk-A7LYUNZM.js
+   1045    0.1 KB gz  assets/chunk-RIMWP6M5.js
+   1045    0.1 KB gz  assets/chunk-IITTPZTM.js
+   1176    1.0 KB gz  assets/chunk-JLBK4FTI.js
+   1212    0.8 KB gz  assets/chunk-PJ7Z4U4Y.js
+   1218    0.6 KB gz  features/integration/app-entry-RBC6XSVX.css
+   1238    4.3 KB gz  design/kit/icons-76D6C71F.svg
+   1239    3.8 KB gz  features/notes/notes-OSZFNTL3.css
+   1239    1.7 KB gz  assets/chunk-ZM7BNB5M.js
+   1239    0.4 KB gz  design/brand/wrenna/icon-light-small.svg
+   1239    0.4 KB gz  design/brand/wrenna/icon-dark-small.svg
+requests before ready (240 ms):
+
+requests before ready (1250 ms):
+      2    5.3 KB gz  app/index.html?seed=0
+    209   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    210    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    210    4.3 KB gz  features/today/today-WFFIP2WP.css
+    211    4.5 KB gz  features/today/today-board-03D95DF7.css
+    211    1.0 KB gz  app/config.js
+    211    0.1 KB gz  assets/warm-intl.js
+    541   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    541    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    541    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    541    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    541    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    542    2.3 KB gz  assets/chunk-UUATQX3H.js
+    542    0.0 KB gz  assets/boot-GQGE734A.js
+   1024    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1053    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1054    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1054    0.1 KB gz  assets/chunk-A7LYUNZM.js
+   1054    0.1 KB gz  assets/chunk-RIMWP6M5.js
+   1055    0.1 KB gz  assets/chunk-IITTPZTM.js
+   1185    1.0 KB gz  assets/chunk-JLBK4FTI.js
+   1222    0.8 KB gz  assets/chunk-PJ7Z4U4Y.js
+   1228    0.6 KB gz  features/integration/app-entry-RBC6XSVX.css
+   1248    4.3 KB gz  design/kit/icons-76D6C71F.svg
+   1249    5.1 KB gz  features/calendar/calendar-IUZEXF5V.css
+   1249    1.7 KB gz  assets/chunk-ZM7BNB5M.js
+   1250    0.4 KB gz  design/brand/wrenna/icon-light-small.svg
+   1250    0.4 KB gz  design/brand/wrenna/icon-dark-small.svg
+requests before ready (229 ms):
+
+requests before ready (1243 ms):
+      4    5.3 KB gz  app/index.html?seed=0
+    210   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    210    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    211    4.3 KB gz  features/today/today-WFFIP2WP.css
+    211    4.5 KB gz  features/today/today-board-03D95DF7.css
+    211    1.0 KB gz  app/config.js
+    211    0.1 KB gz  assets/warm-intl.js
+    539   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    540    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    540    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    540    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    540    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    540    2.3 KB gz  assets/chunk-UUATQX3H.js
+    540    0.0 KB gz  assets/boot-GQGE734A.js
+   1018    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1046    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1046    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1047    0.1 KB gz  assets/chunk-A7LYUNZM.js
+   1047    0.1 KB gz  assets/chunk-RIMWP6M5.js
+   1047    0.1 KB gz  assets/chunk-IITTPZTM.js
+   1179    1.0 KB gz  assets/chunk-JLBK4FTI.js
+   1216    0.8 KB gz  assets/chunk-PJ7Z4U4Y.js
+   1222    0.6 KB gz  features/integration/app-entry-RBC6XSVX.css
+   1242    4.3 KB gz  design/kit/icons-76D6C71F.svg
+   1243    5.1 KB gz  features/calendar/calendar-IUZEXF5V.css
+   1243    1.7 KB gz  assets/chunk-ZM7BNB5M.js
+   1243    0.4 KB gz  design/brand/wrenna/icon-light-small.svg
+   1243    0.4 KB gz  design/brand/wrenna/icon-dark-small.svg
+requests before ready (241 ms):
+
+requests before ready (1266 ms):
+      2    5.3 KB gz  app/index.html?seed=0
+    210   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    210    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    211    4.3 KB gz  features/today/today-WFFIP2WP.css
+    211    4.5 KB gz  features/today/today-board-03D95DF7.css
+    212    1.0 KB gz  app/config.js
+    212    0.1 KB gz  assets/warm-intl.js
+    540   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    540    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    540    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    540    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    541    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    541    2.3 KB gz  assets/chunk-UUATQX3H.js
+    541    0.0 KB gz  assets/boot-GQGE734A.js
+   1034    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1065    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1065    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1066    0.1 KB gz  assets/chunk-A7LYUNZM.js
+   1066    0.1 KB gz  assets/chunk-RIMWP6M5.js
+   1066    0.1 KB gz  assets/chunk-IITTPZTM.js
+   1202    1.0 KB gz  assets/chunk-JLBK4FTI.js
+   1236    0.8 KB gz  assets/chunk-PJ7Z4U4Y.js
+   1243    0.6 KB gz  features/integration/app-entry-RBC6XSVX.css
+   1263    4.3 KB gz  design/kit/icons-76D6C71F.svg
+   1264    5.1 KB gz  features/calendar/calendar-IUZEXF5V.css
+   1264    1.7 KB gz  assets/chunk-ZM7BNB5M.js
+   1265    0.4 KB gz  design/brand/wrenna/icon-light-small.svg
+   1265    0.4 KB gz  design/brand/wrenna/icon-dark-small.svg
+   1266    0.2 KB gz  assets/chunk-PIQQYPME.js
+requests before ready (239 ms):
+
+requests before ready (1240 ms):
+      3    5.3 KB gz  app/index.html?seed=0
+    209   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    209    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    209    4.3 KB gz  features/today/today-WFFIP2WP.css
+    210    4.5 KB gz  features/today/today-board-03D95DF7.css
+    210    1.0 KB gz  app/config.js
+    210    0.1 KB gz  assets/warm-intl.js
+    541   12.7 KB gz  assets/chunk-7GCUAAZI.js
+    541    2.3 KB gz  assets/chunk-VYCS4VMJ.js
+    542    4.7 KB gz  assets/chunk-7V44TFF6.js
+    542    0.6 KB gz  assets/chunk-N27N2ORS.js
+    542    2.5 KB gz  assets/chunk-56JOXTMP.js
+    542    3.2 KB gz  assets/chunk-P53SSROF.js
+    542    0.2 KB gz  assets/chunk-MZS2F3MN.js
+    542    1.1 KB gz  assets/chunk-5QHKMC3X.js
+    543    3.2 KB gz  assets/chunk-JODJJTMA.js
+    543    0.3 KB gz  assets/chunk-3QUQODUF.js
+    543    1.2 KB gz  assets/chunk-E7LWKCTJ.js
+    545    0.2 KB gz  assets/chunk-I4QSGDRP.js
+    545    2.5 KB gz  assets/chunk-LAJD4FDO.js
+    545    0.2 KB gz  assets/chunk-ZRKFD2EL.js
+    545    0.1 KB gz  assets/chunk-RIMWP6M5.js
+    546    0.5 KB gz  assets/chunk-U2WGS6YP.js
+    549   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    565    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    566    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    566    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    566    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    566    2.3 KB gz  assets/chunk-UUATQX3H.js
+    567    0.0 KB gz  assets/boot-GQGE734A.js
+   1203    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1234    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1234    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1234    0.1 KB gz  assets/chunk-A7LYUNZM.js
+requests before ready (232 ms):
+
+requests before ready (1232 ms):
+      2    5.3 KB gz  app/index.html?seed=0
+    208   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    208    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    209    4.3 KB gz  features/today/today-WFFIP2WP.css
+    209    4.5 KB gz  features/today/today-board-03D95DF7.css
+    210    1.0 KB gz  app/config.js
+    210    0.1 KB gz  assets/warm-intl.js
+    535   12.7 KB gz  assets/chunk-7GCUAAZI.js
+    536    2.3 KB gz  assets/chunk-VYCS4VMJ.js
+    536    4.7 KB gz  assets/chunk-7V44TFF6.js
+    537    0.6 KB gz  assets/chunk-N27N2ORS.js
+    537    2.5 KB gz  assets/chunk-56JOXTMP.js
+    538    3.2 KB gz  assets/chunk-P53SSROF.js
+    538    0.2 KB gz  assets/chunk-MZS2F3MN.js
+    538    1.1 KB gz  assets/chunk-5QHKMC3X.js
+    539    3.2 KB gz  assets/chunk-JODJJTMA.js
+    539    0.3 KB gz  assets/chunk-3QUQODUF.js
+    539    1.2 KB gz  assets/chunk-E7LWKCTJ.js
+    539    0.2 KB gz  assets/chunk-I4QSGDRP.js
+    539    2.5 KB gz  assets/chunk-LAJD4FDO.js
+    540    0.2 KB gz  assets/chunk-ZRKFD2EL.js
+    540    0.1 KB gz  assets/chunk-RIMWP6M5.js
+    540    0.5 KB gz  assets/chunk-U2WGS6YP.js
+    543   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    543    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    544    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    544    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    544    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    544    2.3 KB gz  assets/chunk-UUATQX3H.js
+    544    0.0 KB gz  assets/boot-GQGE734A.js
+   1196    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1225    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1225    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1226    0.1 KB gz  assets/chunk-A7LYUNZM.js
+requests before ready (217 ms):
+
+requests before ready (1236 ms):
+      2    5.3 KB gz  app/index.html?seed=0
+    206   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    206    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    206    4.3 KB gz  features/today/today-WFFIP2WP.css
+    207    4.5 KB gz  features/today/today-board-03D95DF7.css
+    207    1.0 KB gz  app/config.js
+    207    0.1 KB gz  assets/warm-intl.js
+    536   12.7 KB gz  assets/chunk-7GCUAAZI.js
+    537    2.3 KB gz  assets/chunk-VYCS4VMJ.js
+    537    4.7 KB gz  assets/chunk-7V44TFF6.js
+    538    0.6 KB gz  assets/chunk-N27N2ORS.js
+    538    2.5 KB gz  assets/chunk-56JOXTMP.js
+    538    3.2 KB gz  assets/chunk-P53SSROF.js
+    538    0.2 KB gz  assets/chunk-MZS2F3MN.js
+    538    1.1 KB gz  assets/chunk-5QHKMC3X.js
+    538    3.2 KB gz  assets/chunk-JODJJTMA.js
+    538    0.3 KB gz  assets/chunk-3QUQODUF.js
+    539    1.2 KB gz  assets/chunk-E7LWKCTJ.js
+    539    0.2 KB gz  assets/chunk-I4QSGDRP.js
+    539    2.5 KB gz  assets/chunk-LAJD4FDO.js
+    539    0.2 KB gz  assets/chunk-ZRKFD2EL.js
+    539    0.1 KB gz  assets/chunk-RIMWP6M5.js
+    539    0.5 KB gz  assets/chunk-U2WGS6YP.js
+    542   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    543    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    543    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    543    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    543    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    543    2.3 KB gz  assets/chunk-UUATQX3H.js
+    554    0.0 KB gz  assets/boot-GQGE734A.js
+   1198    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1229    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1230    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1230    0.1 KB gz  assets/chunk-A7LYUNZM.js
+requests before ready (219 ms):
+
+requests before ready (1236 ms):
+      5    5.3 KB gz  app/index.html?seed=0
+    211   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    211    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    211    4.3 KB gz  features/today/today-WFFIP2WP.css
+    212    4.5 KB gz  features/today/today-board-03D95DF7.css
+    212    1.0 KB gz  app/config.js
+    212    0.1 KB gz  assets/warm-intl.js
+    538   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    538    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    539    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    539    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    539    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    539    2.3 KB gz  assets/chunk-UUATQX3H.js
+    539    0.0 KB gz  assets/boot-GQGE734A.js
+   1015    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1043    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1043    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1043    0.1 KB gz  assets/chunk-A7LYUNZM.js
+   1044    0.1 KB gz  assets/chunk-RIMWP6M5.js
+   1044    0.1 KB gz  assets/chunk-IITTPZTM.js
+   1175    1.0 KB gz  assets/chunk-JLBK4FTI.js
+   1211    0.8 KB gz  assets/chunk-PJ7Z4U4Y.js
+   1216    0.6 KB gz  features/integration/app-entry-RBC6XSVX.css
+requests before ready (223 ms):
+
+requests before ready (1248 ms):
+      2    5.3 KB gz  app/index.html?seed=0
+    210   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    210    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    211    4.3 KB gz  features/today/today-WFFIP2WP.css
+    211    4.5 KB gz  features/today/today-board-03D95DF7.css
+    211    1.0 KB gz  app/config.js
+    211    0.1 KB gz  assets/warm-intl.js
+    538   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    539    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    539    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    539    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    540    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    540    2.3 KB gz  assets/chunk-UUATQX3H.js
+    540    0.0 KB gz  assets/boot-GQGE734A.js
+   1018    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1050    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1050    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1050    0.1 KB gz  assets/chunk-A7LYUNZM.js
+   1050    0.1 KB gz  assets/chunk-RIMWP6M5.js
+   1051    0.1 KB gz  assets/chunk-IITTPZTM.js
+   1178    1.0 KB gz  assets/chunk-JLBK4FTI.js
+   1218    0.8 KB gz  assets/chunk-PJ7Z4U4Y.js
+   1224    0.6 KB gz  features/integration/app-entry-RBC6XSVX.css
+   1247    4.3 KB gz  design/kit/icons-76D6C71F.svg
+   1248    3.8 KB gz  features/notes/notes-OSZFNTL3.css
+   1248    1.7 KB gz  assets/chunk-ZM7BNB5M.js
+   1248    0.4 KB gz  design/brand/wrenna/icon-light-small.svg
+   1248    0.4 KB gz  design/brand/wrenna/icon-dark-small.svg
+requests before ready (253 ms):
+
+requests before ready (1239 ms):
+      3    5.3 KB gz  app/index.html?seed=0
+    207   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    208    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    208    4.3 KB gz  features/today/today-WFFIP2WP.css
+    209    4.5 KB gz  features/today/today-board-03D95DF7.css
+    209    1.0 KB gz  app/config.js
+    209    0.1 KB gz  assets/warm-intl.js
+    536   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    536    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    536    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    537    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    537    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    537    2.3 KB gz  assets/chunk-UUATQX3H.js
+    537    0.0 KB gz  assets/boot-GQGE734A.js
+   1014    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1045    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1045    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1046    0.1 KB gz  assets/chunk-A7LYUNZM.js
+   1046    0.1 KB gz  assets/chunk-RIMWP6M5.js
+   1046    0.1 KB gz  assets/chunk-IITTPZTM.js
+   1175    1.0 KB gz  assets/chunk-JLBK4FTI.js
+   1212    0.8 KB gz  assets/chunk-PJ7Z4U4Y.js
+   1218    0.6 KB gz  features/integration/app-entry-RBC6XSVX.css
+   1238    4.3 KB gz  design/kit/icons-76D6C71F.svg
+   1238    3.8 KB gz  features/notes/notes-OSZFNTL3.css
+   1239    1.7 KB gz  assets/chunk-ZM7BNB5M.js
+   1239    0.4 KB gz  design/brand/wrenna/icon-light-small.svg
+   1239    0.4 KB gz  design/brand/wrenna/icon-dark-small.svg
+requests before ready (216 ms):
+
+requests before ready (1240 ms):
+      2    5.3 KB gz  app/index.html?seed=0
+    206   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    207    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    207    4.3 KB gz  features/today/today-WFFIP2WP.css
+    208    4.5 KB gz  features/today/today-board-03D95DF7.css
+    208    1.0 KB gz  app/config.js
+    208    0.1 KB gz  assets/warm-intl.js
+    535   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    535    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    535    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    535    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    535    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    536    2.3 KB gz  assets/chunk-UUATQX3H.js
+    536    0.0 KB gz  assets/boot-GQGE734A.js
+   1012    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1043    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1043    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1043    0.1 KB gz  assets/chunk-A7LYUNZM.js
+   1043    0.1 KB gz  assets/chunk-RIMWP6M5.js
+   1044    0.1 KB gz  assets/chunk-IITTPZTM.js
+   1173    1.0 KB gz  assets/chunk-JLBK4FTI.js
+   1212    0.8 KB gz  assets/chunk-PJ7Z4U4Y.js
+   1218    0.6 KB gz  features/integration/app-entry-RBC6XSVX.css
+   1238    4.3 KB gz  design/kit/icons-76D6C71F.svg
+   1239    5.1 KB gz  features/calendar/calendar-IUZEXF5V.css
+   1239    1.7 KB gz  assets/chunk-ZM7BNB5M.js
+   1239    0.4 KB gz  design/brand/wrenna/icon-light-small.svg
+   1240    0.4 KB gz  design/brand/wrenna/icon-dark-small.svg
+   1240    0.2 KB gz  assets/chunk-PIQQYPME.js
+requests before ready (259 ms):
+
+requests before ready (1242 ms):
+      2    5.3 KB gz  app/index.html?seed=0
+    207   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    207    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    208    4.3 KB gz  features/today/today-WFFIP2WP.css
+    208    4.5 KB gz  features/today/today-board-03D95DF7.css
+    209    1.0 KB gz  app/config.js
+    209    0.1 KB gz  assets/warm-intl.js
+    536   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    537    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    537    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    537    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    537    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    538    2.3 KB gz  assets/chunk-UUATQX3H.js
+    538    0.0 KB gz  assets/boot-GQGE734A.js
+   1014    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1045    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1045    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1046    0.1 KB gz  assets/chunk-A7LYUNZM.js
+   1046    0.1 KB gz  assets/chunk-RIMWP6M5.js
+   1046    0.1 KB gz  assets/chunk-IITTPZTM.js
+   1174    1.0 KB gz  assets/chunk-JLBK4FTI.js
+   1214    0.8 KB gz  assets/chunk-PJ7Z4U4Y.js
+   1220    0.6 KB gz  features/integration/app-entry-RBC6XSVX.css
+   1240    4.3 KB gz  design/kit/icons-76D6C71F.svg
+   1241    5.1 KB gz  features/calendar/calendar-IUZEXF5V.css
+   1241    1.7 KB gz  assets/chunk-ZM7BNB5M.js
+   1241    0.4 KB gz  design/brand/wrenna/icon-light-small.svg
+   1241    0.4 KB gz  design/brand/wrenna/icon-dark-small.svg
+requests before ready (239 ms):
+
+requests before ready (1243 ms):
+      2    5.3 KB gz  app/index.html?seed=0
+    207   18.7 KB gz  design/kit/index-P6YM5G2D.css
+    207    1.4 KB gz  design/kit/look-precision-65F9BE87.css
+    208    4.3 KB gz  features/today/today-WFFIP2WP.css
+    208    4.5 KB gz  features/today/today-board-03D95DF7.css
+    208    0.1 KB gz  assets/warm-intl.js
+    209    1.0 KB gz  app/config.js
+    534   52.7 KB gz  assets/chunk-4JYFKHOT.js
+    534    0.1 KB gz  assets/chunk-MMPBN5RC.js
+    535    0.1 KB gz  assets/chunk-NMW7G5FG.js
+    535    0.1 KB gz  assets/chunk-EJC7XY6T.js
+    535    2.3 KB gz  assets/chunk-OCMEF7WJ.js
+    535    2.3 KB gz  assets/chunk-UUATQX3H.js
+    536    0.0 KB gz  assets/boot-GQGE734A.js
+   1013    1.2 KB gz  assets/chunk-GGSCPO5B.js
+   1043    1.8 KB gz  features/today/today-settings-HWEFIASD.css
+   1043    0.2 KB gz  assets/chunk-5FWDTF74.js
+   1043    0.1 KB gz  assets/chunk-A7LYUNZM.js
+   1043    0.1 KB gz  assets/chunk-RIMWP6M5.js
+   1044    0.1 KB gz  assets/chunk-IITTPZTM.js
+   1173    1.0 KB gz  assets/chunk-JLBK4FTI.js
+   1213    0.8 KB gz  assets/chunk-PJ7Z4U4Y.js
+   1219    0.6 KB gz  features/integration/app-entry-RBC6XSVX.css
+   1241    4.3 KB gz  design/kit/icons-76D6C71F.svg
+   1242    5.1 KB gz  features/calendar/calendar-IUZEXF5V.css
+   1242    1.7 KB gz  assets/chunk-ZM7BNB5M.js
+   1242    0.4 KB gz  design/brand/wrenna/icon-light-small.svg
+   1242    0.4 KB gz  design/brand/wrenna/icon-dark-small.svg
+requests before ready (239 ms):
+
+Measuring ../../../../../tmp/B, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 857 | 344 | 132 | 96 | 1.25 | 0.23 | 0.61 | - | - | 1.31 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| notes | 570 | 222 | 109 | 57 | 1.24 | 0.24 | 0.57 | - | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| calendar | 614 | 237 | 111 | 61 | 1.25 | 0.24 | 0.41 | - | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 896 | 362 | 132 | 117 | 1.24 | 0.22 | 0.57 | 1.93 | 266 | 1.31 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| notes | 601 | 235 | 99 | 64 | 1.24 | 0.22 | 0.60 | - | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+| calendar | 644 | 250 | 111 | 68 | 1.24 | 0.24 | 0.48 | - | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+today phone cold ready 1.24 warm 0.21
+notes phone cold ready 1.32 warm 0.26
+calendar phone cold ready 1.31 warm 0.23
+today laptop cold ready 1.23 warm 0.22
+notes laptop cold ready 1.32 warm 0.26
+calendar laptop cold ready 1.31 warm 0.25
+today phone cold ready 1.25 warm 0.23
+notes phone cold ready 1.24 warm 0.24
+calendar phone cold ready 1.25 warm 0.24
+today laptop cold ready 1.24 warm 0.22
+notes laptop cold ready 1.24 warm 0.22
+calendar laptop cold ready 1.24 warm 0.24
+
+
