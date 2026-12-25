@@ -1,0 +1,22 @@
+{
+ "name": "lc-pledge-a2-2-my38ay0a",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/pledge-m.json --page \"features/pledge/dev.html?widgets=pledge:M\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/pledge-s.json --page \"features/pledge/dev.html?widgets=pledge:S\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/pledge-setup.json --page \"features/pledge/dev.html?widgets=pledge:L\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/pledge-tall.json --page \"features/pledge/dev.html?widgets=pledge:T\" --widths 1440",
+   "minutes": 12
+  }
+ ]
+}
