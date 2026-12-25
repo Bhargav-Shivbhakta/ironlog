@@ -47,7 +47,7 @@ function nutrients(m, D) {
     (none.length && rows.length ? note('Not listed by any food here: ' + list(none.map((n) => n.label.toLowerCase())) + '.') : '') + note('A nutrient a food does not list counts as unknown, so real totals can be higher. Daily values are the US label amounts, not a target for you.') };
 }
 function importer(m, D) {
-  const I = D.imp, R = I.res;
+  const I = D.imp || (D.imp = { text: '' }), R = I.res;          // a redraw right after a save (the importer is still the open page) draws it empty
   if (!R) return { t: 'Import a recipe', sub: 'You check it before it is saved', b: `<label class="field full"><span class="field-label">Paste a recipe link, or the ingredients, one per line</span><textarea class="input" data-mo="imp.text" rows="8" maxlength="12000" placeholder="200 g red lentils&#10;2 onions&#10;1 tbsp olive oil">${esc(I.text || '')}</textarea></label>${I.err ? `<div class="su-al su-al--amber" role="alert">${ic('triangle-alert')}<span><b>${esc(I.err)}</b></span></div>` : ''}${note('A link shared from Diet opens straight away. Other web pages need the server: copy the ingredient list instead if that is off.')}`, f: btn('x.iread', I.busy ? 'Reading…' : 'Read it', 'btn--primary', 'search') };
   const rows = R.shared ? R.items.map((x) => `<li><div class="row dw-static"><span class="row-text"><span class="row-title">${esc(x.food.name)}</span><span class="row-sub">${amt(x.food, x.qty)}${(x.food.mayContain || []).length ? ' · may contain ' + esc(x.food.mayContain.join(', ')) : ''}</span></span></div></li>`)
     : R.lines.map((l, i) => `<li><div class="row dw-static ap-row"><span class="row-text"><span class="row-title">${esc(l.name)}</span><span class="row-sub">${l.foodId ? 'Your ingredient: ' + esc(l.food) : 'Not in your ingredients, left out'}</span></span>${l.foodId ? `<label class="field"><span class="field-label">Amount in ${esc(l.foodUnit)}</span><input class="input" data-mo="row.${i}" inputmode="decimal" value="${l.amount == null ? '' : l.amount}" maxlength="7"></label>` : btn('x.inew|' + i, 'Add ingredient', 'btn--neutral', 'plus', 'Add ' + l.name + ' to your ingredients')}</div></li>`);
@@ -101,6 +101,8 @@ export function moreActions(c) {
   }
   const linkOf = (r) => location.origin + location.pathname + '#diet-recipes?' + recipeImport.LINK_MARK + recipeImport.packRecipe(r, m.S.foods);
   const meal = (id) => m.S.meals.find((x) => x.id === id);
+  // recipes handed over together from Grocery wait on this device (sessionStorage) and open one after another
+  const nextHanded = () => { try { const q = JSON.parse(sessionStorage.getItem('diet.handed') || '[]'), x = q.shift(); sessionStorage.setItem('diet.handed', JSON.stringify(q)); return x ? recipeImport.unpackPaste(recipeImport.PASTE_MARK + x) : null; } catch { return null; } };
   async function read(text) {
     D.imp.err = ''; const shared = recipeImport.unpackRecipe(text);
     if (shared) Object.assign(D.imp, { res: { shared: true, items: shared.items }, name: shared.name, servings: shared.servings, method: shared.method });
@@ -133,8 +135,9 @@ export function moreActions(c) {
       if (made.length) await c.reload();
       const out = await L.recipes.save({ name: I.name, servings: +I.servings || 1, items, method: I.method || '' });
       if (!out.ok) return c.say({ msg: 'No ingredient has a match and an amount yet.' });
-      D.imp = null; await c.reload(); await c.show('recipes');
-      c.say({ msg: 'Recipe saved', action: { label: 'Undo', run: async () => { await (await L.recipes.remove(out.id)); await c.reload(); for (const id of made) await L.foods.remove(id); await c.reload(); } } });
+      D.imp = null; await c.reload();
+      const nx = nextHanded(); if (nx) { D.imp = { text: nx.text, name: nx.name, servings: nx.servings }; await c.show('importer'); await read(nx.text); } else await c.show('recipes');      // the next recipe handed over from Grocery
+      c.say({ msg: nx ? 'Recipe saved. Next: ' + nx.name : 'Recipe saved', action: { label: 'Undo', run: async () => { await (await L.recipes.remove(out.id)); await c.reload(); for (const id of made) await L.foods.remove(id); await c.reload(); } } });
     },
     'x.rd': async (n) => { D.rep.days = +n; await reportData(); c.redraw(); },
     'x.print': async () => printReport(D.rep.data),

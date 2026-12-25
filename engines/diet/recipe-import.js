@@ -54,3 +54,14 @@ export function unpackRecipe(text) {
     const name = T(d.n, 80); return name && items.length ? { name, servings: Math.min(50, num(d.s, 50) || 1), method: T(d.m, 600), items } : null;
   } catch { return null; }
 }
+
+// ---------- a recipe handed over from another app (Grocery's Paprika import): name, servings and the ingredient lines, checked in Import a recipe ----------
+export const PASTE_MARK = 'paste=';
+const b64u = (s) => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const packPaste = (r) => b64u(JSON.stringify({ n: T(r.name, 80), s: T(r.servings, 20), i: (r.ingredients || []).slice(0, 40).map((x) => T(x, 200)) }));
+export function unpackPaste(text) {
+  const at = String(text || '').indexOf(PASTE_MARK); if (at < 0) return null;
+  try { const b = String(text).slice(at + PASTE_MARK.length).split(/[&\s#]/)[0].replace(/-/g, '+').replace(/_/g, '/'); if (b.length > 20000) return null;
+    const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b), (c) => c.charCodeAt(0)))); const lines = (Array.isArray(d.i) ? d.i : []).slice(0, 40).map((x) => T(x, 200)).filter(Boolean);
+    return lines.length ? { name: T(d.n, 80), servings: Math.min(50, Math.max(1, parseInt(d.s, 10) || 1)), text: lines.join('\n') } : null; } catch { return null; }
+}

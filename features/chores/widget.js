@@ -65,9 +65,10 @@ export function installChores({ model: m, registry, today, look = () => document
   const onErr = (x) => { console.error(x); toast({ message: 'Something went wrong. Try again.', kind: 'error' }); };
 
   // a tick, the plan-my-time chips, the tabs and the filter run at once; every other control waits for the host (and shows it is working)
+  const inFlight = new Set();
   const core = {
-    done: (id, t) => { const show = celebrate(t);       // the write starts at once; the row redraws when the short "done" motion has played
-      return run(Promise.all([m.tick(id), show]).then(([r]) => (r && r.msg && !r.confirm && allClear(m) ? { ...r, msg: r.msg + '. All done for today' } : r)), { close: false }); },
+    done: (id, t) => { if (inFlight.has(id)) return null; inFlight.add(id); const show = celebrate(t);       // the write starts at once; the row redraws when the short "done" motion has played; a second tap while it runs does nothing (A8)
+      return run(Promise.all([m.tick(id), show]).then(([r]) => (r && r.msg && !r.confirm && allClear(m) ? { ...r, msg: r.msg + '. All done for today' } : r)), { close: false }).finally(() => inFlight.delete(id)); },
     fit: async (v) => { await m.setFit(v); await refresh(); },
     tab: async (t) => { m.ui.tab = t; await refresh(); },
     filt: async (f) => { m.ui.filt = f; await refresh(); },

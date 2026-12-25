@@ -15,17 +15,8 @@ export function validHold(from, to, today) {
 export const holdFromTrips = (trips, hold, today) => trips.filter((t) => t.to >= today && daysBetween(t.from, t.to) >= 1 && !(hold && hold.from <= t.to && t.from <= hold.to)).sort((a, b) => a.from.localeCompare(b.from))[0] || null;
 
 // ---- room meter: each room fades from clean to due as the days pass; "do the kitchen next" ----
-export function intervalDays(c) {
-  if (c.freqType === 'daily') return 1;
-  if (c.freqType === 'everyNDays') return Math.max(1, Number(c.freqDays) || 1);
-  if (c.freqType === 'specificDays' && (c.days || []).length) return Math.max(1, 7 / c.days.length);
-  return null;
-}
-export function cleanOf(c, today) {          // 1 = just done, 0.5 = due today, 0 = twice as long as it should
-  const iv = intervalDays(c); if (!iv) return null;
-  const age = c.lastCompleted ? daysBetween(c.lastCompleted, today) : iv * 1.5;
-  return Math.max(0, Math.min(1, 1 - age / (2 * iv)));
-}
+export { intervalDays, cleanOf } from './need.js';
+import { cleanOf } from './need.js';
 export function roomMeter(chores, today) {
   const rooms = new Map();
   for (const c of chores) { const v = cleanOf(c, today); if (v == null) continue; const k = c.room || c.category || 'Home'; (rooms.get(k) || rooms.set(k, []).get(k)).push({ c, v }); }

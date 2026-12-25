@@ -273,6 +273,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   async function route(r) {
     const door = typeof window !== 'undefined' && window.innerWidth > 700 && r && r.name === 'diet' && !!document.querySelector('.shell[data-app="diet"]');
     const v = door ? 'dayp' : viewOf(r && r.name), hash = typeof location !== 'undefined' ? location.hash : ''; routing = true;
+    if (v === 'recipes' && hash.includes(recipeImport.PASTE_MARK)) { const got = recipeImport.unpackPaste(hash); try { history.replaceState(null, '', location.pathname + location.search + '#diet-recipes'); if (got) { await ensure(); D.imp = { text: got.text, name: got.name, servings: got.servings }; forcePage = true; await show('importer'); await act['x.iread'](); } } finally { routing = false; forcePage = false; } return; }
     if (v === 'recipes' && hash.includes(recipeImport.LINK_MARK)) { try { history.replaceState(null, '', location.pathname + location.search + '#diet-recipes'); await ensure(); D.imp = { text: hash }; forcePage = true; await show('importer'); await act['x.iread'](); } finally { routing = false; forcePage = false; } return; }
     try { if (v) { if (handle && handle.isPage && name === v) return; forcePage = true; await ensure(); await show(v); forcePage = false; } else if (handle && handle.isPage) { leaving = true; closeSheet(true); leaving = false; } } finally { routing = false; forcePage = false; }
   }
