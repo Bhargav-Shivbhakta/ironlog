@@ -1,0 +1,26 @@
+$ node tools/test/gaps-tmp/tickprobe.js
+{
+ "label": "Tick Morning run",
+ "pressed": "false",
+ "border": "rgb(87, 93, 105)",
+ "bg": "rgba(0, 0, 0, 0)",
+ "color": "rgb(255, 255, 255)",
+ "rect": [
+  694,
+  357.984375,
+  44,
+  44
+ ],
+ "chain": [
+  "BUTTON.tick bg=rgba(0, 0, 0, 0) op=1 filt=none bdf=none",
+  "DIV.wl.missed.dtl-it bg=rgb(255, 255, 255) op=1 filt=none bdf=none",
+  "DIV.dtl bg=rgba(0, 0, 0, 0) op=1 filt=none bdf=none",
+  "DIV.widget-body bg=rgba(0, 0, 0, 0) op=1 filt=none bdf=none",
+  "SECTION.widget.widget--L[app=schedule] bg=rgb(255, 255, 255) op=1 filt=none bdf=none",
+  "DIV.wgrid bg=rgba(0, 0, 0, 0) op=1 filt=none bdf=none",
+  "DIV.wgrid-wrap bg=rgba(0, 0, 0, 0) op=1 filt=none bdf=none",
+  "DIV.board.board--sky.board--lap bg=rgba(0, 0, 0, 0) op=1 filt=none bdf=none"
+ ]
+}
+
+
