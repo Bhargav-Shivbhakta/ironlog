@@ -1,0 +1,9 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/chores-s.json --page "features/chores/dev.html?widgets=chores:S" --widths 390
+PASS precision 390 | daily  0 taps | S: 1 See your next chore and how many are left
+PASS precision 390 | daily  1 tap  | S: 3 Mark it done (Done)
+PASS precision 390 | daily  1 tap  | S: 5 Undo from the toast
+PASS precision 390 | weekly 2 taps | S: 4 Done with a note (tap the chore, type, Mark done)
+PASS precision 390 | daily  1 tap  | S: 9 See how-to steps and supplies
+chores-s.json: 5 job runs, 5 passed, 0 failed; 5 jobs (4 daily, max 1 taps; 1 weekly, max 2 taps)
+
+
