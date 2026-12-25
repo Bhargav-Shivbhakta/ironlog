@@ -1,5 +1,6 @@
 // The rest of the Schedule screens: the focus pill's actions, "Go to a day" (any date), the category editor, the notification banner.
 // widget.js asks this file for sheets (`SHEETS`), what to load before one opens (`prep`), its actions (`acts(ctx)`) and typing (`input`).
+import { ICON_CHOICES, iconOf } from '../../engines/schedule/categories.js';
 import { PALETTE } from '../../engines/schedule/extras.js';
 import { addDays, weekday } from '../../engines/time/civil.js';
 import { ic, esc, btn, ibtn, chip, tk, bar, dur } from './html.js';
@@ -27,7 +28,7 @@ const swatches = (cur) => `<div class="chips swatches" role="radiogroup" aria-la
 export function catedit(m, D) {
   const e = D.edit;
   if (e) return { t: e.key ? 'Edit category' : 'New category', sub: e.builtin ? 'Built in: changes stay yours' : 'Your own category',
-    b: `<div class="fld"><label for="ce-n">Name</label><input class="input" id="ce-n" data-in="ce.label" value="${esc(e.label)}" maxlength="30" autocomplete="off"></div><div class="fld"><span class="fl">Colour</span>${swatches(e.color)}</div>`
+    b: `<div class="fld"><label for="ce-n">Name</label><input class="input" id="ce-n" data-in="ce.label" value="${esc(e.label)}" maxlength="30" autocomplete="off"></div><div class="fld"><span class="fl">Colour</span>${swatches(e.color)}</div><div class="fld"><span class="fl" id="ce-i">Icon</span><div class="chips" role="radiogroup" aria-labelledby="ce-i">${ICON_CHOICES.map((n) => `<button type="button" class="chip ico" role="radio" aria-checked="${(e.icon || iconOf(e)) === n}" data-act="s.ce.icon|${n}" aria-label="${n.replace(/-/g, ' ')}">${ic(n)}</button>`).join('')}</div></div>`
       + `<div class="fld"><label for="ce-w">Words that put a block here</label><input class="input" id="ce-w" data-in="ce.words" value="${esc(e.words)}" placeholder="gym, run, swim" autocomplete="off" aria-describedby="ce-h"><small id="ce-h" class="hint">Separate with commas. Start a word with = to match a whole name.</small></div>` + (D.err ? `<p class="note err" role="alert">${ic('circle-alert', 'icon--s')}${esc(D.err)}</p>` : ''),
     f: btn('ce.back', 'Cancel', 'btn--secondary') + (e.key ? btn('ce.del', e.builtin ? 'Reset' : 'Delete', 'btn--del', e.builtin ? 'rotate-ccw' : 'trash-2') : '') + btn('ce.save', 'Save', 'btn--primary', 'check'), label: 'Category editor' };
   const list = (D.cats || []).map((c) => `<li><span class="lead-dot" style="--c:${c.color}"></span><span class="t"><span>${esc(c.label)}</span><small>${c.builtin ? 'Built in' : 'Yours'} · ${c.words.length} ${c.words.length === 1 ? 'word' : 'words'}</small></span><button type="button" class="lnk" data-act="s.ce.edit|${esc(c.key)}" aria-label="Edit ${esc(c.label)}">Edit</button></li>`).join('');
@@ -61,9 +62,9 @@ export function acts(c) {
     'ce.open': () => c.show('catedit'), 'ce.ret': async () => { if (!(c.returnDraft && await c.returnDraft())) c.show('cats'); },
     'ce.back': async () => { const D = c.D(); if (D.edit) { D.edit = null; D.err = ''; await c.redraw(); } else c.show('cats'); },
     'ce.new': async () => { const D = c.D(); D.edit = { key: '', builtin: false, label: '', color: PALETTE[0][1], words: '' }; D.err = ''; await c.redraw(); },
-    'ce.edit': async (k) => { const D = c.D(), x = D.cats.find((q) => q.key === k); if (x) { D.edit = { key: k, builtin: x.builtin, label: x.label, color: x.color, words: x.words.join(', ') }; D.err = ''; await c.redraw(); } },
-    'ce.color': async (v) => { const D = c.D(); D.edit.color = v; await c.redraw(); },
-    'ce.save': async () => { const D = c.D(), e = D.edit, r = await S.catSave({ key: e.key, label: e.label, color: e.color, words: e.words }); if (r.error) { D.err = r.message; return c.redraw(); } D.edit = null; D.cats = (await S.categories()).cats; await c.refresh(); c.say(r); },
+    'ce.edit': async (k) => { const D = c.D(), x = D.cats.find((q) => q.key === k); if (x) { D.edit = { key: k, builtin: x.builtin, label: x.label, color: x.color, words: x.words.join(', '), icon: x.icon || '' }; D.err = ''; await c.redraw(); } },
+    'ce.color': async (v) => { const D = c.D(); D.edit.color = v; await c.redraw(); }, 'ce.icon': async (v) => { const D = c.D(); D.edit.icon = v; await c.redraw(); },
+    'ce.save': async () => { const D = c.D(), e = D.edit, r = await S.catSave({ key: e.key, label: e.label, color: e.color, words: e.words, icon: e.icon }); if (r.error) { D.err = r.message; return c.redraw(); } D.edit = null; D.cats = (await S.categories()).cats; await c.refresh(); c.say(r); },
     'ce.del': async () => { const D = c.D(), e = D.edit, r = await S.catRemove(e.key); if (r.error) { D.err = r.message; return c.redraw(); } D.edit = null; D.cats = (await S.categories()).cats; await c.refresh(); c.say(r); },
     'bn.done': async () => { const b = m.b.banner; if (!b) return; const r = await S.bannerAct(b, 'done'); await c.refresh(); c.say(r); },
     'bn.snooze': async () => { const b = m.b.banner; if (!b) return; const r = await S.bannerAct(b, 'snooze'); await c.refresh(); c.say(r); },

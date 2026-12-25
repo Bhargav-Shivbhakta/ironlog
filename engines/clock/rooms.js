@@ -1,6 +1,6 @@
 // Focus together, the transport (rating gap 12): a room is the set of `focusPresence` records with the same code, in the household space (owner null).
 // Each person writes only their own record ({room, uid, name, state, minutes, label, at}), so no one edits anyone else's. Up to TG.MAX people; a
-// record older than CFG.together.staleSec is "away". Needs `focusPresence` in firestore.rules householdKind (the rules owner's change, not this file's).
+// record older than CFG.together.staleSec is "away". firestore.rules (presenceOk) lets each member write only their own record ({room}_{uid}) at any share level.
 import * as TG from './together.js';
 import { CFG } from './config.js';
 

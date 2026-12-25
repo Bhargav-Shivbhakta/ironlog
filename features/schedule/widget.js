@@ -249,7 +249,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     'b.skip': (a) => { const r = parseRef(a); return run(S.skip(r.date, [r.id]).then((q) => q || { msg: 'Skipped today' }), { close: true }); },
     v: async (v) => { m.setView(v); await refresh(); }, 'v.day': async (i) => { m.setView(i); closeSheet(); await refresh(); },
     'wk.day': async (i) => { m.setView(i); await refresh(); await show('week'); const hs = handle && [...handle.el.querySelectorAll('.shs')][+i]; if (hs) handle.body.scrollTop += hs.getBoundingClientRect().top - handle.body.getBoundingClientRect().top - 8; },
-    'lk.tick': (a) => { const [app, id, on] = a.split('~'); const q = Object.values(m.b.linked).flatMap((L) => L[app] || []).find((x) => String(x.id) === id); return run(m.tickLinked(app, id, on === '1', q ? q.title : 'Item')); },
+    'lk.tick': (a) => { const [app, id, on] = a.split('~'); const q = Object.values(m.b.linked).flatMap((L) => L[app] || []).find((x) => String(x.id) === id) || m.b.days.flatMap((d) => d.items).find((x) => x.id === app + ':' + id); return run(m.tickLinked(app, id, on === '1', q ? q.title : 'Item')); },
     'tk.open': (id) => show('task', id),
     'tk.day': async (v) => { D.f.due = v; D.err = ''; await redrawSheet(); }, 'tk.pri': async (v) => { D.f.priority = +v; await redrawSheet(); }, 'tk.est': async (v) => { D.f.est = +v; await redrawSheet(); },
     'tk.save': async () => { const t = m.apps.tasks, f = D.f; if (!f.title.trim()) { D.err = 'Type a name first.'; return redrawSheet(); }

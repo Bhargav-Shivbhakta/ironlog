@@ -20,9 +20,11 @@ export const year = (V, S) => {
 year.load = async (V, S) => { S.year = S.year || +V.today.slice(0, 4); const list = await V.E.range(`${S.year}-01-01`, `${S.year}-12-31`, { lite: true }); const m = new Map(); for (const i of list) m.set(i.date, (m.get(i.date) || 0) + 1); S.days = m; };
 
 // ---- wall view ----
-export const wall = (V) => {
-  const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(V.today, i));
-  return { t: longDay(V.today), b: `<div class="wall">${days.map((d, i) => { const list = V.day(d); return `<section class="wall-d${i ? '' : ' now'}"><h4>${esc(i === 0 ? t('Today') : i === 1 ? t('Tomorrow') : longDay(d))}</h4>${list.length ? `<ul>${list.slice(0, i ? 4 : 12).map((it) => `<li data-app="${esc(appOf(it))}"${colorStyle(it)}><b>${esc(it.t == null ? t('All day') : hm(it.t))}</b> <span>${esc(it.title)}</span></li>`).join('')}</ul>${list.length > (i ? 4 : 12) ? `<p>${esc(t('{n} more', { n: list.length - (i ? 4 : 12) }))}</p>` : ''}` : `<p>${esc(t('Nothing planned'))}</p>`}</section>`; }).join('')}</div>` };
+// Wall view privacy (rating gap 13, as Hearth and Skylight): on a screen others can see, titles become what kind of thing it is; a screen choice only
+export const wallTitle = (it, hide) => (!hide ? it.title : it.src === 'chore' ? t('Chore') : it.src === 'task' ? t('Task') : it.src === 'routine' ? t('Routine') : it.src === 'reminder' ? t('Birthday or yearly day') : it.src === 'deadline' ? t('Due') : it.src === 'holiday' ? it.title : t('Busy'));
+export const wall = (V, S = {}) => {
+  const days = [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(V.today, i)), hide = !!(S && S.hide);
+  return { t: longDay(V.today), f: `<button type="button" class="btn btn--secondary btn--s" data-act="cal.wall.hide" aria-pressed="${hide}">${esc(hide ? t('Show titles') : t('Hide titles'))}</button>`, b: `<div class="wall${hide ? ' wall--private' : ''}">${days.map((d, i) => { const list = V.day(d); return `<section class="wall-d${i ? '' : ' now'}"><h4>${esc(i === 0 ? t('Today') : i === 1 ? t('Tomorrow') : longDay(d))}</h4>${list.length ? `<ul>${list.slice(0, i ? 4 : 12).map((it) => `<li data-app="${esc(appOf(it))}"${colorStyle(it)}><b>${esc(it.t == null ? t('All day') : hm(it.t))}</b> <span>${esc(wallTitle(it, hide))}</span></li>`).join('')}</ul>${list.length > (i ? 4 : 12) ? `<p>${esc(t('{n} more', { n: list.length - (i ? 4 : 12) }))}</p>` : ''}` : `<p>${esc(t('Nothing planned'))}</p>`}</section>`; }).join('')}</div>` };
 };
 
 // ---- poll: which time works? ----
@@ -71,6 +73,7 @@ export function makeExtraActs(ctx) {
   const done = async (p) => { await run(p, { noSheet: true }); await reshow(); };
   const bad = async (msg) => { const S = st(); S.err = msg; await ctx.redraw(); };
   return {
+    'cal.wall.hide': async () => { const S = st(); if (!S) return; S.hide = !S.hide; await ctx.redraw(); },
     'cal.year.go': async (n) => { const S = st(); S.year += +n; await reshow(); }, 'cal.year.open': async (d) => { ctx.setDay(d); UI.view.L = 'month'; ctx.closeSheet(); await refresh(); },
     'cal.travel': async (v) => { const [id, n] = v.split('|'); await done(E.setTravel(id, +n)); },
     'cal.travel.form': async (id, f) => { const from = f.querySelector('input').value.trim(), e = E.byId(id); if (!from || !e) return; await E.saveSettings({ home: from.slice(0, 200) }); const r = await E.travelFor(id, { from: { q: from }, to: { q: e.place } }); if (r && r.ok) say(r.msg, r.undo); else say((r && r.message) || t('That did not work.'), null, { kind: 'error' }); await refresh({ sheet: false }); await reshow(); },

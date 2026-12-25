@@ -3,7 +3,7 @@
 import { addDays, daysBetween, isKey, zonedToEpoch } from '../time/civil.js';
 import { toMin, hm } from './clock.js';
 import { plan as remindPlan } from './remind.js';
-import { DEFAULTS } from './categories.js';
+import { DEFAULTS, ICON_CHOICES } from './categories.js';
 
 export const PALETTE = [['Blue', '#2563EB'], ['Teal', '#0D9488'], ['Green', '#16A34A'], ['Amber', '#B45309'], ['Red', '#DC2626'], ['Pink', '#DB2777'], ['Purple', '#7C3AED'], ['Slate', '#475569']];
 export const LIMITS = { label: 30, words: 30, word: 24, custom: 12, farDays: 730, url: 300 };
@@ -50,7 +50,7 @@ export function createExtras(S) {
 
   // ---- the category editor ----
   const palette = (c) => PALETTE.some(([, v]) => v === c) || /^#[0-9a-f]{6}$/i.test(c) || /^var\(--[a-z-]+\)$/.test(c);
-  E.catSave = async ({ key = '', label, color, words }) => {
+  E.catSave = async ({ key = '', label, color, words, icon }) => {
     const c = await S.categories(), name = String(label || '').replace(/\s+/g, ' ').trim(), builtin = DEFAULTS.some((d) => d.key === key);
     if (!name) return { error: 'label', message: 'Give the category a name.' };
     if (name.length > LIMITS.label) return { error: 'label', message: 'Keep the name under ' + LIMITS.label + ' letters.' };
@@ -59,7 +59,7 @@ export function createExtras(S) {
     const custom = c.customOrder.length; if (!key && custom >= LIMITS.custom) return { error: 'many', message: 'You can have ' + LIMITS.custom + ' of your own. Remove one first.' };
     let k = key; if (!k) { const base = 'c-' + slug(name); k = base; for (let i = 2; c.cats.some((x) => x.key === k); i++) k = base + i; }
     const before = JSON.parse(JSON.stringify({ saved: c.saved, pins: c.pins, customOrder: c.customOrder }));
-    const saved = { ...c.saved, [k]: { label: name, color, words: parseWords(Array.isArray(words) ? words.join(',') : words) } }, order = builtin || c.customOrder.includes(k) ? c.customOrder : [...c.customOrder, k];
+    const saved = { ...c.saved, [k]: { label: name, color, words: parseWords(Array.isArray(words) ? words.join(',') : words), ...(ICON_CHOICES.includes(icon) ? { icon } : {}) } }, order = builtin || c.customOrder.includes(k) ? c.customOrder : [...c.customOrder, k];
     await S.saveCategories({ saved, pins: c.pins, customOrder: order }); emit('categories.changed', { key: k });
     return { ok: true, key: k, msg: key ? name + ' saved' : name + ' added', undo: async () => { await S.saveCategories(before); emit('categories.changed', { key: k }); } };
   };
@@ -83,13 +83,16 @@ export function createExtras(S) {
   // ---- the notification banner (engines/notify) ----
   const tzOf = () => deps.tz || 'UTC', epoch = (date, m) => zonedToEpoch(m >= 1440 ? addDays(date, 1) : date, hm(m % 1440), tzOf());
   // hand today's coming blocks and events to the notification engine: it decides if, when and how (quiet hours, cap, bundles)
+  const sentSig = new Map();
   E.noticeSync = async (date = null) => {
     if (!date) { const t = S.wall().date, a = await E.noticeSync(t); if (!a.sent && !(deps.notify && deps.notify.submit)) return a; const b = await E.noticeSync(addDays(t, 1)); return { sent: a.sent + b.sent }; }
     const n = deps.notify; if (!n || !n.submit) return { sent: 0 };
     const day = await S.day(date), items = day.items.filter((i) => i.type === 'block' || i.type === 'event'), rn = S.rnow();
     const plan = remindPlan(date, items.map((i) => ({ id: i.id, title: i.title, start: i.start, cat: i.cat, done: i.done, type: i.type })), { now: date === rn.date ? rn.minutes : 0, off: (await S.settings()).remindOff || [] });
+    // only when the day's plan changed: a redraw (a tap, a view switch) must not write the same reminders again (A8: one tap, one change)
+    const had = sentSig.get(date) || new Map(), now = new Map(plan.map((p) => [p.key, p.at + '|' + p.text])); sentSig.set(date, now);
     let sent = 0;
-    for (const p of plan) { const it = items.find((i) => i.id === p.id); try { await n.submit({ app: 'schedule', kind: it.type === 'event' ? 'event' : 'block', priority: 'nudge', title: p.text, body: '', at: epoch(date, p.at), deadline: epoch(date, it.start), key: p.key, ref: { id: it.id, date }, link: '#schedule', actions: ['done', 'snooze'], kindLabel: it.type === 'event' ? 'Events' : 'Blocks' }); sent++; } catch { /* a notice the engine refuses is just not shown */ } }
+    for (const p of plan.filter((q) => had.get(q.key) !== now.get(q.key))) { const it = items.find((i) => i.id === p.id); try { await n.submit({ app: 'schedule', kind: it.type === 'event' ? 'event' : 'block', priority: 'nudge', title: p.text, body: '', at: epoch(date, p.at), deadline: epoch(date, it.start), key: p.key, ref: { id: it.id, date }, link: '#schedule', actions: ['done', 'snooze'], kindLabel: it.type === 'event' ? 'Events' : 'Blocks' }); sent++; } catch { /* a notice the engine refuses is just not shown */ } }
     if (n.tick) { try { await n.tick(); } catch { /* the host ticks too */ } }
     return { sent };
   };

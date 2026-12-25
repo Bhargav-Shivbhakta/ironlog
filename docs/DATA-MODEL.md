@@ -1220,6 +1220,7 @@ needs extra care (weight, body, period, birth year, progress photos: opt-in by n
 | `pledgeShares` | `users/{uid}/pledgeShares/{id}` | Pledge (planned) | S | S D | G p | R1 | T |
 | `alarms` | `users/{uid}/alarms/{id}` | Clock (planned) | S | S | G | R1 | — |
 | `focusSessions` | `users/{uid}/focusSessions/{id}` | Clock (planned) | S | S | G | R1 | P |
+| `focusPresence` | `households/{hid}/focusPresence/{id}` | Clock (focus together; id is {room}_{uid}) | hh | Hh | G h | R2 | — |
 | `dailyScores` | `users/{uid}/dailyScores/{id}` | Hub (planned) | S | S D | G | R1 | H |
 | `transactions` | `users/{uid}/transactions/{id} or households/{hid}/transactions/{id}` | Budget (planned) | S+hh | S Hh | G | R2 | M |
 | `budgetCategories` | `users/{uid}/budgetCategories/{id} or households/{hid}/budgetCategories/{id}` | Budget (planned) | S+hh | S Hh | G | R2 | M |

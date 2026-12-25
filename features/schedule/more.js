@@ -16,7 +16,7 @@ export function calendars(m, D) {
 }
 export function plan(m, D) {
   const p = D.plan || { plan: [], left: [] };
-  const b = (p.plan.length ? `<ul class="shl" role="list">${p.plan.map((x) => `<li><span class="t"><span>${esc(x.title)}</span><small>${esc(m.dayName(x.date))} ${hmShow(x.start)} · ${dur(x.minutes)}${x.late ? ' · after its due day' : ''}</small></span></li>`).join('')}</ul>` : `<p class="note">${ic('info', 'icon--s')}No tasks to place. A task needs a length and no time yet.</p>`) +
+  const b = (p.plan.length ? `<ul class="shl" role="list">${p.plan.map((x) => `<li><span class="t"><span>${esc(x.title)}</span><small>${esc(m.dayName(x.date))} ${hmShow(x.start)} · ${dur(x.minutes)}${x.part ? ' · part ' + x.part + ' of ' + x.of : ''}${x.late ? ' · after its due day' : ''}</small></span></li>`).join('')}</ul>` : `<p class="note">${ic('info', 'icon--s')}No tasks to place. A task needs a length and no time yet.</p>`) +
     (p.left.length ? `<div class="shs">${h('clock', 'No room this week')}<ul class="shl" role="list">${p.left.map((x) => `<li><span class="t"><span>${esc(x.title)}</span></span></li>`).join('')}</ul></div>` : '');
   return { t: 'Plan my tasks', sub: 'Into free time, next 7 days', b, f: p.plan.length ? btn('plan.apply', `Place ${p.plan.length} task${p.plan.length > 1 ? 's' : ''}`, 'btn--primary', 'check') : '' };
 }
@@ -65,7 +65,12 @@ export function acts(c) {
     'cal.off': async (id) => { const E = await calendarEngine(deps), r = await E.disconnect(id, { keepEvents: false }); await again(r.ok ? '' : r.message); if (r.ok) say({ msg: 'Disconnected. Nothing was removed from that calendar.', noUndo: true }); },
     'plan.apply': async () => {
       const list = D().plan.plan, undos = []; let n = 0;
-      for (const x of list) { const r = await m.apps.tasks.edit(x.id, { due: x.date, dueTime: hmOf(x.start) }); if (r && r.ok !== false) { n++; if (r.undo) undos.push(r.undo); } }
+      for (const x of list.filter((q) => !q.part)) { const r = await m.apps.tasks.edit(x.id, { due: x.date, dueTime: hmOf(x.start) }); if (r && r.ok !== false) { n++; if (r.undo) undos.push(r.undo); } }
+      // a split task: each part is a one-off block in Schedule named after it; the task is due on the day of its last part
+      const split = [...new Set(list.filter((q) => q.part).map((q) => q.id))];
+      for (const id of split) { const ps = list.filter((q) => q.id === id); let ok = 0;
+        for (const x of ps) { const r = await S.addEvent({ title: x.title + ' (' + x.part + ' of ' + x.of + ')', date: x.date, start: hmOf(x.start), end: hmOf(x.start + x.minutes), repeat: 'once', category: 'work' }); if (r && !r.error) { ok++; if (r.undo) undos.push(r.undo); } }
+        if (ok) { n++; const r = await m.apps.tasks.edit(id, { due: ps[ps.length - 1].date }); if (r && r.undo) undos.push(r.undo); } }
       close(); await refresh(); say({ msg: n ? `${n} task${n > 1 ? 's' : ''} placed` : 'Open To-Do to place these tasks.', noUndo: !undos.length, undo: async () => { for (const u of undos.reverse()) await u(); } });
     },
     'rem.kind': async (k) => { const st = await S.settings(), prev = st.remindOff || []; await S.saveSettings({ remindOff: prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k] }); await refresh(); say({ msg: 'Saved', undo: async () => { await S.saveSettings({ remindOff: prev }); } }); },

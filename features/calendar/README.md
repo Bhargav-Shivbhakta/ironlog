@@ -205,3 +205,6 @@ Parity: no control removed; the one-choice Alert chips became multi-choice chips
 - **Calendar follows Chores (CEO):** a chore moved to later shows on its new day; a late chore shows on today with `late` days (`sources.js choreDay`). CHR-131's TODO is a real pass (`features/integration/chores-links.test.js`). The golden against the old Calendar now compares the due day itself; where it is shown differs on purpose.
 - **Gap 8, couples view:** laptop Day tab, with Both selected and a partner: "Side by side" puts you and your partner in two columns; shared things sit in both (`grid.js coupleCols`, test `features/calendar/couples.test.js`).
 - **Gap 9:** `check/taps.js` now runs on the shared test server, so the laptop page is measured too.
+
+## Round 4 (2026-12-25)
+- Gap 13 rest: Month "Busy days shading" (Show; off by default; from timed events) and Wall view "Hide titles" (events say Busy, chores Chore, and so on).

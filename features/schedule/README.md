@@ -233,3 +233,9 @@ Parity: nothing removed; every control in the table above still works (the row a
 ## Round 3 (2026-12-24, CEO approvals)
 - **The day as a timeline (CEO approved MOCKUP-timeline-main-view):** L Today and Tomorrow draw `dayTimeline()` (widget-views.js): the list's own rows in time order, each as tall as it lasts (52–176 px), open time between them as a row that opens Fit it in, the time now as a line, the block on now filling. Every list control is the same element (tick, open, link), so the jobs and parity table still hold. The tray "To place" sits above it; a chip opens the timeline with that task picked. It scrolls inside the card and opens at the time now (fit.js). The laptop Today tab gets the same: rows as tall as they last, open time between, the now-line in the gap.
 - **Gap 12, guided morning plan and evening shutdown:** More → Plan my day / Close the day (and the review cards' Open): three steps with Back and Next. Morning: your day, tasks to place (Fit it in each), ready. Evening: done today, each block not done with Tomorrow / Let go / Leave it, tomorrow; Close the day applies the choices with one Undo. The card's one-tap Yes stays (daily ≤ 2 taps).
+
+## Round 4 (2026-12-25)
+- Gap 9 rest: Plan my tasks splits a long task (an hour or more) that no free window holds into parts of 30 min or more, before its due day first; each part becomes a one-off block "Report (1 of 3)", one Undo for all (`autoplan.js SPLIT`).
+- Gap 10 rest: the category editor has an icon picker (the built-in icons); saved with the category.
+- Gap 13 rest: a chore from Chores on the day has a tick like a block (it ticks the chore in Chores, with Undo), instead of a link icon beside ticks.
+- A8 fix: the day's reminders go to the notification engine only when the plan changed, so a view switch or a redraw writes nothing.

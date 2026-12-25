@@ -46,3 +46,9 @@ test('move and push: one call, one Undo for every block it moved; a locked block
   const d2 = await get('Deep work'), n = await S.moveAndPush(D, d2.id, { start: 630, end: 690 }); assert.equal(n.error, 'nothing'); assert.match(n.message, /Study stays put/);
   assert.equal((await get('Study')).startHM, '11:00');
 });
+test('category icon: your choice is saved, read back, and junk is refused (rating gap 10)', async () => {
+  const S = setup(); const r = await S.catSave({ label: 'Piano', color: (await import('../extras.js')).PALETTE[0][1], words: 'piano', icon: 'notebook-pen' }); assert.ok(!r.error, r.message);
+  const c = (await S.categories()).cats.find((x) => x.label === 'Piano'); assert.equal(iconOf(c), 'notebook-pen');
+  await S.catSave({ key: 'work', label: 'Work', color: (await import('../extras.js')).PALETTE[1][1], words: 'work', icon: '<script>' });
+  assert.equal(iconOf((await S.categories()).cats.find((x) => x.key === 'work')), 'target');
+});

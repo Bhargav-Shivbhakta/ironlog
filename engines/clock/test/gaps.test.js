@@ -134,3 +134,11 @@ test('focus together: Alex starts a room, Sam joins with the code and sees Alex 
   const off = createRooms({ create: async () => { throw new Error('invalid-argument: unknown kind "focusPresence"'); }, query: async () => [] }, { me: () => 'x' });
   await assert.rejects(off.create(), /^Error: Focus together is not switched on yet\.$/, 'plain words until the platform has the kind');
 });
+test('focus together on the real store: two members of one household see each other in a room', async () => {
+  const { createRooms } = await import('../rooms.js'), { createMemoryServer } = await import('../../../data/store/memory-backend.js');
+  const server = createMemoryServer({ clock: () => 1000 }), A = await setup({ uid: 'alex', server }), S = await setup({ uid: 'sam', server });
+  const ra = createRooms(A.store, { me: () => 'alex', who: () => ({ name: 'Alex' }), focus: () => A.focus(), now: () => A.state.ms, rand: () => 0.3 });
+  const rs = createRooms(S.store, { me: () => 'sam', who: () => ({ name: 'Sam' }), focus: () => S.focus(), now: () => S.state.ms });
+  const room = await ra.create(); const r = await rs.join(room.id);
+  assert.deepEqual(Object.keys(r.members).sort(), ['alex', 'sam']);
+});

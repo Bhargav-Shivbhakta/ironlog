@@ -103,8 +103,12 @@ service cloud.firestore {
                    'products', 'pantry', 'pantryMoves', 'shopWeeks', 'shopLines',
                    'events', 'occasions', 'occasionCategories',
                    'transactions', 'budgetCategories', 'bills', 'recurring', 'debts',
-                   'accounts', 'investments', 'incomeSources', 'taxReturns', 'settings'];
+                   'accounts', 'investments', 'incomeSources', 'taxReturns', 'settings', 'focusPresence'];
     }
+    // focus together (Clock): each member writes only their own presence ({room}_{uid}, uid = the writer), at any share level, so a view-only
+    // partner can still be seen focusing; nobody changes or removes anyone else's (engines/clock/rooms.js)
+    function presenceOk(kind, id) { return kind != 'focusPresence' || (request.resource.data.get('uid', '') == request.auth.uid && id == request.resource.data.get('room', '') + '_' + request.auth.uid); }
+    function presenceOwnOld(kind) { return kind != 'focusPresence' || resource.data.get('uid', '') == request.auth.uid; }
     function householdDayKind(k) { return k in ['pantry', 'shopWeeks', 'settings']; }
 
     // ---------- household records follow a level (CEO 2026-12-22): every household kind ----------
@@ -471,13 +475,15 @@ service cloud.firestore {
         allow read: if isMember(hid) && householdKind(kind);
         allow create: if isMember(hid) && householdKind(kind)
           && newOwner() != 'MISSING' && householdOwnerOk(hid, newOwner())
-          && stampedNew() && smallDoc() && colourOwn(kind, id) && (householdMay(hid, householdShareKey(kind, id)) || assigneeSpawn(hid, kind)) && householdPaidOk(hid, kind);
+          && stampedNew() && smallDoc() && colourOwn(kind, id) && (householdMay(hid, householdShareKey(kind, id)) || assigneeSpawn(hid, kind) || kind == 'focusPresence') && householdPaidOk(hid, kind)
+          && presenceOk(kind, id);
         allow update: if isMember(hid) && householdKind(kind)
           && oldOwner() != 'MISSING' && newOwner() == oldOwner() && householdOwnerOk(hid, oldOwner())
           && (stampedUpdate() || (householdDayKind(kind) && stampedNew()))
-          && smallDoc() && (colourOwn(kind, id) || colourOnly()) && (householdMay(hid, householdShareKey(kind, id)) || assigneeUpdate(hid, kind)) && householdPaidOk(hid, kind);
+          && smallDoc() && (colourOwn(kind, id) || colourOnly()) && (householdMay(hid, householdShareKey(kind, id)) || assigneeUpdate(hid, kind) || kind == 'focusPresence') && householdPaidOk(hid, kind)
+          && presenceOk(kind, id) && presenceOwnOld(kind);
         allow delete: if isMember(hid) && householdKind(kind)
-          && oldOwner() != 'MISSING' && householdOwnerOk(hid, oldOwner()) && colourOwn(kind, id) && householdMay(hid, householdShareKey(kind, id));
+          && oldOwner() != 'MISSING' && householdOwnerOk(hid, oldOwner()) && colourOwn(kind, id) && (householdMay(hid, householdShareKey(kind, id)) || kind == 'focusPresence') && presenceOwnOld(kind);
       }
     }
 

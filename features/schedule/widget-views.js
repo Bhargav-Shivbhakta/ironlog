@@ -34,7 +34,9 @@ export function sub(m, x) {
 }
 export function row(m, x, o = {}) {
   const s = x.state, ev = isEv(x), when = timeText(x.startHM);
-  const lead = ev ? `<span class="mk" aria-hidden="true">${ic(x.type === 'travel' ? 'footprints' : x.type === 'source' ? 'link' : 'calendar-days')}</span>` : tk('b.tick|' + ref(x), x.done, (x.done ? 'Untick ' : 'Tick ') + x.title);
+  // a chore from Chores on the day is ticked here like a block (rating gap 13: one kind of circle means "tick", not a link icon beside ticks)
+  const chore = x.type === 'source' && /^chores:/.test(String(x.id)) && m.apps && m.apps.chores && m.apps.chores.tick;
+  const lead = chore ? tk('lk.tick|chores~' + String(x.id).slice(7) + '~' + (x.done ? 0 : 1), !!x.done, (x.done ? 'Untick ' : 'Done: ') + x.title) : ev ? `<span class="mk" aria-hidden="true">${ic(x.type === 'travel' ? 'footprints' : x.type === 'source' ? 'link' : 'calendar-days')}</span>` : tk('b.tick|' + ref(x), x.done, (x.done ? 'Untick ' : 'Tick ') + x.title);
   const lk = o.link && ((urlOf(x) && s !== 'past') || (s === 'now' && x.link && x.link.app !== 'url'));
   const prog = s === 'now' && x.type === 'block' && x.end > x.start ? Math.min(1, Math.max(0, (m.b.now - x.start) / (x.end - x.start))) : null;
   return `<div class="wl ${({ done: 'done', now: 'now', missed: 'missed', past: 'past' })[s] || ''}${ev ? ' ev' : ''}${o.fit ? ' fitrow' : ''}${o.lead ? ' fitlead' : ''}${o.keep ? ' keep' : ''}${o.edge ? ' nowedge' : ''}${prog != null ? ' prog' : ''}${o.dtl ? ' dtl-it' : ''}"${prog != null || o.dtl ? ` style="${prog != null ? '--p:' + prog.toFixed(3) + ';' : ''}${o.dtl ? '--h:' + o.dtl.h + 'px;--c:' + o.dtl.c : ''}"` : ''}>${lead}<button type="button" class="rowbtn" data-act="s.b.open|${ref(x)}" ><span class="t"><span class="tt">${esc(x.title)}</span>${o.bare ? '' : sub(m, x)}</span><span class="v">${when}</span><span class="sr-only">${ev ? ', event. ' : '. '}Open</span></button>` +

@@ -172,3 +172,7 @@
   .cal-print .cl-tools>:not(.cl-nav),.cal-print .cl-nav button,.cal-print .cl-tabs,.cal-print .cl-menu{display:none}
   .cal-print .mc,.cal-print .mrow{break-inside:avoid}
 }
+/* busy days shading in Month (rating gap 13): a wash of the app colour, stronger on fuller days */
+.cl .mc.heat1{background:color-mix(in srgb,var(--color-accent) 6%,var(--color-surface))} /* token-ok: tint mixed from token colours */
+.cl .mc.heat2{background:color-mix(in srgb,var(--color-accent) 12%,var(--color-surface))} /* token-ok: tint mixed from token colours */
+.cl .mc.heat3{background:color-mix(in srgb,var(--color-accent) 20%,var(--color-surface))} /* token-ok: tint mixed from token colours */
