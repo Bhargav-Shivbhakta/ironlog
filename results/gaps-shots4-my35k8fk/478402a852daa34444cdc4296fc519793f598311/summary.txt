@@ -1,0 +1,5 @@
+request: gaps-shots4-my35k8fk by builder
+PASS 6s #1 node tools/test/shot.js 'app/pledge/index.html' 390 "$CI_SHOTS/pledge-door-390.png"
+PASS 5s #2 node tools/test/shot.js 'app/skin/index.html' 390 "$CI_SHOTS/skin-door-390.png"
+PASS 5s #3 node tools/test/shot.js 'app/budget/index.html' 390 "$CI_SHOTS/budget-today-390.png"
+PASS 5s #4 node tools/test/shot.js 'app/budget/index.html#budget-cash' 390 "$CI_SHOTS/budget-cash-390.png"
