@@ -1,0 +1,3 @@
+request: a10-today-ab-my306ew4 by builder
+PASS 92s #1 git log -2 --format="%h %s" | cat; git worktree add -f /tmp/base HEAD^ >/dev/null 2>&1; (cd /tmp/base && node tools/release/build.js --out /tmp/base-dist --no-budget >/dev/null 2>&1); node tools/release/build.js --out /tmp/after-dist --no-budget >/dev/null 2>&1; for i in 1 2; do for d in base after; do echo "== $d round $i"; node tools/perf/profile.js --root /tmp/$d-dist --only today --runs 3 --loaf | grep -E "^\| today|^### |^  [0-9]+ [0-9]+ms"; done; done
+PASS 26s #2 node tools/test/launch/a10-speed.js today

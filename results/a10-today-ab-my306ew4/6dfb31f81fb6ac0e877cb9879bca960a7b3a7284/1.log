@@ -1,0 +1,58 @@
+$ git log -2 --format="%h %s" | cat; git worktree add -f /tmp/base HEAD^ >/dev/null 2>&1; (cd /tmp/base && node tools/release/build.js --out /tmp/base-dist --no-budget >/dev/null 2>&1); node tools/release/build.js --out /tmp/after-dist --no-budget >/dev/null 2>&1; for i in 1 2; do for d in base after; do echo "== $d round $i"; node tools/perf/profile.js --root /tmp/$d-dist --only today --runs 3 --loaf | grep -E "^\| today|^### |^  [0-9]+ [0-9]+ms"; done; done
+6dfb31f ci snapshot a10-today-ab-my306ew4
+f2b3980 Today: weather line in the sidebar is written only when it changes (was 4-5 identical writes per laptop open, each a full layout)
+== base round 1
+### phone
+| today | 855 | 343 | 131 | 97 | 1.23 | 0.19 | 0.61 | 2.06 | 342 | 1.29 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+### laptop
+| today | 892 | 360 | 131 | 116 | 1.22 | 0.20 | 0.58 | 1.87 | 265 | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+  187 341ms  
+  1307 122ms  19 TimerHandler:setTimeout   -1
+  1525 102ms  13 TimerHandler:setTimeout   -1
+  181 333ms  
+  1810 61ms  
+  1229 58ms  17 IDBTransaction.oncomplete   -1
+  1426 57ms  8 import.then  chunk-JSTCJLDM.js -1
+== after round 1
+### phone
+| today | 855 | 343 | 131 | 95 | 1.23 | 0.22 | 0.54 | 1.96 | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+### laptop
+| today | 893 | 361 | 131 | 116 | 1.22 | 0.20 | 0.50 | 1.90 | 265 | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+  189 337ms  
+  1298 127ms  20 TimerHandler:setTimeout   -1
+  1436 51ms  13 TimerHandler:setTimeout   -1
+  182 338ms  
+  1434 61ms  
+  1828 61ms  
+  1251 52ms  22 IDBTransaction.oncomplete   -1
+== base round 2
+### phone
+| today | 855 | 343 | 131 | 97 | 1.22 | 0.19 | 0.61 | 1.96 | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+### laptop
+| today | 896 | 362 | 131 | 117 | 1.22 | 0.20 | 0.54 | 1.88 | 265 | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+  188 338ms  
+  1307 125ms  21 TimerHandler:setTimeout   -1
+  1531 98ms  12 TimerHandler:setTimeout   -1
+  181 334ms  
+  1409 61ms  
+  1797 59ms  
+== after round 2
+### phone
+| today | 855 | 343 | 131 | 95 | 1.22 | 0.19 | 0.49 | 1.99 | - | 1.27 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+### laptop
+| today | 898 | 362 | 131 | 117 | 1.22 | 0.20 | 0.51 | 1.88 | 265 | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+  187 337ms  
+  1302 122ms  18 TimerHandler:setTimeout   -1
+  182 330ms  
+  1797 59ms  
+  1430 50ms  
+today phone cold ready 1.23 warm 0.19
+today laptop cold ready 1.22 warm 0.20
+today phone cold ready 1.23 warm 0.22
+today laptop cold ready 1.22 warm 0.20
+today phone cold ready 1.22 warm 0.19
+today laptop cold ready 1.22 warm 0.20
+today phone cold ready 1.22 warm 0.19
+today laptop cold ready 1.22 warm 0.20
+
+
