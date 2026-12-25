@@ -1,0 +1,35 @@
+$ node tools/test/launch/a10-speed.js today
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 855 | 343 | 131 | 95 | 1.25 | 0.25 | 0.63 | 2.05 | - | 1.32 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 893 | 361 | 131 | 116 | 1.25 | 0.25 | 0.63 | 1.97 | 265 | 1.33 | 1 / 55 | 0 / 0 | 0 | 0 | BYTES LONGTASK |
+
+Worst frames, today phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  191 347ms  
+  1355 111ms  27 TimerHandler:setTimeout   -1
+  1466 89ms  31 Scheduler.yield.then  chunk-BGI6KIQX.js -1
+  1280 56ms  24 IDBTransaction.oncomplete   -1
+
+Worst frames, today laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  182 343ms  
+  1849 68ms  
+  1463 67ms  22 TimerHandler:setTimeout   -1
+  1260 66ms  22 IDBTransaction.oncomplete   -1
+PASS today phone: ready cold 1.25 s, warm 0.25 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 131 KB gz by ready
+FAIL today laptop: ready cold 1.25 s, warm 0.25 s; long tasks cold 1 (worst 55 ms), warm 0 (worst 0 ms); 131 KB gz by ready | long task on a cold open 55 ms (1)
+1 FAILED
+today phone cold ready 1.25 warm 0.25
+today laptop cold ready 1.25 warm 0.25
+
+

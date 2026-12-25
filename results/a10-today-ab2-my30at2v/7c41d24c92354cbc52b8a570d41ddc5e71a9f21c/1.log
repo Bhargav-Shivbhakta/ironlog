@@ -1,0 +1,41 @@
+$ git log -2 --format="%h %s" | cat; git worktree add -f /tmp/base HEAD^ >/dev/null 2>&1; (cd /tmp/base && node tools/release/build.js --out /tmp/base-dist --no-budget >/dev/null 2>&1); node tools/release/build.js --out /tmp/after-dist --no-budget >/dev/null 2>&1; for i in 1 2; do for d in base after; do echo "== $d round $i"; node tools/perf/profile.js --root /tmp/$d-dist --only today --runs 3 --loaf | grep -E "^\| today|^### "; done; done; node tools/perf/shotdiff.js /tmp/base-dist /tmp/after-dist --doors today --themed today | tail -8
+7c41d24 ci snapshot a10-today-ab2-my30at2v
+f2b3980 Today: weather line in the sidebar is written only when it changes (was 4-5 identical writes per laptop open, each a full layout)
+== base round 1
+### phone
+| today | 855 | 343 | 131 | 97 | 1.25 | 0.24 | 0.78 | 2.06 | 343 | 1.32 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+### laptop
+| today | 890 | 360 | 131 | 117 | 1.25 | 0.26 | 0.73 | 1.97 | 265 | 1.33 | 1 / 64 | 0 / 0 | 0 | 0 | BYTES LONGTASK |
+== after round 1
+### phone
+| today | 855 | 343 | 131 | 95 | 1.25 | 0.25 | 0.63 | 2.05 | - | 1.32 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+### laptop
+| today | 893 | 361 | 131 | 116 | 1.25 | 0.26 | 0.64 | 1.97 | 265 | 1.34 | 1 / 54 | 0 / 0 | 0 | 0 | BYTES LONGTASK |
+== base round 2
+### phone
+| today | 855 | 343 | 131 | 97 | 1.25 | 0.24 | 0.77 | - | - | 1.32 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+### laptop
+| today | 893 | 361 | 131 | 118 | 1.25 | 0.26 | 0.71 | 1.95 | 265 | 1.33 | 1 / 58 | 0 / 0 | 0 | 0 | BYTES LONGTASK |
+== after round 2
+### phone
+| today | 855 | 343 | 131 | 95 | 1.25 | 0.25 | 0.62 | 2.08 | 343 | 1.32 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+### laptop
+| today | 893 | 361 | 131 | 116 | 1.25 | 0.25 | 0.64 | 1.96 | 265 | 1.33 | 1 / 56 | 0 / 0 | 0 | 0 | BYTES LONGTASK |
+today-1440-sheet-dark same
+
+17/22 screens identical
+DIFF today-390-sheet: 5 px; elements with different computed styles: 14 e.g. 479 SECTION.widget visibility:hidden || 480 DIV.whrow visibility:hidden || 481 A.widget-head visibility:hidden
+DIFF today-1440-base: 1 px; elements with different computed styles: 0
+DIFF today-1440-dark: 4 px; elements with different computed styles: 0
+DIFF today-1440-almanac: 6 px; elements with different computed styles: 0
+DIFF today-1440-daylight: 20 px; elements with different computed styles: 0
+today phone cold ready 1.25 warm 0.24
+today laptop cold ready 1.25 warm 0.26
+today phone cold ready 1.25 warm 0.25
+today laptop cold ready 1.25 warm 0.26
+today phone cold ready 1.25 warm 0.24
+today laptop cold ready 1.25 warm 0.26
+today phone cold ready 1.25 warm 0.25
+today laptop cold ready 1.25 warm 0.25
+
+

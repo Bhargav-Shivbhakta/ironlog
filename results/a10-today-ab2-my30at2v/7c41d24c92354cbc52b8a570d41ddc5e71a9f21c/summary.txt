@@ -1,0 +1,5 @@
+request: a10-today-ab2-my30at2v by builder
+PASS 549s #1 git log -2 --format="%h %s" | cat; git worktree add -f /tmp/base HEAD^ >/dev/null 2>&1; (cd /tmp/base && node tools/release/build.js --out /tmp/base-dist --no-budget >/dev/null 2>&1); node tools/release/build.js --out /tmp/after-dist --no-budget >/dev/null 2>&1; for i in 1 2; do for d in base after; do echo "== $d round $i"; node tools/perf/profile.js --root /tmp/$d-dist --only today --runs 3 --loaf | grep -E "^\| today|^### "; done; done; node tools/perf/shotdiff.js /tmp/base-dist /tmp/after-dist --doors today --themed today | tail -8
+FAIL 28s #2 node tools/test/launch/a10-speed.js today
+    FAIL today laptop: ready cold 1.25 s, warm 0.25 s; long tasks cold 1 (worst 55 ms), warm 0 (worst 0 ms); 131 KB gz by ready | long task on a cold open 55 ms (1)
+PASS 48s #3 node tools/test/journeys.js
