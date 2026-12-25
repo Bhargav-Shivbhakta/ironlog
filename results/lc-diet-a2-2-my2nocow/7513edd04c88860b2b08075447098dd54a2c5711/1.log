@@ -1,0 +1,8 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/diet-keys.json --page "features/diet/dev.html?widgets=diet:L&keys=1" --widths 390
+PASS precision 390 | weekly 3 taps | K1 New food by barcode (Enter looks it up)
+PASS precision 390 | weekly 3 taps | K2 Restaurant dish estimate (Enter)
+PASS precision 390 | weekly 3 taps | K3 Say what you ate (Enter)
+PASS precision 390 | daily  2 taps | K4 Search the food database
+diet-keys.json: 4 job runs, 4 passed, 0 failed; 4 jobs (1 daily, max 2 taps; 3 weekly, max 3 taps)
+
+
