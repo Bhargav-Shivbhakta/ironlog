@@ -1,0 +1,5 @@
+request: lc-training-a6-my2qx3rk by builder
+PASS 33s #1 node tools/test/launch/a6-keys.js training
+FAIL 1949s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'app/index.html?widgets=training:L'
+    FAIL app/index.html?widgets=training:L 1440 daylight light rest default · button.tick "Tick Morning run" · icon #FAFAFB on #AFB3BA 2.02
+    FAIL app/index.html?widgets=training:L 1440 daylight light rest disabled · button.tick "Tick Morning run" · icon #FAFAFB on #AFB3BA 2.02
