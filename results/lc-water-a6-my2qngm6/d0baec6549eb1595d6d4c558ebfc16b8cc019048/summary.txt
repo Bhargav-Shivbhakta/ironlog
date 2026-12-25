@@ -1,0 +1,3 @@
+request: lc-water-a6-my2qngm6 by builder
+PASS 34s #1 node tools/test/launch/a6-keys.js water
+PASS 37s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/water/dev.html?widgets=water:L'
