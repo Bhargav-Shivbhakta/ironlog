@@ -1,0 +1,5 @@
+request: lc-calendar-a3-my2qqh8c by builder
+PASS 5s #1 node tools/test/shot.js 'app/index.html#calendar' 390 "$CI_SHOTS/calendar-door-390.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 5s #2 node tools/test/shot.js 'app/index.html#calendar' 1024 "$CI_SHOTS/calendar-door-1024.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 5s #3 node tools/test/shot.js 'app/index.html#calendar' 1440 "$CI_SHOTS/calendar-door-1440.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 192s #4 node tools/test/launch/only.js calendar -- node tools/test/doors-open.js
