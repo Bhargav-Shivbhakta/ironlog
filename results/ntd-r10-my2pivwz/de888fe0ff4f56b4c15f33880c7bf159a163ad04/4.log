@@ -1,0 +1,117 @@
+$ node features/notes/test/parity.js
+PASS C1/H-app app link in the widget header (Back to Home is the shell)
+PASS C12/WID-136 tick from the widget shows "Ticked" toast
+PASS C4/CHK-013 toast has Undo
+PASS C4 Undo tapped
+PASS WID-134 "[ ] name" in the jot makes a new checklist
+PASS N1/H-jot jot adds a line to the open list (Enter)
+PASS WID-140 chip opens another list (replaces Back)
+PASS WID-139/H-task Make a task from the widget gives a toast
+PASS WID-136 Clear ticked toast with Undo
+PASS C5/CHK-011 All › list opens the list sheet
+PASS C13/H-edit Edit opens an inline field
+PASS C13 Enter saves the edit
+PASS C13 Escape cancels the edit and keeps the sheet
+PASS C25 item tools open with one tap (no Edit order mode needed)
+PASS C15/CHK-064 Move later changes the order
+PASS C15 Move later has Undo
+PASS C15 Move earlier moves it back
+PASS C14/WID-138 assign an item to a person
+PASS C16 Indent makes a sub-item
+PASS C16 Outdent tapped
+PASS C17 Delete item
+PASS C17 Delete item has Undo
+PASS C26 Add item with Enter
+PASS C26 Add item with the Add button
+PASS C26 several lines add several items
+PASS C20 rename the list (title field, Enter)
+PASS C22/WID-138 Sharing: Only me
+PASS C23 Due: Today
+PASS WID-138 Remind me on the day (09:00 unless a time is picked, gap 4)
+PASS C23 Pick a date input present
+PASS C24 Sink tapped
+PASS C24 Hide hides ticked items
+PASS C27 Untick all
+PASS C27 Untick all has Undo
+PASS H-pin Pin switch present
+PASS WID-135 Checklist → Note keeps the text
+PASS WID-135 items are kept in the note
+PASS WID-135 Note → Checklist back
+PASS C28/CHK-080 Save as a template confirms
+PASS C32 New sheet lists the saved template with Delete
+PASS C32 Delete a template redraws without it
+PASS C33/CHK-081 Starter Use makes a list
+PASS C29/CHK-090 History of this list
+PASS C29 History rows have Undo
+PASS C9/CHK-091 Recent activity (all lists)
+PASS C30 Archive a list (toast)
+PASS C34 Archive tab shows it
+PASS C34 an archived list can be opened to read (old: Open)
+PASS C34 Restore from Archive
+PASS C31 Delete a list (toast)
+PASS C35 Deleted tab shows it, kept 30 days
+PASS C35/WID-137 Restore
+PASS C35 Delete forever asks first
+PASS C35 gone after confirm
+PASS N8 Bold button
+PASS N8 Italic button
+PASS N8 Underline button
+PASS N9 Bulleted list button
+PASS N9 Numbered list button
+PASS N10 List style select (6 styles)
+PASS N11 Font select (Serif, Mono, Handwritten, Casual)
+PASS N8 Ctrl+B makes bold (keyboard shortcut kept)
+PASS N13 colour picked
+PASS N12 note text saved after closing the sheet
+PASS TODO-092 "Edited by … · ago" line
+PASS N3 note shows in the widget chips
+PASS N4/H-newnote New › Note › Create makes a note
+PASS H-menu widget More menu: All notes and lists, From a template, settings
+PASS N5/TODO-095 View all → All notes and lists
+PASS C11/CHK-032 empty widget says so
+PASS C11 empty widget offers New
+PASS H-send note: More has "Send a copy to <partner>"
+PASS H-send Send a copy makes it, with Undo
+PASS H-lcolour checklist colour dots (Hub list card)
+PASS CHK-030 progress bar / count on the list
+PASS WID-141 Settings: Show: Both / Notes / Lists
+PASS WID-142 Settings: Order: Newest / Edited / Oldest
+PASS WID-143 Settings: Pinned first
+PASS WID-144 Settings: Note text size Small/Medium/Large
+PASS WID-145 Settings: Columns
+PASS WID-146 Settings: Formatting toolbar: When editing / Always
+PASS H-taskdlg Make a task asks When / How important / Whose / Notes (Hub dialog)
+PASS H-help Help ("What do the tools do?")
+PASS K-enter Enter starts the next item
+PASS K-enter the next item is added under it
+PASS K-esc Escape closes only the new field
+PASS K-tab Tab makes a sub-item
+PASS K-tab Shift+Tab takes it out
+PASS K-back Backspace on an empty item deletes it
+PASS K-back with Undo
+PASS PASTE widget jot: a pasted list adds one item per line
+PASS PASTE sheet add field: the same
+PASS PASTE the sheet shows them
+PASS WID-141 Show: Notes leaves only notes on the widget
+PASS WID-142 Order: Oldest
+PASS WID-143 Pinned first off: Newest leads, not the pinned list
+PASS WID-144 Text size S < L, never under 13
+PASS WID-145 Columns saved
+PASS WID-146 toolbar hidden until writing
+PASS WID-146 toolbar shows when writing
+PASS H-taskdlg asks When, How important, Whose, Notes
+PASS H-taskdlg a typed name survives picking
+PASS H-taskdlg task made
+PASS TODO-090 jot a new note in a chosen colour
+PASS H-lcolour a checklist takes a colour
+PASS CHK-001 Switch person is off by default
+PASS CHK-001 the household turns it on in Settings
+PASS CHK-001 Sam: their lists and the shared ones, not my private ones
+PASS CHK-001 view only without edit access
+PASS CHK-001 back to my own
+PASS CHK-001 with edit access a tick is saved
+PASS CHK-001 and Undo takes it back
+JS errors: 0 []
+TOTAL 112 checks, 0 FAIL at 390
+
+
