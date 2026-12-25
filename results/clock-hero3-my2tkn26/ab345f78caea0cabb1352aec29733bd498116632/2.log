@@ -1,0 +1,10 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/clock-hero.json --page 'features/clock/dev.html?widgets=clock:L&hero=1&running=1' --widths 390
+PASS precision 390 | daily  0 taps | Door: see the time, the next reminder and how long until it (no tap)
+PASS precision 390 | daily  1 tap  | Door: the dial opens World time (1 tap)
+PASS precision 390 | weekly 1 tap  | Door: the next-reminder pill opens it to edit (1 tap)
+PASS precision 390 | daily  1 tap  | Door: a city in the world strip opens World time (1 tap)
+PASS precision 390 | daily  1 tap  | Door: a running chip opens its tab in the Clock sheet (1 tap)
+PASS precision 390 | daily  2 taps | Door: the tabs and list under the hero still work: Timers, 10 min (2 taps)
+clock-hero.json: 6 job runs, 6 passed, 0 failed; 6 jobs (5 daily, max 2 taps; 1 weekly, max 1 taps)
+
+
