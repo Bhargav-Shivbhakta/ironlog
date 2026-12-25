@@ -1,0 +1,8 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-plan.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+FAIL precision 390 | weekly 0 taps | Plan the budget: see suggestions, set aside for yearly bills (two taps) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Plan the budget: use one suggestion (three taps, Undo offered) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Plan the budget: use every suggestion at once (three taps) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | JS errors: Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input
+budget-plan.json: 3 job runs, 0 passed, 3 failed; 3 jobs (0 daily, max -Infinity taps; 3 weekly, max 3 taps)
+
+

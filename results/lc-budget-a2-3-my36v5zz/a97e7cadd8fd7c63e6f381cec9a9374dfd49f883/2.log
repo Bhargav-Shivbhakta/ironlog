@@ -1,0 +1,10 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-polish.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+FAIL precision 390 | weekly 0 taps | Import an OFX file | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Percent split: live total and error beside the fields | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Repeat edit form is open | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Import result shown | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Edit the 5th of 5 repeats | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | JS errors: Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input
+budget-polish.json: 5 job runs, 0 passed, 5 failed; 5 jobs (0 daily, max -Infinity taps; 5 weekly, max 3 taps)
+
+

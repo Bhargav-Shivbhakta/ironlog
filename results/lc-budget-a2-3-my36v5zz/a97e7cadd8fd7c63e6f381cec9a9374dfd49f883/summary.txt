@@ -1,0 +1,17 @@
+request: lc-budget-a2-3-my36v5zz by builder
+FAIL 26s #1 V=1 node tools/test/training-taps.js tools/test/jobs/budget-plan.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+    FAIL precision 390 | weekly 0 taps | Plan the budget: see suggestions, set aside for yearly bills (two taps) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Plan the budget: use one suggestion (three taps, Undo offered) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Plan the budget: use every suggestion at once (three taps) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | JS errors: Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input
+FAIL 42s #2 V=1 node tools/test/training-taps.js tools/test/jobs/budget-polish.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+    FAIL precision 390 | weekly 0 taps | Import an OFX file | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Percent split: live total and error beside the fields | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Repeat edit form is open | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Import result shown | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Edit the 5th of 5 repeats | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | JS errors: Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input | Unexpected end of input
+FAIL 18s #3 V=1 node tools/test/training-taps.js tools/test/jobs/budget-split.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+    FAIL precision 390 | weekly 0 taps | Split one amount across two categories (more, split, save) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Split: parts that do not add up say so in plain words | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | JS errors: Unexpected end of input | Unexpected end of input | Unexpected end of input
