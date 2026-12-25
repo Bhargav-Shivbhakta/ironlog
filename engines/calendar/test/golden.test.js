@@ -72,7 +72,8 @@ test('chores due: the same day for every kind of chore (3 zones)', { skip }, asy
     const got = [], todayStr = () => '2026-12-17';
     const L = loadLive(['loadChoresEvents', 'addDays', 'pad2'], { jdoc: () => ({ get: async () => ({ exists: true, data: () => ({ json: JSON.stringify(chores) }) }) }), currentUser: { uid: 'u' }, todayStr, WEEKDAY_NAMES: WN, addEvent: (d, title, src, c, p, t, l) => got.push([d, title]) });
     await L.loadChoresEvents();
-    const mine = SRC.choreItems(chores, '2026-12-17').map((i) => [i.date, i.title]);
+    // the due day itself matches live; where it is SHOWN differs on purpose (CEO 2026-12-24: late on today, moved on its new day; tested in features/integration/chores-links.test.js)
+    const mine = chores.map((c) => [SRC.choreDue(c, '2026-12-17'), c.name]).filter((x) => x[0]);
     eq(mine, got); delete process.env.TZ;
   }
 });

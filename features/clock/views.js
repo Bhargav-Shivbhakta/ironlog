@@ -1,4 +1,5 @@
 // The Clock widget bodies and rows, taken from the approved mockup (design/widgets/clock.html): S, M, L, Wide, Tall and the tabbed panel. Pure: view in, HTML out.
+import * as FL from '../../engines/clock/focuslog.js';
 import { ic, esc, btn, ibtn } from './html.js';
 import { DAYL, DAYN, dur } from './model.js';
 import { daysText, presetOf } from '../../engines/clock/time.js';
@@ -37,9 +38,12 @@ export function panel(v, key, big, col, nom) {
     o += v.timers.length ? `<div class="rows">${v.timers.map((t, i) => timerRow(v, t, big ? 0 : 12 + i)).join('')}</div>` : `<p class="empty-line">${ic('timer')}No timers. Tap a length to start one.</p>`;
     const r = recent(v, big); o += r ? `<div class="tsec"${big ? '' : fitA(31)}><p class="wsec">Recent</p><div class="rows">${r}</div></div>` : '';
   } else if (tab === 'focus') {
+    const ownOn = !!v.prefsFocus.own || !v.presets.some((p) => p[0] === v.prefsFocus.work);
     if (!v.focusOn) {
-      o += `<div class="seg seg--block" role="radiogroup" aria-label="Focus length">${v.presets.map((p, i) => `<button type="button" role="radio" aria-checked="${v.prefsFocus.work === p[0]}" data-act="${A('fo.preset', i)}">${p[0]} min</button>`).join('')}</div>` +
+      o += `<div class="seg seg--block" role="radiogroup" aria-label="Focus length">${v.presets.map((p, i) => `<button type="button" role="radio" aria-checked="${!ownOn && v.prefsFocus.work === p[0]}" data-act="${A('fo.preset', i)}">${p[0]} min</button>`).join('')}<button type="button" role="radio" aria-checked="${ownOn}" data-act="${A('fo.own')}">Own</button></div>` +
+        (ownOn ? `<div class="fo-own"><label>Work <input class="input mini-input" data-in="fo.work" inputmode="numeric" value="${v.prefsFocus.work}" aria-label="Work minutes"></label><label>Break <input class="input mini-input" data-in="fo.brk" inputmode="numeric" value="${v.prefsFocus.brk}" aria-label="Break minutes"></label></div>` : '') +
         `<input class="input mini-input" id="fo-label-${key}" data-in="fo.label" data-enter="fo.start" value="${esc(v.prefsFocus.label)}" maxlength="80" placeholder="What are you focusing on?" aria-label="What are you focusing on?">` +
+        `<div class="chips fo-tags" role="radiogroup" aria-label="Tag">${FL.TAGS.concat(v.prefsFocus.tag && !FL.TAGS.includes(v.prefsFocus.tag) ? [v.prefsFocus.tag] : []).map((g) => `<button type="button" class="chip" role="radio" aria-checked="${v.prefsFocus.tag === g}" data-act="${A('fo.tag', g)}">${esc(g)}</button>`).join('')}</div>` +
         `<div class="pfoot">${btn(A('fo.start'), 'Start focus', 'btn--primary', 'play')}${btn(A('sheet', 'link'), 'Block or task', 'btn--plain', 'link')}</div>` + (nom ? '' : todayMeter(v, big ? 0 : 5));
     } else {
       o += `<div class="frun"><p class="t-big" data-live="focus">${dur(v.fLeft)}</p><p class="wsub ell">${f.phase === 'work' ? 'Focus \u00b7 ' + esc(f.label || 'Focus') : 'Break'} \u00b7 round ${f.round} of ${f.rounds}${f.paused ? ' \u00b7 paused' : ''}</p></div><div class="t-bar" role="img" aria-label="Session progress"><i data-live="fbar" style="width:${v.fProg}%"></i></div>` +

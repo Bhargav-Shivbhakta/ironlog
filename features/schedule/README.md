@@ -229,3 +229,7 @@ Parity: nothing removed; every control in the table above still works (the row a
 - **Gap 7:** "To place" tray in the timeline: pick a task, tap a time (or "Next free time"), Undo.
 - Bug fix: the time chips under the timeline (−30 … +60 min) always said "That did not work." (the block id was read as empty).
 - Proof: `features/schedule/gaps-check.js` (real clicks, 390 and 1440), `engines/schedule/test/gaps.test.js`, `now-line.test.js`.
+
+## Round 3 (2026-12-24, CEO approvals)
+- **The day as a timeline (CEO approved MOCKUP-timeline-main-view):** L Today and Tomorrow draw `dayTimeline()` (widget-views.js): the list's own rows in time order, each as tall as it lasts (52–176 px), open time between them as a row that opens Fit it in, the time now as a line, the block on now filling. Every list control is the same element (tick, open, link), so the jobs and parity table still hold. The tray "To place" sits above it; a chip opens the timeline with that task picked. It scrolls inside the card and opens at the time now (fit.js). The laptop Today tab gets the same: rows as tall as they last, open time between, the now-line in the gap.
+- **Gap 12, guided morning plan and evening shutdown:** More → Plan my day / Close the day (and the review cards' Open): three steps with Back and Next. Morning: your day, tasks to place (Fit it in each), ready. Evening: done today, each block not done with Tomorrow / Let go / Leave it, tomorrow; Close the day applies the choices with one Undo. The card's one-tap Yes stays (daily ≤ 2 taps).

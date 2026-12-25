@@ -39,7 +39,8 @@ export function createModel({ engine: S, today, hhmm, kv, deps = {}, names = {},
     const proposals = await S.automations.proposals(), runs = await S.automations.runs();
     const fs = S.focusState(); let banner = null; try { await S.noticeSync(t); banner = await S.banner(); } catch { banner = null; }
     for (const d of Object.keys(m.extra || {})) { const r = await S.dayOn(d); if (r.day) m.extra[d] = r.day; }
-    m.b = { fs, banner, today: t, now: r.minutes, days, linked, settings, modes, free, replan: rp, cards, proposals, runs, focus: { minutes: await S.focusToday().catch(() => 0) }, lastDay };
+    let tray = []; try { tray = m.apps.tasks && m.apps.tasks.unplaced && m.apps.tasks.fit ? ((await m.apps.tasks.unplaced()) || []) : []; } catch { tray = []; }      // To place, on the day's timeline
+    m.b = { fs, banner, today: t, now: r.minutes, days, linked, settings, modes, free, replan: rp, cards, proposals, runs, focus: { minutes: await S.focusToday().catch(() => 0) }, lastDay, tray };
     return m.b;
   };
 

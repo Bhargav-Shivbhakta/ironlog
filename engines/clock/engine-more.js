@@ -21,7 +21,7 @@ export function addMore(E, C) {
     if (FC.running(s.focus)) return null;
     const p = C.prefs().focus, link = o.blockId || o.taskId ? { source: o.blockId ? 'block' : 'task' } : { source: o.source || 'manual' };
     const prefs = { ...p, ...(o.work ? { work: o.work } : {}), ...(o.brk != null ? { brk: o.brk } : {}), ...(o.rounds ? { rounds: o.rounds } : {}) };
-    const label = o.label != null ? o.label : p.label; s.focus = FC.start(prefs, now(), { ...link, ...o, label });
+    const label = o.label != null ? o.label : p.label, tag = FL.tagOf(o.tag != null ? o.tag : p.tag); s.focus = FC.start(prefs, now(), { ...link, ...o, label, ...(tag ? { tag } : {}) });
     await saveLive(); await C.setPrefs({ focus: { ...p, work: s.focus.work, brk: s.focus.brk, rounds: s.focus.rounds } }); C.emit('focus.started', { source: s.focus.source }); await E.arm();
     return C.res('Focus started', async () => { s.focus = FC.idle(C.prefs().focus); await saveLive(); await E.arm(); });
   };

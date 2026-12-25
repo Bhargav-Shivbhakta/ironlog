@@ -195,3 +195,8 @@
 .wsheet[data-sheet-name="night"] .chip{background:transparent;color:var(--color-surface);box-shadow:inset 0 0 0 1px var(--color-ink-2)} /* token-ok: hairline in a token colour, not elevation */
 .wsheet[data-sheet-name="night"] .chip[aria-checked="true"]{background:var(--color-surface);color:var(--color-ink)}
 .wsheet[data-sheet-name="night"] .sheet-foot .btn--primary{background:var(--color-surface);color:var(--color-ink)}
+/* focus tags and your own lengths (rating gap 14) */
+[data-app="clock"] .fo-tags{flex-wrap:nowrap;overflow-x:auto}
+[data-app="clock"] .fo-own{display:flex;gap:var(--space-3)}
+[data-app="clock"] .fo-own label{display:flex;align-items:center;gap:var(--space-2);font-size:var(--type-footnote-size);color:var(--color-ink-2)}
+[data-app="clock"] .fo-own .input{width:5em}

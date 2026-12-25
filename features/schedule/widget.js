@@ -119,7 +119,9 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     if (n === 'timeline') D = { i: arg !== undefined && arg !== '' ? +arg : 0, sel: D.sel && name === 'timeline' ? D.sel : null, warn: '', push: null };
     if (n === 'timeline') { try { D.tray = m.apps.tasks && m.apps.tasks.unplaced && m.apps.tasks.fit ? ((await m.apps.tasks.unplaced()) || []).slice(0, 12).map((t) => ({ id: String(t.id), title: t.title, minutes: t.minutes || 30 })) : []; } catch { D.tray = []; } D.pick = null; }
     if (n === 'replan') D = { aiNote: '' };
-    if (n === 'review') { const c = b.cards.find((x) => x.kind === arg); D = { kind: arg, card: arg === 'weekly' ? await S.weekly(b.today) : c }; }
+    if (n === 'review') { let c = b.cards.find((x) => x.kind === arg); if (!c && arg === 'morning') c = await S.morning(b.today).catch(() => null); if (!c && arg === 'evening') c = await S.evening(b.today).catch(() => null);
+      D = { kind: arg, card: arg === 'weekly' ? await S.weekly(b.today) : c, step: 0, pick: {}, placed: [] };
+      if (arg === 'evening' && c) for (const id of (c.move || [])) D.pick[id] = 'tomorrow'; if (arg === 'evening' && c) for (const id of (c.letGo || [])) D.pick[id] = 'go'; }
     if (n === 'both') { const prev = D.f && name === 'both' ? D.f : null; D = { f: prev || { minutes: 60, prefer: '', days: 14, title: '' }, res: null }; }
     if (n === 'routine') { const week = await S.week(), cc = await S.categories(); D = { week, cats: cc.cats, pins: cc.pins, day: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][(weekday(b.today) + 6) % 7], alt: 0, edit: null, err: '' }; }
     if (n === 'copyday') D = { day: D.day, to: new Set() };
@@ -165,7 +167,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
   // ---------- menus ----------
   function closeMenu() { if (!menu) return; menu.scrim.remove(); menu.el.remove(); const o = menu.opener; menu = null; if (o && o.isConnected) try { o.focus({ preventScroll: true }); } catch { /* fine */ } }
   const mi = (a, l, i) => `<button type="button" role="menuitem" data-act="s.${a}">${l}${ic(i)}</button>`;
-  const MENUS = { more: () => `<p class="mh">Schedule</p>${mi('settings', 'Schedule settings', 'settings')}<hr>${mi('week.open', 'This week', 'calendar-days')}${mi('tl.open|0', 'Timeline', 'calendar-clock')}${mi('ft.open', 'Find free time', 'clock')}${mi('plan.open', 'Plan my tasks', 'zap')}${mi('day.open', 'Your day: tasks and chores', 'list-checks')}${mi('bt.open', 'Find a time for both', 'users')}<hr>${mi('gt.open', 'Go to a day', 'calendar-search')}${mi('rt.open', 'Your routine', 'pencil')}${mi('cat.open', 'Categories', 'tag')}${mi('past.tog', m.ui.hidePast ? 'Show past blocks' : 'Hide past blocks', 'history')}<hr>${mi('am.open', 'Automations', 'zap')}${mi('sh.open', 'Sharing', 'lock')}${mi('rem.open', 'Reminders', 'bell')}${mi('cal.open', 'Calendars', 'calendar-days')}${mi('ins.open', 'Insights', 'chart-column')}${mi('set.open', 'Your places and travel', 'map-pin')}${m.deps_open ? '<hr>' + mi('open', 'Open Schedule', 'external-link') : ''}` };
+  const MENUS = { more: () => `<p class="mh">Schedule</p>${mi('settings', 'Schedule settings', 'settings')}<hr>${mi('week.open', 'This week', 'calendar-days')}${mi('tl.open|0', 'Timeline', 'calendar-clock')}${mi('ft.open', 'Find free time', 'clock')}${mi('plan.open', 'Plan my tasks', 'zap')}${mi('day.open', 'Your day: tasks and chores', 'list-checks')}${mi('rv.open|morning', 'Plan my day', 'sun')}${mi('rv.open|evening', 'Close the day', 'moon')}${mi('bt.open', 'Find a time for both', 'users')}<hr>${mi('gt.open', 'Go to a day', 'calendar-search')}${mi('rt.open', 'Your routine', 'pencil')}${mi('cat.open', 'Categories', 'tag')}${mi('past.tog', m.ui.hidePast ? 'Show past blocks' : 'Hide past blocks', 'history')}<hr>${mi('am.open', 'Automations', 'zap')}${mi('sh.open', 'Sharing', 'lock')}${mi('rem.open', 'Reminders', 'bell')}${mi('cal.open', 'Calendars', 'calendar-days')}${mi('ins.open', 'Insights', 'chart-column')}${mi('set.open', 'Your places and travel', 'map-pin')}${m.deps_open ? '<hr>' + mi('open', 'Open Schedule', 'external-link') : ''}` };
   function openMenu(k, arg, anchor) {
     closeMenu(); const scrim = document.createElement('div'); scrim.style.cssText = 'position:fixed;inset:0;z-index:42;background:transparent'; scrim.addEventListener('click', closeMenu);
     const el = document.createElement('div'); el.className = 'cm-menu'; el.setAttribute('role', 'menu'); el.dataset.app = 'schedule'; el.innerHTML = MENUS[k](arg);
@@ -290,6 +292,7 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     // date~id~start~end (the id was read as empty before, so every time chip under the timeline said "That did not work.")
     'tl.nudge': async (a) => { const p = a.split('~'), e = +p.pop(), s = +p.pop(), d = p[0], id = p.slice(1).join('~'); const r = await S.moveBlock(d, id, { start: s, end: e, count: false }); if (r.error) { say({ msg: r.message || 'That did not work.', noUndo: true }); return; } D.push = r.overlap && r.overlap.length ? { date: d, id, start: s, end: e } : null; await refresh(); say({ msg: r.msg + (r.warning ? '. ' + r.warning : ''), undo: r.undo }); },
     // push later items back (rating gap 9): the blocks it now sits on slide later in a chain; locked ones and events stay put
+    'tl.pickopen': async (id) => { await show('timeline', 0); D.pick = String(id); await redrawSheet(); },
     'tl.pick': async (id) => { D.pick = D.pick === id ? null : id; await redrawSheet(); }, 'tl.place': async (s) => placeAt(+s),
     'tl.push': async () => { const q = D.push; if (!q) return; D.push = null; const r = await S.moveAndPush(q.date, q.id, { start: q.start, end: q.end }); if (r.error) { say({ msg: r.message, noUndo: true }); return redrawSheet(); } D.warn = ''; await refresh(); say({ msg: r.msg, undo: r.undo }); },
     // replan
@@ -301,6 +304,16 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     'rv.open': (k) => show('review', k),
     'rv.yes': async (k) => { await kv.set('sch.rev.' + k + '.' + m.b.today, 1); await refresh(); say({ msg: k === 'morning' ? 'Have a good day' : 'Day closed', noUndo: true }); },
     'rv.dismiss': async (k) => { await kv.set('sch.rev.' + k + '.' + m.b.today, 1); closeSheet(); await refresh(); },
+    // the guided morning plan and evening shutdown (rating gap 12): a few steps, Back and Next, and one change at the end with one Undo
+    'rv.step': async (n) => { D.step = Math.max(0, +n); await redrawSheet(); },
+    'rv.pick': async (a) => { const [id, v] = a.split('~'); D.pick[id] = v; await redrawSheet(); },
+    'rv.place': async (id) => { const q = (m.b.tray || []).find((x) => String(x.id) === id), w = (m.b.free || []).find((f) => f.end - Math.max(f.start, m.b.now) >= ((q && q.minutes) || 30)); if (!q || !w || !m.apps.tasks || !m.apps.tasks.fit) return say({ msg: 'No open time fits it today.', noUndo: true });
+      const start = Math.ceil(Math.max(w.start, m.b.now) / 5) * 5, token = await m.apps.tasks.fit(q.id, { date: m.b.today, start, end: start + (q.minutes || 30) }); D.placed.push(String(q.id)); await run(Promise.resolve({ msg: q.title + ' at ' + hmOf(start), undo: async () => { if (m.apps.tasks.unfit) await m.apps.tasks.unfit(token || q.id); D.placed = D.placed.filter((x) => x !== String(q.id)); } })); await redrawSheet(); },
+    'rv.finish': async (k) => { await kv.set('sch.rev.' + k + '.' + m.b.today, 1);
+      if (k === 'evening') { const mv = Object.keys(D.pick).filter((id) => D.pick[id] === 'tomorrow'), go = Object.keys(D.pick).filter((id) => D.pick[id] === 'go'), undos = [];
+        if (mv.length) { const r = await S.eveningMove(mv, m.b.today); if (r && r.undo) undos.push(r.undo); } if (go.length) { const r = await S.skip(m.b.today, go); if (r && r.undo) undos.push(r.undo); }
+        closeSheet(); await refresh(); return say({ msg: 'Day closed' + (mv.length ? ', ' + mv.length + ' to tomorrow' : ''), undo: undos.length ? async () => { for (const u of undos.reverse()) await u(); await kv.set('sch.rev.evening.' + m.b.today, 0); } : null, noUndo: !undos.length }); }
+      closeSheet(); await refresh(); say({ msg: 'Have a good day', noUndo: true }); },
     'rv.move': async () => { await kv.set('sch.rev.evening.' + m.b.today, 1); const r = await S.eveningMove(D.card.move, m.b.today); closeSheet(); await refresh(); say(r); },
     'rv.letgo': async () => { await kv.set('sch.rev.evening.' + m.b.today, 1); const ids = (D.card.move || []).concat(D.card.letGo || []), r = await S.skip(m.b.today, ids); closeSheet(); await refresh(); say(r || { msg: 'Let go', noUndo: true }); },
     // both

@@ -11,7 +11,9 @@ export function toMinutes(t) {
 }
 const fmt = (locale, h24) => { const k = locale + '|' + h24; let f = F.get(k); if (!f) { const o = { hour: h24 ? '2-digit' : 'numeric', minute: '2-digit', hourCycle: h24 ? 'h23' : 'h12', timeZone: 'UTC' }; try { f = new Intl.DateTimeFormat(locale || undefined, o); } catch { f = new Intl.DateTimeFormat('en', o); } F.set(k, f); } return f; };
 // does this locale write times with a 24-hour clock?
-export const localeUses24 = (locale) => { try { return /h2[34]/.test(new Intl.DateTimeFormat(locale || undefined, { hour: 'numeric' }).resolvedOptions().hourCycle || ''); } catch { return false; } };
+// remembered per locale: a new Intl.DateTimeFormat per time written cost ~160 ms at 4x CPU on one Calendar List tap (2026-12-24 profile)
+const H24 = new Map();
+export const localeUses24 = (locale) => { const k = locale || ''; if (H24.has(k)) return H24.get(k); let v = false; try { v = /h2[34]/.test(new Intl.DateTimeFormat(locale || undefined, { hour: 'numeric' }).resolvedOptions().hourCycle || ''); } catch { v = false; } H24.set(k, v); return v; };
 export const uses24 = ({ locale, hours } = {}) => (hours === '24' || (hours !== '12' && localeUses24(locale)));
 // "07:30" -> "7:30 AM" (en-US) or "07:30" (en-GB, or 24-hour chosen); '' for anything that is not a time
 export function clockText(t, o = {}) {

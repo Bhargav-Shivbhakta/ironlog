@@ -16,14 +16,13 @@ const PLAN = {
 };
 async function until(p, fn, ms) { for (const end = Date.now() + ms; Date.now() < end; await p.waitForTimeout(100)) if (await p.evaluate(fn).catch(() => false)) return true; return false; }
 (async () => {
-  const b = await chromium.launch(); const res = {};
+  const srv = require(path.join(REPO, 'tools/test/srv.js')), res = {};
   for (let run = 0; run < RUNS; run++) for (const [vp, taps] of Object.entries(PLAN)) {
-    const phone = vp === 'phone', ctx = await b.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, hasTouch: phone, isMobile: phone }); await ctx.addInitScript(INIT);
-    await ctx.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.host !== 'hub.test') return r.fulfill({ status: 200, contentType: 'application/javascript', body: /app-compat/.test(u.href) ? STUB : '' });
-      let f = path.join(ROOT, decodeURIComponent(u.pathname)); if (u.pathname.endsWith('/')) f = path.join(f, 'index.html'); if (!fs.existsSync(f) || !fs.statSync(f).isFile()) return r.fulfill({ status: 404, body: '' });
-      r.fulfill({ status: 200, contentType: MIME[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) }); });
-    const p = await ctx.newPage(), cdp = await ctx.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-    await p.goto('http://hub.test/app/index.html?seed=0#calendar'); await until(p, () => !!document.querySelector('.widget[data-type="calendar"][data-state="ready"], .door-screen.cl'), 60000); if (!phone && !(await until(p, () => !!document.querySelector('[data-act^="cal.p.tab"]'), 30000))) console.log('laptop page not drawn: ' + (await p.evaluate(() => document.body.innerText.slice(0, 200).replace(/\s+/g, ' ')))); await p.waitForTimeout(3000);
+    const phone = vp === 'phone', { b, p } = await srv({ root: ROOT, page: 'app/index.html#calendar', viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, touch: phone, wait: 1500, init: new Function(INIT.replace(/^\(\(\)=>\{/, '').replace(/\}\)\(\)$/, '')) });
+    const cdp = await p.context().newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await until(p, () => !!document.querySelector('.widget[data-type="calendar"][data-state="ready"], .door-screen.cl'), 60000);
+    if (!phone && !(await until(p, () => !!document.querySelector('[data-act^="cal.p.tab"]'), 30000))) console.log('laptop page not drawn: ' + (await p.evaluate(() => document.body.innerText.slice(0, 200).replace(/\s+/g, ' '))));
+    await p.waitForTimeout(3000);
     for (const [name, sel] of taps) {
       const key = vp + ' | ' + name, n0 = await p.evaluate(() => [__ev.length, __lt.length, performance.now()]);
       try { await p.locator(sel).first().click({ timeout: 5000 }); } catch { (res[key] = res[key] || []).push(null); continue; }
@@ -31,9 +30,8 @@ async function until(p, fn, ms) { for (const end = Date.now() + ms; Date.now() <
       const d = await p.evaluate(([ne, nl, t0]) => ({ ev: __ev.slice(ne).filter((x) => /^(pointerdown|pointerup|click|mousedown|mouseup)$/.test(x[0])).map((x) => x[2]), lt: __lt.slice(nl).filter((x) => x[0] >= t0 - 5).map((x) => x[1]) }), n0);
       (res[key] = res[key] || []).push({ ev: d.ev.length ? Math.round(Math.max(...d.ev)) : 8, task: d.lt.length ? Math.round(Math.max(...d.lt)) : 0 });
     }
-    await ctx.close();
+    await b.close();
   }
-  await b.close();
   const med = (a) => { a = a.slice().sort((x, y) => x - y); return a[a.length >> 1]; }; let bad = 0;
   console.log(`Calendar taps, median of ${RUNS}, CPU 4x, ${path.relative(REPO, ROOT) || 'dev tree'}\n\n| Where | Tap | Event ms (<= 100) | Longest task ms (<= 50) |\n|---|---|--:|--:|`);
   for (const [k, xs] of Object.entries(res)) { const ok = xs.filter(Boolean); if (!ok.length) { console.log(`| ${k.replace(' | ', ' | ')} | no control | |`); bad++; continue; }

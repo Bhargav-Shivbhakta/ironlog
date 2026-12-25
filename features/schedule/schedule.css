@@ -300,5 +300,22 @@
 [data-app="schedule"] .steprg .t b{font-size:var(--type-headline-size)}
 [data-app="schedule"] .shl li.cur .t>span{font-weight:var(--font-weight-semibold)}
 /* the timeline tray (rating gap 7) */
-[data-app="schedule"] .tray .chip small{margin-inline-start:var(--space-1);color:var(--color-ink-2)}
+[data-app="schedule"] .tray .chip small{margin-inline-start:var(--space-1);color:var(--color-ink-2);font-size:inherit}
 [data-app="schedule"] .tl.picking{cursor:copy;box-shadow:inset 0 0 0 2px var(--color-accent);border-radius:var(--radius-md)} /* token-ok: focus ring in a token colour, not elevation */
+/* the day as a timeline (CEO 2026-12-24): the list's rows, each as tall as it lasts, open time between them, in a scroller of its own */
+[data-app="schedule"] .dtl{overflow-y:auto;overscroll-behavior:contain;display:grid;gap:var(--space-1);padding:var(--space-1) 0;scroll-padding-top:var(--space-6)}
+[data-app="schedule"] .wl.dtl-it{min-height:var(--h);align-items:flex-start;padding:var(--space-1) var(--space-2) var(--space-1) var(--space-3);border-radius:var(--radius-md);background:var(--color-surface);box-shadow:inset 3px 0 0 var(--c),inset 0 0 0 1px var(--color-line)} /* token-ok: the bar is the category colour, the hairline a token colour; no tint, so the tick reads the same as on the list (A6 dark, disabled) */
+[data-app="schedule"] .wl.dtl-it.ev{background:var(--color-surface);box-shadow:inset 3px 0 0 var(--c),inset 0 0 0 1px var(--color-line)} /* token-ok: hairline in a token colour */
+[data-app="schedule"] .wl.dtl-it.done,[data-app="schedule"] .wl.dtl-it.past,[data-app="schedule"] .wl.dtl-it.missed{background:var(--color-surface)}
+[data-app="schedule"] .wl.dtl-it .rowbtn{align-items:flex-start}
+[data-app="schedule"] .dtl-gap{appearance:none;border:0;background:transparent;font:inherit;color:var(--color-ink-2);font-size:var(--type-footnote-size);min-height:max(var(--h),var(--touch-min));display:flex;align-items:center;padding:0 var(--space-3);border-inline-start:2px dashed var(--color-line);margin-inline-start:var(--space-1);position:relative;cursor:pointer;text-align:start}
+[data-app="schedule"] .dtl-gap.nowgap::before{content:"";position:absolute;left:0;right:0;top:calc(var(--n) * 100%);border-top:2px solid var(--color-danger);pointer-events:none}
+[data-app="schedule"] .dtray .chips{flex-wrap:nowrap;overflow-x:auto}
+[data-app="schedule"] .dtray .chip small{margin-inline-start:var(--space-1);color:var(--color-ink-2);font-size:inherit}
+/* the laptop Today tab as a timeline (CEO 2026-12-24) */
+.pa .tln .tb{min-height:var(--h,58px);align-items:flex-start}
+.pa .tln .tgap{appearance:none;border:0;background:transparent;font:inherit;color:var(--color-ink-2);font-size:var(--type-footnote-size);min-height:max(var(--h),var(--touch-min));display:flex;align-items:center;width:100%;padding:0 0 0 var(--space-3);border-inline-start:2px dashed var(--color-line);margin-inline-start:5.4em;position:relative;cursor:pointer;text-align:start}
+.pa .tln .tgap.nowgap::before{content:"";position:absolute;left:0;right:0;top:calc(var(--n) * 100%);border-top:2px solid var(--color-danger);pointer-events:none}
+/* the guided evening: each block not done, with its choice under it (rating gap 12) */
+[data-app="schedule"] .rv-left li{display:block;padding:var(--space-2) 0}
+[data-app="schedule"] .rv-left .chips{margin-top:var(--space-1)}

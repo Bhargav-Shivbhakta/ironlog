@@ -54,11 +54,36 @@ export function review(m, D) {
   const c = D.card; if (!c) return { t: 'Review', b: '<p class="empty-s">Nothing to review right now.</p>' };
   if (D.kind === 'weekly') { const rows = (c.cats || []).map((x) => `<li><span class="lead-dot" style="--c:${m.catColor(x.cat)}"></span><span class="t"><span>${esc(x.label)}</span><small>${x.doneBlocks} of ${x.blocks} blocks</small></span><b>${x.pct}%</b></li>`).join('');
     return { t: 'Your week', sub: c.planned ? Math.round((100 * c.done) / c.planned) + '% of planned time done' : 'No blocks yet', b: `<ul class="shl" role="list">${rows || '<li><span class="t">No blocks this week</span></li>'}</ul>` + (c.suggestion ? `<p class="note">${ic('sparkles', 'icon--s')}${esc(c.suggestion.text)}</p>` : ''), f: btn('rv.dismiss|weekly', 'Done', 'btn--primary') }; }
+  if (D.kind === 'morning' || D.kind === 'evening') return guided(m, D, c);
   const list = D.kind === 'morning' ? (c.items || []).map((id) => m.find(id, m.b.today)).filter(Boolean) : [];
   const ev = D.kind === 'evening' ? (c.move || []).concat(c.letGo || []).map((id) => m.find(id, m.b.today)).filter(Boolean) : [];
   const rows = (list.length ? list : ev).map((x) => `<li><span class="t"><span>${esc(x.title)}</span><small>${hmShow(x.startHM)}–${hmShow(x.endHM)}</small></span></li>`).join('');
   return { t: c.title, sub: D.kind === 'morning' ? 'Your day, in one look' : 'Close the day', b: `<p class="cline">${esc(timesIn(c.text))}</p>${rows ? `<ul class="shl" role="list">${rows}</ul>` : ''}`,
     f: (D.kind === 'morning' ? btn('tl.open|0', 'Change', 'btn--secondary') + btn('rv.dismiss|morning', c.yes || 'Yes', 'btn--primary', 'check') : (c.letGo && c.letGo.length || c.move && c.move.length ? btn('rv.letgo', 'Let them go', 'btn--secondary') : '') + (c.move && c.move.length ? btn('rv.move', 'Move to tomorrow', 'btn--primary', 'arrow-right') : btn('rv.dismiss|evening', 'Done', 'btn--primary'))) };
+}
+
+// The guided morning plan and evening shutdown (rating gap 12, as Sunsama): three short steps, Back and Next; the evening's choices are made at the end, with one Undo
+function guided(m, D, c) {
+  const day = m.b.days[0], blocks = day.items.filter((x) => x.type === 'block' && x.cat !== 'sleep'), step = D.step || 0, N = 3, row = (x, extra = '') => `<li><span class="t"><span>${esc(x.title)}</span><small>${hmShow(x.startHM)}–${hmShow(x.endHM)}</small></span>${extra}</li>`;
+  const nav = (last, finish) => (step ? btn('rv.step|' + (step - 1), 'Back', 'btn--secondary', 'arrow-left') : btn('sheet.close', 'Later', 'btn--secondary')) + (step < last ? btn('rv.step|' + (step + 1), 'Next', 'btn--primary', 'arrow-right') : finish);
+  const sub = 'Step ' + (step + 1) + ' of ' + N;
+  if (D.kind === 'morning') {
+    const left = blocks.filter((x) => !x.done && x.end > m.b.now), tray = (m.b.tray || []).filter((q) => !D.placed.includes(String(q.id))), first = left[0];
+    const steps = [
+      [h('sun', 'Your day', left.length), `<ul class="shl" role="list">${left.map((x) => row(x)).join('') || '<li><span class="t"><span>Nothing left to do today</span></span></li>'}</ul><div class="btnrow">${btn('tl.open|0', 'Change on the timeline', 'btn--secondary', 'calendar-clock')}</div>`],
+      [h('inbox', 'Tasks to place', tray.length), tray.length ? `<ul class="shl" role="list">${tray.slice(0, 6).map((q) => `<li><span class="t"><span>${esc(q.title)}</span><small>${q.minutes || 30} min</small></span>${btn('rv.place|' + esc(String(q.id)), 'Fit it in', 'btn--secondary')}</li>`).join('')}</ul>` : '<p class="empty-s">Every task has a time.</p>'],
+      [h('check', 'Ready'), `<p class="cline">${esc(left.length + (left.length === 1 ? ' block' : ' blocks') + ' left' + (D.placed.length ? ', ' + D.placed.length + (D.placed.length === 1 ? ' task' : ' tasks') + ' placed' : '') + (first ? '. First up: ' + first.title + ' at ' : '.'))}${first ? esc(hmShow(first.startHM)) + '.' : ''}</p>`],
+    ];
+    return { t: 'Plan my day', sub, b: `<div class="shs">${steps[step][0]}${steps[step][1]}</div>`, f: nav(N - 1, btn('rv.finish|morning', 'Start the day', 'btn--primary', 'check')), label: 'Plan my day, ' + sub };
+  }
+  const done = blocks.filter((x) => x.done), open = blocks.filter((x) => !x.done), tom = (m.b.days[1] ? m.b.days[1].items.filter((x) => x.type === 'block' && x.cat !== 'sleep') : []).slice(0, 4);
+  const choice = (x) => `<div class="chips" role="radiogroup" aria-label="${esc(x.title)}">${x.movable ? chip('rv.pick|' + x.id + '~tomorrow', 'Tomorrow', D.pick[x.id] === 'tomorrow', 'radio') : ''}${chip('rv.pick|' + x.id + '~go', 'Let go', D.pick[x.id] === 'go', 'radio')}${chip('rv.pick|' + x.id + '~keep', 'Leave it', !D.pick[x.id] || D.pick[x.id] === 'keep', 'radio')}</div>`;
+  const steps = [
+    [h('circle-check-big', 'Done today', done.length + ' of ' + blocks.length), `<ul class="shl" role="list">${done.map((x) => row(x)).join('') || '<li><span class="t"><span>Nothing ticked yet</span></span></li>'}</ul>`],
+    [h('arrow-right', 'Not done', open.length), open.length ? `<ul class="shl rv-left" role="list">${open.map((x) => `<li class="rowstack"><span class="t"><span>${esc(x.title)}</span><small>${hmShow(x.startHM)}–${hmShow(x.endHM)}</small></span>${choice(x)}</li>`).join('')}</ul>` : '<p class="empty-s">Everything is done.</p>'],
+    [h('moon', 'Tomorrow', tom.length), `<ul class="shl" role="list">${tom.map((x) => row(x)).join('') || '<li><span class="t"><span>Nothing planned yet</span></span></li>'}</ul>`],
+  ];
+  return { t: 'Close the day', sub, b: `<div class="shs">${steps[step][0]}${steps[step][1]}</div>`, f: nav(N - 1, btn('rv.finish|evening', 'Close the day', 'btn--primary', 'check')), label: 'Close the day, ' + sub };
 }
 
 // ---------- find a time for both ----------

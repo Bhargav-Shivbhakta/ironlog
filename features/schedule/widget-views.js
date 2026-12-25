@@ -37,7 +37,7 @@ export function row(m, x, o = {}) {
   const lead = ev ? `<span class="mk" aria-hidden="true">${ic(x.type === 'travel' ? 'footprints' : x.type === 'source' ? 'link' : 'calendar-days')}</span>` : tk('b.tick|' + ref(x), x.done, (x.done ? 'Untick ' : 'Tick ') + x.title);
   const lk = o.link && ((urlOf(x) && s !== 'past') || (s === 'now' && x.link && x.link.app !== 'url'));
   const prog = s === 'now' && x.type === 'block' && x.end > x.start ? Math.min(1, Math.max(0, (m.b.now - x.start) / (x.end - x.start))) : null;
-  return `<div class="wl ${({ done: 'done', now: 'now', missed: 'missed', past: 'past' })[s] || ''}${ev ? ' ev' : ''}${o.fit ? ' fitrow' : ''}${o.lead ? ' fitlead' : ''}${o.keep ? ' keep' : ''}${o.edge ? ' nowedge' : ''}${prog != null ? ' prog' : ''}"${prog != null ? ` style="--p:${prog.toFixed(3)}"` : ''}>${lead}<button type="button" class="rowbtn" data-act="s.b.open|${ref(x)}" ><span class="t"><span class="tt">${esc(x.title)}</span>${o.bare ? '' : sub(m, x)}</span><span class="v">${when}</span><span class="sr-only">${ev ? ', event. ' : '. '}Open</span></button>` +
+  return `<div class="wl ${({ done: 'done', now: 'now', missed: 'missed', past: 'past' })[s] || ''}${ev ? ' ev' : ''}${o.fit ? ' fitrow' : ''}${o.lead ? ' fitlead' : ''}${o.keep ? ' keep' : ''}${o.edge ? ' nowedge' : ''}${prog != null ? ' prog' : ''}${o.dtl ? ' dtl-it' : ''}"${prog != null || o.dtl ? ` style="${prog != null ? '--p:' + prog.toFixed(3) + ';' : ''}${o.dtl ? '--h:' + o.dtl.h + 'px;--c:' + o.dtl.c : ''}"` : ''}>${lead}<button type="button" class="rowbtn" data-act="s.b.open|${ref(x)}" ><span class="t"><span class="tt">${esc(x.title)}</span>${o.bare ? '' : sub(m, x)}</span><span class="v">${when}</span><span class="sr-only">${ev ? ', event. ' : '. '}Open</span></button>` +
     (lk ? `<button type="button" class="icon-btn lk" data-act="s.b.link|${ref(x)}" aria-label="Open ${esc(linkName(x))}">${ic(urlOf(x) ? 'video' : 'external-link')}</button>` : o.link ? '<span class="lk-sp" aria-hidden="true"></span>' : '') + '</div>';
 }
 export const focusPill = (m) => { const f = m.focus && m.focus(); if (!f) return ''; return `<div class="fpill" role="group" aria-label="Focus session">${ic('timer', 'icon--s')}<span class="ft"><b data-focus-left>${f.left}</b><small>${esc(f.label)}</small></span>${ibtn('f.pause', f.paused ? 'play' : 'pause', f.paused ? 'Resume focus' : 'Pause focus')}${ibtn('f.end', 'x', 'End focus')}</div>`; };
@@ -91,11 +91,31 @@ export function dayList(m, d, n, o) {
   const edge = d === 0 && !its.some((x) => x.state === 'now') ? its.findIndex((x, k) => k > 0 && x.start >= m.b.now && its[k - 1].start < m.b.now) : -1;
   return its.map((x, k) => row(m, x, { link: o && o.link, fit: (n && k >= 1) || (look && k === 0) || (o && o.fitAll), lead: look && k === 0, keep: keep.has(x), edge: k === edge })).join('');
 }
+// The day as a timeline (CEO 2026-12-24, MOCKUP-timeline-main-view): every row of the old list, in time order, each as tall as it is long (within limits),
+// open time between them as its own row ("1 h 15 min free", it opens Fit it in), the time now as a line, and the block on now filling up. The rows are the
+// list's own (same tick, open and link controls), so nothing the list could do is lost; the timeline scrolls inside the card to the time now (fit.js).
+export const DTL = { pxPerMin: 1.1, min: 52, max: 176, gapMin: 30 };
+export function dayTimeline(m, d) {
+  const its = m.items(d).filter((x) => x.cat !== 'sleep' || x.type !== 'block');
+  if (!its.length) return `<p class="empty-s">${(m.b.settings.hidden || []).length ? 'Nothing to show: some categories are hidden.' : 'Nothing planned.'}</p>`;
+  const today = d === 0, edge = today && !its.some((x) => x.state === 'now') ? its.findIndex((x, k) => k > 0 && x.start >= m.b.now && its[k - 1].start < m.b.now) : -1;
+  let out = '', last = null;
+  its.forEach((x, k) => {
+    if (last != null && x.start - last >= DTL.gapMin) { const g = x.start - last, nowIn = today && m.b.now >= last && m.b.now < x.start;
+      out += `<button type="button" class="dtl-gap${nowIn ? ' nowgap' : ''}" data-act="s.ft.open" style="--h:${Math.round(Math.min(64, Math.max(28, g * 0.35)))}px${nowIn ? ';--n:' + ((m.b.now - last) / g).toFixed(3) : ''}"><span>${dur(g)} free</span></button>`; }
+    const h = Math.round(Math.min(DTL.max, Math.max(DTL.min, (x.end - x.start) * DTL.pxPerMin)));
+    out += row(m, x, { link: 1, edge: k === edge && !(last != null && x.start - last >= DTL.gapMin), dtl: { h, c: m.catColor(x.cat) } });
+    last = Math.max(last == null ? x.end : last, x.end);
+  });
+  return `<div class="dtl" role="group" aria-label="${esc(today ? 'Today' : 'The day')}, in time order">${out}</div>`;
+}
+// To place on the day's timeline (the mockup's tray): a tap opens the timeline with that task picked
+export const trayChips = (m) => { const t = (m.b.tray || []).slice(0, 4); return t.length ? `<div class="dtray" role="group" aria-label="Tasks to place"><p class="tsec">${ic('inbox', 'icon--s')}To place <small>${(m.b.tray || []).length}</small></p><div class="chips">${t.map((q) => `<button type="button" class="chip" data-act="s.tl.pickopen|${esc(String(q.id))}">${esc(q.title)}<small>${q.minutes || 30} min</small></button>`).join('')}</div></div>` : ''; };
 export function wL(m) {
   const v = m.ui.view, body = `<div class="vrow">${viewSeg(m)}</div>${dayHead(m)}${focusPill(m)}`;
   if (v === 'week') return body + weekTiles(m);
   const k = m.counts(v), sub2 = v === 0 ? sumLine(m) : `<p class="wsub lsub">${m.b.days[v].progress.total} blocks · ${k.tasks} tasks · ${k.chores} chores</p>`;
-  return cardsHTML(m, 'L') + body + (v === 0 ? meterLine(m, 0) : '') + dayList(m, v, 8, { link: 1 }) + sub2;
+  return cardsHTML(m, 'L') + body + (v === 0 ? meterLine(m, 0) : '') + (v === 0 ? trayChips(m) : '') + dayTimeline(m, v) + sub2;
 }
 export function wW(m) {
   const cats = m.b.days[0].cats.filter((c) => !['sleep', 'free', 'other'].includes(c.key)).slice(0, 8), hid = m.hidden();

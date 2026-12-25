@@ -6,6 +6,7 @@ import { timesIn } from '../../core/ui/times-in.js';
 import { DAY_LONG, DAY_SHORT, MONTHS, LINK_LABEL, dom, longDate } from './model.js';
 import { addDays, weekday, startOfWeek } from '../../engines/time/civil.js';
 import { WEEK_ORDER } from '../../engines/schedule/blocks.js';
+import { DTL } from './widget-views.js';
 
 export const TABS = [['today', 'Today'], ['week', 'This week'], ['routine', 'Routine'], ['insights', 'Insights'], ['settings', ic('settings') + '<span class="sr-only">Settings</span>']];     // the gear: Schedule settings (Settings v2)
 export const initPage = () => ({ tab: 'today', off: 0, woff: 0, sel: '', menu: false, day: '', span: 7 });
@@ -39,13 +40,16 @@ export async function schedulePage(ctx) {
   async function todayPage() {
     const date = addDays(today, P.off), d = await dayOf(ctx, date), list = itemsOf(m, d), now = d.date === today;
     const sel = P.sel ? list.find((x) => ref(x) === P.sel) : null;
-    const rows = list.map((x) => {
+    // the day as a timeline (CEO 2026-12-24): each row as tall as it lasts, open time between rows, the time now as a line
+    let lastEnd = null; const gapBefore = (x) => { const g = lastEnd != null ? x.start - lastEnd : 0, nowIn = now && m.b.now >= lastEnd && m.b.now < x.start; lastEnd = Math.max(lastEnd == null ? x.end : lastEnd, x.end); return g >= DTL.gapMin ? `<button type="button" class="tgap${nowIn ? ' nowgap' : ''}" data-act="s.ft.open" style="--h:${Math.round(Math.min(64, Math.max(28, g * 0.35)))}px${nowIn ? ';--n:' + ((m.b.now - (x.start - g)) / g).toFixed(3) : ''}">${esc(dur(g))} free</button>` : ''; };
+    const hOf = (x) => Math.round(Math.min(DTL.max, Math.max(DTL.min, (x.end - x.start) * DTL.pxPerMin)));
+    const rows = list.map((x) => gapBefore(x) + (() => {
       const isNow = x.state === 'now' && x.type === 'block', done = x.done, links = x.link ? (LINK_LABEL[x.link.app] || x.link.label || '') : '';
       const sub = isNow ? `Until ${hmShow(x.endHM)}, ${dur(x.end - m.b.now)} left` : `${hmShow(x.startHM)} to ${hmShow(x.endHM)}, ${dur(x.end - x.start)}${links ? ', with ' + links : ''}${x.state === 'missed' ? ', not ticked' : ''}`;
       const main = `<button type="button" class="open" data-act="s.lpsel|${ref(x)}"><span class="tm">${hmShow(x.startHM)}</span><i class="tbar" style="${catStyle(m, x)}"></i><span class="tx"><b>${ic(m.catIcon(x.cat), 'icon--s tic')}${esc(x.title)}</b><span>${esc(sub)}</span></span></button>`;
-      if (isNow) return `<div class="tb now">${main}<div class="tbx">${bar((m.b.now - x.start) / Math.max(1, x.end - x.start))}<div class="acts">${b('s.b.focus|' + ref(x), 'Focus', 'pri sm', 'target')}${b('s.b.tick|' + ref(x), 'Mark block done', 'sm')}</div></div></div>`;
-      return `<div class="tb${done ? ' done' : ''}${sel && ref(x) === ref(sel) ? ' sel' : ''}">${main}${x.type === 'block' ? tick('s.b.tick|' + ref(x), done, (done ? 'Untick ' : 'Tick ') + x.title) : ''}</div>`;
-    }).join('') || '<p class="sub">Nothing planned on this day.</p>';
+      if (isNow) return `<div class="tb now" style="--h:${hOf(x)}px">${main}<div class="tbx">${bar((m.b.now - x.start) / Math.max(1, x.end - x.start))}<div class="acts">${b('s.b.focus|' + ref(x), 'Focus', 'pri sm', 'target')}${b('s.b.tick|' + ref(x), 'Mark block done', 'sm')}</div></div></div>`;
+      return `<div class="tb${done ? ' done' : ''}${sel && ref(x) === ref(sel) ? ' sel' : ''}" style="--h:${hOf(x)}px">${main}${x.type === 'block' ? tick('s.b.tick|' + ref(x), done, (done ? 'Untick ' : 'Tick ') + x.title) : ''}</div>`;
+    })()).join('') || '<p class="sub">Nothing planned on this day.</p>';
     const timeline = `<div class="col">${now ? banner + replan + cards : ''}<div class="tln">${rows}</div></div>`;
     if (sel) return `<div class="cols">${timeline}${detail(sel, d)}</div>`;
     const c = d.progress, next = now ? m.nextUp() : null;

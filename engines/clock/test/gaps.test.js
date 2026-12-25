@@ -98,3 +98,39 @@ test('bedtime mode: the sound stops by itself; "Morning" means the next reminder
   assert.equal(S.nightPlan({ sound: 'brown', minutes: 0, now, nextMs: now + 30 * 3600000 }).until, now + 10 * 3600000);
   assert.deepEqual(S.nightPlan({ sound: '', now }), { sound: '', until: 0 }); assert.equal(S.nightOn(null, now), false);
 });
+test('wake missions while open: shake 20 times (walking does not count), scan your code (or type it), no code means a sum', async () => {
+  const M = await import('../missions.js');
+  const sh = M.shakeCounter(); let n = 0, t = 0; for (let i = 0; i < 40; i++) { n = sh(0, 0, i % 2 ? 9.8 : 26, (t += 150)); } assert.equal(n, 20);
+  const walk = M.shakeCounter(); let w = 0; for (let i = 0; i < 40; i++) w = walk(0, 0, i % 2 ? 9 : 13, i * 400); assert.equal(w, 0, 'steps are not shakes');
+  const m = M.makeMission('shake'); assert.equal(M.solved({ ...m, count: 19 }), false); assert.equal(M.solved({ ...m, count: 20 }), true);
+  const s = M.makeMission('scan', 1, { code: '5 012345 678900', where: 'toothpaste' }); assert.equal(s.answer, '5012345678900'); assert.match(s.q, /toothpaste/);
+  assert.equal(M.solved(s, '5012345678900'), true); assert.equal(M.solved(s, '5012 3456 78900'), true); assert.equal(M.solved(s, '123'), false);
+  assert.equal(M.makeMission('scan', 1, {}).kind, 'puzzle', 'no code saved: a sum instead');
+  const AL = await import('../alarms.js'); assert.equal(AL.normalise({ time: '7:00', mission: 'scan', code: ' 50 12 ' }).alarm.code, '5012');
+});
+test('focus tags: a session keeps its tag; minutes by tag for the week; your own lengths stay within the limits', async () => {
+  const FL = await import('../focuslog.js');
+  const E = await setup(); await E.setPrefs({ focus: { ...E.C.prefs().focus, tag: 'Study' } });
+  await E.startFocus({ work: 25, brk: 5, rounds: 1 }); E.advance(25); await E.tick(); await E.stopRing(); E.advance(5); await E.tick();
+  assert.equal(E.sessions()[0].tag, 'Study');
+  const list = [{ date: '2026-12-14', minutes: 25, tag: 'Study' }, { date: '2026-12-13', minutes: 50, tag: 'Work' }, { date: '2026-12-12', minutes: 10 }, { date: '2026-11-01', minutes: 99, tag: 'Work' }];
+  assert.deepEqual(FL.byTag(list, '2026-12-08', '2026-12-14', 'UTC'), [{ tag: 'Work', minutes: 50 }, { tag: 'Study', minutes: 25 }, { tag: 'No tag', minutes: 10 }]);
+  assert.equal(FL.lengthOf('40 min', 1, 180, 25), 40); assert.equal(FL.lengthOf('500', 1, 180, 25), 25); assert.equal(FL.lengthOf('', 1, 180, 25), 25);
+});
+// a household space shared by everyone in the test (what data/store gives for owner null), so the transport is tested without the platform kind
+const sharedStore = (rows = new Map()) => ({ async create(kind, data, o) { rows.set(kind + '/' + o.id, { ...data, id: o.id }); }, async query(kind, where) { return [...rows.entries()].filter(([k]) => k.startsWith(kind + '/')).map(([, r]) => r).filter((r) => where.every(([f, op, v]) => op === '==' && r[f] === v)); } });
+test('focus together: Alex starts a room, Sam joins with the code and sees Alex focusing; full at 5; leaving takes you out', async () => {
+  const { createRooms } = await import('../rooms.js'), store = sharedStore(), A = await setup({ uid: 'alex' }), S = await setup({ uid: 'sam' });
+  const ra = createRooms(store, { me: () => 'alex', who: () => ({ name: 'Alex' }), focus: () => A.focus(), minutes: () => 25, now: () => A.state.ms, rand: () => 0.1 });
+  const rs = createRooms(store, { me: () => 'sam', who: () => ({ name: 'Sam' }), focus: () => S.focus(), now: () => S.state.ms });
+  await A.startFocus({ work: 25, brk: 5, rounds: 1, label: 'Report' });
+  const room = await ra.create(); assert.match(room.id, /^[A-Z2-9]{6}$/); assert.equal(room.members.alex.state, 'work');
+  const seen = await rs.join(room.id.toLowerCase()); assert.deepEqual(Object.keys(seen.members).sort(), ['alex', 'sam']); assert.equal(seen.members.alex.label, 'Report');
+  await assert.rejects(rs.join('ZZZZZZ'), /No room/);
+  await rs.leave(room.id); assert.deepEqual(Object.keys((await ra.room(room.id)).members), ['alex']);
+  for (let i = 1; i <= 4; i++) await createRooms(store, { me: () => 'u' + i, now: () => 1 }).join(room.id);
+  assert.equal(Object.keys((await ra.room(room.id)).members).length, 5, 'five at most');
+  await assert.rejects(createRooms(store, { me: () => 'u9', now: () => 1 }).join(room.id), /full/);
+  const off = createRooms({ create: async () => { throw new Error('invalid-argument: unknown kind "focusPresence"'); }, query: async () => [] }, { me: () => 'x' });
+  await assert.rejects(off.create(), /^Error: Focus together is not switched on yet\.$/, 'plain words until the platform has the kind');
+});

@@ -3,6 +3,7 @@ import { ic, esc, btn, ibtn, seg } from './html.js';
 import { dur, DAYN } from './model.js';
 import { groups, totals } from '../../engines/clock/history.js';
 import * as FL from '../../engines/clock/focuslog.js';
+import { addDays as addDaysK } from '../../engines/time/civil.js';
 import * as SL from '../../engines/clock/sleep.js';
 import { ambientList } from '../../engines/clock/sounds.js';
 import * as TG from '../../engines/clock/together.js';
@@ -54,7 +55,8 @@ export function history(v) {
   const g = groups(v.history, v.zone, v.use24), t = totals(v.history, FL.total(v.E.C.s.sessions)), icn = { alarm: 'bell', timer: 'timer', focus: 'target', snooze: 'clock', sleep: 'moon' };
   const tiles = `<div class="tiles3">${[['focusMin', 'focus min', 'focus min'], ['timers', 'timers', 'timer'], ['alarms', v.H.plural.toLowerCase(), v.H.noun.toLowerCase()]].map(([k, l, one]) => `<div><b>${t[k]}</b><span>${t[k] === 1 ? one : l}</span></div>`).join('')}</div>`;
   const row = (h) => `<div class="wl"><span class="lead">${ic(icn[h.type] || 'history')}</span><span class="t"><span class="ell">${esc(h.title)}</span><small class="ell">${esc(h.meta ? h.meta + ' \u00b7 ' + h.time : h.time)}</small></span>${ibtn(A('hist.del', h.at), 'x', 'Remove ' + h.title)}</div>`;
-  return { t: 'History', sub: v.history.length + (v.history.length === 1 ? ' thing' : ' things'), b: tiles + (g.length ? g.map((d) => `<p class="wsec">${esc(d.day)}</p><div class="rows">${d.items.map(row).join('')}</div>`).join('') : `<p class="empty-line">${ic('history')}Nothing yet. ${v.H.plural}, timers and focus show here.</p>`),
+  const wk = FL.byTag(v.E.C.s.sessions, addDaysK(v.E.C.today(), -6), v.E.C.today(), v.zone), tags = wk.length && !(wk.length === 1 && wk[0].tag === 'No tag') ? `<p class="wsec">Focus this week, by tag</p><div class="rows">${wk.map((x) => `<div class="wl"><span class="lead">${ic('tag')}</span><span class="t"><span class="ell">${esc(x.tag)}</span></span><span class="v">${esc(dur(x.minutes * 60))}</span></div>`).join('')}</div>` : '';
+  return { t: 'History', sub: v.history.length + (v.history.length === 1 ? ' thing' : ' things'), b: tiles + tags + (g.length ? g.map((d) => `<p class="wsec">${esc(d.day)}</p><div class="rows">${d.items.map(row).join('')}</div>`).join('') : `<p class="empty-line">${ic('history')}Nothing yet. ${v.H.plural}, timers and focus show here.</p>`),
     f: btn(A('sheet', 'more'), 'Back', 'btn--neutral') + (v.history.length ? btn(A('hist.clear'), 'Clear', 'btn--neutral btn--del', 'trash-2') : '') };
 }
 export function insights(v, D) {

@@ -27,7 +27,7 @@ function lazyAudio(make) {
 }
 export function installClock({ engine: E, auto: autoArg = null, autoLoader = null, registry, audio: audioArg = null, openApp = () => {}, tickMs = 1000 }) {
   installKeepFocus(); const audio = audioArg || lazyAudio(); let auto = autoArg; const getAuto = async () => auto || (auto = autoLoader ? await autoLoader() : null);
-  const UI = { tab: {}, coords: null }, D = {}; let handle = null, name = null, ready = null, host = null;
+  const UI = { tab: {}, coords: null }, D = {}; let beats = 0; let handle = null, name = null, ready = null, host = null;
   if (typeof document !== 'undefined' && !document.querySelector('link[data-clock-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./clock.css', import.meta.url).href; l.dataset.clockCss = ''; document.head.append(l); }
   const ensure = () => (ready = ready || E.load().then(() => { setTimeout(() => getAuto().then((a) => { if (a && a.wire && E.C.bus) a.wire(E.C.bus); }).catch(() => {}), 400); }));
   const V = () => viewOf(E, UI);
@@ -131,7 +131,7 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
     const r = E.ringing(); if (!r || name === 'ring') { if (name === 'ring') redraw(); return; }
     const a = r.kind === 'alarm' ? V().E.C.alarmById(r.id) || {} : {};
     if (a.mission && a.mission !== 'none' && (!D.mission || D.mission.ring !== r.key)) D.mission = null;
-    closeSheet(); (a.mission && a.mission !== 'none' && !D.mission ? import('../../engines/clock/missions.js').then((M) => { D.mission = { ...M.makeMission(a.mission), ring: r.key }; D.answer = ''; }) : Promise.resolve()).then(() => show('ring'));
+    closeSheet(); (a.mission && a.mission !== 'none' && !D.mission ? import('../../engines/clock/missions.js').then((M) => { D.mission = { ...M.makeMission(a.mission, Date.now(), { code: a.code }), ring: r.key }; D.answer = ''; }) : Promise.resolve()).then(() => show('ring'));
     const own = r.sound === 'own' ? E.C.kv.get('clock.ownSound') : null; Promise.resolve(own).then((f) => { if (f) audio.setOwn(f.data); if (E.ringing()) audio.ring(r.sound || 'chime', { ramp: !!a.ramp }); });
   }
   const nextRing = () => { if (E.ringing()) showRing(); };
@@ -147,7 +147,7 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
     e.stopPropagation(); if (t.tagName === 'A') e.preventDefault();
     Promise.resolve(f(v, t)).catch((x) => { console.error(x); say('Something went wrong. Try again.', null, 'error'); });
   }, true);
-  document.addEventListener('change', (e) => { const t = e.target.closest && e.target.closest('[data-chg="ck.al.file"]'); if (t) act['al.file']('', t); });
+  document.addEventListener('change', (e) => { const t = e.target.closest && e.target.closest('[data-chg^="ck."]'); if (!t) return; const k = t.dataset.chg.slice(3); if (k === 'al.file' || k === 'ring.scan' || k === 'al.scan') act[k]('', t); });
   function onInput(e) { const t = e.target, k = t.dataset && t.dataset.in; if (k && inputs[k]) inputs[k](t.value, t); }
   document.addEventListener('input', (e) => { const t = e.target.closest && e.target.closest('.widget[data-type="clock"] [data-in]'); if (t && inputs[t.dataset.in]) inputs[t.dataset.in](t.value, t); });
   document.addEventListener('keydown', (e) => { const t = e.target.closest && e.target.closest('[data-enter]'); if (t && e.key === 'Enter') { e.preventDefault(); const f = act[t.dataset.enter.replace(/^fo\./, 'fo.')]; if (f) f(t.value, t); } });
@@ -156,6 +156,7 @@ export function installClock({ engine: E, auto: autoArg = null, autoLoader = nul
   const timer = setInterval(async () => {
     if (typeof document !== 'undefined' && document.hidden && !E.ringing()) return;
     try { await ensure(); if (document.querySelector('.has-view')) return updateLive();                  // someone else's day: watch only, never ring or write
+      if (D.room && name === 'together' && (++beats % 15 === 0)) act['tog.beat']();      // the room's line every 15 s while its sheet is open
       const did = await E.tick(); const pre = E.preNudge && E.preNudge(); if (pre) { E.clearPre(); try { audio.preview('chime'); } catch { /* no sound yet */ } say(pre.title + ' in ' + pre.minutes + ' min'); } if (did || E.ringing()) await refresh(); else updateLive(); } catch { /* next tick */ }
   }, tickMs);
   // another app asks for a focus session (Calendar: onOpen('clock', {focus}); bus event focus.requested). focus: {label|title, blockId?, eventId?, taskId?, minutes?}

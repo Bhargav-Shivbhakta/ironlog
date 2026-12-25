@@ -194,3 +194,8 @@ Parity: no control removed; the reminder form gains three rows.
 ## Rating gaps, round 2 (2026-12-24)
 - **Gap 7:** per reminder "Early nudge" (10 or 30 min before: a toast and a soft chime; a not-urgent `pre-` push record) and "If you miss it: again every 5 or 10 min" (at most 6 times; Stop ends it). Lock screen: the plan's records carry `snoozeMax`/`snoozesLeft`, a snoozed record drops its Snooze button at 0, `actionFor` turns a Snooze with none left into Stop. **Server side (functions/push, not mine):** it must count lock-screen snoozes and repeat `nag` records with the app closed.
 - **Gap 6:** Bedtime mode (Clock sheet → Bedtime, 2 taps): a dark screen kept on with Wake Lock, a big clock, the next reminder, a code-made sound (Rain, Brown, Pink, Fan) that stops after 15/30/60 min or at the next reminder (max 10 h); the last choice is remembered on the device.
+
+## Round 3 (2026-12-24)
+- **Gap 9, wake missions while open:** "Shake 20 times" (a jolt counter; steps do not count) and "Scan a code" (the code is saved with the reminder; a photo is read with BarcodeDetector, or the number is typed; no code saved means a sum).
+- **Gap 12, focus together:** `engines/clock/rooms.js`, one `focusPresence` record per person per room in the household space, so nobody edits anyone else's; up to 5; wired in `register.js` when the door gives no transport. **Needs the platform:** `focusPresence H hh fixed all` in `data/kinds.js` and in `firestore.rules householdKind` (plus a rules test). Until then the sheet says "Focus together is not switched on yet."
+- **Gap 14, focus tags and your own lengths:** tag chips on the Focus tab (kept in the session record), "Own" length with work and break minutes, and History shows this week's minutes by tag.

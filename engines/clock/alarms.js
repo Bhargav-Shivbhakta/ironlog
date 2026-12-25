@@ -14,8 +14,9 @@ export function normalise(f, old = {}) {
   const a = { ...old, id: old.id || f.id, time, label: clean(f.label != null ? f.label : old.label, CFG.alarm.labelMax), days, sound, on: f.on != null ? !!f.on : old.on != null ? !!old.on : true };
   if (f.snoozeMax !== undefined) f = { ...f, snoozeMax: SNOOZE_MAX.includes(+f.snoozeMax) ? +f.snoozeMax : null };
   if (f.pre !== undefined) f = { ...f, pre: CFG.alarm.pre.includes(+f.pre) ? +f.pre : null };
+  if (f.code !== undefined && f.code != null) f = { ...f, code: String(f.code).replace(/\s+/g, '').slice(0, 64) || null };
   if (f.nag !== undefined) f = { ...f, nag: CFG.alarm.nag.includes(+f.nag) ? +f.nag : null };
-  for (const k of ['tz', 'ramp', 'link', 'snooze', 'mission', 'snoozeMax', 'brief', 'pre', 'nag']) if (f[k] !== undefined) { if (f[k] == null || f[k] === false || f[k] === '') delete a[k]; else a[k] = f[k]; }
+  for (const k of ['tz', 'ramp', 'link', 'snooze', 'mission', 'snoozeMax', 'brief', 'pre', 'nag', 'code']) if (f[k] !== undefined) { if (f[k] == null || f[k] === false || f[k] === '') delete a[k]; else a[k] = f[k]; }
   if (a.tz && !/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)+$|^UTC$/.test(a.tz)) delete a.tz;
   return { alarm: a };
 }

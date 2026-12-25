@@ -136,7 +136,7 @@ export const UI_STRINGS = {
   "Weekdays 09:00 to 17:00, never over something already in your calendar.": "Weekdays 09:00 to 17:00, never over something already in your calendar.", "What is it for?": "What is it for?", "What it shows": "What it shows",
   "Where": "Where", "Who": "Who", "Who is coming is shown to people invited.": "Who is coming is shown to people invited.", "Who sees it": "Who sees it", "Whose calendar": "Whose calendar", "Why?": "Why?", "Words": "Words",
   "Work it out": "Work it out", "Write a message": "Write a message", "Year": "Year", "Year after": "Year after", "Year and quarters": "Year and quarters", "Year before": "Year before", "Yearly day": "Yearly day", "Yes": "Yes",
-  "Yesterday": "Yesterday", "You": "You", "You already subscribed to that.": "You already subscribed to that.", "You and {name} are both free on {d}, {time}.": "You and {name} are both free on {d}, {time}.",
+  "Yesterday": "Yesterday", "You": "You", "Side by side": "Side by side", "You already subscribed to that.": "You already subscribed to that.", "You and {name} are both free on {d}, {time}.": "You and {name} are both free on {d}, {time}.",
   "You are free on {d}, {time}.": "You are free on {d}, {time}.", "You are going to {title}": "You are going to {title}",
   "You are offline. This works again when you are back online.": "You are offline. This works again when you are back online.",
   "You cannot change {name}’s calendar. Ask them to let you edit it.": "You cannot change {name}’s calendar. Ask them to let you edit it.", "You have room between meetings.": "You have room between meetings.",

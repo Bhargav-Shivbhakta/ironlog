@@ -1,6 +1,6 @@
 // What other apps put on a day, read in place (no copies): tasks with a day, chores due, routine blocks, bills and renewals. Each source says which app it comes from so the row wears that app's colour.
 // Ports: {tasks: () => [task], chores: () => [chore], routine: (weekdayName) => [block], deadlines: (from, to) => [{id, title, date, app, ref, amount?}], planTray: () => [task]}.
-import { addDays, weekday } from '../time/civil.js';
+import { addDays, weekday, daysBetween } from '../time/civil.js';
 import { fmtScheduleTime } from './dates.js';
 
 export const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -19,7 +19,13 @@ export function choreDue(c, today) {
   return null;
 }
 export const taskItems = (tasks, who = 'me') => tasks.filter((t) => !t.done && !t.deleted && t.due).map((t) => ({ id: 'task:' + t.id, ref: t.id, src: 'task', title: t.title, date: t.due, t: t.dueTime ? +t.dueTime.slice(0, 2) * 60 + +t.dueTime.slice(3, 5) : null, dur: Number(t.est) || 0, who: t.shared || t.owner === null ? 'both' : who, sub: 'To-Do', progress: t.progress || null, done: false }));
-export const choreItems = (chores, today, who = 'both') => chores.map((c) => ({ c, due: choreDue(c, today) })).filter((x) => x.due).map(({ c, due }) => ({ id: 'chore:' + c.id, ref: c.id, src: 'chore', title: c.name || c.title, date: due, t: null, dur: 0, who, sub: 'Chores' }));
+// Calendar follows Chores (CEO 2026-12-24, CHR-131): a chore moved to later shows on its new day, a late one shows on today (with how late), the rest on their due day
+export function choreDay(c, today) {
+  const due = choreDue(c, today); if (!due) return null;
+  if (c.snoozedUntil && c.snoozedUntil > today && c.lastCompleted !== today) return { date: c.snoozedUntil > due ? c.snoozedUntil : due, late: 0 };
+  return due < today ? { date: today, late: daysBetween(due, today) } : { date: due, late: 0 };
+}
+export const choreItems = (chores, today, who = 'both') => chores.filter((c) => !c.deleted).map((c) => ({ c, d: choreDay(c, today) })).filter((x) => x.d).map(({ c, d }) => ({ id: 'chore:' + c.id, ref: c.id, src: 'chore', title: c.name || c.title, date: d.date, t: null, dur: 0, who, sub: 'Chores', ...(d.late ? { late: d.late } : {}) }));
 // live eventsForRecurringWeekday: every block of the weekday, by start time, label from activity/title/name/label; time kept raw, display time pretty
 export function routineBlocks(blocks) {
   const out = [];

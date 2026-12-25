@@ -2,7 +2,7 @@
 // popovers. Loaded only when the app's own page is opened on a wide screen; the phone keeps the widget. Every change goes through the widget's cal.* actions.
 import { ic, esc, ibtn, seg } from './html.js';
 import { hmShow as hm, dn, mon, dow, MO, MS, WD, longDay, shortDay, subOf, appOf, colorStyle, monday, moLabel } from './model.js';
-import { hourGrid } from './grid.js';
+import { hourGrid, coupleCols } from './grid.js';
 import * as Vw from '../../engines/calendar/views.js';
 import * as M from '../../engines/calendar/model.js';
 import { addDays } from '../../engines/time/civil.js';
@@ -79,7 +79,7 @@ export function page(V, tab, x = {}) {
   const none = !V.all.length && !V.E.state().occasions.some((o) => !o.deleted);
   if (none) return head(V, tab, true) + `<div class="cl-empty"><span class="eic">${ic('calendar-days')}</span><h2>${esc(t('Nothing coming up'))}</h2><p>${esc(t('Add an event, or bring in another calendar.'))}</p><div>${b('cal.add', esc(t('Add an event')), 'cl-pri', 'plus')}${b('cal.sheet|accounts', esc(t('Other calendars')), 'cl-sec', 'calendar-check')}</div></div>`;
   const body = tab === 'month' ? month(V, x.sel) : tab === 'week' ? hourGrid(V, V.strip().map((s) => s.date), { act: 'cal.lday' })
-    : tab === 'day' ? `<div class="cl-cols"><div><div class="cl-dayhead${V.sel === V.today ? ' today' : ''}">${esc(WD[dow(V.sel)])} <b>${dn(V.sel)}</b></div>${hourGrid(V, [V.sel], { act: 'cal.lday' })}</div>${daySide(V, x)}</div>` : list(V, x);
+    : tab === 'day' ? `<div class="cl-cols"><div><div class="cl-dayhead${V.sel === V.today ? ' today' : ''}">${esc(WD[dow(V.sel)])} <b>${dn(V.sel)}</b></div>${V.partner && V.f.who === 'both' ? b('cal.p.split', esc(t('Side by side')), 'cl-sec cl-sm cl-split', 'columns-2', ` aria-pressed="${!!x.split}"`) : ''}${hourGrid(V, [V.sel], { act: 'cal.lday', split: x.split && V.partner && V.f.who === 'both' ? coupleCols(V) : null })}</div>${daySide(V, x)}</div>` : list(V, x);
   return head(V, tab) + (V.offline ? `<p class="cl-note" role="status">${esc(t('Offline. Showing the last copy.'))}</p>` : '') + body;
 }
 
@@ -157,7 +157,9 @@ export function createPage(ctx) {
   async function extras() {
     const my = ++asked, t0 = tab; if (t0 !== 'day' && t0 !== 'list') return;
     await new Promise((res) => setTimeout(res, 30));
-    const got = t0 === 'day' ? await E.tray() : ((await E.findTime({ minutes: 120, days: 14, withPartner: true })).slots[0] || null);
+    // the next free time for List: the coming 4 days first, then the rest of the fortnight in a later task, so no tap on List waits on 14 days at once (rating gap 9: 88 ms)
+    const slot = async () => { for (const [skip, days] of [[0, 4], [4, 10]]) { if (skip) await new Promise((r) => setTimeout(r, 0)); const r = await E.findTime({ minutes: 120, days, from: skip ? addDays(V0.today, skip) : null, withPartner: true }); if (r.slots && r.slots[0]) return r.slots[0]; } return null; }, V0 = ctx.V();
+    const got = t0 === 'day' ? await E.tray() : await slot();
     if (my !== asked || !live() || tab !== t0) return; const k = t0 === 'day' ? 'tray' : 'slot'; if (JSON.stringify(x[k]) === JSON.stringify(got)) return; x[k] = got; await paint(ctx.V());
   }
   async function draw(V = ctx.V()) { if (!live() || !V) return; await paint(V); await extras(); }
@@ -165,6 +167,8 @@ export function createPage(ctx) {
   const acts = ctx.acts, was = { lday: acts['cal.lday'], add: acts['cal.add'], item: acts['cal.item'], edit: acts['cal.edit'], sheet: acts['cal.sheet'] };
   Object.assign(acts, {
     'cal.p.tab': go,
+    // the couples view (rating gap 8): Day as two columns, you and your partner; a screen choice, kept for the session
+    'cal.p.split': async () => { x.split = !x.split; await paint(ctx.V()); },
     'cal.lday': async (v) => { if (!live()) return was.lday(v); ctx.setDay(v); await go('day'); },
     'cal.p.pop': async (id) => { if (pop && pop.id === id) return close(); close(false); pop = { id }; x.sel = id; const n = el.querySelector(`.evc[data-act="${CSS.escape('cal.p.pop|' + id)}"]`); if (n) n.classList.add('sel'); place(ctx.V(), true); },
     'cal.p.show': async () => { if (pop && pop.id == null) return close(); close(false); pop = { id: null }; place(ctx.V(), true); },

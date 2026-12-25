@@ -8,18 +8,26 @@ import { addDays } from '../../engines/time/civil.js';
 const T = '2026-12-17';
 const blockNamed = async (h, name) => ((await (await h.engine('schedule')).day(T)).items || []).find((i) => i.type !== 'source' && new RegExp(name, 'i').test(i.title || i.label || ''));
 
-test('CHR-131: Calendar shows each chore on the day it is due (the old Calendar\'s rule, loadChoresEvents): today\'s on today, a late one on the day it fell due', async () => {
+test('CHR-131: Calendar shows each chore on the day it is due; a late one shows on today, with how late (CEO 2026-12-24: Calendar follows Chores)', async () => {
   const h = await makeHousehold(), ch = await h.adapter('chores'), cal = await h.engine('calendar');
   const due = await ch.due(T), week = (await cal.range(addDays(T, -7), addDays(T, 6))).filter((i) => i.src === 'chore'), at = (id) => week.filter((i) => i.ref === id).map((i) => i.date);
   assert.ok(due.length >= 3, 'the sample has chores due today');
-  for (const c of due) { const d = at(c.id); assert.equal(d.length, 1, c.title + ' once in Calendar'); assert.equal(d[0], c.late ? addDays(T, -c.late) : T, c.title + ' on its due day'); }
+  for (const c of due) { const d = at(c.id); assert.equal(d.length, 1, c.title + ' once in Calendar'); assert.equal(d[0], T, c.title + ' on today'); if (c.late) assert.equal(week.find((i) => i.ref === c.id).late, c.late, c.title + ' says how late'); }
+  assert.ok(due.some((c) => c.late), 'the sample has a late chore');
   assert.ok(week.every((i) => i.title && i.sub === 'Chores'), 'with its name, marked as a chore');
   assert.ok(week.some((i) => i.date > T), 'chores coming later this week show on their day too');
   h.stop();
 });
-test('CHR-131: a chore that is moved to later still shows on its due day in Calendar', { todo: 'Calendar reads the chore records with the old rule and does not know about Move to later (CEO: should Calendar follow Chores here?)' }, async () => {
-  const h = await makeHousehold(), ch = await h.adapter('chores'), cal = await h.engine('calendar'), dueIds = new Set((await ch.due(T)).map((c) => c.id));
-  const today = (await cal.range(T, T)).filter((i) => i.src === 'chore' && i.date === T).map((i) => i.ref); assert.deepEqual(today.filter((id) => !dueIds.has(id)), []);
+test('CHR-131: a chore moved to later shows on its new day in Calendar, not on today; Undo brings it back (CEO 2026-12-24)', async () => {
+  const h = await makeHousehold(), ch = await h.adapter('chores'), cal = await h.engine('calendar'), eng = await h.engine('chores'), c = (await ch.due(T)).find((x) => !x.late);
+  const days = async () => (await cal.range(addDays(T, -7), addDays(T, 6))).filter((i) => i.src === 'chore' && i.ref === c.id).map((i) => i.date);
+  const wait = async (want) => { for (let k = 0; k < 20; k++) { const d = await days(); if (JSON.stringify(d) === JSON.stringify(want)) return d; await new Promise((x) => setTimeout(x, 50)); } return days(); };
+  assert.deepEqual(await days(), [T], c.title + ' is on today first');
+  const r = await eng.later(c.id, { days: 2 }); await h.settle(); assert.ok(r && !r.error, 'moved to later');
+  assert.deepEqual(await wait([addDays(T, 2)]), [addDays(T, 2)], c.title + ' shows on its new day, once');
+  const dueIds = new Set((await ch.due(T)).map((x) => x.id)), today = (await cal.range(T, T)).filter((i) => i.src === 'chore' && i.date === T).map((i) => i.ref);
+  assert.deepEqual(today.filter((id) => !dueIds.has(id)), [], 'today in Calendar holds only what Chores says is due today');
+  if (r.undo) { await r.undo(); await h.settle(); assert.deepEqual(await wait([T]), [T], 'Undo puts it back on today'); }
   h.stop();
 });
 test('CHR-131: a chore marked done today leaves today in Calendar; Undo puts it back', async () => {

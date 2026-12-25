@@ -50,6 +50,19 @@ const undo = async (p) => { await p.click('.toast [data-act="undo"]').catch(() =
     const row = await text(p, '.widget .wl.now'); ok(/Write/.test(row), tag + 'the row on now names its step (' + row.replace(/\s+/g, ' ').slice(0, 60) + ')');
     await p.locator('.widget .wl.now .rowbtn').first().click(); await p.waitForTimeout(700);
     ok(await p.locator('.sheet .steprg').count() === 1, tag + 'the block sheet draws the step ring'); await p.screenshot({ path: SH + 'step-ring-' + w + '.png' });
+    await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+    // the guided morning plan and evening shutdown (rating gap 12)
+    await fire(p, 's.rv.open|morning'); await p.waitForTimeout(700);
+    ok(/Step 1 of 3/.test(await text(p, '.sheet')), tag + 'Plan my day opens on step 1 of 3');
+    await p.click('.sheet [data-act="s.rv.step|1"]'); await p.waitForTimeout(400); ok(/Tasks to place/.test(await text(p, '.sheet')), tag + 'step 2: tasks to place');
+    await p.screenshot({ path: SH + 'plan-day-' + w + '.png' });
+    await p.click('.sheet [data-act="s.rv.step|2"]'); await p.waitForTimeout(400); await p.click('.sheet [data-act="s.rv.finish|morning"]'); await p.waitForTimeout(700);
+    ok(/Have a good day/.test(await text(p, '.toast')), tag + 'Start the day');
+    await fire(p, 's.rv.open|evening'); await p.waitForTimeout(700); await p.click('.sheet [data-act="s.rv.step|1"]'); await p.waitForTimeout(400);
+    const tm = p.locator('.sheet [data-act$="~tomorrow"]'); ok((await tm.count()) > 0, tag + 'Close the day: each block not done has Tomorrow, Let go, Leave it');
+    if (await tm.count()) await tm.first().click(); await p.waitForTimeout(300); await p.screenshot({ path: SH + 'close-day-' + w + '.png' });
+    await p.click('.sheet [data-act="s.rv.step|2"]'); await p.waitForTimeout(300); await p.click('.sheet [data-act="s.rv.finish|evening"]'); await p.waitForTimeout(900);
+    ok(/Day closed/.test(await text(p, '.toast')), tag + 'Close the day applies the choices (' + (await text(p, '.toast')).slice(0, 50) + ')'); await undo(p);
     ok(errs.length === 0, tag + 'no JS errors ' + errs.slice(0, 2).join(' | ')); await b.close();
   }
   console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);

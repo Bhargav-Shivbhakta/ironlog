@@ -21,7 +21,7 @@ const phase = (f, ph, at) => ({ ...f, phase: ph, paused: false, len: (ph === 'wo
 export function start(prefs, now, opts = {}) {
   const f = idle({ ...prefs, label: opts.label != null ? opts.label : prefs.label });
   const s = phase({ ...f, startedAt: now }, 'work', now);
-  for (const k of ['blockId', 'taskId', 'eventId', 'source', 'room', 'ambient']) if (opts[k] != null) s[k] = opts[k];
+  for (const k of ['blockId', 'taskId', 'eventId', 'source', 'room', 'ambient', 'tag']) if (opts[k] != null) s[k] = opts[k];
   return s;
 }
 export const pause = (f, now) => (f.phase === 'idle' || f.paused ? f : { ...f, paused: true, left: leftSec(f, now), endAt: 0 });
@@ -53,7 +53,7 @@ export function skip(f, now) {
 export function record(f, now, zone = deviceZone()) {
   const worked = f.phase === 'idle' ? f.worked : elapsedWork(f, now), minutes = Math.round(worked / 60); if (minutes < 1) return null;
   const at = f.startedAt || now, z = toZone(at, zone), r = { startedAt: z.date + 'T' + z.time + ':' + String(z.second).padStart(2, '0'), date: z.date, minutes, task: f.label || '', at, source: f.source || 'manual', rounds: f.round };
-  for (const k of ['blockId', 'taskId', 'eventId', 'room']) if (f[k]) r[k] = f[k];
+  for (const k of ['blockId', 'taskId', 'eventId', 'room', 'tag']) if (f[k]) r[k] = f[k];
   return r;
 }
 // end now: the record (or null) and an idle state that keeps the length choice

@@ -22,3 +22,9 @@ export const tree = (minutes, goal) => { const p = minutes / Math.max(1, goal); 
 export function byLabel(sessions, from, to, zone) { const m = {}; for (const s of sessions || []) { const d = dayOf(s, zone); if (s.deleted || !d || d < from || d > to) continue; const k = (s.task || 'Focus').trim() || 'Focus'; m[k] = (m[k] || 0) + (+s.minutes || 0); } return Object.entries(m).sort((a, b) => b[1] - a[1]).map(([label, minutes]) => ({ label, minutes })); }
 // export of the history (CSV, clock-ten #23): date, start, minutes, what, source
 export function csv(sessions, zone) { const q = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; const rows = [...(sessions || [])].filter((s) => !s.deleted).sort((a, b) => String(dayOf(a, zone)).localeCompare(String(dayOf(b, zone)))); return ['date,start,minutes,task,source', ...rows.map((s) => [dayOf(s, zone), (s.startedAt || '').slice(11, 16), s.minutes, q(s.task), s.source || ''].join(','))].join('\n'); }
+// Focus tags (rating gap 14): minutes per tag between two days, biggest first; untagged sessions are "No tag"
+export const TAGS = ['Work', 'Study', 'Reading', 'Writing', 'Home'];
+export const tagOf = (t) => String(t || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+export function byTag(sessions, from, to, zone) { const m = {}; for (const s of sessions || []) { const d = dayOf(s, zone); if (s.deleted || !d || d < from || d > to) continue; const k = tagOf(s.tag) || 'No tag'; m[k] = (m[k] || 0) + (+s.minutes || 0); } return Object.entries(m).map(([tag, minutes]) => ({ tag, minutes })).sort((a, b) => b.minutes - a.minutes || a.tag.localeCompare(b.tag)); }
+// free-form lengths: whole minutes within the limits, or the old value
+export const lengthOf = (v, lo, hi, old) => { const n = Math.round(+String(v).replace(/[^\d]/g, '')); return Number.isFinite(n) && n >= lo && n <= hi ? n : old; };

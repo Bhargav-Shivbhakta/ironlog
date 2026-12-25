@@ -200,3 +200,8 @@ Parity: no control removed; the one-choice Alert chips became multi-choice chips
 ## Rating gaps, round 2 (2026-12-24)
 - **Gap 13, print:** laptop More → Print prints a copy of the page alone (month label kept, tools hidden; `acts.js printPage`, `laptop.css`).
 - **Gap 9, tap speed:** `features/calendar/check/taps.js` (CPU 4x). Phone, release build on GitHub: every view tab, the day strip and Both/Me paint in 16–40 ms with no long task (12-22 was 220–320 ms). The laptop half of the script does not draw the page in its own server yet, so laptop taps are not measured.
+
+## Round 3 (2026-12-24)
+- **Calendar follows Chores (CEO):** a chore moved to later shows on its new day; a late chore shows on today with `late` days (`sources.js choreDay`). CHR-131's TODO is a real pass (`features/integration/chores-links.test.js`). The golden against the old Calendar now compares the due day itself; where it is shown differs on purpose.
+- **Gap 8, couples view:** laptop Day tab, with Both selected and a partner: "Side by side" puts you and your partner in two columns; shared things sit in both (`grid.js coupleCols`, test `features/calendar/couples.test.js`).
+- **Gap 9:** `check/taps.js` now runs on the shared test server, so the laptop page is measured too.
