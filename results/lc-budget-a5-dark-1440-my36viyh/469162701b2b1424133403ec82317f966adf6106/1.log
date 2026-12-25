@@ -1,0 +1,16 @@
+$ NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'features/budget/preview.html?widgets=budget:L' --looks precision,almanac,daylight --widths 1440 --larger
+precision 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) toast:n/a js:FAIL(1)
+  FAIL js: Unexpected end of input
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) toast:n/a js:FAIL(1)
+  FAIL js: Unexpected end of input
+almanac 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) toast:n/a js:FAIL(1)
+  FAIL js: Unexpected end of input
+almanac 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) toast:n/a js:FAIL(1)
+  FAIL js: Unexpected end of input
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) toast:n/a js:FAIL(1)
+  FAIL js: Unexpected end of input
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(0) toast:n/a js:FAIL(1)
+  FAIL js: Unexpected end of input
+RESULT: FAIL (6 failing checks, 0 warnings)
+
+
