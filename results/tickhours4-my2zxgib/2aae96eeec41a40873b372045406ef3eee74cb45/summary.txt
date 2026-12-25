@@ -1,0 +1,2 @@
+request: tickhours4-my2zxgib by builder
+PASS 19s #1 W=6000 node tools/test/gaps-tmp/ticks.js | grep -v 'training\|chores'; echo ==scroll; SC=1 node tools/test/gaps-tmp/ticks.js | grep -v 'training\|chores'; echo ==off; NOW=off W=6000 node tools/test/gaps-tmp/ticks.js | grep -v 'training\|chores'

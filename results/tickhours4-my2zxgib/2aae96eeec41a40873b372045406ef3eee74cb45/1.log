@@ -1,0 +1,44 @@
+$ W=6000 node tools/test/gaps-tmp/ticks.js | grep -v 'training\|chores'; echo ==scroll; SC=1 node tools/test/gaps-tmp/ticks.js | grep -v 'training\|chores'; echo ==off; NOW=off W=6000 node tools/test/gaps-tmp/ticks.js | grep -v 'training\|chores'
+hn-row 177 / widget widget--L 10142 /  0 /  0 /  0 /  0 /  0 /  0 /  0 / ev faint 163 / ev faint 166 / ev faint 167 / ev faint 163 / ev faint 169 / ev faint 167 / ev faint 161 / ev faint 160 / ev faint 163 / ev faint 160 / ev past faint 165 / day-row 474 / day-row 474 / widget widget--M 554
+Tick Morning run schedule 358
+Tick Breakfast schedule 415
+Tick Morning skin schedule 471
+Tick Study session schedule 527
+Tick Deep work schedule 583
+Tick Lunch with Sam schedule 766
+Tick Gym, push day schedule 890
+Done: Laundry schedule 961
+Tick Tidy up schedule 1017
+Tick Dinner schedule 1073
+Done: Take out recycling schedule 1129
+Tick Wind down schedule 1232
+==scroll
+hn-row 177 / widget widget--L 10142 /  0 /  0 /  0 /  0 /  0 /  0 /  0 / ev faint 163 / ev faint 166 / ev faint 167 / ev faint 163 / ev faint 169 / ev faint 167 / ev faint 161 / ev faint 160 / ev faint 163 / ev faint 160 / ev past faint 165 / day-row 474 / day-row 474 / widget widget--M 554
+Tick Morning run schedule 358
+Tick Breakfast schedule 415
+Tick Morning skin schedule 471
+Tick Study session schedule 527
+Tick Deep work schedule 583
+Tick Lunch with Sam schedule 766
+Tick Gym, push day schedule 890
+Done: Laundry schedule 961
+Tick Tidy up schedule 1017
+Tick Dinner schedule 1073
+Done: Take out recycling schedule 1129
+Tick Wind down schedule 1232
+==off
+hn-row 177 / widget widget--L 10372 /  0 /  0 /  0 /  0 /  0 /  0 /  0 / ev faint 169 / ev faint 167 / ev faint 161 / ev faint 160 / ev faint 163 / ev faint 160 / ev past faint 165 / ev past faint 163 / ev past faint 166 / ev past faint 167 / ev past faint 163 / widget widget--M 554
+Tick Morning run schedule 6
+Tick Breakfast schedule 63
+Tick Morning skin schedule 119
+Tick Study session schedule 175
+Tick Deep work schedule 231
+Tick Lunch with Sam schedule 414
+Tick Gym, push day schedule 538
+Done: Laundry schedule 609
+Tick Tidy up schedule 665
+Tick Dinner schedule 721
+Done: Take out recycling schedule 777
+Tick Wind down schedule 880
+
+
