@@ -1,0 +1,18 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/chores-extra.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&merge=1" --widths 390
+PASS precision 390 | weekly 2 taps | Fair share: see the split (More, Fair share)
+PASS precision 390 | weekly 3 taps | Fair share: either person can hide it (More, Fair share, Hide)
+PASS precision 390 | weekly 2 taps | Fair share: show it again
+PASS precision 390 | weekly 3 taps | Rotation: suggest fair rotation (needs the others to agree)
+FAIL precision 390 | weekly 0 taps | Reminders: switch off the reminder before due | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Reminders: change to remind 1 h before | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Automations: change a rule to Ask me | locator.click: Timeout 3000ms exceeded.
+PASS precision 390 | weekly 3 taps | Insights: see the three cards and open Why?
+PASS precision 390 | weekly 3 taps | Add a chore (More, Add a chore, name, Add chore)
+PASS precision 390 | weekly 3 taps | Add a chore with time, steps, supplies and a note (More, Add a chore, fill, Add chore)
+PASS precision 390 | weekly 3 taps | Edit a chore (tap it, Edit, change the name, Save changes)
+PASS precision 390 | weekly 3 taps | Delete a chore, then Undo (tap it, Delete, Undo)
+PASS precision 390 | weekly 3 taps | Pause chores for a trip (More, Pause, dates, Pause)
+PASS precision 390 | weekly 3 taps | Merge the old lists (More, Merge old lists, Merge)
+chores-extra.json: 14 job runs, 11 passed, 3 failed; 14 jobs (0 daily, max -Infinity taps; 14 weekly, max 3 taps)
+
+
