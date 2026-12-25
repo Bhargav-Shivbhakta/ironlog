@@ -1,0 +1,25 @@
+$ node tools/test/launch-check.js calendar
+node:fs:1370
+  const result = binding.mkdir(
+                         ^
+
+Error: EACCES: permission denied, mkdir '/home/claude/work/launch/runs'
+    at Object.mkdirSync (node:fs:1370:26)
+    at /home/runner/work/ironlog/ironlog/tools/test/launch-check.js:246:6
+    at Object.<anonymous> (/home/runner/work/ironlog/ironlog/tools/test/launch-check.js:254:3)
+    at Module._compile (node:internal/modules/cjs/loader:1781:14)
+    at Object..js (node:internal/modules/cjs/loader:1913:10)
+    at Module.load (node:internal/modules/cjs/loader:1505:32)
+    at Function._load (node:internal/modules/cjs/loader:1309:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:254:19)
+    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+    at node:internal/main/run_main_module:36:49 {
+  errno: -13,
+  code: 'EACCES',
+  syscall: 'mkdir',
+  path: '/home/claude/work/launch/runs'
+}
+
+Node.js v22.24.0
+
+
