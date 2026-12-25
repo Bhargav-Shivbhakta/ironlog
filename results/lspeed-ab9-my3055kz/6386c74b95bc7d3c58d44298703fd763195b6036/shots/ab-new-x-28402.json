@@ -1,0 +1,198 @@
+{
+ "when": "2026-12-25T13:07:05.273Z",
+ "net": "slow4g",
+ "runs": 3,
+ "res": [
+  {
+   "door": "skin",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1266,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1309,
+    "bytesRaw": 628019,
+    "bytesGz": 247575,
+    "bytesAtReady": 109616,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 69,
+    "req": 69,
+    "missing": [],
+    "ltl": [],
+    "snapT": null,
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 188,
+      "d": 326,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1224,
+      "d": 78,
+      "blk": 16,
+      "s": [
+       "6 import.then  chunk-3CFLEKYI.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 277,
+    "contentMs": 909,
+    "snapMs": null,
+    "fcp": 351,
+    "bytesRaw": 768413,
+    "bytesGz": 300559,
+    "bytesAtReady": 110418,
+    "bytesAtContent": 284377,
+    "outGz": 0,
+    "files": 92,
+    "req": 92,
+    "missing": [],
+    "ltl": [],
+    "snapT": null,
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 228,
+      "d": 124,
+      "blk": 14,
+      "s": []
+     },
+     {
+      "t": 381,
+      "d": 66,
+      "blk": 6,
+      "s": []
+     },
+     {
+      "t": 9,
+      "d": 65,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/skin/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 130,
+      "d": 56,
+      "blk": 0,
+      "s": [
+       "7 TimerHandler:setTimeout s index.html?seed=0 329",
+       "35 http://hub.test/assets/boot-OKCQGAFC.js  boot-OKCQGAFC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "clock",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1245,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1285,
+    "bytesRaw": 679554,
+    "bytesGz": 269879,
+    "bytesAtReady": 100127,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 83,
+    "req": 83,
+    "missing": [],
+    "ltl": [],
+    "snapT": null,
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 319,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1211,
+      "d": 64,
+      "blk": 5,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 276,
+    "contentMs": 938,
+    "snapMs": null,
+    "fcp": 355,
+    "bytesRaw": 766723,
+    "bytesGz": 298772,
+    "bytesAtReady": 105596,
+    "bytesAtContent": 288266,
+    "outGz": 0,
+    "files": 99,
+    "req": 99,
+    "missing": [],
+    "ltl": [],
+    "snapT": null,
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 232,
+      "d": 100,
+      "blk": 7,
+      "s": []
+     },
+     {
+      "t": 391,
+      "d": 70,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 7,
+      "d": 65,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 119,
+      "d": 57,
+      "blk": 0,
+      "s": [
+       "7 TimerHandler:setTimeout s index.html?seed=0 329",
+       "35 http://hub.test/assets/boot-OKCQGAFC.js  boot-OKCQGAFC.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 234,
+    "errs": 0
+   },
+   "errs": []
+  }
+ ],
+ "tap": []
+}

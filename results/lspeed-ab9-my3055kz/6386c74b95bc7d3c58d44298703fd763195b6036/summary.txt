@@ -1,0 +1,6 @@
+request: lspeed-ab9-my3055kz by builder
+PASS 46s #1 VP=laptop ONLY=skin,clock bash tools/perf/ab-a10.sh base
+    error: No valid patches in input (allow with "--allow-empty")
+PASS 22s #2 VP=laptop ONLY=skin,clock bash tools/perf/ab-a10.sh new
+PASS 21s #3 VP=laptop ONLY=skin,clock bash tools/perf/ab-a10.sh base
+PASS 21s #4 VP=laptop ONLY=skin,clock bash tools/perf/ab-a10.sh new
