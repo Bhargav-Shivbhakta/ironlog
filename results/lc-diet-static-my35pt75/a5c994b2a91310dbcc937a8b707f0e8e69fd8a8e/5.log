@@ -1,0 +1,7 @@
+$ node tools/test/launch/a17-tokens.js diet --verbose
+info diet: 528 kit tokens; 94 files scanned
+info diet: live old-Hub files, not counted (untouchable): apps/diet-v2.css apps/diet-v2.js
+info diet: var(--x) names not in design/tokens.css (app-local or kit-component vars; check they map to a token): d-side dk-card d fs fill-diet lim p
+PASS diet: hand-written design values 0 {}
+
+
