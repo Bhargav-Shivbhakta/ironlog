@@ -1,0 +1,16 @@
+$ node tools/test/launch/a11-offline.js grocery
+build: To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json. | (Use `node --trace-warnings ...` to show where the warning was created)
+PASS grocery: the release build has app/index.html
+PASS the service worker controls the page after one visit (grocery, 390)
+PASS the door draws offline (grocery, 390)
+PASS grocery's own controls found to tap offline: g.more, g.list, g.smart, g.pantry (grocery, 390)
+PASS every file came from the device offline, after taps on g.more, g.list, g.smart, g.pantry (grocery, 390)
+PASS no JS errors offline (grocery, 390)
+PASS the service worker controls the page after one visit (grocery, 1440)
+PASS the door draws offline (grocery, 1440)
+PASS grocery's own controls found to tap offline: g.lapgo|list, g.lapgo|shop, g.lapgo|meals, g.lapgo|staples (grocery, 1440)
+PASS every file came from the device offline, after taps on g.lapgo|list, g.lapgo|shop, g.lapgo|meals, g.lapgo|staples (grocery, 1440)
+PASS no JS errors offline (grocery, 1440)
+ALL PASS
+
+
