@@ -1,0 +1,15 @@
+$ node tools/test/launch/a8-undo.js schedule
+PASS every change shows Undo or asks first: 12 of 34 controls change data (schedule 390)
+PASS Undo writes the change back (schedule 390)
+WARN saves only a remembered choice (settings), no toast (schedule 390): s.add.open
+PASS no JS errors (schedule 390)
+PASS a double tap makes one new record, not two (6 controls tried) (schedule 390)
+PASS two changes in the same millisecond both reach the store (s.b.tick|2026-12-25~b-0630-morning-run + s.b.tick|2026-12-25~b-0700-breakfast) (schedule 390)
+PASS every change shows Undo or asks first: 10 of 31 controls change data (schedule 1440)
+PASS Undo writes the change back (schedule 1440)
+PASS no JS errors (schedule 1440)
+PASS a double tap makes one new record, not two (6 controls tried) (schedule 1440)
+PASS two changes in the same millisecond both reach the store (s.b.tick|2026-12-25~b-0630-morning-run + s.b.tick|2026-12-25~b-0700-breakfast) (schedule 1440)
+ALL PASS (1 warnings)
+
+
