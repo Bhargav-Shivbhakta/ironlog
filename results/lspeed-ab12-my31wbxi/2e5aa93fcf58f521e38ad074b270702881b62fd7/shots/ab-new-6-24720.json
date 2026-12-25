@@ -1,0 +1,352 @@
+{
+ "when": "2026-12-25T13:55:32.209Z",
+ "net": "slow4g",
+ "runs": 3,
+ "res": [
+  {
+   "door": "today",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1275,
+    "contentMs": 2077,
+    "snapMs": null,
+    "fcp": 1375,
+    "bytesRaw": 911245,
+    "bytesGz": 367832,
+    "bytesAtReady": 134558,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 114,
+    "req": 114,
+    "missing": [],
+    "ltl": [
+     [
+      1471,
+      61
+     ],
+     [
+      1904,
+      192
+     ]
+    ],
+    "longTasks": 2,
+    "longMs": 133,
+    "longMax": 71,
+    "loaf": [
+     {
+      "t": 185,
+      "d": 361,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1897,
+      "d": 200,
+      "blk": 144,
+      "s": []
+     },
+     {
+      "t": 1533,
+      "d": 85,
+      "blk": 17,
+      "s": []
+     },
+     {
+      "t": 1453,
+      "d": 79,
+      "blk": 14,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 475,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 303,
+    "contentMs": 775,
+    "snapMs": null,
+    "fcp": 499,
+    "bytesRaw": 960893,
+    "bytesGz": 387544,
+    "bytesAtReady": 135621,
+    "bytesAtContent": 280052,
+    "outGz": 0,
+    "files": 133,
+    "req": 133,
+    "missing": [],
+    "ltl": [
+     [
+      251,
+      50
+     ],
+     [
+      723,
+      67
+     ]
+    ],
+    "longTasks": 2,
+    "longMs": 117,
+    "longMax": 67,
+    "loaf": [
+     {
+      "t": 405,
+      "d": 173,
+      "blk": 56,
+      "s": [
+       "28 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 10,
+      "d": 84,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 944,
+      "d": 80,
+      "blk": 11,
+      "s": [
+       "17 MessagePort.onmessage  chunk-UYVUH52V.js 12821"
+      ]
+     },
+     {
+      "t": 719,
+      "d": 71,
+      "blk": 19,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 486,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "skin",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1283,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1336,
+    "bytesRaw": 628759,
+    "bytesGz": 247888,
+    "bytesAtReady": 110728,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 69,
+    "req": 69,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 322,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1231,
+      "d": 61,
+      "blk": 0,
+      "s": [
+       "8 import.then  chunk-UYVUH52V.js -1"
+      ]
+     },
+     {
+      "t": 1871,
+      "d": 54,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 968,
+      "d": 50,
+      "blk": 0,
+      "s": [
+       "44 http://hub.test/assets/boot-VVW55DRU.js  boot-VVW55DRU.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 338,
+    "contentMs": 959,
+    "snapMs": null,
+    "fcp": 449,
+    "bytesRaw": 761087,
+    "bytesGz": 297614,
+    "bytesAtReady": 109926,
+    "bytesAtContent": 284693,
+    "outGz": 0,
+    "files": 91,
+    "req": 91,
+    "missing": [],
+    "ltl": [
+     [
+      170,
+      50
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 50,
+    "longMax": 50,
+    "loaf": [
+     {
+      "t": 4,
+      "d": 103,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 293,
+      "d": 97,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 514,
+      "d": 91,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 161,
+      "d": 67,
+      "blk": 1,
+      "s": [
+       "8 TimerHandler:setTimeout m index.html?seed=0 329",
+       "44 http://hub.test/assets/boot-VVW55DRU.js  boot-VVW55DRU.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "clock",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1276,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1340,
+    "bytesRaw": 680294,
+    "bytesGz": 270183,
+    "bytesAtReady": 106707,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 83,
+    "req": 83,
+    "missing": [],
+    "ltl": [
+     [
+      974,
+      51
+     ]
+    ],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 331,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1246,
+      "d": 57,
+      "blk": 0,
+      "s": [
+       "9 import.then  chunk-UYVUH52V.js -1"
+      ]
+     },
+     {
+      "t": 974,
+      "d": 52,
+      "blk": 2,
+      "s": [
+       "45 http://hub.test/assets/boot-VVW55DRU.js  boot-VVW55DRU.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 356,
+    "contentMs": 1014,
+    "snapMs": null,
+    "fcp": 426,
+    "bytesRaw": 767205,
+    "bytesGz": 298921,
+    "bytesAtReady": 106707,
+    "bytesAtContent": 287419,
+    "outGz": 0,
+    "files": 98,
+    "req": 98,
+    "missing": [],
+    "ltl": [
+     [
+      150,
+      51
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 51,
+    "longMax": 51,
+    "loaf": [
+     {
+      "t": 260,
+      "d": 103,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 524,
+      "d": 88,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 5,
+      "d": 79,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 140,
+      "d": 69,
+      "blk": 2,
+      "s": [
+       "8 TimerHandler:setTimeout m index.html?seed=0 329",
+       "45 http://hub.test/assets/boot-VVW55DRU.js  boot-VVW55DRU.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 234,
+    "errs": 0
+   },
+   "errs": []
+  }
+ ],
+ "tap": []
+}
