@@ -1,0 +1,4 @@
+request: lc-clock-a10-my2nu7d9 by builder
+FAIL 27s #1 node tools/test/launch/a10-speed.js clock
+    FAIL clock phone: ready cold 1.22 s, warm 0.21 s; long tasks cold 1 (worst 50 ms), warm 1 (worst 54 ms); 92 KB gz by ready | long task on a warm open 54 ms (1)
+    FAIL clock laptop: ready cold 1.20 s, warm 0.19 s; long tasks cold 1 (worst 51 ms), warm 1 (worst 56 ms); 92 KB gz by ready | long task on a cold open 51 ms (1); long task on a warm open 56 ms (1)
