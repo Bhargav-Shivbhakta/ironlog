@@ -1,0 +1,10 @@
+$ node tools/test/time-format.js --page 'app/schedule/index.html'
+PASS app/schedule/index.html hours=auto 390: 10 times, want 12-hour like "7:05 AM" | {"schedule":10}
+PASS app/schedule/index.html hours=auto 1440: 41 times, want 12-hour like "7:05 AM" | {"tm":12,"tx":26,"sub":1,"stack":2}
+PASS app/schedule/index.html hours=12 390: 10 times, want 12-hour like "7:05 AM" | {"schedule":10}
+PASS app/schedule/index.html hours=12 1440: 41 times, want 12-hour like "7:05 AM" | {"tm":12,"tx":26,"sub":1,"stack":2}
+PASS app/schedule/index.html hours=24 390: 10 times, want 24-hour like "07:05" | {"schedule":10}
+PASS app/schedule/index.html hours=24 1440: 41 times, want 24-hour like "07:05" | {"tm":12,"tx":26,"sub":1,"stack":2}
+ALL PASS
+
+
