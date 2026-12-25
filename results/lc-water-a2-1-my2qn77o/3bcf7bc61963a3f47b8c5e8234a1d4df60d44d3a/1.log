@@ -1,0 +1,5 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/water-goal.json --page "features/water/dev.html?widgets=water:L" --widths 390
+PASS precision 390 | weekly 4 taps | Suggest a daily goal from my weight, then use it (30 days, Suggest a goal, Suggest, Use; Undo offered)
+water-goal.json: 1 job runs, 1 passed, 0 failed; 1 jobs (0 daily, max -Infinity taps; 1 weekly, max 0 taps)
+
+

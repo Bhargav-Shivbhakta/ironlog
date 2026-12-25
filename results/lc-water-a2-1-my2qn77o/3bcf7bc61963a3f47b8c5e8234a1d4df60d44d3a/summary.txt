@@ -1,0 +1,5 @@
+request: lc-water-a2-1-my2qn77o by builder
+PASS 8s #1 V=1 node tools/test/training-taps.js tools/test/jobs/water-goal.json --page "features/water/dev.html?widgets=water:L" --widths 390
+PASS 68s #2 V=1 node tools/test/training-taps.js tools/test/jobs/water-l.json --page "features/water/dev.html?widgets=water:L" --widths 390
+PASS 11s #3 V=1 node tools/test/training-taps.js tools/test/jobs/water-m.json --page "features/water/dev.html?widgets=water:M" --widths 390
+PASS 9s #4 V=1 node tools/test/training-taps.js tools/test/jobs/water-month.json --page "features/water/dev.html?widgets=water:L" --widths 390
