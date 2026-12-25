@@ -1,0 +1,8 @@
+$ node tools/test/launch/a1-parity.js training
+info training: 127 feature ids in docs/features, 127 home-map rows: {"App":46,"Engine-only":9,"Widget":23,"Sheet":49}
+PASS training: the original's feature list has ids
+PASS training: every feature id has a home-map row
+PASS training: no feature UNHOMED
+ALL PASS
+
+
