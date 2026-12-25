@@ -1,0 +1,5 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/chores-need.json --page "features/chores/dev.html?widgets=chores:L" --widths 390
+PASS precision 390 | weekly 4 taps | A chore due when its room needs it (open the chore, Edit, When the room needs it, Save)
+chores-need.json: 1 job runs, 1 passed, 0 failed; 1 jobs (0 daily, max -Infinity taps; 1 weekly, max 0 taps)
+
+
