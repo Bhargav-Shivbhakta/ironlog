@@ -1,0 +1,16 @@
+$ node tools/release/build.js --no-minify >/dev/null 2>&1; node tools/perf/longtasks.js --root dist --doors clock,chores --vp laptop --runs 2 --min 40 --net 2>&1 | head -80
+## clock laptop: 2 task(s) over 40 ms
+  44 ms at 597 ms
+    steps: layout 39 | style 2
+    self: step index.html:83 40\n    layouts: 39 ms, 13/14 boxes
+  44 ms at 5215 ms
+    steps: layout 24
+    self: (anon) chunk-J4WTECQU.js:104 27 | dayLong chunk-3P46M54L.js:40 4\n    layouts: 24 ms, 11/258 boxes
+## clock laptop: 1 task(s) over 40 ms
+  42 ms at 5229 ms
+    steps: layout 20
+    self: (anon) chunk-J4WTECQU.js:104 24 | dayLong chunk-3P46M54L.js:40 4\n    layouts: 20 ms, 11/258 boxes
+## chores laptop: 0 task(s) over 40 ms
+## chores laptop: 0 task(s) over 40 ms
+
+

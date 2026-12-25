@@ -1,0 +1,2 @@
+request: clock-lt-my31zou4 by builder
+PASS 43s #1 node tools/release/build.js --no-minify >/dev/null 2>&1; node tools/perf/longtasks.js --root dist --doors clock,chores --vp laptop --runs 2 --min 40 --net 2>&1 | head -80
