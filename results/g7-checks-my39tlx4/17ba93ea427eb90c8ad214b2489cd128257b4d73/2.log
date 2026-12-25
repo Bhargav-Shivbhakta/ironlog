@@ -1,0 +1,5 @@
+$ node tools/test/training-taps.js tools/test/jobs/training-door.json --page app/training/index.html --widths 390
+FAIL precision 390 | weekly 0 taps | A session made for you (More, Make me a session, Use) | locator.click: Timeout 3000ms exceeded.
+training-door.json: 5 job runs, 4 passed, 1 failed; 5 jobs (4 daily, max 2 taps; 1 weekly, max 3 taps)
+
+

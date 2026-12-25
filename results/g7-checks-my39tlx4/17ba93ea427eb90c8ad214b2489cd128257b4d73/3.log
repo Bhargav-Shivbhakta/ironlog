@@ -1,0 +1,4 @@
+$ node tools/test/training-taps.js tools/test/jobs/chores-door.json --page app/chores/index.html --widths 390
+chores-door.json: 3 job runs, 3 passed, 0 failed; 3 jobs (2 daily, max 1 taps; 1 weekly, max 1 taps)
+
+

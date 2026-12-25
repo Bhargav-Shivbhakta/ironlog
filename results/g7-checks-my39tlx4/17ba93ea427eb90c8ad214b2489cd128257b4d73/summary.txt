@@ -1,0 +1,10 @@
+request: g7-checks-my39tlx4 by builder
+PASS 31s #1 node tools/test/g7-shots.js
+FAIL 32s #2 node tools/test/training-taps.js tools/test/jobs/training-door.json --page app/training/index.html --widths 390
+    FAIL precision 390 | weekly 0 taps | A session made for you (More, Make me a session, Use) | locator.click: Timeout 3000ms exceeded.
+PASS 18s #3 node tools/test/training-taps.js tools/test/jobs/chores-door.json --page app/chores/index.html --widths 390
+FAIL 94s #4 node tools/test/training-taps.js tools/test/jobs/diet-core.json --page "features/diet/dev.html?widgets=diet:L" --widths 390
+    FAIL precision 390 | daily  0 taps | 10 Remove an eaten entry, with Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | daily  0 taps | 19 Running low: add to this week's Grocery list (from the meal's row) | locator.click: Timeout 3000ms exceeded.
+FAIL 16s #5 node tools/test/a16-today.js
+    FAIL 1440 board: 1 pick rows shown; widgets diet:L schedule:L training:L todo:M water:S grocery:S calendar:M chores:M budget:M notes:M cook:M ticks:M skin:M pledge:S clock:S photos:S insights:S upnext:M
