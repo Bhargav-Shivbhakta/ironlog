@@ -1,0 +1,5 @@
+$ node tools/test/launch-check.js training,diet,grocery,chores --out $CI_SHOTS/launch
+usage: launch-check.js <app ...>|--all [--break A5,A9|all] [--plan] [--no-wait]
+apps: today training diet water skin pledge grocery budget chores notes todo schedule calendar clock
+
+
