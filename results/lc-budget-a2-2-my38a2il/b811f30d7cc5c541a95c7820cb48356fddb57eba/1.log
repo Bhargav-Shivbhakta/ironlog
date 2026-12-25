@@ -1,0 +1,5 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-comments.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+PASS precision 390 | weekly 3 taps | Comment on a shared transaction (Recent, the row, Add; Undo offered)
+budget-comments.json: 1 job runs, 1 passed, 0 failed; 1 jobs (0 daily, max -Infinity taps; 1 weekly, max 3 taps)
+
+
