@@ -1,0 +1,6 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-split.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+PASS precision 390 | weekly 3 taps | Split one amount across two categories (more, split, save)
+PASS precision 390 | weekly 3 taps | Split: parts that do not add up say so in plain words
+budget-split.json: 2 job runs, 2 passed, 0 failed; 2 jobs (0 daily, max -Infinity taps; 2 weekly, max 3 taps)
+
+
