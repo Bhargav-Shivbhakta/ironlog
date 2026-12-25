@@ -1,0 +1,4 @@
+$ node tools/test/training-taps.js tools/test/jobs/chores-time.json --page "features/chores/dev.html?widgets=chores:L" --widths 390,1440
+chores-time.json: 8 job runs, 8 passed, 0 failed; 4 jobs (2 daily, max 2 taps; 2 weekly, max 3 taps)
+
+
