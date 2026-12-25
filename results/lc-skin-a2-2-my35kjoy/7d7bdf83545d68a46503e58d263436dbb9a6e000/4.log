@@ -1,0 +1,16 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/skin-progress.json --page "features/skin/dev.html?widgets=skin:L" --widths 390
+PASS precision 390 | daily  1 tap  | Today 1 Accept one change from the grouped card
+PASS precision 390 | daily  1 tap  | Today 2 Not today, for all changes
+PASS precision 390 | daily  1 tap  | Today 3 Why? shows every reason
+PASS precision 390 | daily  1 tap  | Today 4 Photos row
+PASS precision 390 | daily  1 tap  | Today 5 Pattern row
+PASS precision 390 | weekly 3 taps | Progress 1 Tick a milestone (added first)
+PASS precision 390 | weekly 3 taps | Progress 2 Add a milestone
+PASS precision 390 | weekly 3 taps | Progress 3 Month review: Save
+PASS precision 390 | weekly 4 taps | Progress 4 Move the programme start date
+PASS precision 390 | weekly 2 taps | Progress 5 Symptom trend: pick a measure
+PASS precision 390 | weekly 3 taps | Progress 6 Product: change size and amount left
+PASS precision 390 | weekly 1 tap  | Progress 7 Undo an edited amount
+skin-progress.json: 12 job runs, 12 passed, 0 failed; 12 jobs (5 daily, max 1 taps; 7 weekly, max 3 taps)
+
+
