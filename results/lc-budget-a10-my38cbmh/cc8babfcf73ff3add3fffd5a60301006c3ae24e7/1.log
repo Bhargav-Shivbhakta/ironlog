@@ -1,0 +1,33 @@
+$ node tools/test/launch/a10-speed.js budget
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| budget | 633 | 247 | 98 | 60 | 1.30 | 0.32 | 0.56 | - | - | 1.32 | 1 / 51 | 0 / 0 | 0 | 0 | BYTES LONGTASK |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| budget | 663 | 260 | 104 | 67 | 1.26 | 0.30 | 0.62 | - | - | 1.30 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+Worst frames, budget phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  187 331ms  5 http://hub.test/app/budget/index.html?seed=0  index.html?seed=0 0
+  1241 69ms  34 import.then  chunk-TIFLVFUI.js -1
+  542 66ms  62 TimerHandler:setTimeout s index.html?seed=0 329
+
+Worst frames, budget laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  186 334ms  
+  1261 86ms  39 import.then  chunk-TIFLVFUI.js -1
+  986 52ms  49 http://hub.test/assets/boot-FOPLE5RK.js  boot-FOPLE5RK.js 0
+FAIL budget phone: ready cold 1.30 s, warm 0.32 s; long tasks cold 1 (worst 51 ms), warm 0 (worst 0 ms); 98 KB gz by ready | long task on a cold open 51 ms (1)
+PASS budget laptop: ready cold 1.26 s, warm 0.30 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 104 KB gz by ready
+1 FAILED
+budget phone cold ready 1.30 warm 0.32
+budget laptop cold ready 1.26 warm 0.30
+
+
