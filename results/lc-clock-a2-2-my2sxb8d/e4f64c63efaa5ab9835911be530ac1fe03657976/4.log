@@ -1,0 +1,6 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/clock-tall.json --page "features/clock/dev.html?widgets=clock:T" --widths 1440
+PASS precision 1440 | daily  0 taps | Today's focus meter and world list (Tall)
+PASS precision 1440 | weekly 2 taps | Switch the Tall panel to Focus and start (Tall)
+clock-tall.json: 2 job runs, 2 passed, 0 failed; 2 jobs (1 daily, max 0 taps; 1 weekly, max 2 taps)
+
+
