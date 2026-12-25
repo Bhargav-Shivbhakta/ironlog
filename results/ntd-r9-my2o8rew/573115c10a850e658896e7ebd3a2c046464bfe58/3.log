@@ -1,0 +1,36 @@
+$ node tools/test/launch/a6-keys.js todo && node tools/test/launch/a6-keys.js notes && node tools/test/launch/a6-keys.js today
+PASS labels: every control has a name (todo, 390)
+PASS tab: Tab reaches the controls (18 distinct) and only leaves them when it wraps (2 of 40 on <body>, 4 allowed) (todo, 390)
+PASS enter: focus stays on a control after Enter on td.sheet|search (it opened a sheet) (todo, 390)
+PASS escape: the sheet from td.sheet|search closes on Escape and focus goes back to a control (todo, 390)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (todo, 390)
+PASS labels: every control has a name (todo, 1440)
+PASS tab: Tab reaches the controls (36 distinct) and only leaves them when it wraps (1 of 40 on <body>, 3 allowed) (todo, 1440)
+PASS enter: focus stays on a control after Enter on weather.open (it opened a sheet) (todo, 1440)
+PASS escape: the sheet from weather.open closes on Escape and focus goes back to a control (todo, 1440)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (todo, 1440)
+ALL PASS
+PASS labels: every control has a name (notes, 390)
+PASS tab: Tab reaches the controls (16 distinct) and only leaves them when it wraps (2 of 40 on <body>, 4 allowed) (notes, 390)
+PASS enter: focus stays on a control after Enter on nt.new (it opened a sheet) (notes, 390)
+PASS escape: the sheet from nt.new closes on Escape and focus goes back to a control (notes, 390)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (notes, 390)
+PASS labels: every control has a name (notes, 1440)
+PASS tab: Tab reaches the controls (33 distinct) and only leaves them when it wraps (1 of 40 on <body>, 3 allowed) (notes, 1440)
+PASS enter: focus stays on a control after Enter on weather.open (it opened a sheet) (notes, 1440)
+PASS escape: the sheet from weather.open closes on Escape and focus goes back to a control (notes, 1440)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (notes, 1440)
+ALL PASS
+PASS labels: every control has a name (today, 390)
+PASS tab: Tab reaches the controls (12 distinct) and only leaves them when it wraps (3 of 40 on <body>, 5 allowed) (today, 390)
+PASS enter: focus stays on a control after Enter on banner.menu (today, 390)
+PASS escape: the sheet from banner.menu closes on Escape and focus goes back to a control (today, 390)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (today, 390)
+PASS labels: every control has a name (today, 1440)
+PASS tab: Tab reaches the controls (39 distinct) and only leaves them when it wraps (0 of 40 on <body>, 3 allowed) (today, 1440)
+PASS enter: focus stays on a control after Enter on weather.open (it opened a sheet) (today, 1440)
+PASS escape: the sheet from weather.open closes on Escape and focus goes back to a control (today, 1440)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (today, 1440)
+ALL PASS
+
+

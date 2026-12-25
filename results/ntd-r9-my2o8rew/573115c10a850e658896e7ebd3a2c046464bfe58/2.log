@@ -1,0 +1,13 @@
+$ node tools/test/profile-keys.js
+PASS app/index.html: Enter on Profile opens Account with focus on its first row
+PASS app/index.html: Escape closes it and focus is back on Profile
+PASS app/index.html: no JS errors
+PASS app/todo/index.html: Enter on Profile opens Account with focus on its first row
+PASS app/todo/index.html: Escape closes it and focus is back on Profile
+PASS app/todo/index.html: no JS errors
+PASS app/index.html#notes: Enter on Profile opens Account with focus on its first row
+PASS app/index.html#notes: Escape closes it and focus is back on Profile
+PASS app/index.html#notes: no JS errors
+ALL PASS
+
+
