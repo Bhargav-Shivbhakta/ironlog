@@ -1,0 +1,10 @@
+request: lc-shared-a11-shell-my2sxm6t by builder
+FAIL 65s #1 node tools/test/launch/a11-offline.js today --shell
+    FAIL today: the release build has app/index.html
+    FAIL the service worker controls the page after one visit (today, 390) | timeout
+    FAIL the door draws offline (today, 390)
+    FAIL shell controls found to tap offline: none (today, 390)
+    FAIL every file came from the device offline (today, 390) | /app/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
+    FAIL the service worker controls the page after one visit (today, 1440) | timeout
+    FAIL the door draws offline (today, 1440)
+    FAIL every file came from the device offline, after taps on Ctrl , (today, 1440) | /app/index.html reload: page.reload: net::ERR_INTERNET_DISCONNECTED
