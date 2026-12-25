@@ -1,0 +1,922 @@
+{
+ "when": "2026-12-25T15:32:07.915Z",
+ "net": "slow4g",
+ "runs": 3,
+ "res": [
+  {
+   "door": "today",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1395,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1549,
+    "bytesRaw": 910863,
+    "bytesGz": 367698,
+    "bytesAtReady": 134444,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 114,
+    "req": 114,
+    "missing": [],
+    "ltl": [
+     [
+      606,
+      53
+     ],
+     [
+      1231,
+      74
+     ],
+     [
+      1419,
+      52
+     ],
+     [
+      1477,
+      67
+     ],
+     [
+      1750,
+      95
+     ],
+     [
+      2083,
+      96
+     ]
+    ],
+    "longTasks": 5,
+    "longMs": 423,
+    "longMax": 129,
+    "loaf": [
+     {
+      "t": 188,
+      "d": 392,
+      "blk": 0,
+      "s": [
+       "9 http://hub.test/app/index.html?seed=0  index.html?seed=0 0",
+       "5 http://hub.test/app/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1419,
+      "d": 125,
+      "blk": 70,
+      "s": [
+       "52 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 2069,
+      "d": 110,
+      "blk": 48,
+      "s": []
+     },
+     {
+      "t": 1744,
+      "d": 101,
+      "blk": 46,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 475,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 524,
+    "contentMs": 1456,
+    "snapMs": null,
+    "fcp": 757,
+    "bytesRaw": 936485,
+    "bytesGz": 376556,
+    "bytesAtReady": 135507,
+    "bytesAtContent": 273822,
+    "outGz": 0,
+    "files": 124,
+    "req": 124,
+    "missing": [],
+    "ltl": [
+     [
+      316,
+      82
+     ],
+     [
+      650,
+      64
+     ],
+     [
+      782,
+      77
+     ],
+     [
+      952,
+      114
+     ]
+    ],
+    "longTasks": 4,
+    "longMs": 373,
+    "longMax": 131,
+    "loaf": [
+     {
+      "t": 716,
+      "d": 142,
+      "blk": 54,
+      "s": []
+     },
+     {
+      "t": 6,
+      "d": 120,
+      "blk": 0,
+      "s": [
+       "8 http://hub.test/app/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 947,
+      "d": 118,
+      "blk": 67,
+      "s": []
+     },
+     {
+      "t": 606,
+      "d": 107,
+      "blk": 55,
+      "s": [
+       "44 IDBTransaction.oncomplete   -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 474,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "todo",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1393,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1459,
+    "bytesRaw": 607201,
+    "bytesGz": 241616,
+    "bytesAtReady": 106779,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 63,
+    "req": 63,
+    "missing": [],
+    "ltl": [
+     [
+      1061,
+      74
+     ],
+     [
+      1381,
+      69
+     ],
+     [
+      1459,
+      61
+     ],
+     [
+      1606,
+      64
+     ],
+     [
+      2045,
+      74
+     ]
+    ],
+    "longTasks": 5,
+    "longMs": 307,
+    "longMax": 71,
+    "loaf": [
+     {
+      "t": 186,
+      "d": 388,
+      "blk": 0,
+      "s": [
+       "10 http://hub.test/app/todo/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1381,
+      "d": 139,
+      "blk": 80,
+      "s": [
+       "69 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 1575,
+      "d": 94,
+      "blk": 29,
+      "s": [
+       "6 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 1670,
+      "d": 83,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 212,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 623,
+    "contentMs": 1262,
+    "snapMs": null,
+    "fcp": 614,
+    "bytesRaw": 744896,
+    "bytesGz": 298069,
+    "bytesAtReady": 179699,
+    "bytesAtContent": 290694,
+    "outGz": 0,
+    "files": 84,
+    "req": 84,
+    "missing": [],
+    "ltl": [
+     [
+      297,
+      80
+     ],
+     [
+      486,
+      62
+     ],
+     [
+      619,
+      67
+     ],
+     [
+      718,
+      73
+     ],
+     [
+      892,
+      54
+     ]
+    ],
+    "longTasks": 5,
+    "longMs": 329,
+    "longMax": 75,
+    "loaf": [
+     {
+      "t": 486,
+      "d": 199,
+      "blk": 78,
+      "s": [
+       "62 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 801,
+      "d": 144,
+      "blk": 45,
+      "s": [
+       "5 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 21,
+      "d": 117,
+      "blk": 0,
+      "s": [
+       "10 http://hub.test/app/todo/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 279,
+      "d": 105,
+      "blk": 34,
+      "s": [
+       "17 TimerHandler:setTimeout s index.html?seed=0 329",
+       "72 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "budget",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1401,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1466,
+    "bytesRaw": 676239,
+    "bytesGz": 265485,
+    "bytesAtReady": 106136,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 66,
+    "req": 66,
+    "missing": [],
+    "ltl": [
+     [
+      1043,
+      79
+     ],
+     [
+      1367,
+      64
+     ],
+     [
+      1440,
+      62
+     ],
+     [
+      1677,
+      54
+     ],
+     [
+      2027,
+      60
+     ]
+    ],
+    "longTasks": 4,
+    "longMs": 253,
+    "longMax": 74,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 351,
+      "blk": 0,
+      "s": [
+       "9 http://hub.test/app/budget/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1567,
+      "d": 164,
+      "blk": 35,
+      "s": [
+       "6 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 1367,
+      "d": 135,
+      "blk": 77,
+      "s": [
+       "64 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 1043,
+      "d": 81,
+      "blk": 31,
+      "s": [
+       "70 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 632,
+    "contentMs": 1053,
+    "snapMs": null,
+    "fcp": 629,
+    "bytesRaw": 858084,
+    "bytesGz": 329117,
+    "bytesAtReady": 179056,
+    "bytesAtContent": 267433,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "ltl": [
+     [
+      247,
+      79
+     ],
+     [
+      447,
+      58
+     ],
+     [
+      576,
+      59
+     ],
+     [
+      668,
+      68
+     ],
+     [
+      817,
+      65
+     ]
+    ],
+    "longTasks": 5,
+    "longMs": 329,
+    "longMax": 75,
+    "loaf": [
+     {
+      "t": 447,
+      "d": 187,
+      "blk": 66,
+      "s": [
+       "58 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 747,
+      "d": 135,
+      "blk": 33,
+      "s": []
+     },
+     {
+      "t": 13,
+      "d": 117,
+      "blk": 0,
+      "s": [
+       "10 http://hub.test/app/budget/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 231,
+      "d": 101,
+      "blk": 31,
+      "s": [
+       "14 TimerHandler:setTimeout s index.html?seed=0 329",
+       "70 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 193,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "skin",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1408,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1476,
+    "bytesRaw": 628377,
+    "bytesGz": 247777,
+    "bytesAtReady": 110607,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 69,
+    "req": 69,
+    "missing": [],
+    "ltl": [
+     [
+      1014,
+      69
+     ],
+     [
+      1330,
+      64
+     ],
+     [
+      1407,
+      57
+     ],
+     [
+      2005,
+      59
+     ]
+    ],
+    "longTasks": 4,
+    "longMs": 260,
+    "longMax": 74,
+    "loaf": [
+     {
+      "t": 181,
+      "d": 362,
+      "blk": 0,
+      "s": [
+       "9 http://hub.test/app/skin/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1330,
+      "d": 131,
+      "blk": 69,
+      "s": [
+       "63 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 1590,
+      "d": 125,
+      "blk": 24,
+      "s": []
+     },
+     {
+      "t": 1014,
+      "d": 73,
+      "blk": 21,
+      "s": [
+       "63 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 646,
+    "contentMs": 1416,
+    "snapMs": null,
+    "fcp": 648,
+    "bytesRaw": 753144,
+    "bytesGz": 293801,
+    "bytesAtReady": 183527,
+    "bytesAtContent": 284585,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "ltl": [
+     [
+      260,
+      72
+     ],
+     [
+      430,
+      65
+     ],
+     [
+      577,
+      59
+     ],
+     [
+      663,
+      68
+     ],
+     [
+      823,
+      58
+     ]
+    ],
+    "longTasks": 5,
+    "longMs": 337,
+    "longMax": 77,
+    "loaf": [
+     {
+      "t": 430,
+      "d": 205,
+      "blk": 73,
+      "s": [
+       "64 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 744,
+      "d": 137,
+      "blk": 26,
+      "s": [
+       "8 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 245,
+      "d": 100,
+      "blk": 24,
+      "s": [
+       "13 TimerHandler:setTimeout s index.html?seed=0 329",
+       "63 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     },
+     {
+      "t": 17,
+      "d": 96,
+      "blk": 0,
+      "s": [
+       "8 http://hub.test/app/skin/index.html?seed=0  index.html?seed=0 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "chores",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1435,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1496,
+    "bytesRaw": 607403,
+    "bytesGz": 240866,
+    "bytesAtReady": 107333,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 66,
+    "req": 66,
+    "missing": [],
+    "ltl": [
+     [
+      1017,
+      71
+     ],
+     [
+      1330,
+      62
+     ],
+     [
+      1400,
+      57
+     ],
+     [
+      1987,
+      68
+     ]
+    ],
+    "longTasks": 4,
+    "longMs": 258,
+    "longMax": 72,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 353,
+      "blk": 0,
+      "s": [
+       "7 http://hub.test/app/chores/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1330,
+      "d": 127,
+      "blk": 69,
+      "s": [
+       "61 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 1584,
+      "d": 94,
+      "blk": 7,
+      "s": []
+     },
+     {
+      "t": 1978,
+      "d": 76,
+      "blk": 19,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 202,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 626,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 625,
+    "bytesRaw": 740048,
+    "bytesGz": 289607,
+    "bytesAtReady": 180253,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 87,
+    "req": 87,
+    "missing": [],
+    "ltl": [
+     [
+      240,
+      73
+     ],
+     [
+      431,
+      64
+     ],
+     [
+      560,
+      56
+     ],
+     [
+      653,
+      73
+     ],
+     [
+      824,
+      141
+     ]
+    ],
+    "longTasks": 5,
+    "longMs": 333,
+    "longMax": 78,
+    "loaf": [
+     {
+      "t": 738,
+      "d": 227,
+      "blk": 128,
+      "s": [
+       "5 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 431,
+      "d": 185,
+      "blk": 71,
+      "s": [
+       "64 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 10,
+      "d": 117,
+      "blk": 0,
+      "s": [
+       "9 http://hub.test/app/chores/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 224,
+      "d": 105,
+      "blk": 25,
+      "s": [
+       "13 TimerHandler:setTimeout s index.html?seed=0 329",
+       "64 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 208,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "clock",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1390,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1451,
+    "bytesRaw": 679912,
+    "bytesGz": 270076,
+    "bytesAtReady": 106588,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 83,
+    "req": 83,
+    "missing": [],
+    "ltl": [
+     [
+      1015,
+      72
+     ],
+     [
+      1332,
+      53
+     ],
+     [
+      1393,
+      54
+     ],
+     [
+      1980,
+      62
+     ]
+    ],
+    "longTasks": 4,
+    "longMs": 241,
+    "longMax": 72,
+    "loaf": [
+     {
+      "t": 181,
+      "d": 353,
+      "blk": 0,
+      "s": [
+       "8 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1332,
+      "d": 114,
+      "blk": 56,
+      "s": [
+       "53 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 1570,
+      "d": 89,
+      "blk": 3,
+      "s": []
+     },
+     {
+      "t": 1015,
+      "d": 76,
+      "blk": 26,
+      "s": [
+       "65 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 583,
+    "contentMs": 1451,
+    "snapMs": null,
+    "fcp": 622,
+    "bytesRaw": 734252,
+    "bytesGz": 288459,
+    "bytesAtReady": 106588,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 95,
+    "req": 95,
+    "missing": [],
+    "ltl": [
+     [
+      238,
+      79
+     ],
+     [
+      432,
+      60
+     ],
+     [
+      564,
+      57
+     ],
+     [
+      646,
+      71
+     ],
+     [
+      800,
+      54
+     ]
+    ],
+    "longTasks": 5,
+    "longMs": 321,
+    "longMax": 74,
+    "loaf": [
+     {
+      "t": 432,
+      "d": 187,
+      "blk": 66,
+      "s": [
+       "60 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 736,
+      "d": 117,
+      "blk": 22,
+      "s": []
+     },
+     {
+      "t": 222,
+      "d": 110,
+      "blk": 31,
+      "s": [
+       "12 TimerHandler:setTimeout s index.html?seed=0 329",
+       "70 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     },
+     {
+      "t": 13,
+      "d": 101,
+      "blk": 0,
+      "s": [
+       "9 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "errs": []
+  }
+ ],
+ "tap": []
+}
