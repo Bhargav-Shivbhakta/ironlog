@@ -1,0 +1,5 @@
+request: lc-schedule-a8-my2ntmww by builder
+FAIL 207s #1 node tools/test/launch/a8-undo.js schedule
+    FAIL every change shows Undo or asks first: 14 of 32 controls change data (schedule 390) | ["s.v|0 → update reminders, create reminders (no toast)","s.v|1 → update reminders, create reminders (no toast)","s.v|week → update reminders, create reminders (no toast)","s.v.day|0 → update reminders, create reminders (no toast)"]
+    FAIL a double tap makes one new record, not two (6 controls tried) (schedule 390) | ["s.v|0: 56 × reminders","s.v|1: 56 × reminders","s.v|week: 56 × reminders","s.b.tick|2026-12-25~b-0630-morning-run: 84 × reminders","s.b.tick|2026-12-25~b-0700-breakfast: 84 × reminders"]
+    FAIL a double tap makes one new record, not two (6 controls tried) (schedule 1440) | ["s.b.tick|2026-12-25~b-0630-morning-run: 84 × reminders","s.b.tick|2026-12-25~b-0700-breakfast: 84 × reminders","s.b.tick|2026-12-25~b-0730-morning-skin: 84 × reminders","s.b.tick|2026-12-25~b-0800-study-session: 72 × reminders","s.b.tick|2026-12-25~b-0900-deep-work: 72 × reminders","s.b.tick|2026-
