@@ -1,0 +1,2 @@
+request: lc-pledge-a5-dark-1440-my38b2wo by builder
+PASS 32s #1 NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'features/pledge/dev.html?widgets=pledge:L' --looks precision,almanac,daylight --widths 1440 --larger
