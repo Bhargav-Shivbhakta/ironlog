@@ -1,0 +1,195 @@
+[
+ {
+  "name": "Page: start a checklist (New checklist, name, Return)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "expect": "css=.nt-lap"
+   },
+   {
+    "click": "css=.nt-lap [data-act=\"nt.lapnew|check\"]"
+   },
+   {
+    "type": [
+     ".sheet.wsheet:not(.is-leaving) [data-key=\"newname\"]",
+     "Picnic\n"
+    ]
+   },
+   {
+    "expect": "css=.nt-lap .ned [data-key=\"add\"]"
+   }
+  ],
+  "keepHash": true
+ },
+ {
+  "name": "Page: start a checklist and add an item (New checklist, name, item)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "expect": "css=.nt-lap"
+   },
+   {
+    "click": "css=.nt-lap [data-act=\"nt.lapnew|check\"]"
+   },
+   {
+    "type": [
+     ".sheet.wsheet:not(.is-leaving) [data-key=\"newname\"]",
+     "Picnic\n"
+    ]
+   },
+   {
+    "type": [
+     "css=.nt-lap .ned [data-key=\"add\"]",
+     "Rug\n"
+    ]
+   },
+   {
+    "expect": "css=.nt-lap .ned :text(\"Rug\")"
+   }
+  ],
+  "keepHash": true
+ },
+ {
+  "name": "Page: write a note (New note, name, Return)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "expect": "css=.nt-lap"
+   },
+   {
+    "click": "css=.nt-lap [data-act=\"nt.lapnew|note\"]"
+   },
+   {
+    "type": [
+     ".sheet.wsheet:not(.is-leaving) [data-key=\"newname\"]",
+     "Ideas\n"
+    ]
+   },
+   {
+    "expect": "css=.nt-lap .ned .nt-ed"
+   }
+  ],
+  "keepHash": true
+ },
+ {
+  "name": "Page: Templates (tab)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "expect": "css=.nt-lap"
+   },
+   {
+    "click": "css=.nt-lap [data-act=\"nt.laptab|templates\"]"
+   },
+   {
+    "expect": "css=.nt-lap .nl-body[data-mode=\"templates\"]"
+   }
+  ],
+  "keepHash": true
+ },
+ {
+  "name": "Page: search (type)",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "expect": "css=.nt-lap"
+   },
+   {
+    "click": "css=.nt-lap [data-act=\"nt.lapnew|check\"]"
+   },
+   {
+    "type": [
+     ".sheet.wsheet:not(.is-leaving) [data-key=\"newname\"]",
+     "Picnic\n"
+    ]
+   },
+   {
+    "type": [
+     "css=.nt-lap .nl-search input",
+     "pic"
+    ]
+   },
+   {
+    "expect": "css=.nt-lap .nl-col :text(\"Picnic\")"
+   }
+  ],
+  "minWidth": 701,
+  "keepHash": true
+ },
+ {
+  "name": "Page: back to all notes and search (All notes, type)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "expect": "css=.nt-lap"
+   },
+   {
+    "click": "css=.nt-lap [data-act=\"nt.lapnew|check\"]"
+   },
+   {
+    "type": [
+     ".sheet.wsheet:not(.is-leaving) [data-key=\"newname\"]",
+     "Picnic\n"
+    ]
+   },
+   {
+    "click": "css=.nt-lap [data-act=\"nt.lapdesel\"]"
+   },
+   {
+    "type": [
+     "css=.nt-lap .nl-search input",
+     "pic"
+    ]
+   },
+   {
+    "expect": "css=.nt-lap .nl-col :text(\"Picnic\")"
+   }
+  ],
+  "maxWidth": 700,
+  "keepHash": true
+ },
+ {
+  "name": "Page: Recently deleted (tab)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "expect": "css=.nt-lap"
+   },
+   {
+    "click": "css=.nt-lap [data-act=\"nt.laptab|deleted\"]"
+   },
+   {
+    "expect": "css=.nt-lap .nl-body[data-mode=\"deleted\"]"
+   }
+  ],
+  "keepHash": true
+ }
+]

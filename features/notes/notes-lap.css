@@ -106,3 +106,29 @@ html[data-nt-lap] .nmenu{max-height:calc(100dvh - 16px);overflow:auto;width:290p
 @media (max-width:900px){.nt-lap{padding-inline:20px}.nt-lap .nl-cols{grid-template-columns:minmax(0,1fr)}.nt-lap .ned-in{padding-inline:18px}.nt-lap .nfoot{padding-inline:18px}}
 @media (prefers-reduced-motion:reduce){.nt-lap *{transition:none!important;animation:none!important}}
 .nt-lap .nl-tb{display:inline-flex;gap:8px;flex:none}
+
+/* The phone page (CEO 2026-12-24, gap 1 mockup): the same page full screen above the tab bar. One column: the list, or the open note with "All notes".
+   No "Back to Today" (the tab bar is there); the tabs scroll sideways; the search takes its own row. */
+.nt-lap .nl-phback{display:none}
+.nt-lap.nt-ph{padding:calc(var(--safe-top, 0px) + var(--space-3)) var(--space-4) var(--space-3);gap:var(--space-2)}
+.nt-lap.nt-ph .nl-hd>[data-act="nt.lapback"]{display:none}
+.nt-lap.nt-ph .nl-hd{gap:var(--space-2)}
+.nt-lap.nt-ph .nl-tools{flex:1 1 100%;margin-inline-start:0;justify-content:stretch;flex-wrap:nowrap}
+.nt-lap.nt-ph .nl-search{flex:1 1 0;width:0;min-width:0}
+.nt-lap.nt-ph .nl-tools>*{flex:none}.nt-lap.nt-ph .nl-tools>.nl-search{flex:1 1 0}
+.nt-lap.nt-ph .nl-tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--space-4) * -1);padding-inline:var(--space-4)}
+.nt-lap.nt-ph .nl-tabs::-webkit-scrollbar{display:none}
+.nt-lap.nt-ph .nl-tabs button{flex:none;min-height:44px}
+.nt-lap.nt-ph .npanes{grid-template-columns:minmax(0,1fr);box-shadow:none;border-radius:0;margin:0}
+.nt-lap.nt-ph .nl-col{border-inline-end:0;padding:0;background:none}
+.nt-lap.nt-ph .nli{min-height:60px}
+.nt-lap.nt-ph:not([data-open]) .ned{display:none}
+.nt-lap.nt-ph[data-open] .nl-col{display:none}
+.nt-lap.nt-ph[data-open] .nl-tabs,.nt-lap.nt-ph[data-open] .nl-hd{display:none}
+.nt-lap.nt-ph .nl-phback{display:inline-flex;align-self:flex-start;margin-bottom:var(--space-2)}
+.nt-lap.nt-ph .ned{display:flex;flex-direction:column;min-height:0}
+.nt-lap.nt-ph .ned-body{flex:1;min-height:0;overflow:auto}
+.nt-lap.nt-ph .ned-note .paper{margin:0;padding:var(--space-3) var(--space-3)}
+.nt-lap.nt-ph .nl-cols2,.nt-lap.nt-ph .nl-cols{grid-template-columns:minmax(0,1fr)}
+/* the phone page covers the shell: what is under it (the old widget card) leaves the page, so no hidden control can take focus or be found */
+@media (max-width:700px){body.nt-lap-on #app-root .shell-main{display:none}}

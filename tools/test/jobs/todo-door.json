@@ -130,7 +130,7 @@
     "click": ".menu [data-act^=\"td.give|\"]"
    },
    {
-    "expect": "Given to"
+    "expect": "css=.toast:has-text(\"Given to\")"
    },
    {
     "toast": true

@@ -51,6 +51,21 @@ S = [job("S: see the list and what is left (no tap)", 0, True, {"expect": "left"
 Tl = common('Tall') + [job("Tall: see the other lists (no tap)", 0, True, {"expect": "Other lists"}), job("Tall: open another list (its name)", 1, True, c(W + '.nw-orow .nw-title'), {"expect": ".sheet"})]
 Wd = common('Wide') + [job("Wide: see the other lists (no tap)", 0, True, {"expect": "Other lists"}), job("Wide: See all", 1, True, c(W + '[data-act="nt.all"]'), {"expect": '.sheet input[placeholder^="Search notes"]'}), job("Wide: add an item (type, Return)", 0, True, {"type": [W + '[data-key^="jot-"]', "Sun hat\n"]}, {"expect": "Added"}, *tail)]
 d = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'test', 'jobs')
+# the full Notes page (#notes on the Today door; CEO 2026-12-24: phone and laptop). The door starts empty, so each job makes what it needs.
+G = 'css=.nt-lap '
+SH = '.sheet.wsheet:not(.is-leaving) '
+OPEN = [{"wait": 3000}, {"expect": G.strip()}]          # the page loads after the first paint
+MAKE = lambda kind, name: [*OPEN, c(G + f'[data-act="nt.lapnew|{kind}"]'), {"type": [SH + '[data-key="newname"]', name + "\n"]}]
+PG = [job("Page: start a checklist (New checklist, name, Return)", 1, True, *MAKE('check', 'Picnic'), {"expect": G + '.ned [data-key="add"]'}),
+  job("Page: start a checklist and add an item (New checklist, name, item)", 1, True, *MAKE('check', 'Picnic'), {"type": [G + '.ned [data-key="add"]', "Rug\n"]}, {"expect": G + '.ned :text("Rug")'}),
+  job("Page: write a note (New note, name, Return)", 1, True, *MAKE('note', 'Ideas'), {"expect": G + '.ned .nt-ed'}),
+  job("Page: Templates (tab)", 1, False, *OPEN, c(G + '[data-act="nt.laptab|templates"]'), {"expect": G + '.nl-body[data-mode="templates"]'}),
+  {**job("Page: search (type)", 1, True, *MAKE('check', 'Picnic'), {"type": [G + '.nl-search input', "pic"]}, {"expect": G + '.nl-col :text("Picnic")'}), "minWidth": 701},
+  {**job("Page: back to all notes and search (All notes, type)", 2, True, *MAKE('check', 'Picnic'), c(G + '[data-act="nt.lapdesel"]'), {"type": [G + '.nl-search input', "pic"]}, {"expect": G + '.nl-col :text("Picnic")'}), "maxWidth": 700},
+  job("Page: Recently deleted (tab)", 1, False, *OPEN, c(G + '[data-act="nt.laptab|deleted"]'), {"expect": G + '.nl-body[data-mode="deleted"]'})]
 out = {'notes-s': S, 'notes-m': M, 'notes-l': L, 'notes-wide': Wd, 'notes-tall': Tl}
-for n, j in out.items(): json.dump(j, open(os.path.join(d, n + '.json'), 'w'), indent=1)
+out['notes-door'] = [{**j, 'keepHash': True} for j in PG]          # the runner keeps #notes when it resets the page
+only = os.environ.get('ONLY')        # ONLY=notes-door writes that file alone
+for n, j in out.items():
+    if not only or n in only.split(','): json.dump(j, open(os.path.join(d, n + '.json'), 'w'), indent=1)
 print('jobs written:', {n: len(j) for n, j in out.items()})

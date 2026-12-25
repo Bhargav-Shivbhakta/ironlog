@@ -1,0 +1,151 @@
+[
+ {
+  "name": "Page: add a task (type, Return)",
+  "taps": 0,
+  "daily": true,
+  "steps": [
+   {
+    "type": [
+     "css=.td-lap [data-in=\"td.add|P\"]",
+     "Buy rice today 11pm\n"
+    ]
+   },
+   {
+    "expect": "Added"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Page: tick a task",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "type": [
+     "css=.td-lap [data-in=\"td.add|P\"]",
+     "Buy rice today 11pm\n"
+    ]
+   },
+   {
+    "click": "css=.td-lap .trw:has-text(\"Buy rice\") [data-act^=\"td.tick|\"]"
+   },
+   {
+    "expect": ".toast:has-text(\"Done\")"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Page: open a task and close it (task, Close)",
+  "taps": 2,
+  "daily": true,
+  "steps": [
+   {
+    "type": [
+     "css=.td-lap [data-in=\"td.add|P\"]",
+     "Buy rice today 11pm\n"
+    ]
+   },
+   {
+    "click": "css=.td-lap .trw:has-text(\"Buy rice\") [data-lap^=\"open|\"]"
+   },
+   {
+    "expect": "css=.td-lap .insp"
+   },
+   {
+    "click": "css=.td-lap [data-lap=\"close\"]"
+   },
+   {
+    "expect": "css=.td-lap .main1"
+   }
+  ]
+ },
+ {
+  "name": "Page: open the Month tab (Month)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "click": "css=.td-lap [data-lap=\"tab|month\"]"
+   },
+   {
+    "expect": "css=.td-lap .mgrid .mcell.today"
+   }
+  ]
+ },
+ {
+  "name": "Page: Month, pick a day and see its tasks (Month, day)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "type": [
+     "css=.td-lap [data-in=\"td.add|P\"]",
+     "Call the dentist tomorrow\n"
+    ]
+   },
+   {
+    "click": "css=.td-lap [data-lap=\"tab|month\"]"
+   },
+   {
+    "click": "css=.td-lap .mcell:has(.mdots i):not(.today) .mnum"
+   },
+   {
+    "expect": "css=.td-lap .mday .trw:has-text(\"Call the dentist\")"
+   }
+  ]
+ },
+ {
+  "name": "Page: Month, move a task to tomorrow (Month, task, Tomorrow)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "type": [
+     "css=.td-lap [data-in=\"td.add|P\"]",
+     "Call the dentist today\n"
+    ]
+   },
+   {
+    "click": "css=.td-lap [data-lap=\"tab|month\"]"
+   },
+   {
+    "click": "css=.td-lap .mday .trw:has-text(\"Call the dentist\") [data-lap^=\"open|\"]"
+   },
+   {
+    "click": "css=.td-lap .insp [data-act^=\"td.move|\"][data-act$=\"|1\"]"
+   },
+   {
+    "expect": "Moved to tomorrow"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Page: Month, the next month and back (next, Today)",
+  "taps": 2,
+  "daily": false,
+  "steps": [
+   {
+    "click": "css=.td-lap [data-lap=\"tab|month\"]",
+    "setup": true
+   },
+   {
+    "click": "css=.td-lap [data-lap=\"month|next\"]"
+   },
+   {
+    "click": "css=.td-lap [data-lap=\"month|today\"]"
+   },
+   {
+    "expect": "css=.td-lap .mcell.today"
+   }
+  ]
+ }
+]

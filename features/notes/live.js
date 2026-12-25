@@ -132,6 +132,7 @@ export function makeLive(ctx) {
   function wire(el) {
     el.addEventListener('input', typed);     // "2+3=" gets its answer before the text is saved
     wireEditor(el);                          // Markdown shortcuts and paste, checklist ticks (md-keys.js)
+    el.addEventListener('focusin', (e) => { const x = e.target.closest && e.target.closest('.nt-ed[data-ed]'); if (x && x.__base == null) x.__base = (engine.headOf(x.dataset.ed) || {}).html || ''; });   // what this edit starts from (gap 8)
     for (const ev of ['input', 'change', 'submit']) el.addEventListener(ev, onForm);
     el.addEventListener('click', onFmt); el.addEventListener('keydown', (e) => itemKeys(ctx, e)); itemDrag(ctx, el);
     el.addEventListener('mousedown', (e) => { if (e.target.closest('[data-fmt]')) e.preventDefault(); });   // the text keeps the cursor (and the toolbar stays)
@@ -208,7 +209,11 @@ export function makeLive(ctx) {
   ctx.closeSheet = () => { if (!handle) { if (lapOn()) ctx.lap.deselect(); return; } const h = handle; handle = null; S = null; h.close(true); };
     async function onForm(e) {
     const t = e.target; if (e.type === 'submit') { const f = t.closest && t.closest('[data-form^="nt."]'); if (!f) return; e.preventDefault(); const k = f.dataset.form, i = k.indexOf('|'), fn = acts[i < 0 ? k : k.slice(0, i)]; if (fn) await call(fn, i < 0 ? '' : k.slice(i + 1), f, e); return; }
-    if (t.matches('.nt-ed')) { clearTimeout(ed); ed = setTimeout(async () => { await engine.setHtml(t.dataset.ed, sanitize(t.innerHTML)); ctx.softRefresh(); }, 600); return; }
+    if (t.matches('.nt-ed')) { clearTimeout(ed); ed = setTimeout(async () => { const id = t.dataset.ed, mine = sanitize(t.innerHTML), base = t.__base; await engine.setHtml(id, mine, { base });
+      const j = engine.takeJoined && engine.takeJoined(id); t.__base = j ? j.html : mine;
+      if (j && j.html !== mine) { t.innerHTML = j.html; const s = getSelection(), r = document.createRange(); r.selectNodeContents(t); r.collapse(false); s.removeAllRanges(); s.addRange(r);   // the joined text, cursor at the end
+        toast({ message: j.conflicts ? 'Someone else changed the same lines. Both versions are kept.' : 'Joined with changes made on another device.' }); placeToast(); }
+      ctx.softRefresh(); }, 600); return; }
     const key = e.type === 'input' ? t.dataset && t.dataset.in : t.dataset && (t.dataset.chg || t.dataset.in); if (!key) return; const i = key.indexOf('|'), base = i < 0 ? key : key.slice(0, i), fn = acts[base + (e.type === 'input' ? '.in' : '.chg')] || acts[base + '.in'];
     if (fn) await call(fn, i < 0 ? '' : key.slice(i + 1), t, e);
   }

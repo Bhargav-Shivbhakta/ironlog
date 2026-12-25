@@ -58,7 +58,7 @@ const CSV = 'title,list,due,time,priority,repeat,tags,estimate min,done,done on,
     await step('empty', async () => { await p.setViewportSize({ width: 1440, height: 900 }); await p.evaluate(() => document.documentElement.removeAttribute('data-text-size')); await wait(); await tab('today');
       for (let i = 0; i < 20 && await p.locator(L + '.trw:not(.done) [data-act^="td.tick|"]').count(); i++) await click(L + '.trw:not(.done) [data-act^="td.tick|"]');
       check(await p.locator(L + '.empty').count() === 1, 'all done for today: the empty page with New task and See upcoming'); await shot('todo-empty'); });
-    await step('phone', async () => { await p.setViewportSize({ width: 390, height: 844 }); await wait(1500); check(await p.locator('.td-lap').count() === 0 && await p.locator('.widget[data-type="todo"]').first().isVisible(), 'narrowed to a phone: the widget is back'); });
+    await step('phone', async () => { await p.setViewportSize({ width: 390, height: 844 }); await wait(1500); check(await p.locator('.td-lap.td-ph').count() === 1 && await p.locator('.td-lap').isVisible(), 'narrowed to a phone: the full phone page (CEO 2026-12-24)'); });
   } catch (e) { check(false, e.message.split('\n')[0]); await shot('failed').catch(() => {}); }
   check(!errs.length, `no JS errors ${errs.join(' | ')}`); await b.close();
   console.log(fails ? `${fails} FAILED` : 'laptop page: all passed'); process.exit(fails ? 1 : 0);

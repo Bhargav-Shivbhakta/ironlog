@@ -84,12 +84,25 @@ D = [job("Door: add a task (type, Return)", 0, True, ANEW, {"expect": "Added"}, 
   job("Door: undo a tick from the toast", 2, True, ANEW, c(AROW + '[data-act^="td.tick|"]'), c('.toast:has-text("Done") [data-act="undo"]'), {"expect": "Undone"}),
   job("Door: move a task to tomorrow", 2, True, ANEW, AMENU, c('.menu [data-act^="td.move|"][data-act$="|1"]'), {"expect": "Moved to tomorrow"}, *tail),
   job("Door: delete a task", 2, True, ANEW, AMENU, c('.menu [data-act^="td.del|"]'), {"expect": 'css=.toast:has-text("Deleted")'}, *tail),
-  job("Door: give a task to the partner", 2, True, ANEW, AMENU, c('.menu [data-act^="td.give|"]'), {"expect": "Given to"}, *tail),
+  job("Door: give a task to the partner", 2, True, ANEW, AMENU, c('.menu [data-act^="td.give|"]'), {"expect": 'css=.toast:has-text("Given to")'}, *tail),
   job("Door: open New task and cancel it", 2, False, c(A + '[data-act^="td.new|"]:visible'), c(SH + '[data-act="td.sheet.close"]'), {"wait": 700}, gone),
   job("Door: open Search and close it", 2, False, c(A + '[data-act="td.sheet|search"]:visible'), c('css=:is(.sheet [data-act="sheet.close"],.t-page-head [data-act="td.sheet.close"])'), {"wait": 700}, {"expect": 'css=body:not(:has(.sheet, .t-page))'}),
   job("Door: add a task with all details (More details, name, Add task)", 2, False, c(A + '[data-act^="td.new|"]:visible'), {"type": [SH + '[data-in="td.ts.n"]', "Order a cake"]}, c(SH + '[data-act="td.ts.add"]'), {"expect": "Added"}, *tail),
   job("Door: turn reminders on (More, To-Do settings, switch)", 3, False, c(A + ':is([data-act^="td.menu|tmore|"],[data-act^="td.menu|lapmore|"]):visible'), c('.menu [data-act="td.settings"]'), c('[data-row="remind"] input.toggle'), {"expect": '[data-row="remind"] input.toggle:checked'})]
 d = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'tools', 'test', 'jobs')
+# the full To-Do page on its own door (CEO 2026-12-24: phone and laptop, with the Month tab); the page starts with no tasks, so each job types what it needs
+G = 'css=.td-lap '
+GNEW = lambda t: {"type": [G + '[data-in="td.add|P"]', t + "\n"]}
+PG = [job("Page: add a task (type, Return)", 0, True, GNEW("Buy rice today 11pm"), {"expect": "Added"}, *tail),
+  job("Page: tick a task", 1, True, GNEW("Buy rice today 11pm"), c(G + '.trw:has-text("Buy rice") [data-act^="td.tick|"]'), {"expect": '.toast:has-text("Done")'}, *tail),
+  job("Page: open a task and close it (task, Close)", 2, True, GNEW("Buy rice today 11pm"), c(G + '.trw:has-text("Buy rice") [data-lap^="open|"]'), {"expect": G + '.insp'}, c(G + '[data-lap="close"]'), {"expect": G + '.main1'}),
+  job("Page: open the Month tab (Month)", 1, False, c(G + '[data-lap="tab|month"]'), {"expect": G + '.mgrid .mcell.today'}),
+  job("Page: Month, pick a day and see its tasks (Month, day)", 2, False, GNEW("Call the dentist tomorrow"), c(G + '[data-lap="tab|month"]'), c(G + '.mcell:has(.mdots i):not(.today) .mnum'), {"expect": G + '.mday .trw:has-text("Call the dentist")'}),
+  job("Page: Month, move a task to tomorrow (Month, task, Tomorrow)", 3, False, GNEW("Call the dentist today"), c(G + '[data-lap="tab|month"]'), c(G + '.mday .trw:has-text("Call the dentist") [data-lap^="open|"]'), c(G + '.insp [data-act^="td.move|"][data-act$="|1"]'), {"expect": 'Moved to tomorrow'}, *tail),
+  job("Page: Month, the next month and back (next, Today)", 2, False, c(G + '[data-lap="tab|month"]', setup=True), c(G + '[data-lap="month|next"]'), c(G + '[data-lap="month|today"]'), {"expect": G + '.mcell.today'})]
 out = {'todo-s': S, 'todo-m': M, 'todo-l': L, 'todo-wide': Wd, 'todo-tall': Tl, 'todo-upnext-s': US, 'todo-upnext-m': UM, 'todo-upnext-l': UL, 'todo-door': D}
-for n, j in out.items(): json.dump(j, open(os.path.join(d, n + '.json'), 'w'), indent=1)
+out['todo-page'] = PG
+only = os.environ.get('ONLY')        # ONLY=todo-page writes that file alone (the others carry hand edits that are not in this script)
+for n, j in out.items():
+    if not only or n in only.split(','): json.dump(j, open(os.path.join(d, n + '.json'), 'w'), indent=1)
 print('jobs written:', {n: len(j) for n, j in out.items()})

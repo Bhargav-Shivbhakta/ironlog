@@ -45,6 +45,10 @@ function plan() {
       (out[app] = out[app] || []).push(`V=1 ${T}${J}${f} --page "${f === 'todo-page.json' ? 'app/todo/index.html' : 'app/index.html#notes'}" --widths 390,1440`);
       continue;
     }
+    if (f === 'todo-page.json' || f === 'notes-door.json') {   // the full pages (CEO 2026-12-24): To-Do's own door, and Notes (#notes on the Today door), phone and laptop
+      (out[app] = out[app] || []).push(`V=1 ${T}${J}${f} --page "${f === 'todo-page.json' ? 'app/todo/index.html' : 'app/index.html#notes'}" --widths 390,1440`);
+      continue;
+    }
     if (f === 'todo-door.json') {          // To-Do on the real doors too (its own door and Today): the dev page cannot show a door-only fault
       for (const [pg, w] of [['app/todo/index.html', '390,1440'], ['app/index.html?widgets=todo:L', '390,1440']]) (out[app] = out[app] || []).push(`V=1 ${T}${J}${f} --page "${pg}" --widths ${w}`);
       continue;
