@@ -8,7 +8,7 @@ import { paginate } from './paginate.js';
 import { bindSwipe } from './swipe.js';
 import { bindEdit } from './edit-drag.js';
 import { fillBodies } from './frames.js';
-import { bandOf, skyHTML, skyKeyOf, stackList } from './units.js';
+import { bandOf, skyHTML, skyKeyOf, stackList, tools as topTools } from './units.js';
 import { timeBand } from './catalog.js';
 import { yieldToMain, yieldFrame } from '../../core/ui/yield.js';
 import { sizeClass, gridColumns } from '../../core/ui/size.js';
@@ -28,8 +28,26 @@ export function createToday(deps) {
   async function refreshCards(now) {
     try {
       const c = await ensureCards(), next = now ? c.html() : await c.refresh();
-      if (next.join('') !== S.cards.join('')) { S.cards = next; render(); }
+      if (next.join('') !== S.cards.join('')) { S.cards = next; if (!(await patchCards())) render(); }
     } catch { /* the cards keep what they showed */ }
+  }
+  // A laptop board whose cards sit under the widgets (no side panel): new cards go into their row in place. A whole new board laid the widget grid out
+  // again and filled every widget a second time (LAUNCH A10: the long tasks of a laptop open). Anything else that the cards change (the side panel, the
+  // grid's width, the header's tools) draws the board again as before.
+  async function patchCards() {
+    const root = typeof document !== 'undefined' && document.getElementById('app-root'), prev = S.drawn;
+    if (!root || !prev || prev.paged || prev.edit || prev.week || prev.panelOn || isPaged() || S.edit || S.view === 'week') return false;
+    const c = ctx(); if (c.panelOn !== prev.panelOn || c.cols !== prev.cols || c.lap !== prev.lap) return false;
+    const box = root.querySelector('.board .day-cards'); if (!box) return false;
+    if (c.big !== prev.big) {        // the side panel's button comes or goes: the banner's tools and the top bar's, drawn as a new board would draw them
+      const { toolbarHTML } = await import('../chrome-tools.js'), bar = document.querySelector('.topbar .toolbar');
+      if (bar) bar.outerHTML = toolbarHTML({ edit: false, paged: false, big: c.big, panelOn: c.panelOn, canUndo: hist.canUndo(), canRedo: hist.canRedo() });
+      root.querySelectorAll('.board .top-tools').forEach((el) => { el.outerHTML = topTools({ big: c.big, panelOn: c.panelOn }); });
+    }
+    S.drawn = c; box.innerHTML = S.cards.join('');
+    const t = root.querySelector('.td-ah [data-act="panel.toggle"]'); if (t) t.setAttribute('aria-label', `Show side panel${S.cards.length ? `, ${S.cards.length} cards` : ''}`);
+    if (S.cards.length) { watchDupes(root); dedupe(root); }
+    return true;
   }
   // the widgets redraw themselves (a tick, a new task): the day's cards are thinned again
   let dupes = null, dupeWait = 0;
@@ -169,7 +187,7 @@ export function createToday(deps) {
         const c = { ...ctx(), week: true, paged: false, panelOn: false }, { weekShell } = await import('./week-view.js');
         return { main: weekShell(), sky: skyHTML(skyKeyOf(bandOf(c.minutes).scene)), paged: false, panel: '', ctx: c, tools: { edit: false, paged: false, big: c.big, panelOn: false, canUndo: hist.canUndo(), canRedo: hist.canRedo(), name: c.name }, phoneEditBar: '' };
       }
-      const c = ctx(); c.stackBodies = { ...S.stackCache };            // the Smart Stack shows what it already has and fills the rest after the first paint (after())
+      const c = ctx(); c.stackBodies = { ...S.stackCache }; S.drawn = c;            // the Smart Stack shows what it already has and fills the rest after the first paint (after())
       const big = c.big;
       return { main: boardHTML(c), sky: skyHTML(skyKeyOf(bandOf(c.minutes).scene)), paged: c.paged, panel: c.panelOn ? panelHTML(c) : '', ctx: c,
         tools: { edit: S.edit, paged: c.paged, big, panelOn: c.panelOn, canUndo: hist.canUndo(), canRedo: hist.canRedo(), name: c.name }, phoneEditBar: phoneBar() };
@@ -224,6 +242,7 @@ export function createToday(deps) {
       Promise.all([now, stack]).then(() => { if (current()) { root.setAttribute('data-ready', '1'); dedupe(root); } });       // "ready": every widget in view has its body; the others fill when scrolled into view
       if (!defer) await Promise.all([stack, now, ...rest.map((it) => fillBodies(root, [it], opts))]);       // tests ask for the old behaviour (every body in when draw returns); the app does not wait
     },
+    weather: (root) => { if (!weather.lineHTML()) root.querySelectorAll('.wxline').forEach((e) => e.remove()); return weather.watch(root); },          // a redraw that kept the screen (features/app.js): the weather line catches up in place
     swipeGo: (i, smooth) => swipe?.go(i, smooth),
     refreshCards: () => refreshCards(),
     // an app's full widget code arrived: redraw its widgets where they are (a full redraw here would cut off a swipe or a tap in progress)

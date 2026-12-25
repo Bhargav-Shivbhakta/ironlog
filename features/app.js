@@ -36,7 +36,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   // a routed page of an app ('diet-library') is drawn over that app's own widget
   const kindOf = (name) => (registry.get(name) ? name : name.split('-')[0]);
   const pageSize = (name) => (typeof window !== 'undefined' && isWide() && registry.supports(name, 'W') ? 'W' : 'L');      // no forced layout in the draw
-  let firstDraw = true, stopGuard = null, busy = false, dirty = false, search = '', today = null, todayP = null;
+  let firstDraw = true, lastHtml = '', stopGuard = null, busy = false, dirty = false, search = '', today = null, todayP = null;
   // Today's own behaviour (board, edit, swipe, sheets: ~45 KB) loads when Today is drawn or when one of its actions is needed; another door's landing screen does not carry it
   const ensureToday = () => todayP || (todayP = Promise.all([import('./today/today.js'), boardSheet()]).then(([{ createToday }]) => (today = createToday({ store, registry, owned, time, identity, notify, render: () => render(), viewing: () => !!people?.viewing, open: (app) => act('open', app) }))));
   // a toast waits until a sheet that is closing has left the screen, so it never sits on top of the sheet's buttons
@@ -80,11 +80,11 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   async function render() {
     if (busy) { dirty = true; return; }
     busy = true;
-    try { do { dirty = false; await draw(); } while (dirty); } finally { busy = false; }
+    try { let again = false; do { dirty = false; await draw(again); again = true; } while (dirty); } finally { busy = false; }
   }
   // a redraw nobody asked for (an app finished loading, the profile arrived, a new day): not while someone is typing on the screen
   const redrawWhenIdle = () => whenNotTyping('screen', () => root, () => render());
-  async function draw() {
+  async function draw(again = false) {
     const route = router.current() || { name: door.landing }, name = route.name;
     const keep = document.activeElement?.dataset?.act, content = root.querySelector('.content'), scroll = content ? +content.dataset.last || 0 : 0;      // the place kept by the scroll listener below: reading scrollTop would force the whole layout inside this task
     const base = { route: name, app: name === 'today' || ['apps', 'search', 'settings', 'insights', 'notfound'].includes(name) ? 'today' : name, title: router.current()?.title || 'Today', owned, name: nameOf(), big: false, panelOn: true, groups: groups(), folded: prefs.getJSON('navFold', []), me: meRow() };
@@ -101,13 +101,18 @@ export function createApp({ root, door, router, registry, owned, store, time, id
       args = { ...base, main: band + main };
     }
     html = shellHTML(args);
-    root.removeAttribute('data-ready');           // set again once the widgets in view have their bodies (tests and tools wait for it)
+    // the same screen asked for again while it was being drawn (the route, the boot and an idle redraw all ask on open): what is on the page is kept,
+    // widgets and all. Writing it again laid the whole board out a second time and filled every widget again (LAUNCH A10, laptop Today).
+    const cmp = name === 'today' ? html.replace(/<button type="button" class="wxline"[^]*?<\/button>/g, '') : html;          // the weather line is brought up to date in place (today/weather.js paint)
+    const same = again && name === 'today' && cmp === lastHtml && !root.dataset.snapshot && !!root.querySelector('#shell'); lastHtml = cmp;      // Today only: another app's page upgrades its widget with a redraw (doors/door.js redrawUpgraded)
+    if (!same) root.removeAttribute('data-ready');           // set again once the widgets in view have their bodies (tests and tools wait for it)
     if (root.dataset.snapshot && typeof win.__snapFinish === 'function') win.__snapFinish();      // the snapshot is painted in steps (doors/snap.js): all of it, before its widgets are kept
     const kept = root.dataset.snapshot ? new Map([...root.querySelectorAll('.widget[data-id][data-state="ready"]')].map((w) => [w.dataset.id + '|' + w.dataset.size, w.outerHTML])) : null;      // the snapshot's filled widgets
     // the very first draw, with no snapshot on screen: the shell's frame in one frame, the main area in the next (A10: their first style and
     // layout together were the one 55-75 ms task on a laptop door). Later draws, and a snapshot already shown, are one step as before.
     // On a laptop the sidebar's app groups get a frame of their own too (the shell frame with the whole sidebar was still 50-65 ms).
-    if (firstDraw && !root.dataset.snapshot && args.main) {
+    if (same) { /* kept */ }
+    else if (firstDraw && !root.dataset.snapshot && args.main) {
       firstDraw = false; root.innerHTML = shellHTML({ ...args, main: '' });
       const box = isWide() ? root.querySelector('.hn-scroll') : null, grp = box ? [...box.querySelectorAll(':scope>.hn-grp')] : [];
       for (const g of grp) g.remove();
@@ -133,7 +138,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
       if (doc.documentElement.dataset.look === 'daylight') { const B = await import('./today/banner-pick.js'), light = B.skyFor({ date: todayKey() }); if (light && hub) B.paintSky(root, light, async () => hub()).catch(() => {}); }
     }
     await yieldToMain();                         // the shell is in the page: let it paint before the board is dealt (no 500 ms first task)
-    if (v) await today.after(root, v.ctx);
+    if (v && !same) await today.after(root, v.ctx); else if (v) today.weather(root);
     else if (registry.get(kindOf(name))) import('./today/frames.js').then(({ fillBodies }) => fillBodies(root, [{ id: 'landing-' + name, type: kindOf(name), size: pageSize(kindOf(name)) }], { registry, owned, edit: false })).then(() => { root.setAttribute('data-ready', '1'); if (route.params && route.params.open) import('./open-act.js').then((m) => m.runOpen(root, router, name)); else if (door.id === name) import('./settings/first-run.js').then((m) => m.maybeSetup(name, settingsCtx)).catch(() => {}); }).catch(() => root.setAttribute('data-ready', '1'));
     // the sky painter is fetched only when this screen has a sky (the Daylight look, Today's banner): app doors do without it
     if (root.querySelector('canvas[data-sky], .sky .noise')) await import('./today/sky.js').then((m) => m.paintSkies(root)).catch(() => {});

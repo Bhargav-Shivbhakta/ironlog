@@ -29,10 +29,18 @@ export async function fillBodies(root, items, { registry, owned, edit, partner =
     let html;
     try { const r = await registry.load(item.type, sz); const o = typeof r === 'string' ? { body: r } : r || {}; html = widgetHTML(item, { registry, owned, edit, state: o.empty ? 'empty' : 'ready', body: o.body, tools: o.tools, partner, size: sz }); }
     catch (e) { if (globalThis.__hubDebug) console.error('widget ' + item.type + ': ' + (e && e.stack || e)); html = widgetHTML(item, { registry, owned, edit, state: 'error', size: sz }); }
-    await yieldFrame(); if (!current()) return;
+    await swapSlot(); if (!current()) return;
     const live = root.querySelector(`.widget[data-id="${CSS.escape(item.id)}"]`); if (!live) return;
     // never swap a widget someone is typing in: filled again (fresh) once they leave it
     if (typingIn(live)) { whenNotTyping('widget:' + item.id, () => root.querySelector(`.widget[data-id="${CSS.escape(item.id)}"]`), () => fillBodies(root, [item], { registry, owned, edit, partner, size, current })); return; }
     const t = document.createElement('template'); t.innerHTML = html; live.replaceWith(t.content.firstElementChild);
   }));
+}
+// At most SWAPS_PER_FRAME bodies go in per frame, so a screen of widgets whose code arrived together is laid out over a few frames, not in one long one.
+const SWAPS_PER_FRAME = 3;
+let slots = 0, next = null;
+function swapSlot() {
+  if (!next) { slots = 0; next = yieldFrame().then(() => { next = null; }); }
+  if (slots < SWAPS_PER_FRAME) { slots++; return next; }
+  return next.then(swapSlot);
 }
