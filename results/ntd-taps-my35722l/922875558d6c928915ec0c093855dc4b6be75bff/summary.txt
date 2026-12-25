@@ -1,0 +1,5 @@
+request: ntd-taps-my35722l by builder
+PASS 98s #1 V=1 node tools/test/training-taps.js tools/test/jobs/notes-door.json --page "app/index.html#notes" --widths 390,1440
+PASS 66s #2 V=1 node tools/test/training-taps.js tools/test/jobs/todo-page.json --page "app/todo/index.html" --widths 390,1440
+PASS 70s #3 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page "app/todo/index.html" --widths 390,1440
+PASS 92s #4 V=1 node tools/test/training-taps.js tools/test/jobs/todo-door.json --page "app/index.html?widgets=todo:L" --widths 390,1440
