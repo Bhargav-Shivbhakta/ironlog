@@ -1,0 +1,25 @@
+$ node tools/test/clock-hero.js
+PASS light: the hero replaces the compact header
+PASS light: the header's ck.sheet|world is in the hero
+PASS light: the header's ck.al.edit| is in the hero
+PASS light: world strip (4 cities) and running chips (1)
+PASS light: the tabs are below (4)
+PASS light: the time shows once (A16), seen 1
+PASS light: the ring is partly full toward the next reminder
+PASS light: no JS errors 
+PASS light: on Today's board (no hero) L is unchanged
+PASS dark: the hero replaces the compact header
+PASS dark: the header's ck.sheet|world is in the hero
+PASS dark: the header's ck.al.edit| is in the hero
+PASS dark: world strip (4 cities) and running chips (1)
+PASS dark: the tabs are below (4)
+PASS dark: the time shows once (A16), seen 1
+PASS dark: the ring is partly full toward the next reminder
+PASS dark: no JS errors 
+PASS dark: on Today's board (no hero) L is unchanged
+PASS the real door shows the hero
+PASS the real door: "+ Reminder" once (A16)
+PASS the real door: no JS errors
+ALL PASS
+
+
