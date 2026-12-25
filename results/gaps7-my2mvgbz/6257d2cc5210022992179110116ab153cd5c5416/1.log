@@ -1,0 +1,6 @@
+$ SHOTS='cal-heat-1440^app/index.html#calendar^1440^[data-act="cal.p.show"]^[data-chg="cal.show.chg|heat"];cal-wall-private-390^features/calendar/dev.html?widgets=calendar:L^390^fire:cal.sheet|wall^[data-act="cal.wall.hide"];sch-icon-picker-390^features/schedule/dev.html?widgets=schedule:L^390^fire:s.cats.open^fire:s.ce.new' node tools/test/gaps-tmp/shots.js
+cal-heat-1440 errs []
+cal-wall-private-390 errs []
+sch-icon-picker-390 errs []
+
+
