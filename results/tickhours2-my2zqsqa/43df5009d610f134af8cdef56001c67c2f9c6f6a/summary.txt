@@ -1,0 +1,2 @@
+request: tickhours2-my2zqsqa by builder
+FAIL 33s #1 date; for H in 00 03 06 07 08 10 12 13 14 16 18 20 22; do echo == $H; NOW=2026-12-25T$H:10:00 node tools/test/gaps-tmp/ticks.js | grep -v 'training\|chores'; done
