@@ -1,0 +1,24 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/chores-l.json --page "features/chores/dev.html?widgets=chores:L" --widths 390
+PASS precision 390 | daily  0 taps | L: 1 See what is next and the lists
+PASS precision 390 | daily  0 taps | L: 2 See late, due today and done counts
+PASS precision 390 | daily  1 tap  | L: 3 Mark a chore done (one tap)
+PASS precision 390 | daily  1 tap  | L: 5 Undo from the toast
+PASS precision 390 | weekly 2 taps | L: 4 Done with a note (tap the chore, type, Mark done)
+PASS precision 390 | weekly 3 taps | L: 4 Done yesterday (tap the chore, Yesterday, Mark done)
+PASS precision 390 | weekly 2 taps | L: 8 Can't do it: unavailable today
+PASS precision 390 | weekly 2 taps | L: 8 Can't do it: missing supplies adds them to Grocery
+PASS precision 390 | weekly 2 taps | L: 8 Can't do it: needs a repair first
+PASS precision 390 | weekly 2 taps | L: 8 Can't do it: pass to someone
+PASS precision 390 | daily  2 taps | L: 9 See how-to steps and supplies, tick a step
+PASS precision 390 | weekly 2 taps | L: 9 Add the supplies to Grocery
+PASS precision 390 | daily  2 taps | L: 6 Move a chore to tomorrow
+PASS precision 390 | weekly 3 taps | L: 6 Move a chore to a date (menu, Pick a date, Move)
+PASS precision 390 | daily  1 tap  | L: 6 Bring a moved chore back (undo the move)
+PASS precision 390 | daily  1 tap  | L: 7 Plan my time (30 min)
+PASS precision 390 | daily  2 taps | L: 7 Plan my time: 2 h, then clear it
+PASS precision 390 | daily  0 taps | L: 10 See the other people's chores and who did what
+PASS precision 390 | daily  1 tap  | L: 10 Open Done today and moved
+PASS precision 390 | weekly 3 taps | L: 11 Find a chore and do it early (search, tap it, Do it now)
+chores-l.json: 20 job runs, 20 passed, 0 failed; 20 jobs (11 daily, max 2 taps; 9 weekly, max 3 taps)
+
+
