@@ -1,0 +1,6 @@
+$ PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html 'app/index.html?widgets=training:L' | grep -E 'Tick Morning|below|measurements|FAIL'; git stash -q 2>/dev/null; echo ==before-token-and-visibility; git diff --stat | tail -1
+buttons.js: 184 control-state measurements (161 labels, 106 icons) over app/index.html, app/index.html?widgets=training:L · looks daylight · light · default
+below target: 0 (0 distinct)
+==before-token-and-visibility
+
+

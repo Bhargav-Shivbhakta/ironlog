@@ -1,0 +1,2 @@
+request: tickverify-my3015dh by builder
+PASS 238s #1 PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html 'app/index.html?widgets=training:L' | grep -E 'Tick Morning|below|measurements|FAIL'; git stash -q 2>/dev/null; echo ==before-token-and-visibility; git diff --stat | tail -1
