@@ -1,0 +1,4 @@
+request: lc-schedule-a8-my2nmnom by builder
+FAIL 214s #1 node tools/test/launch/a8-undo.js schedule
+    FAIL a double tap makes one new record, not two (6 controls tried) (schedule 390) | ["s.b.tick|2026-12-25~b-0730-morning-skin: 21 × reminders","s.b.tick|2026-12-25~b-0800-study-session: 21 × reminders","s.b.tick|2026-12-25~b-0900-deep-work: 21 × reminders","s.b.tick|2026-12-25~b-1230-lunch-with-sam: 21 × reminders"]
+    FAIL a double tap makes one new record, not two (6 controls tried) (schedule 1440) | ["s.b.tick|2026-12-25~b-0730-morning-skin: 21 × reminders","s.b.tick|2026-12-25~b-0800-study-session: 21 × reminders","s.b.tick|2026-12-25~b-0900-deep-work: 21 × reminders"]
