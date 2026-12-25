@@ -1,0 +1,2 @@
+request: nodesuite2-my36ooc0 by builder
+PASS 99s #1 node --test --test-concurrency=2 $(git ls-files "*.test.js" "*.test.mjs" | grep -v "^test/rules/" | grep -v "^functions/" | grep -v "^tools/mutation/") 2>&1 | grep -B2 -A30 "^not ok" | head -60; echo done
