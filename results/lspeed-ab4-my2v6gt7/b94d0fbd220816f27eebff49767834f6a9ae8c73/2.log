@@ -1,0 +1,44 @@
+$ CPU=6 VP=laptop ONLY=today,clock,skin,budget,todo bash tools/perf/ab-a10.sh new
+AB new today phone PASS cold 1221 warm 188 lt cold 0/0 warm 0/0 
+AB new training phone PASS cold 1202 warm 197 lt cold 0/0 warm 0/0 
+AB new diet phone PASS cold 1191 warm 181 lt cold 0/0 warm 0/0 
+AB new todo phone PASS cold 1192 warm 183 lt cold 0/0 warm 0/0 
+AB new schedule phone PASS cold 1188 warm 181 lt cold 0/0 warm 0/0 
+AB new grocery phone PASS cold 1196 warm 186 lt cold 0/0 warm 0/0 
+AB new budget phone PASS cold 1192 warm 187 lt cold 0/0 warm 0/0 
+AB new skin phone PASS cold 1183 warm 184 lt cold 0/0 warm 0/0 
+AB new chores phone PASS cold 1191 warm 190 lt cold 0/0 warm 0/0 
+AB new pledge phone PASS cold 1200 warm 190 lt cold 0/0 warm 0/0 
+AB new water phone PASS cold 1196 warm 188 lt cold 0/0 warm 0/0 
+AB new clock phone PASS cold 1194 warm 186 lt cold 0/0 warm 0/0 
+AB new notes phone PASS cold 1279 warm 192 lt cold 0/0 warm 0/0 
+AB new calendar phone PASS cold 1278 warm 187 lt cold 0/0 warm 0/0 
+AB new today laptop PASS cold 1211 warm 164 lt cold 0/0 warm 0/0 
+AB new training laptop PASS cold 1194 warm 198 lt cold 0/0 warm 0/0 
+AB new diet laptop PASS cold 1197 warm 189 lt cold 0/0 warm 0/0 
+AB new todo laptop PASS cold 1199 warm 205 lt cold 0/0 warm 0/0 
+AB new schedule laptop PASS cold 1200 warm 197 lt cold 0/0 warm 0/0 
+AB new grocery laptop PASS cold 1200 warm 198 lt cold 0/0 warm 0/0 
+AB new budget laptop PASS cold 1204 warm 207 lt cold 0/0 warm 0/0 
+AB new skin laptop PASS cold 1209 warm 228 lt cold 0/0 warm 0/0 
+AB new chores laptop PASS cold 1214 warm 224 lt cold 0/0 warm 0/0 
+AB new pledge laptop PASS cold 1207 warm 224 lt cold 0/0 warm 0/0 
+AB new water laptop PASS cold 1205 warm 198 lt cold 0/0 warm 0/0 
+AB new clock laptop PASS cold 1202 warm 207 lt cold 0/0 warm 0/0 
+AB new notes laptop PASS cold 1292 warm 219 lt cold 0/0 warm 0/0 
+AB new calendar laptop PASS cold 1291 warm 216 lt cold 0/0 warm 0/0 
++ ROOT=/home/runner/work/ironlog/ironlog
+++ npm root -g
++ export NODE_PATH=/opt/hostedtoolcache/node/22.24.0/x64/lib/node_modules
++ NODE_PATH=/opt/hostedtoolcache/node/22.24.0/x64/lib/node_modules
++ WHICH=new
++ '[' -d /tmp/ab-base ']'
++ '[' -d /tmp/ab-prev ']'
++ '[' -d /tmp/d-new ']'
++ for d in $WHICH
++ node tools/perf/profile.js --root /tmp/d-new --runs 3 --loaf --json /tmp/ab-new.json
++ node -e $'\nconst d=JSON.parse(require("fs").readFileSync(process.argv[1]));for(const r of d.res){const c=r.cold,w=r.warm;const f=[];if(c.readyMs==null||c.readyMs>1500)f.push("cold");if(w.readyMs==null||w.readyMs>500)f.push("warm");if(c.longMax>50)f.push("LTc");if(w.longMax>50)f.push("LTw");if(r.errs&&r.errs.length)f.push("ERR:"+r.errs[0]);console.log(`AB ${process.argv[2]}${process.env.TAG||""} ${r.door} ${r.vp} ${f.length?"FAIL":"PASS"} cold ${c.readyMs} warm ${w.readyMs} lt cold ${c.longTasks}/${c.longMax} warm ${w.longTasks}/${w.longMax} ${f.join(",")}`)}' /tmp/ab-new.json new
++ mkdir -p /home/runner/work/ironlog/ironlog/out/shots
++ cp /tmp/ab-new.txt /tmp/ab-new.json /home/runner/work/ironlog/ironlog/out/shots/
+
+
