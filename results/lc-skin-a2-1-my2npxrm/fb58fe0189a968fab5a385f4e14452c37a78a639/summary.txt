@@ -1,0 +1,5 @@
+request: lc-skin-a2-1-my2npxrm by builder
+PASS 23s #1 V=1 node tools/test/training-taps.js tools/test/jobs/skin-app.json --page "features/skin/dev.html?widgets=skin:L&app=today" --widths 390
+PASS 14s #2 V=1 node tools/test/training-taps.js tools/test/jobs/skin-check.json --page "features/skin/dev.html?widgets=skin:L&app=shelf&ing=1" --widths 390
+PASS 11s #3 V=1 node tools/test/training-taps.js tools/test/jobs/skin-days.json --page "features/skin/dev.html?widgets=skin:L" --widths 390
+PASS 56s #4 V=1 node tools/test/training-taps.js tools/test/jobs/skin-l.json --page "features/skin/dev.html?widgets=skin:L" --widths 390
