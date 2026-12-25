@@ -1,0 +1,30 @@
+$ node tools/test/launch/a10-speed.js training
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| training | 843 | 327 | 101 | 90 | 1.21 | 0.17 | - | - | - | 1.23 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| training | 873 | 340 | 94 | 97 | 1.19 | 0.20 | - | - | - | 1.22 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+Worst frames, training phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  188 310ms  
+
+Worst frames, training laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 308ms  
+  1169 50ms  22 import.then  chunk-MWWVL7DK.js -1
+PASS training phone: ready cold 1.21 s, warm 0.17 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 101 KB gz by ready
+PASS training laptop: ready cold 1.19 s, warm 0.20 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 94 KB gz by ready
+ALL PASS
+training phone cold ready 1.21 warm 0.17
+training laptop cold ready 1.19 warm 0.20
+
+
