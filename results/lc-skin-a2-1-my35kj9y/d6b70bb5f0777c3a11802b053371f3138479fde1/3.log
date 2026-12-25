@@ -1,0 +1,7 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/skin-days.json --page "features/skin/dev.html?widgets=skin:L" --widths 390
+PASS precision 390 | weekly 2 taps | Days 1 See the 56-day map and the 90-day count
+PASS precision 390 | weekly 2 taps | Days 2 Jump to any date
+PASS precision 390 | weekly 3 taps | Days 3 Today button comes back
+skin-days.json: 3 job runs, 3 passed, 0 failed; 3 jobs (0 daily, max -Infinity taps; 3 weekly, max 3 taps)
+
+
