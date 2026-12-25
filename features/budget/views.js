@@ -30,7 +30,7 @@ export function projLine(m, v, short) {
   if (short) return `<div class="meter-top"><b>In 30 days, about ${$(P.end, { round: 1 })}</b><span>lowest ${$(P.min, { round: 1 })}</span></div>${spark(m, v)}`;
   return `<div class="meter-top"><b>In 30 days, about ${$(P.end, { round: 1 })}</b><span>now ${$(P.start, { round: 1 })}</span></div>${spark(m, v)}<p class="wsub">Lowest ${$(P.min, { round: 1 })} on ${dayName(P.minDate)}. Bills, repeats and pay included.</p>`;
 }
-function panelAdd(m, v) {
+export function panelAdd(m, v) {
   const q = m.state.q, $ = fx(m);
   return `<form data-form="b.quick" class="wrow2 nowrap"><div class="input-wrap flex1"><input class="input mini-input" id="q-amt" name="amt" inputmode="decimal" autocomplete="off" aria-label="Amount in ${currencyWords()}" placeholder="Amount" data-bind="q.amt" value="${esc(q.amt)}"><span class="affix">${esc(m.sym)}</span></div>${ibtn('more', 'ellipsis', 'More details: income, date, note, split, repeat')}<button class="btn btn--primary btn--s" type="submit">${ic('plus', 'icon--s')}Add</button></form>` +
     chips('Category', v.catNames.map((c) => [c]), q.cat, 'qcat').replace('class="chips"', 'class="chips chips--scroll"') +

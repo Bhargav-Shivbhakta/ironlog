@@ -161,3 +161,26 @@
 .b-part:not(:has(.icon-btn)){grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
 .b-left{margin:var(--space-2) 0 0;color:var(--color-ink-2);font-size:var(--type-footnote-size);line-height:var(--type-footnote-line)}
 .b-splitcat{margin-top:var(--space-2)}
+/* laptop (CEO 2026-12-23): the second row of pages inside Spending, Money and Plan */
+.pa[data-app="budget"] .tabs2{margin:calc(-1 * var(--space-4)) 0 var(--space-5);padding-left:var(--space-2);border-left:var(--ring-base) solid var(--color-line)}
+/* the phone page (CEO 2026-12-23, mockup-door.html): one tab strip on top that scrolls, the tools on one wrapping row, the widget's quick add on Today.
+   Header "Add expense" is the same form as quick add's More details, so on the phone it is left to quick add (one control per screen, A16). */
+.pa[data-app="budget"] .b-phone{display:none}
+@media (max-width:700px){
+  .pa[data-app="budget"] .hd{flex-wrap:wrap;gap:var(--space-2)}
+  .pa[data-app="budget"] .hd .tools{width:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:var(--space-2);margin:0}
+  .pa[data-app="budget"] .cols>.col:first-child{display:flex;flex-direction:column}
+  .pa[data-app="budget"] .cols>.col:first-child>*{order:2}
+  .pa[data-app="budget"] .cols>.col:first-child>.hero{order:0}
+  .pa[data-app="budget"] .cols>.col:first-child>.b-phone{order:1}
+  .pa[data-app="budget"] .hd .tools [data-act="b.new"]{display:none}
+  .pa[data-app="budget"] > .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--space-4));padding-inline:var(--space-4)}
+  .pa[data-app="budget"] .tabs2{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:calc(-1 * var(--space-3))}
+  .pa[data-app="budget"] .b-phone{display:grid;gap:var(--space-3);margin-bottom:var(--space-4)}
+  .pa[data-app="budget"] .b-qadd{display:grid;gap:var(--space-2)}
+  /* the laptop pages on a phone: figures in rows of two that never break inside a number; wide tables scroll sideways */
+  .pa[data-app="budget"] .kv{grid-template-columns:repeat(auto-fit,minmax(calc(var(--touch-min) * 3.2),1fr));row-gap:var(--space-3)}
+  .pa[data-app="budget"] .kv>div,.pa[data-app="budget"] .kv>div+div{padding:0 var(--space-3) 0 0;border:0}
+  .pa[data-app="budget"] .kv b{overflow-wrap:normal;white-space:nowrap;font-size:var(--type-title-2-size)}
+  .pa[data-app="budget"] table{display:block;overflow-x:auto;max-width:100%}
+}

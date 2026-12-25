@@ -27,9 +27,9 @@ import { openSettings } from '../settings/go.js';
 const ONCE = /^(add|dadd|plan|ptick|duntick|ptnow|clog|llog|addplan|rm|lsip|skip|dskip|undo|dundo|accept)$/;
 
 const missedSheet = (v) => ({ t: `${v.plan.filter((p) => p.s === 'missed').length} planned drinks missed`, sub: `${big(v, v.total)} of ${big(v, v.goal)} so far`, b: `<div class="slist plist">${v.plan.filter((p) => p.s === 'missed').map((p) => `<div class="wl"><span class="t">${timeText(p.time)} · ${fmt(v.w, p.ml)}<small>Missed</small></span>${SH.rowActs(v, p, false)}</div>`).join('') || '<p class="wsub">Nothing is missed</p>'}</div>` });
-let MS = null;   // the month calendar (month-sheet.js), loaded when first opened
-const SHEETS = { month: (v, D) => MS.month(v, D), missed: missedSheet, custom: SH.custom, plan: SH.plan, days: SH.days, day: SH.day, pattern: SH.pattern, settings: SH.settings, insights: (v, D) => insightsSheet(D.ins || {}), friends: friendsSheet, year: yearSheet };
-const DETENT = { month: 'large', custom: 'large', plan: 'large', days: 'medium', day: 'large', pattern: 'medium', settings: 'large', insights: 'large', friends: 'large', year: 'medium', missed: 'medium' };
+let MS = null, GS = null;   // GS: the suggested goal (goal-sheet.js)   // the month calendar (month-sheet.js), loaded when first opened
+const SHEETS = { goal: (v, D) => GS.goalSheet(v, D), month: (v, D) => MS.month(v, D), missed: missedSheet, custom: SH.custom, plan: SH.plan, days: SH.days, day: SH.day, pattern: SH.pattern, settings: SH.settings, insights: (v, D) => insightsSheet(D.ins || {}), friends: friendsSheet, year: yearSheet };
+const DETENT = { goal: 'medium', month: 'large', custom: 'large', plan: 'large', days: 'medium', day: 'large', pattern: 'medium', settings: 'large', insights: 'large', friends: 'large', year: 'medium', missed: 'medium' };
 // deps: {engine (engines/water), registry, look?, kv?, today, notify?: (title, body, {kind, at?, key?}) => void (the hub's h.notifier('water'): the one Notifications engine rings it; the widget never uses the browser's Notification itself), and notify.requestPermission: () => Promise<'granted'|'denied'|'none'>}
 export function installWater({ store = null, friends = null, bus = null, engine, registry, look = () => document.documentElement.dataset.look || 'precision', kv = null, today, notify = null }) {
   let pq = null;
@@ -159,6 +159,9 @@ export function installWater({ store = null, friends = null, bus = null, engine,
     },
     quick: async (id) => { const d = engine.drinks().find((x) => x.id === id), date = D.date; if (!d) return; if (!date) closeSheet(); await addDrink(d.ml, d.name, { drink: id, ...(date ? { date, at: null } : {}) }); if (date) await show('day'); },
     year: async () => { D.year = null; await show('year'); D.year = await engine.year(); redrawSheet(); },
+    goalsug: async () => { GS = GS || (await import('./goal-sheet.js')); D.goal = { from: await engine.weight() }; await show('goal'); },
+    goalcalc: async () => { const el = document.getElementById('wt-kg'), txt = el ? el.value : '', kg = GS.typedKg(txt); D.goal = { ...D.goal, w: txt, err: '' }; if (!kg || kg < 25 || kg > 350) { D.goal.err = 'Type your weight, for example 70'; return show('goal'); } D.goal.kg = kg; D.goal.typed = true; await show('goal'); },
+    goaluse: (ml) => change(async () => { await engine.set({ goal: +ml }); closeSheet(); return 'Daily goal set to ' + (+ml).toLocaleString('en-US') + ' ml'; }),
     month: async (k) => { MS = MS || (await import('./month-sheet.js')); D.mon = k || null; await show('month'); },
     dnew: async () => { const o = D.own; if (!String(o.name || '').trim()) return warn('Name the drink'); await change(async () => { const d = await engine.addDrinkType({ name: o.name, ml: o.ml ?? 250, pct: o.pct ?? 100, caf: o.caf ?? 0 }); if (!d) return false; D.own = {}; return d.name + ' added'; }); },
     drm: (id) => change(async () => { const d = await engine.removeDrinkType(id); return d ? d.name + ' removed' : false; }),
@@ -230,13 +233,14 @@ export function installWater({ store = null, friends = null, bus = null, engine,
   function onInput(e) {
     const t = e.target, b = t.dataset && t.dataset.bind; if (b === 'lp.t') D.lt = t.value; else if (b === 'lp.ml') D.lm = t.value; else if (b === 'plan.t') D.plan.t = t.value; else if (b === 'plan.ml') D.plan.ml = t.value;
     else if (b === 'cu.at') { D.at = t.value; D.atSet = true; }
-    else if (b === 'f.name') D.fname = t.value; else if (b === 'f.code') D.fcode = t.value; else if (b.startsWith('own.')) D.own[b.slice(4)] = t.value;
+    else if (b === 'goal.w') D.goal = { ...(D.goal || {}), w: t.value };
+    else if (b === 'f.name') D.fname = t.value; else if (b === 'f.code') D.fcode = t.value; else if (b && b.startsWith('own.')) D.own[b.slice(4)] = t.value;
     else if (b === 'cu.drink') { D.drink = t.value; const d = V().drinks.find((x) => x.id === t.value); if (d && d.id !== 'water') D.cu = d.ml; redrawSheet(); }
     else if (b === 'cu.ml') { const n = parseFloat(t.value.replace(',', '.')), v = V(); D.cu = n > 0 ? fromUnit(v.w, n) : 0; const go = handle.el.querySelector('[data-act="wt.clog"]'), line = handle.body.querySelector('.cafter'), note = handle.body.querySelector('.cnote'); if (note) note.textContent = drinkNote(v, D); if (go) { go.disabled = !D.cu; go.innerHTML = SH.logLabel(v, D.cu); } if (line) line.textContent = SH.afterText(v, D); }
   }
   function onEnter(e) {
     const b = e.key === 'Enter' && e.target.dataset && e.target.dataset.bind; if (!b) return;
-    if (b.startsWith('plan.')) { e.preventDefault(); act.addplan(); } else if (b.startsWith('cu.')) { e.preventDefault(); act.clog(); } else if (b.startsWith('set.')) { e.preventDefault(); e.target.blur(); }
+    if (b === 'goal.w') { e.preventDefault(); act.goalcalc(); } else if (b.startsWith('plan.')) { e.preventDefault(); act.addplan(); } else if (b.startsWith('cu.')) { e.preventDefault(); act.clog(); } else if (b.startsWith('set.')) { e.preventDefault(); e.target.blur(); }
   }
   async function onChange(e) {
     const t = e.target, b = t.dataset && t.dataset.bind; if (b === 'imp') { const f = t.files && t.files[0]; t.value = ''; return f && restore(f); } if (!b || !b.startsWith('set.')) return; const key = b.slice(4), w = engine.state(), val = t.value.trim(), n = parseFloat(val.replace(',', '.'));

@@ -1,0 +1,19 @@
+[
+ {
+  "name": "Suggest a daily goal from my weight, then use it (30 days, Suggest a goal, Suggest, Use; Undo offered)",
+  "taps": 4,
+  "once": true,
+  "daily": false,
+  "steps": [
+   { "click": ".widget[data-type=\"water\"] [data-act=\"wt.days\"]" },
+   { "click": ".sheet [data-act=\"wt.goalsug\"]" },
+   { "fill": ["#wt-kg", "70"] },
+   { "click": ".sheet [data-act=\"wt.goalcalc\"]" },
+   { "expect": "not medical advice" },
+   { "click": ".sheet [data-act^=\"wt.goaluse|\"]" },
+   { "expect": "Daily goal set to" },
+   { "toast": true },
+   { "expect": ".toast [data-act=\"undo\"]" }
+  ]
+ }
+]

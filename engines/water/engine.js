@@ -94,6 +94,8 @@ export function createWater({ store, bus, today, nowMin, personalGoal = () => nu
     async addDrinkType(d) { let out = null; await change((n, t) => { const x = cleanDrink({ ...d, id: 'own-' + t.id() }); if (!x || (n.drinks || []).length >= OWN_MAX) return false; out = x; n.drinks = [...(n.drinks || []), x]; }); return out; },
     async removeDrinkType(id) { let out = null; await change((n) => { out = (n.drinks || []).find((x) => x.id === id) || null; if (!out) return false; n.drinks = n.drinks.filter((x) => x.id !== id); }); return out; },
     // ---- backup, export, the year ----
+    // the newest body weight from check-ins (Training and Diet write them), for the suggested goal; null when there is none or it cannot be read
+    async weight() { try { const { latestWeight } = await import('./goal-weight.js'); return latestWeight(await store.query('checkins', [['date', '>=', addDays(today(), -60)]])); } catch { return null; } },
     async exportAll() { return exportData({ settings: Object.fromEntries(SETTING_KEYS.map((k) => [k, mine()[k]])), template: mine().template, days: await store.query('water', []), now: instant(Date.now()) }); },
     async exportCSV() { return toCSV(await api.exportAll()); },
     // only adds: drinks already here (by id) are skipped. One Undo: the returned function

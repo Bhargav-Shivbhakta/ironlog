@@ -14,7 +14,7 @@ const input = (id, chg, value, label, extra = '') => `<input class="input grow" 
 export const dbConsent = (on) => sw('xdb', 'Product database (Open Beauty Facts)', on) + '<p class="prose-2">Sends only the barcode or the words you search.</p>';
 
 export function scan(m, D, app) {
-  const X = app.A.x, on = !!(app.A.settings && app.A.settings.productDb), found = X.found, n = found.filter((f) => f.on).length;
+  const X = app.A.x, on = !(app.A.settings && app.A.settings.productDb === false), found = X.found, n = found.filter((f) => f.on).length;
   const body = !on ? dbConsent(false) : (X.live ? `<video id="sk-scanv" class="sk-video" playsinline muted aria-label="Camera"></video>` + btn('xstop', 'Stop camera', 'btn--neutral', 'x') : `<div class="d-two">${btn('xlive', 'Scan with camera', 'btn--primary', 'scan-barcode')}<label class="btn btn--secondary btn--s" for="sk-shelf">${ic('image')}<span>Photo of my shelf</span></label><input id="sk-shelf" class="sr-only" type="file" accept="image/*" data-chg="xshelf"></div>`) +
     `<div class="sgroup"><h4><label for="sk-code">Barcode number</label></h4><div class="wrow">${input('sk-code', 'xcode', X.code, 'Barcode number', ' inputmode="numeric"')}${btn('xfind', 'Find', 'btn--secondary', 'search')}</div></div>` +
     (X.say ? note(X.say) : '') + (found.length ? `<ul class="list" aria-label="Found">${found.map((f, i) => pickRow('xpick|' + i, f.item.name, [f.item.size, plural(f.item.ingredients.length, 'ingredient')].filter(Boolean).join(' · '), f.on)).join('')}</ul><p class="prose-2">${esc(CREDIT)}</p>` : '');
@@ -86,7 +86,7 @@ export function productMore(m, D, app) {
     ((p.ingredients || []).length >= 3 ? `<div class="sgroup"><h4>Similar ingredient lists</h4>${d ? (d.list.length ? `<ul class="list">${d.list.map((c) => `<li><div class="row d-static"><span class="row-text"><span class="row-title">${esc(c.name)}</span><span class="row-sub">${c.mine ? 'On your shelf' : 'In the database'}${c.same.length ? ' · both have ' + esc(c.same.join(', ')) : ''}</span></span><span class="row-trail">${c.match}%</span></div></li>`).join('')}</ul>` : '<p class="prose-2">None found.</p>') : btn('xdupes|' + esc(p.id), 'Find similar products', 'btn--secondary btn--block', 'search')}</div>` : '');
 }
 export function addMore(m, D, app) {
-  const X = app.A.x, on = !!(app.A.settings && app.A.settings.productDb), d = app.A.draft;
+  const X = app.A.x, on = !(app.A.settings && app.A.settings.productDb === false), d = app.A.draft;
   return `<div class="sgroup"><h4><label for="sk-q">Product database</label></h4>` + (!on ? dbConsent(false) : `<div class="wrow">${input('sk-q', 'xq', X.q, 'Search the product database')}${btn('xsearch', 'Search', 'btn--secondary', 'search')}</div>` +
     (X.qsay ? note(X.qsay) : '') + (X.results.length ? `<ul class="list">${X.results.map((r, i) => `<li><button type="button" class="row" data-act="k.xuse|${i}"><span class="row-text"><span class="row-title">${esc(r.name)}</span><span class="row-sub">${esc([r.size, plural(r.ingredients.length, 'ingredient')].filter(Boolean).join(' · '))}</span></span></button></li>`).join('')}</ul><p class="prose-2">${esc(CREDIT)}</p>` : '')) +
     (d && d.ingredients && d.ingredients.length ? `<p class="d-line">${ic('check', 'icon--s')}<span>${plural(d.ingredients.length, 'ingredient')} filled in</span></p>` : '') + '</div>';

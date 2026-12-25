@@ -148,6 +148,25 @@ Push: `functions/push/daily.js` sends today's `notices` (generic words); Budget 
 Limits: "not used lately" goes by what you mark here (no app can tell whether another app was opened); price rises and charges after cancelling are seen when the charge reaches Budget.
 Checks: `node --test engines/budget/test/subscriptions.test.js`, `node features/budget/subs-check.js`.
 
+## Door parity: the phone door as a page (CEO 2026-12-23)
+The phone door was the widget card; it is now the Budget page with 6 tabs on top (Today, Spending, Bills, Money, Shared, Plan) and a second row inside
+Spending, Money and Plan (laptop the same). Every `data-act` of the old door (the widget L with its four panels), clicked in a browser at 390 px
+against every tab of the new page (script: each tab opened by its address, then the ⋯ menu), 2026-12-24:
+
+| Old door control | New page |
+|---|---|
+| quick add: amount, Add (`form:b.quick`), category chips `b.qcat`, whose `b.qwho`, More details `b.more` | the same controls on Today |
+| Needs you `b.needs`, pay a bill `b.bill`, settle `b.settle`, `b.settle1` | the same, on Today and Shared |
+| panel tabs `b.panel` Add · Recent · Bills · Shared | tabs Today · Bills · Shared (Recent is Today's list and Spending › Transactions) |
+| Recent filter `b.filter` All · Mine · Shared | the header's Mine · Shared · Both (`b.lps`) |
+| a recent row `b.edit` | the row opens it (`b.lpopen`), its panel has Change (`b.edit`) |
+| Add a bill `b.addbill`, all repeats `b.allrepeats`, a repeat row `b.rrow` | Bills tab: Add a bill (`b.lpadd`), every repeat (`b.lprow`) |
+| month summary `b.month` | Today's hero and Spending › Overview; Plan the budget and Forecast in ⋯ and Plan |
+| the ⋯ hub `b.menu`, History `b.history` | ⋯ (`b.lpmore`): Everything in Budget (`b.menu`), History |
+| the head's name link `open|budget` | not needed: this is the Budget page |
+
+The widget on Today keeps all of its controls; nothing was removed there.
+
 ## A1 parity: every original control, phone and laptop
 One row per id in `docs/features/budget.md`. An action name means the code has that control; **the rows were matched in the source, not clicked one by one**, and nobody else has checked them. GAP = not there.
 

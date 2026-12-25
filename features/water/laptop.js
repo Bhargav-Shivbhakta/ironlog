@@ -72,7 +72,7 @@ function insights(v, D) {
   return cols(`<div class="lp-stats"><p class="lp-hero"><b>${big(v, sum / rows.length)}</b> <span>a day</span></p><p><b>${rows.filter((r) => r.pct >= 100).length} of ${rows.length}</b><span>Days at goal</span></p><p><b>${big(v, best.ml)}</b><span>Best day, ${dshort(best.date)}</span></p></div>` +
     (on(v, 'showChart') ? `<div class="lp-chart">${chart30(v, false, true)}</div>` : '') + (on(v, 'showPattern') ? `<h2 class="lp-h">When you drink <small>Last 7 days</small></h2>${heat(v, D.hours)}` : ''),
   card('Advice', (ins.cards || []).map((c) => cardHtml(c, ins.open && ins.open.has(c.id))).join('') || '<p class="lp-note">Nothing to say yet.</p>') +
-    `<div class="lp-row">${btn('wt.import', 'Import from Health', 'btn--secondary', 'activity')}${btn('wt.weather', 'Check weather', 'btn--secondary', 'sun')}${btn('wt.month', 'Month', 'btn--secondary', 'calendar-check')}${btn('wt.year', 'This year', 'btn--secondary', 'calendar-days')}${W.sel < W.n - 1 ? '' : btn('wt.day|' + W.all[W.sel].date, 'Open today', 'btn--secondary')}</div>`);
+    `<div class="lp-row">${btn('wt.import', 'Import from Health', 'btn--secondary', 'activity')}${btn('wt.weather', 'Check weather', 'btn--secondary', 'sun')}${btn('wt.month', 'Month', 'btn--secondary', 'calendar-check')}${btn('wt.goalsug', 'Suggest a goal', 'btn--secondary', 'target')}${btn('wt.year', 'This year', 'btn--secondary', 'calendar-days')}${W.sel < W.n - 1 ? '' : btn('wt.day|' + W.all[W.sel].date, 'Open today', 'btn--secondary')}</div>`);
 }
 function detail(v, D) {
   const d = D.day; if (!d) return '';

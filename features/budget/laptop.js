@@ -4,6 +4,7 @@
 import { pageKit } from './subs.js';
 import { ic, page, seg, nav, b, ib, moreBtn, menu, bar, empty, sw } from '../pages-a.js';
 import { esc, money, niceDate, monthYear } from './html.js';
+import { panelAdd, needsLine } from './views.js';
 import { hasCat, inCat } from '../../engines/budget/core.js';
 import { L, scoped, myShareOf, monthSpend, monthIncome, categorySpend, computeForecast, upcomingEvents, accountIncluded, catLookup } from '../../engines/budget/month.js';
 import { debtRows, payoffPlan, accountStats, investmentStats, accountsMaturingSoon, interestPreview } from '../../engines/budget/wealth.js';
@@ -17,6 +18,13 @@ import { spendKey, addDays, ymAdd, pad2 } from '../../engines/budget/dates.js';
 
 export const TABS = [['today', 'Today'], '|', ['overview', 'Overview'], ['tx', 'Transactions'], ['bills', 'Bills'], ['subs', 'Subscriptions'], '|', ['accounts', 'Accounts'], ['invest', 'Investments'], ['income', 'Income'], ['debt', 'Debt'], '|', ['shared', 'Shared'], ['forecast', 'Forecast'], ['tax', 'Tax'],      // short names: the row fits one line at 1440 with the gear
   ['settings', ic('settings', 'icon--s') + '<span class="sr-only">Settings</span>']];      // the Settings tab: a gear, so the row still fits
+// CEO 2026-12-23 (mockup-door.html): six tabs on top; a tab that holds more than one page shows them as a second row. Every page of TABS
+// stays reachable at its own address (#budget-<page>), so no control or link is lost (TABS above is the full list).
+export const GROUPS = [['today', 'Today', ['today']], ['spending', 'Spending', ['overview', 'tx', 'subs']], ['bills', 'Bills', ['bills']], ['money', 'Money', ['accounts', 'invest', 'income', 'debt']], ['shared', 'Shared', ['shared']], ['plan', 'Plan', ['forecast', 'tax']]];
+const NAMES = Object.fromEntries(TABS.filter(Array.isArray));
+export const groupOf = (t) => GROUPS.find((g) => g[2].includes(t)) || null;
+export function topTabs(tab) { const g = groupOf(tab); return [...GROUPS.map((x) => [x === g ? tab : x[2][0], x[1]]), TABS[TABS.length - 1]]; }
+export function subTabs(tab) { const g = groupOf(tab); if (!g || g[2].length < 2) return ''; return `<nav class="tabs tabs2" aria-label="${esc(g[1])} pages">${g[2].map((k) => `<a href="#budget-${k}" data-app-tab="${k}"${k === tab ? ' aria-current="page"' : ''}>${esc(NAMES[k])}</a>`).join('')}</nav>`; }
 export const initPage = () => ({ tab: 'today', month: 0, scope: 'both', sel: '', menu: false, q: '', fs: '', fc: '', who: '', fdays: 30, afford: { what: '', amt: '' } });
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const n = (v) => Number(v) || 0;
@@ -57,7 +65,9 @@ export function budgetPage(ctx) {
     const coming = v.coming.filter((c) => !c.paid).slice(0, 4);
     const owe = v.owe.members.length ? `<div class="box"><span class="av" aria-hidden="true">${esc(m.nameOf(v.owe.members[0].member).charAt(0))}</span><div class="tx"><b>${esc(v.owe.text)}</b><span>${v.owe.unsettled.length} shared, not settled</span></div>${b('b.lptab|shared', 'Settle up')}</div>` : '';
     const groups = sorted(txns).slice(0, 8).reduce((o, t) => { (o[t.date] = o[t.date] || []).push(t); return o; }, {});
-    return `<div class="cols"><div class="col"><div class="hero"><div class="big">${cents(spent)}${limit ? `<small>of ${$(limit, { round: 1 })}</small>` : ''}</div>${limit ? bar(spent / limit, spent > limit) : ''}<div class="row2"><span>${limit ? (spent > limit ? $(spent - limit, { round: 1 }) + ' over' : $(limit - spent, { round: 1 }) + ' left') : 'No budget set'}</span><span>${cur ? left + ' days to go' : esc(monthName)}</span></div></div>
+    // the phone page (CEO 2026-12-23): the widget's quick add and Needs you sit on Today, as the door had them; the laptop has Add expense in the header
+    const phone = cur ? `<div class="b-phone">${needsLine(m, v)}<div class="b-qadd">${panelAdd(m, v)}</div></div>` : '';
+    return `<div class="cols"><div class="col">${phone}<div class="hero"><div class="big">${cents(spent)}${limit ? `<small>of ${$(limit, { round: 1 })}</small>` : ''}</div>${limit ? bar(spent / limit, spent > limit) : ''}<div class="row2"><span>${limit ? (spent > limit ? $(spent - limit, { round: 1 }) + ' over' : $(limit - spent, { round: 1 }) + ' left') : 'No budget set'}</span><span>${cur ? left + ' days to go' : esc(monthName)}</span></div></div>
       <h2 class="hh">Categories</h2>${catRows.map((r) => `<button type="button" class="cat" data-act="b.lprow|categories|${r.scope}|${esc(r.id)}">${ic(catIcon(r.name))}<span>${esc(r.name)}</span>${bar(r.budget ? r.spent / r.budget : 0, r.budget && r.spent > r.budget)}<span>${cents(r.spent)}</span></button>`).join('') || '<p class="sub">No spending yet.</p>'}
       ${cur && coming.length ? `<div class="blk"><h2 class="hh">Coming up</h2>${coming.map((c) => rowBtn('b.lptab|bills', 'calendar-days', c.name, `${niceDate(c.date, today)}${c.scope === 'shared' ? ', shared' : ''}`, amt(cents(c.amount)))).join('')}</div>` : ''}</div>
       <div class="col">${owe}${reviewBox}${Object.entries(groups).map(([d, l]) => `<div class="blk"><h2 class="hh">${esc(dayHead(d))}</h2>${l.map((t) => rowBtn(`b.lpopen|${t._scope}|${t.id}`, catIcon(catName(t)), txName(t), `${catName(t)}, ${who(t)}`, amt((t.type === 'income' ? '+ ' : '') + cents(n(t.amount))))).join('')}</div>`).join('')}</div></div>`;
@@ -202,7 +212,8 @@ export function budgetPage(ctx) {
     ['Bring in and out', [['inbox', 'New from bank or file', 'b.review'], ['upload', 'Import a file', 'b.import'], ['camera', 'Receipt photo', 'b.sec|receipts'], ['download', 'Export to a file', 'b.export']]],
     ['Share', [['users', 'Settle up', 'b.settleup'], ['users', 'Groups', 'b.groups'], ['link', 'Advisor link', 'b.advisor'], ['message-circle', 'Assistant connector', 'b.assistant']]],
     ['Set up', [['tag', 'Categories', 'b.sec|categories'], ['layout-grid', 'Everything in Budget', 'b.menu']]]]) : '';
-  return page('budget', 'Budget', { tools, tabs: none && tab !== 'subs' ? [] : TABS, tab, body, over });
+  const showTabs = !(none && tab !== 'subs');
+  return page('budget', 'Budget', { tools, tabs: showTabs ? topTabs(tab) : [], tab, body: (showTabs ? subTabs(tab) : '') + body, over });
 }
 const affordText = (after, lowDate, today, cents) => (after >= 0 ? `It fits. Your lowest point would be ${cents(after)}, on ${niceDate(lowDate, today)}.` : `It takes your accounts to ${cents(after)} on ${niceDate(lowDate, today)}.`);
 function taxResult(r, f, cents, $) {

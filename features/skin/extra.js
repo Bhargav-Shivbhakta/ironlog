@@ -11,7 +11,7 @@ import { communityActs, COMMUNITY_SHEETS } from './community-acts.js';
 
 export const EXTRA_SHEETS = ['scan', 'share', 'face', 'guide', 'wish', 'buddy', 'check', ...COMMUNITY_SHEETS];
 export function createExtra({ m, app, services, show, redraw, database = null }) {
-  const E = m.E, A = app.A, db = database || createDatabase({ enabled: () => !!(A.settings && A.settings.productDb) });
+  const E = m.E, A = app.A, db = database || createDatabase({ enabled: () => !(A.settings && A.settings.productDb === false) });   // on by default (CEO 2026-12-23): only the barcode is sent
   const X = (A.x = { found: [], code: '', say: '', one: false, live: false, results: [], q: '', qsay: '', picked: [], med: false, link: null, face: { id: null, url: '', notes: null, say: '' }, nocam: false, wish: [], wname: '', buddy: null, dupes: null, paste: '', checked: null, avname: '' });
   let stopCam = null, camRun = 0;
   const stop = () => { camRun++; if (stopCam) stopCam(); stopCam = null; X.live = false; };

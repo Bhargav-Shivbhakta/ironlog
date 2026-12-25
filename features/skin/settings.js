@@ -39,7 +39,7 @@ export const SETTINGS = {
       { id: 'milestones', kind: 'nav', label: 'Start date and milestones', icon: 'calendar-days', open: open('k.sheet|milestones'), syn: 'programme weeks start' },
     ] },
     { id: 'products', title: 'Product search', help: 'Looks up a product you scan or type in Open Beauty Facts. Only the name or barcode is sent.', rows: [
-      sw('db', 'Product database', 'productDb', false, 'open beauty facts barcode scan lookup'),
+      sw('db', 'Look up barcodes in Open Beauty Facts (only the barcode is sent)', 'productDb', true, 'open beauty facts barcode scan lookup product database'),
     ] },
     // the outside services (AI notes, comparisons): their switches stay in Skin's own sheet, which shows only what works here
     { id: 'connections', title: 'Connections', rows: [{ id: 'connections', kind: 'nav', label: 'Outside services', icon: 'link', open: open('k.sheet|settings'), syn: 'ai notes compare photos' }] },

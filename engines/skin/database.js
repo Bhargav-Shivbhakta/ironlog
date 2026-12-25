@@ -1,4 +1,4 @@
-// The open product database: Open Beauty Facts (world.openbeautyfacts.org, data under ODbL; the screens show that line). Off until the person turns it on.
+// The open product database: Open Beauty Facts (world.openbeautyfacts.org, data under ODbL; the screens show that line). On by default (CEO 2026-12-23); only the barcode, or the words a person types and searches, is sent. The person can turn it off.
 // Only the words or the barcode searched for are sent. Crowd-sourced: entries can be wrong or incomplete, so everything found is shown for the person to check.
 export const HOST = 'https://world.openbeautyfacts.org';
 export const CREDIT = 'From Open Beauty Facts (ODbL). Check it against your pack.';
