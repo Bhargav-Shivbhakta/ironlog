@@ -1,0 +1,46 @@
+$ node features/calendar/check/clicks.js
+PASS fits: L list 390 | {"out":[],"cut":[],"small":[]}
+PASS fits: L day 390 | {"out":[],"cut":[],"small":[]}
+PASS fits: L week 390 | {"out":[],"cut":[],"small":[]}
+PASS fits: L month 390 | {"out":[],"cut":[],"small":[]}
+PASS L month: tapping 18 shows that day 390
+PASS L: Today button when another day is shown 390
+PASS fits: L other day 390 | {"out":[],"cut":[],"small":[]}
+PASS L: Today goes back 390
+PASS L week: 7 days, each says +n for what it hides 390 | [{"all":5,"hidden":4,"more":"+4"},{"all":4,"hidden":3,"more":"+3"},{"all":4,"hidden":3,"more":"+3"},{"all":3,"hidden":2,"more":"+2"},{"all":3,"hidden":2,"more":"+2"},{"all":3,"hidden":2,"more":"+2"},{"all":1,"hidden":0,"more":""}]
+PASS L week as an hour grid 390
+PASS fits: L week grid 390 | {"out":[],"cut":[],"small":[]}
+PASS L week back to rows
+PASS no JS errors 390
+PASS fits: L list 390 larger | {"out":[],"cut":[],"small":[]}
+PASS fits: L day 390 larger | {"out":[],"cut":[],"small":[]}
+PASS fits: L week 390 larger | {"out":[],"cut":[],"small":[]}
+PASS fits: L month 390 larger | {"out":[],"cut":[],"small":[]}
+PASS L month: tapping 18 shows that day 390 larger
+PASS L: Today button when another day is shown 390 larger
+PASS fits: L other day 390 larger | {"out":[],"cut":[],"small":[]}
+PASS L: Today goes back 390 larger
+PASS L week: 7 days, each says +n for what it hides 390 larger | [{"all":5,"hidden":4,"more":"+4"},{"all":4,"hidden":3,"more":"+3"},{"all":4,"hidden":3,"more":"+3"},{"all":3,"hidden":2,"more":"+2"},{"all":3,"hidden":2,"more":"+2"},{"all":3,"hidden":2,"more":"+2"},{"all":1,"hidden":0,"more":""}]
+PASS no JS errors 390 larger
+PASS More menu is a styled panel inside the screen | {"bg":"rgb(255, 255, 255)","radius":18,"in":true,"low":0,"n":23}
+PASS L list: Today button after next week
+FAIL form offers cal.f.set|alerts|5
+FAIL form offers cal.f.set|alerts|15
+PASS form offers cal.f.set|color|#E0574E
+PASS form offers cal.f.set|whose|partner
+FAIL crashed | locator.click: Timeout 4000ms exceeded. Call log:   - waiting for locator('.sheet [data-act="cal.f.set|alerts|15"]').first()
+PASS fits: W 820 larger | {"out":[],"cut":[],"small":[]}
+PASS Wide: Today button W 820 larger
+PASS Wide: Today goes back W 820 larger
+PASS no JS errors W 820 larger
+PASS fits: W 1440 | {"out":[],"cut":[],"small":[]}
+PASS Wide: Today button W 1440
+PASS Wide: Today goes back W 1440
+PASS no JS errors W 1440
+PASS fits: T 820 | {"out":[],"cut":[],"small":[]}
+PASS no JS errors T 820
+PASS fits: T 1440 larger | {"out":[],"cut":[],"small":[]}
+PASS no JS errors T 1440 larger
+3 FAIL
+
+

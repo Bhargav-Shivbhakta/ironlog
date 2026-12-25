@@ -1,0 +1,43 @@
+$ node tools/test/door-pages.js
+PASS schedule precision: no card (bg rgba(0, 0, 0, 0), shadow none, border 0px)
+PASS schedule precision: one title (Schedule)
+PASS schedule precision: no "Back to Today" (the tab bar's Today is there)
+PASS schedule precision: every other control shown
+PASS schedule precision: the card's tools stay (3)
+PASS schedule precision: no JS errors 
+PASS schedule daylight: no card (bg rgba(0, 0, 0, 0), shadow none, border 0px)
+PASS schedule daylight: one title (Schedule)
+PASS schedule daylight: no "Back to Today" (the tab bar's Today is there)
+PASS schedule daylight: every other control shown
+PASS schedule daylight: the card's tools stay (3)
+PASS schedule daylight: no JS errors 
+PASS calendar precision: no card (bg rgba(0, 0, 0, 0), shadow none, border 0px)
+PASS calendar precision: one title (Calendar)
+PASS calendar precision: no "Back to Today" (the tab bar's Today is there)
+PASS calendar precision: every other control shown
+PASS calendar precision: the card's tools stay (3)
+PASS calendar precision: no JS errors 
+PASS calendar daylight: no card (bg rgba(0, 0, 0, 0), shadow none, border 0px)
+PASS calendar daylight: one title (Calendar)
+PASS calendar daylight: no "Back to Today" (the tab bar's Today is there)
+PASS calendar daylight: every other control shown
+PASS calendar daylight: the card's tools stay (3)
+PASS calendar daylight: no JS errors 
+PASS clock precision: no card (bg rgba(0, 0, 0, 0), shadow none, border 0px)
+PASS clock precision: one title (Clock)
+PASS clock precision: no "Back to Today" (the tab bar's Today is there)
+PASS clock precision: every other control shown
+PASS clock precision: no reminders yet, the quick starts show
+PASS clock precision: no JS errors 
+PASS clock daylight: no card (bg rgba(0, 0, 0, 0), shadow none, border 0px)
+PASS clock daylight: one title (Clock)
+PASS clock daylight: no "Back to Today" (the tab bar's Today is there)
+PASS clock daylight: every other control shown
+PASS clock daylight: no reminders yet, the quick starts show
+PASS clock daylight: no JS errors 
+PASS Today: the Schedule widget is still a card with its title (rgb(255, 255, 255))
+PASS Today: no Clock quick starts or naps on the board
+PASS Today: no JS errors
+ALL PASS
+
+

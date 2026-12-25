@@ -1,0 +1,16 @@
+$ NODE_OPTIONS=--require=./tools/test/launch/dark.js V=1 node tools/test/training-taps.js tools/test/jobs/calendar-page.json --page 'app/index.html#calendar' --widths 390,1440
+PASS precision 390 | daily  1 tap  | Page (phone): quick add in plain words (field, type "Dinner Fri 7pm", Return)
+PASS precision 390 | daily  2 taps | Page (phone): quick add, then Undo (field, Return, Undo)
+PASS precision 390 | daily  1 tap  | Page (phone): quick add with no day opens the full form, filled in (field, Return)
+PASS precision 390 | daily  2 taps | Page (phone): Day, side by side with your partner (Day tab, Side by side)
+SKIP precision 390 | Page (laptop): Week, side by side with your partner (Week tab, Side by side) | not for this width
+SKIP precision 390 | Page (laptop): Day, side by side (Day tab, Side by side) | not for this width
+SKIP precision 1440 | Page (phone): quick add in plain words (field, type "Dinner Fri 7pm", Return) | not for this width
+SKIP precision 1440 | Page (phone): quick add, then Undo (field, Return, Undo) | not for this width
+SKIP precision 1440 | Page (phone): quick add with no day opens the full form, filled in (field, Return) | not for this width
+SKIP precision 1440 | Page (phone): Day, side by side with your partner (Day tab, Side by side) | not for this width
+PASS precision 1440 | daily  2 taps | Page (laptop): Week, side by side with your partner (Week tab, Side by side)
+PASS precision 1440 | daily  2 taps | Page (laptop): Day, side by side (Day tab, Side by side)
+calendar-page.json: 6 job runs, 6 passed, 0 failed; 6 jobs (6 daily, max 2 taps; 0 weekly, max 0 taps)
+
+

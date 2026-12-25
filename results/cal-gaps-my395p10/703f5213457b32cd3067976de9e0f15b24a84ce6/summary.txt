@@ -1,0 +1,11 @@
+request: cal-gaps-my395p10 by builder
+PASS 29s #1 node features/calendar/check/page-quick.js
+PASS 29s #2 NODE_OPTIONS=--require=./tools/test/launch/dark.js node features/calendar/check/page-quick.js
+PASS 40s #3 V=1 node tools/test/training-taps.js tools/test/jobs/calendar-page.json --page 'app/index.html#calendar' --widths 390,1440
+PASS 41s #4 NODE_OPTIONS=--require=./tools/test/launch/dark.js V=1 node tools/test/training-taps.js tools/test/jobs/calendar-page.json --page 'app/index.html#calendar' --widths 390,1440
+PASS 356s #5 V=1 node tools/test/training-taps.js tools/test/jobs/calendar-l.json --page 'features/calendar/dev.html?widgets=calendar:L' --widths 390,1440
+PASS 38s #6 node tools/test/door-pages.js
+FAIL 38s #7 node features/calendar/check/clicks.js
+    FAIL form offers cal.f.set|alerts|5
+    FAIL form offers cal.f.set|alerts|15
+    FAIL crashed | locator.click: Timeout 4000ms exceeded. Call log:   - waiting for locator('.sheet [data-act="cal.f.set|alerts|15"]').first()

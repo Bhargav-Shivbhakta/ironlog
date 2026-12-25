@@ -1,0 +1,43 @@
+$ node features/calendar/check/page-quick.js
+PASS 390 light: the quick add field is on the page
+PASS 390 light: the preview says what it understood ("Fri 25 Dec · 7:00 PM for 1 h")
+PASS 390 light: readable "Quick add" 16.13:1
+PASS 390 light: readable "Add it" 4.88:1
+PASS 390 light: readable "Fri 25 Dec · 7:00 PM for 1 h" 6.24:1
+PASS 390 light: added at once, toast with Undo ("Added Dinner · Fri 25 Dec, 7:00 PMUndo")
+PASS 390 light: the new event is on the page
+PASS 390 light: the field is empty again
+PASS 390 light: Undo takes it away again
+PASS 390 light: no day: the full form opens, filled in ({"q":"Dinner","t":"Dinner"})
+PASS 390 light: Day side by side, two columns (You, Sam)
+PASS 390 light: the two columns fit the screen (no sideways scroll)
+PASS 390 light: readable "Side by side" 4.88:1
+PASS 390 light: readable "You" 17.60:1
+PASS 390 light: readable "Sam" 17.60:1
+PASS 390 light: no JS errors 
+PASS 390 light: Today's Calendar card has no quick field
+PASS 390 light Today: no JS errors
+PASS 1440 light: one heading on #calendar-week
+PASS 1440 light: Week side by side: 7 days, 14 columns ({"n":14,"days":7,"who":14,"clipped":[]})
+PASS 1440 light: the You / partner labels fit
+PASS 1440 light: no sideways scroll on the page
+PASS 1440 light: readable "Side by side" 16.13:1
+PASS 1440 light: readable "You" 6.24:1
+PASS 1440 light: readable "Sam" 6.24:1
+PASS 1440 light: readable "You" 6.24:1
+PASS 1440 light: readable "Sam" 6.24:1
+PASS 1440 light: readable "You" 6.24:1
+PASS 1440 light: readable "Sam" 6.24:1
+PASS 1440 light: readable "You" 6.24:1
+PASS 1440 light: readable "Sam" 6.24:1
+PASS 1440 light: readable "You" 6.24:1
+PASS 1440 light: readable "Sam" 6.24:1
+PASS 1440 light: readable "You" 6.24:1
+PASS 1440 light: readable "Sam" 6.24:1
+PASS 1440 light: readable "You" 6.24:1
+PASS 1440 light: readable "Sam" 6.24:1
+PASS 1440 light: the switch stays on for Day
+PASS 1440 light: no JS errors 
+ALL PASS
+
+
