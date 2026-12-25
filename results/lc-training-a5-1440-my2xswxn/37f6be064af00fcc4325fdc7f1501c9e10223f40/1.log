@@ -1,0 +1,13 @@
+$ node tools/test/ui-check.js 'app/index.html?widgets=training:L' --looks precision,almanac,daylight --widths 1440 --larger
+precision 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(88) toast:PASS js:PASS
+  warn overlap: ellipsis Set your place 89>87
+precision 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(87) toast:PASS js:PASS
+almanac 1440 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(77) toast:PASS js:PASS
+  warn overlap: clipped Clock widget, size S 200>172
+almanac 1440 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(78) toast:PASS js:PASS
+  warn overlap: clipped Clock widget, size S 214>172
+daylight 1440 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(85) toast:PASS js:PASS
+daylight 1440 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(85) toast:PASS js:PASS
+RESULT: PASS (3 warnings)
+
+
