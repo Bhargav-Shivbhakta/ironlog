@@ -1,0 +1,20 @@
+$ node tools/test/launch/a11-offline.js training
+build: To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json. | (Use `node --trace-warnings ...` to show where the warning was created)
+PASS training: the release build has app/index.html
+PASS the service worker controls the page after one visit (training, 390)
+PASS the door draws offline (training, 390)
+PASS training's own controls found to tap offline: t.sheet|checkin, t.sheet|more, t.sheet|warm, t.go|-1 (training, 390)
+PASS every file came from the device offline, after taps on t.sheet|checkin, t.sheet|more, t.sheet|warm, t.go|-1 (training, 390)
+PASS no JS errors offline (training, 390)
+FAIL the service worker controls the page after one visit (training, 1440) | timeout
+PASS the door draws offline (training, 1440)
+  after t.day.open|2026-12-24: /assets/library/exercises.json
+  after t.day.open|2026-12-23: /assets/library/exercises.json
+  after t.day.open|2026-12-22: /assets/library/exercises.json
+  after t.day.open|2026-12-21: /assets/library/exercises.json
+PASS training's own controls found to tap offline: t.day.open|2026-12-24, t.day.open|2026-12-23, t.day.open|2026-12-22, t.day.open|2026-12-21 (training, 1440)
+FAIL every file came from the device offline, after taps on t.day.open|2026-12-24, t.day.open|2026-12-23, t.day.open|2026-12-22, t.day.open|2026-12-21 (training, 1440) | /design/kit/fonts/inter-latin-opsz-normal.woff2 /reference/skin-clash.json /assets/library/exercises.json
+PASS no JS errors offline (training, 1440)
+2 FAILED
+
+

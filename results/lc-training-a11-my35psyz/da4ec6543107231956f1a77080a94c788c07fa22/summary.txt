@@ -1,0 +1,4 @@
+request: lc-training-a11-my35psyz by builder
+FAIL 81s #1 node tools/test/launch/a11-offline.js training
+    FAIL the service worker controls the page after one visit (training, 1440) | timeout
+    FAIL every file came from the device offline, after taps on t.day.open|2026-12-24, t.day.open|2026-12-23, t.day.open|2026-12-22, t.day.open|2026-12-21 (training, 1440) | /design/kit/fonts/inter-latin-opsz-normal.woff2 /reference/skin-clash.json /assets/library/exercises.json
