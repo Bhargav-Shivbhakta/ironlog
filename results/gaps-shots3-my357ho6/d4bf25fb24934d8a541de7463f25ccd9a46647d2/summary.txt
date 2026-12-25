@@ -1,0 +1,9 @@
+request: gaps-shots3-my357ho6 by builder
+PASS 6s #1 node tools/test/shot.js 'app/pledge/index.html' 390 "$CI_SHOTS/pledge-door-390.png"
+PASS 5s #2 node tools/test/shot.js 'app/pledge/index.html' 1440 "$CI_SHOTS/pledge-door-1440.png"
+PASS 5s #3 node tools/test/shot.js 'app/skin/index.html' 390 "$CI_SHOTS/skin-door-390.png"
+PASS 5s #4 node tools/test/shot.js 'app/skin/index.html' 1440 "$CI_SHOTS/skin-door-1440.png"
+PASS 5s #5 node tools/test/shot.js 'app/water/index.html' 390 "$CI_SHOTS/water-door-390.png"
+PASS 5s #6 node tools/test/shot.js 'app/budget/index.html' 390 "$CI_SHOTS/budget-today-390.png"
+PASS 6s #7 node tools/test/shot.js 'app/budget/index.html#budget-cash' 390 "$CI_SHOTS/budget-cash-390.png"
+PASS 5s #8 node tools/test/shot.js 'app/budget/index.html#budget-cash' 1440 "$CI_SHOTS/budget-cash-1440.png"
