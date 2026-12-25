@@ -1,0 +1,23 @@
+$ node tools/test/launch/a10-speed.js todo
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| todo | 567 | 225 | 92 | 56 | 1.20 | 0.18 | 0.35 | - | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| todo | 597 | 237 | 92 | 61 | 1.21 | 0.18 | 0.40 | - | - | 1.29 | 1 / 62 | 1 / 65 | 0 | 0 | BYTES LONGTASK |
+PASS todo phone: ready cold 1.20 s, warm 0.18 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 92 KB gz by ready
+FAIL todo laptop: ready cold 1.21 s, warm 0.18 s; long tasks cold 1 (worst 62 ms), warm 1 (worst 65 ms); 92 KB gz by ready | long task on a cold open 62 ms (1); long task on a warm open 65 ms (1)
+1 FAILED
+todo phone cold ready 1.20 warm 0.18
+todo laptop cold ready 1.21 warm 0.18
+
+

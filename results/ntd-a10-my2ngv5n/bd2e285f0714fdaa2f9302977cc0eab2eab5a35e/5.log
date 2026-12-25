@@ -1,0 +1,61 @@
+$ node features/todo/lap-check.js
+PASS the page sits beside the sidebar
+PASS a new person gets the add box
+PASS imported tasks are on the page
+PASS Today has Overdue and Today; "Done today" is said once, by the ring
+PASS Today: no sideways scroll
+PASS quick add puts the task in the list
+PASS quick add keeps the cursor
+PASS a tick moves it to Done today
+PASS row menu has Details…
+PASS row menu has Move to list…
+PASS row menu has In 1 hour
+PASS row menu has Tomorrow
+PASS row menu has Pick a day…
+PASS row menu has Move earlier
+PASS row menu has Move later
+PASS row menu has Can’t do it…
+PASS row menu has Delete
+PASS row menu closes with Escape
+PASS More menu: focus goes back to its button
+PASS the tab has its own address
+PASS a task opens beside the list
+PASS a step ticks in the open task
+PASS priority changes in the open task
+PASS Escape closes the open task
+PASS Back returns to Today
+PASS the task panel has Tags
+PASS the task panel has Waits on
+PASS the task panel has Link
+PASS the task panel has Notes
+PASS the panel is 460 wide on the right (460)
+PASS Cancel puts the fields back
+PASS New task opens
+PASS and closes
+PASS focus is back on New task
+PASS Search opens beside the sidebar
+PASS Search closes
+PASS week: no sideways scroll
+PASS someday: no sideways scroll
+PASS all: no sideways scroll
+PASS done: no sideways scroll
+PASS board: no sideways scroll
+PASS the + of a day opens a new task for it
+PASS 1280 Larger today: no sideways scroll
+PASS 1280 Larger upcoming: no sideways scroll
+PASS 1280 Larger week: no sideways scroll
+PASS 1280 Larger all: no sideways scroll
+PASS 1280 Larger board: no sideways scroll
+PASS 1280 Larger detail: no sideways scroll
+PASS 1024 Larger today: no sideways scroll
+PASS 1024 Larger upcoming: no sideways scroll
+PASS 1024 Larger week: no sideways scroll
+PASS 1024 Larger all: no sideways scroll
+PASS 1024 Larger board: no sideways scroll
+PASS 1024 Larger detail: no sideways scroll
+PASS all done for today: the empty page with New task and See upcoming
+PASS narrowed to a phone: the full phone page (CEO 2026-12-24)
+PASS no JS errors 
+laptop page: all passed
+
+

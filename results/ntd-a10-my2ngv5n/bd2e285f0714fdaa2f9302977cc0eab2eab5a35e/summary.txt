@@ -1,0 +1,12 @@
+request: ntd-a10-my2ngv5n by builder
+FAIL 27s #1 node tools/test/launch/a10-speed.js todo
+    FAIL todo laptop: ready cold 1.21 s, warm 0.18 s; long tasks cold 1 (worst 62 ms), warm 1 (worst 65 ms); 92 KB gz by ready | long task on a cold open 62 ms (1); long task on a warm open 65 ms (1)
+FAIL 21s #2 node tools/test/launch/a10-speed.js notes
+    FAIL notes laptop: ready cold 1.28 s, warm 0.19 s; long tasks cold 1 (worst 59 ms), warm 1 (worst 69 ms); 105 KB gz by ready | long task on a cold open 59 ms (1); long task on a warm open 69 ms (1)
+PASS 20s #3 node features/todo/phone-page-check.js
+PASS 16s #4 node features/notes/test/phone-page.js
+PASS 66s #5 node features/todo/lap-check.js
+FAIL 169s #6 node features/notes/test/laptop.js
+    FAIL 1440 narrow window: the page steps aside
+    FAIL 1280-larger narrow window: the page steps aside
+    FAIL 1024-larger narrow window: the page steps aside

@@ -1,0 +1,22 @@
+$ node tools/test/launch/a10-speed.js notes
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| notes | 591 | 232 | 105 | 64 | 1.27 | 0.21 | 0.37 | - | - | 1.32 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| notes | 611 | 240 | 105 | 66 | 1.28 | 0.19 | 0.43 | - | - | 1.35 | 1 / 59 | 1 / 69 | 0 | 0 | BYTES LONGTASK |
+PASS notes phone: ready cold 1.27 s, warm 0.21 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 105 KB gz by ready
+FAIL notes laptop: ready cold 1.28 s, warm 0.19 s; long tasks cold 1 (worst 59 ms), warm 1 (worst 69 ms); 105 KB gz by ready | long task on a cold open 59 ms (1); long task on a warm open 69 ms (1)
+1 FAILED
+notes phone cold ready 1.27 warm 0.21
+notes laptop cold ready 1.28 warm 0.19
+
+
