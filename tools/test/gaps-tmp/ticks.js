@@ -1,0 +1,7 @@
+const {chromium}=require('playwright');const fs=require('fs'),path=require('path');
+(async()=>{const br=await chromium.launch(),cx=await br.newContext({viewport:{width:1440,height:900}});if(process.env.NOW!=='off')await cx.clock.setFixedTime(new Date(process.env.NOW||'2026-12-14T07:20:00'));
+await cx.route('**/*',r=>{const u=new URL(r.request().url());if(u.host!=='hub.test')return r.fulfill({status:200,body:''});const f=path.join(process.cwd(),decodeURIComponent(u.pathname));if(!fs.existsSync(f))return r.fulfill({status:404,body:''});r.fulfill({status:200,contentType:/\.html$/.test(f)?'text/html':/\.css$/.test(f)?'text/css':/\.js$/.test(f)?'application/javascript':/\.svg$/.test(f)?'image/svg+xml':'application/octet-stream',body:fs.readFileSync(f)})});
+const p=await cx.newPage();await p.goto('http://hub.test/'+(process.env.PG||'app/index.html'));await p.waitForTimeout(+process.env.W||1500);if(process.env.SC){for(let y=0;y<4000;y+=300){await p.mouse.wheel(0,300);await p.waitForTimeout(200)}}
+await p.evaluate(()=>document.documentElement.setAttribute('data-look','daylight'));await p.waitForTimeout(300);
+console.log(await p.evaluate(()=>[...document.querySelectorAll('[data-app=schedule]')].map(e=>e.className+' '+e.innerHTML.length).join(' / ')));console.log(await p.evaluate(()=>[...document.querySelectorAll('button.tick')].map(b=>b.getAttribute('aria-label')+' '+(b.closest('[data-app]')||{}).getAttribute?.('data-app')+' '+Math.round(b.getBoundingClientRect().y)).join('\n')));
+await br.close()})();
