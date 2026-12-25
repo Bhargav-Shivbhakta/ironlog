@@ -1,0 +1,4 @@
+request: lc-schedule-a2-2-my2muk1w by builder
+PASS 13s #1 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-s.json --page "features/schedule/dev.html?widgets=schedule:S" --widths 390
+PASS 15s #2 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-tall.json --page "features/schedule/dev.html?widgets=schedule:T" --widths 1440
+PASS 20s #3 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-wide.json --page "features/schedule/dev.html?widgets=schedule:W" --widths 1440
