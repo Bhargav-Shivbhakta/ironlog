@@ -1,0 +1,28 @@
+$ node features/notes/test/phone-page.js
+PASS 390: the Notes page opens full screen
+PASS 390: the page ends above the tab bar, which stays in reach
+PASS 390: no "Back to Today" (the tab bar is there)
+PASS 390: empty, it offers a checklist, a note and a template
+PASS 390: empty readable (18 texts)
+PASS 390: the new list opens over the list, with a way back
+PASS 390: an item is added in the open list
+PASS 390: open readable (17 texts)
+PASS 390: "All notes" goes back to the list
+PASS 390: tapping a row opens it again
+PASS 390: the tabs work (Templates)
+PASS 390: search finds the list
+PASS 390: list readable (18 texts)
+PASS 390: no JS errors
+PASS 1440: the Notes page opens
+PASS 1440: empty, it offers a checklist, a note and a template
+PASS 1440: empty readable (40 texts)
+PASS 1440: the new list opens beside the list
+PASS 1440: an item is added in the open list
+PASS 1440: open readable (51 texts)
+PASS 1440: the tabs work (Templates)
+PASS 1440: search finds the list
+PASS 1440: list readable (49 texts)
+PASS 1440: no JS errors
+ALL PASS
+
+

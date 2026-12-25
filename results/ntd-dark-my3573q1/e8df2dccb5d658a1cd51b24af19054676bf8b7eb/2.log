@@ -1,0 +1,24 @@
+$ NODE_OPTIONS=--require=./tools/test/launch/dark.js V=1 node tools/test/training-taps.js tools/test/jobs/todo-page.json --page "app/todo/index.html" --widths 390,1440
+PASS precision 390 | daily  0 taps | Page: add a task (type, Return)
+PASS precision 390 | daily  1 tap  | Page: tick a task
+PASS precision 390 | daily  2 taps | Page: open a task and close it (task, Close)
+PASS precision 390 | weekly 1 tap  | Page: open the Month tab (Month)
+PASS precision 390 | weekly 2 taps | Page: Month, pick a day and see its tasks (Month, day)
+PASS precision 390 | weekly 3 taps | Page: Month, move a task to tomorrow (Month, task, Tomorrow)
+PASS precision 390 | weekly 2 taps | Page: Month, the next month and back (next, Today)
+PASS precision 390 | weekly 1 tap  | Page: the Board tab, last in the row (Board)
+PASS precision 390 | weekly 1 tap  | Page: the Done tab (Done)
+PASS precision 390 | weekly 2 taps | Page: a task with all details (type, details, Add task)
+PASS precision 1440 | daily  0 taps | Page: add a task (type, Return)
+PASS precision 1440 | daily  1 tap  | Page: tick a task
+PASS precision 1440 | daily  2 taps | Page: open a task and close it (task, Close)
+PASS precision 1440 | weekly 1 tap  | Page: open the Month tab (Month)
+PASS precision 1440 | weekly 2 taps | Page: Month, pick a day and see its tasks (Month, day)
+PASS precision 1440 | weekly 3 taps | Page: Month, move a task to tomorrow (Month, task, Tomorrow)
+PASS precision 1440 | weekly 2 taps | Page: Month, the next month and back (next, Today)
+PASS precision 1440 | weekly 1 tap  | Page: the Board tab, last in the row (Board)
+PASS precision 1440 | weekly 1 tap  | Page: the Done tab (Done)
+PASS precision 1440 | weekly 2 taps | Page: a task with all details (type, details, Add task)
+todo-page.json: 20 job runs, 20 passed, 0 failed; 10 jobs (3 daily, max 2 taps; 7 weekly, max 3 taps)
+
+
