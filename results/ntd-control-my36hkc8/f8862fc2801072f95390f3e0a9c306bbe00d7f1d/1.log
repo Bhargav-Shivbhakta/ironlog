@@ -1,0 +1,29 @@
+$ export NODE_PATH=$(npm root -g); node tools/release/build-head.tmp.js --out /tmp/A --no-budget >/dev/null 2>&1; node tools/release/build-head.tmp.js --out /tmp/A2 --no-budget >/dev/null 2>&1; node tools/perf/shotdiff.js /tmp/A /tmp/A2 --doors today --themed today
+today-390-base same
+today-390-dark same
+today-390-auto same
+today-390-almanac same
+today-390-daylight same
+today-390-daylight-dark same
+today-390-switch-dark same
+today-390-switch-almanac same
+today-390-switch-back same
+today-390-sheet same
+today-390-sheet-dark same
+today-1440-base same
+today-1440-dark same
+today-1440-auto same
+today-1440-almanac same
+today-1440-daylight DIFF 57
+today-1440-daylight-dark same
+today-1440-switch-dark DIFF 10
+today-1440-switch-almanac same
+today-1440-switch-back same
+today-1440-sheet same
+today-1440-sheet-dark same
+
+20/22 screens identical
+DIFF today-1440-daylight: 57 px; elements with different computed styles: 0
+DIFF today-1440-switch-dark: 10 px; elements with different computed styles: 0
+
+

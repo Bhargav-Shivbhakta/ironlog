@@ -1,0 +1,2 @@
+request: ntd-control-my36hkc8 by builder
+FAIL 451s #1 export NODE_PATH=$(npm root -g); node tools/release/build-head.tmp.js --out /tmp/A --no-budget >/dev/null 2>&1; node tools/release/build-head.tmp.js --out /tmp/A2 --no-budget >/dev/null 2>&1; node tools/perf/shotdiff.js /tmp/A /tmp/A2 --doors today --themed today
