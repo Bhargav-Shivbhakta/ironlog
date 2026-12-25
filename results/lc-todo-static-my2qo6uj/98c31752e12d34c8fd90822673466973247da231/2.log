@@ -1,0 +1,8 @@
+$ node tools/test/launch/a12-safe.js todo
+info todo: live old-Hub files scanned for keys and personal data only: apps/todo-v2.css apps/todo-v2.js
+PASS todo: no keys or tokens in the app's 74 files (K-2)
+PASS todo: no personal data (emails, weights, body fat, money, owner names) in its files (P-9)
+PASS todo: no "safe" or medical claim in its words
+ALL PASS
+
+
