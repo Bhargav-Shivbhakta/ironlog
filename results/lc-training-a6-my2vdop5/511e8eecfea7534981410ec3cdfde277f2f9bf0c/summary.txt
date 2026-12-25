@@ -1,0 +1,4 @@
+request: lc-training-a6-my2vdop5 by builder
+PASS 32s #1 node tools/test/launch/a6-keys.js training
+FAIL 1975s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'app/index.html?widgets=training:L'
+    FAIL app/index.html?widgets=training:L 1440 daylight light rest default · button.tick "Tick Morning run" · icon #EAEAEC on #ADB0B6 1.81
