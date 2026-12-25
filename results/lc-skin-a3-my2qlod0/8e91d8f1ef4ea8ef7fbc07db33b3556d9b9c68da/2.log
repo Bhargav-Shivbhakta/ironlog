@@ -1,0 +1,4 @@
+$ node tools/test/shot.js 'app/skin/index.html' 1024 "$CI_SHOTS/skin-door-1024.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+saved /home/runner/work/ironlog/ironlog/out/shots/skin-door-1024.png errors: none
+
+
