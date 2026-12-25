@@ -1,0 +1,9 @@
+$ node tools/test/launch/a1-parity.js grocery
+info grocery: 59 feature ids in docs/features, 59 home-map rows: {"Engine-only":9,"App":19,"Sheet":15,"Widget":16}
+PASS grocery: the original's feature list has ids
+PASS grocery: every feature id has a home-map row
+PASS grocery: no feature UNHOMED
+PASS grocery: features/grocery/README.md has a control-by-control parity section
+ALL PASS
+
+
