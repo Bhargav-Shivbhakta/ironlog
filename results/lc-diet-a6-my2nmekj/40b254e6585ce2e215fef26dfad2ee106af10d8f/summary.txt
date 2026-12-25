@@ -1,0 +1,3 @@
+request: lc-diet-a6-my2nmekj by builder
+PASS 33s #1 node tools/test/launch/a6-keys.js diet
+PASS 47s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/diet/dev.html?widgets=diet:L'
