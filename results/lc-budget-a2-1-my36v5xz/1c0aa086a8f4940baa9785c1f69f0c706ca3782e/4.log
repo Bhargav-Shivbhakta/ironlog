@@ -1,0 +1,7 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-changes.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+FAIL precision 390 | weekly 0 taps | Recent changes: undo back to a point (menu, Recent changes, Undo back to here; Undo offered) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | React to a shared transaction (Recent, the row, Thanks) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | JS errors: Unexpected end of input | Unexpected end of input | Unexpected end of input
+budget-changes.json: 2 job runs, 0 passed, 2 failed; 2 jobs (0 daily, max -Infinity taps; 2 weekly, max 3 taps)
+
+

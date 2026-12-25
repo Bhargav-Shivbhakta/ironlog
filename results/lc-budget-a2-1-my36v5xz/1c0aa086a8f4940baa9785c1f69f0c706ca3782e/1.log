@@ -1,0 +1,7 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-app-keys.json --page "features/budget/preview.html?widgets=budget:L&keys=1&svc=advisor,assistant,aiRecap" --widths 390
+FAIL precision 390 | weekly 0 taps | Bank: connect, agree, pick accounts, sync | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Recap in words | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | JS errors: Unexpected end of input | Unexpected end of input | Unexpected end of input
+budget-app-keys.json: 2 job runs, 0 passed, 2 failed; 2 jobs (0 daily, max -Infinity taps; 2 weekly, max 3 taps)
+
+
