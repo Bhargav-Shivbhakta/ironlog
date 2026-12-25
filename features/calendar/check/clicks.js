@@ -66,14 +66,14 @@ async function controls() {
   await click(p, W + '[data-act="cal.wk|1"]'); ok(await has(p, W + '[data-act="cal.today"]'), 'L list: Today button after next week'); await click(p, W + '[data-act="cal.today"]');
   // add: colour, whose calendar, ends, 5 and 15 minutes
   await click(p, W + '[data-act="cal.add"]');
-  for (const a of ['cal.f.set|alerts|5', 'cal.f.set|alerts|15', 'cal.f.set|color|#E0574E', 'cal.f.set|whose|partner']) ok(await has(p, `.sheet [data-act="${a}"]`), 'form offers ' + a);
-  await p.fill('.sheet #f-title', 'Swim lesson'); await click(p, '.sheet [data-act="cal.f.set|rep|weekly"]'); await click(p, '.sheet [data-act="cal.f.set|color|#E0574E"]'); await click(p, '.sheet [data-act="cal.f.set|alerts|15"]');
+  for (const a of ['cal.f.alert|5', 'cal.f.alert|15', 'cal.f.set|color|#E0574E', 'cal.f.set|whose|partner']) ok(await has(p, `.sheet [data-act="${a}"]`), 'form offers ' + a);
+  await p.fill('.sheet #f-title', 'Swim lesson'); await click(p, '.sheet [data-act="cal.f.set|rep|weekly"]'); await click(p, '.sheet [data-act="cal.f.set|color|#E0574E"]'); await click(p, '.sheet [data-act="cal.f.alert|15"]');
   await p.fill('.sheet #f-until', '1 December'); await p.fill('.sheet #f-until', '1 Dec 2026'); await click(p, '.sheet [data-act="cal.f.save"]');
   ok(/after the first date/.test(await text(p, '.sheet')), 'ends before the first day is refused');
   await p.fill('.sheet #f-until', '24 December'); await click(p, '.sheet [data-act="cal.f.save"]');
   const t1 = await toast(p); ok(/Swim lesson/.test(t1) && !ISO.test(t1), 'toast says the day in words', t1);
   const e1 = await state(p, () => window.__calendar.engine.events().find((e) => e.title === 'Swim lesson'));
-  ok(e1 && e1.repeat.until === '2026-12-24' && e1.color === '#E0574E' && e1.alerts[0] === 15, 'saved with end day, colour and 15 min', JSON.stringify(e1 && { r: e1.repeat, c: e1.color, a: e1.alerts }));
+  ok(e1 && e1.repeat.until === '2026-12-24' && e1.color === '#E0574E' && (e1.alerts || []).includes(15), 'saved with end day, colour and 15 min', JSON.stringify(e1 && { r: e1.repeat, c: e1.color, a: e1.alerts }));
   ok((await state(p, () => [...document.querySelectorAll('.widget [style*="--evc:#E0574E"]')].length)) > 0, 'the colour shows on the card');
   await click(p, W + '[data-act="cal.add"]'); await p.fill('.sheet #f-title', 'Sam errand'); await click(p, '.sheet [data-act="cal.f.set|whose|partner"]'); await click(p, '.sheet [data-act="cal.f.save"]'); await pause(p, 800);
   ok(await state(p, () => window.__calendar.engine.partnerEvents().some((e) => e.title === 'Sam errand') && !window.__calendar.engine.events().some((e) => e.title === 'Sam errand')), 'an event on the partner’s calendar alone');

@@ -5,7 +5,7 @@ import { WL, WS, MO, MS, APP, hmShow as hm, dn, mon, dow, shortDay, longDay, day
 import { byWeek } from '../../engines/calendar/dates.js';          // day names turned to the person's first day of the week
 import { addDays } from '../../engines/time/civil.js';
 import { t } from '../../engines/calendar/strings.js';
-import { hourGrid } from './grid.js';
+import { hourGrid, coupleCols } from './grid.js';
 import * as Vw from '../../engines/calendar/views.js';
 
 const dots = (src) => `<span class="dots" aria-hidden="true">${(src || []).map((a) => `<i data-app="${esc(a)}"></i>`).join('')}</span>`;
@@ -53,12 +53,17 @@ const dayBody = (V, size) => `<div class="dayline"><h4>${heading(V)}${V.day(V.se
 const quiet = (it) => (it.src === 'routine' || it.src === 'chore' ? 1 : 0);
 const weekRows = (V) => `<div class="wkl">${V.strip().map((s) => { const l = V.day(s.date).slice().sort((a, b) => quiet(a) - quiet(b)); return `<div class="wkd"><button type="button" class="wkd-h${s.today ? ' is-today' : ''}" data-act="cal.lday|${s.date}" aria-pressed="${s.sel}">${esc(shortDay(s.date))}<span class="sr-only">, ${esc(longDay(s.date) + (s.today ? ', ' + t('today') : '') + ', ' + cnt(l.length))}</span></button>`
   + (l.length ? `<div class="wkd-l" data-fillwk>${l.map((it) => `<button type="button" class="ev${V.settings.filters.show.dim && V.past(it) ? ' past' : ''}${it.done ? ' done' : ''}${it.src === 'routine' || it.src === 'chore' ? ' faint' : ''}" data-act="cal.item|${esc(it.id)}" data-app="${esc(appOf(it))}"${colorStyle(it)}><span class="ev-bar" aria-hidden="true"></span><span class="ev-t"><span class="tt">${it.t == null ? '' : hm(it.t) + ' '}${esc(it.title)}</span></span></button>`).join('')}<button type="button" class="wkd-more" data-act="cal.browse|list|${s.date}" hidden></button></div>` : `<p class="wsub wkd-l">${esc(t('Nothing'))}</p>`) + '</div>'; }).join('')}</div>`;
+// Quick add (rating gap 6): shown on Calendar's own page only (calendar.css); quick.js reads and adds it, with Undo
+const quickRow = () => `<form class="cal-qa" data-form="cal.qa.add" autocomplete="off"><span class="input-wrap">${ic('sparkles', 'icon--s lead')}<input class="input" data-in="cal.qa" enterkeyhint="done" aria-label="${esc(t('Quick add'))}" placeholder="${esc(t('Dinner Fri 7pm'))}"></span><button type="submit" class="icon-btn cal-qa-go" aria-label="${esc(t('Add it'))}">${ic('corner-down-left')}</button><p class="cal-qa-prev wsub" role="status" aria-live="polite"></p></form>`;
+// Day: side by side (rating gap 8) with Both and a partner, as on the laptop page
+const dayGrid = (V) => { const can = V.partner && V.f.who === 'both';
+  return `<div class="tg-titlerow"><h4 class="tg-title">${heading(V)}</h4>${can ? `<button type="button" class="btn btn--plain btn--s cal-sbs" data-act="cal.split" aria-pressed="${!!V.UI.split}">${ic('columns-2')}${esc(t('Side by side'))}</button>` : ''}</div>` + hourGrid(V, [V.sel], { split: can && V.UI.split ? coupleCols(V) : null }); };
 const L = (V) => {
   const v = view(V, 'L'), grid = v === 'week' && V.settings.view.grid;
   const body = v === 'month' ? `<h4 class="mtitle mtitle--s">${esc(moLabel(V.mo))}</h4>${monthGridHtml(V, V.mo, 'cal.lday')}`
     : v === 'week' ? (grid ? hourGrid(V, V.strip().map((s) => s.date), { act: 'cal.lday' }) : weekRows(V))
-      : v === 'day' ? strip(V) + `<h4 class="tg-title">${heading(V)}</h4>` + hourGrid(V, [V.sel]) : strip(V) + `<div class="dl-list" data-fill-list>${listBody(V, V.sel, 14, { fill: true })}<button type="button" class="ev ev-more" data-act="cal.browse|list|${V.sel}" hidden><span class="ev-tm"></span><span class="ev-bar"></span><span class="ev-t"><span class="tt">${esc(t('0 more'))}</span></span></button></div>`;
-  const top = `<div class="vrow">${viewSeg(V, 'L')}${V.sel !== V.today ? `<button type="button" class="btn btn--plain btn--s" data-act="cal.today">${esc(t('Today'))}</button>` : ''}</div>`;
+      : v === 'day' ? strip(V) + dayGrid(V) : strip(V) + `<div class="dl-list" data-fill-list>${listBody(V, V.sel, 14, { fill: true })}<button type="button" class="ev ev-more" data-act="cal.browse|list|${V.sel}" hidden><span class="ev-tm"></span><span class="ev-bar"></span><span class="ev-t"><span class="tt">${esc(t('0 more'))}</span></span></button></div>`;
+  const top = quickRow() + `<div class="vrow">${viewSeg(V, 'L')}${V.sel !== V.today ? `<button type="button" class="btn btn--plain btn--s" data-act="cal.today">${esc(t('Today'))}</button>` : ''}</div>`;
   // Month and Week need the whole height: adding moves to the header, and whose calendar stays in More, Show
   return top + body + (v === 'month' || v === 'week' ? '' : `<div class="wfoot">${whoSeg(V)}${addBtn()}</div>`);
 };

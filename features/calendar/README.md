@@ -208,3 +208,11 @@ Parity: no control removed; the one-choice Alert chips became multi-choice chips
 
 ## Round 4 (2026-12-25)
 - Gap 13 rest: Month "Busy days shading" (Show; off by default; from timed events) and Wall view "Hide titles" (events say Busy, chores Chore, and so on).
+
+## Round 5 (2026-12-25, rating gaps 6, 8, 11; not yet seen by the CEO or a fresh verifier)
+- **Quick add (gap 6):** Calendar's own phone page has one field ("Dinner Fri 7pm"). It shows what it understood, adds at once on Return with Undo in the toast; text with no day (or a part it is unsure of) opens the full form, filled in. Uses the engine's plain-words reader (`parse.js`, To-Do's day and time parser). Today's card does not show it (`calendar.css`). Code `quick.js`; test `quick.test.js`.
+- **Bug fix:** Undo right after adding an event left it on screen (the live listener's "removed" read the store before the delete was written; `engine.js` `undone`). Regression test in `quick.test.js`.
+- **Side by side (gap 8):** phone Day (Side by side button, with Both and a partner) and laptop Week (each day two columns, you and your partner; one switch for Day and Week). `grid.js hourGrid` split now takes several days.
+- **One heading** on direct `#calendar-week|day|list` loads (the hide rule matched `#calendar` only; `laptop.css`).
+- **Page weight (gap 11):** the laptop page draws before `ui.js` (sheets, actions) and the rest of the engine; the widget asks the engine for its core only (`engine.load({rest:false})`) and fetches the rest after the first draw. Screens unchanged (`tools/perf/shotdiff.js`).
+- Checks: `node features/calendar/check/page-quick.js` (light, and dark with `NODE_OPTIONS=--require=./tools/test/launch/dark.js`); jobs `tools/test/jobs/calendar-page.json` on `app/index.html#calendar`, 390 and 1440.

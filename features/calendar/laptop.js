@@ -81,8 +81,10 @@ export function page(V, tab, x = {}) {
   if (tab === 'settings') return head(V, 'month').replace(/aria-current="page"/, '').replace('data-act="cal.p.tab|settings"', 'data-act="cal.p.tab|settings" aria-current="page"') + '<div data-sv-tab="calendar"></div>';          // Settings › Calendar in the tab
   const none = !V.all.length && !V.E.state().occasions.some((o) => !o.deleted);
   if (none) return head(V, tab, true) + `<div class="cl-empty"><span class="eic">${ic('calendar-days')}</span><h2>${esc(t('Nothing coming up'))}</h2><p>${esc(t('Add an event, or bring in another calendar.'))}</p><div>${b('cal.add', esc(t('Add an event')), 'cl-pri', 'plus')}${b('cal.sheet|accounts', esc(t('Other calendars')), 'cl-sec', 'calendar-check')}</div></div>`;
-  const body = tab === 'month' ? month(V, x.sel) : tab === 'week' ? hourGrid(V, V.strip().map((s) => s.date), { act: 'cal.lday' })
-    : tab === 'day' ? `<div class="cl-cols"><div><div class="cl-dayhead${V.sel === V.today ? ' today' : ''}">${esc(WD[dow(V.sel)])} <b>${dn(V.sel)}</b></div>${V.partner && V.f.who === 'both' ? b('cal.p.split', esc(t('Side by side')), 'cl-sec cl-sm cl-split', 'columns-2', ` aria-pressed="${!!x.split}"`) : ''}${hourGrid(V, [V.sel], { act: 'cal.lday', split: x.split && V.partner && V.f.who === 'both' ? coupleCols(V) : null })}</div>${daySide(V, x)}</div>` : list(V, x);
+  // the couples view (rating gap 8): Day and Week, with Both and a partner; one switch for both views
+  const can = V.partner && V.f.who === 'both', split = x.split && can ? coupleCols(V) : null, sbs = can ? b('cal.p.split', esc(t('Side by side')), 'cl-sec cl-sm cl-split', 'columns-2', ` aria-pressed="${!!x.split}"`) : '';
+  const body = tab === 'month' ? month(V, x.sel) : tab === 'week' ? (sbs ? `<div class="cl-wkbar">${sbs}</div>` : '') + hourGrid(V, V.strip().map((s) => s.date), { act: 'cal.lday', split })
+    : tab === 'day' ? `<div class="cl-cols"><div><div class="cl-dayhead${V.sel === V.today ? ' today' : ''}">${esc(WD[dow(V.sel)])} <b>${dn(V.sel)}</b></div>${sbs}${hourGrid(V, [V.sel], { act: 'cal.lday', split })}</div>${daySide(V, x)}</div>` : list(V, x);
   return head(V, tab) + (V.offline ? `<p class="cl-note" role="status">${esc(t('Offline. Showing the last copy.'))}</p>` : '') + body;
 }
 
@@ -167,10 +169,13 @@ export function createPage(ctx) {
   }
   async function draw(V = ctx.V()) { if (!live() || !V) return; await paint(V); await extras(); }
   const go = async (k) => { close(false); tab = TABS.includes(k) ? k : 'month'; await ctx.refresh({ nav: true, sheet: false }); };
+  // the page's own actions go on top of the widget's once ui.js is in (widget.js calls wire(); the page is drawn before that)
+  let wired = false;
+  function wire() { if (wired || !ctx.acts) return; wired = true;
   const acts = ctx.acts, was = { lday: acts['cal.lday'], add: acts['cal.add'], item: acts['cal.item'], edit: acts['cal.edit'], sheet: acts['cal.sheet'] };
   Object.assign(acts, {
     'cal.p.tab': go,
-    // the couples view (rating gap 8): Day as two columns, you and your partner; a screen choice, kept for the session
+    // the couples view (rating gap 8): Day and Week as you and your partner side by side; a screen choice, kept for the session
     'cal.p.split': async () => { x.split = !x.split; await paint(ctx.V()); },
     'cal.lday': async (v) => { if (!live()) return was.lday(v); ctx.setDay(v); await go('day'); },
     'cal.p.pop': async (id) => { if (pop && pop.id === id) return close(); close(false); pop = { id }; x.sel = id; const n = el.querySelector(`.evc[data-act="${CSS.escape('cal.p.pop|' + id)}"]`); if (n) n.classList.add('sel'); place(ctx.V(), true); },
@@ -181,11 +186,12 @@ export function createPage(ctx) {
     'cal.add': async (v) => { close(false); await was.add(v); }, 'cal.item': async (v) => { close(false); await was.item(v); }, 'cal.edit': async (v) => { close(false); await was.edit(v); }, 'cal.sheet': async (v) => { close(false); await was.sheet(v); },
   });
   ctx.onAct = (k) => { if (pop && /^cal\.(del|join|map|focus|done|app|sheet)$/.test(k)) close(false); };
+  }
   document.addEventListener('keydown', (e) => { if (pop && e.key === 'Escape') { e.stopPropagation(); close(); } }, true);
   document.addEventListener('pointerdown', (e) => { if (pop && !e.target.closest('.cl-pop') && !e.target.closest(`[data-act^="cal.p.pop"],[data-act="cal.p.show"]`)) close(false); });
   window.addEventListener('hashchange', () => close(false));
   return {
-    live, tab: () => tab, draw, go, close,
+    live, tab: () => tab, draw, go, close, wire,
     async mount(node, k) { const first = el !== node; el = node; el.classList.add('cl'); el.dataset.app = 'calendar'; /* the view-only guard (features/view-only.js) strips .cl parts as Calendar's */ if (TABS.includes(k)) tab = k; else if (first && UI.view.page) tab = UI.view.page; await ctx.refresh({ nav: !first, sheet: false }); },
   };
 }

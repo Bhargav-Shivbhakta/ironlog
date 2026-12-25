@@ -306,3 +306,16 @@
   .wgrid-wrap[data-app-page="calendar"] .widget[data-app="calendar"] > .whrow:not(:has(.wtools,.avatar)){display:none}
   .wgrid-wrap[data-app-page="calendar"] + p:has(> a[data-act="nav|today"]){display:none}
 }
+/* Quick add, Calendar's own page only, and side by side in Day (rating gaps 6 and 8, 2026-12-25) */
+.cal-qa{display:none}
+.wgrid-wrap[data-app-page="calendar"] .widget[data-app="calendar"] .cal-qa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-1) var(--space-2);align-items:center;flex:none;margin-bottom:var(--space-2)}
+.cal-qa .input-wrap{min-width:0}
+.cal-qa .input{width:100%;min-height:var(--touch-min)}
+.cal-qa-go{background:var(--color-accent-soft);color:var(--color-accent-ink)}
+.cal-qa-prev{grid-column:1/-1;margin:0;padding-inline-start:var(--space-1)}
+.cal-qa-prev:empty{display:none}
+.tg-titlerow{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);flex:none;min-width:0}
+.tg-titlerow .cal-sbs{flex:none}
+.cal-sbs[aria-pressed="true"]{background:var(--color-accent-soft);color:var(--color-accent-ink)}
+.tg-split-week .tg-col.tg-pair{border-inline-start-style:dashed}
+.widget[data-type="calendar"] .tg-split:not(.tg-split-week)>*{min-width:0}          /* the phone Day's two columns fit the screen (no sideways scroll) */

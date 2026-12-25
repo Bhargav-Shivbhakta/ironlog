@@ -153,4 +153,5 @@ export const UI_STRINGS = {
   "{n} moved to {name}": "{n} moved to {name}", "{n} new, {m} already here.": "{n} new, {m} already here.", "{n} times suggested before deadlines": "{n} times suggested before deadlines", "{n} to place": "{n} to place",
   "{n} waiting": "{n} waiting", "{n} yearly days.": "{n} yearly days.", "{n}% rain": "{n}% rain", "{rule} until {date}": "{rule} until {date}", "{rule}, {n} times": "{rule}, {n} times", "{time} for {dur}": "{time} for {dur}",
   "{title} now {time}, {min} min": "{title} now {time}, {min} min", "{wd} {day}": "{wd} {day}",
+  "Quick add": "Quick add", "Dinner Fri 7pm": "Dinner Fri 7pm", "Add it": "Add it",
 };

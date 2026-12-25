@@ -21,14 +21,17 @@ export function installCalendar(deps) {
   const once = createGuard();
   let ready = null, loadedFor = null, handle = null, S = null, menu = null, seq = 0, V = null;
   if (typeof document !== 'undefined' && !document.querySelector('link[data-calendar-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./calendar.css', import.meta.url).href; l.dataset.calendarCss = ''; document.head.append(l); }
-  const ensure = async () => { if (ready && loadedFor === today()) return ready; loadedFor = today(); ready = (async () => { await engine.load(); if (!ctx.watching) { ctx.watching = true; engine.watch(() => refresh()); if (deps.bus) for (const e of ['agenda.changed', 'event.saved', 'event.removed']) deps.bus.on(e, () => { clearTimeout(ctx.rt); ctx.rt = setTimeout(() => refresh(), 60); if (e !== 'agenda.changed') soon(); }); } // the outside services and links wait for the rest of the engine; the first draw does not
-    Promise.resolve(engine.ready ? engine.ready() : null).then(async () => { await services.refreshKeys(); await engine.status().catch(() => null); if (engine.refreshFeeds) await engine.refreshFeeds().catch(() => null); await outside(); }).catch(() => null); })(); return ready; };
+  // the first draw needs only the engine's core: the rest of the engine (links, the plain-words reader, automations) is fetched after it (rest()), so on a slow
+  // network it does not queue in front of the other apps' data the first screen shows (page weight, rating gap 11, 2026-12-25)
+  const ensure = async () => { if (ready && loadedFor === today()) return ready; loadedFor = today(); ready = (async () => { await engine.load({ rest: false }); if (!ctx.watching) { ctx.watching = true; engine.watch(() => refresh()); if (deps.bus) for (const e of ['agenda.changed', 'event.saved', 'event.removed']) deps.bus.on(e, () => { clearTimeout(ctx.rt); ctx.rt = setTimeout(() => refresh(), 60); if (e !== 'agenda.changed') soon(); }); } })(); return ready; };
+  // the outside services and links wait for the rest of the engine
+  let resting = null; const rest = () => resting || (resting = Promise.resolve(engine.ready ? engine.ready() : null).then(async () => { await services.refreshKeys(); await engine.status().catch(() => null); if (engine.refreshFeeds) await engine.refreshFeeds().catch(() => null); await outside(); }).catch(() => null));
   // other calendars, closed-app alerts and the private link catch up after the app opens and after changes, never in front of a draw
   let later = 0; const outside = async () => { for (const n of ['syncAll', 'syncAlerts', 'refreshFeedLink']) if (engine[n]) await engine[n]().catch(() => null); };
   const soon = () => { clearTimeout(later); later = setTimeout(outside, 5000); };
   // sheets, menu, actions, keys and dragging come in one go after the first draw, or on the first tap if that is sooner
   let ui = null, loading = null;
-  const ensureUI = () => loading || (loading = (async () => { await ensure(); if (engine.ready) await engine.ready(); const m = await import('./ui.js'); m.install(ctx); ui = m; if (!V) await build(); return m;   /* a tap on the first-paint copy (peek) can come before the widget's first draw (offline): the actions need the built view */ })().catch((e) => { loading = null; throw e; }));
+  const ensureUI = () => loading || (loading = (async () => { await ensure(); rest(); const [m] = await Promise.all([import('./ui.js'), engine.ready ? engine.ready() : null]); m.install(ctx); ui = m; if (ctx.lap) ctx.lap.wire(); if (!V) await build(); return m;   /* a tap on the first-paint copy (peek) can come before the widget's first draw (offline): the actions need the built view */ })().catch((e) => { loading = null; throw e; }));
   // A tap that only moves around (day, week, month, view) redraws from the days already gathered; anything that may have changed data gathers them again.
   let had = null;   // {all, from, to, day, at}
   const within = (k) => had && had.day === k.today && Date.now() - had.at < 60000;
@@ -63,12 +66,14 @@ export function installCalendar(deps) {
     if (fact && fw.isConnected && (!fa.isConnected || document.activeElement === document.body)) { const n = [...fw.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fact); if (n) try { n.focus({ preventScroll: true }); } catch { /* gone */ } }
   }
   ctx.refresh = refresh; ctx.painted = painted; ctx.page = () => (app && app.live() ? app : null);
-  // the laptop page (laptop.js, fetched when first opened); the phone keeps the widget
+  // the laptop page (laptop.js, fetched when first opened); the phone keeps the widget. The page is drawn first; the sheets and actions (ui.js) and the rest
+  // of the engine come right after it, or on the first tap (the click handler waits for them), so the first screen does not wait on them (rating gap 11)
   let app = null, mounting = null;
+  const sheetIn = (l) => new Promise((res) => { l.addEventListener('load', res, { once: true }); l.addEventListener('error', res, { once: true }); setTimeout(res, 4000); });
   async function mountApp(el, tab) {
-    await ensureUI();
-    await (mounting = mounting || import('./laptop.js').then((m) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL((window.__assets && window.__assets['features/calendar/laptop.css']) || 'features/calendar/laptop.css', new URL('../../', import.meta.url)).href; document.head.append(l); app = m.createPage(ctx); ctx.lap = app; }));          // ctx.lap: the laptop page, for the gear tab (Settings v2)
+    await (mounting = mounting || Promise.all([ensure(), import('./laptop.js')]).then(async ([, m]) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL((window.__assets && window.__assets['features/calendar/laptop.css']) || 'features/calendar/laptop.css', new URL('../../', import.meta.url)).href; document.head.append(l); app = m.createPage(ctx); ctx.lap = app; if (ui) app.wire(); await sheetIn(l); }));          // ctx.lap: the laptop page, for the gear tab (Settings v2)
     await app.mount(el, tab);
+    ensureUI().catch((e) => console.error(e));
   }
   const say = (message, undo, o = {}) => { const show = () => { toast({ message, kind: o.kind || 'ok', action: undo ? { label: t('Undo'), run: async () => { await undo(); await refresh(); toast({ message: t('Undone') }); placeToast(); } } : o.action || null }); placeToast(); };
     const t0 = performance.now(), wait = () => (document.querySelector('.sheet.is-leaving') && performance.now() - t0 < 700 ? requestAnimationFrame(wait) : show()); wait(); };

@@ -42,8 +42,8 @@ function plan() {
     else if (/diet-train/.test(f)) page = dev('diet', 'diet:L', '&train=1');
     else page = dev(app, `${app}:${L[sz] || 'L'}`);
     if (/-banner/.test(f)) page += '&banner=1'; else if (/-review/.test(f)) page += '&time=06:50';   // the page state these job files need
-    if (f === 'todo-page.json' || f === 'notes-door.json') {   // the full pages (CEO 2026-12-24): To-Do's own door, and Notes (#notes on the Today door), phone and laptop
-      (out[app] = out[app] || []).push(`V=1 ${T}${J}${f} --page "${f === 'todo-page.json' ? 'app/todo/index.html' : 'app/index.html#notes'}" --widths 390,1440`);
+    if (f === 'todo-page.json' || f === 'notes-door.json' || f === 'calendar-page.json') {   // the full pages (CEO 2026-12-24): To-Do's own door, Notes and Calendar (#notes, #calendar on the Today door), phone and laptop
+      (out[app] = out[app] || []).push(`V=1 ${T}${J}${f} --page "${f === 'todo-page.json' ? 'app/todo/index.html' : 'app/index.html#' + app}" --widths 390,1440`);
       continue;
     }
     if (f === 'todo-page.json' || f === 'notes-door.json') {   // the full pages (CEO 2026-12-24): To-Do's own door, and Notes (#notes on the Today door), phone and laptop

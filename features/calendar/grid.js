@@ -16,19 +16,23 @@ function block(x, hrs, it) {
 // dates: one day (Day) or seven (Week). V.day(date) gives the items, already filtered and in order.
 // split (rating gap 8, the couples view): one day as columns side by side, [{label, keep(item)}]; a shared event sits in both columns
 export const coupleCols = (V) => [{ label: t('You'), keep: (i) => i.who !== 'partner' }, { label: V.partnerName || t('Partner'), keep: (i) => i.who === 'partner' || i.who === 'both' }];
+// Week with split (2026-12-25): each day becomes a pair of columns, you and your partner, under one day heading.
 export function hourGrid(V, dates, { act = 'cal.day', split = null } = {}) {
-  if (split && dates.length === 1) { const d = dates[0], base = V.day; V = { ...V, day: (x) => { const k = String(x).split('#'), c = split[+k[1]]; return base(k[0]).filter(c ? c.keep : () => true); } }; dates = split.map((_, i) => d + '#' + i); }
+  const days = dates.slice(), week = days.length > 1;
+  if (split) { const base = V.day; V = { ...V, day: (x) => { const k = String(x).split('#'), c = split[+k[1]]; return base(k[0]).filter(c ? c.keep : () => true); } }; dates = days.flatMap((d) => split.map((_, i) => d + '#' + i)); }
   const lab = (d) => (split ? split[+String(d).split('#')[1]].label : null), real = (d) => String(d).split('#')[0];
-  const all = dates.flatMap((d) => V.day(d)), timed = all.filter((i) => i.t != null), hrs = G.hoursFor(timed, V.settings.window), week = dates.length > 1;
-  const head = split ? `<div class="tg-head" aria-hidden="false"><span></span>${dates.map((d) => `<span class="tg-dh tg-who"><b>${esc(lab(d))}</b></span>`).join('')}</div>` : week ? `<div class="tg-head" aria-hidden="false"><span></span>${dates.map((d) => `<button type="button" class="tg-dh${d === V.today ? ' is-today' : ''}" data-act="${act}|${d}" aria-pressed="${d === V.sel}" >${esc(shortDay(d).split(' ')[0])} <b>${dn(d)}</b><span class="sr-only">, ${esc(longDay(d) + (d === V.today ? ', ' + t('today') : ''))}</span></button>`).join('')}</div>` : '';
+  const all = dates.flatMap((d) => V.day(d)), timed = all.filter((i) => i.t != null), hrs = G.hoursFor(timed, V.settings.window);
+  const dayBtn = (d, span) => `<button type="button" class="tg-dh${d === V.today ? ' is-today' : ''}" data-act="${act}|${d}" aria-pressed="${d === V.sel}"${span ? ` style="grid-column:span ${span}"` : ''}>${esc(shortDay(d).split(' ')[0])} <b>${dn(d)}</b><span class="sr-only">, ${esc(longDay(d) + (d === V.today ? ', ' + t('today') : ''))}</span></button>`;
+  const who = (d) => `<span class="tg-dh tg-who"${week ? ` title="${esc(lab(d))}"` : ''}><b>${esc(lab(d))}</b></span>`;
+  const head = split ? `<div class="tg-head" aria-hidden="false"><span></span>${week ? days.map((d) => dayBtn(d, split.length)).join('') + '<span></span>' : ''}${dates.map(who).join('')}</div>` : week ? `<div class="tg-head" aria-hidden="false"><span></span>${dates.map((d) => dayBtn(d)).join('')}</div>` : '';
   const ad = dates.some((d) => V.day(d).some((i) => i.t == null)) ? `<div class="tg-ad">${dates.map((d) => `<div>${V.day(d).filter((i) => i.t == null).slice(0, 3).map((i) => `<button type="button" class="tg-a" data-act="cal.item|${esc(i.id)}" data-app="${esc(appOf(i))}"${colorStyle(i)}>${esc(i.title)}</button>`).join('')}</div>`).join('')}</div>` : '';
   const rows = []; for (let h = hrs.from; h < hrs.to; h += 60) rows.push(`<span class="tg-h" style="top:${(((h - hrs.from) / (hrs.to - hrs.from)) * 100).toFixed(3)}%">${esc(hm(h))}</span>`);
   const cols = dates.map((d) => {
     const items = V.day(d), lay = G.layout(items.filter((i) => i.t != null)), today = real(d) === V.today, now = G.nowAt(V.nowMin, hrs, today);
-    return `<div class="tg-col${today ? ' is-today' : ''}" data-date="${real(d)}" role="group" aria-label="${esc((split ? lab(d) + ', ' : '') + longDay(real(d)))}">${lay.map((x) => block(x, hrs, x.item)).join('')}${now != null ? `<i class="tg-now" style="top:${(((now - hrs.from) / (hrs.to - hrs.from)) * 100).toFixed(3)}%" aria-hidden="true"></i>` : ''}</div>`;
+    return `<div class="tg-col${today ? ' is-today' : ''}${split && +String(d).split('#')[1] > 0 ? ' tg-pair' : ''}" data-date="${real(d)}" role="group" aria-label="${esc((split ? lab(d) + ', ' : '') + longDay(real(d)))}">${lay.map((x) => block(x, hrs, x.item)).join('')}${now != null ? `<i class="tg-now" style="top:${(((now - hrs.from) / (hrs.to - hrs.from)) * 100).toFixed(3)}%" aria-hidden="true"></i>` : ''}</div>`;
   }).join('');
   const none = !timed.length ? `<p class="wsub tg-none">${esc(t('Nothing at a set time.'))}</p>` : '';
-  return `<div class="tg${week ? ' tg-week' : ''}" data-tg data-from="${hrs.from}" data-to="${hrs.to}" data-days="${dates.length}" style="--tg-rows:${(hrs.to - hrs.from) / 60};--tg-n:${dates.length}">${head}${ad}${none}<p class="tg-live" role="status" aria-live="polite"></p><div class="tg-scroll"><div class="tg-body"><div class="tg-gut" aria-hidden="true">${rows.join('')}</div><div class="tg-cols">${cols}</div></div></div></div>`;
+  return `<div class="tg${dates.length > 1 ? ' tg-week' : ''}${split ? ' tg-split' : ''}${split && week ? ' tg-split-week' : ''}" data-tg data-from="${hrs.from}" data-to="${hrs.to}" data-days="${dates.length}" style="--tg-rows:${(hrs.to - hrs.from) / 60};--tg-n:${dates.length}">${head}${ad}${none}<p class="tg-live" role="status" aria-live="polite"></p><div class="tg-scroll"><div class="tg-body"><div class="tg-gut" aria-hidden="true">${rows.join('')}</div><div class="tg-cols">${cols}</div></div></div></div>`;
 }
 export { ic };
 // keep the scroll place across a redraw; first time: the hour before now (today) or before the first block

@@ -1,0 +1,167 @@
+[
+ {
+  "name": "Page (phone): quick add in plain words (field, type \"Dinner Fri 7pm\", Return)",
+  "taps": 1,
+  "daily": true,
+  "keepHash": true,
+  "maxWidth": 700,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "expect": "css=.wgrid-wrap[data-app-page=\"calendar\"] .widget[data-type=\"calendar\"] .cal-qa"
+   },
+   {
+    "click": "css=.wgrid-wrap[data-app-page=\"calendar\"] .cal-qa input"
+   },
+   {
+    "type": [
+     ".wgrid-wrap[data-app-page=\"calendar\"] .cal-qa input",
+     "Dinner Fri 7pm"
+    ]
+   },
+   {
+    "expect": "css=.cal-qa-prev:has-text(\"Fri\")"
+   },
+   {
+    "type": [
+     ".wgrid-wrap[data-app-page=\"calendar\"] .cal-qa input",
+     "Dinner Fri 7pm\n"
+    ]
+   },
+   {
+    "expect": "Added Dinner"
+   },
+   {
+    "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Page (phone): quick add, then Undo (field, Return, Undo)",
+  "taps": 2,
+  "daily": true,
+  "keepHash": true,
+  "maxWidth": 700,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "click": "css=.wgrid-wrap[data-app-page=\"calendar\"] .cal-qa input"
+   },
+   {
+    "type": [
+     ".wgrid-wrap[data-app-page=\"calendar\"] .cal-qa input",
+     "Coffee with Sam tomorrow 10am\n"
+    ]
+   },
+   {
+    "expect": "Added Coffee with Sam"
+   },
+   {
+    "click": "css=.toast [data-act=\"undo\"]"
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "Page (phone): quick add with no day opens the full form, filled in (field, Return)",
+  "taps": 1,
+  "daily": true,
+  "keepHash": true,
+  "maxWidth": 700,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "click": "css=.wgrid-wrap[data-app-page=\"calendar\"] .cal-qa input"
+   },
+   {
+    "type": [
+     ".wgrid-wrap[data-app-page=\"calendar\"] .cal-qa input",
+     "Dinner\n"
+    ]
+   },
+   {
+    "expect": "css=.sheet.wsheet[data-sheet-name=\"edit\"] .qprev"
+   },
+   {
+    "expect": "New event"
+   }
+  ]
+ },
+ {
+  "name": "Page (phone): Day, side by side with your partner (Day tab, Side by side)",
+  "taps": 2,
+  "daily": true,
+  "keepHash": true,
+  "maxWidth": 700,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "click": "css=.wgrid-wrap[data-app-page=\"calendar\"] .widget[data-type=\"calendar\"] [data-act=\"cal.view|L|day\"]"
+   },
+   {
+    "click": "css=.wgrid-wrap[data-app-page=\"calendar\"] .widget[data-type=\"calendar\"] [data-act=\"cal.split\"]"
+   },
+   {
+    "expect": "css=.wgrid-wrap[data-app-page=\"calendar\"] .widget[data-type=\"calendar\"] .tg-split .tg-who"
+   },
+   {
+    "expect": "css=.wgrid-wrap[data-app-page=\"calendar\"] .widget[data-type=\"calendar\"] [data-act=\"cal.split\"][aria-pressed=\"true\"]"
+   }
+  ]
+ },
+ {
+  "name": "Page (laptop): Week, side by side with your partner (Week tab, Side by side)",
+  "taps": 2,
+  "daily": true,
+  "keepHash": true,
+  "minWidth": 701,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "click": "css=.cl [data-act=\"cal.p.tab|week\"]"
+   },
+   {
+    "click": "css=.cl [data-act=\"cal.p.split\"]"
+   },
+   {
+    "expect": "css=.cl .tg-split-week .tg-who"
+   },
+   {
+    "expect": "css=.cl [data-act=\"cal.p.split\"][aria-pressed=\"true\"]"
+   }
+  ]
+ },
+ {
+  "name": "Page (laptop): Day, side by side (Day tab, Side by side)",
+  "taps": 2,
+  "daily": true,
+  "keepHash": true,
+  "minWidth": 701,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "click": "css=.cl [data-act=\"cal.p.tab|day\"]"
+   },
+   {
+    "click": "css=.cl [data-act=\"cal.p.split\"]"
+   },
+   {
+    "expect": "css=.cl .tg-split .tg-who"
+   }
+  ]
+ }
+]

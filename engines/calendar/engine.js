@@ -41,16 +41,19 @@ export function createCalendar(d) {
   function watch(cb) {
     const offs = [], since = addDays(S.since || addDays(today(), -RULES.loadDays), -30);
     const drop = (id) => { const i = S.events.findIndex((x) => x.id === id); if (i >= 0) S.events.splice(i, 1); };
-    const keep = (r) => { const i = S.events.findIndex((x) => x.id === r.id); if (i >= 0) S.events[i] = r; else S.events.push(r); };
+    // an event added and then undone here: its 'removed' can come while the delete is still being written, so it is dropped without asking the store;
+    // an older copy from a listener is checked with the store before it is held again
+    const keep = (r) => { if (undone.has(r.id) && !r.deleted) { gone(r); return; } const i = S.events.findIndex((x) => x.id === r.id); if (i >= 0) S.events[i] = r; else S.events.push(r); };
     const done = () => { emit('agenda.changed', { dates: [] }); cb && cb(); };
     // 'removed' means "left this window": deleted, or only moved to an older day (or no longer repeating). Ask before forgetting it.
-    const gone = async (rec) => { let now = null; try { now = await store.get(ref(rec)); } catch { now = null; } if (now && !now.deleted) keep(normalize(now)); else drop(rec.id); done(); };
-    const apply = (res) => { if (res.ended) return; let changed = false; for (const ch of res.changes || []) { const r = normalize(ch.record); if (!r) continue; if (ch.type === 'removed') { gone(r); continue; } keep(r); changed = true; } if (changed) done(); };
+    const gone = async (rec) => { let now = null; try { now = await store.get(ref(rec)); } catch { now = null; } if (now && !now.deleted) { undone.delete(rec.id); keep(normalize(now)); } else drop(rec.id); done(); };
+    const apply = (res) => { if (res.ended) return; let changed = false; for (const ch of res.changes || []) { const r = normalize(ch.record); if (!r) continue; if (ch.type === 'removed') { if (undone.has(r.id)) { drop(r.id); changed = true; } else gone(r); continue; } keep(r); changed = true; } if (changed) done(); };
     for (const o of [undefined, { owner: null }]) for (const where of [[['start.date', '>=', since]], [['repeat.freq', '>=', '']]]) { try { offs.push(store.watch('events', where, apply, o)); } catch { /* no session, or no household */ } }
     return () => offs.forEach((f) => f && f());
   }
   // ---- writes ----
   // The store's live listener can hand us a record before the write that made it returns: each record is held once.
+  const undone = new Set();      // ids of events added and then undone on this device (watch, add)
   const into = (list, r) => { const i = list.findIndex((x) => x.id === r.id); if (i >= 0) list[i] = r; else list.push(r); };
   const legacyOf = (e, f) => { if (!e.legacy) return {}; const o = {}, s = f.start || e.start, en = f.end || e.end; if (f.title != null) o.title = f.title; if (f.start || f.end) { o.date = s.date; o.time = s.time || ''; o.endTime = (en && en.time) || ''; if (e.recurring) o.startDate = s.date; } if (f.place != null) o.location = f.place; if (f.url != null) o.link = f.url; if (f.notes != null) o.notes = f.notes; if (f.shared != null) o.shared = f.shared; return o; };
   const toFields = (old, nw) => { const o = {}; for (const k of new Set([...Object.keys(old), ...Object.keys(nw)])) { if (STAMPS.has(k) || k[0] === '_' || k === 'legacy' || k === 'dirty') continue; if (!same(old[k], nw[k])) o[k] = nw[k] === undefined ? null : nw[k]; } return o; };
@@ -70,7 +73,7 @@ export function createCalendar(d) {
     const out = !shared && !theirs && Object.values(S.settings.accounts || {}).find((a) => a.writeBack && a.sendNew && a.calendarIds && a.calendarIds[0]); if (out) data.pushTo = out.calendarIds[0];   // "put my new events there too"
     let rf; try { rf = await store.create('events', data, shared ? { owner: null } : theirs ? { owner: theirs } : {}); } catch (x) { return denied(x); }
     const rec = normalize({ id: rf.id, owner, createdBy: me(), ...data }); into(listOf(rec), rec); const sh = await c.shareMilestone(rec); emit('event.saved', { ref: rf.id }); emit('agenda.changed', { dates: [rec.start.date] });
-    const undo = async () => { await store.softDelete(ref(rec)); rec.deleted = true; forget(rec); emit('event.removed', { ref: rec.id }); emit('agenda.changed', { dates: [rec.start.date] }); };
+    const undo = async () => { undone.add(rec.id); await store.softDelete(ref(rec)); rec.deleted = true; forget(rec); emit('event.removed', { ref: rec.id }); emit('agenda.changed', { dates: [rec.start.date] }); };
     return { ok: true, id: rec.id, event: rec, msg: tr('Added {title} \u00b7 {when}', { title: rec.title, when: niceWhen(rec.start.date, rec.start.time, today()) }) + (sh && sh.note ? ' \u00b7 ' + sh.note : ''), undo: async () => { await c.unshareMilestone(rec); await undo(); } };
   }
   // a draft edit of an existing event: fields from the sheet; invitees are told when it moves. Sharing it, or handing it to the other calendar, moves the record.
@@ -131,7 +134,7 @@ export function createCalendar(d) {
   let loadingRest = null;
   const ready = () => loadingRest || (loadingRest = Promise.all([import('./engine-links.js'), import('./parse.js')]).then(async ([l, p]) => { parser = p.parseEvent; const links = l.createLinks(c, E); Object.assign(E, { links }, flat(links)); once(['addQuick', 'acceptProposals', 'importApply', 'subscribe', 'addHolidays', 'invite', 'decideBooking']); if (d.onReady) await d.onReady(E); return E; }).catch((x) => { loadingRest = null; throw x; }));
   Object.assign(c, { into, ready, put, undoPut, toFields, add, update, remove, restore, move, cancelOne, clashesFor, quick, addQuick, parseCtx, withDefaults });
-  const E = { canEditPartner, mayChange, ready, load: async () => { await load(); ready().catch(() => {}); return S; }, watch, state: () => S, settings: () => S.settings, ctx: () => ({ today: today(), nowMin: nowMin(), me: me(), people: people() }), events: () => live().slice(), partnerEvents: () => S.partner.slice(), bin: () => S.bin.slice(), byId, add, update, remove, restore, move, cancelOne, clashes: clashesFor, quick, addQuick };
+  const E = { canEditPartner, mayChange, ready, load: async (o = {}) => { await load(); if (o.rest !== false) ready().catch(() => {}); return S; }, watch, state: () => S, settings: () => S.settings, ctx: () => ({ today: today(), nowMin: nowMin(), me: me(), people: people() }), events: () => live().slice(), partnerEvents: () => S.partner.slice(), bin: () => S.bin.slice(), byId, add, update, remove, restore, move, cancelOne, clashes: clashesFor, quick, addQuick };
   // The same new thing asked for twice while the first is still being written (a double tap, two listeners) is written once and both get that answer.
   const writing = new Map(), once = (names) => { for (const n of names) { const f = E[n]; if (!f || f.once) continue; const g = (...a) => { const k = n + JSON.stringify(a); if (!writing.has(k)) writing.set(k, Promise.resolve(f(...a)).finally(() => writing.delete(k))); return writing.get(k); }; g.once = true; E[n] = g; } };
   Object.assign(E, createMore(c)); once(['add', 'addOccasion', 'addCategory', 'dropTask']); Object.assign(c, { range: E.range, addOccasion: E.addOccasion }); E.__c = c;

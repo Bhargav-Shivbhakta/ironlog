@@ -1,7 +1,7 @@
 /* The Calendar laptop page (design/laptop-pages-a.html, calendar-*). Kit tokens only, so both themes and all looks follow. */
 .door-screen[data-app="calendar"]{container-type:inline-size;min-width:0;width:100%;grid-column:1/-1}
 .wgrid-wrap[data-app-page="calendar"] .wgrid{display:block}
-[data-app-door="calendar"] .lt,.content>.lt:has(+ .wgrid-wrap[data-app-page="calendar"] .door-screen.cl){display:none}   /* the page has its own heading (also on the Hub door's #calendar route) */
+[data-app-door="calendar"] .lt,.content>.lt:has(+ .wgrid-wrap[data-app-page^="calendar"] .door-screen.cl){display:none}   /* the page has its own heading (also on the Hub door's #calendar routes: #calendar-week, -day, -list) */
 .cl{--p1:var(--color-person-1);--p2:var(--color-person-2);--hol:var(--color-ink-3);--bday:var(--color-warning);color:var(--color-ink);font-size:var(--type-subhead-size);line-height:1.35;min-width:0}
 .door-screen[data-app="calendar"]{padding-bottom:var(--space-6)}
 .cl h1,.cl h2,.cl p{margin:0}
@@ -176,3 +176,10 @@
 .cl .mc.heat1{background:color-mix(in srgb,var(--color-accent) 6%,var(--color-surface))} /* token-ok: tint mixed from token colours */
 .cl .mc.heat2{background:color-mix(in srgb,var(--color-accent) 12%,var(--color-surface))} /* token-ok: tint mixed from token colours */
 .cl .mc.heat3{background:color-mix(in srgb,var(--color-accent) 20%,var(--color-surface))} /* token-ok: tint mixed from token colours */
+/* side by side in Week (rating gap 8, 2026-12-25): each day is a pair of columns, you and your partner */
+.cl .cl-wkbar{display:flex;justify-content:flex-end;margin:0 0 8px}
+.cl .tg-split-week>*{min-width:64rem}
+.cl .tg-split-week .tg-head .tg-who{justify-content:center;padding:0 2px;min-height:28px;cursor:default}
+.cl .tg-split-week .tg-head .tg-who b{font-size:var(--type-footnote-size);font-weight:600;color:var(--color-ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl .tg-split-week .tg-ad .tg-a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}          /* narrow columns: one line each, never broken mid-word */
+.cl .tg-split-week .tg-t{overflow-wrap:normal;hyphens:auto;-webkit-hyphens:auto}
