@@ -30,7 +30,16 @@ export function shimsFor(h) {
     // Clock: the blocks and tasks it offers to focus on, a block it ticks, a finished focus session told to Pledge and To-Do
     clock: () => ({ schedule: { blocks: async (d) => (await (await A('schedule')).blocks(d || h.today())).map((b) => ({ ...b, activity: b.label })), tick: call('schedule', 'tick') }, todo: { openTasks: async () => (await (await A('todo')).list()).filter((t) => !t.done), focusMinutes: call('todo', 'focusMinutes') }, pledge: { focus: call('pledge', 'focus') },
       // the morning brief's events (as Today's brief reads them): the day's own timed events, lite
-      calendar: { events: async (d) => { const E = await h.engine('calendar'); await E.load(); await E.ready(); return (await E.range(d || h.today(), d || h.today(), { own: true, lite: true })).filter((i) => i.src === 'event' && !i.deleted).map((i) => ({ id: i.id, title: i.title, t: i.t, allDay: i.t == null })); } } }),
+      calendar: { events: async (d) => { const E = await h.engine('calendar'); await E.load(); await E.ready(); return (await E.range(d || h.today(), d || h.today(), { own: true, lite: true })).filter((i) => i.src === 'event' && !i.deleted).map((i) => ({ id: i.id, title: i.title, t: i.t, allDay: i.t == null })); } },
+      // the brief's weather: what Today's weather line last read (features/today/weather.js keeps it on the device), never a new request; nothing while weather
+      // is switched off or nothing was read. The reading now only if under 2 hours old; today's high and rain from the forecast kept with it.
+      weather: { today: async () => {
+        const set = await h.store.get({ kind: 'settings', id: 'weather' }).catch(() => null); if (set && set.on === false) return null;
+        const k = h.kv ? await h.kv.get('weather.peek.v1.0').catch(() => null) : null; if (!k || !k.data) return null;
+        const day = (k.data.days || []).find((x) => x && x.date === h.today()), fresh = k.data.current && h.now() - k.at < 2 * 3600000; if (!day && !fresh) return null;
+        const [{ codeOf }, R] = await Promise.all([import('../today/weather-codes.js'), import('../../core/region/region.js')]), c = k.data.current;
+        return { now: fresh && Number.isFinite(c.tempC) ? R.tempText(c.tempC) : '', words: fresh ? codeOf(c.code)[1] : day && day.code != null ? codeOf(day.code)[1] : '', high: day && Number.isFinite(day.maxC) ? R.tempText(day.maxC) : '', rain: day && Number.isFinite(day.rainPct) ? day.rainPct : null };
+      } } }),
     // Training's Diet numbers: [eaten, target]
     trainingDiet: async () => { const d = await A('diet'), t = await d.totals(h.today()), g = await d.targetsFor(h.today()); return g ? { kcal: [Math.round(t.calories || 0), g.kcal], protein: [Math.round(t.protein || 0), g.protein] } : null; },
     // Grocery's Cook: Diet as Cook reads it

@@ -5,7 +5,7 @@
 //      WIDTHS=390,1440, SCENES=rest,quick,... (mockup only), SHOW=1 lists every measured control.
 // For each look x theme (light as designed; dark = the whole page in Training dark) x scene (mockup: rest, sheets, edit,
 // toast; per device) x state (default, hover, pressed, disabled, selected) it renders the page three times:
-//   A = as is, B = labels transparent (icons kept), C = labels and icons hidden.
+//   A = as is, B = labels transparent (icons kept), C = labels and icons hidden (an empty tick's ring is its icon).
 // Label pixels are where A differs from B; icon pixels are where B differs from C. The label colour is the median of
 // the strongest-differing quarter of those pixels in A, the fill is the same pixels in B (or C for icons), so outlined
 // and text buttons are measured against the surface behind them. Fails: text < 4.5:1, icon < 3:1, and any near-white
@@ -22,6 +22,8 @@ const THEMES = (process.env.THEME || 'light').split(',');
 const STATES = (process.env.STATES || 'default,hover,pressed,disabled,selected').split(',');
 const WIDTHS = (process.env.WIDTHS || '390,1440').split(',').map(Number);
 const DPR = 2;
+// local time every page is measured at (env NOW=ISO local time, or off): a Monday morning, just after "Morning run" (06:30 to 07:00) on the sample day
+const NOW = process.env.NOW === 'off' ? null : new Date(process.env.NOW || '2026-12-14T07:20:00');
 const SEL = 'button,a[href],a[data-act],[role=button],[role=tab],[role=menuitem],[role=radio],[role=checkbox],[role=switch],.btn,.chip,.tab-add,input[type=submit],input[type=button]';
 // mockup scenes: clicks inside the first board frame (B) that open each sheet or mode
 const B = '#f-board .frame:first-child ';
@@ -81,7 +83,7 @@ async function setup(p, look, theme) {
   await p.addStyleTag({content: '*,*::before,*::after{transition:none!important;animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;caret-color:transparent!important}' +
     '[data-bt-t],[data-bt-t] *:not(svg):not(svg *){color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important}' +
     '[data-bt-t]::before,[data-bt-t]::after,[data-bt-t] *::before,[data-bt-t] *::after{color:transparent!important}' +
-    '[data-bt-t] svg{color:var(--bt-ic)!important}[data-bt-i] svg,[data-bt-i] img.icon{visibility:hidden!important}' +
+    '[data-bt-t] svg{color:var(--bt-ic)!important}[data-bt-i] svg,[data-bt-i] img.icon{visibility:hidden!important}[data-bt-i].tick:not([aria-pressed="true"])>span,[data-bt-i] .tick:not([aria-pressed="true"])>span{border-color:transparent!important}' +
     '::-webkit-scrollbar{display:none}html.bt-hit *{pointer-events:auto!important}'});
   await applyTheme(p, theme);
 }
@@ -192,8 +194,10 @@ async function measureBatch(p, cdp, items, state, ctx, out) {
     let op = 1; for (let a = e; a; a = a.parentElement) op *= +getComputedStyle(a).opacity;
     const rgb = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const v = m[1].split(',').map(Number); return v.length > 3 && v[3] < 1 ? null : v.slice(0, 3) };
     const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let n, t = null; while ((n = tw.nextNode())) if (n.textContent.trim() && !n.parentElement.closest('svg')) { t = getComputedStyle(n.parentElement); break }
+    // an empty tick's mark is its ring (the icon pass hides it with the check), measured from pixels: its hidden check's colour is not a mark
+    const ring = e.matches('.tick:not([aria-pressed="true"])');
     const sv = e.querySelector('svg'); const ok = x => x && op > .99 && x.visibility !== 'hidden';
-    return {hasText, hasIcon, sc, t: ok(t) ? rgb(t.color) : null, i: sv && ok(getComputedStyle(sv)) ? rgb(getComputedStyle(sv).color) : null} }), sids);
+    return {hasText, hasIcon, sc, t: ok(t) ? rgb(t.color) : null, i: sv && ok(getComputedStyle(sv)) && !ring ? rgb(getComputedStyle(sv).color) : null} }), sids);
   // one clip around the whole batch (screenshots are the slow part)
   const vw = await p.evaluate(() => [innerWidth, innerHeight]);
   const x0 = Math.max(0, Math.floor(Math.min(...rects.map(r => r[0])))), y0 = Math.max(0, Math.floor(Math.min(...rects.map(r => r[1]))));
@@ -293,10 +297,18 @@ async function runScene(p, cdp, ctx, out, notShown) {
       const {chromium} = require('playwright');
       for (let attempt = 1; attempt <= 3; attempt++) { let br; try {
       br = await chromium.launch(), cx = await br.newContext({viewport: {width: w, height: 900}, deviceScaleFactor: DPR});
+      // a frozen clock, so every run sees the same day and hour: which blocks, chores and reminders are on Today follows the time
+      // (Schedule's blocks show as passed, now or next by the hour, and the ticks' fill changes with it). NOW=off lets time run.
+      if (NOW) await cx.clock.setFixedTime(NOW);
+      await cx.addInitScript(() => { window.__btUpg = []; document.addEventListener('hub:upgraded', () => window.__btUpg.push(performance.now())); });
       const pg = await cx.newPage(); pg.on('pageerror', e => errsAll.push(page + ': ' + e.message));
       await cx.route('**/*', r => { const u = new URL(r.request().url()); if (u.host !== 'hub.test') return r.fulfill({status: 200, body: ''}); const f = require('path').join(require('path').resolve(__dirname, '../..'), decodeURIComponent(u.pathname)); const fs = require('fs'); if (!fs.existsSync(f)) return r.fulfill({status: 404, body: ''}); r.fulfill({status: 200, contentType: /\.html$/.test(f) ? 'text/html' : /\.css$/.test(f) ? 'text/css' : /\.js$/.test(f) ? 'application/javascript' : /\.svg$/.test(f) ? 'image/svg+xml' : 'application/octet-stream', body: fs.readFileSync(f)}) });
       // the paywall scene looks at the locked "Get" state: every released app is open in dev, so ?own=none locks Budget and Pledge again (doors/dev-backends.js LOCKED_DEMO)
       await pg.goto('http://hub.test/' + page + (scene === 'paywall' && fresh ? (/\?/.test(page) ? '&' : '?') + 'own=none' : '')); await pg.waitForTimeout(+process.env.SETTLE || 1200);
+      // and the apps' full widget code has arrived: at laptop width each app's widget is drawn first from its light code and drawn again with its
+      // controls when the full code lands (doors/door.js 'hub:upgraded', 2 to 5 s in), so whether the Schedule widget's ticks were measured depended on
+      // that race (the Daylight tick fail came and went between runs, 2026-12-25). The upgrades come when the page is idle, so their time varies: settled is 1 s after the last one, or 6 s in with none (a phone loads few); at most 10 s.
+      await pg.waitForFunction(() => { const u = window.__btUpg || [], t = performance.now(); return (u.length ? t - Math.max(...u) > 1000 : t > 6000) && ![...document.querySelectorAll('.widget[data-state="loading"]')].some((w) => { const r = w.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width > 0 }) }, null, {timeout: 10000, polling: 100}).catch(() => {});
       if (dev && await pg.$('#c-dev')) await pg.click('#c-dev [data-v=' + dev + ']');
       if (process.env.TODAY && await pg.$('#c-pages')) await pg.click('#c-pages [data-v=' + process.env.TODAY + ']');
       await setup(pg, look, theme); await pg.waitForTimeout(300);

@@ -3,6 +3,7 @@
 import { escapeHTML as esc } from '../../core/widgets/frame.js';
 import { icon } from '../../core/ui/icon.js';
 import { installKeepFocus } from '../keep-focus-apps.js';
+import { yieldToMain } from '../../core/ui/yield.js';
 export { esc };
 
 export const ic = (n, cls = '') => icon(n, ('icon--s ' + cls).trim());      // core icon() takes the extra classes as a string
@@ -47,7 +48,10 @@ export function mountPage(root, o) {
   async function draw() {
     if (busy) { again = true; return busy; }
     busy = (async () => {
-      const d = await o.draw(S.tab), y = root.scrollTop, a = document.activeElement, kept = a && ((S.panel && S.panel.el.contains(a)) || (S.sub && S.sub.contains(a))) ? a : null, id = a && root.contains(a) && a.id, sel = id && a.selectionStart != null ? a.selectionStart : null;
+      // the page's data (an app's engines, and the others it reads: Clock's overview builds Schedule's and Chores') and the new page are two tasks, not one
+      // (LAUNCH A10: Clock laptop's open was one 55 to 64 ms task)
+      const d = await o.draw(S.tab); await yieldToMain();
+      const y = root.scrollTop, a = document.activeElement, kept = a && ((S.panel && S.panel.el.contains(a)) || (S.sub && S.sub.contains(a))) ? a : null, id = a && root.contains(a) && a.id, sel = id && a.selectionStart != null ? a.selectionStart : null;
       const tabs = o.tabs.map((t) => (t === '|' ? '<span class="lp-dv" aria-hidden="true"></span>' : `<button type="button" data-lp="${t[0]}" aria-current="${t[0] === S.tab ? 'page' : 'false'}">${t[1]}${d.counts && d.counts[t[0]] ? `<span class="lp-n">${d.counts[t[0]]}</span>` : ''}</button>`)).join('');
       const nav = `<nav class="${o.seg ? 'lp-seg' : 'lp-tabs'}" aria-label="${esc(o.title)} sections">${tabs}</nav>`;
       const more = d.more ? `<button type="button" class="lp-ib" data-lp-more aria-label="More" aria-haspopup="menu" aria-expanded="${S.more}">${ic('ellipsis')}</button>` : '';
@@ -55,7 +59,7 @@ export function mountPage(root, o) {
       root.innerHTML = `<div class="lp" data-app="${esc(o.app)}">${d.bare ? '' : `<header class="lp-hd"><div class="lp-ttl"><h1>${esc(o.title)}</h1>${o.seg ? nav : ''}</div><div class="lp-tools">${o.seg ? more : ''}${d.tools || ''}${o.seg ? '' : more}</div>${menu}</header>${o.seg ? '' : nav}`}<div class="lp-body">${S.sub ? '' : d.body}</div></div>`;
       if (S.sub) root.querySelector('.lp-body').append(S.sub); else place();
       if (kept && kept.isConnected) kept.focus({ preventScroll: true });
-      root.scrollTop = y;
+      if (y) root.scrollTop = y;          // setting it lays the new page out at once, inside this task; a page at the top has nothing to restore
       if (id) { const n = root.querySelector('#' + CSS.escape(id)); if (n) { n.focus({ preventScroll: true }); if (sel != null && n.setSelectionRange) n.setSelectionRange(sel, sel); } }
     })();
     try { await busy; } finally { busy = null; if (again) { again = false; await draw(); } }

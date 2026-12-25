@@ -1,6 +1,7 @@
 // Clock on a laptop, as drawn in design/laptop-pages-a.html (clock-*): Overview, Reminders, Timers, Focus, Stopwatch, World, History. Every control is the
 // widget's own data-act="ck.<name>"; detail, new, settings, map, converter and ringing are the widget's sheets, which sit on the right.
 import { mountPage, ic, esc, btn, ibtn, ring, empty } from '../laptop/shell.js';
+import { STARTERS, NAPS } from './starts.js';
 import { viewOf, dur, DAYL, goodTime, depthOf } from './model.js';
 import { daysText } from '../../engines/clock/time.js';
 import { CFG } from '../../engines/clock/config.js';
@@ -27,7 +28,7 @@ const pages = {
     return `<div class="lp-cols"><div><p class="lp-hero" data-live="clock">${esc(v.clock)}</p><p class="lp-heroDate">${esc(dayLong(x.today))}</p>${next}${sleep}${citiesStrip(v)}</div><div class="lp-stack">${running(v)}${focus}</div></div>`;
   },
   reminders(v) {
-    if (!v.byTime.length) return empty('alarm-clock', `No ${v.H.plural.toLowerCase()} yet`, 'Set one to wake up, take medicine or leave on time.', addBtn('New ' + v.H.noun.toLowerCase(), 'ck.al.new') + btn('ck.sheet|sleep', 'Sleep and wake', 'sec', 'bed'));
+    if (!v.byTime.length) return empty('alarm-clock', `No ${v.H.plural.toLowerCase()} yet`, 'Set one to wake up, take medicine or leave on time.', addBtn('New ' + v.H.noun.toLowerCase(), 'ck.al.new') + Object.entries(STARTERS).map(([k, [name, t]]) => btn('ck.al.start|' + k, esc(name) + ' ' + v.disp(t), 'sec', k === 'wake' ? 'sunrise' : 'bed')).join('') + btn('ck.sheet|sleep', 'Sleep and wake', 'sec', 'bed'));
     return `<div class="lp-cols"><div>${reminders(v)}</div><div class="lp-stack"><div class="lp-card"><h2 class="lp-hh">When the app is closed</h2><p class="lp-lead" style="margin-bottom:12px">Notifications ring when the app is not open, once you switch them on.</p>${btn('ck.sheet|settings', 'Notifications', 'sec', 'bell')}</div><div class="lp-form"><button type="button" class="lp-fr" data-act="ck.sheet|settings"><span>Snooze length</span><span class="v">${v.snooze || ''} min</span>${ic('chevron-right')}</button></div></div></div>`;
   },
   timers(v) {
@@ -35,6 +36,7 @@ const pages = {
     const sug = v.suggestions.filter((s) => !v.timers.some((t) => t.name === s[0])).slice(0, 6);
     return (cards ? `<div class="lp-tm">${cards}</div>` : `<p class="lp-lead">No timers. Tap a length to start one.</p>`) +
       `<div class="lp-blk"><h2 class="lp-hh">Quick start</h2><div class="lp-chips">${[1, 3, 5, 10, 15, 25, 60].map((m) => `<button type="button" class="lp-chip" data-act="ck.tm.quick|${m}">${m === 60 ? '1 hour' : m + ' min'}</button>`).join('')}</div></div>` +
+      `<div class="lp-blk"><h2 class="lp-hh">Nap</h2><div class="lp-chips">${NAPS.map(([m, n], i) => `<button type="button" class="lp-chip" data-act="ck.tm.nap|${i}">${n} ${m} min</button>`).join('')}</div></div>` +
       (sug.length ? `<div class="lp-blk"><h2 class="lp-hh">Suggested</h2><div class="lp-chips">${sug.map((s) => `<button type="button" class="lp-chip" data-act="ck.tm.go|${v.suggestions.indexOf(s)}">${ic('timer')}${esc(s[0])}, ${Math.round(s[1] / 60)} min</button>`).join('')}</div></div>` : '');
   },
   focus(v) {

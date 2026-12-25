@@ -11,3 +11,16 @@ test('Clock morning brief: Calendar events of the day come through the household
   assert.ok(b.items.some((i) => i.title === 'Brief test call' && i.event), JSON.stringify(b.items));
   h.stop();
 });
+
+test('Clock morning brief: Today\'s last weather reading comes through needs.js; off or nothing read, no line', async () => {
+  const h = await makeHousehold(), clock = await h.engine('clock');
+  assert.equal((await clock.briefing()).weather, '', 'nothing read yet');
+  const day = { date: h.today(), code: 61, maxC: 15, rainPct: 60 };
+  await h.kv.set('weather.peek.v1.0', { lat: 1, lon: 2, at: h.now(), data: { current: { tempC: 12, code: 61 }, days: [day] } });
+  assert.match((await clock.briefing()).weather, /^Weather: \d+° and light rain, high of \d+°, 60% chance of rain\.$/);
+  await h.kv.set('weather.peek.v1.0', { lat: 1, lon: 2, at: h.now() - 5 * 3600000, data: { current: { tempC: 12, code: 61 }, days: [day] } });
+  assert.match((await clock.briefing()).weather, /^Weather: Light rain, high of \d+°, 60% chance of rain\.$/, 'an old reading: only the day\'s forecast');
+  await h.store.create('settings', { on: false, places: [null, null] }, { id: 'weather' });
+  assert.equal((await clock.briefing()).weather, '', 'weather switched off');
+  h.stop();
+});

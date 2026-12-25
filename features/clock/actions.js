@@ -6,11 +6,13 @@ import { csv } from '../../engines/clock/focuslog.js';
 import * as AL from '../../engines/clock/alarms.js';
 import { CFG } from '../../engines/clock/config.js';
 import { setHours } from '../../core/ui/time-text.js';
+import { STARTERS, NAPS } from './starts.js';
 
 export function createActions(X) {
   const { E, UI, D } = X, C = E.C, nm = (a) => String(a).split('|');
   const sug = () => suggestions(C.s.doc.recents, E.timers());
   const secsOf = (d) => (+d.min || 0) * 60 + Math.min(59, +d.sec || 0);
+  const blank = () => ({ id: null, tstr: '7:00', label: '', days: [1, 2, 3, 4, 5], sound: 'chime', snooze: null, mission: 'none', snoozeMax: null, ramp: false, brief: false, pre: null, nag: null, code: '' });
   const act = {
     sheet: (arg, el) => { const p = String(arg).split(':'); if (p[0] === 'clock') UI.tab.sheet = p[1] || UI.tab.sheet || null; return X.show(p[0], el); },
     'sheet.close': () => X.closeSheet(),
@@ -18,7 +20,9 @@ export function createActions(X) {
     undo: () => {},
     openapp: () => X.openApp(),
     // alarms (reminders until the phone app exists)
-    'al.new': () => { D.al = { id: null, tstr: '7:00', label: '', days: [1, 2, 3, 4, 5], sound: 'chime', snooze: null, mission: 'none', snoozeMax: null, ramp: false, brief: false, pre: null, nag: null, code: '' }; return X.show('alarm'); },
+    // a quick start: the new-reminder sheet with its name, time and days filled in
+    'al.start': (k) => { const st = STARTERS[k]; if (!st) return; D.al = { ...blank(), tstr: st[1], label: st[0], days: [...PRESETS[st[2]]] }; return X.show('alarm'); },
+    'al.new': () => { D.al = blank(); return X.show('alarm'); },
     'al.edit': (id) => { const a = C.alarmById(id); if (!a) return; D.al = { id: a.id, tstr: a.time.replace(/^0/, ''), label: a.label || '', days: [...(a.days || [])], sound: a.sound || 'chime', snooze: a.snooze || null, mission: a.mission || 'none', snoozeMax: a.snoozeMax || null, ramp: !!a.ramp, brief: !!a.brief, pre: a.pre || null, nag: a.nag || null, code: a.code || '' }; return X.show('alarm'); },
     'al.tog': (id) => X.change(() => E.toggleAlarm(id)),
     'al.time': (v) => { D.al.tstr = v; X.redraw(); }, 'al.label': (v) => { D.al.label = D.al.label === v ? '' : v; X.redraw(); },
@@ -38,6 +42,7 @@ export function createActions(X) {
     'al.del': async () => { const d = D.al; X.closeSheet(); return X.change(() => E.removeAlarm(d.id)); },
     // timers
     'tm.quick': (m) => X.change(() => E.addTimer({ name: m + ' min timer', total: m * 60 })),
+    'tm.nap': (i) => { const n = NAPS[+i]; if (!n) return; return X.change(() => E.addTimer({ name: n[1], total: n[0] * 60 })); },
     'tm.new': () => { D.tm = { name: '', min: 10, sec: 0 }; return X.show('timer'); },
     'tm.sug': (i) => { const s = sug()[+i]; if (!s) return; D.tm.name = s[0]; D.tm.min = Math.floor(s[1] / 60); D.tm.sec = s[1] % 60; X.redraw(); },
     'tm.min': (m) => { D.tm.min = +m; D.tm.sec = 0; X.redraw(); },
