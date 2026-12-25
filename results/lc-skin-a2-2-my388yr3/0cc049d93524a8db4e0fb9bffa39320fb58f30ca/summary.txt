@@ -1,0 +1,5 @@
+request: lc-skin-a2-2-my388yr3 by builder
+PASS 57s #1 V=1 node tools/test/training-taps.js tools/test/jobs/skin-l.json --page "features/skin/dev.html?widgets=skin:L" --widths 390
+PASS 6s #2 V=1 node tools/test/training-taps.js tools/test/jobs/skin-layer.json --page "features/skin/dev.html?widgets=skin:L&ing=1&time=08:00" --widths 390
+PASS 17s #3 V=1 node tools/test/training-taps.js tools/test/jobs/skin-m.json --page "features/skin/dev.html?widgets=skin:M" --widths 390
+PASS 41s #4 V=1 node tools/test/training-taps.js tools/test/jobs/skin-progress.json --page "features/skin/dev.html?widgets=skin:L" --widths 390
