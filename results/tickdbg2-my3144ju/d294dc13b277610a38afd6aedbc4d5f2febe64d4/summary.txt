@@ -1,0 +1,2 @@
+request: tickdbg2-my3144ju by builder
+PASS 72s #1 sed -i 's/#646A74/#8E949D/' design/tokens.css; env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light DEBUG=$CI_SHOTS/old node tools/test/buttons.js app/index.html 2>&1 | tail -12; ls $CI_SHOTS/old | wc -l

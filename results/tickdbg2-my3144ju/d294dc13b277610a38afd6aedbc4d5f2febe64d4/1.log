@@ -1,0 +1,11 @@
+$ sed -i 's/#646A74/#8E949D/' design/tokens.css; env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light DEBUG=$CI_SHOTS/old node tools/test/buttons.js app/index.html 2>&1 | tail -12; ls $CI_SHOTS/old | wc -l
+buttons.js: 76 control-state measurements (67 labels, 44 icons) over app/index.html · looks daylight · light · default
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 19
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+30
+
+
