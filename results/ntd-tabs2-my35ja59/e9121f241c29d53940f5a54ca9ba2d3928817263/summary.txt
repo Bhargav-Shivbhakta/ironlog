@@ -1,0 +1,10 @@
+request: ntd-tabs2-my35ja59 by builder
+FAIL 65s #1 node features/todo/phone-tabs-check.js
+    FAIL todo 390: Add task saves it
+    FAIL todo 390: page.click: Timeout 30000ms exceeded.
+FAIL 64s #2 NODE_OPTIONS=--require=./tools/test/launch/dark.js node features/todo/phone-tabs-check.js
+    FAIL todo 390: Add task saves it (dark)
+    FAIL todo 390: page.click: Timeout 30000ms exceeded. (dark)
+FAIL 167s #3 node features/notes/test/share-door.js
+    FAIL share link 390 to To-Do: To-Do shows the task, with its link, before adding Shared to To-Do / Check it, then add it. / Check them / AI is off / Tasks / 1 / Https://example.com/soup / With the link / Cancel / Add task
+    FAIL share link 1440 to To-Do: To-Do shows the task, with its link, before adding Shared to To-Do / Check it, then add it. / Check them / AI is off / Tasks / 1 / Https://example.com/soup / With the link / Cancel / Add task
