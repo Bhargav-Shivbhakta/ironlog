@@ -1,0 +1,9 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/training-m.json --page "app/index.html?widgets=training:M" --widths 390
+PASS precision 390 | daily  2 taps | M M: Check in, then Save
+PASS precision 390 | daily  1 tap  | M M: Start guided in one tap (after the check-in)
+PASS precision 390 | daily  1 tap  | M M: Log set in one tap
+PASS precision 390 | daily  1 tap  | M M: Preview
+PASS precision 390 | daily  1 tap  | M M: Goals from the ring
+training-m.json: 5 job runs, 5 passed, 0 failed; 5 jobs (5 daily, max 2 taps; 0 weekly, max 0 taps)
+
+
