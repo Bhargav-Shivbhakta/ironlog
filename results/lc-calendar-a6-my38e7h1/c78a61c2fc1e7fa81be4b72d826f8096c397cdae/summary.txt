@@ -1,0 +1,3 @@
+request: lc-calendar-a6-my38e7h1 by builder
+PASS 49s #1 node tools/test/launch/a6-keys.js calendar
+PASS 44s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/calendar/dev.html?widgets=calendar:L'
