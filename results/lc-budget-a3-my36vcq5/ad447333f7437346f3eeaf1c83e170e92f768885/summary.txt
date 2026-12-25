@@ -1,0 +1,9 @@
+request: lc-budget-a3-my36vcq5 by builder
+FAIL 5s #1 node tools/test/shot.js 'app/budget/index.html' 390 "$CI_SHOTS/budget-door-390.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+FAIL 5s #2 node tools/test/shot.js 'app/budget/index.html' 1024 "$CI_SHOTS/budget-door-1024.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+FAIL 5s #3 node tools/test/shot.js 'app/budget/index.html' 1440 "$CI_SHOTS/budget-door-1440.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+FAIL 188s #4 node tools/test/launch/only.js budget -- node tools/test/doors-open.js
+    FAIL  budget (budget, phone) app screen not drawn; JS errors: Unexpected end of input | Unexpected end of input; missing files: /api/client-error;
+    FAIL  budget (budget, laptop) laptop page not drawn; not full width (0%); JS errors: Unexpected end of input | Unexpected end of input; missing files: /api/client-error;
+    FAIL budget (budget, phone) app screen not drawn; JS errors: Unexpected end of input | Unexpected end of input; missing files: /api/client-error;
+    FAIL budget (budget, laptop) laptop page not drawn; not full width (0%); JS errors: Unexpected end of input | Unexpected end of input; missing files: /api/client-error;
