@@ -1,0 +1,6 @@
+request: lc-diet-a2-1-my37oxoe by builder
+PASS 45s #1 V=1 node tools/test/training-taps.js tools/test/jobs/diet-cook.json --page "features/diet/dev.html?widgets=diet:L&partner=1&hour=12" --widths 390
+FAIL 89s #2 V=1 node tools/test/training-taps.js tools/test/jobs/diet-core.json --page "features/diet/dev.html?widgets=diet:L" --widths 390
+    FAIL precision 390 | daily  0 taps | 10 Remove an eaten entry, with Undo | locator.click: Timeout 3000ms exceeded.
+PASS 13s #3 V=1 node tools/test/training-taps.js tools/test/jobs/diet-door.json --page "app/diet/index.html" --widths 390
+PASS 42s #4 V=1 node tools/test/training-taps.js tools/test/jobs/diet-history.json --page "features/diet/dev.html?widgets=diet:L" --widths 390
