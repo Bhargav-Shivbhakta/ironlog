@@ -1,0 +1,4 @@
+request: lc-today-a10-my2qks99 by builder
+FAIL 29s #1 node tools/test/launch/a10-speed.js today
+    FAIL today phone: ready cold 1.26 s, warm 0.30 s; long tasks cold 0 (worst 0 ms), warm 1 (worst 52 ms); 129 KB gz by ready | long task on a warm open 52 ms (1)
+    FAIL today laptop: ready cold 1.25 s, warm 0.28 s; long tasks cold 2 (worst 58 ms), warm 2 (worst 59 ms); 129 KB gz by ready | long task on a cold open 58 ms (2); long task on a warm open 59 ms (2)
