@@ -1,0 +1,6 @@
+$ env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html | grep -E 'tick|below'
+below target: 0 (0 distinct)
+  ok daylight | light | default | button.rowbtn | Morning runTime passed, not ticked6:30 A | #575D69/#FFFFFF |  6.61 
+  app/index.html daylight light rest 1440 button.tick "Done: Laundry" in widget widget--M under svg.icon
+
+

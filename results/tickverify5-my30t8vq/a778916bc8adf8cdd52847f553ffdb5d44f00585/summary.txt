@@ -1,0 +1,2 @@
+request: tickverify5-my30t8vq by builder
+PASS 67s #1 env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html | grep -E 'tick|below'
