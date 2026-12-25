@@ -1,0 +1,6 @@
+$ node tools/test/launch/a17-tokens.js calendar --verbose
+info calendar: 528 kit tokens; 75 files scanned
+info calendar: var(--x) names not in design/tokens.css (app-local or kit-component vars; check they map to a token): evc tg-n tg-rows p1 p2 hol bday
+PASS calendar: hand-written design values 0 {}
+
+
