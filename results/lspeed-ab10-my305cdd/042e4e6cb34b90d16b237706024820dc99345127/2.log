@@ -1,0 +1,21 @@
+$ CPU=6 VP=laptop ONLY=skin,clock bash tools/perf/ab-a10.sh new
+1
+AB new skin laptop FAIL cold 1358 warm 549 lt cold 4/63 warm 4/63 warm,LTc,LTw
+AB new clock laptop FAIL cold 1357 warm 511 lt cold 2/65 warm 3/63 warm,LTc,LTw
++ ROOT=/home/runner/work/ironlog/ironlog
+++ npm root -g
++ export NODE_PATH=/opt/hostedtoolcache/node/22.24.0/x64/lib/node_modules
++ NODE_PATH=/opt/hostedtoolcache/node/22.24.0/x64/lib/node_modules
++ WHICH=new
++ '[' -d /tmp/ab-base ']'
++ '[' -d /tmp/ab-prev ']'
++ '[' -d /tmp/d-new ']'
++ for d in $WHICH
++ sed 's/rate: 4 }/rate: 6 }/g; s/longTasks: lt.length,/ltl: lt, snapT: d.snap, longTasks: lt.length,/; s/__loaf.filter(x=>x.d>=50).sort((a,b)=>b.d-a.d).slice(0,4)/__loaf.filter(x=>x.d>=40).sort((a,b)=>b.d-a.d).slice(0,8)/' tools/perf/profile.js
++ grep -c ltl tools/perf/profile-x.js
++ node tools/perf/profile-x.js --root /tmp/d-new --runs 3 --loaf --only skin,clock --vp laptop --json /tmp/ab-new.json
++ node -e $'\nconst d=JSON.parse(require("fs").readFileSync(process.argv[1]));for(const r of d.res){const c=r.cold,w=r.warm;const f=[];if(c.readyMs==null||c.readyMs>1500)f.push("cold");if(w.readyMs==null||w.readyMs>500)f.push("warm");if(c.longMax>50)f.push("LTc");if(w.longMax>50)f.push("LTw");if(r.errs&&r.errs.length)f.push("ERR:"+r.errs[0]);console.log(`AB ${process.argv[2]} ${r.door} ${r.vp} ${f.length?"FAIL":"PASS"} cold ${c.readyMs} warm ${w.readyMs} lt cold ${c.longTasks}/${c.longMax} warm ${w.longTasks}/${w.longMax} ${f.join(",")}`)}' /tmp/ab-new.json new
++ mkdir -p /home/runner/work/ironlog/ironlog/out/shots
++ cp /tmp/ab-new.json /home/runner/work/ironlog/ironlog/out/shots/ab-new-x-19145.json
+
+

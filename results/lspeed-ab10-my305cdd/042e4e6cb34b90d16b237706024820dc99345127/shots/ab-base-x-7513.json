@@ -1,0 +1,361 @@
+{
+ "when": "2026-12-25T13:06:05.915Z",
+ "net": "slow4g",
+ "runs": 3,
+ "res": [
+  {
+   "door": "skin",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1346,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1405,
+    "bytesRaw": 627965,
+    "bytesGz": 247542,
+    "bytesAtReady": 106194,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 69,
+    "req": 69,
+    "missing": [],
+    "ltl": [
+     [
+      574,
+      60
+     ],
+     [
+      1024,
+      63
+     ],
+     [
+      1318,
+      55
+     ]
+    ],
+    "snapT": null,
+    "longTasks": 4,
+    "longMs": 216,
+    "longMax": 62,
+    "loaf": [
+     {
+      "t": 190,
+      "d": 351,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/skin/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1318,
+      "d": 113,
+      "blk": 55,
+      "s": [
+       "55 import.then  chunk-HFC46WWZ.js -1"
+      ]
+     },
+     {
+      "t": 574,
+      "d": 68,
+      "blk": 14,
+      "s": [
+       "60 TimerHandler:setTimeout s index.html?seed=0 329"
+      ]
+     },
+     {
+      "t": 1546,
+      "d": 67,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1024,
+      "d": 66,
+      "blk": 15,
+      "s": [
+       "56 http://hub.test/assets/boot-H6TW4QJW.js  boot-H6TW4QJW.js 0"
+      ]
+     },
+     {
+      "t": 1480,
+      "d": 61,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1971,
+      "d": 58,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 546,
+    "contentMs": 1224,
+    "snapMs": null,
+    "fcp": 548,
+    "bytesRaw": 752732,
+    "bytesGz": 293564,
+    "bytesAtReady": 110416,
+    "bytesAtContent": 284345,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "ltl": [
+     [
+      210,
+      62
+     ],
+     [
+      375,
+      52
+     ],
+     [
+      489,
+      53
+     ],
+     [
+      565,
+      54
+     ],
+     [
+      680,
+      53
+     ]
+    ],
+    "snapT": null,
+    "longTasks": 5,
+    "longMs": 274,
+    "longMax": 60,
+    "loaf": [
+     {
+      "t": 375,
+      "d": 167,
+      "blk": 55,
+      "s": [
+       "52 import.then  chunk-HFC46WWZ.js -1"
+      ]
+     },
+     {
+      "t": 627,
+      "d": 105,
+      "blk": 15,
+      "s": []
+     },
+     {
+      "t": 9,
+      "d": 99,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/skin/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 194,
+      "d": 90,
+      "blk": 14,
+      "s": [
+       "12 TimerHandler:setTimeout s index.html?seed=0 329",
+       "54 http://hub.test/assets/boot-H6TW4QJW.js  boot-H6TW4QJW.js 0"
+      ]
+     },
+     {
+      "t": 553,
+      "d": 66,
+      "blk": 10,
+      "s": [
+       "5 TimerHandler:setTimeout  chunk-HFC46WWZ.js 73743"
+      ]
+     },
+     {
+      "t": 733,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "clock",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1374,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1441,
+    "bytesRaw": 679543,
+    "bytesGz": 269861,
+    "bytesAtReady": 106396,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 83,
+    "req": 83,
+    "missing": [],
+    "ltl": [
+     [
+      1005,
+      59
+     ],
+     [
+      1934,
+      56
+     ]
+    ],
+    "snapT": null,
+    "longTasks": 4,
+    "longMs": 248,
+    "longMax": 65,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 359,
+      "blk": 0,
+      "s": [
+       "7 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1292,
+      "d": 99,
+      "blk": 42,
+      "s": [
+       "47 import.then  chunk-HFC46WWZ.js -1"
+      ]
+     },
+     {
+      "t": 1916,
+      "d": 75,
+      "blk": 8,
+      "s": []
+     },
+     {
+      "t": 1510,
+      "d": 70,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1005,
+      "d": 60,
+      "blk": 10,
+      "s": [
+       "52 http://hub.test/assets/boot-H6TW4QJW.js  boot-H6TW4QJW.js 0"
+      ]
+     },
+     {
+      "t": 1436,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 492,
+    "contentMs": 1411,
+    "snapMs": null,
+    "fcp": 614,
+    "bytesRaw": 761009,
+    "bytesGz": 296316,
+    "bytesAtReady": 106396,
+    "bytesAtContent": 288245,
+    "outGz": 0,
+    "files": 97,
+    "req": 97,
+    "missing": [],
+    "ltl": [
+     [
+      258,
+      68
+     ],
+     [
+      417,
+      57
+     ],
+     [
+      542,
+      59
+     ],
+     [
+      626,
+      64
+     ],
+     [
+      768,
+      54
+     ]
+    ],
+    "snapT": null,
+    "longTasks": 5,
+    "longMs": 315,
+    "longMax": 72,
+    "loaf": [
+     {
+      "t": 417,
+      "d": 182,
+      "blk": 65,
+      "s": [
+       "57 import.then  chunk-HFC46WWZ.js -1"
+      ]
+     },
+     {
+      "t": 702,
+      "d": 120,
+      "blk": 18,
+      "s": [
+       "8 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 11,
+      "d": 113,
+      "blk": 0,
+      "s": [
+       "9 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 258,
+      "d": 81,
+      "blk": 18,
+      "s": [
+       "60 http://hub.test/assets/boot-H6TW4QJW.js  boot-H6TW4QJW.js 0"
+      ]
+     },
+     {
+      "t": 613,
+      "d": 77,
+      "blk": 19,
+      "s": []
+     },
+     {
+      "t": 143,
+      "d": 53,
+      "blk": 0,
+      "s": [
+       "29 TimerHandler:setTimeout s index.html?seed=0 329"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 234,
+    "errs": 0
+   },
+   "errs": []
+  }
+ ],
+ "tap": []
+}

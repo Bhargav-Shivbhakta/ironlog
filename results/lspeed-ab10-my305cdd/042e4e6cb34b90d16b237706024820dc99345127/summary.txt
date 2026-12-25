@@ -1,0 +1,4 @@
+request: lspeed-ab10-my305cdd by builder
+PASS 47s #1 CPU=6 VP=laptop ONLY=skin,clock bash tools/perf/ab-a10.sh base
+    error: No valid patches in input (allow with "--allow-empty")
+PASS 23s #2 CPU=6 VP=laptop ONLY=skin,clock bash tools/perf/ab-a10.sh new
