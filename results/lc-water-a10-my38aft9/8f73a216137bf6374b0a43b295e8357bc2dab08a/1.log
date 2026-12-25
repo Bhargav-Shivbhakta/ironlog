@@ -1,0 +1,32 @@
+$ node tools/test/launch/a10-speed.js water
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| water | 742 | 296 | 100 | 84 | 1.24 | 0.26 | 0.66 | - | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| water | 765 | 306 | 103 | 90 | 1.24 | 0.26 | 0.76 | - | - | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+Worst frames, water phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  244 324ms  5 http://hub.test/app/water/index.html?seed=0  index.html?seed=0 0
+  1277 59ms  30 import.then  chunk-TIFLVFUI.js -1
+
+Worst frames, water laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  180 321ms  
+  1208 69ms  32 import.then  chunk-TIFLVFUI.js -1
+  1415 55ms  
+PASS water phone: ready cold 1.24 s, warm 0.26 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 100 KB gz by ready
+PASS water laptop: ready cold 1.24 s, warm 0.26 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 103 KB gz by ready
+ALL PASS
+water phone cold ready 1.24 warm 0.26
+water laptop cold ready 1.24 warm 0.26
+
+
