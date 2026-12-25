@@ -1,0 +1,9 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/clock-m.json --page "features/clock/dev.html?widgets=clock:M" --widths 390
+PASS precision 390 | daily  1 tap  | Turn a reminder off and Undo (M)
+PASS precision 390 | daily  1 tap  | Start a focus session from M
+PASS precision 390 | weekly 3 taps | Named timer from M: Timer, pick Pasta, Start
+PASS precision 390 | weekly 2 taps | Edit a reminder from M: tap it, Save
+PASS precision 390 | weekly 2 taps | Delete a reminder and Undo (M)
+clock-m.json: 5 job runs, 5 passed, 0 failed; 5 jobs (2 daily, max 1 taps; 3 weekly, max 3 taps)
+
+
