@@ -1,0 +1,3 @@
+request: lc-skin-a2-4-my35kksi by builder
+PASS 7s #1 V=1 node tools/test/training-taps.js tools/test/jobs/skin-wide-inline.json --page "features/skin/dev.html?widgets=skin:L" --widths 1440
+PASS 44s #2 V=1 node tools/test/training-taps.js tools/test/jobs/skin-wide.json --page "features/skin/dev.html?widgets=skin:W" --widths 1440
