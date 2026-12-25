@@ -1,0 +1,23 @@
+$ node tools/test/launch/a10-speed.js water
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| water | 747 | 297 | 92 | 82 | 1.27 | 0.26 | 0.62 | - | - | 1.29 | 1 / 64 | 1 / 60 | 0 | 0 | BYTES LONGTASK |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| water | 769 | 307 | 92 | 86 | 1.23 | 0.22 | 0.69 | - | - | 1.31 | 1 / 63 | 1 / 72 | 0 | 0 | BYTES LONGTASK |
+FAIL water phone: ready cold 1.27 s, warm 0.26 s; long tasks cold 1 (worst 64 ms), warm 1 (worst 60 ms); 92 KB gz by ready | long task on a cold open 64 ms (1); long task on a warm open 60 ms (1)
+FAIL water laptop: ready cold 1.23 s, warm 0.22 s; long tasks cold 1 (worst 63 ms), warm 1 (worst 72 ms); 92 KB gz by ready | long task on a cold open 63 ms (1); long task on a warm open 72 ms (1)
+2 FAILED
+water phone cold ready 1.27 warm 0.26
+water laptop cold ready 1.23 warm 0.22
+
+
