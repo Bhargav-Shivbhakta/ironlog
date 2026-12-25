@@ -29,11 +29,34 @@ const srv = require('./srv'); const A = require('assert/strict');
   // the landing's links: ?screen=create opens on Create your account, ?screen=signin (or nothing) on Sign in; the switch still goes both ways
   const sc = await p.evaluate(async () => {
     const { signInScreen, screenOf } = await import('/doors/signin.js'); const out = [screenOf('?screen=create'), screenOf('?screen=signin'), screenOf(''), screenOf('?screen=x')];
-    for (const screen of ['create', 'signin']) { const root = document.createElement('div'); document.body.append(root); signInScreen({ root, identity: { signIn: async () => ({}) }, screen });
+    for (const screen of ['create', 'signin']) { const root = document.createElement('div'); document.body.append(root); signInScreen({ root, identity: { signIn: async () => ({}) }, screen, signupOpen: () => true });
       out.push(root.querySelector('h1').textContent, root.querySelector('[type=submit]').textContent, root.querySelector('[name=birthDate]').closest('label').hidden);
       root.querySelector('[data-mode]').click(); out.push(root.querySelector('h1').textContent); root.remove(); }
     return out;
   });
   A.deepEqual(sc, ['create', 'signin', 'signin', 'signin', 'Create your account', 'Create account', false, 'Sign in', 'Sign in', 'Sign in', true, 'Create your account'], JSON.stringify(sc));
-  console.log('PASS ?screen=create / ?screen=signin', JSON.stringify(sc)); await r.b.close();
+  console.log('PASS ?screen=create / ?screen=signin', JSON.stringify(sc));
+  // coming soon (CEO 2026-12-25): sign-up closed (the default: no answer, a promise, false). ?screen=create and "Create an account" show
+  // "<name> opens soon" and the waitlist link, never the form; "I already have an account" goes back; signUp is never called
+  const soon = await p.evaluate(async () => {
+    const { signInScreen } = await import('/doors/signin.js'); const out = [];
+    const vis = (root, sel) => { const e = root.querySelector(sel); return !!e && !e.closest('[hidden]') && getComputedStyle(e).display !== 'none'; };
+    for (const [screen, answer] of [['create', () => false], ['create', () => Promise.resolve(false)], ['signin', () => false], ['create', undefined]]) {
+      const root = document.createElement('div'); document.body.append(root); let ups = 0;
+      signInScreen({ root, identity: { signIn: async () => ({}), signUp: async () => { ups++; } }, screen, ...(answer ? { signupOpen: answer } : {}) });
+      await new Promise((r) => setTimeout(r, 50));
+      if (screen === 'signin') { root.querySelector('[data-mode]').click(); await new Promise((r) => setTimeout(r, 30)); }
+      const a = root.querySelector('[data-soon] a');
+      out.push([root.querySelector('[data-soon] h2').textContent, vis(root, '[data-soon]'), vis(root, 'form'), vis(root, '[name=birthDate]'), new URL(a.href).pathname + new URL(a.href).hash, root.querySelector('[data-mode]').textContent]);
+      root.querySelector('[data-mode]').click(); out.push([root.querySelector('h1').textContent, vis(root, 'form'), vis(root, '[data-soon]'), ups]); root.remove();
+    }
+    // open later: the promise says true, the create form takes over
+    const root = document.createElement('div'); document.body.append(root);
+    signInScreen({ root, identity: { signIn: async () => ({}) }, screen: 'create', signupOpen: () => new Promise((r) => setTimeout(() => r(true), 40)) });
+    await new Promise((r) => setTimeout(r, 120)); out.push([root.querySelector('h1').textContent, root.querySelector('[data-soon]').hidden, root.querySelector('form').hidden]);
+    return out;
+  });
+  const SOON = ['Wrenna opens soon', true, false, false, '/site/#signup', 'I already have an account'], BACK = ['Sign in', true, false, 0];
+  A.deepEqual(soon, [SOON, BACK, SOON, BACK, SOON, BACK, SOON, BACK, ['Create your account', true, false]], JSON.stringify(soon));
+  console.log('PASS sign-up closed: opens soon + waitlist link', JSON.stringify(soon[0])); await r.b.close();
 })().catch((e) => { console.log('FAIL', e.message.split('\n')[0]); process.exit(1); });

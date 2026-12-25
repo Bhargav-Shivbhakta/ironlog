@@ -4,6 +4,8 @@
 .ls-c2-hero-playground .hero h1 span{display:block}
 .ls-c2-hero-playground .hero .lede{margin-top:var(--space-lg);font-size:var(--text-lg);color:var(--color-ink-2);max-width:30ch;line-height:1.45}
 .ls-c2-hero-playground .hero .acts{display:flex;flex-wrap:wrap;gap:var(--space-sm);margin-top:var(--space-xl)}
+/* coming soon (signup mode waitlist): one line under the buttons, on every width (the .try line hides on phones) */
+.ls-c2-hero-playground .hero .soon{margin-top:var(--space-lg);font-size:var(--text-md);font-weight:600;color:var(--color-ink);max-width:34ch;line-height:1.45}
 .ls-c2-hero-playground .hero .try{margin-top:var(--space-lg);font-size:var(--text-sm);color:var(--color-muted);max-width:36ch}
 .ls-c2-hero-playground .hero .try kbd{font:inherit;color:var(--color-ink);background:var(--color-paper-3);padding:var(--space-3xs) var(--space-xs);border-radius:var(--r-xs)}
 .ls-c2-hero-playground #c2-hero-playground--wa-host{margin:0;min-width:0}

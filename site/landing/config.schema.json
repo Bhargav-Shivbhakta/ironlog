@@ -58,7 +58,7 @@
         "until": { "type": "string", "format": "date-time" }
       }
     },
-    "signup": { "description": "open: buttons go to the app to create a household. waitlist: they go to the email form.", "enum": ["waitlist", "open"], "default": "open" },
+    "signup": { "description": "waitlist (the default while the site says coming soon): every create button goes to the email form and the page says it opens soon. open: buttons go to the app to create a household (also turn on Open sign-up in the admin site's switches, config/flags.signupsOpen, or the server refuses).", "enum": ["waitlist", "open"], "default": "waitlist" },
     "updatedAt": { "description": "Set by the admin site.", "type": ["string", "null"] },
     "updatedBy": { "description": "Set by the admin site (an admin's uid, never an email).", "type": ["string", "null"], "maxLength": 128 },
     "version": { "type": "integer", "minimum": 0 }

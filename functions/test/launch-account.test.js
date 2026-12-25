@@ -3,6 +3,7 @@
 // everywhere, export and deletion for unverified accounts (fresh sign-in), and deletion cancelling the Paddle plan (against a stub).
 const test = require('node:test'); const assert = require('node:assert/strict');
 const { testCtx, req, grant, YEAR } = require('./support/ctx');
+const OPEN = { signupsOpen: true };   // sign-up open (account/gate.js); closed is tested in signup-gate.test.js
 const A = require('../account/account');
 const { requestExport, runExport } = require('../data-rights/export');
 const D = require('../data-rights/deletion');
@@ -22,7 +23,7 @@ test('age: whole years on the UTC date, impossible and future dates refused, ban
 });
 
 test('completeSignup: 18+ only (under 13 never), every consent needed, age band and birth year only, consent record with version', async () => {
-  const c = testCtx({ t: NOW });
+  const c = testCtx({ t: NOW, flags: OPEN });
   assert.equal(await code(A.completeSignup(c, req('kid', { birthDate: '2015-06-01', accept: ALL }, { verified: false }))), 'account.tooYoung');
   assert.equal(await code(A.completeSignup(c, req('teen', { birthDate: '2009-06-01', accept: ALL }, { verified: false }))), 'account.tooYoung');
   assert.equal(c._.db.read('users/kid'), undefined); assert.equal(c._.db.read('users/teen'), undefined);           // nothing stored about them
@@ -38,19 +39,19 @@ test('completeSignup: 18+ only (under 13 never), every consent needed, age band 
   await A.completeSignup(c, req('u1', { birthDate: '2015-01-01', accept: ALL }));
   assert.equal(c._.db.read('users/u1').ageBand, '30-44'); assert.equal(c._.db.read('users/u1/account/consent').log.length, 8);
   // config/flags.minAge may move the gate, never below 13
-  const c2 = testCtx({ t: NOW, flags: { minAge: 10 } });
+  const c2 = testCtx({ t: NOW, flags: { ...OPEN, minAge: 10 } });
   assert.equal(await code(A.completeSignup(c2, req('k2', { birthDate: '2014-06-01', accept: ALL }))), 'account.tooYoung');
   assert.equal((await A.completeSignup(c2, req('t2', { birthDate: '2011-06-01', accept: ALL }))).ageBand, 'under18');
 });
 
 test('the AI door reads the band completeSignup writes: an under-18 band is blocked from health tasks', async () => {
-  const c = testCtx({ t: NOW, flags: { minAge: 13 } }); await A.completeSignup(c, req('t1', { birthDate: '2011-06-01', accept: ALL }));
+  const c = testCtx({ t: NOW, flags: { ...OPEN, minAge: 13 } }); await A.completeSignup(c, req('t1', { birthDate: '2011-06-01', accept: ALL }));
   await A.setConsent(c, req('t1', { ai: true }));
   assert.equal(await code(require('../ai/door').run(c, req('t1', { task: 'diet.estimateFood', input: { text: 'an apple' } }))), 'blocked');
 });
 
 test('setConsent: AI on and off, logged, no verified email needed, input checked', async () => {
-  const c = testCtx({ t: NOW });
+  const c = testCtx({ t: NOW, flags: OPEN });
   assert.equal(await code(A.setConsent(c, req('u1', { ai: 'yes' }))), 'input.invalid');
   assert.deepEqual(await A.setConsent(c, req('u1', { ai: true }, { verified: false })), { ai: true });
   assert.equal(c._.db.read('users/u1/account/consent').ai, true);
@@ -78,7 +79,7 @@ test('export: an unverified account exports with a fresh sign-in; the link is ke
 });
 
 test('deletion: an unverified account can ask (fresh sign-in) and stop it; an old sign-in is refused', async () => {
-  const c = testCtx({ t: NOW }); c._.db.seed('users/u1', { name: 'Test' });
+  const c = testCtx({ t: NOW, flags: OPEN }); c._.db.seed('users/u1', { name: 'Test' });
   assert.equal(await code(D.requestDeletion(c, fresh('u1', {}, { signedInAgoMs: 30 * 60000 }))), 'auth.recentLogin');
   const r = await D.requestDeletion(c, fresh('u1')); assert.equal(r.status, 'pending'); assert.equal(r.webSubscription, false);
   assert.deepEqual(await D.cancelDeletion(c, req('u1', {}, { verified: false })), { status: 'cancelled' });
@@ -131,13 +132,13 @@ test('Paddle: a plan already gone (404) or already canceled on Paddle counts as 
   const c = testCtx({ t: NOW, secrets, http: stub.http });
   seedPaid(c, 'u1', { paddle_sub_a: { provider: 'paddle', linkId: 'sub_a', status: 'active' }, paddle_sub_b: { provider: 'paddle', linkId: 'sub_b', status: 'trialing' } });
   assert.deepEqual(await P.cancelForDeletion(c, 'u1'), { cancelled: 2 });
-  const c2 = testCtx({ t: NOW }); seedPaid(c2, 'u2', { paddle_s: { provider: 'paddle', linkId: 's', status: 'active' } });
+  const c2 = testCtx({ t: NOW, flags: OPEN }); seedPaid(c2, 'u2', { paddle_s: { provider: 'paddle', linkId: 's', status: 'active' } });
   assert.equal(await code(P.cancelForDeletion(c2, 'u2')), 'billing.off');
-  const c3 = testCtx({ t: NOW }); seedPaid(c3, 'u3', {}); assert.deepEqual(await P.cancelForDeletion(c3, 'u3'), { cancelled: 0 }, 'no plan, no call, no key needed');
+  const c3 = testCtx({ t: NOW, flags: OPEN }); seedPaid(c3, 'u3', {}); assert.deepEqual(await P.cancelForDeletion(c3, 'u3'), { cancelled: 0 }, 'no plan, no call, no key needed');
 });
 
 test('billing never waits on a verified email (buy, cancel portal, restore); the free trial still does', async () => {
-  const c = testCtx({ t: NOW }); grant(c._.db, 'u1', { b: 0, d: 0, h: 0 });
+  const c = testCtx({ t: NOW, flags: OPEN }); grant(c._.db, 'u1', { b: 0, d: 0, h: 0 });
   assert.equal((await requireEntitled(c, req('u1', {}, { verified: false }), { allowFree: true, verified: false })).verified, false);
   assert.equal(await code(requireEntitled(c, req('u1', {}, { verified: false }), { allowFree: true })), 'auth.emailUnverified');
   const src = require('node:fs').readFileSync(require.resolve('../index.js'), 'utf8');
@@ -146,7 +147,7 @@ test('billing never waits on a verified email (buy, cancel portal, restore); the
 });
 
 test('leaving, removing, stopping links, reporting and blocking work for an unverified account', async () => {
-  const c = testCtx({ t: NOW });
+  const c = testCtx({ t: NOW, flags: OPEN });
   const S = require('../data-rights/safety');
   assert.notEqual(await code(S.reportItem(c, req('u1', { kind: 'item', targetId: 'x', reason: 'spam' }, { verified: false }))), 'auth.emailUnverified');
   assert.notEqual(await code(S.blockUser(c, req('u1', { targetUid: 'u2' }, { verified: false }))), 'auth.emailUnverified');
@@ -167,13 +168,13 @@ test('old-Hub allowlist (config/legacyHub): only accounts that already hold old 
   await L.apply(c); assert.deepEqual(c._.db.read(L.PATH).owners, { old1: true, old2: true });
   c._.db.seed(L.PATH, { owners: { old1: true, keptByHand: true } }); await L.apply(c);
   assert.deepEqual(c._.db.read(L.PATH).owners, { old1: true, keptByHand: true, old2: true });
-  const c2 = testCtx({ t: NOW }); c2._.db.seed('users/new1', { name: 'z' }); await L.apply(c2); assert.deepEqual(c2._.db.read(L.PATH).owners, {}, 'the doc exists, empty');
+  const c2 = testCtx({ t: NOW, flags: OPEN }); c2._.db.seed('users/new1', { name: 'z' }); await L.apply(c2); assert.deepEqual(c2._.db.read(L.PATH).owners, {}, 'the doc exists, empty');
 });
 
 // ---------------- coordinator follow-ups 2026-12-22 ----------------------------------------------------------------------------------
 const withIp = (r, ip) => Object.assign(r, { rawRequest: { ip, headers: {} } });
 test('signupTicket + beforeCreate + applyTicket: no ticket, no account; under 18 no ticket; a ticket works once, for 30 minutes, for that address only', async () => {
-  const c = testCtx({ t: NOW }); const anon = (data) => withIp({ app: { appId: 'web' }, data }, '203.0.113.9');
+  const c = testCtx({ t: NOW, flags: OPEN }); const anon = (data) => withIp({ app: { appId: 'web' }, data }, '203.0.113.9');
   assert.equal(await code(A.beforeCreate(c, { email: 'new@example.test' })), 'account.ageRequired', 'raw SDK sign-up without the step is refused');
   assert.equal(await code(A.signupTicket(c, anon({ email: 'kid@example.test', birthDate: '2012-01-01', accept: ALL }))), 'account.tooYoung');
   assert.equal(await code(A.beforeCreate(c, { email: 'kid@example.test' })), 'account.ageRequired'); assert.equal(c._.db.paths('signupTickets').length, 0, 'nothing stored for a minor');
@@ -199,7 +200,7 @@ test('index.js: the blocking function is exported only when IDENTITY_PLATFORM=on
   process.env.GCLOUD_PROJECT = process.env.GCLOUD_PROJECT || 'demo-homehub'; assert.equal(typeof require('../index.js').signupTicket, 'function');
 });
 test('free lookups: per-account minute and daily caps, and per-IP limits keyed by a daily hash (the IP itself is never stored)', async () => {
-  const c = testCtx({ t: NOW }); const L = require('../lib/limit'); const r = (uid, ip) => withIp(req(uid), ip);
+  const c = testCtx({ t: NOW, flags: OPEN }); const L = require('../lib/limit'); const r = (uid, ip) => withIp(req(uid), ip);
   c.plans = { ...c.plans, LIMITS: { ...c.plans.LIMITS, weather: { limit: 1000, windowSec: 60 } }, LOOKUP_CAPS: { weather: { day: 3, ipMinute: 4, ipDay: 4 } } };
   for (let i = 0; i < 3; i++) await L.lookup(c, r('u1', '198.51.100.7'), 'u1', 'weather');
   assert.equal(await code(L.lookup(c, r('u1', '198.51.100.7'), 'u1', 'weather')), 'quota.exceeded', 'account daily cap');
@@ -209,7 +210,7 @@ test('free lookups: per-account minute and daily caps, and per-IP limits keyed b
   await L.lookup(c, r('u5', '192.0.2.1'), 'u5', 'weather');
   const all = JSON.stringify([...c._.db.paths('ipLimits')].map((p) => [p, c._.db.read(p)])); assert.ok(!all.includes('198.51') && !all.includes('192.0.2'), 'no IP stored'); assert.match(all, /expireAt/);
   for (const [m, f, d] of [['../adapters/openmeteo', 'forecast', { lat: 1, lng: 1 }], ['../adapters/mapbox', 'geocode', { q: 'Main street' }], ['../adapters/food', 'search', { q: 'apple' }]]) {
-    const c2 = testCtx({ t: NOW }); c2.plans = { ...c2.plans, LOOKUP_CAPS: { food: { day: 0, ipMinute: 9, ipDay: 9 }, maps: { day: 0, ipMinute: 9, ipDay: 9 }, weather: { day: 0, ipMinute: 9, ipDay: 9 } } };
+    const c2 = testCtx({ t: NOW, flags: OPEN }); c2.plans = { ...c2.plans, LOOKUP_CAPS: { food: { day: 0, ipMinute: 9, ipDay: 9 }, maps: { day: 0, ipMinute: 9, ipDay: 9 }, weather: { day: 0, ipMinute: 9, ipDay: 9 } } };
     assert.equal(await code(require(m)[f](c2, req('u1', d))), 'quota.exceeded', `${m} uses the lookup caps`);
   }
 });

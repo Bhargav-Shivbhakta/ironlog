@@ -40,8 +40,9 @@ const attr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
 
 // one wrapped section. anchors: a Set of page anchors already used (a second section with the same anchor keeps its own, prefixed)
 // brand: the product's name (core/brand.js BRAND.name, carried in registry.js as `brand`); sections write it as @brand
-export function wrap({ id, base, entry }, html, { rootPrefix = '', anchors = new Set(), brand = '' } = {}) {
-  html = applyParams(html, entry.params).split('@root/').join(rootPrefix);
+// @root/ is the repo root (the app, design/), @site/ the landing site's own root (site/ in the source tree, the root in the built site)
+export function wrap({ id, base, entry }, html, { rootPrefix = '', sitePrefix = rootPrefix + 'site/', anchors = new Set(), brand = '' } = {}) {
+  html = applyParams(html, entry.params).split('@root/').join(rootPrefix).split('@site/').join(sitePrefix);
   if (brand) html = html.split('@brand').join(brand);
   // a section made from another one's folder (c1-day-story-3h) names its ids after itself, so both can share a page
   if (id !== base) html = html.split(`${base}--`).join(`${id}--`);
@@ -74,4 +75,24 @@ export function body(list, src, opts = {}) {
 export function pageLook(list, families) {
   const first = list.find((s) => s.entry.role === 'main') || list[0];
   return (first && families[first.entry.family].page) || { bg: '#1A1614', scrollPad: '96px' };
+}
+
+// The sign-up mode written into a built page (tools/landing/build-pages.mjs), so the page is right before any script runs; landing.js
+// apply() does the same on the live page and can undo it. Strings only.
+//   [data-mode="open"|"waitlist"]: hidden unless it is this mode's block
+//   waitlist: every create or join button says "Join the waitlist" and a create link goes to `target` (the form's anchor); the link's own
+//   address and text are kept in data-open-href / data-open-text, so the live page can switch back to open
+export const WAIT_CTA = 'Join the waitlist';
+export function modeHtml(html, mode, target) {
+  html = html.replace(/<([a-z][a-z0-9]*)\b([^>]*?)\sdata-mode="(open|waitlist)"([^>]*)>/g, (all, tag, a, m, b) => {
+    const rest = (a + ' data-mode="' + m + '"' + b).replace(/\shidden(="")?(?=[\s>]|$)/g, '');
+    return `<${tag}${rest}${m === mode ? '' : ' hidden'}>`;
+  });
+  if (mode !== 'waitlist') return html;
+  return html.replace(/<(a|button)\b([^>]*\bdata-cta="(?:create|join)"[^>]*)>([^<]*)<\/\1>/g, (all, tag, attrs, text) => {
+    if (/\sdata-open-text=/.test(attrs)) return all;
+    let a = attrs;
+    if (tag === 'a' && target) { const h = /\shref="([^"]*)"/.exec(a); if (h && h[1] !== target) a = a.replace(h[0], ` href="${target}" data-open-href="${h[1]}"`); }
+    return `<${tag}${a} data-open-text="${attr(text)}">${WAIT_CTA}</${tag}>`;
+  });
 }

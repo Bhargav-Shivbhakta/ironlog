@@ -35,7 +35,8 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   // the biggest size an app's page can use: the wide one on a laptop where the app has it, else Large
   // a routed page of an app ('diet-library') is drawn over that app's own widget
   const kindOf = (name) => (registry.get(name) ? name : name.split('-')[0]);
-  const pageSize = (name) => (typeof window !== 'undefined' && isWide() && registry.supports(name, 'W') ? 'W' : 'L');      // no forced layout in the draw
+  // Training's phone page is its Tall widget (CEO 2026-12-25: the sets, the actions and Up next with no empty band; app-entry.css lets it grow and scroll)
+  const pageSize = (name) => (typeof window === 'undefined' ? 'L' : isWide() ? (registry.supports(name, 'W') ? 'W' : 'L') : name === 'training' && registry.supports(name, 'T') ? 'T' : 'L');      // no forced layout in the draw
   let firstDraw = true, lastHtml = '', stopGuard = null, busy = false, dirty = false, search = '', today = null, todayP = null;
   // Today's own behaviour (board, edit, swipe, sheets: ~45 KB) loads when Today is drawn or when one of its actions is needed; another door's landing screen does not carry it
   const ensureToday = () => todayP || (todayP = Promise.all([import('./today/today.js'), boardSheet()]).then(([{ createToday }]) => (today = createToday({ store, registry, owned, time, identity, notify, render: () => render(), viewing: () => !!people?.viewing, open: (app) => act('open', app) }))));

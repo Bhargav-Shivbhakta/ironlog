@@ -67,3 +67,9 @@
 /* extra meal rows show only while they fit (widget-views-core.js fitDiet) */
 [data-type="diet"] .dw-mrow.xr{display:none!important}
 [data-type="diet"] .dw-mrow.xr.xr-on{display:flex!important}
+/* a meal that needs something Grocery is low on (widget-views-core.js mrow, CEO 2026-12-25): said in the row's line, with Add to my list beside Ate it */
+.dw-need{color:var(--color-danger);font-weight:600}
+.dw-need.ok{color:var(--color-ink-2);font-weight:400}
+.dw-mrow .dw-buy{flex:none;color:var(--color-accent-ink);margin-inline:-6px}          /* a 44 px target; its icon sits closer to the row's text and Ate it */
+.dw-mrow .t{min-width:0}
+.dw-mrow .t .tt,.dw-mrow .t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

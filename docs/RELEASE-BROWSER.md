@@ -122,7 +122,7 @@ variables `GCP_WIF_PROVIDER` and `GCP_RELEASE_SA` below instead of the secret `G
 ## 7. The partner's own account
 
 Firebase console → **Build → Authentication → Users → Add user** → the partner's email and a password **they** choose (they type it,
-or change it at first sign-in) → **Add user**. Copy the new **User UID** into `OWNER_UIDS` (step 6). Sign-up stays off. The owner
+or change it at first sign-in) → **Add user**. Copy the new **User UID** into `OWNER_UIDS` (step 6). Sign-up stays off: where the project has Identity Platform, untick *Enable create (sign-up)* in **Authentication → Settings → User actions**; and leave **Open sign-up** off in the admin site (`config/flags.signupsOpen`; while it is off the server and the rules refuse new accounts and households anyway, DECISIONS 2026-12-25). The owner
 setup marks both emails verified; you do not need to send a verification mail.
 **Never delete the shared old login** in this list (RELEASE.md, the box at the top).
 

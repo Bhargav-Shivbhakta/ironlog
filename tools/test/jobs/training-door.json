@@ -1,6 +1,6 @@
 [
  {
-  "name": "Door (phone): the header's tools sit alone at the top, Check in is a small tinted button",
+  "name": "Door (phone): the head's tools sit on the title's row; the sets, the actions and Up next follow with no empty band (CEO 2026-12-25)",
   "taps": 0,
   "daily": true,
   "steps": [
@@ -8,12 +8,24 @@
     "wait": 3000
    },
    {
-    "expect": ".widget[data-type=\"training\"] .whrow .wtools .cichip.btn--secondary"
+    "expect": ".widget[data-type=\"training\"][data-size=\"T\"] .whrow .wtools [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] .setrow.cur"
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] [data-act=\"t.save\"]"
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] .mini-h:has-text(\"Up next\")"
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] .jump.xr-on"
    }
   ]
  },
  {
-  "name": "Door (phone): Check in from the header, then Save",
+  "name": "Door (phone): Check in from the readiness line, then Save",
   "taps": 2,
   "daily": true,
   "steps": [
@@ -21,7 +33,7 @@
     "wait": 3000
    },
    {
-    "click": ".widget[data-type=\"training\"] .cichip"
+    "click": ".widget[data-type=\"training\"] .rline[data-act=\"t.sheet|checkin\"]"
    },
    {
     "expect": "#ck-w"
@@ -87,6 +99,22 @@
    },
    {
     "toast": true
+   }
+  ]
+ },
+ {
+  "name": "Door (phone): an Up next row opens that exercise in the logger",
+  "taps": 1,
+  "daily": true,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "click": ".widget[data-type=\"training\"] .jump.xr-on >> nth=0"
+   },
+   {
+    "expect": ".widget[data-type=\"training\"] .exname"
    }
   ]
  }

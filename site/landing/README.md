@@ -48,9 +48,13 @@ Keys (full rules: `config.schema.json`):
 | `copy` | `{<section id>: {headline?, subline?, cta?}}`, only the fields the registry lists, within its limits (over the limit: the section keeps its text) |
 | `prices` | `{free?, app?, all?: {amount (24), note (60)}}`, display text only |
 | `announcement` | `{text (140), link?: {href (site path or https), label (40)}, until?}` |
-| `signup` | `open` (buttons go to the app) or `waitlist` (buttons go to the email form; `POST /api/landing-waitlist`) |
+| `signup` | `waitlist` (the default while the site says coming soon: buttons go to the email form, `POST /api/landing-waitlist`, and the page says it opens soon) or `open` (buttons go to the app; also turn on "Open sign-up", `config/flags.signupsOpen`, or the server refuses new accounts) |
 
-All config text is set with `textContent`. Order of trust: localStorage copy from the last visit, else Firestore (REST, 450 ms), else the
+The build writes the default mode into the live page (`assemble.js` `modeHtml`): `[data-mode="open"|"waitlist"]` blocks hidden or shown,
+create and join buttons pointed at the form with their own address and text kept in `data-open-href` / `data-open-text`, so a published
+`open` config puts them back. Sections write `@site/` for a page of the landing site itself (`@site/leave/`, the waitlist's remove-me page).
+The waitlist answers `{"status":"joined"|"already"}`; it and `POST /api/landing-waitlist-leave` (`site/leave/`) are limited per caller IP
+(hashed, `LIMITS.waitlistIp`). All config text is set with `textContent`. Order of trust: localStorage copy from the last visit, else Firestore (REST, 450 ms), else the
 bundled default; the page is complete before any of it.
 
 Counting: one `view` per variant per visit, and a `signup` (create clicked in open mode, or a waitlist email kept), sent as
@@ -81,6 +85,7 @@ NODE_PATH=$(npm root -g) bash tools/ci/lock.sh node tools/landing/compare.mjs --
 Heavier checks (run them on GitHub, `node tools/ci/submit.js`, with a static server on 8941 in the same command):
 ```
 node tools/landing/sections-check.mjs --widths 390,1440   # every section alone and all of them shuffled: shown, started, no error, no repeated id, nothing wider than the screen; banner end date, ?preview=1, c3 waitlist
+node tools/landing/soon-check.mjs --shots DIR          # coming soon: every design at 390 and 1440, light and dark: every create/join button lands on the form, the form posts to a stub, the leave page
 node tools/landing/a11y-check.mjs                         # keyboard (every stop on screen with a ring, reaches the footer), reduced motion, axe WCAG 2.1 AA, dark setting changes nothing
 node tools/landing/perf.mjs --runs 3                      # LCP / CLS / FCP on slow 4G with a 4x slower CPU, gzipped, Firestore blocked (budget LCP 2.5 s, CLS 0.1)
 node tools/test/ui-check.js site/landing/mix/index.html --widths 390,1440 --no-toast   # overlap, text size, targets, contrast

@@ -84,6 +84,7 @@ const LIMITS = Object.freeze({
   public: { limit: 30, windowSec: 60 },        // reads of a public link page (per link): helper page, clinician page
   calendarPublicIp: { limit: 60, windowSec: 60 },   // calendarPublic (booking, poll, .ics feed pages) per caller IP hash a minute (launch audit B8)
   calendarPublicLink: { limit: 30, windowSec: 60 }, // the same, per link a minute, across all callers (a calendar app polls a feed far less often)
+  waitlistIp: { limit: 20, windowSec: 3600 },       // the landing waitlist, join and leave together, per caller IP hash an hour (ops/landing.js)
 });
 
 const DEGRADE = Object.freeze({ alert: 1.5, pauseSignups: 2, aiOff: 3, readOnly: 5 }); // x expected daily spend (8.7)

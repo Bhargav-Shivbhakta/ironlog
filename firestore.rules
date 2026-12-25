@@ -284,6 +284,17 @@ service cloud.firestore {
         && changeOk(uid, kind, id, cid);
     }
 
+    // ---------- sign-up gate (functions/account/gate.js; CEO 2026-12-25 "coming soon") ----------
+    // A person writes their own records only once they are in a household (users/{uid}.householdId, set by the create and join functions,
+    // which are closed too), or while config/flags.signupsOpen is true (the admin site's "Open sign-up"; a missing doc or flag = closed).
+    // So an account made around the closed sign-up (console, a stray Auth sign-up) can read nothing but its own empty tree and write nothing.
+    function joinedOrOpen() {
+      let u = /databases/$(database)/documents/users/$(me());
+      let f = /databases/$(database)/documents/config/flags;
+      return (exists(u) && get(u).data.get('householdId', '') is string && get(u).data.get('householdId', '') != '')
+        || (exists(f) && get(f).data.get('signupsOpen', false) == true);
+    }
+
     // ---------- the person's own doc (exception 1) ----------
     match /users/{uid} {
       allow read: if signedIn() && me() == uid;
@@ -336,7 +347,7 @@ service cloud.firestore {
       allow read: if signedIn() && (me() == uid || isPartnerOf(uid));
       allow create: if signedIn() && me() == uid && sharesDoc(kind)
         && newOwner() == uid && request.resource.data.get('level', '') in ['none', 'view', 'edit']
-        && stampedNew() && smallDoc();
+        && stampedNew() && smallDoc() && joinedOrOpen();
       allow update: if signedIn() && me() == uid && sharesDoc(kind)
         && oldOwner() == uid && newOwner() == uid
         && request.resource.data.get('level', '') in ['none', 'view', 'edit']
@@ -435,7 +446,7 @@ service cloud.firestore {
       allow create: if signedIn() && !specialKind(kind)
         && (shareableKind(kind) || neverShareable(kind))
         && newOwner() == uid && stampedNew() && smallDoc()
-        && (me() == uid || (!privateDoc(kind, id) && partnerCreateOk(kind) && canWrite(uid, kind) && partnerLoggedNew(uid, kind, id)))
+        && ((me() == uid && joinedOrOpen()) || (me() != uid && !privateDoc(kind, id) && partnerCreateOk(kind) && canWrite(uid, kind) && partnerLoggedNew(uid, kind, id)))
         && paidWriteOk(uid, kind);
       allow update: if signedIn() && !specialKind(kind)
         && (shareableKind(kind) || neverShareable(kind))
@@ -443,7 +454,7 @@ service cloud.firestore {
         && (stampedUpdate()                                            // normal update
             || (dayKind(kind) && stampedNew())                         // late create of a day record (offline)
             || (me() == uid && ownerFixedKind(kind) && stampedNew()))  // late create of an owner-only fixed doc
-        && (me() == uid || (!privateDoc(kind, id) && partnerUpdateOk(kind) && ((kind == 'pledgeShares' && pledgeReplier(uid, resource.data)) || (kind != 'pledgeShares' && canWrite(uid, kind))) && partnerLoggedUpdate(uid, kind, id)))
+        && ((me() == uid && joinedOrOpen()) || (me() != uid && !privateDoc(kind, id) && partnerUpdateOk(kind) && ((kind == 'pledgeShares' && pledgeReplier(uid, resource.data)) || (kind != 'pledgeShares' && canWrite(uid, kind))) && partnerLoggedUpdate(uid, kind, id)))
         && paidWriteOk(uid, kind);
       // Hard delete: the owner only (the app soft-deletes; the purge removes). A partner "delete" is a soft delete.
       allow delete: if signedIn() && me() == uid && !specialKind(kind);

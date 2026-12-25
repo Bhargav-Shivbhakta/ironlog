@@ -13,7 +13,7 @@ const PAGES = ['terms', 'privacy', 'health-disclaimer', 'refunds', 'cookies', 'a
     const out = await p.evaluate(async () => {
       const { signInScreen } = await import('/doors/signin.js'); document.body.innerHTML = '<div id="si"></div>'; const root = document.getElementById('si');
       const calls = []; const identity = { signIn: async () => ({}), signUp: async (x) => { calls.push(x); if (x.birthDate === '2011-01-01') throw Object.assign(new Error('x'), { code: 'account/too-young' }); return { uid: 'u' }; } };
-      signInScreen({ root, identity }); const f = root.querySelector('form'), e0 = root.querySelector('[data-err]'), err = () => (root.contains(e0) ? e0.textContent : '');
+      signInScreen({ root, identity, signupOpen: () => true }); const f = root.querySelector('form'), e0 = root.querySelector('[data-err]'), err = () => (root.contains(e0) ? e0.textContent : '');
       const shown = (sel) => [...root.querySelectorAll(sel)].map((e) => getComputedStyle(e).display !== 'none' && e.getClientRects().length > 0);
       const log = { signInHidden: shown('[data-create]'), boxes: f.querySelectorAll('input[type=checkbox]').length, ticked: [...f.querySelectorAll('input[type=checkbox]')].some((b) => b.checked) };
       root.querySelector('[data-forgot]').click(); log.resetPwShown = shown('[name=password]')[0]; root.querySelector('[data-mode]').click();

@@ -53,6 +53,7 @@ function target(name) {
       { source: '/api/client-error', function: { functionId: 'clientError', region: REGION } },
       { source: '/api/landing-event', function: { functionId: 'landingEvent', region: REGION } },
       { source: '/api/landing-waitlist', function: { functionId: 'landingWaitlist', region: REGION } },
+      { source: '/api/landing-waitlist-leave', function: { functionId: 'landingWaitlistLeave', region: REGION } },   // site/leave/: remove an address
       { source: '/api/feature-count', function: { functionId: 'featureCount', region: REGION } },      // anonymous screen counts (MK-5)
     ],
     // a path with no file gets /404.html (site/404.html, Hosting's own rule, status 404); the error pages are never indexed (tools/release/error-pages.js)

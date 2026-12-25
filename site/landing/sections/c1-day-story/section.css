@@ -36,6 +36,8 @@ html.js:not(.rm) .ls-c1-day-story:not([data-ls-failed]) .said-blk{display:grid}
 .ls-c1-day-story .hero h1{font-size:var(--text-display); line-height:0.98; letter-spacing:-0.04em; max-width:11ch}
 .ls-c1-day-story .hero p{font-size:var(--text-lg); max-width:30ch; color:var(--ink-2)}
 .ls-c1-day-story .hero .acts{display:flex; flex-wrap:wrap; gap:var(--space-sm); padding-top:var(--space-xs)}
+/* coming soon (signup mode waitlist): one line under the buttons */
+.ls-c1-day-story .hero p.soon{font-size:var(--text-md);font-weight:600;color:var(--ink);max-width:34ch;line-height:1.45;padding-top:var(--space-xs)}
 .ls-c1-day-story .dev{position:relative; font-size:var(--u); flex:none}
 .ls-c1-day-story .phone{--u:min(calc(100cqh / 50), calc(100cqw / 25.5), 15.5px); width:24em; height:49.4em; padding:0.7em; border-radius:3.7em; background:var(--dev-body);
   box-shadow:0 0 0 0.14em var(--dev-edge), 0 2.6em 5em -1.8em var(--dev-shadow)}

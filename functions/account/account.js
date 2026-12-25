@@ -35,8 +35,9 @@ const bandOf = (age) => (age < 18 ? 'under18' : age < 30 ? '18-29' : age < 45 ? 
 async function minAge(ctx) { const f = (await ctx.flags().catch(() => ({}))) || {}; const n = Number(f.minAge); return Number.isInteger(n) ? Math.max(FLOOR_AGE, n) : MIN_AGE; }
 const logged = (cur, entries) => [...((cur && Array.isArray(cur.log)) ? cur.log : []), ...entries].slice(-LOG_MAX);
 
-// the admin site's "Stop new sign-ups" switch (admin/flags.js)
-async function signupsOpen(ctx) { const f = (await ctx.flags().catch(() => ({}))) || {}; if (f.killSwitch && f.killSwitch.signups) fail('feature.off'); }
+// New accounts only while sign-up is open (account/gate.js: config/flags.signupsOpen, off by default) and the admin site's
+// "Stop new sign-ups" kill switch is off (admin/flags.js)
+const gate = require('./gate');
 
 async function completeSignup(ctx, req) {
   const uid = await requireSignedIn(ctx, req, { verified: false }); await limit.hit(ctx, uid, 'signup', SIGNUP_RATE);
@@ -45,7 +46,7 @@ async function completeSignup(ctx, req) {
   const nowMs = ctx.now(); const user = await store.get(ctx.db, `users/${uid}`);
   let ageBand = user && user.ageBand;
   if (!ageBand) {
-    await signupsOpen(ctx);                                                             // only a new account: someone already set up is never refused
+    if (!gate.member(user)) await gate.requireOpen(ctx);                                // only a new account: someone already set up or in a household is never refused
     const age = ageOn(d.birthDate, nowMs); if (age === null) fail('input.invalid');
     if (age < await minAge(ctx)) { ctx.log.info('signup.refused', { fn: 'completeSignup', uid, outcome: 'tooYoung' }); fail('account.tooYoung'); }   // nothing about the person is written
     ageBand = bandOf(age);
@@ -80,8 +81,8 @@ async function revokeSessions(ctx, req) {
 // 1 signupTicket {email, birthDate, accept}: BEFORE the account exists (no sign-in; App Check). Same age and consent checks as completeSignup;
 //   under the minimum age it refuses and stores nothing. Else signupTickets/{sha256(email)} = {ageBand, birthYear, version, expires}, 30 minutes,
 //   one use. The answer never says whether the address already has an account. Rate limited per caller IP (hashed, as lib/limit.js lookup).
-// 2 beforeCreate (the blocking function): an email account is made only if a live ticket for that address exists. Accounts made with the
-//   Admin SDK (owner setup, console) do not run blocking functions.
+// 2 beforeCreate (the blocking function): an email account is made only while sign-up is open (account/gate.js) and a live ticket for
+//   that address exists. Accounts made with the Admin SDK (owner setup, console) do not run blocking functions.
 // 3 applyTicket (the auth trigger onUserCreated, after the profile): writes the band, birth year and consents, deletes the ticket.
 const TICKET_MS = 30 * 60 * 1000; const EMAIL = /^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{2,}$/;
 const ticketPath = (email) => `signupTickets/${require('../lib/crypto').sha256(String(email || '').trim().toLowerCase()).slice(0, 48)}`;
@@ -90,7 +91,7 @@ async function signupTicket(ctx, req) {
   const d = req.data || {}; const email = typeof d.email === 'string' ? d.email.trim() : ''; const acc = d.accept && typeof d.accept === 'object' ? d.accept : {};
   if (!EMAIL.test(email) || !CONSENTS.every((k) => acc[k] === true)) fail('input.invalid');
   const ip = limit.ipOf(req); if (ip) { const key = `ip_${require('../lib/crypto').sha256(`${ip}|${limit.dayKey(ctx.now())}`).slice(0, 40)}`; await limit.hit(ctx, key, 'signupTicket', { limit: 20, windowSec: 3600 }); }
-  await signupsOpen(ctx);
+  await gate.requireOpen(ctx);
   const nowMs = ctx.now(); const age = ageOn(d.birthDate, nowMs); if (age === null) fail('input.invalid');
   if (age < await minAge(ctx)) { ctx.log.info('signup.refused', { fn: 'signupTicket', outcome: 'tooYoung' }); fail('account.tooYoung'); }
   const expires = nowMs + TICKET_MS;
@@ -99,6 +100,7 @@ async function signupTicket(ctx, req) {
 }
 async function beforeCreate(ctx, { email, providers = [] }) {
   if (!email) fail('account.ageRequired');                      // every sign-up method of this app carries an email (email + password; later Apple and Google)
+  if (!(await gate.open(ctx))) { ctx.log.info('signup.blocked', { fn: 'beforeUserCreated', outcome: 'closed' }); fail('account.signupClosed'); }
   const t = await store.get(ctx.db, ticketPath(email));
   if (!t || !(t.expires > ctx.now()) || !t.ageBand) { ctx.log.info('signup.blocked', { fn: 'beforeUserCreated', outcome: 'noTicket', count: providers.length }); fail('account.ageRequired'); }
   return { ageBand: t.ageBand };

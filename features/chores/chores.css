@@ -182,3 +182,7 @@
 .ch-ok .tt{font-size:var(--type-subhead-size);overflow-wrap:anywhere}
 .ch-ok small{color:var(--color-ink-2);font-size:var(--type-footnote-size)}
 .ch-badges{display:inline-flex;gap:var(--space-1);color:var(--color-accent-ink);flex:none}
+/* Coming up (widget-views-core.js comingUp): the next four days under today's list, quieter than today's rows */
+.ch-up-h{margin:var(--space-3) 0 var(--space-1);font:600 var(--type-footnote-size)/1.3 var(--font-sans);color:var(--color-ink-2)}
+.ch-up .ch-up-ic{width:44px;display:grid;place-items:center;flex:none;color:var(--color-ink-3)}
+.ch-up .rowbtn{flex:1;min-width:0}

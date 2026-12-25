@@ -13,3 +13,18 @@ export function panLine(v) {
   const a = nd[0], w = a.status === 'finished' ? ' is out' : ' is low', more = nd.length > 1 ? ' +' + (nd.length - 1) : '';
   return `<div class="dw-pan"><button type="button" class="dw-tap" data-act="d.sheet|low" aria-label="${esc(a.name)}${w}, needed for ${a.slot.toLowerCase()}. Choose what to buy">${ic('shopping-basket')}<span><b>${esc(a.name)}${w}</b> · for ${a.slot.toLowerCase()}${more}</span></button>${btn('buy', 'Add to my list', 'btn--plain', '', 'Add ' + list(nd.map((x) => x.name.toLowerCase())) + ' to my list')}</div>`;
 }
+
+// the same need, by meal (CEO 2026-12-25): said inside the meal's row (widget-views-core.js mrow) instead of a line of its own, so no meal drops off the card
+export function needFor(v) {
+  if (!v.isToday) return {}; const out = {};
+  for (const x of v.needed || []) { const k = String(x.slot || '').toLowerCase(), o = out[k] || (out[k] = { miss: [], on: [], out: false });
+    if (x.listed) o.on.push(x.name.toLowerCase()); else { o.miss.push(x.name.toLowerCase()); if (x.status === 'finished') o.out = true; } }
+  return out;
+}
+// the row's part for one planned meal: {line, buy} or null (widget-views-core.js mrow); need = needFor(v)
+export const needRow = (need) => (r) => {
+  const n = need[String(r.slot || '').toLowerCase()]; if (!n) return null; const miss = n.miss;
+  if (!miss.length) return n.on.length ? { line: `<span class="dw-need ok">${esc(cap(n.on[0]))} on your list</span>`, buy: '' } : null;
+  return { line: `<span class="dw-need">${esc(cap(miss[0]))}${miss.length > 1 ? ' +' + (miss.length - 1) : ''} ${n.out ? 'is out' : 'is low'}</span>`,
+    buy: `<button type="button" class="icon-btn dw-buy" data-act="d.buy" aria-label="${esc(cap(miss.join(', ')))} ${miss.length > 1 ? 'are' : 'is'} ${n.out ? 'out' : 'low'}, needed for ${r.slot.toLowerCase()}. Add to my list">${ic('shopping-basket')}</button>` };
+};

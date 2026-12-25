@@ -35,10 +35,12 @@ const reg = (await import('../../site/landing/registry.js')).default;
   ok(r.beacons.length === 1 && JSON.parse(r.beacons[0]).variant === 'mix' && JSON.parse(r.beacons[0]).event === 'view' && Object.keys(JSON.parse(r.beacons[0])).length === 2, 'one view counted, variant and event only: ' + r.beacons[0]);
   await r.close(); }
 { const r = await open(404); ok(r.st.variant === 'mix' && !r.errs.length, 'no config document: the default'); await r.close(); }
+// the default sign-up mode is the waitlist (coming soon, 2026-12-25): c1 and c2 get the shared sign-up before their footer (config.js sectionsOf)
+const { sectionsOf } = await import('../../site/landing/config.js');
 for (const v of ['c1', 'c2', 'c3']) {
-  const r = await open({ variant: v });
-  ok(r.st.variant === v && r.st.sections.join(' ') === reg.variants[v].sections.join(' '), `variant ${v}: its sections`);
-  ok(!r.errs.length && r.st.mounted.split(' ').length === reg.variants[v].sections.filter((s) => reg.sections[s].js).length, `variant ${v}: every section with a script started, no errors ${r.errs.slice(0, 2).join(' | ')}`);
+  const r = await open({ variant: v }), want = sectionsOf({ signup: 'waitlist' }, reg, v);
+  ok(r.st.variant === v && r.st.sections.join(' ') === want.join(' '), `variant ${v}: its sections (and the sign-up form in waitlist mode): ${r.st.sections.join(' ')}`);
+  ok(!r.errs.length && r.st.mounted.split(' ').length === want.filter((s) => reg.sections[s].js).length, `variant ${v}: every section with a script started, no errors ${r.errs.slice(0, 2).join(' | ')}`);
   await r.close();
 }
 { const r = await open({ variant: 'custom', sections: ['c3-nav', 'c2-vault', 'nonsense', 'c1-apps-table', 'faq', 'signup', 'footer'] });

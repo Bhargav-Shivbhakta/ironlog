@@ -34,6 +34,7 @@ export async function fillBodies(root, items, { registry, owned, edit, partner =
     // never swap a widget someone is typing in: filled again (fresh) once they leave it
     if (typingIn(live)) { whenNotTyping('widget:' + item.id, () => root.querySelector(`.widget[data-id="${CSS.escape(item.id)}"]`), () => fillBodies(root, [item], { registry, owned, edit, partner, size, current })); return; }
     const t = document.createElement('template'); t.innerHTML = html; live.replaceWith(t.content.firstElementChild);
+    document.dispatchEvent(new CustomEvent('hub:filled', { detail: item.type }));          // a widget that hides what another one shows looks again (features/calendar/fit.js markRepeats)
   }));
 }
 // At most SWAPS_PER_FRAME bodies go in per frame, so a screen of widgets whose code arrived together is laid out over a few frames, not in one long one.

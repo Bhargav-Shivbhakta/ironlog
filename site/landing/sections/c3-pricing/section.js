@@ -16,8 +16,15 @@ $('#c3-pricing--joinForm') && $('#c3-pricing--joinForm').addEventListener('submi
   if (mode === 'open') { window.__landing && window.__landing.count && window.__landing.count('signup'); const a = document.querySelector('[data-cta="create"][href]'); location.href = a ? a.href : new URL('../../../../app/?screen=create', import.meta.url).href; return; }
   if (mode === 'waitlist') {
     msg.textContent = 'Adding you…';
+    const brand = document.documentElement.dataset.lpBrand;
     fetch('/api/landing-waitlist', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'omit', body: JSON.stringify({ email: em.value.trim(), variant: (window.__landing || {}).variant || '' }) })
-      .then((r) => { if (!r.ok) throw new Error(); msg.textContent = `You’re on the list. We’ll write once, when ${document.documentElement.dataset.lpBrand} opens.`; joinT = now(); window.__landing && window.__landing.count && window.__landing.count('signup'); })
+      .then(async (r) => {
+        if (r.status === 429) { msg.textContent = 'Too many tries from here. Wait a while, then try again.'; return; }
+        if (!r.ok) throw new Error();
+        const again = ((await r.json().catch(() => null)) || {}).status === 'already';
+        msg.textContent = again ? `You’re already on the list. We’ll email you the day ${brand} opens.` : `You’re on the list. We’ll email you the day ${brand} opens.`;
+        joinT = now(); if (!again && window.__landing && window.__landing.count) window.__landing.count('signup');
+      })
       .catch(() => { msg.textContent = 'We couldn’t add you just now. Nothing was saved; try again in a minute.'; });
     return;
   }

@@ -11,6 +11,7 @@ const TABLE = {
   'auth.recentLogin': { grpc: 'failed-precondition', http: 403 },
   'account.ageRequired': { grpc: 'permission-denied', http: 403 },          // sign-up without the age step (Identity Platform blocking function)
   'account.tooYoung': { grpc: 'failed-precondition', http: 403 },            // under the minimum age at sign-up (functions/account/account.js)
+  'account.signupClosed': { grpc: 'permission-denied', http: 403 },         // sign-up not open yet (config/flags.signupsOpen is not true; account/gate.js)
   'deletion.oldHubInUse': { grpc: 'failed-precondition', http: 409 },      // the login also holds the old Home Hub's data (release review H2)
   'appcheck.required': { grpc: 'unauthenticated', http: 401 },
   'entitlement.required': { grpc: 'permission-denied', http: 403 },

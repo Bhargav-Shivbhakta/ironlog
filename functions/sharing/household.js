@@ -6,6 +6,7 @@ const { fail } = require('../lib/errors');
 const store = require('../lib/store');
 const { SHAREABLE, LIMITS, PARTNER_DEFAULT, PARTNER_APPS } = require('../config/sharing');
 const invites = require('./invites');
+const gate = require('../account/gate');
 const ent = require('../billing/entitlements');
 const { compute } = ent;
 const COLORS = ['blue', 'green', 'orange', 'purple', 'teal', 'pink'];
@@ -44,9 +45,12 @@ async function syncMember(ctx, { uid }) {
   if (cur.displayName === displayName && cur.color === color) return { synced: false };
   await ctx.db.doc(ref).set({ displayName, color }, { merge: true }); return { synced: true };
 }
-async function createHousehold(ctx, req) {
+// New households and joins only while sign-up is open (account/gate.js; CEO 2026-12-25 "coming soon"). The release's owner setup
+// (tools/release/owner-setup-core.js, Admin SDK) passes {setup: true}; the callables in index.js pass only (ctx, req), so no app can.
+async function createHousehold(ctx, req, { setup = false } = {}) {
   const { uid } = await requireEntitled(ctx, req, { allowFree: true, rate: 'sharing' }); const u = await me(ctx, uid);
   if (u.householdId) fail('household.exists');
+  if (!setup) await gate.requireOpen(ctx);
   const hid = `h_${ctx.id().replace(/-/g, '')}`;
   await ctx.db.doc(`households/${hid}`).create({ createdBy: uid, createdAt: ctx.ts(ctx.now()) });
   await ctx.db.doc(`households/${hid}/members/${uid}`).set(member(ctx, { ...u, uid }));
@@ -60,9 +64,10 @@ async function createInvite(ctx, req) {
   const { code } = await invites.createInvite(ctx, { type: 'household', hid: u.householdId, createdBy: uid }, LIMITS.inviteHours.household, 8);
   ctx.log.info('household.invite', { uid, outcome: 'ok' }); return { code, expiresAt: ctx.now() + LIMITS.inviteHours.household * 3600000 };
 }
-async function joinHousehold(ctx, req) {
+async function joinHousehold(ctx, req, { setup = false } = {}) {
   const { uid } = await requireEntitled(ctx, req, { allowFree: true });
   const u = await me(ctx, uid); if (u.householdId) fail('household.exists');
+  if (!setup) await gate.requireOpen(ctx);
   const { hash, inv } = await invites.lookup(ctx, uid, (req.data || {}).code, 'household');
   if (await require('../data-rights/safety').isBlocked(ctx, uid, inv.createdBy)) fail('invite.invalid');
   const hid = inv.hid; const mref = ctx.db.collection(`households/${hid}/members`);

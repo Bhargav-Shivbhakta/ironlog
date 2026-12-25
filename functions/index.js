@@ -236,16 +236,19 @@ exports.clientError = onRequest({ ...opts('ops'), secrets: [defined.ERROR_SALT],
   if (out.body) res.status(out.status).json(out.body); else res.status(out.status).end();
 });
 // the landing page's view and sign-up counters and its waitlist, through the hosting rewrites /api/landing-event and /api/landing-waitlist (ops/landing.js):
-// no sign-in or App Check (the page is public); nothing about the visitor is read but what the body says
+// no sign-in or App Check (the page loads no Firebase SDK); nothing about the visitor is read but what the body says, and for the waitlist
+// the caller's IP, only to key a hashed per-day rate counter (lib/limit.js ipHit; never stored)
 const landingMod = lazy('./ops/landing');
 const landingHttp = (name, fn) => onRequest({ ...opts('ops'), timeoutSeconds: 10, concurrency: 80 }, async (req, res) => {
   res.set('cache-control', 'no-store');
   const c = opsCtx(), r = ridOf(req, c.id);
-  const out = await withRequest(r.rid, () => fn(c, { method: req.method, rawBody: req.rawBody ? req.rawBody.toString('utf8') : '' }), r.trace).catch(() => ({ status: 500, body: { code: 'server.error' } }));
+  const out = await withRequest(r.rid, () => fn(c, { method: req.method, rawBody: req.rawBody ? req.rawBody.toString('utf8') : '', ip: limit.ipOf({ rawRequest: req }) }), r.trace).catch(() => ({ status: 500, body: { code: 'server.error' } }));
+  if (out.status === 429 && out.body && out.body.retryAfterSec) res.set('retry-after', String(out.body.retryAfterSec));
   if (out.body) res.status(out.status).json(out.body); else res.status(out.status).end();
 });
-exports.landingEvent = landingHttp('landingEvent', (c, r) => landingMod.handleEvent(c, r));
+exports.landingEvent = landingHttp('landingEvent', (c, r) => landingMod.handleEvent(c, { method: r.method, rawBody: r.rawBody }));
 exports.landingWaitlist = landingHttp('landingWaitlist', (c, r) => landingMod.handleWaitlist(c, r));
+exports.landingWaitlistLeave = landingHttp('landingWaitlistLeave', (c, r) => landingMod.handleLeave(c, r));
 // anonymous screen counts (LAUNCH-READINESS MK-5), through the hosting rewrite /api/feature-count (ops/feature-count.js): names and numbers only
 const featureMod = lazy('./ops/feature-count');
-exports.featureCount = landingHttp('featureCount', (c, r) => featureMod.handle(c, r));
+exports.featureCount = landingHttp('featureCount', (c, r) => featureMod.handle(c, { method: r.method, rawBody: r.rawBody }));

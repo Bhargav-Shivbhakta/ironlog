@@ -14,7 +14,7 @@ useRules('demo-hub-security', async (db, by) => {
   await db.doc('users/A/pledgeShares/p1').set(Object.assign({ owner: 'A', active: true, status: 'on', title: 'A pledge', supporter: { uid: 'B' }, reply: null, claimReply: null, claim: 'awaiting' }, by('A')));
   await db.doc('users/A/pledges/p1').set(Object.assign({ owner: 'A', title: 'Private title', notes: 'private' }, by('A')));
   await g('K', 'pledgeShares', 'coach'); await g('V', 'pledgeShares', 'viewer'); await g('K', 'pledges', 'coach');   // the last one should never exist: it must still open nothing
-  for (const u of ['F', 'L', 'Y', 'K', 'V']) await db.doc('users/' + u).set({ displayName: u });
+  for (const u of ['F', 'L', 'Y', 'K', 'V']) await db.doc('users/' + u).set({ displayName: u, householdId: 'h_' + u });   // each in a household of their own: past the sign-up gate (signup-gate.test.js)
   await db.doc('circles/c1').set({ app: 'todo', name: 'Trip', ownerUid: 'Y', maxMembers: 5, state: 'active', createdAt: t });
   for (const u of ['F', 'Y']) await db.doc(`circles/c1/members/${u}`).set({ uid: u, role: 'editor', joinedAt: t });
   await db.doc('users/F/workouts/w1').set(Object.assign({ owner: 'F', date: '2027-01-01' }, by('F')));
