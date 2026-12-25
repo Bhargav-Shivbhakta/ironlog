@@ -1,0 +1,2 @@
+request: tickhours-my2zme0u by builder
+PASS 77s #1 for N in 2026-12-14T07:20:00 2026-12-14T11:30:00 2026-12-25T11:30:00; do echo == $N; NOW=$N node tools/test/gaps-tmp/ticks.js; done; PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light node tools/test/buttons.js app/index.html | head -8
