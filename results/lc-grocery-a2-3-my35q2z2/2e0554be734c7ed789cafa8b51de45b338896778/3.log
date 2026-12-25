@@ -1,0 +1,7 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/grocery-family.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390
+PASS precision 390 | weekly 2 taps | Family: see asks (More, Family)
+PASS precision 390 | weekly 3 taps | Family: approve an ask
+PASS precision 390 | weekly 3 taps | Family: mark who is a child (no share of the trip cost)
+grocery-family.json: 3 job runs, 3 passed, 0 failed; 3 jobs (0 daily, max -Infinity taps; 3 weekly, max 3 taps)
+
+

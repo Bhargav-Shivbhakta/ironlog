@@ -1,0 +1,11 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/grocery-extras.json --page "features/grocery/dev.html?widgets=grocery:L&fake=1&on=receipts,ai,offers,photo" --widths 390
+PASS precision 390 | weekly 3 taps | L: swap an item for a safe one (item, Swap for something else, Swap)
+PASS precision 390 | weekly 2 taps | L: swap: say plainly when nothing is safe (item, Swap)
+PASS precision 390 | weekly 2 taps | L: this week's offers (More, Offers and cards)
+PASS precision 390 | weekly 3 taps | L: save a loyalty card (More, Offers, type, Save card)
+PASS precision 390 | weekly 2 taps | L: pantry photo opens (More, Pantry photo)
+PASS precision 390 | weekly 2 taps | L: receipt photo opens (Add, Receipt photo)
+PASS precision 390 | weekly 3 taps | L: say or type a list (Add, Say a list, Make a list)
+grocery-extras.json: 7 job runs, 7 passed, 0 failed; 7 jobs (0 daily, max -Infinity taps; 7 weekly, max 3 taps)
+
+
