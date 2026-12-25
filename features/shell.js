@@ -5,13 +5,14 @@
 // load with their first use (features/search-view.js, features/nav-menu.js) with their stylesheet features/nav.css.
 import { clockWords } from './chrome.js';
 import * as prefs from './today/prefs-store.js';
+import { atLeast } from '../core/ui/viewport.js';
 
 const win = typeof window !== 'undefined' ? window : null;
-const narrow = () => win.innerWidth < 1024;
+const narrow = () => !atLeast(1024);                // media queries: innerWidth would force a layout (core/ui/viewport.js)
 let ctx = null, wideByHand = false, cssP = null;
 export const connect = (c) => { ctx = c; };
 const de = () => win.document.documentElement;
-export const wide = () => win.innerWidth >= 701;
+export const wide = () => atLeast(701);
 
 // the stylesheet of Search, the menus, tooltips and the Apps grid; resolves once it applies (no unstyled flash)
 export function navCss() {
@@ -73,7 +74,7 @@ export async function searchPage(host) { if (!host) return; await navCss(); (awa
 
 function install() {
   const doc = win.document, sheetOpen = () => !!doc.querySelector('.sheet:not(.is-leaving), dialog[open]');
-  fit(); let w = win.innerWidth; win.addEventListener('resize', () => { if ((w < 1024) !== narrow()) fit(); w = win.innerWidth; });
+  fit(); let was = narrow(); win.addEventListener('resize', () => { const n = narrow(); if (n !== was) fit(); was = n; });
   const say = async (message) => { const [{ toast }, { placeToast }] = await Promise.all([import('../core/ui/toast.js'), import('./toast-place.js')]); toast({ message }); placeToast(); };
   let brandTimer = 0;
   doc.addEventListener('click', (e) => {
