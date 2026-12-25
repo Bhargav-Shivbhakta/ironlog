@@ -475,13 +475,13 @@ service cloud.firestore {
         allow read: if isMember(hid) && householdKind(kind);
         allow create: if isMember(hid) && householdKind(kind)
           && newOwner() != 'MISSING' && householdOwnerOk(hid, newOwner())
-          && stampedNew() && smallDoc() && colourOwn(kind, id) && (householdMay(hid, householdShareKey(kind, id)) || assigneeSpawn(hid, kind) || kind == 'focusPresence') && householdPaidOk(hid, kind)
-          && presenceOk(kind, id);
+          && stampedNew() && smallDoc() && colourOwn(kind, id) && (householdMay(hid, householdShareKey(kind, id)) || assigneeSpawn(hid, kind) || kind == 'focusPresence') && presenceOk(kind, id)
+          && householdPaidOk(hid, kind);
         allow update: if isMember(hid) && householdKind(kind)
           && oldOwner() != 'MISSING' && newOwner() == oldOwner() && householdOwnerOk(hid, oldOwner())
           && (stampedUpdate() || (householdDayKind(kind) && stampedNew()))
-          && smallDoc() && (colourOwn(kind, id) || colourOnly()) && (householdMay(hid, householdShareKey(kind, id)) || assigneeUpdate(hid, kind) || kind == 'focusPresence') && householdPaidOk(hid, kind)
-          && presenceOk(kind, id) && presenceOwnOld(kind);
+          && smallDoc() && (colourOwn(kind, id) || colourOnly()) && (householdMay(hid, householdShareKey(kind, id)) || assigneeUpdate(hid, kind) || kind == 'focusPresence') && presenceOk(kind, id) && presenceOwnOld(kind)
+          && householdPaidOk(hid, kind);
         allow delete: if isMember(hid) && householdKind(kind)
           && oldOwner() != 'MISSING' && householdOwnerOk(hid, oldOwner()) && colourOwn(kind, id) && (householdMay(hid, householdShareKey(kind, id)) || kind == 'focusPresence') && presenceOwnOld(kind);
       }

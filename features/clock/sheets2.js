@@ -71,8 +71,8 @@ export function together(v, D) {
 // After a wake reminder is stopped (rating gap 5): the day's first blocks, the next reminder, and a button that reads it aloud on this device
 export function brief(v, D) {
   const b = D.brief; if (!b) return null; const speak = typeof speechSynthesis !== 'undefined';
-  return { t: b.title, sub: b.day, b: (b.items.length ? `<div class="rows">${b.items.map((i) => `<div class="wl"><span class="lead">${ic('calendar-clock')}</span><span class="t"><span class="ell">${esc(i.title)}</span></span><span class="v">${esc(i.time)}</span></div>`).join('')}</div>` : `<p class="empty-line">${ic('sun')}${esc(b.lines[0])}</p>`)
-    + (v.next ? `<p class="foot-note">${esc('Next: ' + v.nextText)}</p>` : ''),
+  return { t: b.title, sub: b.day, b: (b.items.length ? `<div class="rows">${b.items.map((i) => `<div class="wl"><span class="lead">${ic(i.event ? 'calendar-days' : 'calendar-clock')}</span><span class="t"><span class="ell">${esc(i.title)}</span></span><span class="v">${esc(i.time)}</span></div>`).join('')}</div>` : `<p class="empty-line">${ic('sun')}${esc(b.lines[0])}</p>`)
+    + (b.allDay && b.allDay.length ? `<p class="foot-note">${esc('All day: ' + b.allDay.join(', '))}</p>` : '') + (v.next ? `<p class="foot-note">${esc('Next: ' + v.nextText)}</p>` : ''),
     f: (speak ? btn(A('brief.say'), D.speaking ? 'Stop reading' : 'Read it out', 'btn--neutral', D.speaking ? 'square' : 'volume-2') : '') + btn(A('sheet.close'), 'Done', 'btn--primary') };
 }
 export function convertSheet(v, D) {

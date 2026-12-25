@@ -142,3 +142,11 @@ test('focus together on the real store: two members of one household see each ot
   const room = await ra.create(); const r = await rs.join(room.id);
   assert.deepEqual(Object.keys(r.members).sort(), ['alex', 'sam']);
 });
+test('briefing with Calendar: timed events join the blocks in time order, all-day ones get one line', async () => {
+  const b = morning({ blocks: [{ id: 'b1', start: '09:00', activity: 'Deep work' }], events: [{ id: 'e1', title: 'Dentist', t: 600 }, { id: 'e2', title: 'Sam\'s birthday', t: null }], nowMin: 420, dayLong: 'Friday 25 December' });
+  assert.deepEqual(b.items.map((i) => [i.title, i.time, !!i.event]), [['Deep work', '09:00', false], ['Dentist', '10:00', true]]);
+  assert.match(b.speech, /All day: Sam's birthday\./);
+  const E = await setup({ deps: { schedule: { blocks: async () => [], tick: async () => {} }, calendar: { events: async () => [{ id: 'e', title: 'Team call', t: 540 }] } } });
+  assert.deepEqual((await E.briefing()).items.map((i) => i.title), ['Team call']);
+  const F = await setup({ deps: { calendar: { events: async () => { throw new Error('x'); } } } }); assert.equal((await F.briefing()).items.length, 0, 'a Calendar that fails leaves a calm brief');
+});

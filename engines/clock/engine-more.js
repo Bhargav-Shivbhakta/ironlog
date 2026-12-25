@@ -51,8 +51,8 @@ export function addMore(E, C) {
     return { blocks: blocks.filter((b) => !b.done), tasks: tasks.slice(0, 20) };
   };
   E.briefing = async (o = {}) => {                                    // after a wake reminder: today's first blocks, from Schedule (nothing if it is not there)
-    const B = await import('./brief.js'), date = today(), blocks = ext.schedule && ext.schedule.blocks ? await ext.schedule.blocks(date).catch(() => []) : [];
-    const z = toZone(now(), zone()); return B.morning({ blocks, nowMin: z.hour * 60 + z.minute, dayLong: o.dayLong || '', next: o.next || null, use24: o.use24 !== false });
+    const B = await import('./brief.js'), date = today(), blocks = ext.schedule && ext.schedule.blocks ? await ext.schedule.blocks(date).catch(() => []) : [], events = ext.calendar && ext.calendar.events ? await ext.calendar.events(date).catch(() => []) : [];
+    const z = toZone(now(), zone()); return B.morning({ blocks, events, nowMin: z.hour * 60 + z.minute, dayLong: o.dayLong || '', next: o.next || null, use24: o.use24 !== false });
   };
   E.sessions = () => s.sessions.slice().sort((a, b) => (b.at || 0) - (a.at || 0));
   E.setGoal = async (g) => { const was = s.doc.focusGoal; await C.saveDoc({ focusGoal: FL.goalOf(g) }); return C.res('Goal saved', async () => C.saveDoc({ focusGoal: was })); };

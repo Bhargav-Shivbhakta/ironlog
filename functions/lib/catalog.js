@@ -8,7 +8,7 @@ const BODY = ['workouts', 'cardio', 'checkins', 'water', 'waterPlan', 'diary', '
 const DAY = ['routines', 'blockDone', 'scheduleCategories', 'tasks', 'taskLists', 'taskTemplates'];
 const HOME = ['transactions', 'budgetCategories', 'bills', 'recurring', 'debts', 'accounts', 'investments', 'incomeSources', 'taxReturns',
   'chores', 'choreLog', 'products', 'pantry', 'pantryMoves', 'shopWeeks', 'shopLines', 'notes', 'lists', 'listItems'];
-const FREE = ['events', 'occasions', 'occasionCategories', 'alarms', 'focusSessions', 'settings', 'layouts', 'photos', 'automations', 'dailyScores', 'reminders', 'pushSubscriptions', 'changes', 'inbox', 'shares', 'private', 'personalPlan', 'healthInbox', 'clockLog', 'proposals', 'automationRuns'];
+const FREE = ['events', 'occasions', 'occasionCategories', 'alarms', 'focusSessions', 'focusPresence', 'settings', 'layouts', 'photos', 'automations', 'dailyScores', 'reminders', 'pushSubscriptions', 'changes', 'inbox', 'shares', 'private', 'personalPlan', 'healthInbox', 'clockLog', 'proposals', 'automationRuns'];
 
 const BUNDLE_OF = {};
 for (const [list, b] of [[BODY, 'b'], [DAY, 'd'], [HOME, 'h'], [FREE, '']]) for (const k of list) BUNDLE_OF[k] = b;
