@@ -10,6 +10,7 @@ import { toast } from '../../core/ui/toast.js';
 import { placeToast } from '../toast-place.js';
 import { useStyle } from './shop-style.js';
 import { readImport } from '../../engines/grocery/import-apps.js';
+import { packPaste } from '../../engines/diet/recipe-import.js';
 
 const tile = (act, icn, t, extra = '') => `<button type="button" class="cap-tile" data-act="${act}"${extra}>${ic(icn)}<span>${t}</span></button>`;
 function addSheet(m, X) {
@@ -46,7 +47,7 @@ function importSheet(m, X) {
   const R = X.impRecipes, pick = X.impPick || new Set();
   if (X.busy) return { t: 'From another app', b: `<div class="busy" role="status">${ic('refresh-cw')}<p>Reading the file…</p></div>` };
   if (R) return { t: 'Recipes from Paprika', sub: R.length + (R.length === 1 ? ' recipe' : ' recipes'), b: list(R.slice(0, 300).map((r, i) => `<div class="row cap-row"><button type="button" class="tick" data-act="g.impt|${i}" aria-pressed="${pick.has(i)}" aria-label="Shop for ${esc(r.name)}"><span>${ic('check')}</span></button><span class="row-text"><span class="row-title">${esc(r.name)}</span><span class="row-sub">${r.ingredients.length} ${r.ingredients.length === 1 ? 'ingredient' : 'ingredients'}</span></span></div>`)),
-    f: pick.size ? blockBtn('g.impcheck', 'Check ingredients of ' + pick.size + (pick.size === 1 ? ' recipe' : ' recipes'), 'btn--primary', 'list-checks') : blockBtn('g.capimport', 'Choose another file', 'btn--neutral', 'download') };
+    f: pick.size ? blockBtn('g.impcheck', 'Shop for ' + pick.size + (pick.size === 1 ? ' recipe' : ' recipes'), 'btn--primary', 'list-checks') + blockBtn('g.impdiet', 'Save to my recipes in Diet', 'btn--neutral', 'book-open') : blockBtn('g.capimport', 'Choose another file', 'btn--neutral', 'download') };
   return { t: 'From another app', sub: 'AnyList or Paprika', b: (X.capErr ? `<p class="note warn" role="alert">${esc(X.capErr)}</p>` : '') + `<label class="btn btn--primary btn--block filebtn">${ic('download')}Choose the file<input type="file" id="imp-file" accept=".txt,.text,.csv,.html,.htm,.paprikarecipes,.paprikarecipe,text/plain,text/html" hidden></label>` +
     note('A list shared as text, or Paprika’s recipe export. It is read on this device.') + `<div class="inline-actions">${btn('g.cappaste', 'Paste the list instead', 'btn--plain', 'list-checks')}</div>` };
 }
@@ -129,6 +130,9 @@ function actions(api) {
       try { rec.start(); } catch { rec = null; X().listening = false; api.redraw(); } },
     'g.capimport': () => { X().busy = false; X().capErr = null; X().impRecipes = null; X().impPick = null; return api.show('capimport'); },
     'g.impt': (i) => { const p = X().impPick || (X().impPick = new Set()); if (p.has(+i)) p.delete(+i); else p.add(+i); api.redraw(); },
+    // to Diet's recipe box: each picked recipe opens in Diet's Import a recipe, one after another, where its ingredients are matched and it is saved (nothing is saved unseen)
+    'g.impdiet': () => { const R = X().impRecipes || [], picked = [...(X().impPick || [])].map((i) => R[i]).filter(Boolean); if (!picked.length) return; const packs = picked.map(packPaste);
+      try { sessionStorage.setItem('diet.handed', JSON.stringify(packs.slice(1))); } catch { /* one at a time then */ } X().impRecipes = null; api.close(); location.hash = '#diet-recipes?' + 'paste=' + packs[0]; },
     'g.impcheck': () => { const R = X().impRecipes || [], lines = [...(X().impPick || [])].flatMap((i) => (R[i] ? R[i].ingredients : [])); X().impRecipes = null; return check(recipeItems(lines)); },
     'g.capt': (i) => { const r = X().cap[+i]; r.picked = !r.picked; api.redraw(); },
     'g.capc': (a) => { const [i, id] = a.split('~'); X().cap[+i] = pickChoice(X().cap[+i], id, context(m)); api.redraw(); },

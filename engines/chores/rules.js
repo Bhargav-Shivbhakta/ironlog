@@ -15,8 +15,12 @@ export const isSnoozed = (c, today) => !!(c.snoozedUntil && c.snoozedUntil > tod
 export const doneToday = (c, today) => c.lastCompleted === today;
 export const isCompletion = (h) => !h.kind;
 
+// due by the room (need.js): the date worked out when the state is built, kept beside the chore (never stored with it)
+const NEED = new WeakMap();
+export const setNeedDue = (chore, date) => { if (chore && typeof chore === 'object') NEED.set(chore, date); };
 export function nextDueFor(chore, today) {
   if (chore.freqType === 'asNeeded') return null;
+  if (chore.dueBy === 'room' && NEED.has(chore)) return NEED.get(chore);
   if (!chore.lastCompleted && chore.dueOverride) return chore.dueOverride;
   if (chore.freqType === 'daily') return chore.lastCompleted ? addDays(chore.lastCompleted, 1) : today;
   if (chore.freqType === 'everyNDays') {
@@ -77,7 +81,8 @@ export function statusFor(chore, today, sync) {
   if (nd === today) return 'today';
   return 'upcoming';
 }
-export function freqLabel(chore) {
+export const freqLabel = (chore) => baseFreq(chore) + (chore.dueBy === 'room' && chore.freqType !== 'asNeeded' ? ' · when the room needs it' : '');
+function baseFreq(chore) {
   if (chore.freqType === 'asNeeded') return 'As needed';
   if (chore.freqType === 'daily') return 'Every day';
   if (chore.freqType === 'everyNDays') return 'Every ' + chore.freqDays + ' days' + (chore.startDate && !chore.lastCompleted ? ' from ' + fmtShort(chore.startDate) : '');

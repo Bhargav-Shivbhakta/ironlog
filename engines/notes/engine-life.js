@@ -10,6 +10,7 @@ import { htmlToText, noteLines, esc } from './text.js';
 import { resetDue, resetFields } from './reset.js';
 import { fireDate } from './reminders.js';
 import { msOf, parseKey, weekday } from './dates.js';
+import { merge3 } from './merge3.js';
 import { SEC } from './lazies.js';
 
 export function createLife(c, api) {
@@ -41,7 +42,12 @@ export function createLife(c, api) {
     useTemplate: (id, o = {}) => { const t = head(id); if (!t || !t.template) return Promise.resolve(null); return api.newList({ title: t.title, items: fromTemplate(t.tpl, mk).map((x) => ({ id: x.id, t: x.t, parent: x.parent, section: x.section })), shopping: t.shopping, ...o }); },
     deleteTemplate: (id) => change(async () => { const t = head(id); if (!t || !t.template) return false; await delMany([t]); return 'Template deleted'; }),
     rename: (id, title) => { const t = String(title || '').trim().slice(0, LIM.title); return t ? edit(id, { title: t }, 'Renamed to "' + t + '"', 'rename') : Promise.resolve(null); },
-    setHtml: (id, html) => change(async () => { const h = guard(id); if (!h || h.type !== 'note') return false; if (String(html).length > LIM.noteChars) return why('This note is too long (' + LIM.noteChars.toLocaleString('en') + ' characters at most).'); if (h.locked) return c.lockedNote(h, (p) => ({ ...p, html })); await put(h, { html }); return 'Saved'; }, versionDue(id) ? { log: { listId: id, k: 'text', t: 'Edited the text' } } : {}),
+    // o.base: the text this edit started from. When the note changed on another device since then, the two edits are joined block by block (merge3.js, gap 8)
+    setHtml: (id, html, o = {}) => change(async () => { const h = guard(id); if (!h || h.type !== 'note') return false; if (h.locked) return c.lockedNote(h, (p) => ({ ...p, html }));
+      let out = html; if (o.base != null && h.html != null && h.html !== o.base && h.html !== html) { const m = merge3(o.base, html, h.html); out = m.html; S.joined = { id, html: out, conflicts: m.conflicts }; }
+      if (String(out).length > LIM.noteChars) return why('This note is too long (' + LIM.noteChars.toLocaleString('en') + ' characters at most).'); await put(h, { html: out }); return 'Saved'; }, versionDue(id) ? { log: { listId: id, k: 'text', t: 'Edited the text' } } : {}),
+    // after a save: the joined text when another device's change was folded in (the editor shows it), once
+    takeJoined: (id) => { const j = S.joined; if (!j || j.id !== id) return null; S.joined = null; return j; },
     // version history of a note's text (gap 12, 2026-12-23): the text as it was before an edit, kept at most every VERSION_GAP minutes in the
     // History records (30 days, like every other history row). Locked notes keep none. Bring one back with Undo.
     versions: (id) => { const h = head(id); if (!h || h.type !== 'note' || h.locked) return [];

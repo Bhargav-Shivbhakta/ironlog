@@ -14,8 +14,8 @@ const state = (p) => p.evaluate(() => ({ sheets: document.querySelectorAll('.she
 const ready = async (p) => { for (let i = 0; i < 40; i++) { if (await p.$(W + '[data-act^="td.new|"]')) return; await p.locator(W.trim()).first().scrollIntoViewIfNeeded({ timeout: 1000 }).catch(() => {}); await p.waitForTimeout(500); } throw new Error('the To-Do add box never came: ' + W); };
 (async () => {
   for (const [page, width] of PAGES) {
-    // To-Do's own door on a laptop is its laptop page; a phone and the Today board show the widget
-    const lap = width > 700 && page.startsWith('app/todo/') && fs.existsSync(path.join(root, 'features/todo/laptop.js'));
+    // To-Do's own door is its page on a laptop and on a phone (CEO 2026-12-24); the Today board shows the widget
+    const lap = page.startsWith('app/todo/') && fs.existsSync(path.join(root, 'features/todo/laptop.js'));
     W = lap ? '.td-lap ' : WIDGET;
     const MORE = lap ? '[data-act^="td.menu|lapmore|"]' : '[data-act^="td.menu|tmore|"]', ROW = lap ? '.trw' : '.wl';
     const { b, p, errs, ctx } = await srv({ root, page, viewport: { width, height: 844 }, touch: width < 700, wait: 500 }), at = `${page} ${width}:`;

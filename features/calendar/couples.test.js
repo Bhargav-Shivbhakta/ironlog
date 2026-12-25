@@ -15,3 +15,13 @@ test('couples view: two columns named You and Sam; shared things in both, each o
   assert.equal((h.match(/class="tg-now"/g) || []).length, 2, 'the now-line in both');
 });
 test('without split: one column, as before', () => { assert.equal(hourGrid(V, ['2026-12-14']).split(/class="tg-col[ "]/).length - 1, 1); });
+test('wall view privacy: titles become what kind of thing it is; holidays keep their name (rating gap 13)', async () => {
+  const { wallTitle } = await import('./extras.js');
+  assert.equal(wallTitle({ src: 'event', title: 'Therapy' }, true), 'Busy'); assert.equal(wallTitle({ src: 'chore', title: 'Bins' }, true), 'Chore');
+  assert.equal(wallTitle({ src: 'holiday', title: 'Christmas Day' }, true), 'Christmas Day'); assert.equal(wallTitle({ src: 'event', title: 'Therapy' }, false), 'Therapy');
+});
+test('busy days shading: from timed events only, three steps', async () => {
+  const { busyLevel } = await import('./laptop.js'), ev = (dur, o = {}) => ({ src: 'event', t: 600, dur, ...o });
+  assert.equal(busyLevel([]), 0); assert.equal(busyLevel([ev(60)]), 1); assert.equal(busyLevel([ev(120), ev(60)]), 2); assert.equal(busyLevel([ev(300)]), 3);
+  assert.equal(busyLevel([ev(600, { src: 'routine' }), ev(60, { t: null })]), 0, 'routines and all-day things do not count');
+});

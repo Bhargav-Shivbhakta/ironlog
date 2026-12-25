@@ -133,7 +133,9 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   const app = createApp({ root: win.document.getElementById('app-root'), door, router, registry, owned, store, time, identity: view ? view.viewIdentity(identity) : identity, account: identity, people, hub: () => hubP, signOut, doorUrl: (a) => { const p = doorPath(a); return p ? new URL(p, appRoot).href : null; } });
   // an app's door opens the whole app (doors/app-entry.js): loaded when an app is opened, never for Today (the shell budget). It adds routes, so a first one is awaited.
   const entry = (n) => n === 'today' || import('./app-entry.js').then((m) => m.enterApp({ win, router, registry, owned, ROUTES })).catch(console.error);
-  await yieldToMain(); router.on((r) => { registry.routed(r); entry(r.name); }); await entry(win.location.hash.slice(1).split('?')[0] || door.landing); router.start(); await app.render();
+  await yieldToMain(); router.on((r) => { registry.routed(r); entry(r.name); }); await entry(win.location.hash.slice(1).split('?')[0] || door.landing); router.start();
+  await yieldToMain();               // the app's entry and the shell's first draw in two tasks, not one (A10: together they were the one 55-80 ms task on open)
+  await app.render();
   switching().then((m) => m.followSwitch({ store: bk.dataStore, was: switchOn, viewing: !!viewing, people, clearScreen, win, app })).catch(() => {}); win.setTimeout(() => startRules().catch(() => {}), 0);
   win.document.getElementById('app-root').removeAttribute('data-snapshot');       // the live screen has replaced the one painted from the device (doors/snap.js)
   if (acct && identity.me()) acct.then(async (m) => { bannerOf(m).start(); await identity.finishSignup().catch(() => {}); }).catch(() => {});

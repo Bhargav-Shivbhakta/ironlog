@@ -10,6 +10,7 @@ import { dueShort } from '../../engines/notes/dates.js';
 import { STARTERS, describeStarter } from '../../engines/notes/starters.js';
 import { REMIND } from '../../engines/notes/config.js';
 import { htmlToText } from '../../engines/notes/text.js';
+import { yieldToMain } from '../../core/ui/yield.js';
 
 const TABS = [['all', 'All'], ['lists', 'Checklists'], ['notes', 'Notes'], '|', ['templates', 'Templates'], '|', ['archive', 'Archive'], ['deleted', 'Recently deleted'], '|', ['settings', ic('settings') + '<span class="sr-only">Settings</span>']];     // the gear: Notes settings (Settings v2)
 const PANES = ['all', 'lists', 'notes'];
@@ -31,6 +32,7 @@ export function createLaptop(ctx, live) {
   let el = null, watchers = [], opening = false;
   const V = () => ctx.V();
   const on = () => !!el;
+  const phone = () => typeof window !== 'undefined' && window.innerWidth < 701;          // the phone page: one column, the open note over the list
 
   // ---- what is listed ----
   const listsFor = (v, tab) => (tab === 'lists' ? v.lists.filter((x) => x.kind === 'check') : tab === 'notes' ? v.lists.filter((x) => x.kind === 'note') : v.lists);
@@ -42,6 +44,7 @@ export function createLaptop(ctx, live) {
     const list = listsFor(v, st.tab), cur = st.sel && v.by.get(st.sel);
     if (cur && !cur.archived && (st.q || list.some((x) => x.id === cur.id))) return cur;
     if (st.tab === 'notes' && !st.q) return null;
+    if (phone()) return null;                                              // a phone opens nothing until a row is tapped
     return list[0] || null;
   }
 
@@ -123,6 +126,7 @@ export function createLaptop(ctx, live) {
   async function pane(v, force) {
     const host = el && el.querySelector('.ned'); if (!host) return;
     const body = host.querySelector('.ned-body'), L = selected(v);
+    el.toggleAttribute('data-open', !!L);
     if (!L) { L$.paneState(null); body.dataset.id = ''; body.innerHTML = empty(st.q ? 'search' : 'notebook-pen', st.q ? 'Nothing open' : 'Pick something on the left', st.q ? 'Choose a result to read it.' : 'Choose a note or a list to read it.'); return; }
     const fresh = body.dataset.id !== L.id; L$.pane(host, body);
     let S = L$.paneState(); if (!S || S.id !== L.id) S = L$.paneState({ id: L.id });
@@ -158,10 +162,10 @@ export function createLaptop(ctx, live) {
     if (st.tab === 'settings') { if (body.dataset.mode !== 'settings') { body.dataset.mode = 'settings'; body.innerHTML = '<div data-sv-tab="notes"></div>'; } return; }          // Settings › Notes in the tab
     const mode = st.tab === 'templates' ? 'templates' : st.tab === 'deleted' ? 'deleted' : st.tab === 'archive' ? (selected(v) ? 'panes' : 'archive') : none(v) ? 'empty' : st.tab === 'notes' && !st.q && !selected(v) ? 'grid' : 'panes';
     if (mode === 'panes') {
-      if (body.dataset.mode !== 'panes') { body.dataset.mode = 'panes'; body.innerHTML = '<div class="npanes"><nav class="nl-col" aria-label="Notes and lists"></nav><article class="ned" data-nt-host data-app="notes"><h3 class="sr-only">Editor</h3><div class="ned-body"></div></article></div>'; }
+      if (body.dataset.mode !== 'panes') { body.dataset.mode = 'panes'; body.innerHTML = '<div class="npanes"><nav class="nl-col" aria-label="Notes and lists"></nav><article class="ned" data-nt-host data-app="notes"><h3 class="sr-only">Editor</h3><button type="button" class="btn btn--plain btn--s nl-phback" data-act="nt.lapdesel">' + ic('chevron-left', 'icon--s') + 'All notes</button><div class="ned-body"></div></article></div>'; }
       column(v); await pane(v, force); return;
     }
-    L$.paneState(null);
+    L$.paneState(null); el.removeAttribute('data-open');
     const html = mode === 'templates' ? templates(v) : mode === 'deleted' ? deletedRows() : mode === 'archive' ? archiveRows() : mode === 'grid' ? grid(v)
       : empty('notebook-pen', 'No notes or lists yet', 'Start a checklist for the shop or a trip, or write a note.', v.who ? '' : act('lapnew|check', 'New checklist', 'list-checks', 'btn btn--primary') + act('lapnew|note', 'New note', 'notebook-pen', 'btn btn--neutral') + act('new|tpl', 'From a template', 'layers', 'btn btn--neutral'));
     const f = body.contains(document.activeElement) && document.activeElement.dataset.act, same = body.dataset.mode === mode;
@@ -178,6 +182,7 @@ export function createLaptop(ctx, live) {
     'nt.lapforever': async (v) => { if (st.sure !== v) { st.sure = v; return redraw(); } st.sure = null; await ctx.forever([v]); },
     'nt.lapempty': async () => { if (st.sure !== '*') { st.sure = '*'; return redraw(); } st.sure = null; await ctx.forever(E.bin().map((h) => h.id)); },
     'nt.lapkeep': () => { st.sure = null; return redraw(); },
+    'nt.lapdesel': () => { const was = st.sel; st.sel = null; UI.peek = null; L$.paneState(null); return redraw(true).then(() => { const r = was && el && el.querySelector(`.nl-col [data-act="nt.pick|${CSS.escape(was)}"]`); if (r) r.focus({ preventScroll: true }); }); },
     'nt.lapnew': (v) => live.show('new', { kind: v, share: E.settings().defaultSpace || 'me' }),
     'nt.lapsuggest': async (v) => { const sug = E.suggestTags(v); await live.show('look', { id: v, sug }); if (!sug.length) ctx.say('No tag ideas for this one.'); },
   });
@@ -185,6 +190,9 @@ export function createLaptop(ctx, live) {
   function place() {
     if (!el) return; const nav = document.querySelector('#app-root .hn-side'), r = nav && nav.getBoundingClientRect(), left = r && r.width ? Math.round(r.right) : 0;
     if (el.__left !== left) { el.__left = left; el.style.insetInlineStart = left + 'px'; el.classList.toggle('nt-lap--alone', !left); }
+    // the phone page stops above the tab bar, so the app's nav stays in reach
+    const ph = phone(), bar = ph && document.querySelector('#app-root [data-tabbar]'), br = bar && bar.getBoundingClientRect(), bottom = br && br.height ? Math.max(0, Math.round(window.innerHeight - br.top)) : 0;
+    el.classList.toggle('nt-ph', ph); if (el.__bottom !== bottom) { el.__bottom = bottom; el.style.insetBlockEnd = bottom + 'px'; }
     const sheetOpen = !!document.documentElement.dataset.sheet; if (el.inert !== sheetOpen) el.inert = sheetOpen;
   }
   const keys = (e) => { if (el && (e.ctrlKey || e.metaKey) && e.key === ',') { e.preventDefault(); e.stopPropagation(); st.tab = 'settings'; redraw(true); } };          // Ctrl+, opens the gear tab (the shell's Ctrl+, is for all of Settings)
@@ -192,7 +200,8 @@ export function createLaptop(ctx, live) {
     el = document.createElement('section'); el.className = 'nt-lap'; el.dataset.app = 'notes'; el.setAttribute('aria-label', 'Notes');
     el.innerHTML = `<header class="nl-hd">${ib('lapback', 'chevron-left', 'Back to Today')}<h1 tabindex="-1">Notes</h1><div class="nl-tools"><span class="nl-who"></span><label class="nl-search">${ic('search', 'icon--s')}<input type="search" placeholder="Search notes" aria-label="Search notes, lists, items and tasks" autocomplete="off"></label>${act('new', 'New', 'plus', 'btn btn--primary')}${ib('menu|lapmore|', 'ellipsis', 'More', ' aria-haspopup="menu"')}</div></header><nav class="nl-tabs" role="tablist" aria-label="Notes sections"></nav><div class="nl-body"></div>`;
     el.querySelector('.nl-search input').addEventListener('input', (e) => { st.q = e.target.value.trim(); if (st.q && st.tab === 'templates') st.tab = 'all'; st.sel = st.q ? st.sel : null; draw(); });
-    document.body.append(el); document.body.classList.add('nt-lap-on'); document.documentElement.dataset.ntLap = '';
+    const ar = document.getElementById('app-root');            // on a phone the page comes before the shell's tab bar in reading and Tab order
+    if (phone() && ar) document.body.insertBefore(el, ar); else document.body.append(el); document.body.classList.add('nt-lap-on'); document.documentElement.dataset.ntLap = '';
     const mo = new MutationObserver(place); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-sheet', 'data-text-size'] });
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(place) : null; const nav = document.querySelector('#app-root .hn-side'); if (ro && nav) ro.observe(nav);
     const root = document.getElementById('app-root'), mr = new MutationObserver(() => { place(); const n = document.querySelector('#app-root .hn-side'); if (ro && n) ro.observe(n); }); if (root) mr.observe(root, { childList: true });
@@ -222,7 +231,7 @@ export function createLaptop(ctx, live) {
   return {
     async open() {
       if (opening || el) return; opening = true;
-      try { await styles(); await ctx.ensure(); mount(); await redraw(true); el.querySelector('h1').focus({ preventScroll: true }); } finally { opening = false; }
+      try { await styles(); await ctx.ensure(); mount(); await yieldToMain(); await redraw(true); el.querySelector('h1').focus({ preventScroll: true }); } finally { opening = false; }          // the empty page paints first, its contents in the next task (A10: no task over 50 ms)
     },
     close() {
       if (!el) return; L$.paneState(null); for (const w of watchers) w.disconnect(); window.removeEventListener('resize', place); document.removeEventListener('keydown', keys);

@@ -1,0 +1,3 @@
+[
+ {"name": "A chore due when its room needs it (open the chore, Edit, When the room needs it, Save)", "taps": 4, "once": true, "steps": [{"click": ".widget[data-type=\"chores\"] .wl:not(.done) .rowbtn"}, {"click": "css=.sheet [data-act^=\"c.edit.open|\"]"}, {"click": "css=.sheet [data-act=\"c.add.need|1\"]"}, {"expect": "css=.sheet [data-act=\"c.add.need|1\"][aria-checked=\"true\"]"}, {"click": "css=.sheet [data-act=\"c.add.save\"]"}, {"expect": "saved"}, {"toast": true}]}
+]

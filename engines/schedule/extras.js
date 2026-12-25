@@ -3,7 +3,7 @@
 import { addDays, daysBetween, isKey, zonedToEpoch } from '../time/civil.js';
 import { toMin, hm } from './clock.js';
 import { plan as remindPlan } from './remind.js';
-import { DEFAULTS } from './categories.js';
+import { DEFAULTS, ICON_CHOICES } from './categories.js';
 
 export const PALETTE = [['Blue', '#2563EB'], ['Teal', '#0D9488'], ['Green', '#16A34A'], ['Amber', '#B45309'], ['Red', '#DC2626'], ['Pink', '#DB2777'], ['Purple', '#7C3AED'], ['Slate', '#475569']];
 export const LIMITS = { label: 30, words: 30, word: 24, custom: 12, farDays: 730, url: 300 };
@@ -50,7 +50,7 @@ export function createExtras(S) {
 
   // ---- the category editor ----
   const palette = (c) => PALETTE.some(([, v]) => v === c) || /^#[0-9a-f]{6}$/i.test(c) || /^var\(--[a-z-]+\)$/.test(c);
-  E.catSave = async ({ key = '', label, color, words }) => {
+  E.catSave = async ({ key = '', label, color, words, icon }) => {
     const c = await S.categories(), name = String(label || '').replace(/\s+/g, ' ').trim(), builtin = DEFAULTS.some((d) => d.key === key);
     if (!name) return { error: 'label', message: 'Give the category a name.' };
     if (name.length > LIMITS.label) return { error: 'label', message: 'Keep the name under ' + LIMITS.label + ' letters.' };
@@ -59,7 +59,7 @@ export function createExtras(S) {
     const custom = c.customOrder.length; if (!key && custom >= LIMITS.custom) return { error: 'many', message: 'You can have ' + LIMITS.custom + ' of your own. Remove one first.' };
     let k = key; if (!k) { const base = 'c-' + slug(name); k = base; for (let i = 2; c.cats.some((x) => x.key === k); i++) k = base + i; }
     const before = JSON.parse(JSON.stringify({ saved: c.saved, pins: c.pins, customOrder: c.customOrder }));
-    const saved = { ...c.saved, [k]: { label: name, color, words: parseWords(Array.isArray(words) ? words.join(',') : words) } }, order = builtin || c.customOrder.includes(k) ? c.customOrder : [...c.customOrder, k];
+    const saved = { ...c.saved, [k]: { label: name, color, words: parseWords(Array.isArray(words) ? words.join(',') : words), ...(ICON_CHOICES.includes(icon) ? { icon } : {}) } }, order = builtin || c.customOrder.includes(k) ? c.customOrder : [...c.customOrder, k];
     await S.saveCategories({ saved, pins: c.pins, customOrder: order }); emit('categories.changed', { key: k });
     return { ok: true, key: k, msg: key ? name + ' saved' : name + ' added', undo: async () => { await S.saveCategories(before); emit('categories.changed', { key: k }); } };
   };

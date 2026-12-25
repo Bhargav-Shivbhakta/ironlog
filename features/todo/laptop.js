@@ -10,8 +10,9 @@ import { addDays, weekday, daysBetween, timeShort, timesIn, MON3 } from '../../e
 import { PRIORITIES } from '../../engines/todo/model.js';
 import { weekStartOf } from '../../engines/time/civil.js';
 import { yieldToMain, yieldFrame } from '../../core/ui/yield.js';
+import { monthGrid, monthOf, stepMonth, byDay, longDay, startMonthDrag } from './month.js';
 
-export const TABS = [['today', 'Today'], ['upcoming', 'Upcoming'], ['week', 'This week'], ['someday', 'Someday'], ['all', 'All'], ['done', 'Done'], ['board', 'Board'], ['settings', ic('settings') + '<span class="sr-only">Settings</span>']];     // the gear: To-Do settings (Settings v2)
+export const TABS = [['today', 'Today'], ['upcoming', 'Upcoming'], ['week', 'This week'], ['month', 'Month'], ['someday', 'Someday'], ['all', 'All'], ['done', 'Done'], ['board', 'Board'], ['settings', ic('settings') + '<span class="sr-only">Settings</span>']];     // the gear: To-Do settings (Settings v2)
 export const tabHash = (k) => (k === 'today' ? '#todo' : '#todo?tab=' + k);
 const COLORS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `var(--color-list-${n})`);      // list dots, from the kit (design/tokens.css)
 const WD3 = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -28,13 +29,15 @@ const styles = () => { const rel = 'features/todo/todo-laptop.css', built = wind
 };
 
 export function createLaptop(ctx) {
-  const { engine, UI } = ctx, st = { tab: 'today', open: null, more: new Set() };
+  const { engine, UI } = ctx, st = { tab: 'today', open: null, more: new Set(), month: null, mday: null };
+  let mdragAt = 0;
+  const phone = () => typeof window !== 'undefined' && window.innerWidth < 701;          // the phone page (CEO 2026-12-24): one column, the open task over the list
   let el = null, seq = 0, side = null, ro = null, mo = null;
   const color = (V, listId) => { const i = V.engine.lists().findIndex((l) => l.id === listId); return i < 0 ? null : (V.engine.lists()[i].color || COLORS[i % COLORS.length]); };
   const dot = (c) => `<i class="dot" style="--c:${esc(c)}"></i>`;
   const R = (V, list) => list.map((t) => V.row.get(t.id)).filter(Boolean);
   const fil = () => UI.filter.P || null;
-  const eng = () => { const f = fil(); return f && (f.list || f.tag) ? (f.list ? { list: f.list } : { tag: f.tag }) : null; };
+  const eng = () => { const f = fil(); return f && (f.list || f.tag || f.lists) ? (f.list ? { list: f.list } : f.lists ? { lists: f.lists } : { tag: f.tag }) : null; };          // an area filter is its lists
   // a saved or smart filter is its own list: the tab keeps only what it matches
   const kept = (V, rows) => { const f = fil(); if (!f || !(f.q || f.saved)) return rows; const ids = new Set(V.engine.runFilter(f.q || V.engine.filterOf(f)).map((t) => t.id)); return rows.filter((t) => ids.has(t.id)); };
   const view = (V, name) => kept(V, R(V, V.engine.view(name, eng())));
@@ -116,7 +119,7 @@ export function createLaptop(ctx) {
       + (t.subs.length ? `<div class="fl">Steps</div>${t.subs.map((s) => `<div class="srw${s.d ? ' done' : ''}${s.lv ? ' st-l' + s.lv : ''}"><button type="button" class="chk${s.d ? ' on' : ''}" data-act="td.lapdo|step|${esc(t.id)}|${esc(s.id)}" aria-pressed="${s.d}" aria-label="${s.d ? 'Untick ' : 'Tick '}${esc(s.n)}"><i>${ic('check')}</i></button><span>${esc(s.n)}</span></div>`).join('')}` : '')
       + `<div class="foot">${btn(`data-act="td.del|${esc(t.id)}"`, 'Delete', 'lb-dng', 'trash-2')}<span class="sp"></span>${t.done ? '' : btn(V.focus && V.focus.taskId === t.id ? 'data-act="td.focus.end"' : `data-act="td.lapdo|focus|${esc(t.id)}"`, V.focus && V.focus.taskId === t.id ? 'End focus' : 'Focus', 'lb-sec', 'target') + btn(`data-act="td.cant|${esc(t.id)}"`, 'Can’t do it…')}</div></aside>`;
   }
-  const cols = (V, main, aside) => { const t = st.open && V.byId(st.open); if (st.open && !t) st.open = null; const a = t ? inspector(V, t) : aside; return `<div class="cols${a ? '' : ' one'}"><div class="main1">${main}</div>${a || ''}</div>`; };
+  const cols = (V, main, aside) => { const t = st.open && V.byId(st.open); if (st.open && !t) st.open = null; const a = t ? inspector(V, t) : aside; return `<div class="cols${a ? '' : ' one'}${t ? ' has-open' : ''}"><div class="main1">${main}</div>${a || ''}</div>`; };
 
   // ---------- the tabs ----------
   const empty = () => `<div class="empty"><div class="eic">${ic('circle-check-big')}</div><h2>Nothing left for today</h2><p>Add a task, or look ahead at what is coming.</p><div class="eacts">${btn('data-act="td.new|P"', 'New task', 'lb-pri', 'plus')}${btn('data-lap="tab|upcoming"', 'See upcoming')}</div></div>`;
@@ -140,6 +143,14 @@ export function createLaptop(ctx) {
       const grid = `<div class="wkg">${days.map((o) => { const k = addDays(V.today, o), list = on(o); return `<section class="wkc${o === 0 ? ' today' : ''}" aria-label="${esc(day(k))}"><h2 class="wkh"><span>${WD3[weekday(k)]}</span><b>${+k.slice(8)}</b></h2>${list.map((t) => `<div class="wl wkt" data-tid="${esc(t.id)}">${tick(V, t)}<button type="button" class="tx" data-lap="open|${esc(t.id)}" aria-expanded="${st.open === t.id}"><b>${esc(t.n)}</b></button>${t.pri >= 3 ? `<span class="flag" role="img" aria-label="High priority">${ic('flag')}</span>` : ''}</div>`).join('')}${list.length ? '' : '<span class="wkfree">Free</span>'}<button type="button" class="wkadd" data-act="td.lapdo|new|${o}" aria-label="Add a task on ${esc(day(k))}">${ic('plus')}</button></section>`; }).join('')}</div>`;
       const t = st.open && V.byId(st.open);
       return `<div class="wktop"><span>${rows.length} task${rows.length === 1 ? '' : 's'} this week</span>${btn('data-act="td.lapdo|spread"', 'Spread over the week', 'lb-sec lb-sm', 'shuffle')}</div>` + (t ? `<div class="cols"><div class="main1">${grid}</div>${inspector(V, t)}</div>` : grid);
+    },
+    // Month (gap 6): the grid, the picked day's tasks, and the tasks with no date to drag onto a day
+    month(V) {
+      const m = st.month || monthOf(V.today), sel = st.mday || (monthOf(V.today) === m ? V.today : m + '-01'), rows = kept(V, V.rows.filter((t) => { const e = eng(); return !e || (e.list ? t.listId === e.list : t.tags.includes(e.tag)); }));
+      const { days, none } = byDay(rows), list = days.get(sel) || [];
+      const dayList = `<section class="mday">${hh(esc(longDay(sel)) + (list.length ? ' <span class="m">' + list.length + (list.length === 1 ? ' task' : ' tasks') + '</span>' : ''), btn(`data-lap="new|${daysBetween(V.today, sel)}" aria-label="New task on ${esc(longDay(sel))}"`, 'New', 'lb-ghost lb-sm lb-flush', 'plus'))}${list.map((t) => row(V, t, { noToday: true })).join('') || '<p class="lead">Nothing on this day</p>'}</section>`;
+      const undated = none.length ? `<section class="mnone">${hh('No date')}${none.slice(0, 30).map((t) => row(V, t, { someday: true }).replace('<div class="wl trw', `<div data-mdrag="${esc(t.id)}" class="wl trw`)).join('')}</section>` : '';
+      return cols(V, monthGrid({ esc, ic, today: V.today, sel, m, rows }), `<div class="stack mside">${dayList}${undated}</div>`);
     },
     someday(V) {
       const rows = view(V, 'pending').filter((t) => t.due == null), today = Date.parse(V.today + 'T00:00:00Z'), made = (c) => (c && c.toMillis ? c.toMillis() : typeof c === 'number' ? c : Date.parse(c)), old = rows.filter((t) => today - made(t.raw.createdAt) > 30 * 864e5);
@@ -172,7 +183,7 @@ export function createLaptop(ctx) {
     },
     board(V) {
       const Q = [['do', 'Do now', 'Urgent and important'], ['plan', 'Plan it', 'Important, not urgent'], ['quick', 'Hand over', 'Urgent, less important'], ['later', 'Let go', 'Neither']];
-      const by = Object.fromEntries(V.engine.eisenhower().map((q) => [q.id, kept(V, R(V, q.tasks)).filter((t) => { const e = eng(); return !e || (e.list ? t.listId === e.list : t.tags.includes(e.tag)); })]));
+      const by = Object.fromEntries(V.engine.eisenhower().map((q) => [q.id, kept(V, R(V, q.tasks)).filter((t) => { const e = eng(); return !e || (e.list ? t.listId === e.list : e.lists ? e.lists.includes(t.listId) : t.tags.includes(e.tag)); })]));
       const grid = `<div class="board">${Q.map(([id, h, s], i) => `<section class="bq${i === 0 ? ' hot' : ''}" aria-label="${h}"><div class="bqh"><h2>${h}</h2><span>${s}</span></div>${by[id].map((t) => `<div class="wl bqt" data-tid="${esc(t.id)}">${tick(V, t)}<button type="button" class="tx" data-lap="open|${esc(t.id)}" aria-expanded="${st.open === t.id}"><b>${esc(t.n)}</b></button>${who(V, t)}</div>`).join('') || '<p class="lead">Empty</p>'}</section>`).join('')}</div>`;
       const t = st.open && V.byId(st.open);
       return t ? `<div class="cols"><div class="main1">${grid}</div>${inspector(V, t)}</div>` : grid;
@@ -209,12 +220,18 @@ export function createLaptop(ctx) {
     if (nav !== side) { side = nav; if (ro) ro.disconnect(); if (nav && typeof ResizeObserver === 'function') { ro = new ResizeObserver(() => place()); ro.observe(nav); } }
     const r = nav && nav.getBoundingClientRect(), left = r && r.width ? Math.round(r.right) : 0;
     document.body.style.setProperty('--td-side', left + 'px');
+    // the phone page stops above the tab bar, so the app's nav stays in reach
+    const ph = phone(), bar = ph && document.querySelector('#app-root [data-tabbar]'), br = bar && bar.getBoundingClientRect(), bottom = br && br.height ? Math.max(0, Math.round(window.innerHeight - br.top)) : 0;
+    el.classList.toggle('td-ph', ph); document.body.style.setProperty('--td-bottom', bottom + 'px');
     const sheetOpen = !!document.documentElement.dataset.sheet; if (el.inert !== sheetOpen) el.inert = sheetOpen;
   }
   const go = (tab) => { const h = tabHash(tab); if (location.hash !== h) location.hash = h; else { st.tab = tab; st.open = null; draw(); } };
   async function click(e) {
     const t = e.target.closest('[data-lap],[data-act^="td.lapdo|"]'); if (!t) return; const [k, a, b] = t.dataset.lap ? t.dataset.lap.split('|') : t.dataset.act.split('|').slice(1);
     if (k === 'tab') return go(a);
+    if (k === 'month') { const m = st.month || monthOf(ctx.V().today); if (a === 'today') { st.month = null; st.mday = null; } else { st.month = stepMonth(m, a === 'next' ? 1 : -1); st.mday = null; } return draw(); }
+    if (k === 'mday') { st.mday = a; st.open = null; await draw(); const d = el.querySelector(`.mcell[data-mday="${a}"] .mnum`); if (d) d.focus({ preventScroll: true }); if (phone()) { const l = el.querySelector('.mday'); if (l) l.scrollIntoView({ block: 'nearest' }); } return; }
+    if (k === 'open' && Date.now() - mdragAt < 300) return;             // the click after a drag is not a tap
     if (k === 'open') { st.open = st.open === a ? null : a; return draw(); }
     if (k === 'close') { const was = st.open; st.open = null; await draw(); const r = el.querySelector(`[data-lap="open|${CSS.escape(was || '')}"]`); if (r) r.focus({ preventScroll: true }); return; }
     if (k === 'pri') return ctx.run(engine.update(a, { priority: +b }), { silent: true, quiet: true });
@@ -235,8 +252,11 @@ export function createLaptop(ctx) {
     await styles(); if (el) return;
     el = document.createElement('section'); el.className = 'td-lap lp'; el.dataset.app = 'todo';        // .lp: a part the view-only guard (features/view-only.js) knows el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'To-Do');
     el.addEventListener('click', (e) => { click(e).catch((x) => console.error(x)); });
+    el.addEventListener('pointerdown', (e) => { const src = e.target.closest && e.target.closest('[data-mdrag]'); if (!src || e.target.closest('.chk,.grip')) return;
+      startMonthDrag(e, src, { dragged: () => { mdragAt = Date.now(); }, move: (id, key) => ctx.run(engine.move(id, key)) }); });
     document.addEventListener('keydown', keys);
-    document.body.append(el); document.body.classList.add('td-lap-on');
+    const root = document.getElementById('app-root');          // on a phone the page comes before the shell's tab bar in reading and Tab order
+    if (phone() && root) document.body.insertBefore(el, root); else document.body.append(el); document.body.classList.add('td-lap-on');
     mo = new MutationObserver(place); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-sheet', 'data-side'] }); mo.observe(document.getElementById('app-root') || document.body, { childList: true });
     ctx.lapDraw = (v) => draw(v).catch((x) => console.error(x));
   }

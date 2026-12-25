@@ -41,13 +41,16 @@ function head(V, tab, bare) {
 // ---- month
 const gridDays = (mo) => { const first = monthFirst(mo + '-01'), start = monday(first), next = shiftMonth(mo, 1) + '-01', out = []; for (let d = start; d < next || col(d) !== 0; d = addDays(d, 1)) out.push(d); return out; };
 // Month shows what is dated, not the daily routine: Schedule blocks stay in Day, Week and List unless "Routines in Month" is on (rating gap 7)
+// Busy days shading (rating gap 13, as Timepage): how full a day is from its timed events (not routines or chores): 1 under 2 h, 2 under 5 h, 3 more
+export const busyLevel = (items) => { const m = items.filter((i) => i.src === 'event' && i.t != null).reduce((n, i) => n + (i.dur || 30), 0); return m <= 0 ? 0 : m < 120 ? 1 : m < 300 ? 2 : 3; };
 export const monthItems = (V, d) => { const ev = V.day(d); return V.settings.filters.show.routineMonth ? ev : ev.filter((e) => e.src !== 'routine'); };
 export function month(V, sel) {
   const cells = gridDays(V.mo).map((d) => {
     const ev = monthItems(V, d); let lines = 0; const shown = [];
     for (const e of ev) { const n = (e.t == null ? 0 : hm(e.t).length + 1) + e.title.length, l = n > 19 ? 2 : 1; if (lines + l > (ev.length > shown.length + 1 ? 3 : 4)) break; lines += l; shown.push(e); }
     const rest = ev.length - shown.length, out = d.slice(0, 7) !== V.mo;
-    return `<div class="mc${out ? ' out' : ''}${d === V.today ? ' today' : ''}${dow(d) > 4 ? ' we' : ''}${d === V.sel ? ' on' : ''}${V.settings.filters.show.dim && d < V.today ? ' past' : ''}" role="gridcell" data-date="${d}"><button type="button" class="dn" data-act="cal.lday|${d}" aria-label="${esc(longDay(d))}"><span>${dn(d) === 1 ? MS[mon(d)] + ' ' : ''}${dn(d)}</span></button>${shown.map((e) => chip(V, e, sel)).join('')}${rest > 0 ? `<button type="button" class="mmore" data-act="cal.lday|${d}">${esc(t('{n} more', { n: rest }))}</button>` : ''}</div>`;
+    const heat = V.settings.filters.show.heat ? busyLevel(V.day(d)) : 0;
+    return `<div class="mc${out ? ' out' : ''}${heat ? ' heat' + heat : ''}${d === V.today ? ' today' : ''}${dow(d) > 4 ? ' we' : ''}${d === V.sel ? ' on' : ''}${V.settings.filters.show.dim && d < V.today ? ' past' : ''}" role="gridcell" data-date="${d}"><button type="button" class="dn" data-act="cal.lday|${d}" aria-label="${esc(longDay(d))}"><span>${dn(d) === 1 ? MS[mon(d)] + ' ' : ''}${dn(d)}</span></button>${shown.map((e) => chip(V, e, sel)).join('')}${rest > 0 ? `<button type="button" class="mmore" data-act="cal.lday|${d}">${esc(t('{n} more', { n: rest }))}</button>` : ''}</div>`;
   });
   const rows = []; for (let i = 0; i < cells.length; i += 7) rows.push(`<div role="row" class="mrow">${cells.slice(i, i + 7).join('')}</div>`);
   return `<div class="mg" role="grid" aria-label="${esc(moLabel(V.mo))}"><div class="mgh" role="row">${byWeek(WD).map((w) => `<div role="columnheader">${w.slice(0, 3)}</div>`).join('')}</div><div class="mgb">${rows.join('')}</div></div>`;
@@ -120,7 +123,7 @@ export function showPop(V) {
   const row = (lead, label, chg, on) => `<label class="shw">${lead}<span>${esc(label)}</span><input type="checkbox" class="toggle" role="switch" data-chg="${chg}"${on ? ' checked' : ''}></label>`;
   return { title: t('Show'), html: shows.map((k) => row(k === 'event' ? '<i class="dot" data-app="calendar"></i>' : `<span class="lead" data-app="${k === 'task' ? 'todo' : k === 'chore' ? 'chores' : k === 'deadline' ? 'budget' : 'calendar'}">${ic(ICON[k] || (k === 'holiday' ? 'flag' : k === 'sub' ? 'globe' : 'calendar'), 'icon--s')}</span>`, t(SHORT[k] || k), 'cal.show.chg|' + k, f.show[k] !== false)).join('')
     + (cs.length ? '<hr>' + cs.map((c) => row('<i class="dot" data-app="calendar"></i>', c.name, 'cal.chip|' + esc(c.id), c.on)).join('') : '')
-    + '<hr>' + (f.show.routine !== false ? row(`<span class="lead" data-app="calendar">${ic('calendar-days', 'icon--s')}</span>`, t('Routines in Month'), 'cal.show.chg|routineMonth', !!f.show.routineMonth) : '') + row(`<span class="lead">${ic('eye-off', 'icon--s')}</span>`, t('Dim past days'), 'cal.show.chg|dim', f.show.dim !== false) + `<div class="foot"><span class="sp"></span>${b('cal.showall|' + (all ? 0 : 1), esc(all ? t('Hide all') : t('Show all')), 'cl-sec cl-sm')}</div>` };
+    + '<hr>' + (f.show.routine !== false ? row(`<span class="lead" data-app="calendar">${ic('calendar-days', 'icon--s')}</span>`, t('Routines in Month'), 'cal.show.chg|routineMonth', !!f.show.routineMonth) : '') + row(`<span class="lead">${ic('chart-column', 'icon--s')}</span>`, t('Busy days shading'), 'cal.show.chg|heat', !!f.show.heat) + row(`<span class="lead">${ic('eye-off', 'icon--s')}</span>`, t('Dim past days'), 'cal.show.chg|dim', f.show.dim !== false) + `<div class="foot"><span class="sp"></span>${b('cal.showall|' + (all ? 0 : 1), esc(all ? t('Hide all') : t('Show all')), 'cl-sec cl-sm')}</div>` };
 }
 
 // ---- the page itself: mounted into the door's element by widget.mountApp(el, tab)

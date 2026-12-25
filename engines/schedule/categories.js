@@ -33,8 +33,8 @@ function wordRegex(w) {
 }
 // the full list: built-ins with the person's edits (label, colour, words), then their own categories in creation order
 export function allOf(saved = {}, customOrder = []) {
-  const out = DEFAULTS.map((b) => { const o = saved[b.key] || {}; return { key: b.key, builtin: true, label: o.label || b.label, color: o.color || b.color, words: Array.isArray(o.words) ? o.words : b.words.slice() }; });
-  customOrder.forEach((k) => { const o = saved[k]; if (!o) return; out.push({ key: k, builtin: false, label: o.label || 'New category', color: o.color || '#0EA5E9', words: Array.isArray(o.words) ? o.words : [] }); });
+  const out = DEFAULTS.map((b) => { const o = saved[b.key] || {}; return { key: b.key, builtin: true, label: o.label || b.label, color: o.color || b.color, words: Array.isArray(o.words) ? o.words : b.words.slice(), ...(o.icon ? { icon: o.icon } : {}) }; });
+  customOrder.forEach((k) => { const o = saved[k]; if (!o) return; out.push({ key: k, builtin: false, label: o.label || 'New category', color: o.color || '#0EA5E9', words: Array.isArray(o.words) ? o.words : [], ...(o.icon ? { icon: o.icon } : {}) }); });
   return out;
 }
 export const listOf = (cats, order = ORDER) => cats.slice().sort((x, y) => { const ix = order.indexOf(x.key), iy = order.indexOf(y.key); return (ix < 0 ? 99 : ix) - (iy < 0 ? 99 : iy); });

@@ -1,7 +1,8 @@
 // The read side of Chores: the state built from the stored records and the board the widget draws, as pure functions (moved out of engine.js unchanged).
 // The Today peek (features/chores/peek.js) loads this file alone, with `core` only; the engine adds the extras (stats, workload, rooms, people, the plan).
 import { weekStartOf } from '../time/civil.js';
-import { statusFor, nextDueFor, doneToday, isSnoozed, statusPillInfo, dueSorter, freqLabel, isCompletion, fmtShort } from './rules.js';
+import { statusFor, nextDueFor, doneToday, isSnoozed, statusPillInfo, dueSorter, freqLabel, isCompletion, fmtShort, setNeedDue } from './rules.js';
+import { needDates } from './need.js';
 import { dueNow, byList } from './plan-lite.js';
 import { normalizeLite } from './infer-lite.js';
 import { inSeason, backOn } from './season-lite.js';
@@ -9,6 +10,7 @@ import { inSeason, backOn } from './season-lite.js';
 // the records -> the state (what load() returns). rotation: what a household without one gets (the engine passes newRotation; the peek has no use for it)
 export function stateFrom({ rows, history, h, my, syncOf, today, newRotation, normalize = normalizeLite }) {
   const chores = rows.map(normalize).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+  if (chores.some((c) => c.dueBy === 'room')) for (const [id, d] of needDates(chores, today)) setNeedDue(chores.find((c) => c.id === id), d);      // due by the room's meter
   const sync = { ...syncOf(), hold: h.hold || null };
   const act = chores.filter((c) => inSeason(c, today));   // a seasonal chore out of season rests: not due, not late, not counted (S.chores keeps it for lookups)
   return { chores, active: act, history: history.sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id)), rotation: h.rotation || (newRotation ? newRotation() : null), hold: h.hold || null, hh: h, my, sync };

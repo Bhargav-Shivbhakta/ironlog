@@ -49,6 +49,7 @@ pledgeShares U S fixed all
 alarms U S random all
 clockLog U never random window
 focusSessions U S random window
+focusPresence H hh fixed all
 dailyScores U S fixed window
 transactions UH S random window
 budgetCategories UH S random all

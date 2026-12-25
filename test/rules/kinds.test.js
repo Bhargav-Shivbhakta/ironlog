@@ -10,6 +10,8 @@ useRules('demo-hub-kinds');
 const SPECIAL = ['shares', 'changes', 'inbox', 'healthInbox', 'pushSubscriptions'];  // own match blocks, tested in personal.test.js (healthInbox, pushSubscriptions: functions-only.test.js)
 const PATCH = { pledgeShares: { reply: 'yes', replyBy: 'B' } };                           // a partner may only write their answer on a pledge that names them (rules)
 const NAMED = { pledgeShares: { active: true, supporter: { uid: 'B' } } };
+// household kinds whose record belongs to one member: the id and fields that name the writer (focusPresence: {room}_{uid}, household.test.js goes deeper)
+const HOWN = { focusPresence: (u) => ({ id: 'R1_' + u, data: { room: 'R1', uid: u } }) };
 const SEEDED = ['workouts', 'diary', 'trainingPlan', 'body', 'checkins', 'water'];   // helpers.js already gives A's share docs for these
 const setShare = (kind, level) => getEnv().withSecurityRulesDisabled(async ctx => {
   const t = new Date(), by = { createdBy: 'A', createdAt: t, updatedBy: 'A', updatedAt: t };
@@ -43,12 +45,12 @@ test('every registry kind: the owner (or a household member) writes; a stranger 
         }
       }
       if (k.scope !== 'U') {                                       // household copy: households/h1/<kind>/<id>
-        const p = H + '/' + kind + '/reg1';
-        await assertSucceeds(as('A').doc(p).set(stamp('A', { owner: null })));
+        const own = HOWN[kind], p = H + '/' + kind + '/' + (own ? own('A').id : 'reg1');
+        await assertSucceeds(as('A').doc(p).set(stamp('A', { owner: null, ...(own ? own('A').data : {}) })));
         await assertSucceeds(as('B').doc(p).get());                // the other member
         await assertFails(as('X').doc(p).get());                   // not a member
         await assertFails(as(null).doc(p).get());
-        await assertFails(as('X').doc(H + '/' + kind + '/reg2').set(stamp('X', { owner: null })));
+        await assertFails(as('X').doc(H + '/' + kind + '/' + (own ? own('X').id : 'reg2')).set(stamp('X', { owner: null, ...(own ? own('X').data : {}) })));
       }
     });
   }

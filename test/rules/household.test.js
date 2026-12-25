@@ -90,3 +90,19 @@ test('old-model paths are read and written by their owner only', async () => {
   await assertFails(as('B').doc('users/A/apps/hub/data/theme').get());
   await assertFails(as('B').doc('users/A/apps/hub/data/theme').set({ json: '{}' }));
 });
+
+// ================= focus together (Clock, engines/clock/rooms.js) =================
+test('focusPresence: each member writes only their own record, at any share level; nobody changes or removes another\'s; a non-member reads nothing', async () => {
+  const P = (u, room = 'ROOM1') => H + '/focusPresence/' + room + '_' + u, rec = (u, o = {}) => stamp(u, { owner: null, room: 'ROOM1', uid: u, name: u, state: 'work', at: 1, ...o });
+  await assertSucceeds(as('A').doc(P('A')).set(rec('A')));
+  await assertSucceeds(as('B').doc(P('B')).set(rec('B')));                                   // B joins (household records are view-only for B by default: presence still works)
+  await assertSucceeds(as('B').collection(H + '/focusPresence').where('room', '==', 'ROOM1').get());
+  await assertFails(as('B').doc(P('A')).set(rec('A')));                                      // writing A's record
+  await assertFails(as('B').doc(P('A')).set(rec('B')));                                      // A's id with B's uid
+  await assertFails(as('B').doc(P('B')).set(rec('A')));                                      // B's id, claiming to be A
+  await assertFails(as('B').doc(P('A')).update(upd('B', { state: 'idle' })));
+  await assertFails(as('B').doc(P('A')).delete());
+  await assertSucceeds(as('A').doc(P('A')).update(upd('A', { state: 'break', at: 2 })));
+  for (const db of [as('X'), as(null)]) { await assertFails(db.doc(P('A')).get()); await assertFails(db.collection(H + '/focusPresence').get()); await assertFails(db.doc(P('X')).set(rec('X'))); }
+  await assertSucceeds(as('A').doc(P('A')).delete());
+});
