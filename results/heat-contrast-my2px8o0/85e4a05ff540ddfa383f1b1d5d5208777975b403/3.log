@@ -1,0 +1,23 @@
+$ node features/integration/clock-brief.test.js
+TAP version 13
+# Subtest: Clock morning brief: Calendar events of the day come through the household wiring
+ok 1 - Clock morning brief: Calendar events of the day come through the household wiring
+  ---
+  duration_ms: 162.393821
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 165.518818
+(node:3658) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/clock-brief.test.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+

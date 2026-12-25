@@ -1,0 +1,13 @@
+$ NODE_OPTIONS=--require=./tools/test/launch/dark.js node features/calendar/check/heat-contrast.js
+PASS precision dark heat1 day number 15.23
+PASS precision dark heat2 day number 14.41
+PASS precision dark heat3 day number 13.40
+PASS almanac dark heat1 day number 13.44
+PASS almanac dark heat2 day number 12.96
+PASS almanac dark heat3 day number 12.25
+PASS daylight dark heat1 day number 15.31
+PASS daylight dark heat2 day number 14.24
+PASS daylight dark heat3 day number 12.78
+ALL PASS
+
+
