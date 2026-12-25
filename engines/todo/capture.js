@@ -38,6 +38,14 @@ export function fromShare({ title, text, url }, ctx) {
   const link = url || (URL_RE.exec(String(text || '')) || [])[0] || '', body = String(text || '').replace(link, '').trim(), head = String(title || '').trim() || body.split('\n')[0] || link;
   const p = parse(head.slice(0, 200), ctx); const t = newTask(p, { today: ctx.today, me: ctx.me }); t.link = link.slice(0, 500); t.notes = body && body !== head ? body.slice(0, 1000) : ''; return t;
 }
+// shared from another app (the "Shared to Wrenna" picker): a title or a link is one task, the link and the other words kept on it; lines with no link are a task a line
+export function previewShared({ title = '', text = '', url = '' } = {}, ctx) {
+  if (!url && String(text).split(/\n+/).filter((l) => l.trim()).length > 1) return preview(text, ctx);
+  const task = fromShare({ title, text, url }, ctx); if (!task.title) return [];
+  const link = task.link, head = String(title || '').trim() || String(text || '').replace(link, '').trim().split('\n')[0] || link;          // what fromShare read the title from
+  if (head === link) task.title = link.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '').slice(0, 200);          // a bare link: its address, as written (not "Https://…")
+  return [{ i: 0, raw: head, parsed: null, chips: [...parse(head.slice(0, 200), ctx).chips, ...(link ? [{ label: 'With the link' }] : [])], task }];
+}
 // email-in: subject becomes the title (Fwd:/Re: removed), the body the notes, the first link the link
 export function fromEmail({ subject, body, from }, ctx) {
   const title = String(subject || '').replace(/^\s*(?:(?:fwd?|re|fw)\s*:\s*)+/i, '').trim() || 'Email', p = parse(title, ctx), t = newTask(p, { today: ctx.today, me: ctx.me });

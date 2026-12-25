@@ -4,7 +4,7 @@ import { dateOf, offOf } from './model.js';
 import * as A_ from '../../engines/todo/actions.js';
 import { stepDepth } from '../../engines/todo/actions.js';
 import { ruleFor, ruleFromDraft, draftFromRule, describe as repWords } from '../../engines/todo/repeat.js';
-import { preview as capPreview, previewFromAi, pastedEmail, fromEmail } from '../../engines/todo/capture.js';
+import { preview as capPreview, previewFromAi, pastedEmail, fromEmail, previewShared } from '../../engines/todo/capture.js';
 import { parseChips } from './views.js';
 import { insightCards } from './insights.js';
 import { makePlace } from '../../engines/todo/places.js';
@@ -16,6 +16,7 @@ export function makeActs2(ctx) {
   ctx.chips = (p) => parseChips(V(), p);
   // a pasted email is one task (subject, sender, body, first link); anything else is a list
   ctx.previewOf = (text) => { const c = engine.ctx(), mail = pastedEmail(text); if (!mail) return capPreview(text, { ...c }); const task = fromEmail(mail, c); return [{ i: 0, raw: mail.subject, chips: engine.parse(mail.subject).chips, task }]; };
+  ctx.previewShare = (share) => previewShared(share, engine.ctx());          // shared from another app: engines/todo/capture.js
   ctx.loadInsights = async (s) => { const r = await insightCards({ store: engine.store || null, tasks: engine.tasks(), today: V().today, me: V().me }); s.cards = r.cards; s.needs = r.needs; s.open = s.open || new Set(); };
   // set a field: on the draft, or on the saved task (typed text saves on blur and does not redraw the sheet)
   const put = async (patchRow, patchTask, o = {}) => { if (isNew()) { Object.assign(draft(), patchRow); if (!o.typed) ctx.redraw(); return; } return run(engine.update(sh().id, patchTask), { silent: true, quiet: true, noSheet: !!o.typed }); };
@@ -81,7 +82,7 @@ export function makeActs2(ctx) {
       if (s.ids.length > 1 || s.bulk) { UI.tsel = null; return run(engine.bulk('move', s.ids, due)); } const r = await run(engine.move(s.ids[0], due, s.time === undefined ? undefined : s.time || null)); if (back && r) return ctx.show('task', { id: back.id }); return r; },
     // paste or say a list
     'td.cap.text.in': (_, i) => { sh().text = i.value; }, 'td.cap.text.chg': (_, i) => { sh().text = i.value; },
-    'td.cap.go': () => { const s = sh(); s.preview = ctx.previewOf(s.text || ''); s.msg = s.preview.length ? '' : 'Nothing to add yet. Type or paste a few tasks.'; ctx.redraw(); },
+    'td.cap.go': () => { const s = sh(), same = s.share && s.text === [s.share.title, s.share.text, s.share.url].filter(Boolean).join('\n'); s.preview = same ? ctx.previewShare(s.share) : ctx.previewOf(s.text || ''); /* a share not changed keeps its link */ s.msg = s.preview.length ? '' : 'Nothing to add yet. Type or paste a few tasks.'; ctx.redraw(); },
     'td.cap.say': async () => { const r = await services.clients.voice.listen({ lang: navigator.language }); if (!r.ok) return toastErr(r.message + (r.fallback ? ' ' + r.fallback : '')); const s = sh(); s.text = (s.text ? s.text + '\n' : '') + r.text; s.preview = ctx.previewOf(s.text); ctx.redraw(); },
     'td.cap.ai': async () => { const s = sh(), r = await services.clients.ai.splitDump(s.text, { today: V().today }); if (!r.ok) { s.msg = r.message + (r.fallback ? ' ' + r.fallback : ''); return ctx.redraw(); } s.preview = previewFromAi(r.tasks, engine.ctx()); s.msg = 'Suggested by the server. Check them first.'; ctx.redraw(); },
     'td.cap.rm': (i) => { const s = sh(); s.preview = s.preview.filter((_, j) => j !== +i); ctx.redraw(); },

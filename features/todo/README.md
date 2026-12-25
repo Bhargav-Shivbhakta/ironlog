@@ -266,3 +266,9 @@ Checks: `node features/todo/lap-check.js` (GitHub), `door-check.js`, the door ta
 
 ## Account sheet from the keyboard (A6)
 On the phone, Enter on the Profile tab opens the Account sheet with focus on its first row, and Escape gives focus back to the tab (`features/nav-menu.js` `initialFocus`). Test: `tools/test/profile-keys.js` (Today, To-Do, Notes at 390).
+
+## Gaps from the 2026-12-25 rating (built)
+- **Phone tab row.** It scrolls with a fade only at an end that has more, has no divider bars on the phone, a flick rests on a tab's start, and the open tab stays in view after each draw. The page redraws the whole row, so `core/ui/scroll-edges.js` remembers where it was scrolled. The laptop row is unchanged.
+- **One "New task" on the phone (P-1: nothing removed).** Where the tab has the add row (Today, Upcoming, Someday) or the all-done offer, the header button is not drawn. The add row gets a 44 px button, "New task with all details" (`td.new|P`), which opens the full sheet with the words typed so far. Week, Month, All, Done and Board keep the header button, and so does a task opened over the list. The laptop is unchanged.
+- **Share in.** From the "Shared to Wrenna" picker (Notes sheet), `#todo?todoshare=1&title&text&url` opens the capture sheet, titled "Shared to To-Do". A title or link becomes one task with the link and the other words as notes, and a "With the link" chip. Lines without a link become one task each (`engines/todo/capture.js` `previewShared`). Nothing is saved until Add, and Add has Undo. The words are taken out of the address first, so a reload never asks again. On the laptop the capture screen is a page, so it opens after the door's first route.
+- Tests: `engines/todo/test/share-in.test.js`, `core/ui/scroll-edges.test.js`, `features/todo/phone-tabs-check.js`, `features/notes/test/share-door.js`; jobs "the Board tab", "the Done tab", "a task with all details" in `todo-page.json`.

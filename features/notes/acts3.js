@@ -72,6 +72,9 @@ export function makeActs3(ctx) {
     'nt.shgrocery': async () => { const s = sh().share || {}, q = new URLSearchParams({ shared: '1' }); for (const k of ['title', 'text', 'url']) if (s[k]) q.set(k, s[k]);
       if (s.image) { if (s.title === 'Shared photo') q.delete('title'); if (await (await import('../share-image.js')).keepShared(s.image)) q.set('photo', '1'); }
       location.assign('grocery/#grocery?' + q); },
+    // the words go on to To-Do, which shows them as a task to check before it is added (features/todo/register.js reads todoshare)
+    'nt.shtodo': () => { const s = sh().share || {}, q = new URLSearchParams({ todoshare: '1' }); for (const k of ['title', 'text', 'url']) if (s[k] && !(k === 'title' && s.image && s[k] === 'Shared photo')) q.set(k, s[k].slice(0, 4000));
+      location.assign('todo/#todo?' + q); },
     // ---- trips and recipes ----
     'nt.trips': async () => { ctx.closeMenu(); await show('from', { what: 'trip', trips: await E.comingTrips() }); },
     'nt.pack': async (v) => { const r = await ctx.run(E.packFor(v), { noSheet: true }); if (r) { const id = r.ids.find((x) => E.headOf(x)); ctx.UI.cur = id; await show('note', { id }); } },

@@ -334,3 +334,8 @@ An item can sit inside a sub-item (three levels at most, `engines/notes/list.js`
 
 ## Offline proof (A11b)
 `test/rules/offline-notes.test.js` (rules emulator): with the network off, a new list, an added and a ticked item, an edited note and a deleted one show at once and reach the server on reconnect.
+
+## Gaps from the 2026-12-25 rating (built)
+- **Phone tab row (gap 7).** The row still scrolls sideways, now with a fade only at an end that has more (`core/ui/scroll-edges.js` sets `data-more`; the mask is in `notes-lap.css`). A flick comes to rest on a tab's start, and the divider bars are hidden on the phone. The tab you pick is scrolled fully into view. If the edge would fall in a gap, the tabs get 1 to 6 px more side padding so some letters sit under the fade (`padFor`). The laptop row is unchanged. Tests: `core/ui/scroll-edges.test.js`; `features/todo/phone-tabs-check.js` (both apps, 390 and 1440, light and dark); jobs "Archive (tab)" and "Notes settings (the gear tab)" in `notes-door.json`.
+- **"Shared to Wrenna" offers To-Do.** "Add to To-Do" (`nt.shtodo`, words only; a picture alone offers no To-Do) hands the words to `todo/#todo?todoshare=1&title&text&url`. To-Do shows them in its capture sheet as a task to check before it is added (`features/todo/register.js`). Test: `features/notes/test/share-door.js`.
+- **Page weight (gap 8).** `#notes` is a route of the Today door. The release build now preloads Today's own modules there only when the hash is `#today` (`tools/release/build.js`); on `#notes` they load when the shell asks, as on other doors. See the To-Do README and the report for the numbers.

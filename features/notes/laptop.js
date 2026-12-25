@@ -11,6 +11,7 @@ import { STARTERS, describeStarter } from '../../engines/notes/starters.js';
 import { REMIND } from '../../engines/notes/config.js';
 import { htmlToText } from '../../engines/notes/text.js';
 import { yieldToMain } from '../../core/ui/yield.js';
+import { watchEdges } from '../../core/ui/scroll-edges.js';
 
 const TABS = [['all', 'All'], ['lists', 'Checklists'], ['notes', 'Notes'], '|', ['templates', 'Templates'], '|', ['archive', 'Archive'], ['deleted', 'Recently deleted'], '|', ['settings', ic('settings') + '<span class="sr-only">Settings</span>']];     // the gear: Notes settings (Settings v2)
 const PANES = ['all', 'lists', 'notes'];
@@ -53,6 +54,7 @@ export function createLaptop(ctx, live) {
     if (!el || !v) return;
     const bare = none(v), n = { all: v.lists.length, lists: listsFor(v, 'lists').length, notes: listsFor(v, 'notes').length };
     el.querySelector('.nl-tabs').innerHTML = TABS.map((t) => (t === '|' ? '<span class="nl-dv" aria-hidden="true"></span>' : `<button type="button" role="tab" aria-selected="${t[0] === st.tab}" data-act="nt.laptab|${t[0]}">${t[1]}${!bare && t[0] in n ? ` <span class="n">${n[t[0]]}</span>` : ''}</button>`)).join('');
+    watchEdges(el.querySelector('.nl-tabs'), '[aria-selected="true"]', 'notes-tabs');          // the phone row scrolls: fade the end with more, keep the open tab in view
     el.querySelector('.nl-search').hidden = bare;
     el.querySelector('.nl-tools > [data-act="nt.new"]').style.display = v.who ? 'none' : '';   // on the partner's screen nothing that makes a list is offered
     const who = el.querySelector('.nl-who'); who.innerHTML = v.switchOn ? seg('Person', v.people.map((p) => [p.id, p.name]), v.who || v.me, 'person') : '';
