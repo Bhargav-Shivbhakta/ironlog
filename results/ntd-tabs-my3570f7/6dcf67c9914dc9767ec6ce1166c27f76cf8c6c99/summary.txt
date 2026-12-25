@@ -1,0 +1,16 @@
+request: ntd-tabs-my3570f7 by builder
+FAIL 15s #1 node features/todo/phone-tabs-check.js
+    FAIL todo 390: Unexpected value
+    FAIL todo 1440: Unexpected value
+    FAIL notes 390: Unexpected value
+    FAIL notes 1440: Unexpected value
+FAIL 15s #2 NODE_OPTIONS=--require=./tools/test/launch/dark.js node features/todo/phone-tabs-check.js
+    FAIL todo 390: Unexpected value (dark)
+    FAIL todo 1440: Unexpected value (dark)
+    FAIL notes 390: Unexpected value (dark)
+    FAIL notes 1440: Unexpected value (dark)
+FAIL 187s #3 node features/notes/test/share-door.js
+    FAIL share link 390 to To-Do: To-Do shows the task, with its link, before adding Shared to To-Do
+    FAIL share text 1440 to To-Do: page.waitForSelector: Timeout 25000ms exceeded.
+    FAIL share link 1440 to To-Do: page.waitForSelector: Timeout 25000ms exceeded.
+PASS 20s #4 node features/todo/phone-parity.js

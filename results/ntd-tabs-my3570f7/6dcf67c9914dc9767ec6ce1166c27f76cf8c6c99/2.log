@@ -1,0 +1,12 @@
+$ NODE_OPTIONS=--require=./tools/test/launch/dark.js node features/todo/phone-tabs-check.js
+FAIL todo 390: Unexpected value (dark) 
+PASS todo 390: no JS errors (dark)
+FAIL todo 1440: Unexpected value (dark) 
+PASS todo 1440: no JS errors (dark)
+FAIL notes 390: Unexpected value (dark) 
+PASS notes 390: no JS errors (dark)
+FAIL notes 1440: Unexpected value (dark) 
+PASS notes 1440: no JS errors (dark)
+phone-tabs-check (dark) TOTAL FAIL 4
+
+
