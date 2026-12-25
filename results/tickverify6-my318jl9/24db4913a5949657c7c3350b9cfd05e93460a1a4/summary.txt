@@ -1,0 +1,2 @@
+request: tickverify6-my318jl9 by builder
+PASS 263s #1 for i in 1 2; do env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html | grep -E 'Tick Morning|below|measurements'; done; echo ==old-colour; sed -i 's/#646A74/#8E949D/' design/tokens.css; for i in 1 2; do env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html | grep -E 'Tick Morning|below|measurements'; done

@@ -1,0 +1,12 @@
+$ for i in 1 2; do env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html | grep -E 'Tick Morning|below|measurements'; done; echo ==old-colour; sed -i 's/#646A74/#8E949D/' design/tokens.css; for i in 1 2; do env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html | grep -E 'Tick Morning|below|measurements'; done
+buttons.js: 76 control-state measurements (67 labels, 44 icons) over app/index.html · looks daylight · light · default
+below target: 0 (0 distinct)
+buttons.js: 76 control-state measurements (67 labels, 44 icons) over app/index.html · looks daylight · light · default
+below target: 0 (0 distinct)
+==old-colour
+buttons.js: 76 control-state measurements (67 labels, 44 icons) over app/index.html · looks daylight · light · default
+below target: 0 (0 distinct)
+buttons.js: 76 control-state measurements (67 labels, 44 icons) over app/index.html · looks daylight · light · default
+below target: 0 (0 distinct)
+
+
