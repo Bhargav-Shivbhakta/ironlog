@@ -1,0 +1,21 @@
+$ CPU=6 VP=laptop ONLY=skin,clock,todo,budget bash tools/perf/ab-a10.sh base
+AB base todo laptop FAIL cold 1345 warm 405 lt cold 3/61 warm 4/61 LTc,LTw
+AB base budget laptop FAIL cold 1335 warm 395 lt cold 2/59 warm 3/61 LTc,LTw
+AB base skin laptop FAIL cold 1326 warm 391 lt cold 2/57 warm 2/59 LTc,LTw
+AB base clock laptop FAIL cold 1337 warm 422 lt cold 2/60 warm 3/63 LTc,LTw
++ ROOT=/home/runner/work/ironlog/ironlog
+++ npm root -g
++ export NODE_PATH=/opt/hostedtoolcache/node/22.24.0/x64/lib/node_modules
++ NODE_PATH=/opt/hostedtoolcache/node/22.24.0/x64/lib/node_modules
++ WHICH=base
++ '[' -d /tmp/ab-base ']'
++ '[' -d /tmp/ab-prev ']'
++ '[' -d /tmp/d-new ']'
++ for d in $WHICH
++ sed 's/rate: 4 }/rate: 6 }/g' tools/perf/profile.js
++ node tools/perf/profile-x.js --root /tmp/d-base --runs 3 --loaf --only skin,clock,todo,budget --vp laptop --json /tmp/ab-base.json
++ node -e $'\nconst d=JSON.parse(require("fs").readFileSync(process.argv[1]));for(const r of d.res){const c=r.cold,w=r.warm;const f=[];if(c.readyMs==null||c.readyMs>1500)f.push("cold");if(w.readyMs==null||w.readyMs>500)f.push("warm");if(c.longMax>50)f.push("LTc");if(w.longMax>50)f.push("LTw");if(r.errs&&r.errs.length)f.push("ERR:"+r.errs[0]);console.log(`AB ${process.argv[2]} ${r.door} ${r.vp} ${f.length?"FAIL":"PASS"} cold ${c.readyMs} warm ${w.readyMs} lt cold ${c.longTasks}/${c.longMax} warm ${w.longTasks}/${w.longMax} ${f.join(",")}`)}' /tmp/ab-base.json base
++ mkdir -p /home/runner/work/ironlog/ironlog/out/shots
++ cp /tmp/ab-base.txt /tmp/ab-base.json /home/runner/work/ironlog/ironlog/out/shots/
+
+

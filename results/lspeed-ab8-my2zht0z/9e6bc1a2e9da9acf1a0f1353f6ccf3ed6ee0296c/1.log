@@ -1,0 +1,37 @@
+$ CPU=6 VP=laptop ONLY=skin,clock,todo,budget bash tools/perf/ab-a10.sh base
+PREV APPLY FAIL
+AB base todo laptop FAIL cold 1361 warm 455 lt cold 4/71 warm 4/68 LTc,LTw
+AB base budget laptop FAIL cold 1328 warm 473 lt cold 2/58 warm 3/61 LTc,LTw
+AB base skin laptop FAIL cold 1325 warm 383 lt cold 2/58 warm 3/58 LTc,LTw
+AB base clock laptop FAIL cold 1326 warm 384 lt cold 3/57 warm 3/57 LTc,LTw
++ ROOT=/home/runner/work/ironlog/ironlog
+++ npm root -g
++ export NODE_PATH=/opt/hostedtoolcache/node/22.24.0/x64/lib/node_modules
++ NODE_PATH=/opt/hostedtoolcache/node/22.24.0/x64/lib/node_modules
++ WHICH=base
++ '[' -d /tmp/ab-base ']'
++ git worktree add --detach /tmp/ab-base HEAD~1
++ build /tmp/ab-base /tmp/d-base
++ cd /tmp/ab-base
++ node tools/release/build.js --no-budget --out /tmp/d-base
++ '[' -d /tmp/ab-prev ']'
++ git worktree add --detach /tmp/ab-prev HEAD~1
++ cd /tmp/ab-prev
++ git apply /home/runner/work/ironlog/ironlog/tools/perf/ab-prev.txt
+error: No valid patches in input (allow with "--allow-empty")
++ echo 'PREV APPLY FAIL'
++ build /tmp/ab-prev /tmp/d-prev
++ cd /tmp/ab-prev
++ node tools/release/build.js --no-budget --out /tmp/d-prev
++ '[' -d /tmp/d-new ']'
++ build /home/runner/work/ironlog/ironlog /tmp/d-new
++ cd /home/runner/work/ironlog/ironlog
++ node tools/release/build.js --no-budget --out /tmp/d-new
++ for d in $WHICH
++ sed 's/rate: 4 }/rate: 6 }/g' tools/perf/profile.js
++ node tools/perf/profile-x.js --root /tmp/d-base --runs 3 --loaf --only skin,clock,todo,budget --vp laptop --json /tmp/ab-base.json
++ node -e $'\nconst d=JSON.parse(require("fs").readFileSync(process.argv[1]));for(const r of d.res){const c=r.cold,w=r.warm;const f=[];if(c.readyMs==null||c.readyMs>1500)f.push("cold");if(w.readyMs==null||w.readyMs>500)f.push("warm");if(c.longMax>50)f.push("LTc");if(w.longMax>50)f.push("LTw");if(r.errs&&r.errs.length)f.push("ERR:"+r.errs[0]);console.log(`AB ${process.argv[2]} ${r.door} ${r.vp} ${f.length?"FAIL":"PASS"} cold ${c.readyMs} warm ${w.readyMs} lt cold ${c.longTasks}/${c.longMax} warm ${w.longTasks}/${w.longMax} ${f.join(",")}`)}' /tmp/ab-base.json base
++ mkdir -p /home/runner/work/ironlog/ironlog/out/shots
++ cp /tmp/ab-base.txt /tmp/ab-base.json /home/runner/work/ironlog/ironlog/out/shots/
+
+
