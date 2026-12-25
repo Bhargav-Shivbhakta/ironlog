@@ -1,0 +1,2 @@
+request: lc-notes-a5-dark-1440-my38awpj by builder
+PASS 30s #1 NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'features/notes/dev.html?widgets=notes:L' --looks precision,almanac,daylight --widths 1440 --larger
