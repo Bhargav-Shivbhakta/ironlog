@@ -1,0 +1,32 @@
+$ node tools/test/launch/a10-speed.js todo
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| todo | 571 | 226 | 97 | 55 | 1.24 | 0.29 | 0.62 | - | - | 1.26 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| todo | 601 | 239 | 104 | 60 | 1.25 | 0.29 | 0.70 | - | - | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+Worst frames, todo phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  186 332ms  
+  522 76ms  64 TimerHandler:setTimeout s index.html?seed=0 329
+  1231 63ms  30 import.then  chunk-ENIRYGTQ.js -1
+
+Worst frames, todo laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  182 317ms  
+  1207 65ms  29 import.then  chunk-ENIRYGTQ.js -1
+PASS todo phone: ready cold 1.24 s, warm 0.29 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 97 KB gz by ready
+PASS todo laptop: ready cold 1.25 s, warm 0.29 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 104 KB gz by ready
+ALL PASS
+todo phone cold ready 1.24 warm 0.29
+todo laptop cold ready 1.25 warm 0.29
+
+
