@@ -11,7 +11,7 @@ if (!app || !A.APPS.includes(app)) { console.log('usage: a10-speed.js <app>'); p
 const dist = path.join(A.ROOT, 'dist');
 if (!fs.existsSync(path.join(dist, 'app', 'index.html'))) { console.log('building dist/ (tools/release/build.js --no-budget) ...'); execFileSync('node', ['tools/release/build.js', '--no-budget'], { cwd: A.ROOT, stdio: 'ignore' }); }
 const out = path.join(os.tmpdir(), `a10-${app}-${process.pid}.json`);
-try { execFileSync('node', ['tools/perf/profile.js', '--root', 'dist', '--only', app, '--runs', runs, '--json', out], { cwd: A.ROOT, stdio: ['ignore', 'inherit', 'inherit'], env: process.env }); }
+try { execFileSync('node', ['tools/perf/profile.js', '--root', 'dist', '--only', app, '--runs', runs, '--loaf', '--json', out], { cwd: A.ROOT, stdio: ['ignore', 'inherit', 'inherit'], env: process.env }); }
 catch (e) { console.log('FAIL harness: profile.js stopped: ' + String(e.message).split('\n')[0]); process.exit(1); }
 const d = JSON.parse(fs.readFileSync(out, 'utf8')); fs.rmSync(out, { force: true });
 let bad = 0; const s = (ms) => (ms == null ? '-' : (ms / 1000).toFixed(2) + ' s');

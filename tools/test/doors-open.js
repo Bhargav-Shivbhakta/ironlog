@@ -6,7 +6,7 @@ const srv = require('./srv'), path = require('path');
 const i = process.argv.indexOf('--root'), root = i < 0 ? null : path.resolve(process.argv[i + 1]);
 const shots = process.env.CI_SHOTS && !root ? process.env.CI_SHOTS : null;
 const DOORS = [['training', 'training'], ['diet', 'diet'], ['todo', 'todo'], ['schedule', 'schedule'], ['grocery', 'grocery'], ['budget', 'budget'], ['skin', 'skin'], ['chores', 'chores'], ['pledge', 'pledge'], ['today', 'calendar'], ['today', 'clock'], ['today', 'water'], ['today', 'notes']];
-const SCREEN = { skin: '.door-screen .scr, .door-screen .lp', pledge: '.door-screen .pc-shell', todo: '.td-lap.td-ph', notes: '.nt-lap.nt-ph' };   // phone (To-Do and Notes: their full pages, CEO 2026-12-24)
+const SCREEN = { skin: '.door-screen .scr, .door-screen .lp', pledge: '.door-screen .pc-shell', budget: '.door-screen .pa[data-app="budget"]', todo: '.td-lap.td-ph', notes: '.nt-lap.nt-ph' };   // phone (Budget: its page, CEO 2026-12-23; To-Do and Notes: their full pages, CEO 2026-12-24)
 const LAPTOP = { training: '.door-screen .lp[data-app="training"]', diet: '.d-page[data-app="diet"]', todo: '.td-lap', schedule: '.door-screen .pa[data-app="schedule"]',
   grocery: '.g-lap', budget: '.door-screen .pa[data-app="budget"]', skin: '.door-screen .lp', chores: '.door-screen .lp[data-app="chores"]', pledge: '.door-screen .lp[data-app="pledge"]',
   calendar: '.door-screen.cl', clock: '.door-screen .lp[data-app="clock"]', water: '.door-screen .lp', notes: '.nt-lap' };

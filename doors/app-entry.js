@@ -1,5 +1,6 @@
 // An app door opens the whole app, not only its widget. door.js loads this only when an app is opened and calls enterApp() (the first call counts). Today stays the widget board.
-//   Water, Budget, Schedule   laptop: their own laptop pages (#water-plan, #budget-bills, #schedule-week and the other tabs); phone: the widget
+//   Water, Schedule   laptop: their own laptop pages (#water-plan, #schedule-week and the other tabs); phone: the widget
+//   Budget         its own page on the laptop and the phone (CEO 2026-12-23: full page, 6 tabs on top; features/budget/laptop.js)
 //   Calendar       laptop: its own page (#calendar-week and the other tabs, features/calendar/laptop.js); phone: the widget
 //   Skin, Pledge   their own app screens (registerSkin's mountApp, features/pledge/app.js), phone and laptop. Their tabs are routes: #skin-shelf, #pledge-recap.
 //   Grocery        laptop: its own laptop pages (#grocery-list and the other tabs); phone: the widget with its sheets.
@@ -17,7 +18,7 @@ export const PAGE_LINKS = {
   chores: ['hub', 'history', 'people', 'points', 'season', 'weather', 'link', 'helpers', 'services', 'backup'],
 };
 const LAPTOP = { clock: () => import('../features/clock/laptop.js'), chores: () => import('../features/chores/laptop.js'), pledge: () => import('../features/pledge/laptop.js'), training: () => import('../features/training/laptop.js') };
-const PHONE_WIDGET = ['water', 'calendar', 'budget', 'schedule'];       // their own page is the laptop's only
+const PHONE_WIDGET = ['water', 'calendar', 'schedule'], OWN_PAGE = ['budget'];       // their own page is the laptop's only
 const title = (n) => n[0].toUpperCase() + n.slice(1);
 export const appOf = (route) => { const a = String(route || '').split('-')[0]; return APPS.includes(a) ? a : null; };
 
@@ -32,7 +33,9 @@ export function enterApp({ win, router, registry, owned, ROUTES: table }) {
   const doc = win.document, root = doc.getElementById('app-root'), html = doc.documentElement;
   const rel = 'features/integration/app-entry.css', link = doc.createElement('link'); link.rel = 'stylesheet';
   link.href = new URL((win.__assets && win.__assets[rel]) || rel, new URL('../', import.meta.url)).href; doc.head.append(link);
-  const wide = () => win.innerWidth >= 701;
+  // a media query, not innerWidth: innerWidth makes the browser finish style and layout first, and this runs right after the shell draws
+  // (30-38 ms of forced layout inside the first draw on every app door, A10 2026-12-23); it is the CSS breakpoint's own test
+  const mqWide = win.matchMedia ? win.matchMedia('(min-width: 701px)') : null, wide = () => (mqWide ? mqWide.matches : win.innerWidth >= 701);
   const screens = {}, shown = {};   // shown: the screen in use per app (laptop and phone screens differ)
                  // app -> {el, open(tab)}: the app's own screen, kept while the door is open
   const here = () => { const r = router.current(); const app = r && appOf(r.name); return app && owned(app) ? { app, name: r.name, sub: r.name.slice(app.length + 1) } : null; };
@@ -45,7 +48,7 @@ export function enterApp({ win, router, registry, owned, ROUTES: table }) {
     // Clock, Chores and Pledge have their own laptop pages (design/laptop-pages-a.html, -b.html); a phone keeps the widget, or Pledge its app screen
     if (LAPTOP[app] && wide()) { const { mountLaptop } = await LAPTOP[app](); let page = null; el.classList.add('lpage');
       return { el, open: async (tab) => { if (!page) page = await mountLaptop(el, { handle, tab }); else await page.go(tab); } }; }
-    if (PHONE_WIDGET.includes(app)) return { el, open: (tab) => handle.widget.mountApp(el, tab) };   // the laptop pages; a phone keeps the widget
+    if (PHONE_WIDGET.includes(app) || OWN_PAGE.includes(app)) return { el, open: (tab) => handle.widget.mountApp(el, tab) };   // the laptop pages; a phone keeps the widget
     const { mountApp } = await import('../features/pledge/app.js');
     let page = null; el.classList.add('papp');
     return { el, open: async (tab) => { if (!page) { page = await mountApp(el, { model: handle.model, widget: handle.widget, tab: tab || 'today' }); return; } if (tab) page.S.tab = tab; await page.draw(); } };
@@ -93,7 +96,8 @@ export function enterApp({ win, router, registry, owned, ROUTES: table }) {
     if (TABS[at.app].includes(tab) && tab !== (at.sub || TABS[at.app][0])) win.setTimeout(() => router.go(`${at.app}-${tab}`), 0);
   }, true);
   router.on(() => open(true).catch(failed));
-  new win.MutationObserver(place).observe(root, { childList: true });
+  // the shell's draw replaces the page, or (its very first draw, features/app.js) fills #main a frame after the shell: either way place the screen
+  new win.MutationObserver((ms) => { if (ms.some((m) => m.target === root || m.target.id === 'main')) place(); }).observe(root, { childList: true, subtree: true });
   let was = wide(); win.addEventListener('resize', () => { if (wide() !== was) { was = wide(); open(false).catch(failed); } });
   return open(true).catch(failed);
 }
