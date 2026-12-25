@@ -1,0 +1,5 @@
+request: lc-grocery-a2-5-my385vyg by builder
+PASS 14s #1 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-products.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390
+PASS 16s #2 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-s.json --page "features/grocery/dev.html?widgets=grocery:S" --widths 390
+PASS 72s #3 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390
+PASS 45s #4 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-tall.json --page "features/grocery/dev.html?widgets=grocery:T" --widths 1440
