@@ -1,0 +1,5 @@
+request: lc-schedule-a2-1-my38dngg by builder
+PASS 8s #1 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-banner.json --page "features/schedule/dev.html?widgets=schedule:L&banner=1" --widths 390
+PASS 180s #2 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-l.json --page "features/schedule/dev.html?widgets=schedule:L" --widths 390
+PASS 15s #3 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-m.json --page "features/schedule/dev.html?widgets=schedule:M" --widths 390
+PASS 5s #4 V=1 node tools/test/training-taps.js tools/test/jobs/schedule-review.json --page "features/schedule/dev.html?widgets=schedule:L&time=06:50" --widths 390
