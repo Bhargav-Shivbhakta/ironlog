@@ -1,0 +1,12 @@
+request: soon-rules-my39e6db by builder
+FAIL 86s #1 firestore + storage rules (emulator)
+    not ok 192 - M5 own data: a free or lapsed person writes free kinds only; reads and deletes stay open; the claim must be a live end time
+    error: |-
+    not ok 193 - M5 one bundle opens its own kinds only
+    error: |-
+    not ok 194 - CEO bundles: Calendar (events, occasions) and Clock (alarms, focus sessions) are free; Notes and lists need Home
+    error: |-
+    not ok 195 - M5 tasks are basic: free without paid fields; repeat or reminderRule needs Day
+    error: |-
+    not ok 205 - closed: nobody makes a household, a membership or their own profile from the app
+    error: 'Expected request to fail, but it succeeded.'
