@@ -3,7 +3,7 @@
 // `goals/prefs` record, so a partner can never read them. Every change has one Undo.
 import { ic, esc, fmt, btn, list, amt } from './html.js';
 import { dayShort } from './widget-views.js';
-import { fasting, meds, recipeImport, nutrientTotals, netCarbs, cleanRing, cleanKeto, buildReport, ALLERGENS } from '../../engines/diet/index.js';
+import { fasting, meds, recipeImport, nutrientTotals, nutrientGaps, netCarbs, cleanRing, cleanKeto, buildReport, ALLERGENS } from '../../engines/diet/index.js';
 import { addDays } from '../../engines/time/civil.js';
 
 const note = (t) => `<p class="dw-note">${t}</p>`;
@@ -32,11 +32,17 @@ const eatenItems = (m, D) => {
   if (D.nrange !== 7) return m.v.rows.filter((r) => r.status === 'eaten').flatMap((r) => m.itemsOfEntry(r.id));
   const from = addDays(m.v.date, -6); return (m.S.diary || []).filter((e) => e.profileId === m.me && e.date >= from && e.date <= m.v.date && (e.status || 'eaten') === 'eaten').flatMap((e) => m.itemsOfEntry(e.id));
 };
+// the gaps over the last 7 logged days (engines/diet/micros.js nutrientGaps): what to get more of, and the person's own foods that have the most of it
+export function gapsOf(m) {
+  const from = addDays(m.v.date, -6), es = (m.S.diary || []).filter((e) => e.profileId === m.me && e.date >= from && e.date <= m.v.date && (e.status || 'eaten') === 'eaten');
+  return nutrientGaps(nutrientTotals(es.flatMap((e) => m.itemsOfEntry(e.id))), new Set(es.map((e) => e.date)).size, m.S.foods || []);
+}
 function nutrients(m, D) {
   const week = D.nrange === 7, days = week ? Math.max(1, new Set((m.S.diary || []).filter((e) => e.profileId === m.me && e.date >= addDays(m.v.date, -6) && e.date <= m.v.date && (e.status || 'eaten') === 'eaten').map((e) => e.date)).size) : 1;
   const all = nutrientTotals(eatenItems(m, D)), rows = all.filter((n) => n.listed), none = all.filter((n) => !n.listed);
   const row = (n) => { const a = Math.round(n.amount / days * 10) / 10, pct = n.pct == null ? null : Math.round(n.pct / days); return `<li><div class="row dw-static mo-nut"><span class="row-text"><span class="row-title">${n.label}</span><span class="row-sub">${n.listed} of ${n.of} ${n.of === 1 ? 'food lists' : 'foods list'} it</span></span><span class="row-trail"><b>${a.toLocaleString('en-US')} ${n.unit}</b>${pct == null ? '' : `<small>${pct}% of daily value</small>`}</span></div></li>`; };
-  return { t: 'All nutrients', sub: week ? 'Average of the logged days, last 7' : dayShort(m.v.date, m.v.off), b: seg('Range', [['x.nr|1', 'This day', !week], ['x.nr|7', '7 days', week]]) +
+  const gaps = gapsOf(m), gapList = gaps.length ? `<p class="list-head">Low over the last 7 days</p><ul class="list" role="list">${gaps.map((g) => `<li><div class="row dw-static mo-nut"><span class="row-text"><span class="row-title">${esc(g.label)}</span><span class="row-sub">${g.foods.length ? 'Your foods with the most: ' + esc(list(g.foods.map((f) => f.name))) : 'None of your foods lists it'}</span></span><span class="row-trail"><b>${g.pct}%</b><small>of daily value</small></span></div></li>`).join('')}</ul>` : '';
+  return { t: 'All nutrients', sub: week ? 'Average of the logged days, last 7' : dayShort(m.v.date, m.v.off), b: gapList + seg('Range', [['x.nr|1', 'This day', !week], ['x.nr|7', '7 days', week]]) +
     (rows.length ? `<ul class="list" role="list">${rows.map(row).join('')}</ul>` : note('Log some food to see its nutrients.')) +
     (none.length && rows.length ? note('Not listed by any food here: ' + list(none.map((n) => n.label.toLowerCase())) + '.') : '') + note('A nutrient a food does not list counts as unknown, so real totals can be higher. Daily values are the US label amounts, not a target for you.') };
 }

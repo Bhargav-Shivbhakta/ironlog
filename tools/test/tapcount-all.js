@@ -17,7 +17,7 @@ function plan() {
     const app = f.split('-')[0]; const sz = size(f); const lap = /wide|tall/.test(f) ? '1440' : '390';   // the tap count does not depend on width; one width keeps each run under the time limit
     let page;
     if (app === 'today') page = 'app/index.html';                                         // Today has no dev page: its jobs run on the real door (shell, profile menu, search)
-    else if (/^(training|diet|grocery|chores)-door\.json$/.test(f)) page = `app/${app}/index.html`;     // the app's real door on the phone (the app drawn as the page, rating gaps 2026-12-23)
+    else if (/^(training|diet|grocery|chores)-door(-\w+)?\.json$/.test(f)) page = `app/${app}/index.html`;     // the app's real door on the phone (the app drawn as the page, rating gaps 2026-12-23)
     else if (app === 'training') page = `app/index.html?widgets=training:${L[sz] || 'L'}`;
     else if (app === 'water') page = dev('water', `water:${L[sz] || 'L'}`);
     else if (app === 'budget') page = `features/budget/preview.html?widgets=budget:L` + (/keys|finish/.test(f) ? '&keys=1&svc=advisor,assistant,aiRecap' : '');
@@ -41,6 +41,10 @@ function plan() {
     else if (/diet-train/.test(f)) page = dev('diet', 'diet:L', '&train=1');
     else page = dev(app, `${app}:${L[sz] || 'L'}`);
     if (/-banner/.test(f)) page += '&banner=1'; else if (/-review/.test(f)) page += '&time=06:50';   // the page state these job files need
+    if (f === 'todo-page.json' || f === 'notes-door.json') {   // the full pages (CEO 2026-12-24): To-Do's own door, and Notes (#notes on the Today door), phone and laptop
+      (out[app] = out[app] || []).push(`V=1 ${T}${J}${f} --page "${f === 'todo-page.json' ? 'app/todo/index.html' : 'app/index.html#notes'}" --widths 390,1440`);
+      continue;
+    }
     if (f === 'todo-door.json') {          // To-Do on the real doors too (its own door and Today): the dev page cannot show a door-only fault
       for (const [pg, w] of [['app/todo/index.html', '390,1440'], ['app/index.html?widgets=todo:L', '390,1440']]) (out[app] = out[app] || []).push(`V=1 ${T}${J}${f} --page "${pg}" --widths ${w}`);
       continue;

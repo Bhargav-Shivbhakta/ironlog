@@ -1,0 +1,3 @@
+[
+ {"name": "Calorie schedule: Friday +200 (set up once: More, Recipes and more, Daily goals, Friday, Save)", "taps": 5, "once": true, "steps": [{"click": ".widget[data-type=\"diet\"] [data-act=\"d.menu\"]"}, {"click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|library\"]"}, {"click": "css=:is(.sheet, .d-page) [data-act=\"d.sheet|goals\"]"}, {"expect": "css=:is(.sheet, .d-page) >> text=Calorie schedule"}, {"select": ["css=:is(.sheet, .d-page) [data-ap=\"gl.sch.4\"]", "200"]}, {"click": "css=:is(.sheet, .d-page) [data-act=\"d.a.gsave\"]"}, {"expect": "text=Goals saved"}, {"toast": true}]}
+]

@@ -65,7 +65,7 @@ test('pantry: restock, stock change and list add / remove', async () => {
   await m.restock(pid); assert.equal((await m.grocery.read()).inventory[pid].status, 'full'); const a = await m.addToList([pid]); assert.equal(a.length, 1); await m.removeFromList(a); assert.equal((await m.addToList([pid])).length, 1);
 });
 test('services: off until the server has keys; flags can only be turned on with a key; every error has a fallback', async () => {
-  const off = createServices({ transport: devTransport(), kv: memoryKv() }); assert.equal((await off.settings()).every((s) => !s.on && (s.needs === 'none' || !s.available)), true); assert.equal((await off.setFlag('photo', true)).ok, false); assert.equal((await off.barcode({ code: '5012345678900' })).code, 'not_configured');
+  const off = createServices({ transport: devTransport(), kv: memoryKv() }); assert.equal((await off.settings()).every((s) => (s.key === 'offbarcode' ? s.on : !s.on) && (s.needs === 'none' || !s.available)), true); assert.equal((await off.setFlag('photo', true)).ok, false); await off.setFlag('offbarcode', false); assert.equal((await off.barcode({ code: '5012345678900' })).code, 'not_configured');
   const on = createServices({ transport: devTransport({ keys: { ai: true, food: true, off: true } }), kv: memoryKv() }); assert.equal((await on.setFlag('barcode', true)).ok, true); const b = await on.barcode({ code: '5012345678900' }); assert.equal(b.ok, true); assert.equal(b.item.name, 'Oat drink, barista');
   assert.equal((await on.barcode({ code: '12' })).code, 'bad_input'); assert.equal((await on.barcode({ code: '9999999999999' })).code, 'not_found');
 });

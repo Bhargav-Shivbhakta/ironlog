@@ -9,13 +9,14 @@ import { speechCtor, shrinkImage } from './camera.js';
 import { toast } from '../../core/ui/toast.js';
 import { placeToast } from '../toast-place.js';
 import { useStyle } from './shop-style.js';
+import { readImport } from '../../engines/grocery/import-apps.js';
 
 const tile = (act, icn, t, extra = '') => `<button type="button" class="cap-tile" data-act="${act}"${extra}>${ic(icn)}<span>${t}</span></button>`;
 function addSheet(m, X) {
   useStyle();
   const D = m.D, svc = Object.fromEntries(D.svc.map((r) => [r.name, r])), voice = !!speechCtor(typeof window === 'undefined' ? {} : window);
   const tiles = tile('g.captype', 'pencil', 'Type') + tile('g.cappaste', 'list-checks', 'Paste') + tile('g.capphoto|list', 'camera', 'Photo of a list') + tile('g.capphoto|shot', 'upload', 'Screenshot') +
-    tile('g.caprecipe', 'link', 'Recipe') + (svc.barcode && svc.barcode.on ? tile('g.scan', 'scan-barcode', 'Barcode') : '') + tile('g.receipt', 'receipt', 'Receipt') +
+    tile('g.caprecipe', 'link', 'Recipe') + (svc.barcode && svc.barcode.on ? tile('g.scan', 'scan-barcode', 'Barcode') : '') + tile('g.receipt', 'receipt', 'Receipt') + tile('g.capimport', 'download', 'From another app') +
     (voice ? tile('g.capvoice', 'mic', X.listening ? 'Listening…' : 'Say it', ` aria-pressed="${!!X.listening}"`) : '') + (svc.ai && svc.ai.enabled ? tile('g.voice', 'wand-sparkles', 'Assistant') : '');
   return { t: 'Add to ' + D.cur.label.toLowerCase(), sub: D.cur.dates,
     b: `<form data-form="g.addq" class="input-wrap" autocomplete="off">${ic('search', 'icon--s lead')}<input class="input" id="ga-q" name="q" type="text" placeholder="What do you need?" aria-label="What do you need? For example milk, eggs 2, onions" value="${esc(m.ui.q)}" autofocus enterkeyhint="done"></form><div class="cap-tiles" role="group" aria-label="Ways to add">${tiles}</div><div id="ga-res" class="ga-res">${addResults(m, X)}</div>`,
@@ -39,6 +40,15 @@ function photoSheet(m, X) {
   return { t, b: (X.sharedPic ? `<p><img src="${esc(X.sharedPic)}" alt="The shared picture" width="160"></p>` : '') + (X.capErr ? errorBox(X.capErr) : '') + (ready ? info('Privacy', 'The photo is read once, then deleted.') + `<label class="btn btn--primary btn--block filebtn">${ic(shot ? 'upload' : 'camera', 'icon--s')}${shot ? 'Choose a screenshot' : 'Take or choose a photo'}<input type="file" id="cap-file" accept="image/*"${shot ? '' : ' capture="environment"'} hidden></label>`
     : note(svc && svc.on ? 'Reading photos is not available yet.' : 'Reading photos is switched off. Turn on Assistant list in Settings.') + `<div class="inline-actions">${btn('g.sheet|settings', 'Settings', 'btn--neutral', 'settings')}</div>`) +
     `<div class="inline-actions">${btn('g.cappaste', 'Paste the text instead', 'btn--plain', 'list-checks')}</div>` };
+}
+// from AnyList or Paprika (engines/grocery/import-apps.js): a list file or Paprika's recipe export, read on this device; recipes are picked, then checked like any list
+function importSheet(m, X) {
+  const R = X.impRecipes, pick = X.impPick || new Set();
+  if (X.busy) return { t: 'From another app', b: `<div class="busy" role="status">${ic('refresh-cw')}<p>Reading the file…</p></div>` };
+  if (R) return { t: 'Recipes from Paprika', sub: R.length + (R.length === 1 ? ' recipe' : ' recipes'), b: list(R.slice(0, 300).map((r, i) => `<div class="row cap-row"><button type="button" class="tick" data-act="g.impt|${i}" aria-pressed="${pick.has(i)}" aria-label="Shop for ${esc(r.name)}"><span>${ic('check')}</span></button><span class="row-text"><span class="row-title">${esc(r.name)}</span><span class="row-sub">${r.ingredients.length} ${r.ingredients.length === 1 ? 'ingredient' : 'ingredients'}</span></span></div>`)),
+    f: pick.size ? blockBtn('g.impcheck', 'Check ingredients of ' + pick.size + (pick.size === 1 ? ' recipe' : ' recipes'), 'btn--primary', 'list-checks') : blockBtn('g.capimport', 'Choose another file', 'btn--neutral', 'download') };
+  return { t: 'From another app', sub: 'AnyList or Paprika', b: (X.capErr ? `<p class="note warn" role="alert">${esc(X.capErr)}</p>` : '') + `<label class="btn btn--primary btn--block filebtn">${ic('download')}Choose the file<input type="file" id="imp-file" accept=".txt,.text,.csv,.html,.htm,.paprikarecipes,.paprikarecipe,text/plain,text/html" hidden></label>` +
+    note('A list shared as text, or Paprika’s recipe export. It is read on this device.') + `<div class="inline-actions">${btn('g.cappaste', 'Paste the list instead', 'btn--plain', 'list-checks')}</div>` };
 }
 function checkSheet(m, X) {
   useStyle();
@@ -73,7 +83,12 @@ function actions(api) {
     t.form.dataset.form = many ? 'g.capq' : 'g.addq';
     if (many) { const r = document.getElementById('ga-res'); if (r) r.innerHTML = `<div class="inline-actions">${btn('g.capline', 'Check ' + items.length + (items.length === 1 ? ' item' : ' items'), 'btn--primary', 'list-checks')}</div>` + note(esc(items.map((x) => (x.qty > 1 ? x.qty + ' × ' : '') + x.name).join(', '))); } };
   const onSubmit = (e) => { const f = e.target.closest && e.target.closest('[data-form="g.capq"]'); if (!f) return; e.preventDefault(); const items = parseList(new FormData(f).get('q')); if (items.length) check(items); };
-  const onChange = (e) => { const t = e.target; if (t && t.id === 'cap-file' && t.files && t.files[0]) readPhotoFile(api, t.files[0]); };
+  const onChange = (e) => { const t = e.target; if (t && t.id === 'cap-file' && t.files && t.files[0]) readPhotoFile(api, t.files[0]); if (t && t.id === 'imp-file' && t.files && t.files[0]) readFile(t.files[0]); };
+  const readFile = async (file) => { X().capErr = null; X().busy = true; api.redraw();
+    let r; try { r = await readImport({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) }); } catch { r = { kind: 'none', why: 'That file could not be read.' }; } X().busy = false;
+    if (r.kind === 'list') return check(parseList(r.lines.join('\n')));
+    if (r.kind === 'recipes') { X().impRecipes = r.recipes; X().impPick = new Set(); return api.show('capimport'); }
+    X().capErr = r.why; return api.redraw(); };
   // pasting a list goes straight to "Check what we read" (the field would drop the line breaks; the box needs no second tap)
   const onPaste = (e) => { const t = e.target; if (!t || (t.id !== 'cap-text' && !q(e)) || (t.id === 'cap-text' && X().paste === 'recipe')) return; const text = (e.clipboardData && e.clipboardData.getData('text')) || '';
     if (!/\n/.test(text.trim())) return; const items = parseList(text); if (!items.length) return; e.preventDefault(); X().capErr = null; X().text = text; check(items); };
@@ -112,6 +127,9 @@ function actions(api) {
       rec.onerror = (e) => { toast({ message: e.error === 'not-allowed' ? 'The microphone is blocked. Type instead.' : 'Could not hear that. Type instead.', kind: 'error' }); placeToast(); };
       rec.onend = () => { rec = null; X().listening = false; const items = parseList(heard); if (items.length) check(items); else api.redraw(); };
       try { rec.start(); } catch { rec = null; X().listening = false; api.redraw(); } },
+    'g.capimport': () => { X().busy = false; X().capErr = null; X().impRecipes = null; X().impPick = null; return api.show('capimport'); },
+    'g.impt': (i) => { const p = X().impPick || (X().impPick = new Set()); if (p.has(+i)) p.delete(+i); else p.add(+i); api.redraw(); },
+    'g.impcheck': () => { const R = X().impRecipes || [], lines = [...(X().impPick || [])].flatMap((i) => (R[i] ? R[i].ingredients : [])); X().impRecipes = null; return check(recipeItems(lines)); },
     'g.capt': (i) => { const r = X().cap[+i]; r.picked = !r.picked; api.redraw(); },
     'g.capc': (a) => { const [i, id] = a.split('~'); X().cap[+i] = pickChoice(X().cap[+i], id, context(m)); api.redraw(); },
     'g.capadd': async () => { const rows = X().cap || []; X().cap = null; const r = await addCapture(m.g, rows, { week: m.D.active }); if (r.error) return api.done(r); m.ui.q = '';
@@ -119,4 +137,4 @@ function actions(api) {
   };
 }
 
-export default { sheets: { add: addSheet, cappaste: pasteSheet, capphoto: photoSheet, capcheck: checkSheet }, large: ['add', 'cappaste', 'capphoto', 'capcheck'], actions };
+export default { sheets: { add: addSheet, cappaste: pasteSheet, capphoto: photoSheet, capcheck: checkSheet, capimport: importSheet }, large: ['add', 'cappaste', 'capphoto', 'capcheck', 'capimport'], actions };

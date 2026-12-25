@@ -56,6 +56,9 @@ export function dayView(S, me, { today, off = 0, targets = null, habits = { list
   const open = sorted.filter((r) => r.status !== 'eaten'), eaten = sorted.filter((r) => r.status === 'eaten').concat(extras).reverse();
   const start = mondayOf(d), week = []; for (let i = 0; i < 7; i++) { const wd = addDays(start, i); week.push({ date: wd, off: off + (i - ((weekday(d) + 6) % 7)), k: wd <= today ? Math.round(totals(S, me, wd, today).calories) : 0, future: wd > today, day: ['M', 'T', 'W', 'T', 'F', 'S', 'S'][i], num: +wd.slice(8) }); }
   const hs = habitsOf(habits, d), ov = d === today ? trainday : null; if (ov && !ov.no) goals.goals = { ...goals.goals, protein: ov.protein, calories: ov.kcal };
+  // the calorie schedule by weekday (targets.schedule, Monday first): this day's change on top of the daily goal; a training-day offer for today wins
+  const baseCalories = goals.goals.calories, schedule = targets && Array.isArray(targets.schedule) ? targets.schedule : null, dayDelta = schedule && !(ov && !ov.no) ? Math.round(+schedule[(weekday(d) + 6) % 7] || 0) : 0;
+  if (dayDelta) goals.goals = { ...goals.goals, calories: baseCalories + dayDelta };
   return { ring: cleanRing(ring), trainNote: ov && !ov.no ? ov.note : '', trainOff: !!(ov && ov.no), date: d, off, rows: open.concat(eaten), sorted, planned: sorted.filter((r) => r.status === 'planned'), t, goals: goals.goals, hasTargets: !!targets, targets, totals: t, left: goals.goals.calories - t.calories, next: sorted.find((r) => r.status === 'planned') || null,
-    week, weekStart: start, habits: hs, hab: hs.map((h) => h.on), eatenCt: rows.filter((r) => r.status === 'eaten').length + extras.length, count: rows.length + extras.length, isToday: off === 0 };
+    week, weekStart: start, baseCalories, schedule, dayDelta, habits: hs, hab: hs.map((h) => h.on), eatenCt: rows.filter((r) => r.status === 'eaten').length + extras.length, count: rows.length + extras.length, isToday: off === 0 };
 }

@@ -7,6 +7,9 @@ import { circleViews } from './circle.js';
 import { quickChoose, parseVoice, PROVIDERS, providerState } from './extras.js';
 import { createProgressPhotos } from './photos.js';
 import { loadLibrary, PRESETS } from './library.js';
+import { generateSession, GROUPS } from '../../engines/training/generate.js';
+import { groupsTrainedOn } from '../../engines/training/muscles.js';
+import { DEMOS } from './demos.js';
 import { buildProgramme, draftFromPlan, validate, dietProgramme } from './programme.js';
 import { addDays, weekday, daysBetween } from '../../engines/time/civil.js';
 import { readPrefs, restFor, PREFS, plateOpts } from './prefs.js';
@@ -173,6 +176,14 @@ export function createModel(deps) {
       await load(); return { msg: draft.name + ' is your programme' }; }),
     setEquipment: (list) => run(async () => { await kv.set('training.equipment', list); return { msg: list.length + ' kinds of equipment saved', noUndo: true }; }),
     setMedia: (on) => run(async () => { await kv.set('training.media', !!on); return { msg: on ? 'Exercise pictures are on' : 'Exercise pictures are off', noUndo: true }; }),
+    // a session made for you (engines/training/generate.js): today's exercises not started yet are set aside and the made ones are added; one Undo brings the plan back
+    useSession: (gen) => run(async () => { if (!gen || !gen.exercises || !gen.exercises.length) return null; snap(); let off = 0;
+      for (const e of S.ex) if (!e.removed && !e.skip && !e.sets.some((q) => q.d)) { e.skip = true; S.meta.skipped = [...new Set([...(S.meta.skipped || []), e.id])]; off++; }
+      const first = S.ex.length;
+      for (const [k, x] of gen.exercises.entries()) { const p = { id: 'g-' + S.date + '-' + (first + k), name: x.name, sets: x.sets, repMin: x.repMin, repMax: x.repMax, rest: x.rest, custom: true, libId: x.libId, movementType: x.movementType, muscleGroup: x.muscle, ...(x.equipment ? { equip: x.equipment } : {}) };
+        S.meta.extra = [...(S.meta.extra || []), p]; S.ex.push(await buildEx(p, S.date, null, S.readiness.score, S.meta)); }
+      S.cur = first; await saveMeta(); await persist();
+      return { msg: gen.exercises.length + ' exercises made for you, about ' + gen.minutes + ' min' + (off ? ' · today’s plan is set aside' : '') }; }),
     // swap the current exercise for another one (a library entry): same sets and reps, the weight carries over, the old one is hidden for today
     swapEx: (libId) => run(async () => { const lib = await loadLibrary(), x = lib.get(libId), old = curEx(); if (!x || !old) return null; snap();
       const p = { id: 'x-' + S.date + '-' + S.ex.length, name: x.name, sets: old.sets.length, repMin: old.rr[0], repMax: old.rr[1], rest: old.rest, custom: true, libId: x.id };
@@ -205,6 +216,13 @@ export function createModel(deps) {
   async function providers() { const out = []; for (const p of PROVIDERS) { const on = !!(await kv.get('training.adapter.' + p.id)), st = deps.connect && deps.connect.status ? await deps.connect.status(p.id).catch(() => null) : null; out.push({ ...p, on, state: providerState(p, on, st) }); } return out; }
   act.provider = (id, on) => run(async () => { await kv.set('training.adapter.' + id, !!on); const p = PROVIDERS.find((x) => x.id === id); return { msg: p.name + (on ? ' import on' : ' import off'), noUndo: true }; });
   act.photosOn = (on) => run(async () => { await photos.setOn(on); return { msg: on ? 'Progress photos on' : 'Progress photos off', noUndo: true }; });
-  return { warmRamp: () => { const e = curEx(); if (!e) return []; return warmupRamp((e.sets.find((s) => !isWarmup(s)) || {}).w, e.unit, { ...plateOpts(P, e.unit), noBar: noBarFor(e) }); }, prefs: () => P, reloadPrefs, rev: () => rev, day: day_, today, decor: decor(() => S, anyDone), photos, providers, aiOn, voiceSupported: () => true, deps, load, profile, now, get state() { return S; }, act, undo, canUndo, live, curEx, nextSet, setsDone, anyDone, vol, prs, restLeft, readiness, lastTxt, week, cardioEst, tips, checkinDraft, guided, resetGuided, units, startInfo, store: deps.store, circle: async () => (deps.sharing ? circleViews({ engine, people: await deps.sharing.people().catch(() => []), today: today() }) : []), canCoach: async () => (deps.sharing ? (await deps.sharing.people().catch(() => [])).filter((x) => x.role === 'client') : []), equipment: async () => (await kv.get('training.equipment')) || PRESETS.gym, media: async () => !!(await kv.get('training.media')), makeLong, programme: async () => { const r = await deps.store.get({ kind: 'trainingPlan', id: 'plan' }).catch(() => null); return draftFromPlan(r && r.json ? (typeof r.json === 'string' ? JSON.parse(r.json) : r.json) : null, today()); },
+  // what a made session would be now: the time asked, the equipment kept in Settings, the muscles trained in the last two days left to recover
+  async function makeSession({ minutes = 30, focus = null } = {}) {
+    const lib = await loadLibrary(), owned = (await kv.get('training.equipment')) || PRESETS.gym, t = today(), lifts = await engine.lifts({ days: 3 }).catch(() => []), recovering = new Set();
+    for (const d of [addDays(t, -1), addDays(t, -2)]) for (const g of groupsTrainedOn(lifts, d)) recovering.add(g === 'Biceps' || g === 'Triceps' ? 'Arms' : g === 'Full body' ? null : g);
+    recovering.delete(null); const g = generateSession(lib.all, { minutes, owned, recovering, focus: focus && focus.length ? focus : null, known: new Set(Object.keys(DEMOS)) });
+    return { ...g, recovering: GROUPS.filter((x) => recovering.has(x)) };
+  }
+  return { makeSession, warmRamp: () => { const e = curEx(); if (!e) return []; return warmupRamp((e.sets.find((s) => !isWarmup(s)) || {}).w, e.unit, { ...plateOpts(P, e.unit), noBar: noBarFor(e) }); }, prefs: () => P, reloadPrefs, rev: () => rev, day: day_, today, decor: decor(() => S, anyDone), photos, providers, aiOn, voiceSupported: () => true, deps, load, profile, now, get state() { return S; }, act, undo, canUndo, live, curEx, nextSet, setsDone, anyDone, vol, prs, restLeft, readiness, lastTxt, week, cardioEst, tips, checkinDraft, guided, resetGuided, units, startInfo, store: deps.store, circle: async () => (deps.sharing ? circleViews({ engine, people: await deps.sharing.people().catch(() => []), today: today() }) : []), canCoach: async () => (deps.sharing ? (await deps.sharing.people().catch(() => [])).filter((x) => x.role === 'client') : []), equipment: async () => (await kv.get('training.equipment')) || PRESETS.gym, media: async () => !!(await kv.get('training.media')), makeLong, programme: async () => { const r = await deps.store.get({ kind: 'trainingPlan', id: 'plan' }).catch(() => null); return draftFromPlan(r && r.json ? (typeof r.json === 'string' ? JSON.parse(r.json) : r.json) : null, today()); },
     on: (fn) => { listeners.add(fn); return () => listeners.delete(fn); }, emit: () => listeners.forEach((f) => f()) };
 }

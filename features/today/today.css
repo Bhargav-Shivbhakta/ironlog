@@ -192,3 +192,22 @@ html[data-look="almanac"] .shell.v-today:not(.edit) .topbar .trail{visibility:vi
 /* Daylight: its cells are shorter than the other looks' and its cards roomier, so a small widget gives up padding (and the Diet ring a little size) to keep its button whole */
 [data-look="daylight"] .tpage .widget[data-size="S"]{padding-block:var(--space-2)}
 [data-look="daylight"] .tpage .widget[data-size="S"] .dr-s .ring{inline-size:84px;block-size:84px;margin-inline:auto}
+/* Plan a time by dragging a task (plan-time.js): the held row, the card that follows the finger, and the free times as drop rows */
+.day-row[data-pt-task]{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.day-row.is-held{opacity:.4}
+.pt-ghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;max-width:280px;padding:var(--space-2) var(--space-3);background:var(--color-surface);border-radius:var(--radius-md);box-shadow:var(--shadow-2);font-weight:var(--font-weight-semibold);overflow-wrap:anywhere}
+.pt-dragging,.pt-dragging *{cursor:grabbing}
+.pt-box{list-style:none;padding:0}
+.pt-box.pt-over{position:fixed;z-index:55;background:var(--color-surface);border-radius:var(--radius-xl);box-shadow:var(--shadow-2);padding:var(--space-3) var(--space-4)}
+.pt-cap{margin:0 0 var(--space-2);font-weight:var(--font-weight-semibold);color:var(--app-schedule-ink)}
+.pt-rows{border-top:0;padding:0}
+.pt-free{--c:var(--app-schedule-graphic);min-height:var(--touch-comfortable);margin:var(--space-1) 0;border:2px dashed var(--app-schedule-accent);border-radius:var(--radius-md);background:var(--app-schedule-soft);color:var(--app-schedule-ink);font-weight:var(--font-weight-semibold)}
+.pt-free.is-over{border-style:solid;background:var(--color-accent-soft)}
+.pt-free .tm{color:var(--app-schedule-ink)}
+.board .widget[data-type="todo"] .wl[data-tid]{touch-action:pan-y}
+.wl.is-held{opacity:.4}
+.pt-over .pt-free{padding-inline:var(--space-3)}
+.pt-over .pt-free::before,.pt-over .pt-free .nd{display:none}
+.pt-free{flex-wrap:wrap;column-gap:var(--space-2)}
+.pt-free .nm{flex:1 1 10em}
+.pt-free .tm{margin-inline-start:auto;white-space:nowrap}

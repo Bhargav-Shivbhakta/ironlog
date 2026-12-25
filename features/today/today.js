@@ -132,7 +132,7 @@ export function createToday(deps) {
   const clock = () => { const t = time.toZone(time.now()); return { hour: t.hour, minutes: t.hour * 60 + t.minute, date: t.date, weekday: t.weekday }; };
 
   const acts = {
-    ...Object.fromEntries(['confirm', 'drop', 'done', 'today', 'move', 'tomorrow', 'close', 'skip', 'onboard', 'focus', 'menu'].map((n) => ['day.' + n, dayAct(n)])),
+    ...Object.fromEntries(['confirm', 'drop', 'done', 'today', 'move', 'tomorrow', 'close', 'skip', 'onboard', 'focus', 'menu', 'plan'].map((n) => ['day.' + n, dayAct(n)])),
     'lay.edit'() { S.edit = true; render(); },
     'lay.done'() { S.edit = false; sheet?.close(true); render(); },
     'lay.undo'() { restore(hist.undo(snap())); }, 'lay.redo'() { restore(hist.redo(snap())); },

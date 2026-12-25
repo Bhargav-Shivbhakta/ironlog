@@ -10,6 +10,7 @@ import { REF, TAGS } from './ref.js';
 import { esc, ic, meter } from './html.js';
 import { openPage, pageStyles, PAGE_VIEWS, routeOf, viewOf } from './pages.js';
 import { timeText } from '../../core/ui/time-text.js';
+import { createScanCam } from './scan-cam.js';
 const PARTS = [() => import('./sheets-day.js'), () => import('./sheets-log.js'), () => import('./sheets-plan.js'), () => import('./sheets-app.js'), () => import('./why.js'), () => import('./insights.js'), () => import('./actions-log.js'), () => import('./cook-app.js'), () => import('./meals-app.js'), () => import('./actions-app.js'), () => import('./more.js'), () => import('./desktop.js'), () => import('./desk-views.js')];   // the sheets, pages and actions, in this order (parts() below)
 
 // The sheet views, actions, setup and insights load the first time they are needed (the widget on Today stays small).
@@ -90,7 +91,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     if (n === 'allergies') D.al = JSON.parse(JSON.stringify(m.allergies));
     if (n === 'insights') { const data = await P.INS.insightData(engine, today(), m.v); D.cards = P.INS.buildCards(data, today(), { water: !!ports.water }); D.needs = P.INS.needsOf(data, today()); D.open = D.open || new Set(); }
     await AP.prep(n); D.pinned = await m.pinned();
-    D.svc = { photo: await services.flag('photo'), voice: await services.flag('voice'), plan: await services.flag('plan'), search: await services.flag('search'), barcode: await services.flag('barcode'), fooddb: await services.flag('fooddb'), link: await services.flag('link') };
+    D.svc = { photo: await services.flag('photo'), voice: await services.flag('voice'), plan: await services.flag('plan'), search: await services.flag('search'), barcode: await services.flag('barcode'), fooddb: await services.flag('fooddb'), offbarcode: await services.flag('offbarcode'), link: await services.flag('link') };
     D.aiOn = D.svc.plan; D.canSpeak = typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   }
   function planMissing() {
@@ -126,7 +127,10 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   };
   // on a laptop a sheet opens over the page and the page stays; closing the sheet returns to it
   let under = null;
-  const restore = () => { handle = under ? under.h : null; name = under ? under.name : null; under = null; };
+  const restore = () => { cam.stop(); handle = under ? under.h : null; name = under ? under.name : null; under = null; };
+  // Scan a barcode: the live camera in the frame; a number read is looked up at once (scan-cam.js); a camera problem is said in the sheet
+  const cam = createScanCam({ onCode: (code) => { if (!D.log) return; D.log.code = code; D.log.camMsg = ''; act['l.lookup'](); }, onState: (st, msg) => { if (!D.log) return; const was = D.log.camMsg || ''; D.log.camMsg = st === 'ready' ? '' : msg; if (was !== D.log.camMsg) draw(); } });
+  const camSync = () => cam.sync(handle && handle.el, name === 'log' && !!D.log && D.log.view === 'new' && D.log.nf === 'scan' && !D.log.found && !D.log.busy);
   async function show(n, arg) {
     await parts(); await prep(n, arg); const c = SHEETS[n](m, D), wide = typeof window !== 'undefined' && window.innerWidth > 700;
     const asPage = PAGE_VIEWS.includes(n) && !(wide && n === 'history' && !forcePage) && (forcePage || wide || !!(handle && handle.isPage && handle.el.isConnected));
@@ -143,7 +147,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     handle = asPage ? openPage({ title: c.t, onClose: () => { if (me === handle) { handle = null; name = null; } if (router && !leaving) router.go('diet'); } }) : openSheet({ title: c.t, body: b, footer: c.f || '', detent: DETENT[n] || 'medium', onClose: () => { if (me === handle) restore(); } });
     if (asPage) { handle.body.innerHTML = b; setFoot(c); desk(n, c); go(); }
     const me = handle; handle.el.dataset.app = 'diet'; handle.el.dataset.sheetName = n; setHead(handle.el.querySelector('h3'), c); setTools(handle.el, c);
-    handle.el.addEventListener('input', onInput); handle.el.addEventListener('change', onChange); handle.el.addEventListener('submit', onSubmit);
+    handle.el.addEventListener('input', onInput); handle.el.addEventListener('change', onChange); handle.el.addEventListener('submit', onSubmit); camSync();
   }
   async function redrawSheet() {
     if (!handle || !handle.el.isConnected || !name) return;
@@ -159,6 +163,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     setHead(handle.el.querySelector('h3'), c); setTools(handle.el, c); body.innerHTML = bodyOf(name, c, handle.isPage); body.scrollTop = y; setFoot(c); desk(name, c);
     if (q) { const el = body.querySelector('[data-lq]'); if (el) { el.focus({ preventScroll: true }); el.setSelectionRange(el.value.length, el.value.length); } }
     else if (fa && inSheet) { const el = [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (el && !el.disabled) try { el.focus({ preventScroll: true }); } catch { /* gone */ } }
+    camSync();
   }
   const region = () => { const r = handle && handle.el.querySelector('[data-lregion]'); if (r && name === 'log') r.innerHTML = P.SL.logList(m, D); else draw(); };
   let closedAt = -1e9;

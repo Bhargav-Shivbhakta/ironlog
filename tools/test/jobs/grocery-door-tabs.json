@@ -1,0 +1,6 @@
+[
+ {"name": "Door (phone): the row shows List, Meals, Pantry and Cook, List is where you are", "taps": 0, "daily": true, "steps": [{"wait": 2500}, {"expect": ".widget[data-type=\"grocery\"] .gtabs [aria-current=\"page\"]:has-text(\"List\")"}]},
+ {"name": "Door (phone): Meals in one tap", "taps": 1, "daily": true, "steps": [{"wait": 2500}, {"click": ".widget[data-type=\"grocery\"] .gtabs [data-act=\"g.smart\"]"}, {"expect": "css=:is(.sheet,.g-page) >> text=From your meals"}]},
+ {"name": "Door (phone): Pantry in one tap", "taps": 1, "daily": true, "steps": [{"wait": 2500}, {"click": ".widget[data-type=\"grocery\"] .gtabs [data-act=\"g.pantry\"]"}, {"expect": "css=:is(.sheet,.g-page) >> text=Pantry"}]},
+ {"name": "Door (phone): Cook in one tap", "taps": 1, "daily": true, "steps": [{"wait": 2500}, {"click": ".widget[data-type=\"grocery\"] .gtabs [data-act=\"c.cook\"]"}, {"expect": "css=.sheet[data-sheet-name=\"cook\"]"}]}
+]

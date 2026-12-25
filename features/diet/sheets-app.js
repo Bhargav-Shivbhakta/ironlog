@@ -101,9 +101,17 @@ export function progress(m, D) {
     `<p class="list-head">Protein</p><p class="dw-total"><span>Days at protein target</span><b>${hit} of ${logged.length}</b></p>${chart(' ap-protein', `Protein a day: at target on ${hit} of ${logged.length} logged days`, bars((x) => x.protein, ptop, (x) => x.proteinOk) + line(g.protein, ptop))}<p class="wsub">A day counts from ${fmt(g.protein * 0.9)} g, 90 % of your ${fmt(g.protein)} g goal. Grey days fell short.</p>` +
     `<p class="list-head">Weight</p>${weightChart(A(D).weights || [], m.v.targets && m.v.targets.goalWeightKg)}` + energyChart(A(D).energy), f: back('library'), detent: 'large' };
 }
+// the calorie schedule: a change for each weekday (Monday first), chosen from a list (no typing a minus on a phone keyboard); the week's total shows under it
+const SCH = [-600, -500, -400, -300, -200, -100, 0, 100, 200, 300, 400, 500, 600], WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const signed = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n));
+export function schedule(g) {
+  const s = [0, 1, 2, 3, 4, 5, 6].map((i) => Math.round(+((g.sch || {})[i]) || 0)), sum = s.reduce((a, b) => a + b, 0), base = +g.kcal || 0;
+  const sel = (i) => `<label class="field"><span class="field-label">${WD[i]}</span><span class="input-wrap"><select class="input" data-ap="gl.sch.${i}" aria-label="${WD[i]}: change to the daily calories">${[...new Set([...SCH, s[i]])].sort((a, b) => a - b).map((v) => `<option value="${v}"${v === s[i] ? ' selected' : ''}>${v ? signed(v) + ' kcal' : 'Same'}</option>`).join('')}</select></span></label>`;
+  return `<p class="list-head">Calorie schedule</p><div class="dw-fields dw-sched">${s.map((_, i) => sel(i)).join('')}</div><p class="wsub" role="status">${sum ? 'This week: ' + signed(sum) + ' kcal against ' + fmt(base) + ' a day' : s.some((x) => x) ? 'The same total over the week as ' + fmt(base) + ' a day' : 'Every day: ' + fmt(base) + ' kcal'}</p>`;
+}
 export function goals(m, D) {
   const g = A(D).gl, f = m.v.targets && m.v.targets.floor;
-  return { t: 'Daily goals', sub: 'Your own numbers', b: `<div class="dw-fields">${fld('gl.kcal', 'Calories', g.kcal, { mode: 'numeric', unit: 'kcal', max: 5 })}${fld('gl.protein', 'Protein', g.protein, { mode: 'numeric', unit: 'g', max: 3 })}${fld('gl.carbs', 'Carbs', g.carbs, { mode: 'numeric', unit: 'g', max: 4 })}${fld('gl.fat', 'Fat', g.fat, { mode: 'numeric', unit: 'g', max: 3 })}</div>${A(D).glErr ? `<p class="su-hint su-hint--red">${esc(A(D).glErr)}</p>` : ''}${note(f ? 'The minimum Wrenna sets for you is ' + fmt(f) + ' kcal. Check with a doctor or dietitian for a lower goal.' : 'These are your numbers. The weekly check can still suggest changes.')}`, f: back('library') + btn('a.gsave', 'Save', 'btn--primary', 'check') };
+  return { t: 'Daily goals', sub: 'Your own numbers', b: `<div class="dw-fields">${fld('gl.kcal', 'Calories', g.kcal, { mode: 'numeric', unit: 'kcal', max: 5 })}${fld('gl.protein', 'Protein', g.protein, { mode: 'numeric', unit: 'g', max: 3 })}${fld('gl.carbs', 'Carbs', g.carbs, { mode: 'numeric', unit: 'g', max: 4 })}${fld('gl.fat', 'Fat', g.fat, { mode: 'numeric', unit: 'g', max: 3 })}</div>${schedule(g)}${A(D).glErr ? `<p class="su-hint su-hint--red">${esc(A(D).glErr)}</p>` : ''}${note(f ? 'The minimum Wrenna sets for you is ' + fmt(f) + ' kcal. Check with a doctor or dietitian for a lower goal.' : 'These are your numbers. The weekly check can still suggest changes.')}`, f: back('library') + btn('a.gsave', 'Save', 'btn--primary', 'check') };
 }
 // ---- Programme menu ----
 export function programme(m, D) {

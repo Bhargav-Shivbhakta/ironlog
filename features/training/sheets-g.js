@@ -12,6 +12,17 @@ export function quick(m) {
   return { t: 'Quick workout', sub: 'Fit today into the time you have', b, f: '' };
 }
 
+// a session made for you (engines/training/generate.js via model.makeSession): how long, what to train (or chosen for you from what has recovered), the list, then Use
+const GEN_GROUPS = ['Legs', 'Back', 'Chest', 'Shoulders', 'Arms', 'Core'];
+export function gen(m, D) {
+  const G = D.gen || { minutes: 30, focus: [] }, r = G.res;
+  const mins = `<div class="seg seg--block" role="radiogroup" aria-label="How long">${[20, 30, 45, 60].map((n) => `<button type="button" role="radio" aria-checked="${G.minutes === n}" data-act="t.gen.min|${n}">${n} min</button>`).join('')}</div>`;
+  const focus = `<div class="chips" role="group" aria-label="What to train">${GEN_GROUPS.map((g) => `<button type="button" class="chip" aria-pressed="${G.focus.includes(g)}" data-act="t.gen.focus|${g}">${g}</button>`).join('')}</div>`;
+  const list = r && r.exercises.length ? `<ul class="list grp">${r.exercises.map((x) => `<li class="row"><span class="row-text"><span class="row-title">${esc(x.name)}</span><span class="row-sub">${x.sets} × ${x.repMin}–${x.repMax} · ${esc(x.group)}</span></span></li>`).join('')}</ul>` : `<p class="wsub">Nothing fits the equipment you have. Change it in Training settings.</p>`;
+  const sub = r ? (G.focus.length ? G.focus.join(', ') : r.groups.join(', ') + (r.recovering.length ? ' · ' + r.recovering.join(', ') + ' still recovering' : '')) : '';
+  return { t: 'Make me a session', sub, b: mins + focus + list, f: r && r.exercises.length ? btn('gen.use', 'Use this session · about ' + r.minutes + ' min', 'btn--primary btn--block', 'check') : '' };
+}
+
 export function voice(m, D) {
   if (!m.aiOn()) return { t: 'Voice logging', sub: 'Say a set, it is logged', b: `<p class="wsub" style="font-size:var(--type-subhead-size)">Turn on AI in Settings to log by voice.</p>`, f: '' };
   const hit = D.vc && D.vc.text ? D.vcHit : null;

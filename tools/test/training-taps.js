@@ -49,6 +49,7 @@ async function ready(p, page) {
           if (s.click != null) { const l = loc(p, s.click); await l.scrollIntoViewIfNeeded({ timeout: 3000 }).catch(() => {}); await l.click({ timeout: 3000 }); await p.waitForTimeout(250); if (T.isTap(s)) taps++; }
           else if (s.type) { const l = loc(p, s.type[0]); await l.click({ timeout: 3000 }); await p.keyboard.press('Control+A'); await p.keyboard.type(s.type[1], { delay: 20 }); await p.waitForTimeout(100); }
           else if (s.fill) { await loc(p, s.fill[0]).fill(s.fill[1], { timeout: 3000 }); await p.waitForTimeout(100); }
+          else if (s.select) { await loc(p, s.select[0]).selectOption(String(s.select[1]), { timeout: 3000 }); await p.waitForTimeout(150); if (!s.setup && !s.undo) taps++; }      // a choice in a list is one tap
           else if (s.expect != null) await any(p, s.expect).waitFor({ state: 'visible', timeout: 2500 });
           else if (s.toast) { const c = await require('./lib/toast').cover(p); if (c.length) throw new Error(c[0]); }
           else if (s.wait) await p.waitForTimeout(s.wait);

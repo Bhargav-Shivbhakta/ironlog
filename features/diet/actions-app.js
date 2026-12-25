@@ -11,7 +11,7 @@ const clone = (o) => JSON.parse(JSON.stringify(o));
 const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return Number.isFinite(n) ? n : null; };
 function setPath(o, path, val) { const p = path.split('.'); let t = o; for (let i = 0; i < p.length - 1; i++) { if (t[p[i]] == null) t[p[i]] = /^\d+$/.test(p[i + 1]) ? [] : {}; t = t[p[i]]; } t[p[p.length - 1]] = val; }
 export function appActions(c) {
-  const { m, D, engine, services } = c, L = engine.library, ap = () => D.app;
+  const { m, D, engine, services } = c, L = engine.library, ap = () => D.app, DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const collect = () => { const r = c.root(); if (!r) return; for (const el of r.querySelectorAll('[data-ap]')) setPath(D.app, el.dataset.ap, el.value); };
   const redraw = async () => { collect(); c.redraw(); };
   const toast = (msg, undo) => c.say({ msg, action: undo ? { label: 'Undo', run: async () => { await undo(); await c.reload(); } } : null });
@@ -56,7 +56,9 @@ export function appActions(c) {
     'a.reset': async () => { D.resetAsk = false; const r = await L.reset(); if (!r.ok) { c.redraw(); return c.say({ msg: 'There is nothing to reset.' }); } await c.reload(); c.redraw(); toast('Data reset', r.undo); },
     'a.hdel': async (date) => { const r = await L.removeDay(date); D.app.hist = await L.history(90); await c.reload(); c.redraw(); toast('Deleted ' + r.count + (r.count === 1 ? ' item' : ' items'), r.undo && (async () => { await r.undo(); D.app.hist = await L.history(90); })); },
     'a.range': async (n) => { D.app.range = +n; if (c.kv) await c.kv.set('diet.range', +n); if (+n > (D.app.prog || []).length) await loadRange(+n); c.redraw(); },
-    'a.gsave': async () => { collect(); const g = D.app.gl, r = await L.goals.set({ kcal: num(g.kcal), protein: num(g.protein), carbs: num(g.carbs), fat: num(g.fat) }); if (!r.ok) { D.app.glErr = r.why === 'floor' ? 'This is below the minimum Wrenna sets (' + Math.round(r.floor).toLocaleString('en-US') + ' kcal). Check with a doctor or dietitian for a lower goal.' : 'Check the ' + ({ kcal: 'calories', protein: 'protein', carbs: 'carbs', fat: 'fat' }[r.why]) + ' number.'; return c.redraw(); } D.app.glErr = ''; await reloadTo('library'); toast('Goals saved', r.undo); },
+    'a.gsave': async () => { collect(); const g = D.app.gl, r = await L.goals.set({ kcal: num(g.kcal), protein: num(g.protein), carbs: num(g.carbs), fat: num(g.fat) }); if (!r.ok) { D.app.glErr = r.why === 'floor' ? 'This is below the minimum Wrenna sets (' + Math.round(r.floor).toLocaleString('en-US') + ' kcal). Check with a doctor or dietitian for a lower goal.' : 'Check the ' + ({ kcal: 'calories', protein: 'protein', carbs: 'carbs', fat: 'fat' }[r.why]) + ' number.'; return c.redraw(); } const want = [0, 1, 2, 3, 4, 5, 6].map((i) => num((g.sch || {})[i])), had = (m.v.schedule || []).map((x) => +x || 0), u2 = [r.undo];
+      if (want.some((x, i) => x !== (had[i] || 0))) { const s = await L.goals.schedule(want); if (!s.ok) { await r.undo(); D.app.glErr = s.why === 'floor' ? DAYS[s.day] + ' would be below the minimum Wrenna sets (' + Math.round(s.floor).toLocaleString('en-US') + ' kcal).' : 'Check the change for ' + DAYS[s.day] + '.'; return c.redraw(); } u2.push(s.undo); }
+      D.app.glErr = ''; await reloadTo('library'); toast('Goals saved', async () => { for (const u of u2.reverse()) await u(); }); },
     // ---- programme menu
     'a.pgnew': async () => { const t = c.today(); D.app.pg = { name: '', phases: [{ name: 'Phase 1', from: t, to: addDays(t, 27), kcal: '', protein: '' }] }; D.app.pgErr = ''; c.redraw(); },
     'a.pp.add': async () => { collect(); const P = D.app.pg.phases, last = P[P.length - 1], from = last && last.to ? addDays(last.to, 1) : c.today(); P.push({ name: 'Phase ' + (P.length + 1), from, to: addDays(from, 27), kcal: '', protein: '' }); c.redraw(); },
@@ -80,7 +82,7 @@ export function appActions(c) {
     await mealA.prep(n); if (n === 'cook') await cookA.prep();
     if (n === 'history') { a.hist = await L.history(90); a.today = c.today(); }
     if (n === 'progress') { a.range = (c.kv && (await c.kv.get('diet.range').catch(() => null))) || a.range || 30; await loadRange(a.range); a.energy = await engine.energy.range(14); }   // the last range picked is remembered
-    if (n === 'goals') { const g = m.v.goals; a.gl = { kcal: g.calories, protein: g.protein, carbs: g.carbs, fat: g.fat }; a.glErr = ''; }
+    if (n === 'goals') { const g = m.v.goals, s = m.v.schedule || []; a.gl = { kcal: m.v.baseCalories != null && m.v.dayDelta ? m.v.baseCalories : g.calories, protein: g.protein, carbs: g.carbs, fat: g.fat, sch: Object.fromEntries([0, 1, 2, 3, 4, 5, 6].map((i) => [i, String(+s[i] || 0)])) }; a.glErr = ''; }
     if (n === 'programme') { a.menus = await L.menus.get(); a.pg = null; }
     if (n === 'backup') { a.imp = null; a.impErr = ''; }
   }

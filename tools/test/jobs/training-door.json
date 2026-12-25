@@ -61,5 +61,33 @@
     "toast": true
    }
   ]
+ },
+ {
+  "name": "A session made for you (More, Make me a session, Use)",
+  "taps": 3,
+  "daily": false,
+  "steps": [
+   {
+    "wait": 3000
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|gen\"]"
+   },
+   {
+    "expect": ".sheet >> text=Make me a session"
+   },
+   {
+    "click": ".sheet [data-act=\"t.gen.use\"]"
+   },
+   {
+    "expect": "exercises made for you"
+   },
+   {
+    "toast": true
+   }
+  ]
  }
 ]

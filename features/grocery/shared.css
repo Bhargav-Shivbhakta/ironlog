@@ -102,3 +102,6 @@
 .g-photo{width:100%;max-width:240px;border-radius:var(--radius-md);justify-self:start}
 .g-check{display:flex;align-items:center;gap:var(--space-2);min-height:var(--touch-min)}
 .g-check input{width:var(--control-icon);height:var(--control-icon);margin:0;accent-color:var(--color-accent-ink)}
+/* the List · Meals · Pantry · Cook row: only the Grocery door on a phone shows it (features/integration/app-entry.css); List is where you are */
+.gtabs{display:none}
+.gtabs .chip[aria-current="page"]{background:var(--color-accent-soft);color:var(--color-accent-ink);font-weight:var(--font-weight-semibold)}

@@ -24,8 +24,8 @@ import { mmss, esc } from './html.js';
 import { insightData, buildCards } from './insights.js';
 import { createWake } from './prefs.js';
 
-const SHEETS = { day: H.day, preview: H.preview, endconfirm: H.endconfirm, restorecf: H.restorecf, quick: G.quick, voice: G.voice, csv: G.csv, connect: G.connect, photos: G.photos, comment: G.comment, checkin: A.checkin, ready: A.ready, workout: A.workout, more: A.more, swap: A.swap, setopt: A.setopt, plates: B.plates, add: B.add, warm: B.warm, cardio: B.cardio, guided: B.guided, confirm: B.confirm, finished: B.finished, insights: Cc.insights, target: B.target, start: B.start, programme: P.programme, pgday: P.pgday, pick: E.pick, library: E.library, exinfo: E.exinfo, equipment: E.equipment, circle: F.circle, assign: F.assign };
-const DETENT = { photos: 'large', csv: 'medium', comment: 'large', voice: 'medium', assign: 'large', circle: 'large', library: 'large', exinfo: 'large', programme: 'large', pgday: 'large', workout: 'large', guided: 'large', insights: 'large', history: 'large', checkin: 'large' };
+const SHEETS = { day: H.day, preview: H.preview, endconfirm: H.endconfirm, restorecf: H.restorecf, quick: G.quick, gen: G.gen, voice: G.voice, csv: G.csv, connect: G.connect, photos: G.photos, comment: G.comment, checkin: A.checkin, ready: A.ready, workout: A.workout, more: A.more, swap: A.swap, setopt: A.setopt, plates: B.plates, add: B.add, warm: B.warm, cardio: B.cardio, guided: B.guided, confirm: B.confirm, finished: B.finished, insights: Cc.insights, target: B.target, start: B.start, programme: P.programme, pgday: P.pgday, pick: E.pick, library: E.library, exinfo: E.exinfo, equipment: E.equipment, circle: F.circle, assign: F.assign };
+const DETENT = { gen: 'large', photos: 'large', csv: 'medium', comment: 'large', voice: 'medium', assign: 'large', circle: 'large', library: 'large', exinfo: 'large', programme: 'large', pgday: 'large', workout: 'large', guided: 'large', insights: 'large', history: 'large', checkin: 'large' };
 const num = (v) => parseFloat(String(v).replace(',', '.')) || 0;
 
 // deps: {model, registry, who: 'Alex', look?: () => 'precision'|..., engine (for history and insights), unitFor?}
@@ -74,6 +74,7 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     if (n === 'add') D.add = D.add || { name: '', sets: 3, rmin: 10, rmax: 12, w: '', rest: 90, unit: 'reps', move: 'compound', muscle: '', target: '', keep: 'today' };
     if (n === 'cardio') D.cd = D.cd || await defCardio();
     if (n === 'swap') D.week = await m.week();
+    if (n === 'gen') { D.gen = D.gen || { minutes: 30, focus: [] }; D.gen.res = await m.makeSession(D.gen); }
     if (n === 'setopt') D.so = arg;
     if (n === 'guided') m.resetGuided();
     if (n === 'target') { D.tg = arg; D.tgv = null; }
@@ -141,6 +142,8 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     addset: () => m.act.addSet().then(done), rmset: () => m.act.rmSet().then(done), same: () => m.act.same().then(done), skip: () => m.act.skip().then(done),
     'rest.add': () => m.act.restAdd(15).then(done), 'rest.minus': () => m.act.restAdd(-15).then(done), 'rest.skip': () => m.act.restSkip().then(done), eff: (v) => m.act.effort(v).then(done),
     unit: (u) => m.act.unit(u).then(done), remove: () => { closeSheet(); return m.act.remove().then(done); }, restore: (i) => m.act.restore(+i).then(done),
+    'gen.min': async (n) => { D.gen.minutes = +n; D.gen.res = await m.makeSession(D.gen); redrawSheet(); }, 'gen.focus': async (g) => { const f = D.gen.focus; D.gen.focus = f.includes(g) ? f.filter((x) => x !== g) : [...f, g]; D.gen.res = await m.makeSession(D.gen); redrawSheet(); },
+    'gen.use': () => { const r = D.gen && D.gen.res; closeSheet(); return m.act.useSession(r).then(done); },
     warm: (i) => m.act.warm(+i).then(done), 'warmsets.add': () => { closeSheet(); return m.act.warmSets().then(done); }, superset: (i) => m.act.superset(+i).then(done),
     settype: (k) => m.act.setType(D.so[0], D.so[1], k).then(done), rpe: (v) => m.act.setType(D.so[0], D.so[1], undefined, +v || null).then(done),
     // check-in

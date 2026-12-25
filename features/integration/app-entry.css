@@ -11,6 +11,8 @@ html[data-app-door="skin"] .content>.lt,html[data-app-door="skin"] .content>.lt:
   html[data-app-door] .door-pages{display:none}
   /* Training, Diet, Grocery and Chores on the phone: the app is the page, not a card on it. No card edge, and the head's name link (it opens this same page and
      repeats the page title) is left out; the head's tools stay at the top. */
+  html[data-app-door="grocery"] .wgrid-wrap[data-app-page] .widget[data-type="grocery"] .gtabs{display:flex}
+  html[data-app-door="grocery"] .wgrid-wrap[data-app-page] .widget[data-type="grocery"] .wfoot [data-act="g.pantry"]{display:none}          /* Pantry is in the row above: once per screen (A16) */
   :is(html[data-app-door="training"],html[data-app-door="diet"],html[data-app-door="grocery"],html[data-app-door="chores"]) .wgrid-wrap[data-app-page] .wgrid>.widget{background:transparent;border:0;box-shadow:none;border-radius:0;padding-inline:0;overflow:visible}
   :is(html[data-app-door="training"],html[data-app-door="diet"],html[data-app-door="grocery"],html[data-app-door="chores"]) .wgrid-wrap[data-app-page] .wgrid>.widget>.whrow>.widget-head{display:none}
   :is(html[data-app-door="training"],html[data-app-door="diet"],html[data-app-door="grocery"],html[data-app-door="chores"]) .wgrid-wrap[data-app-page] .wgrid>.widget>.whrow{justify-content:flex-end;margin-inline-end:0}

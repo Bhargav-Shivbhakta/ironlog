@@ -13,6 +13,7 @@ export const FEATURES = Object.freeze([
   { key: 'plan', title: 'AI meal plan and swaps', needs: 'ai', line: 'A plan that uses your pantry and fits your budget. Without it, the rules plan runs.' },
   { key: 'search', title: 'Food database search', needs: 'food', line: 'Search packaged and restaurant foods.' },
   { key: 'barcode', title: 'Barcode lookup', needs: 'food', line: 'Scan a barcode and fill in the label.' },
+  { key: 'offbarcode', title: 'Barcode lookup with Open Food Facts', needs: 'none', on: true, line: 'Only the barcode number is sent to Open Food Facts, nothing about you.' },
   { key: 'fooddb', title: 'Free food databases', needs: 'none', line: 'Open Food Facts and USDA FoodData Central. What you search is sent to them.' },
   { key: 'link', title: 'Recipes from a web page', needs: 'ai', line: 'Paste a link and check the ingredients before saving.' },
 ]);
@@ -64,7 +65,8 @@ export function createServices({ transport, fetchFn, kv = null, online = () => (
     if (caps && !force && Date.now() - capsAt < 60000) return caps;
     const r = await call(PATHS.capabilities, {}); caps = r.ok ? { ai: !!r.data.ai, food: !!r.data.food, off: !!r.data.off, fatsecret: !!r.data.fatsecret } : { ai: false, food: false, off: false, fatsecret: false, error: r.code }; capsAt = Date.now(); return caps;
   }
-  const flag = async (k) => { if (k in mem) return mem[k]; let v = false; if (kv) { try { v = (await kv.get(KEY(k))) === true; } catch { /* off */ } } return (mem[k] = v); };
+  // a switch is off until turned on, except the ones marked on (CEO 2026-12-23: the Open Food Facts barcode lookup); a choice the person made always wins
+  const flag = async (k) => { if (k in mem) return mem[k]; let v = !!(FEATURES.find((f) => f.key === k) || {}).on; if (kv) { try { const x = await kv.get(KEY(k)); if (x === true || x === false) v = x; } catch { /* the default */ } } return (mem[k] = v); };
   // a switch can only be turned on when the server has the key
   async function setFlag(k, on) {
     const f = FEATURES.find((x) => x.key === k); if (!f) return { ok: false };
@@ -134,7 +136,7 @@ export function createServices({ transport, fetchFn, kv = null, online = () => (
       return { ok: true, name: String(x.name || 'Imported recipe').slice(0, 80), servings: num(x.servings) || 1, lines };
     },
     async barcode({ code }) {
-      const c = String(code || '').replace(/\s+/g, ''), free = await flag('fooddb'); const g = await gate('barcode'); if (g && !free) return g; if (!/^\d{8,14}$/.test(c)) return fail('bad_input', { say: 'A barcode has 8 to 14 digits. Check the number.' });
+      const c = String(code || '').replace(/\s+/g, ''), free = (await flag('offbarcode')) || (await flag('fooddb')); const g = await gate('barcode'); if (g && !free) return g; if (!/^\d{8,14}$/.test(c)) return fail('bad_input', { say: 'A barcode has 8 to 14 digits. Check the number.' });
       if (g) { if (!online()) return fail('offline'); try { return { ok: true, item: normalizeFood({ ...(await db.barcode(c)), barcode: c }, 'Open Food Facts'), provider: 'openfoodfacts' }; } catch (e) { return fail(e.code); } }
       const r = await call(PATHS.barcode, { code: c, country }); if (!r.ok) return r;
       const f = normalizeFood({ ...r.data.item, barcode: c, source: 'label' }, r.data.provider); return f ? { ok: true, item: f, provider: r.data.provider || '' } : fail('not_found');

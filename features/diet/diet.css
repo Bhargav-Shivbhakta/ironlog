@@ -77,6 +77,8 @@
 .dw-tray .wrow2 .btn{flex:1}
 .dw-tray .toggle-row{min-height:44px;font-size:var(--type-subhead-size)}
 .dw-finder{position:relative;height:200px;border-radius:var(--radius-lg);background:var(--color-ink);overflow:hidden;display:grid;place-items:center}
+.dw-finder .dw-cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dw-finder .fr,.dw-finder p{position:relative}
 .dw-finder .fr{width:62%;height:46%;border-radius:var(--radius-md);outline:2px solid var(--color-surface);position:relative}
 .dw-finder .ln{position:absolute;left:8%;right:8%;height:2px;background:var(--color-graphic);top:50%;animation:dw-scan calc(var(--motion-slow) * 4) var(--ease-standard) infinite alternate}
 @keyframes dw-scan{from{top:18%}to{top:82%}}

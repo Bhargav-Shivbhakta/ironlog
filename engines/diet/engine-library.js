@@ -101,6 +101,15 @@ export function createLibrary({ store, today, emit, setup }) {
       if (cur.floor && o.kcal < cur.floor) return { ok: false, why: 'floor', floor: cur.floor };
       const before = { kcal: cur.kcal, protein: cur.protein, carbs: cur.carbs, fat: cur.fat }; await writeTargets(o); return { ok: true, undo: () => writeTargets(before) };
     },
+    // the calorie schedule by weekday (rating 2026-12-23: MacroFactor, MFP): seven changes to the daily calories, Monday first, each -1000..+1000 kcal;
+    // no day below the calorie floor. All zero clears it. -> {ok, undo} | {ok:false, why: 'bad'|'floor', day, floor}
+    async schedule(list) {
+      const cur = (await setup.rec(GOALS_IDS.targets)) || {}, d = (list || []).slice(0, 7).map((x) => Math.round(+x || 0)); while (d.length < 7) d.push(0);
+      const bad = d.findIndex((x) => !Number.isFinite(x) || x < -1000 || x > 1000); if (bad >= 0) return { ok: false, why: 'bad', day: bad };
+      const low = d.findIndex((x) => cur.floor && (cur.kcal || 0) + x < cur.floor); if (low >= 0) return { ok: false, why: 'floor', day: low, floor: cur.floor };
+      const before = cur.schedule || null, put = async (s) => { const c2 = (await setup.rec(GOALS_IDS.targets)) || {}; await setup.put(GOALS_IDS.targets, { ...c2, schedule: s || null }); emit('nutrition.goalsChanged', {}); };
+      await put(d.some((x) => x) ? d : null); return { ok: true, undo: () => put(before) };
+    },
   };
   const menus = {
     get: async () => (await setup.rec('menus')) || P.emptyMenus(),
