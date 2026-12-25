@@ -1,0 +1,5 @@
+request: lc-grocery-a2-3-my2qmdfx by builder
+PASS 13s #1 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-door.json --page "app/grocery/index.html" --widths 390
+PASS 26s #2 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-extras.json --page "features/grocery/dev.html?widgets=grocery:L&fake=1&on=receipts,ai,offers,photo" --widths 390
+PASS 12s #3 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-family.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390
+PASS 6s #4 V=1 node tools/test/training-taps.js tools/test/jobs/grocery-g10-cook.json --page "features/grocery/dev.html?widgets=cook:L&hour=12" --widths 390
