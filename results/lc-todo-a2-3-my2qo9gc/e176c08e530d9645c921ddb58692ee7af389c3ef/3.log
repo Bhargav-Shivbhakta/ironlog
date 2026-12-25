@@ -1,0 +1,8 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/todo-wide.json --page "features/todo/dev.html?widgets=todo:W" --widths 1440
+PASS precision 1440 | daily  0 taps | Wide: see what is left today, with the first thing marked (no tap)
+PASS precision 1440 | daily  1 tap  | Wide: tick a task (Done)
+PASS precision 1440 | daily  0 taps | Wide: add a task by typing a day, time and priority (type, Return)
+PASS precision 1440 | daily  2 taps | Wide: move a task to tomorrow from the list
+todo-wide.json: 4 job runs, 4 passed, 0 failed; 4 jobs (4 daily, max 2 taps; 0 weekly, max 0 taps)
+
+
