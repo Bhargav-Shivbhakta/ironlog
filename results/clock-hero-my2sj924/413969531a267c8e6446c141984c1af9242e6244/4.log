@@ -1,0 +1,16 @@
+$ node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L&hero=1&running=1' --looks precision,almanac,daylight --widths 390 --larger
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:n/a js:PASS
+  warn overlap: clipped Clock widget, large 356>356
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(12) toast:n/a js:PASS
+  warn overlap: clipped Clock widget, large 356>356
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(12) toast:n/a js:PASS
+  warn overlap: clipped Clock widget, large 356>356
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(13) toast:n/a js:PASS
+  warn overlap: clipped Clock widget, large 356>356
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(8) toast:n/a js:PASS
+  warn overlap: clipped Clock widget, large 358>358
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(11) toast:n/a js:PASS
+  warn overlap: clipped Clock widget, large 358>358
+RESULT: PASS (6 warnings)
+
+

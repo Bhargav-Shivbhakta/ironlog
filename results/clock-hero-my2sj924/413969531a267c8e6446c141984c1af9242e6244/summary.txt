@@ -1,0 +1,6 @@
+request: clock-hero-my2sj924 by builder
+FAIL 19s #1 node features/clock/hero-check.js
+    FAIL dark: no JS errors Cannot read properties of null (reading 'setAttribute')
+PASS 17s #2 V=1 node tools/test/training-taps.js tools/test/jobs/clock-hero.json --page 'features/clock/dev.html?widgets=clock:L&hero=1&running=1' --widths 390
+PASS 75s #3 V=1 node tools/test/training-taps.js tools/test/jobs/clock-l.json --page 'features/clock/dev.html?widgets=clock:L' --widths 390
+PASS 14s #4 node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L&hero=1&running=1' --looks precision,almanac,daylight --widths 390 --larger
