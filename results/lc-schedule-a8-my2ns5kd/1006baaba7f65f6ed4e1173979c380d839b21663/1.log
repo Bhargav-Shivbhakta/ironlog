@@ -1,0 +1,15 @@
+$ node tools/test/launch/a8-undo.js schedule
+FAIL every change shows Undo or asks first: 14 of 33 controls change data (schedule 390) | ["s.v|0 → update reminders, create reminders (no toast)","s.v|1 → update reminders, create reminders (no toast)","s.v|week → update reminders, create reminders (no toast)","s.v.day|0 → update reminders, create reminders (no toast)"]
+PASS Undo writes the change back (schedule 390)
+WARN writes when a sheet or menu opens (not a change the person made; check they are setup only) (schedule 390): s.menu|more → update settings
+PASS no JS errors (schedule 390)
+FAIL a double tap makes one new record, not two (6 controls tried) (schedule 390) | ["s.v|0: 56 × reminders","s.v|1: 56 × reminders","s.v|week: 56 × reminders","s.b.tick|2026-12-25~b-0630-morning-run: 84 × reminders","s.b.tick|2026-12-25~b-0700-breakfast: 84 × reminders"]
+PASS two changes in the same millisecond both reach the store (s.v|0 + s.v|1) (schedule 390)
+PASS every change shows Undo or asks first: 11 of 33 controls change data (schedule 1440)
+PASS Undo writes the change back (schedule 1440)
+PASS no JS errors (schedule 1440)
+FAIL a double tap makes one new record, not two (6 controls tried) (schedule 1440) | ["s.b.tick|2026-12-25~b-0630-morning-run: 84 × reminders","s.b.tick|2026-12-25~b-0700-breakfast: 84 × reminders","s.b.focus|2026-12-25~b-0730-morning-skin: 28 × reminders","s.b.tick|2026-12-25~b-0730-morning-skin: 84 × reminders","s.b.tick|2026-12-25~b-0800-study-session: 72 × reminders","s.b.tick|2
+PASS two changes in the same millisecond both reach the store (s.b.tick|2026-12-25~b-0630-morning-run + s.b.tick|2026-12-25~b-0700-breakfast) (schedule 1440)
+3 FAILED
+
+
