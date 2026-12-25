@@ -1,0 +1,5 @@
+request: lc-clock-a2-1-my2qp97x by builder
+PASS 74s #1 V=1 node tools/test/training-taps.js tools/test/jobs/clock-l.json --page "features/clock/dev.html?widgets=clock:L" --widths 390
+PASS 30s #2 V=1 node tools/test/training-taps.js tools/test/jobs/clock-m-running.json --page "features/clock/dev.html?widgets=clock:M&running=1" --widths 390
+PASS 18s #3 V=1 node tools/test/training-taps.js tools/test/jobs/clock-m.json --page "features/clock/dev.html?widgets=clock:M" --widths 390
+PASS 13s #4 V=1 node tools/test/training-taps.js tools/test/jobs/clock-ring.json --page "features/clock/dev.html?widgets=clock:L&ring=1&speed=60" --widths 390
