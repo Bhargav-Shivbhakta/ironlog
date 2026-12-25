@@ -1,0 +1,547 @@
+{
+ "when": "2026-12-25T15:05:30.984Z",
+ "net": "slow4g",
+ "runs": 3,
+ "res": [
+  {
+   "door": "today",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1257,
+    "contentMs": 2011,
+    "snapMs": null,
+    "fcp": 1349,
+    "bytesRaw": 915640,
+    "bytesGz": 369956,
+    "bytesAtReady": 134592,
+    "bytesAtContent": 368282,
+    "outGz": 0,
+    "files": 117,
+    "req": 117,
+    "missing": [],
+    "ltl": [
+     [
+      1472,
+      55
+     ],
+     [
+      1890,
+      60
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 59,
+    "longMax": 59,
+    "loaf": [
+     {
+      "t": 185,
+      "d": 356,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1527,
+      "d": 82,
+      "blk": 13,
+      "s": []
+     },
+     {
+      "t": 1880,
+      "d": 70,
+      "blk": 13,
+      "s": []
+     },
+     {
+      "t": 1464,
+      "d": 63,
+      "blk": 6,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 472,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 245,
+    "contentMs": 689,
+    "snapMs": null,
+    "fcp": 449,
+    "bytesRaw": 1030011,
+    "bytesGz": 412733,
+    "bytesAtReady": 135654,
+    "bytesAtContent": 282421,
+    "outGz": 0,
+    "files": 145,
+    "req": 145,
+    "missing": [],
+    "ltl": [
+     [
+      548,
+      51
+     ]
+    ],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 327,
+      "d": 93,
+      "blk": 0,
+      "s": [
+       "24 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 717,
+      "d": 86,
+      "blk": 2,
+      "s": [
+       "5 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 861,
+      "d": 72,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 8,
+      "d": 70,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 485,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "todo",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1238,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1283,
+    "bytesRaw": 607752,
+    "bytesGz": 241761,
+    "bytesAtReady": 106930,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 63,
+    "req": 63,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 324,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1810,
+      "d": 54,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 212,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 292,
+    "contentMs": 678,
+    "snapMs": null,
+    "fcp": 369,
+    "bytesRaw": 778538,
+    "bytesGz": 310661,
+    "bytesAtReady": 106930,
+    "bytesAtContent": 297072,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 225,
+      "d": 94,
+      "blk": 0,
+      "s": [
+       "15 TimerHandler:setTimeout m index.html?seed=0 329"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 70,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 120,
+      "d": 54,
+      "blk": 0,
+      "s": [
+       "38 http://hub.test/assets/boot-JUXMMORX.js  boot-JUXMMORX.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "budget",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1244,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1290,
+    "bytesRaw": 676790,
+    "bytesGz": 265622,
+    "bytesAtReady": 106285,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 66,
+    "req": 66,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 325,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/budget/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1415,
+      "d": 60,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 285,
+    "contentMs": 518,
+    "snapMs": null,
+    "fcp": 371,
+    "bytesRaw": 857085,
+    "bytesGz": 328455,
+    "bytesAtReady": 106285,
+    "bytesAtContent": 268441,
+    "outGz": 0,
+    "files": 79,
+    "req": 79,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 241,
+      "d": 88,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 8,
+      "d": 71,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 125,
+      "d": 60,
+      "blk": 0,
+      "s": [
+       "40 http://hub.test/assets/boot-JUXMMORX.js  boot-JUXMMORX.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 193,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "skin",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1241,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1289,
+    "bytesRaw": 628928,
+    "bytesGz": 247909,
+    "bytesAtReady": 110758,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 69,
+    "req": 69,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 318,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/skin/index.html?seed=0  index.html?seed=0 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 310,
+    "contentMs": 845,
+    "snapMs": null,
+    "fcp": 377,
+    "bytesRaw": 767772,
+    "bytesGz": 300088,
+    "bytesAtReady": 110758,
+    "bytesAtContent": 283909,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 248,
+      "d": 105,
+      "blk": 0,
+      "s": [
+       "5 TimerHandler:setTimeout m index.html?seed=0 329"
+      ]
+     },
+     {
+      "t": 9,
+      "d": 92,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 143,
+      "d": 54,
+      "blk": 0,
+      "s": [
+       "37 http://hub.test/assets/boot-JUXMMORX.js  boot-JUXMMORX.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "chores",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1244,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1303,
+    "bytesRaw": 607954,
+    "bytesGz": 241012,
+    "bytesAtReady": 107482,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 66,
+    "req": 66,
+    "missing": [],
+    "ltl": [
+     [
+      970,
+      53
+     ]
+    ],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 181,
+      "d": 331,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 970,
+      "d": 55,
+      "blk": 5,
+      "s": [
+       "50 http://hub.test/assets/boot-JUXMMORX.js  boot-JUXMMORX.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 202,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 294,
+    "contentMs": 1002,
+    "snapMs": null,
+    "fcp": 358,
+    "bytesRaw": 802852,
+    "bytesGz": 310678,
+    "bytesAtReady": 107482,
+    "bytesAtContent": 309193,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 218,
+      "d": 99,
+      "blk": 0,
+      "s": [
+       "14 TimerHandler:setTimeout m index.html?seed=0 329"
+      ]
+     },
+     {
+      "t": 4,
+      "d": 66,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 111,
+      "d": 55,
+      "blk": 0,
+      "s": [
+       "37 http://hub.test/assets/boot-JUXMMORX.js  boot-JUXMMORX.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 219,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "clock",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1241,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1287,
+    "bytesRaw": 680463,
+    "bytesGz": 270200,
+    "bytesAtReady": 106738,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 83,
+    "req": 83,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 321,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 289,
+    "contentMs": 852,
+    "snapMs": null,
+    "fcp": 355,
+    "bytesRaw": 796494,
+    "bytesGz": 309361,
+    "bytesAtReady": 106738,
+    "bytesAtContent": 286627,
+    "outGz": 0,
+    "files": 100,
+    "req": 100,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 217,
+      "d": 87,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 5,
+      "d": 66,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 114,
+      "d": 52,
+      "blk": 0,
+      "s": [
+       "36 http://hub.test/assets/boot-JUXMMORX.js  boot-JUXMMORX.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 234,
+    "errs": 0
+   },
+   "errs": []
+  }
+ ],
+ "tap": []
+}
