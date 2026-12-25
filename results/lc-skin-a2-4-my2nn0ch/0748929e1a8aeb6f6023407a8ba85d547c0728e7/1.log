@@ -1,0 +1,20 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/skin-wide.json --page "features/skin/dev.html?widgets=skin:W" --widths 1440
+PASS precision 1440 | daily  1 tap  | Wide: 1 Tick a step (one tap)
+PASS precision 1440 | daily  1 tap  | Wide: 1 Undo from the toast
+PASS precision 1440 | daily  0 taps | Wide: 2 See product and amount under a step
+PASS precision 1440 | daily  1 tap  | Wide: 3 Read a step's instructions (tap the name)
+PASS precision 1440 | daily  1 tap  | Wide: 6 Wait timer starts by itself on the tick
+PASS precision 1440 | daily  0 taps | Wide: 13 See product stock (low, out)
+PASS precision 1440 | weekly 2 taps | Wide: 14 Mark a product refilled (step, Refilled)
+PASS precision 1440 | daily  0 taps | Wide: 16 See streak
+PASS precision 1440 | daily  1 tap  | Wide: 4 Due note (Shower section)
+PASS precision 1440 | daily  1 tap  | Wide: 7 How it feels: Better, inline
+PASS precision 1440 | weekly 2 taps | Wide: 10 Weekly check-in (prompt, Save)
+PASS precision 1440 | weekly 2 taps | Wide: 5 Tick all (menu, Tick all)
+PASS precision 1440 | daily  1 tap  | Wide: 15 Send a running-low product to Grocery (basket)
+PASS precision 1440 | weekly 3 taps | Wide: 9 Another day (menu, All steps, day arrow)
+PASS precision 1440 | daily  2 taps | Wide: 7 Spots today: plus (Details, then tap; all widths)
+PASS precision 1440 | daily  2 taps | Wide: 8 Reaction chip (Details, then tap; all widths)
+skin-wide.json: 16 job runs, 16 passed, 0 failed; 16 jobs (12 daily, max 2 taps; 4 weekly, max 3 taps)
+
+
