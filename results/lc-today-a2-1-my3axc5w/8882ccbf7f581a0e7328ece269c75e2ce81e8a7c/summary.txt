@@ -1,0 +1,6 @@
+request: lc-today-a2-1-my3axc5w by builder
+FAIL 111s #1 V=1 node tools/test/training-taps.js tools/test/jobs/today-new.json --page "app/index.html" --widths 390,1440
+    FAIL precision 390 | weekly 2 taps | Apps: open Training, back to Today (phone) | locator.click: Timeout 3000ms exceeded.
+PASS 85s #2 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-laptop.json --page "app/index.html" --widths 390,1440
+PASS 35s #3 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-round.json --page "app/index.html" --widths 390,1440
+PASS 26s #4 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-v2.json --page "app/index.html" --widths 390,1440

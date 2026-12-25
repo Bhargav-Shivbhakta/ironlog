@@ -1,0 +1,36 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/today-new.json --page "app/index.html" --widths 390,1440
+PASS precision 390 | weekly 3 taps | add a widget: Edit, Add, plus (3 taps), toast with Undo
+PASS precision 390 | weekly 5 taps | add a widget at another size: the preview does not cover its button
+PASS precision 390 | weekly 2 taps | remove a widget, toast with Undo, Undo
+PASS precision 390 | weekly 3 taps | resize a widget from its sheet
+PASS precision 390 | daily  2 taps | add a shopping line from Search: Search, type, Add
+PASS precision 390 | daily  2 taps | add a task from Search: Search, type, pick To-Do
+FAIL precision 390 | weekly 2 taps | Apps: open Training, back to Today (phone) | locator.click: Timeout 3000ms exceeded.
+SKIP precision 390 | open Training from the sidebar, back to Today (laptop) | not for this width
+PASS precision 390 | weekly 1 tap  | search finds what is inside an app (milk)
+PASS precision 390 | weekly 2 taps | search finds an app by name and opens it
+PASS precision 390 | weekly 1 tap  | banner options from Today (phone; the laptop opens them from Settings > Banner)
+PASS precision 390 | weekly 2 taps | banner replay (phone; the laptop opens them from Settings > Banner)
+PASS precision 390 | weekly 1 tap  | weather sheet from Today
+PASS precision 390 | weekly 4 taps | Show weather on Today, from Settings › Today › Weather (Settings v2: the switch's one home; set once)
+PASS precision 390 | weekly 4 taps | Settings › Today › Banner still opens the banner options (phone: a second way in; the job is "banner options from Today", 1 tap)
+SKIP precision 390 | Settings: Banner options (laptop: Settings… on the Today door opens Today settings, lead 2026-12-23) | not for this width
+PASS precision 1440 | weekly 3 taps | add a widget: Edit, Add, plus (3 taps), toast with Undo
+PASS precision 1440 | weekly 5 taps | add a widget at another size: the preview does not cover its button
+PASS precision 1440 | weekly 2 taps | remove a widget, toast with Undo, Undo
+PASS precision 1440 | weekly 3 taps | resize a widget from its sheet
+PASS precision 1440 | daily  2 taps | add a shopping line from Search: Search, type, Add
+PASS precision 1440 | daily  2 taps | add a task from Search: Search, type, pick To-Do
+SKIP precision 1440 | Apps: open Training, back to Today (phone) | not for this width
+PASS precision 1440 | weekly 2 taps | open Training from the sidebar, back to Today (laptop)
+PASS precision 1440 | weekly 1 tap  | search finds what is inside an app (milk)
+PASS precision 1440 | weekly 2 taps | search finds an app by name and opens it
+SKIP precision 1440 | banner options from Today (phone; the laptop opens them from Settings > Banner) | not for this width
+SKIP precision 1440 | banner replay (phone; the laptop opens them from Settings > Banner) | not for this width
+PASS precision 1440 | weekly 1 tap  | weather sheet from Today
+PASS precision 1440 | weekly 4 taps | Show weather on Today, from Settings › Today › Weather (Settings v2: the switch's one home; set once)
+SKIP precision 1440 | Settings › Today › Banner still opens the banner options (phone: a second way in; the job is "banner options from Today", 1 tap) | not for this width
+PASS precision 1440 | weekly 3 taps | Settings: Banner options (laptop: Settings… on the Today door opens Today settings, lead 2026-12-23)
+today-new.json: 26 job runs, 25 passed, 1 failed; 16 jobs (2 daily, max 2 taps; 14 weekly, max 3 taps)
+
+
