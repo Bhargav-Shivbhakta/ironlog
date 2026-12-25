@@ -1,0 +1,83 @@
+$ node tools/test/signin.js && node tools/test/signin-soon.js && node tools/test/launch-platform.js
+PASS sign-in screen ["Enter your email and password.","That email and password do not match.","No connection. Try again when you are online.","No connection. Try again when you are online.","closed"]
+PASS forgot password ["Reset your password","Send reset link",true,"Enter your email.","If an account uses this email, a link to reset the password is on its way. Check your inbox.","If an account uses this email, a link to reset the password is on its way. Check your inbox.","That email address is not complete.","No connection. Try again when you are online.","Sign in",false]
+PASS ?screen=create / ?screen=signin ["create","signin","signin","signin","Create your account","Create account",false,"Sign in","Sign in","Sign in",true,"Create your account"]
+PASS sign-up closed: opens soon + waitlist link ["Wrenna opens soon",true,false,false,"/site/#signup","I already have an account"]
+PASS @390 light: opens soon shown, no create form, nothing sent
+PASS @390 light: Wrenna opens soon / Join the waitlist and we’ll tell you the day it opens. / Join the waitlist / I already have an account
+PASS @390 light: the waitlist link goes to the landing's form (http://hub.test/site/#signup)
+PASS @390 light: text size and contrast [[22,17.6],[17,6.24],[17,6.03],[17,6.03]]
+PASS @390 light: targets 52 and 44 px high
+PASS @390 light: "I already have an account" goes back to Sign in
+PASS @390 light: no page errors 
+PASS @1440 light: opens soon shown, no create form, nothing sent
+PASS @1440 light: Wrenna opens soon / Join the waitlist and we’ll tell you the day it opens. / Join the waitlist / I already have an account
+PASS @1440 light: the waitlist link goes to the landing's form (http://hub.test/site/#signup)
+PASS @1440 light: text size and contrast [[22,17.6],[17,6.24],[17,6.03],[17,6.03]]
+PASS @1440 light: targets 52 and 44 px high
+PASS @1440 light: "I already have an account" goes back to Sign in
+PASS @1440 light: no page errors 
+PASS @390 dark: opens soon shown, no create form, nothing sent
+PASS @390 dark: Wrenna opens soon / Join the waitlist and we’ll tell you the day it opens. / Join the waitlist / I already have an account
+PASS @390 dark: the waitlist link goes to the landing's form (http://hub.test/site/#signup)
+PASS @390 dark: text size and contrast [[22,17.14],[17,9.63],[17,6.42],[17,5.86]]
+PASS @390 dark: targets 52 and 44 px high
+PASS @390 dark: "I already have an account" goes back to Sign in
+PASS @390 dark: no page errors 
+PASS @1440 dark: opens soon shown, no create form, nothing sent
+PASS @1440 dark: Wrenna opens soon / Join the waitlist and we’ll tell you the day it opens. / Join the waitlist / I already have an account
+PASS @1440 dark: the waitlist link goes to the landing's form (http://hub.test/site/#signup)
+PASS @1440 dark: text size and contrast [[22,17.14],[17,9.63],[17,6.42],[17,5.86]]
+PASS @1440 dark: targets 52 and 44 px high
+PASS @1440 dark: "I already have an account" goes back to Sign in
+PASS @1440 dark: no page errors 
+all passed
+PASS sign-in mode hides the date of birth and the boxes @390
+PASS reset mode really hides the password row @390
+PASS create mode shows the date of birth and the boxes @390
+PASS three separate boxes, none ticked @390
+PASS date of birth and every box needed @390
+PASS under 18: no account, and this tab does not offer it again @390
+PASS an adult with every box signs up ([["2011-01-01",{"terms":true,"privacy":true,"notMedical":true,"healthData":true}],["1990-01-01",{"terms":true,"privacy":true,"notMedical":true,"healthData":true}]]) @390
+PASS legal links resolve (200,200,200,200,200) @390
+PASS banner inside the screen, readable, 44 px targets {"inside":true,"title":"Check your inbox to finish setting up","size":17,"buttons":[["I've confirmed",44],["Send again",44],["Hide for now",44]]} @390
+PASS no page errors  @390
+PASS terms: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Terms of service"} @390
+PASS privacy: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Privacy policy"} @390
+PASS health-disclaimer: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Health and nutrition disclaimer"} @390
+PASS refunds: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Refunds, cancelling and auto-renewal"} @390
+PASS cookies: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Cookies and device storage"} @390
+PASS accessibility: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Accessibility statement"} @390
+PASS terms (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Terms of service"} @390
+PASS privacy (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Privacy policy"} @390
+PASS health-disclaimer (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Health and nutrition disclaimer"} @390
+PASS refunds (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Refunds, cancelling and auto-renewal"} @390
+PASS cookies (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Cookies and device storage"} @390
+PASS accessibility (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Accessibility statement"} @390
+PASS legal pages: no page errors @390
+PASS sign-in mode hides the date of birth and the boxes @1440
+PASS reset mode really hides the password row @1440
+PASS create mode shows the date of birth and the boxes @1440
+PASS three separate boxes, none ticked @1440
+PASS date of birth and every box needed @1440
+PASS under 18: no account, and this tab does not offer it again @1440
+PASS an adult with every box signs up ([["2011-01-01",{"terms":true,"privacy":true,"notMedical":true,"healthData":true}],["1990-01-01",{"terms":true,"privacy":true,"notMedical":true,"healthData":true}]]) @1440
+PASS legal links resolve (200,200,200,200,200) @1440
+PASS banner inside the screen, readable, 44 px targets {"inside":true,"title":"Check your inbox to finish setting up","size":17,"buttons":[["I've confirmed",44],["Send again",44],["Hide for now",44]]} @1440
+PASS no page errors  @1440
+PASS terms: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Terms of service"} @1440
+PASS privacy: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Privacy policy"} @1440
+PASS health-disclaimer: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Health and nutrition disclaimer"} @1440
+PASS refunds: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Refunds, cancelling and auto-renewal"} @1440
+PASS cookies: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Cookies and device storage"} @1440
+PASS accessibility: draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Accessibility statement"} @1440
+PASS terms (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Terms of service"} @1440
+PASS privacy (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Privacy policy"} @1440
+PASS health-disclaimer (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Health and nutrition disclaimer"} @1440
+PASS refunds (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Refunds, cancelling and auto-renewal"} @1440
+PASS cookies (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Cookies and device storage"} @1440
+PASS accessibility (larger text): draft notice, no sideways scroll or clipping, text 13 px or more, 6 links {"over":false,"clipped":0,"small":0,"draft":true,"nav":6,"h1":"Accessibility statement"} @1440
+PASS legal pages: no page errors @1440
+PASS all
+
+

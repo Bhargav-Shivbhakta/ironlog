@@ -1,0 +1,53 @@
+request: soon-landing-my3akrrg by builder
+PASS 104s #1 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/soon-check.mjs --base http://127.0.0.1:8941 --shots "$CI_SHOTS"
+FAIL 25s #2 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/config-check.mjs --base http://127.0.0.1:8941
+    FAIL variant c1: its sections
+    FAIL variant c1: every section with a script started, no errors
+    FAIL variant c2: its sections
+    FAIL variant c2: every section with a script started, no errors
+FAIL 124s #3 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/a11y-check.mjs
+    FAIL site/index.html 390 keyboard: 86 stops, reaches the footer: no focus ring: signup input#signup--email
+    FAIL site/index.html 1440 keyboard: 87 stops, reaches the footer: no focus ring: signup input#signup--email
+FAIL 79s #4 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/sections-check.mjs --widths 390,1440
+    FAIL 390 alone: c1-nav
+    FAIL 390 alone: c1-day-story
+    FAIL 390 alone: c1-day-story-3h
+    FAIL 390 alone: c1-apps-table
+    FAIL 390 alone: c1-pricing
+    FAIL 390 alone: c1-footer
+    FAIL 390 alone: c2-nav
+    FAIL 390 alone: c2-hero-playground
+    FAIL 390 alone: c2-tiles
+    FAIL 390 alone: c2-two-screens
+    FAIL 390 alone: c2-vault
+    FAIL 390 alone: c2-pricing
+    FAIL 390 alone: c2-footer
+    FAIL 390 alone: c3-nav
+    FAIL 390 alone: c3-nest-film
+    FAIL 390 alone: c3-scenes
+    FAIL 390 alone: c3-hey-wren
+    FAIL 390 alone: c3-share
+    FAIL 390 alone: c3-footer
+    FAIL 390 alone: pricing
+    FAIL 390 alone: faq
+    FAIL 390 alone: footer
+    FAIL 1440 alone: c1-nav
+    FAIL 1440 alone: c1-day-story
+    FAIL 1440 alone: c1-day-story-3h
+    FAIL 1440 alone: c1-apps-table
+    FAIL 1440 alone: c1-pricing
+    FAIL 1440 alone: c1-footer
+    FAIL 1440 alone: c2-nav
+    FAIL 1440 alone: c2-hero-playground
+    FAIL 1440 alone: c2-tiles
+    FAIL 1440 alone: c2-two-screens
+    FAIL 1440 alone: c2-vault
+    FAIL 1440 alone: c2-pricing
+    FAIL 1440 alone: c2-footer
+    FAIL 1440 alone: c3-nav
+    FAIL 1440 alone: c3-nest-film
+    FAIL 1440 alone: c3-scenes
+    FAIL 1440 alone: c3-hey-wren
+    FAIL 1440 alone: c3-share
+FAIL 48s #5 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/compare.mjs --out "$CI_SHOTS" --widths 1440,390 --step 1
+PASS 20s #6 node tools/test/signin.js && node tools/test/signin-soon.js && node tools/test/launch-platform.js

@@ -1,0 +1,64 @@
+$ (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/sections-check.mjs --widths 390,1440
+FAIL 390 alone: c1-nav
+FAIL 390 alone: c1-day-story
+FAIL 390 alone: c1-day-story-3h
+FAIL 390 alone: c1-apps-table
+FAIL 390 alone: c1-pricing
+FAIL 390 alone: c1-footer
+FAIL 390 alone: c2-nav
+FAIL 390 alone: c2-hero-playground
+FAIL 390 alone: c2-tiles
+FAIL 390 alone: c2-two-screens
+FAIL 390 alone: c2-vault
+FAIL 390 alone: c2-pricing
+FAIL 390 alone: c2-footer
+FAIL 390 alone: c3-nav
+FAIL 390 alone: c3-nest-film
+FAIL 390 alone: c3-scenes
+FAIL 390 alone: c3-hey-wren
+FAIL 390 alone: c3-share
+PASS 390 alone: c3-pricing
+FAIL 390 alone: c3-footer
+FAIL 390 alone: pricing
+FAIL 390 alone: faq
+PASS 390 alone: signup
+FAIL 390 alone: footer
+PASS 390 shuffled 1 (20 sections)
+  order: c2-two-screens c3-hey-wren c2-hero-playground c2-footer signup c1-footer c1-pricing c2-tiles c3-pricing c1-apps-table c1-nav faq c3-footer c1-day-story-3h footer c1-day-story c3-share c3-scenes c2-vault c3-nav
+PASS 390 shuffled 2 (20 sections)
+PASS 390 shuffled 3 (20 sections)
+FAIL 1440 alone: c1-nav
+FAIL 1440 alone: c1-day-story
+FAIL 1440 alone: c1-day-story-3h
+FAIL 1440 alone: c1-apps-table
+FAIL 1440 alone: c1-pricing
+FAIL 1440 alone: c1-footer
+FAIL 1440 alone: c2-nav
+FAIL 1440 alone: c2-hero-playground
+FAIL 1440 alone: c2-tiles
+FAIL 1440 alone: c2-two-screens
+FAIL 1440 alone: c2-vault
+FAIL 1440 alone: c2-pricing
+FAIL 1440 alone: c2-footer
+FAIL 1440 alone: c3-nav
+FAIL 1440 alone: c3-nest-film
+FAIL 1440 alone: c3-scenes
+FAIL 1440 alone: c3-hey-wren
+FAIL 1440 alone: c3-share
+PASS 1440 alone: c3-pricing
+FAIL 1440 alone: c3-footer
+FAIL 1440 alone: pricing
+FAIL 1440 alone: faq
+PASS 1440 alone: signup
+FAIL 1440 alone: footer
+PASS 1440 shuffled 1 (20 sections)
+  order: c1-footer c2-pricing c2-footer footer c1-day-story c3-pricing faq c3-scenes c2-nav c3-share c3-nest-film c1-nav c2-tiles c1-day-story-3h c1-apps-table c3-hey-wren c2-vault c2-hero-playground c2-two-screens c1-pricing
+PASS 1440 shuffled 2 (20 sections)
+PASS 1440 shuffled 3 (20 sections)
+PASS banner: an end date in the past hides it
+PASS banner: a future end date shows it, with its link
+FAIL preview=1: the draft shows, nothing counted c3-nav c3-hey-wren faq signup footer
+PASS c3 waitlist: the join buttons go to the sign-up card ["#join","#join"]
+RESULT: FAIL (45)
+
+
