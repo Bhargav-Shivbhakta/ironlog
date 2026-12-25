@@ -1,0 +1,2 @@
+request: tickverify2-my309gc6 by builder
+PASS 130s #1 R='PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1'; env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html | grep -E 'tick|below'; echo ==old; sed -i 's/#646A74/#8E949D/' design/tokens.css; sed -i '/an unticked tick/,+1d' features/schedule/schedule.css; env PROGRESS=0 LOOK=daylight WIDTHS=1440 STATES=default THEME=light SHOW=1 node tools/test/buttons.js app/index.html | grep -E 'tick|below'
