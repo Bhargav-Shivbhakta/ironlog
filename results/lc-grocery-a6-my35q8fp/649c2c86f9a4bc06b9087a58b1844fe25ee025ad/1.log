@@ -1,0 +1,14 @@
+$ node tools/test/launch/a6-keys.js grocery
+PASS labels: every control has a name (grocery, 390)
+PASS tab: Tab reaches the controls (11 distinct) and only leaves them when it wraps (3 of 40 on <body>, 5 allowed) (grocery, 390)
+PASS enter: focus stays on a control after Enter on g.more (it opened a sheet) (grocery, 390)
+PASS escape: the sheet from g.more closes on Escape and focus goes back to a control (grocery, 390)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (grocery, 390)
+PASS labels: every control has a name (grocery, 1440)
+PASS tab: Tab reaches the controls (37 distinct) and only leaves them when it wraps (1 of 40 on <body>, 3 allowed) (grocery, 1440)
+PASS enter: focus stays on a control after Enter on weather.open (it opened a sheet) (grocery, 1440)
+PASS escape: the sheet from weather.open closes on Escape and focus goes back to a control (grocery, 1440)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (grocery, 1440)
+ALL PASS
+
+
