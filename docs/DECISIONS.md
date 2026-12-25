@@ -273,3 +273,8 @@ Skin builder's record for LAUNCH A1 (table: features/skin/README.md, "Control by
 - Water: suggest a daily goal from body weight, as a general guide, not medical advice. Skin: no product score, facts only.
 - Open Food Facts and Open Beauty Facts on by default (only the barcode is sent).
 - Restart the laptop opening-speed fix.
+
+## 2026-12-25 (CEO)
+- Today gets a Day / Week switch (week on one page).
+- Clock phone screen: dial with a ring toward the next reminder, next-reminder pill, world strip, tabs and list below.
+- Mockups carry no explanation notes.
