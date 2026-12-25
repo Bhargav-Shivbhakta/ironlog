@@ -1,0 +1,68 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/training-core.json --page "app/index.html?widgets=training:L" --widths 390
+PASS precision 390 | daily  0 taps | 1 See today's workout and whether it is logged
+PASS precision 390 | daily  1 tap  | 2 See readiness and its reasons
+PASS precision 390 | daily  1 tap  | 3 Preview the whole workout
+PASS precision 390 | weekly 3 taps | 4 Swap today for another day
+PASS precision 390 | weekly 3 taps | 4 Take a rest day
+PASS precision 390 | weekly 2 taps | 4 Back to the plan after a swap
+PASS precision 390 | daily  2 taps | 5 Daily check-in, filled in from yesterday, then Save
+PASS precision 390 | daily  1 tap  | 6 See today's goals
+PASS precision 390 | daily  1 tap  | 7 See own and partner's streak
+PASS precision 390 | daily  1 tap  | 8 Log a set
+PASS precision 390 | daily  2 taps | 9 Log effort for the set
+PASS precision 390 | daily  0 taps | 10 See last time and set dots
+PASS precision 390 | daily  2 taps | 11 Add a set, take it away
+PASS precision 390 | daily  1 tap  | 12 Next exercise
+PASS precision 390 | daily  2 taps | 13 Save with sets missing: warning, Save anyway, finished sheet
+PASS precision 390 | weekly 2 taps | 14 Switch an exercise to lb
+PASS precision 390 | daily  1 tap  | 15 New best on a set
+PASS precision 390 | daily  2 taps | 15 Start, finish and see the summary with next-time tips
+PASS precision 390 | daily  2 taps | 16 Rest timer starts, +15 s
+PASS precision 390 | daily  1 tap  | 16 Rest timer: skip
+PASS precision 390 | weekly 2 taps | 17 Plate calculator
+PASS precision 390 | daily  1 tap  | 18 Skip an exercise
+PASS precision 390 | daily  2 taps | 18 Remove an exercise for today
+PASS precision 390 | weekly 3 taps | 19 Add a custom exercise for today
+PASS precision 390 | daily  2 taps | 20 Warm-up checklist
+PASS precision 390 | weekly 3 taps | 31 Change a target (steps)
+FAIL precision 390 | weekly 0 taps | 30 Move the programme start date | locator.click: Timeout 3000ms exceeded.
+PASS precision 390 | weekly 2 taps | 61 Period plan after the check-in
+FAIL precision 390 | weekly 0 taps | 70 Create a programme day (set-up, once) | locator.click: Timeout 3000ms exceeded.
+PASS precision 390 | weekly 2 taps | 6 Swap an exercise for a like-for-like one
+PASS precision 390 | weekly 3 taps | 71 Find an exercise in the library and read how
+PASS precision 390 | weekly 3 taps | 73 Quick workout for 20 minutes
+FAIL precision 390 | weekly 0 taps | 74 Export my workouts as a file | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | 75 Turn on Strava import (off until keys) | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | 72 See my circle | locator.click: Timeout 3000ms exceeded.
+PASS precision 390 | daily  2 taps | 21 Log cardio, filled in from last time
+PASS precision 390 | daily  2 taps | 21 Remove a cardio session logged today
+PASS precision 390 | daily  2 taps | 22 Guided session opens
+PASS precision 390 | daily  2 taps | 22 Log a set in the guided session
+PASS precision 390 | daily  2 taps | new Set type: warm-up
+PASS precision 390 | daily  2 taps | new Set effort number (RPE)
+PASS precision 390 | daily  2 taps | new Superset with the next exercise
+PASS precision 390 | daily  1 tap  | new Next weights prefilled, with the reason
+PASS precision 390 | daily  2 taps | new Insights: plain advice
+PASS precision 390 | weekly 2 taps | new Insights: numbers behind Why?
+PASS precision 390 | daily  2 taps | new Undo the last set
+PASS precision 390 | weekly 3 taps | 60 Log a past day's workout
+PASS precision 390 | daily  1 tap  | 83 Cool-down, rules and next-time tags in the workout
+PASS precision 390 | daily  1 tap  | 106 Steps breakdown under cardio
+PASS precision 390 | weekly 3 taps | 103 Watch details with pace, effort and notes
+PASS precision 390 | daily  2 taps | 67 Delete a set in the middle
+PASS precision 390 | weekly 3 taps | 123 Guided: change unit, clear, add a set
+PASS precision 390 | weekly 3 taps | 121 Guided: end without saving asks first
+PASS precision 390 | weekly 3 taps | 79 Add a timed exercise every week
+PASS precision 390 | weekly 3 taps | 81 Remove an exercise for good, and undo
+PASS precision 390 | weekly 3 taps | 34 Preview another day without swapping
+PASS precision 390 | weekly 2 taps | 40 Check in for a past day
+PASS precision 390 | daily  1 tap  | 52 Undo the check-in
+FAIL precision 390 | weekly 0 taps | 210 Back up everything | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Settings: one rest length for every set | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Settings: keep the screen on in a workout | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Settings: no new-best alerts | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Settings: a 15 kg bar | locator.click: Timeout 3000ms exceeded.
+FAIL precision 390 | weekly 0 taps | Settings: plates you have (no 1.25 kg) | locator.click: Timeout 3000ms exceeded.
+training-core.json: 64 job runs, 53 passed, 11 failed; 64 jobs (33 daily, max 2 taps; 31 weekly, max 3 taps)
+
+

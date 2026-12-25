@@ -1,0 +1,9 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/training-door.json --page "app/training/index.html" --widths 390
+PASS precision 390 | daily  0 taps | Door (phone): the head's tools sit on the title's row; the sets, the actions and Up next follow with no empty band (CEO 2026-12-25)
+PASS precision 390 | daily  2 taps | Door (phone): Check in from the readiness line, then Save
+PASS precision 390 | daily  2 taps | Door (phone): warm-up sets for the first lift (Warm-up, Add)
+FAIL precision 390 | weekly 0 taps | A session made for you (More, Make me a session, Use) | locator.click: Timeout 3000ms exceeded.
+PASS precision 390 | daily  1 tap  | Door (phone): an Up next row opens that exercise in the logger
+training-door.json: 5 job runs, 4 passed, 1 failed; 5 jobs (4 daily, max 2 taps; 1 weekly, max 3 taps)
+
+

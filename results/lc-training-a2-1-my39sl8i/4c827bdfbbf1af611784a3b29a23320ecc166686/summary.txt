@@ -1,0 +1,17 @@
+request: lc-training-a2-1-my39sl8i by builder
+FAIL 515s #1 V=1 node tools/test/training-taps.js tools/test/jobs/training-core.json --page "app/index.html?widgets=training:L" --widths 390
+    FAIL precision 390 | weekly 0 taps | 30 Move the programme start date | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | 70 Create a programme day (set-up, once) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | 74 Export my workouts as a file | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | 75 Turn on Strava import (off until keys) | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | 72 See my circle | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | 210 Back up everything | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Settings: one rest length for every set | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Settings: keep the screen on in a workout | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Settings: no new-best alerts | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Settings: a 15 kg bar | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Settings: plates you have (no 1.25 kg) | locator.click: Timeout 3000ms exceeded.
+FAIL 32s #2 V=1 node tools/test/training-taps.js tools/test/jobs/training-door.json --page "app/training/index.html" --widths 390
+    FAIL precision 390 | weekly 0 taps | A session made for you (More, Make me a session, Use) | locator.click: Timeout 3000ms exceeded.
+PASS 29s #3 V=1 node tools/test/training-taps.js tools/test/jobs/training-gyms.json --page "app/index.html?widgets=training:L" --widths 390
+PASS 318s #4 V=1 node tools/test/training-taps.js tools/test/jobs/training-laptop.json --page "app/index.html?widgets=training:L" --widths 390
