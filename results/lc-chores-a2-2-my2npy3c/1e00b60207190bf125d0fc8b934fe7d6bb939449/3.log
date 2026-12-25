@@ -1,0 +1,6 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/chores-page-helpers-on.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&svcon=1&page=helpers" --widths 390
+PASS precision 390 | weekly 0 taps | Helper links: the list (on its page; the way in, More › Chores settings › Helpers, 3 taps, is counted on the real door in chores-settings.json)
+PASS precision 390 | weekly 2 taps | Helper links: make a link (on its page; the way in, More › Chores settings › Helpers, 3 taps, is counted on the real door in chores-settings.json)
+chores-page-helpers-on.json: 2 job runs, 2 passed, 0 failed; 2 jobs (0 daily, max -Infinity taps; 2 weekly, max 0 taps)
+
+
