@@ -1,0 +1,12 @@
+$ node tools/test/ui-check.js 'features/diet/dev.html?widgets=diet:L' --looks precision,almanac,daylight --widths 820 --larger
+precision 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+precision 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+almanac 820 | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+almanac 820 +Larger | overlap:PASS text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:PASS js:PASS
+daylight 820 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+  warn overlap: clipped Diet widget, large 388>388
+daylight 820 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(27) toast:PASS js:PASS
+  warn overlap: clipped Diet widget, large 388>388
+RESULT: PASS (2 warnings)
+
+
