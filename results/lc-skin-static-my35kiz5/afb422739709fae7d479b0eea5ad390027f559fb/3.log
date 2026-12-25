@@ -1,0 +1,115 @@
+$ node --test --test-name-pattern='^skin:|bug: skin ' test/migration/release-migrate.test.js > /tmp/a13.log 2>&1; s=$?; cat /tmp/a13.log; grep -q '^# pass [1-9]' /tmp/a13.log && [ $s = 0 ]
+TAP version 13
+# Subtest: skin: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 1 - skin: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 149.006992
+  type: 'test'
+  ...
+# Subtest: skin: stock, one check-in per day and kind, tracking as the app saves it, weekly reviews; no photos, no vault, gaps reported
+ok 2 - skin: stock, one check-in per day and kind, tracking as the app saves it, weekly reviews; no photos, no vault, gaps reported
+  ---
+  duration_ms: 49.483827
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong skin product name (review 4) FAILS
+ok 3 - verify bites a converter bug: skin with a wrong skin product name (review 4) FAILS
+  ---
+  duration_ms: 96.834444
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong routine step amount (review 4) FAILS
+ok 4 - verify bites a converter bug: skin with a wrong routine step amount (review 4) FAILS
+  ---
+  duration_ms: 88.05765
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong routine time (review 4) FAILS
+ok 5 - verify bites a converter bug: skin with a wrong routine time (review 4) FAILS
+  ---
+  duration_ms: 83.930967
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong one dropped due day (review 4) FAILS
+ok 6 - verify bites a converter bug: skin with a wrong one dropped due day (review 4) FAILS
+  ---
+  duration_ms: 80.944596
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong skin start date FAILS
+ok 7 - verify bites a converter bug: skin with a wrong skin start date FAILS
+  ---
+  duration_ms: 91.474373
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong product capacity FAILS
+ok 8 - verify bites a converter bug: skin with a wrong product capacity FAILS
+  ---
+  duration_ms: 88.178631
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong tracking fields FAILS
+ok 9 - verify bites a converter bug: skin with a wrong tracking fields FAILS
+  ---
+  duration_ms: 97.093375
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong programme month aim FAILS
+ok 10 - verify bites a converter bug: skin with a wrong programme month aim FAILS
+  ---
+  duration_ms: 77.48558
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong month review fields emptied FAILS
+ok 11 - verify bites a converter bug: skin with a wrong month review fields emptied FAILS
+  ---
+  duration_ms: 81.596651
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong milestone tick date FAILS
+ok 12 - verify bites a converter bug: skin with a wrong milestone tick date FAILS
+  ---
+  duration_ms: 75.975284
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong ticked review (the wrong month) FAILS
+ok 13 - verify bites a converter bug: skin with a wrong ticked review (the wrong month) FAILS
+  ---
+  duration_ms: 83.436188
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong own milestone text FAILS
+ok 14 - verify bites a converter bug: skin with a wrong own milestone text FAILS
+  ---
+  duration_ms: 75.607335
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong goal that was never there FAILS
+ok 15 - verify bites a converter bug: skin with a wrong goal that was never there FAILS
+  ---
+  duration_ms: 75.915895
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong step order FAILS
+ok 16 - verify bites a converter bug: skin with a wrong step order FAILS
+  ---
+  duration_ms: 76.446598
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: skin with a wrong weekly review count FAILS
+ok 17 - verify bites a converter bug: skin with a wrong weekly review count FAILS
+  ---
+  duration_ms: 93.386189
+  type: 'test'
+  ...
+1..17
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1532.510705
+
+
