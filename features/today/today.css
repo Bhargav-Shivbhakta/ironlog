@@ -211,3 +211,9 @@ html[data-look="almanac"] .shell.v-today:not(.edit) .topbar .trail{visibility:vi
 .pt-free{flex-wrap:wrap;column-gap:var(--space-2)}
 .pt-free .nm{flex:1 1 10em}
 .pt-free .tm{margin-inline-start:auto;white-space:nowrap}
+/* the Day / Week switch on the Day view (board.js viewSeg): as wide as its two buttons, under the weather line */
+.td-vseg{margin-top:var(--space-2);justify-self:start;align-self:flex-start;width:max-content}
+.p-top .td-vseg{margin-left:40px}
+.td-ah .td-vseg{margin-top:0}
+[data-look="daylight"] .banner-slot .td-vseg{background:var(--color-on-sky-track)}
+[data-look="daylight"] .banner-slot .td-vseg button[aria-checked="false"]{color:var(--color-on-sky)}

@@ -87,6 +87,7 @@ if (want('grocery')) {
   const G = await import('../../engines/grocery/index.js'); const d = await device('grocery', gen.grocery(TODAY)); console.error('grocery seeded', d.n, d.seedMs + ' ms');
   const g = G.createGrocery({ store: d.store, bus: d.bus, today: () => TODAY, now: () => Date.parse(TODAY + 'T10:00:00Z'), rand: () => 0.5 });
   await time('grocery', 'allLines() (every line ever)', () => g.allLines()); await time('grocery', 'products()', () => g.products()); await time('grocery', 'linesOf(current week)', () => g.linesOf(261)); await time('grocery', 'weeks()', () => g.weeks());
+  for (const [n, f] of [['priceBook() (Prices sheet)', () => g.priceBook()], ['recents()', () => g.recents && g.recents()], ['overview()', () => g.overview && g.overview()]]) if (f) await time('grocery', n, f);
 }
 // ---------- Schedule ----------
 if (want('schedule')) {

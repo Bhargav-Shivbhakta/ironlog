@@ -2,7 +2,7 @@
 // Pure: rows in, plain values out. rows = engine.history.rows('lift'): [{rowId, date, w: workout}], newest first or in any order.
 import { addDays, weekStartOf, daysBetween } from '../../engines/time/civil.js';
 import { countedSets, bestE1rm } from '../../engines/training/sets-core.js';
-import { n2 } from './model-read.js';
+import { n2 } from './model-view.js';
 
 const LB = 2.20462;
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAY = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

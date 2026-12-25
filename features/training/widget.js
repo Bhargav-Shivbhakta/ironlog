@@ -19,13 +19,14 @@ import { assignWorkout } from './circle.js';
 import { createLive, nativeLive } from './live.js';
 import { loadLibrary, peekLibrary, PRESETS } from './library.js';
 import * as Cc from './sheets-c.js';
+import { year as yearSheet } from './sheets-y.js';
 import { fit } from './fit.js';
 import { mmss, esc } from './html.js';
 import { insightData, buildCards } from './insights.js';
 import { createWake } from './prefs.js';
 
-const SHEETS = { day: H.day, preview: H.preview, endconfirm: H.endconfirm, restorecf: H.restorecf, quick: G.quick, gen: G.gen, voice: G.voice, csv: G.csv, connect: G.connect, photos: G.photos, comment: G.comment, checkin: A.checkin, ready: A.ready, workout: A.workout, more: A.more, swap: A.swap, setopt: A.setopt, plates: B.plates, add: B.add, warm: B.warm, cardio: B.cardio, guided: B.guided, confirm: B.confirm, finished: B.finished, insights: Cc.insights, target: B.target, start: B.start, programme: P.programme, pgday: P.pgday, pick: E.pick, library: E.library, exinfo: E.exinfo, equipment: E.equipment, circle: F.circle, assign: F.assign };
-const DETENT = { gen: 'large', photos: 'large', csv: 'medium', comment: 'large', voice: 'medium', assign: 'large', circle: 'large', library: 'large', exinfo: 'large', programme: 'large', pgday: 'large', workout: 'large', guided: 'large', insights: 'large', history: 'large', checkin: 'large' };
+const SHEETS = { year: yearSheet, day: H.day, preview: H.preview, endconfirm: H.endconfirm, restorecf: H.restorecf, quick: G.quick, gen: G.gen, voice: G.voice, csv: G.csv, connect: G.connect, photos: G.photos, comment: G.comment, checkin: A.checkin, ready: A.ready, workout: A.workout, more: A.more, swap: A.swap, setopt: A.setopt, plates: B.plates, add: B.add, warm: B.warm, cardio: B.cardio, guided: B.guided, confirm: B.confirm, finished: B.finished, insights: Cc.insights, target: B.target, start: B.start, programme: P.programme, pgday: P.pgday, pick: E.pick, library: E.library, exinfo: E.exinfo, equipment: E.equipment, circle: F.circle, assign: F.assign };
+const DETENT = { year: 'large', gen: 'large', photos: 'large', csv: 'medium', comment: 'large', voice: 'medium', assign: 'large', circle: 'large', library: 'large', exinfo: 'large', programme: 'large', pgday: 'large', workout: 'large', guided: 'large', insights: 'large', history: 'large', checkin: 'large' };
 const num = (v) => parseFloat(String(v).replace(',', '.')) || 0;
 
 // deps: {model, registry, who: 'Alex', look?: () => 'precision'|..., engine (for history and insights), unitFor?}
@@ -35,7 +36,7 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
   const defCardio = async () => { const l = (await engine.cardio.list({ days: 60 })).sort((a, b) => (a.date < b.date ? 1 : -1))[0]; return { m: (l && l.machine) || 'Treadmill', min: (l && l.duration) || 20, spd: (l && l.speed) || 5.5, inc: (l && l.incline) || 4, splits: [], watch: false, dist: '', hr: '', kcal: '' }; };
 
   registry.register({ type: 'training', app: 'training', title: 'Training logger', icon: 'dumbbell',
-    async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); return { body: widgetBody(m, size, look()), tools: headTools(m, size) }; } });
+    async load(size) { await ensure(); if (m.keepSnap) m.keepSnap(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); return { body: widgetBody(m, size, look()), tools: headTools(m, size) }; } });
 
   const more = installMore({ m, D, engine, say: (r) => say(r), done: (r) => done(r), show: (...a) => show(...a), redraw: () => redrawSheet(), closeSheet: () => closeSheet(), refresh: () => refresh(), sheetName: () => name, download: (...a) => download(...a) });
   // ---------- drawing ----------
@@ -55,7 +56,7 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
       if (t && row && !el.querySelector('.wbadge')) { if (!tools) { tools = document.createElement('span'); tools.className = 'wtools'; row.append(tools); } tools.innerHTML = t; }
     }
     if (fk && fw.isConnected) { const n = [...fw.querySelectorAll('[data-act],[data-chg]')].find((x) => (x.dataset.act || x.dataset.chg) === fk); if (n && document.activeElement !== n) n.focus({ preventScroll: true }); }
-    fit(); redrawSheet();
+    fit(); redrawSheet(); if (m.keepSnap) m.keepSnap();
     for (const f of hosts) f();       // the laptop page (laptop.js) draws from the same model: it redraws with the widget
   }
   const say = (r) => { if (!r || !r.msg) return;
@@ -81,7 +82,9 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     if (n !== 'programme' && n !== 'pgday') D.pg = null; else if (!D.pg) D.pg = await m.programme();
     if (n === 'pgday') { D.pgDay = arg || D.pgDay; D.pgx = { name: '', sets: 3, a: 8, b: 12, rest: 90 }; }
     if (n === 'workout') { D.lib = peekLibrary(); D.eq = await m.equipment(); if (!D.lib) loadLibrary().then((l) => { D.lib = l; if (name === 'workout') redrawSheet(); }).catch(() => {}); }
+    if ((n === 'equipment' || n === 'pick') && m.gyms) { D.gyms = await m.gyms(); D.gu = (m.state && m.state.ex && m.state.ex[0] && m.state.ex[0].unit) || 'kg'; }
     if (['pick', 'library', 'exinfo', 'equipment'].includes(n)) { D.lib = await loadLibrary(); D.eq = await m.equipment(); D.media = await m.media(); if (n === 'exinfo') D.lsel = arg || D.lsel; }
+    if (n === 'year') { const y = +String(m.state ? m.state.date : today()).slice(0, 4); D.yrs = [y, y - 1]; D.yr = null; loadYear(arg ? +arg : y); }
     if (n === 'voice') { D.vc = D.vc || { text: '' }; D.vcHit = null; D.mic = !!(window.SpeechRecognition || window.webkitSpeechRecognition); }
     if (n === 'csv') D.csvRes = D.csvRes || '';
     if (n === 'connect') D.prov = await m.providers();
@@ -162,6 +165,9 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     'pick.go': (id) => { closeSheet(); return m.act.swapEx(id).then(done); }, 'lib.go': () => redrawSheet(), 'lib.mu': (x) => { D.lmu = D.lmu === x ? null : x; redrawSheet(); }, 'lib.mine': () => { D.lmine = !D.lmine; redrawSheet(); }, 'lib.open': (id) => show('exinfo', id),
     'lib.add': (id) => { const x = D.lib.get(id); closeSheet(); return m.act.addExercise({ name: x.name, sets: 3, rmin: 8, rmax: 12, w: '', rest: 90 }).then(done); },
     media: (v) => m.act.setMedia(v === '1').then(async (r) => { D.media = v === '1'; redrawSheet(); say(r); }),
+    gym: async (v) => { const i = v.indexOf('|'), r = await m.act.gym(i < 0 ? v : v.slice(0, i), i < 0 ? '' : v.slice(i + 1)); await gymsRedraw(); if (r) say({ ...r, action: { label: 'Undo', run: () => m.undo().then(async (x) => { await gymsRedraw(); await done(x); }) } }); },
+    yr: (y) => loadYear(+y),
+    share: async (k) => { const C = await import('./share-card.js'); if (k === 'year' && !(D.yr && D.yr.workouts)) return; const r = await C.shareCard(k === 'year' ? C.yearCard(D.yr) : C.workoutCard(m)); if (r === 'saved') say({ msg: 'Picture saved', noUndo: true }); },
     'eq.p': (k) => { D.eq = PRESETS[k].slice(); m.act.setEquipment(D.eq); redrawSheet(); }, 'eq.t': (k) => { D.eq = D.eq.includes(k) ? D.eq.filter((x) => x !== k) : [...D.eq, k]; m.act.setEquipment(D.eq); },
     tg: (l) => show('target', l), 'tg.save': () => { const g = m.state.goals.find((x) => x[4] === D.tg); closeSheet(); return m.act.saveTarget(D.tg, D.tgv != null ? D.tgv : g[3]).then(done); },
     'st.save': () => { const d = D.start.pick || D.start.start; closeSheet(); return m.act.setStart(d).then(done); }, 'st.reset': () => { closeSheet(); return m.act.setStart(null).then(done); },
@@ -216,7 +222,14 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     if (!r) return; const b = r.getBoundingClientRect(); m.act.move(d.id, r.dataset.id, e.clientY < b.top + b.height / 2).then(done).then(redrawSheet); });
   function onInput(e) { const t = e.target; if (!t.dataset || !t.dataset.chg) return; const p = t.dataset.chg.split('|'); if (p[0] === 'ck') D.ck[p[1]] = p[1] === 'notes' ? t.value : num(t.value); else if (p[0] === 'add') D.add[p[1]] = t.value; else if (p[0] === 'cd') D.cd[p[1]] = t.value; else if (p[0] === 'cd.s') D.cd.splits[+p[1]][+p[2]] = t.value; else if (p[0] === 'pl') D.pl.w = num(t.value); else if (p[0] === 'pg') D.pg[p[1]] = t.value; else if (p[0] === 'pg.ph') D.pg.phases[+p[1]][p[2]] = t.value; else if (p[0] === 'pg.dl') D.pg.deload.every = t.value; else if (p[0] === 'pg.dn') D.pg.days[D.pgDay].name = t.value; else if (p[0] === 'pg.x') D.pgx[p[1]] = t.value;
     else if (p[0] === 'as') D.as[p[1]] = t.value; else if (p[0] === 'as.x') D.as.x[p[1]] = t.value; else if (p[0] === 'lib') D.lq = t.value; else if (p[0] === 'vc') (D.vc = D.vc || {}).text = t.value; else if (p[0] === 'cm') D.cm.text = t.value; else if (p[0] === 'pg.cool') D.pg.days[D.pgDay].cool = t.value; else if (p[0] === 'fl') m.guided()[p[1]] = t.value === '' ? '' : num(t.value); else if (p[0] === 'tg') D.tgv = t.value; else if (p[0] === 'st') D.start.pick = t.value; }
-  function onChange(e) { const p = e.target.dataset && e.target.dataset.chg && e.target.dataset.chg.split('|'); if (!p) return; if (p[0] === 'pl' || (p[0] === 'cd' && /min|spd|inc/.test(p[1]))) redrawSheet(); }
+  // year in review (engines/training/year.js): Jan 1 of that year to today, from the saved workouts and cardio
+  async function loadYear(y) {
+    const t = (m.state && m.state.date) || today(), from = y + '-01-01', days = Math.max(1, Math.round((Date.parse(t + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 864e5) + 1);
+    const [{ yearReview }, lifts, cardio, units] = await Promise.all([import('../../engines/training/year.js'), engine.lifts({ days }), engine.cardio.list({ days }), engine.units.all()]);
+    D.yr = yearReview(lifts, { year: y, cardio, units }); if (name === 'year') redrawSheet();
+  }
+  const gymsRedraw = async () => { D.eq = await m.equipment(); D.gyms = await m.gyms(); redrawSheet(); refresh(); };          // the gym in use changes the equipment, the bar and the plates
+  function onChange(e) { const p = e.target.dataset && e.target.dataset.chg && e.target.dataset.chg.split('|'); if (!p) return; if (p[0] === 'gym.name') { act.gym('name|' + e.target.value); return; } if (p[0] === 'pl' || (p[0] === 'cd' && /min|spd|inc/.test(p[1]))) redrawSheet(); }
   document.addEventListener('change', (e) => { const t = e.target; if (!t.dataset || !t.dataset.chg || t.closest('.sheet')) return; const p = t.dataset.chg.split('|'); if (p[0] === 'w' || p[0] === 'r') m.act.field(+p[1], +p[2], p[0], t.value).then(say); });   // no redraw: a tap on the tick right after typing must not lose its target; a change to a logged set shows Undo
   document.addEventListener('keydown', (e) => { const t = e.target; if (e.key === 'Enter' && t.dataset && /^[wr]\|/.test(t.dataset.chg || '') && !t.closest('.sheet')) { e.preventDefault(); const w = t.closest('.widget'), ins = [...w.querySelectorAll('input[data-chg^="w|"],input[data-chg^="r|"]')], i = ins.indexOf(t); if (ins[i + 1]) ins[i + 1].focus(); else t.blur(); } });
 

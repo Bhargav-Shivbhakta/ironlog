@@ -172,3 +172,5 @@
 @keyframes c-ring{from{transform:scale(1);opacity:.9}to{transform:scale(1.9);opacity:0}}
 @keyframes c-check{from{transform:scale(.4)}to{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){:is([data-app="chores"],.widget[data-type="chores"]) .tick.c-pop>span::after,:is([data-app="chores"],.widget[data-type="chores"]) .tick.c-pop>span .icon{animation:none}}
+/* the speed-clean timer in "Your plan" */
+:is([data-app="chores"],.widget[data-type="chores"]) .sc-left{font-weight:var(--font-weight-semibold);font-variant-numeric:tabular-nums;color:var(--color-accent-ink);margin-inline:var(--space-2)}

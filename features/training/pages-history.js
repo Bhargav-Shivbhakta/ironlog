@@ -3,7 +3,7 @@
 import { dailyRows, liftRows, cardioRows, groupByWeek, isWeekOpen, liftFilterOptions, defaultFilters, histLiftView } from '../../engines/training/histview.js';
 import { addDays, weekday } from '../../engines/time/civil.js';
 import { dayName } from '../../engines/training/checkin.js';
-import { effortName } from './model-read.js';
+import { effortName } from './model-view.js';
 import { ic, esc, seg, button, iconButton, section, empty, select, field, niceDate, weekLabel, plural, num } from './pages-lib.js';
 
 const TABLES = [['lift', 'Workouts'], ['daily', 'Check-ins'], ['cardio', 'Cardio']];

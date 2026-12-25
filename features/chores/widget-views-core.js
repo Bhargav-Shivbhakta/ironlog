@@ -16,7 +16,10 @@ const doneRow = (m, h) => { const r = m.rowOf(h.choreId) || { id: h.choreId, nam
 const countLine = (m) => { const k = m.counts(); return `<p class="cline">${k.late ? `<span class="late"><b>${k.late}</b> late</span> · ` : ''}<b>${k.today}</b> due today · <b>${k.done}</b> done</p>`; };
 const fitRow = (m) => `<div class="fitchips" role="group" aria-label="Plan my time: I have"><span class="wsub">I have</span>${FITS.map(([v, t]) => `<button type="button" class="chip" data-act="c.fit|${v}" aria-pressed="${m.ui.fit === v}">${t}</button>`).join('')}</div>`;
 const planHead = (m) => { if (!m.ui.fit) return ''; const p = m.b.plan, n = p ? p.rows.length : 0;
-  return `<p class="planline">${n ? `Your plan: ${n} ${n > 1 ? 'chores' : 'chore'}, ${p.used} min` : `Nothing of yours fits in ${m.ui.fit} min`}<button type="button" class="lnk lnk--quiet" data-act="c.fit|${m.ui.fit}">Clear</button></p>`; };
+  const sc = m.ui.sc, run = sc && sc.end > Date.now();      // the speed-clean timer (rating gap 7, Tody): the time you said you have, counting down
+  const timer = !n ? '' : run ? `<span class="sc-left" role="timer" aria-live="off" data-sc-end="${sc.end}">${mmss(sc.end - Date.now())} left</span><button type="button" class="lnk lnk--quiet" data-act="c.sc|stop">Stop</button>` : `<button type="button" class="lnk" data-act="c.sc|start">Start a ${m.ui.fit} min timer</button>`;
+  return `<p class="planline">${n ? `Your plan: ${n} ${n > 1 ? 'chores' : 'chore'}, ${p.used} min` : `Nothing of yours fits in ${m.ui.fit} min`}${timer}<button type="button" class="lnk lnk--quiet" data-act="c.fit|${m.ui.fit}">Clear</button></p>`; };
+export const mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const footLine = (m) => { const d = m.doneRows(), mv = m.b.moved, f = d[0];
   return `<button type="button" class="sumline" data-act="c.lists.open"><span><b>${d.length}</b> done today${f ? ' · ' + esc(m.doneBy(f).map((p) => (p === m.me() ? 'you' : m.name(p))).join(' & ')) + ': ' + esc((f.chore && f.chore.name) || f.task || '') : ''}${mv.length ? ` · <b>${mv.length}</b> moved` : ''}</span>${ic('chevron-right')}</button>`; };
 const otherLeft = (m) => m.b.others.length;

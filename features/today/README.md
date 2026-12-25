@@ -114,3 +114,7 @@ Morning pick, Needs you, capacity, evening review, health strip, partner strip, 
 State: `settings/todayDay` (never shared). Pause sharing: `pause.js`, `data/sharing-levels.js`, `firestore.rules`.
 The pause is **not** applied by push, the daily functions or circles, and the rules need a deploy.
 Hide private details: `privacy.js`. Account delete: `core/identity/identity.js` and `functions/data-rights/deletion.js`.
+
+## Day / Week (CEO 2026-12-25, the week-on-one-page mockup)
+- The Day view's top (beside the weather line; on a laptop in the header) has a Day / Week switch (`board.js` `viewSeg`, act `today.view`, kept on the device as the `view` pref). Edit always shows the Day board.
+- Week (`week-model.js`, `week-view.js`, `today-week.css`): this week on one page, no hour rows. Phone: one row per day, three items and "N more"; laptop: seven columns with everything. Items come from Calendar's `range()` (events, tasks with a day, chores due, bills and renewals; routine blocks and busy times stay on the Day view) and planned meals (Diet's diary, `status: planned`, not the seeded ones). A day opens in Calendar (`cal.day`), an item in its own app (`#todo?open=td.task|id`, `#chores?open=c.open|id`, `#calendar?open=cal.item|id`, Budget, Diet). Tests: `week-model.test.js`, `today.test.js`; taps: `tools/test/jobs/today-week.json`.

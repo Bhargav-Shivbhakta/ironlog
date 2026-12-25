@@ -21,7 +21,7 @@ test('built: each listed peek is one chunk, and an app not listed is left as it 
   const plug = await require('./shell-chunk.js')(esbuild, ROOT, ROOTS, { peeks: ['training', 'diet'] }), out = path.join(require('os').tmpdir(), 'peek-chunk-test');
   const r = await esbuild.build({ plugins: [plug, noTests], absWorkingDir: ROOT, bundle: true, minify: true, write: false, metafile: true, logLevel: 'silent', entryPoints: { boot: 'doors/boot.js' }, format: 'esm', splitting: true, target: 'es2022', outdir: out });
   const outs = r.metafile.outputs, chunkOf = (m) => Object.keys(outs).filter((k) => outs[k].inputs[m]);
-  for (const [app, mods] of Object.entries({ training: ['features/training/peek.js', 'features/training/model-read.js', 'engines/training/read.js', 'engines/training/progression-core.js'], diet: ['features/diet/peek.js', 'features/diet/widget-views-core.js', 'features/diet/html-core.js', 'engines/diet/read.js', 'engines/diet/diary-day.js'] })) {
+  for (const [app, mods] of Object.entries({ training: ['features/training/peek.js', 'features/training/model-view.js', 'features/training/peek-snap.js'], diet: ['features/diet/peek.js', 'features/diet/widget-views-core.js', 'features/diet/html-core.js', 'engines/diet/read.js', 'engines/diet/diary-day.js'] })) {
     const at = new Set(mods.flatMap(chunkOf)); assert.equal(at.size, 1, app + ': ' + [...at].join(', '));
   }
   assert.ok(fs.readFileSync(path.join(ROOT, 'tools/release/build.js'), 'utf8').includes("{ peeks: PEEK_GROUPS }"), 'the release build passes the groups');

@@ -3,7 +3,7 @@ import { demo } from './demos.js';
 import { platesPerSide } from '../../engines/training/index.js';
 import { plateOpts } from './prefs.js';
 import { ic, esc, btn, tk, stepRow, effSeg, mmss, fmtN, dfmt, why } from './html.js';
-import { effortName } from './model-read.js';
+import { effortName } from './model-view.js';
 import { n2 } from './model.js';
 
 export function plates(m, D) {
@@ -84,7 +84,7 @@ export function finished(m) {
   if (P.length) b += `<p class="lh">New bests</p><ul class="list grp">${P.map((q) => `<li class="row">${ic('trophy', 'icon--s')}<span class="row-text"><span class="row-title">${esc(q[0].name)}</span></span><span class="row-trail">${n2(q[1].w)} ${q[0].unit} × ${q[1].r}</span></li>`).join('')}</ul>`;
   if (S.cool) b += `<p class="tip" style="padding:0">${ic('info')}<span>Cool-down: <b>${esc(S.cool.text)}</b></span></p>`;
   b += `<p class="lh">Next time</p><div class="grp">${m.tips().map((t) => `<p class="tip">${ic('target')}<span><b>${esc(t[0].name)}.</b> ${t[1]}</span></p>`).join('')}</div>`;
-  return { t: S.saved ? S.planName + ' done' : 'Summary so far', sub: S.day + (S.savedAt ? ' · saved at ' + S.savedAt : ''), b, f: btn('close', 'Done', 'btn--primary btn--block') };
+  return { t: S.saved ? S.planName + ' done' : 'Summary so far', sub: S.day + (S.savedAt ? ' · saved at ' + S.savedAt : ''), b, f: btn('share|day', 'Share a picture', 'btn--neutral btn--block', 'share') + btn('close', 'Done', 'btn--primary btn--block') };
 }
 
 export function target(m, D) {

@@ -25,6 +25,10 @@ const seasonOf = (f) => { if (!f.season) return null; if (f.season === 'custom')
 
 // deps: {m, eng, refresh, say, run, router?, ext?: the app screens (lazy)}
 export function createHost({ m, eng, refresh, say, run, router = null, loadApp, laptop = () => null }) {
+  // the stopwatch of Time it: the sheet's [data-watch-from] counts up once a second while the sheet is open
+  let watchT = 0;
+  const stopWatch = () => { clearInterval(watchT); watchT = 0; if (D) D.watch = null; };
+  const tickWatch = () => { clearInterval(watchT); watchT = setInterval(() => { const el = document.querySelector('[data-watch-from]'); if (!el) { if (!D || !D.watch) clearInterval(watchT); return; } const s = Math.floor((Date.now() - +el.dataset.watchFrom) / 1000); el.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }, 1000); };
   let handle = null, name = null, D = {}, menu = null, leaving = false, routing = false;
   const b0 = () => m.b;
 
@@ -104,7 +108,9 @@ export function createHost({ m, eng, refresh, say, run, router = null, loadApp, 
     open: (id) => show('chore', id),
     // the laptop page's All chores: pick several, then delete them with one Undo
     ck: async (v) => { const lp = laptop(); if (!lp) return; if (v !== '*del') return lp.pick(v); const ids = lp.picked(); for (const id of ids) await eng.remove(id); lp.pick('*none'); await m.load(); await refresh(); say({ msg: ids.length + (ids.length === 1 ? ' chore deleted' : ' chores deleted'), undo: async () => { for (const id of ids) await eng.restore(id); await m.load(); } }); },
-    mark: (id) => run(m.done(id, { when: D.when, note: (D.note || '').trim() || undefined }), { close: true }),
+    mark: (id) => { const took = D.watch && D.watch.id === id ? Math.max(1, Math.round((Date.now() - D.watch.from) / 60000)) : D.took || undefined; stopWatch(); return run(m.done(id, { when: D.when, note: (D.note || '').trim() || undefined, ...(took ? { took } : {}) }), { close: true }); },
+    took: (n) => { D.took = D.took === +n ? 0 : +n; stopWatch(); redrawSheet(); },
+    watch: (v) => { if (v === 'stop') { const t = D.watch ? Math.max(1, Math.round((Date.now() - D.watch.from) / 60000)) : 0; stopWatch(); D.took = t; } else { D.took = 0; D.watch = { id: v, from: Date.now() }; tickWatch(); } redrawSheet(); },
     when: (w) => { D.when = w; redrawSheet(); },
     later: (a) => { const [id, n] = a.split('~'); closeMenu(); return run(m.later(id, { days: +n }), { close: true }); },
     date: (id) => run(m.laterDate(id, D.date), { close: true }),

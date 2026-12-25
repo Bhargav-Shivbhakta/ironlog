@@ -1,6 +1,6 @@
 // Sheets for the day being logged, the preview of another day, ending a guided session and restoring a backup.
 import { ic, esc, btn, dfmt } from './html.js';
-import { n2 } from './model-read.js';
+import { n2 } from './model-view.js';
 import { addDays } from '../../engines/time/civil.js';
 
 // log a past day's workout (TRN-060)

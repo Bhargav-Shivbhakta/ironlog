@@ -154,5 +154,5 @@ IDs are from docs/features/chores.md. "in code" means the action was found in th
 | CHR-114 | Reset to original demo data (danger zone) | reset to demo data | not built (CEO to decide) |
 | CHR-130 | Hub Chores widget completes, moves later (snooze) and undoes chores | Chores widget | in code |
 | CHR-131 | Calendar shows chores on due days | Calendar shows chores | checked: features/integration/chores-links.test.js (a moved chore still shows on its due day: todo, CEO question) |
-| CHR-132 | Pledge reads chore completions | Pledge reads chores | not checked |
+| CHR-132 | Pledge reads chore completions | Pledge reads chores | checked: features/integration/chores-links.test.js (ticks on done, unticks on Undo) |
 | CHR-133 | Schedule ticks Chores from routine blocks | Schedule ticks chores | checked: features/integration/chores-links.test.js, flows.test.js 3 and 3b |

@@ -19,6 +19,8 @@ export { EFFORT, effortName, n2 } from './model-read.js';
 import { extrasOf } from './model-extras.js';
 import { dayTools, dayActs, bare, decor } from './model-day.js';
 import { EFFORT, n2, kvKey, hhmm, fmt0, trainingReaders, viewOf } from './model-read.js';
+import { snapSaver } from './peek-snap.js';
+import { readGyms, gymOp } from './gyms.js';
 import { dfmt } from './html-core.js';
 export const SET_TYPE_NAMES = { warmup: 'Warm-up', working: 'Working', drop: 'Drop set', failure: 'To failure' };
 const LB = 2.20462;
@@ -174,6 +176,8 @@ export function createModel(deps) {
       await deps.store.create('trainingPlan', { json: JSON.stringify(buildProgramme(draft, { startWeight: sw || (await engine.checkinWeight()) })) }, { id: 'plan' }); await kv.set('training.planOrig', null); await engine.startOverride.save(null);
       undoWith(async () => { if (cur && cur.json) await deps.store.create('trainingPlan', { json: typeof cur.json === 'string' ? cur.json : JSON.stringify(cur.json) }, { id: 'plan' }); else await deps.store.softDelete({ kind: 'trainingPlan', id: 'plan' }); await kv.set('training.planOrig', orig || null); await engine.startOverride.save(start || null); });
       await load(); return { msg: draft.name + ' is your programme' }; }),
+    // gyms (gyms.js): switch, add, rename, remove; each has Undo, and the bar and plates in use follow the gym
+    gym: (op, arg) => run(async () => { const r = await gymOp(kv, op, arg); if (!r) return null; undoWith(r.undo); await reloadPrefs(); return { msg: r.msg }; }),
     setEquipment: (list) => run(async () => { await kv.set('training.equipment', list); return { msg: list.length + ' kinds of equipment saved', noUndo: true }; }),
     setMedia: (on) => run(async () => { await kv.set('training.media', !!on); return { msg: on ? 'Exercise pictures are on' : 'Exercise pictures are off', noUndo: true }; }),
     // a session made for you (engines/training/generate.js): today's exercises not started yet are set aside and the made ones are added; one Undo brings the plan back
@@ -223,6 +227,7 @@ export function createModel(deps) {
     recovering.delete(null); const g = generateSession(lib.all, { minutes, owned, recovering, focus: focus && focus.length ? focus : null, known: new Set(Object.keys(DEMOS)) });
     return { ...g, recovering: GROUPS.filter((x) => recovering.has(x)) };
   }
-  return { makeSession, warmRamp: () => { const e = curEx(); if (!e) return []; return warmupRamp((e.sets.find((s) => !isWarmup(s)) || {}).w, e.unit, { ...plateOpts(P, e.unit), noBar: noBarFor(e) }); }, prefs: () => P, reloadPrefs, rev: () => rev, day: day_, today, decor: decor(() => S, anyDone), photos, providers, aiOn, voiceSupported: () => true, deps, load, profile, now, get state() { return S; }, act, undo, canUndo, live, curEx, nextSet, setsDone, anyDone, vol, prs, restLeft, readiness, lastTxt, week, cardioEst, tips, checkinDraft, guided, resetGuided, units, startInfo, store: deps.store, circle: async () => (deps.sharing ? circleViews({ engine, people: await deps.sharing.people().catch(() => []), today: today() }) : []), canCoach: async () => (deps.sharing ? (await deps.sharing.people().catch(() => [])).filter((x) => x.role === 'client') : []), equipment: async () => (await kv.get('training.equipment')) || PRESETS.gym, media: async () => !!(await kv.get('training.media')), makeLong, programme: async () => { const r = await deps.store.get({ kind: 'trainingPlan', id: 'plan' }).catch(() => null); return draftFromPlan(r && r.json ? (typeof r.json === 'string' ? JSON.parse(r.json) : r.json) : null, today()); },
+  const keepSnap = snapSaver(kv, today);          // the peek's first paint of today (peek-snap.js), kept after each draw
+  return { keepSnap: () => keepSnap(S), gyms: () => readGyms(kv), makeSession, warmRamp: () => { const e = curEx(); if (!e) return []; return warmupRamp((e.sets.find((s) => !isWarmup(s)) || {}).w, e.unit, { ...plateOpts(P, e.unit), noBar: noBarFor(e) }); }, prefs: () => P, reloadPrefs, rev: () => rev, day: day_, today, decor: decor(() => S, anyDone), photos, providers, aiOn, voiceSupported: () => true, deps, load, profile, now, get state() { return S; }, act, undo, canUndo, live, curEx, nextSet, setsDone, anyDone, vol, prs, restLeft, readiness, lastTxt, week, cardioEst, tips, checkinDraft, guided, resetGuided, units, startInfo, store: deps.store, circle: async () => (deps.sharing ? circleViews({ engine, people: await deps.sharing.people().catch(() => []), today: today() }) : []), canCoach: async () => (deps.sharing ? (await deps.sharing.people().catch(() => [])).filter((x) => x.role === 'client') : []), equipment: async () => (await kv.get('training.equipment')) || PRESETS.gym, media: async () => !!(await kv.get('training.media')), makeLong, programme: async () => { const r = await deps.store.get({ kind: 'trainingPlan', id: 'plan' }).catch(() => null); return draftFromPlan(r && r.json ? (typeof r.json === 'string' ? JSON.parse(r.json) : r.json) : null, today()); },
     on: (fn) => { listeners.add(fn); return () => listeners.delete(fn); }, emit: () => listeners.forEach((f) => f()) };
 }

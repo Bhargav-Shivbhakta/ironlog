@@ -1,0 +1,80 @@
+[
+ {
+  "name": "See the whole week on one page (1 tap)",
+  "taps": 1,
+  "daily": true,
+  "fresh": true,
+  "steps": [
+   {
+    "click": "[data-act=\"today.view|week\"]:visible"
+   },
+   {
+    "expect": ".tw-days"
+   },
+   {
+    "expect": "This week"
+   },
+   {
+    "expect": ".tw-d.is-today"
+   }
+  ]
+ },
+ {
+  "name": "Back to the Day view (1 tap)",
+  "taps": 1,
+  "daily": true,
+  "fresh": true,
+  "steps": [
+   {
+    "click": "[data-act=\"today.view|week\"]:visible",
+    "setup": true
+   },
+   {
+    "expect": ".tw-days"
+   },
+   {
+    "click": "[data-act=\"today.view|day\"]:visible"
+   },
+   {
+    "expect": "[data-act=\"today.view|week\"]:visible"
+   }
+  ]
+ },
+ {
+  "name": "A day of the week opens in Calendar (2 taps)",
+  "taps": 2,
+  "daily": true,
+  "fresh": true,
+  "steps": [
+   {
+    "click": "[data-act=\"today.view|week\"]:visible"
+   },
+   {
+    "click": ".tw-d.is-today .tw-day"
+   },
+   {
+    "expect": ".widget[data-type=\"calendar\"], .door-screen.cl"
+   }
+  ]
+ },
+ {
+  "name": "An item of the week opens in its app (2 taps)",
+  "taps": 2,
+  "daily": true,
+  "fresh": true,
+  "steps": [
+   {
+    "click": "[data-act=\"today.view|week\"]:visible"
+   },
+   {
+    "click": ".tw-it[data-app=\"chores\"] >> nth=0"
+   },
+   {
+    "expect": ".sheet"
+   },
+   {
+    "expect": "Mark done"
+   }
+  ]
+ }
+]

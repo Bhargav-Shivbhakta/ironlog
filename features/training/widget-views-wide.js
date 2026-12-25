@@ -1,6 +1,6 @@
 // The Training widget's Wide and Tall bodies (and the lists and goal rings only they and the sheets use). The peek imports this file only when a Wide or Tall widget is drawn.
 import { ic, esc, btn, ring, fmtN } from './html-core.js';
-import { n2 } from './model-read.js';
+import { n2 } from './model-view.js';
 import { logger, doneView, restView, plan } from './widget-views-core.js';
 
 function readyLine(m) {

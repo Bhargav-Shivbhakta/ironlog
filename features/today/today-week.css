@@ -1,0 +1,35 @@
+/* Today's Week page (week-view.js): phone rows, laptop seven columns, no hour rows. Kit tokens only. */
+.td-vseg{margin-top:var(--space-2);justify-self:start;width:max-content}
+.tw{padding:var(--space-5) var(--space-5) var(--space-10);color:var(--color-ink);background:var(--color-surface);border-radius:var(--radius-xl);margin:var(--space-2)}
+.tw-head h1{margin:0;font:700 var(--type-title-1-size)/var(--type-title-1-line) var(--font-sans);letter-spacing:var(--type-title-1-tracking)}
+.tw-sub{margin:var(--space-1) 0 0;color:var(--color-ink-2);font-size:var(--type-subhead-size)}
+.tw-days{list-style:none;margin:var(--space-5) 0 0;padding:0}
+.tw-d{display:grid;grid-template-columns:48px minmax(0,1fr);gap:var(--space-3);padding:var(--space-2) 0;border-top:1px solid var(--color-line)}
+.tw-day{display:grid;justify-items:center;align-content:start;min-height:var(--touch-min);min-width:var(--touch-min);padding-top:var(--space-1);border-radius:var(--radius-md);color:var(--color-ink);text-decoration:none}
+.tw-day:hover{background:var(--color-fill)}
+.tw-dow{font-size:var(--type-footnote-size);color:var(--color-ink-2)}
+.tw-n{font:700 var(--type-title-3-size)/1.2 var(--font-sans);font-variant-numeric:tabular-nums;min-width:36px;min-height:36px;display:grid;place-items:center;border-radius:50%}
+.is-today .tw-dow{color:var(--color-accent-ink);font-weight:600}
+.is-today .tw-n{background:var(--color-accent-ink);color:var(--color-surface)}
+.tw-list{list-style:none;margin:0;padding:0}
+.tw-it{display:flex;align-items:center;gap:var(--space-3);min-height:var(--touch-min);color:var(--color-ink);text-decoration:none;border-radius:var(--radius-md);padding:0 var(--space-2);margin:0 calc(-1 * var(--space-2))}
+.tw-it:hover{background:var(--color-fill)}
+.tw-dot{width:8px;height:8px;border-radius:50%;background:var(--tw-c,var(--color-ink-3));flex:none}
+.tw-t{flex:1;min-width:0;font-size:var(--type-body-size);overflow-wrap:anywhere}
+.tw-h{flex:none;color:var(--color-ink-2);font-size:var(--type-subhead-size);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tw-none{margin:0;min-height:var(--touch-min);display:flex;align-items:center;color:var(--color-ink-2);font-size:var(--type-subhead-size)}
+.tw-more{display:inline-flex;align-items:center;min-height:var(--touch-min);color:var(--color-accent-ink);font-weight:600;font-size:var(--type-subhead-size);text-decoration:none}
+/* laptop: seven columns, each day shows everything */
+.tw--lap{padding:var(--space-10) var(--space-10) var(--space-10)}
+.tw--lap .tw-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--space-4);margin-top:var(--space-10)}
+.tw--lap .tw-d{display:block;border-top:0;padding:0}
+.tw--lap .tw-day{display:flex;justify-content:space-between;align-items:center;justify-items:initial;width:100%;padding:0 var(--space-2);box-sizing:border-box}
+.tw--lap .tw-dow{font:600 var(--type-subhead-size)/1.3 var(--font-sans);color:var(--color-ink)}
+.tw--lap .tw-n{font-size:var(--type-subhead-size);min-width:32px;min-height:32px}
+.tw--lap .is-today .tw-dow{color:var(--color-accent-ink)}
+.tw--lap .tw-it{align-items:flex-start;flex-wrap:wrap;gap:0 var(--space-2);padding:var(--space-2);margin:0;min-height:var(--touch-min)}
+.tw--lap .tw-dot{margin-top:7px}
+.tw--lap .tw-t{font-size:var(--type-subhead-size);flex:1 1 0}
+.tw--lap .tw-h{flex-basis:100%;padding-left:16px;font-size:var(--type-footnote-size)}
+.tw--lap .tw-none{padding:0 var(--space-2)}
+.tw--wait .tw-sub{min-height:1.3em}

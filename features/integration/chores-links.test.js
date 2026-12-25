@@ -55,3 +55,15 @@ test('CHR-133: ticking its Schedule block ticks the chore (AUT-007); done in Cho
   assert.equal((await tidy()).done, true, 'the chore ticked the block'); const log = (await c.load()).history.find((x) => x.choreId === 'c3' && x.date === T); await c.undo(log.id); await g.settle(); assert.equal((await tidy()).done, false, 'Undo unticks it');
   g.stop();
 });
+
+test('CHR-132: a pledge linked to a chore ticks the day the chore is done, and unticks when Chores takes it back', async () => {
+  const h = await makeHousehold(), c = await h.engine('chores'), e = await h.engine('pledge'); await e.load();
+  const made = await e.add({ title: 'Vacuum every week', kind: 'linked', src: { type: 'chore', id: 'c3', name: 'Vacuum the living room' }, freq: 'daily', length: 21 });
+  assert.ok(made && made.id, JSON.stringify(made && made.message)); const id = made.id, ticked = () => !!(e.get(id).log || {})[T];
+  assert.equal(ticked(), false, 'not done yet');
+  await c.done('c3', { who: 'alex' }); await h.settle(); await (e.syncLinked ? e.syncLinked() : e.load()); await h.settle();
+  assert.equal(ticked(), true, 'the chore done today ticks the pledge');
+  const log = (await c.load()).history.find((x) => x.choreId === 'c3' && x.date === T); await c.undo(log.id); await h.settle(); await (e.syncLinked ? e.syncLinked() : e.load()); await h.settle();
+  assert.equal(ticked(), false, 'taken back in Chores: unticked');
+  h.stop();
+});

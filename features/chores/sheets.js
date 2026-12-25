@@ -5,6 +5,11 @@ import { allListHTML, filtChips } from './widget-views.js';
 import { SEASONS, seasonLabel } from '../../engines/chores/season.js';
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+// "How long did it take?" (rating 2026-12-23, Chores gap 9): the minutes kept with the done entry, so the time a chore takes is learned (extras.js learnedMinutes);
+// or Time it: a stopwatch that fills it in. Optional: no choice is no time.
+const TOOK = [5, 10, 15, 20, 30, 45, 60];
+const tookRow = (r, D) => { const on = D.took || 0, run = D.watch && D.watch.id === r.id;
+  return `<div class="fld"><span class="l">How long did it take?</span><div class="chips" role="radiogroup" aria-label="How long did it take?">${[...new Set([...TOOK, ...(on && !TOOK.includes(on) ? [on] : [])])].sort((a, b) => a - b).map((n) => chip('took|' + n, n + ' min', on === n, 'radio')).join('')}${run ? btn('watch|stop', 'Stop · ' + '<span data-watch-from="' + D.watch.from + '">0:00</span>', 'btn--secondary', 'timer') : chip('watch|' + r.id, 'Time it', false)}</div></div>`; };
 const pill = (m, r) => { const d = m.doneEntry(r.id), cls = d ? 'done' : r.moved ? 'plan' : r.status === 'overdue' ? 'danger' : r.status === 'today' ? 'next' : 'plan';
   return `<span class="status status--${cls}">${d ? ic('check', 'icon--s') : ''}${esc(cap(d ? 'Done today' : m.pillText(r)))}</span>`; };
 
@@ -19,7 +24,7 @@ export function chore(m, D) {
   } else {
     const notDue = r.status === 'upcoming' || r.status === 'asneeded';
     b += `<div class="shs"><h4>${ic('circle-check')}Mark done</h4><div class="fld"><label for="c-note" class="sr-only">Note</label><input class="input" id="c-note" data-in="c.note" value="${esc(D.note || '')}" placeholder="Add a note (optional)" autocomplete="off" maxlength="200"></div>` +
-      seg('when', [['now', 'Just now'], ['earlier', 'Earlier today'], ['yesterday', 'Yesterday']], D.when, 'When', true) + btn('mark|' + r.id, notDue ? 'Do it now, early' : 'Mark done', 'btn--primary btn--block', 'check') + '</div>';
+      seg('when', [['now', 'Just now'], ['earlier', 'Earlier today'], ['yesterday', 'Yesterday']], D.when, 'When', true) + tookRow(r, D) + btn('mark|' + r.id, notDue ? 'Do it now, early' : 'Mark done', 'btn--primary btn--block', 'check') + '</div>';
     b += `<div class="shs" id="sec-later"><h4>${ic('clock')}${r.moved ? 'Moved to ' + esc(dayName(r.moved, m.b.today)) : 'Later'}</h4>` + (r.moved ? `<div class="btnrow">${btn('back|' + r.id, 'Bring back now', 'btn--secondary', 'rotate-ccw')}</div>`
       : `<div class="chips">${LATER_OPTS.map(([n, l]) => chip(`later|${r.id}~${n}`, l, false)).join('')}</div><div class="datef"><label for="c-date" class="sr-only">Pick a date</label><input class="input" type="date" id="c-date" data-in="c.datev" data-chg="c.date|${r.id}" min="${esc(D.min)}" value="${esc(D.date || '')}" aria-label="Pick a date">${btn('date|' + r.id, 'Move', 'btn--secondary')}</div>`) + '</div>';
     if (mine) {

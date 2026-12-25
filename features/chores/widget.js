@@ -5,6 +5,7 @@ import { toast } from '../../core/ui/toast.js';
 import { confirmDialog } from '../../core/ui/dialog.js';
 import { placeToast } from '../toast-place.js';
 import { widgetBody, headTools, headMeta, allListHTML } from './widget-views.js';
+import { mmss } from './widget-views-core.js';
 import { fit } from './fit.js';
 import { decorate as decorateFor } from './decorate.js';
 import { installKeepFocus } from '../keep-focus-apps.js';
@@ -66,10 +67,17 @@ export function installChores({ model: m, registry, today, look = () => document
 
   // a tick, the plan-my-time chips, the tabs and the filter run at once; every other control waits for the host (and shows it is working)
   const inFlight = new Set();
+  // the speed-clean timer: the countdown line updates once a second; at the end a toast says how many were done in the time
+  let scT = 0;
+  const stopSc = () => { clearInterval(scT); scT = 0; m.ui.sc = null; };
+  const tickSc = () => { clearInterval(scT); scT = setInterval(() => { const sc = m.ui.sc; if (!sc) return stopSc();
+    const left = sc.end - Date.now(); for (const el of document.querySelectorAll('[data-sc-end]')) el.textContent = mmss(left) + ' left';
+    if (left <= 0) { const n = Math.max(0, m.counts().done - sc.start); stopSc(); refresh(); say({ msg: 'Time’s up. ' + (n ? n + (n === 1 ? ' chore' : ' chores') + ' done' : 'Nothing marked done'), noUndo: true }); } }, 1000); };
   const core = {
     done: (id, t) => { if (inFlight.has(id)) return null; inFlight.add(id); const show = celebrate(t);       // the write starts at once; the row redraws when the short "done" motion has played; a second tap while it runs does nothing (A8)
       return run(Promise.all([m.tick(id), show]).then(([r]) => (r && r.msg && !r.confirm && allClear(m) ? { ...r, msg: r.msg + '. All done for today' } : r)), { close: false }).finally(() => inFlight.delete(id)); },
-    fit: async (v) => { await m.setFit(v); await refresh(); },
+    fit: async (v) => { await m.setFit(v); if (!m.ui.fit) stopSc(); await refresh(); },
+    sc: async (v) => { if (v === 'stop') { stopSc(); await refresh(); return; } const start = m.counts().done; m.ui.sc = { end: Date.now() + (m.ui.fit || 15) * 60000, start }; tickSc(); await refresh(); say({ msg: 'Timer started: ' + (m.ui.fit || 15) + ' min', noUndo: true }); },
     tab: async (t) => { m.ui.tab = t; await refresh(); },
     filt: async (f) => { m.ui.filt = f; await refresh(); },
   };

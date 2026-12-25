@@ -57,6 +57,7 @@ const DECLARED = {
   'engines/water/older.js': dated('water'),
   'features/chores/peek.js': dated('choreLog'),
   'features/today/day-cards.js': [['healthInbox', 'start']],
+  'features/today/week-view.js': dated('diary'),          // Today's Week: the planned meals of the week
   'features/training/health.js': [['healthInbox', 'start']],
   'features/training/model-day.js': [['checkins', 'weight']],
   'features/water/peek.js': dated('water'),

@@ -5,13 +5,23 @@
 // State is kept on the device (kv key `notify.state`). Delivery: the phone's own plugin when there is one (local), else a `reminders` record the server sends (push).
 // `channels` (optional) replaces both: tests and the dev page pass a memory channel.
 
-const STATE_KEY = 'notify.state';
+const STATE_KEY = 'notify.state', PUSHED_KEY = 'notify.pushed';
+// id -> the record last written for it (only the last 200 are kept)
+const memo = new WeakMap();
+function pushed(h) { if (!memo.has(h)) memo.set(h, Promise.resolve(h.kv && h.kv.get ? h.kv.get(PUSHED_KEY) : null).catch(() => null).then((o) => new Map(o && typeof o === 'object' ? Object.entries(o) : []))); return memo.get(h); }
+let saveT = 0;
+function savePushed(h, m) { clearTimeout(saveT); saveT = setTimeout(() => { const e = [...m].slice(-200); if (h.kv && h.kv.set) Promise.resolve(h.kv.set(PUSHED_KEY, Object.fromEntries(e))).catch(() => {}); }, 300); }
 export function channelsFor(h, N, { plugin = null, channels = null } = {}) {
   if (channels) return channels;
   const out = [], plug = plugin || (typeof globalThis !== 'undefined' && globalThis.Capacitor && globalThis.Capacitor.Plugins && globalThis.Capacitor.Plugins.HHReminders) || null;
   if (plug) out.push(N.localChannel(plug));
   // the server's reminder record: `users/{uid}/reminders/{id}`; the person's own record, never shared
-  const write = async (path, rec) => { const id = path.slice(path.lastIndexOf('/') + 1); if (rec.state === 'cancelled') return h.store.update({ kind: 'reminders', id }, { state: 'cancelled' }).catch(() => {}); return h.store.create('reminders', rec, { id }); };
+  // Only a record that changed is written: every sync (Schedule, Chores, Calendar plan again after each change) asks for the whole day again, and an unchanged
+  // reminder written again is 24 writes for one tap (LAUNCH A8, 2026-12-25). What was last written is kept on this device (kv `notify.pushed`), so a reload does not write again either.
+  const write = async (path, rec) => { const id = path.slice(path.lastIndexOf('/') + 1), sig = JSON.stringify(rec), last = await pushed(h);
+    if (last.get(id) === sig) return null;
+    const r = rec.state === 'cancelled' ? await h.store.update({ kind: 'reminders', id }, { state: 'cancelled' }).catch(() => {}) : await h.store.create('reminders', rec, { id });
+    last.set(id, sig); savePushed(h, last); return r; };
   out.push(N.pushChannel(write, { uid: h.me(), tz: h.tz, online: () => (typeof navigator === 'undefined' ? true : navigator.onLine !== false) }));
   return out;
 }

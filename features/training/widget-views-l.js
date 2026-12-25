@@ -1,7 +1,7 @@
 // The Large body and the pieces Wide and Tall reuse (the logger, the saved view, the rest-day view; ported from design/widgets/training.html bodyL).
 // The peek imports only this file for a Large widget (and fit.js, which shows the extra rows that fit).
 import { ic, esc, btn, tk, effSeg, mmss } from './html-core.js';
-import { n2 } from './model-read.js';
+import { n2 } from './model-view.js';
 import { plan, pastRow } from './widget-views-base.js';
 export { headTools } from './widget-views-base.js';
 export { fit } from './fit.js';

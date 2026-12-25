@@ -14,7 +14,7 @@ export const FEATURES = Object.freeze([
   { key: 'search', title: 'Food database search', needs: 'food', line: 'Search packaged and restaurant foods.' },
   { key: 'barcode', title: 'Barcode lookup', needs: 'food', line: 'Scan a barcode and fill in the label.' },
   { key: 'offbarcode', title: 'Barcode lookup with Open Food Facts', needs: 'none', on: true, line: 'Only the barcode number is sent to Open Food Facts, nothing about you.' },
-  { key: 'fooddb', title: 'Free food databases', needs: 'none', line: 'Open Food Facts and USDA FoodData Central. What you search is sent to them.' },
+  { key: 'fooddb', title: 'Free food databases', needs: 'none', on: true, line: 'Search Open Food Facts and USDA FoodData Central. Only the words you search are sent, nothing about you.' },
   { key: 'link', title: 'Recipes from a web page', needs: 'ai', line: 'Paste a link and check the ingredients before saving.' },
 ]);
 // error code -> what we say, and what the screen does instead

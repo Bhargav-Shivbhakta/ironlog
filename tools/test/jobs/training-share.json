@@ -1,0 +1,95 @@
+[
+ {
+  "name": "Year in review from Insights",
+  "taps": 3,
+  "daily": false,
+  "fresh": true,
+  "see": ".widget[data-type=\"training\"]",
+  "steps": [
+   {
+    "wait": 3500
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|insights\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|year\"]"
+   },
+   {
+    "expect": "Tonnes lifted"
+   },
+   {
+    "expect": ".sheet [role=\"radiogroup\"][aria-label=\"Year\"]"
+   }
+  ]
+ },
+ {
+  "name": "Share a picture of the year",
+  "taps": 1,
+  "daily": false,
+  "fresh": true,
+  "see": ".widget[data-type=\"training\"]",
+  "steps": [
+   {
+    "wait": 3500
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.sheet|more\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|insights\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|year\"]",
+    "setup": true
+   },
+   {
+    "expect": "Tonnes lifted"
+   },
+   {
+    "click": ".sheet [data-act=\"t.share|year\"]"
+   },
+   {
+    "expect": "Picture saved"
+   }
+  ]
+ },
+ {
+  "name": "Share a picture of a finished workout",
+  "taps": 1,
+  "daily": false,
+  "fresh": true,
+  "see": ".widget[data-type=\"training\"]",
+  "steps": [
+   {
+    "wait": 3500
+   },
+   {
+    "click": ".widget[data-type=\"training\"] .setrow.cur .tick",
+    "setup": true
+   },
+   {
+    "click": ".widget[data-type=\"training\"] [data-act=\"t.save\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.save.force\"]",
+    "setup": true
+   },
+   {
+    "expect": "Next time"
+   },
+   {
+    "click": ".sheet [data-act=\"t.share|day\"]"
+   },
+   {
+    "expect": "Picture saved"
+   }
+  ]
+ }
+]

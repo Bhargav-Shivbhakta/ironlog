@@ -1,6 +1,6 @@
 // The Medium body (ported from design/widgets/training.html bodyM): the peek imports only this file for a Medium widget.
 import { esc, btn, ring, mmss } from './html-core.js';
-import { n2 } from './model-read.js';
+import { n2 } from './model-view.js';
 import { plan } from './widget-views-base.js';
 export { headTools } from './widget-views-base.js';
 

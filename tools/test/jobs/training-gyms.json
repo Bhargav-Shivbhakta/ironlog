@@ -1,0 +1,144 @@
+[
+ {
+  "name": "Add a second gym with its own equipment",
+  "taps": 4,
+  "daily": false,
+  "fresh": true,
+  "see": ".widget[data-type=\"training\"]",
+  "steps": [
+   {
+    "wait": 3500
+   },
+   {
+    "click": ".widget[data-type=\"training\"] .exname"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|pick\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|equipment\"]"
+   },
+   {
+    "expect": ".sheet [role=\"radiogroup\"][aria-label=\"Gym\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.gym|add|home\"]"
+   },
+   {
+    "expect": "Gym 2 added"
+   },
+   {
+    "expect": ".sheet [aria-checked=\"true\"][data-act=\"t.gym|on|g2\"]"
+   },
+   {
+    "toast": true
+   }
+  ],
+  "once": true
+ },
+ {
+  "name": "Switch gym from the swap sheet, and Undo",
+  "taps": 3,
+  "daily": false,
+  "fresh": true,
+  "see": ".widget[data-type=\"training\"]",
+  "steps": [
+   {
+    "wait": 3500
+   },
+   {
+    "click": ".widget[data-type=\"training\"] .exname",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|pick\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|equipment\"]",
+    "setup": true
+   },
+   {
+    "click": ".sheet [data-act=\"t.gym|add|home\"]",
+    "setup": true
+   },
+   {
+    "expect": "Gym 2 added"
+   },
+   {
+    "click": ".sheet [data-act=\"sheet.close\"]",
+    "setup": true
+   },
+   {
+    "wait": 600
+   },
+   {
+    "click": ".widget[data-type=\"training\"] .exname"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|pick\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.gym|on|g1\"]"
+   },
+   {
+    "expect": "Using My gym"
+   },
+   {
+    "expect": ".sheet [role=\"radiogroup\"][aria-label=\"Gym\"] [aria-checked=\"true\"][data-act=\"t.gym|on|g1\"]"
+   },
+   {
+    "click": ".toast [data-act=\"undo\"]",
+    "undo": true
+   },
+   {
+    "expect": "Undone"
+   }
+  ]
+ },
+ {
+  "name": "Rename the gym in use",
+  "taps": 3,
+  "daily": false,
+  "fresh": true,
+  "see": ".widget[data-type=\"training\"]",
+  "steps": [
+   {
+    "wait": 3500
+   },
+   {
+    "click": ".widget[data-type=\"training\"] .exname"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|pick\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.sheet|equipment\"]"
+   },
+   {
+    "expect": ".sheet [role=\"radiogroup\"][aria-label=\"Gym\"]"
+   },
+   {
+    "click": ".sheet [data-act=\"t.gym|add|gym\"]",
+    "setup": true
+   },
+   {
+    "type": [
+     "#gym-n",
+     "Work gym"
+    ]
+   },
+   {
+    "click": ".sheet h3",
+    "setup": true
+   },
+   {
+    "expect": "Gym renamed"
+   },
+   {
+    "expect": ".sheet .row-title:has-text(\"Work gym\")"
+   }
+  ],
+  "once": true
+ }
+]

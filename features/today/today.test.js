@@ -56,3 +56,12 @@ test('on a phone the edit toolbar takes the tab bar place only with pages', asyn
   const { today, S } = await make(390); assert.equal(today.phoneBar(), false); S.edit = true; assert.equal(today.phoneBar(), true); S.pages = false; assert.equal(today.phoneBar(), false);
   globalThis.window = { innerWidth: 820 }; S.pages = true; assert.equal(today.phoneBar(), false);
 });
+test('Day / Week: the switch changes the view, kept on the device; the Week page is drawn, Edit shows the Day board', async () => {
+  globalThis.document = globalThis.document || { documentElement: { dataset: {} } };
+  const { today, S, store, renders } = await make(); assert.equal(S.view, 'day'); const n = renders();
+  today.acts['today.view']('week'); assert.equal(S.view, 'week'); assert.ok(renders() > n); assert.equal(await store.pref('view', 'day'), 'week');
+  const v = await today.view(); assert.match(v.main, /aria-label="This week"/); assert.equal(v.paged, false); assert.equal(v.ctx.week, true);
+  const again = await make(); globalThis.window = { innerWidth: 390 }; await again.store.setPref('view', 'week'); await again.today.load(); assert.equal(again.S.view, 'week');
+  today.acts['lay.edit'](); assert.doesNotMatch((await today.view()).main, /aria-label="This week"/, 'Edit: the Day board');
+  today.acts['lay.done'](); today.acts['today.view']('day'); assert.equal(S.view, 'day'); assert.match((await today.view()).main, /data-act="today.view\|week"/, 'the Day view has the switch');
+});

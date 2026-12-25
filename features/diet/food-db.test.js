@@ -23,9 +23,10 @@ test('search asks both, one failing never hides the other, a 429 is a rate limit
   bad = true; const b = await db.search('spinach'); assert.equal(b.partial, true); assert.equal(b.items.length, 1);
   const limited = createFoodDb({ fetchFn: async () => res({}, 429) }); await assert.rejects(() => limited.search('oat'), (e) => e.code === 'rate_limited');
 });
-test('the switches gate everything: search sends nothing until turned on; the barcode lookup is on by default (CEO 2026-12-23) and sends only the number; off sends nothing', async () => {
+test('the switches gate everything: search and the barcode lookup are on by default (CEO 2026-12-23/25), each sends only the words or the number; off sends nothing', async () => {
   const sent = [], s = createServices({ transport: async () => ({ ai: false, food: false }), kv: memoryKv(), fetchFn: async (u) => { sent.push(u); return res({ status: 1, product: OFF_P }); } });
-  assert.equal((await s.dbSearch({ q: 'oat' })).code, 'not_configured'); assert.equal(sent.length, 0);
+  assert.equal((await s.setFlag('fooddb', false)).ok, true); assert.equal((await s.dbSearch({ q: 'oat' })).code, 'not_configured'); assert.equal(sent.length, 0, 'search off: nothing sent'); assert.equal((await s.setFlag('fooddb', true)).ok, true);
+  await s.dbSearch({ q: 'oat milk' }); assert.ok(sent.length >= 1 && sent.every((u) => /search_terms=oat%20milk|query=oat%20milk/.test(u) && !/uid|user|email/i.test(u)), 'only the words'); sent.length = 0; assert.equal((await s.setFlag('fooddb', false)).ok, true);
   assert.equal((await s.setFlag('offbarcode', false)).ok, true); assert.equal((await s.barcode({ code: '5012345678900' })).code, 'not_configured'); assert.equal(sent.length, 0, 'turned off: nothing sent');
   assert.equal((await s.setFlag('offbarcode', true)).ok, true); const r0 = await s.barcode({ code: '5012345678900' }); assert.equal(r0.ok, true); assert.equal(sent.length, 1); assert.match(sent[0], /^https:\/\/world\.openfoodfacts\.org\/api\/v2\/product\/5012345678900\?/); assert.doesNotMatch(sent[0], /uid|user|email|[?&](name|q)=/i, 'only the barcode');
   sent.length = 0; assert.equal((await s.setFlag('offbarcode', false)).ok, true); assert.equal((await s.setFlag('fooddb', true)).ok, true); const r = await s.barcode({ code: '5012345678900' }); assert.equal(r.ok, true); assert.equal(r.item.micros.magnesium, 110); assert.equal(sent.length, 1);

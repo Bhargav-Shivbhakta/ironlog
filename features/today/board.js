@@ -8,6 +8,9 @@ import { KINDS, SUGGESTED } from './catalog.js';
 import { SIZE_NAMES, sizesFor } from '../../core/widgets/layout.js';
 import { escapeHTML as esc } from '../../core/widgets/frame.js';
 
+// the Day / Week switch (CEO 2026-12-25): on the Day view's top, beside the weather line; the Week page draws it too (week-view.js)
+export const viewSeg = (v) => `<div class="seg td-vseg" role="radiogroup" aria-label="Day or week">${[['day', 'Day'], ['week', 'Week']].map(([k, l]) => `<button type="button" role="radio" aria-checked="${v === k}" data-act="today.view|${k}">${l}</button>`).join('')}</div>`;
+
 // a new board (design/laptop-pages-b.html today-empty): what the starter board puts on it
 export const STARTER = [['schedule', 'T', 'Your day', 'Tall'], ['diet', 'L', 'Diet', 'Large'], ['water', 'M', 'Water', 'Medium'], ['todo', 'M', 'To-Do', 'Medium']];
 const emptyHTML = () => `<div class="td-empty"><span class="td-empty-ic" aria-hidden="true">${ic('layout-grid')}</span><h2>Make Today yours</h2><p>Pick the widgets you want to see each morning. You can move and resize them at any time.</p>` +
@@ -38,6 +41,7 @@ export function galleryHTML(ctx) {
 
 // ctx: {look, name, partnerName, minutes, date, weekday, band, big, panelOn, edit, paged, cols, layout, registry, owned, stackIdx, stackBodies}
 export function boardHTML(ctx) {
+  if (!ctx.edit && ctx.wx) { const wx = ctx.wx; ctx = { ...ctx, wx: () => wx() + viewSeg('day') }; }
   const st = { precision: 'thread', almanac: 'arc', daylight: 'sky' }[ctx.look] || 'thread';
   // on a laptop the board is the widgets (approved mockup): no day thread or rings beside them
   const shown = new Set(ctx.lap ? [...ctx.layout.map((w) => w.type), 'schedule', 'todo', 'diet', 'water', 'training'] : ctx.layout.map((w) => w.type)), ringCard = ringsHTML(132, shown), aside = st === 'thread' && ringCard ? `<div class="top-aside">${ringCard}</div>` : '';

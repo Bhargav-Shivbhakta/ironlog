@@ -96,8 +96,8 @@ export function createToday(deps) {
 
   async function load() {
     S.key = M.layoutKey(cls());
-    const [l, pages, panel] = await Promise.all([store.load(S.key), store.pref('pages', true), store.pref('panel', false)]);
-    Object.assign(S, { layout: l.layout, xpages: l.xpages, pages, panel, loaded: true, page: 0 }); hist.clear();
+    const [l, pages, panel, tw] = await Promise.all([store.load(S.key), store.pref('pages', true), store.pref('panel', false), store.pref('view', 'day')]);
+    Object.assign(S, { layout: l.layout, xpages: l.xpages, pages, panel, view: tw === 'week' ? 'week' : 'day', loaded: true, page: 0 }); hist.clear();
     if (!l.saved) adoptLayout(S.key).catch(() => {});
   }
   // the old Hub's widgets, copied by the migration (src/migration/convert-today.js), become this device's first layout
@@ -133,6 +133,8 @@ export function createToday(deps) {
 
   const acts = {
     ...Object.fromEntries(['confirm', 'drop', 'done', 'today', 'move', 'tomorrow', 'close', 'skip', 'onboard', 'focus', 'menu', 'plan'].map((n) => ['day.' + n, dayAct(n)])),
+    // Day / Week (week-view.js): kept on the device; Edit always shows the Day board
+    'today.view'(v) { const w = v === 'week' ? 'week' : 'day'; if (w === S.view) return; S.view = w; store.setPref('view', w); S.page = 0; render(); },
     'lay.edit'() { S.edit = true; render(); },
     'lay.done'() { S.edit = false; sheet?.close(true); render(); },
     'lay.undo'() { restore(hist.undo(snap())); }, 'lay.redo'() { restore(hist.redo(snap())); },
@@ -163,6 +165,10 @@ export function createToday(deps) {
     state: S, api, acts, load, phoneBar, isPaged, saved: () => saving, title: 'Today',
     async view() {
       if (!S.loaded || M.layoutKey(cls()) !== S.key) await load();
+      if (S.view === 'week' && !S.edit) {          // the week on one page: drawn from the apps after the shell is in (after())
+        const c = { ...ctx(), week: true, paged: false, panelOn: false }, { weekShell } = await import('./week-view.js');
+        return { main: weekShell(), sky: skyHTML(skyKeyOf(bandOf(c.minutes).scene)), paged: false, panel: '', ctx: c, tools: { edit: false, paged: false, big: c.big, panelOn: false, canUndo: hist.canUndo(), canRedo: hist.canRedo(), name: c.name }, phoneEditBar: '' };
+      }
       const c = ctx(); c.stackBodies = { ...S.stackCache };            // the Smart Stack shows what it already has and fills the rest after the first paint (after())
       const big = c.big;
       return { main: boardHTML(c), sky: skyHTML(skyKeyOf(bandOf(c.minutes).scene)), paged: c.paged, panel: c.panelOn ? panelHTML(c) : '', ctx: c,
@@ -170,6 +176,12 @@ export function createToday(deps) {
     },
     // after the shell is in the page: deal the pages, wire swipe and drag, load the widget bodies
     async after(root, c) {
+      if (c && c.week) {
+        swipe?.unbind(); unbindEdit?.(); swipe = null; unbindEdit = null; S.map = []; S.count = 1;
+        const V = await import('./week-view.js'); V.cssOnce();
+        const W = await V.readWeek(await getHub(), owned), box = root.querySelector('.tw'); if (!box || !box.isConnected || S.view !== 'week') return;
+        box.outerHTML = V.weekHTML(W, { lap: window.innerWidth >= 701 }); root.setAttribute('data-ready', '1'); return;
+      }
       if (!root.__tdWired) {          // the laptop edit screen's size menus and widget search
         root.__tdWired = true;
         root.addEventListener('change', (e) => { const s = e.target.closest?.('select[data-size-of]'); if (s) api.resize(s.dataset.sizeOf, s.value); });

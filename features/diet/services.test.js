@@ -10,10 +10,10 @@ const caps = (c) => (p) => (p === PATHS.capabilities ? c : null);
 const on = async (s, ...ks) => { for (const k of ks) assert.equal((await s.setFlag(k, true)).ok, true); };
 
 test('switches are off until the server says the key exists, and cannot be turned on without it', async () => {
-  const { s } = make(caps({ ai: false, food: false })); assert.ok((await s.settings()).every((x) => (x.key === 'offbarcode' ? x.on : !x.on) && (x.needs === 'none' ? x.available : !x.available)), 'the free databases need no key; only the Open Food Facts barcode lookup starts on');
+  const { s } = make(caps({ ai: false, food: false })); assert.ok((await s.settings()).every((x) => (['offbarcode', 'fooddb'].includes(x.key) ? x.on : !x.on) && (x.needs === 'none' ? x.available : !x.available)), 'the free databases need no key and start on; the rest start off');
   const r = await s.setFlag('photo', true); assert.equal(r.ok, false); assert.equal(r.reason, 'no_key');
   assert.equal((await s.photo({ imageBase64: 'abc' })).code, 'not_configured', 'off means nothing is sent');
-  const { s: s2, calls } = make(caps({ ai: true, food: true })); await on(s2, 'photo', 'barcode'); assert.equal((await s2.settings()).filter((x) => x.on).length, 3, 'photo, barcode and the Open Food Facts barcode lookup'); assert.equal(calls.every(([p]) => p === PATHS.capabilities), true);
+  const { s: s2, calls } = make(caps({ ai: true, food: true })); await on(s2, 'photo', 'barcode'); assert.equal((await s2.settings()).filter((x) => x.on).length, 4, 'photo, barcode, the Open Food Facts barcode lookup and the free databases'); assert.equal(calls.every(([p]) => p === PATHS.capabilities), true);
   assert.equal(FEATURES.length, 8); assert.match(FEATURES.find((f) => f.key === 'offbarcode').line, /Only the barcode number is sent to Open Food Facts/);
 });
 test('Open Food Facts alone (no FatSecret key) is enough for barcode and search', async () => {
@@ -24,7 +24,7 @@ test('barcode: found, not found, bad digits, offline, and the label allergens co
   const { s } = make(h); await on(s, 'barcode');
   const r = await s.barcode({ code: '5 012345 678900' }); assert.equal(r.ok, true); assert.deepEqual(r.item.allergens, ['wheat']); assert.equal(r.item.source, 'label'); assert.equal(r.item.barcode, '5012345678900');
   assert.equal((await s.barcode({ code: '1234567890123' })).code, 'not_found'); assert.equal((await s.barcode({ code: '12ab' })).code, 'bad_input');
-  const off = createServices({ transport: h, kv: memoryKv(), online: () => false }); assert.equal((await off.barcode({ code: '5012345678900' })).code, 'offline', 'the barcode lookup is on by default: offline says so, sends nothing'); await off.setFlag('offbarcode', false); assert.equal((await off.barcode({ code: '5012345678900' })).code, 'not_configured');
+  const off = createServices({ transport: h, kv: memoryKv(), online: () => false }); assert.equal((await off.barcode({ code: '5012345678900' })).code, 'offline', 'the barcode lookup is on by default: offline says so, sends nothing'); await off.setFlag('offbarcode', false); await off.setFlag('fooddb', false); assert.equal((await off.barcode({ code: '5012345678900' })).code, 'not_configured');
 });
 test('every error code has a plain message and a fallback; unknown codes become "unknown"', async () => {
   for (const [k, v] of Object.entries(ERRORS)) { assert.ok(v.say.length > 10 && !/error|exception|undefined/i.test(v.say), k); assert.ok(['manual', 'rules'].includes(v.fallback), k); }
