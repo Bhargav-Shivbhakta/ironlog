@@ -278,3 +278,9 @@ Skin builder's record for LAUNCH A1 (table: features/skin/README.md, "Control by
 - Today gets a Day / Week switch (week on one page).
 - Clock phone screen: dial with a ring toward the next reminder, next-reminder pill, world strip, tabs and list below.
 - Mockups carry no explanation notes.
+
+## 2026-12-25 (CEO, later)
+- Chores phone page: a Coming up list fills the middle; search and the menu move onto the title row.
+- Training phone page: no empty band; Check in in the page, Skip/Cardio/Save under the sets, Up next below.
+- Diet card: a low-stock warning sits inside its meal row.
+- Today: an event Schedule already shows today appears once, in Schedule.
