@@ -1,0 +1,5 @@
+request: lc-todo-a2-2-my2nr9bf by builder
+PASS 7s #1 V=1 node tools/test/training-taps.js tools/test/jobs/todo-s.json --page "features/todo/dev.html?widgets=todo:S" --widths 390
+PASS 32s #2 V=1 node tools/test/training-taps.js tools/test/jobs/todo-tall.json --page "features/todo/dev.html?widgets=todo:T" --widths 1440
+PASS 25s #3 V=1 node tools/test/training-taps.js tools/test/jobs/todo-upnext-l.json --page "features/todo/dev.html?widgets=upnext:L" --widths 390
+PASS 7s #4 V=1 node tools/test/training-taps.js tools/test/jobs/todo-upnext-m.json --page "features/todo/dev.html?widgets=upnext:M" --widths 390
