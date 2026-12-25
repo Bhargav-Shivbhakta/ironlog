@@ -1,0 +1,3 @@
+request: lc-notes-a6-my2nt012 by builder
+PASS 33s #1 node tools/test/launch/a6-keys.js notes
+PASS 74s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/notes/dev.html?widgets=notes:L'
