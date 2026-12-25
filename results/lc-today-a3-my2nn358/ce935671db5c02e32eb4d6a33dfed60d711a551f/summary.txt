@@ -1,0 +1,5 @@
+request: lc-today-a3-my2nn358 by builder
+PASS 5s #1 node tools/test/shot.js 'app/index.html' 390 "$CI_SHOTS/today-door-390.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 5s #2 node tools/test/shot.js 'app/index.html' 1024 "$CI_SHOTS/today-door-1024.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 5s #3 node tools/test/shot.js 'app/index.html' 1440 "$CI_SHOTS/today-door-1440.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 187s #4 node tools/test/launch/only.js today -- node tools/test/doors-open.js
