@@ -1,0 +1,4 @@
+request: lc-schedule-a10-my2qqdsl by builder
+FAIL 28s #1 node tools/test/launch/a10-speed.js schedule
+    FAIL schedule phone: ready cold 1.22 s, warm 0.21 s; long tasks cold 1 (worst 51 ms), warm 0 (worst 0 ms); 92 KB gz by ready | long task on a cold open 51 ms (1)
+    FAIL schedule laptop: ready cold 1.20 s, warm 0.18 s; long tasks cold 1 (worst 54 ms), warm 1 (worst 57 ms); 92 KB gz by ready | long task on a cold open 54 ms (1); long task on a warm open 57 ms (1)
