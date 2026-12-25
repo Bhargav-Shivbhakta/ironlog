@@ -1,0 +1,629 @@
+{
+ "when": "2026-12-25T16:23:22.999Z",
+ "net": "slow4g",
+ "runs": 3,
+ "res": [
+  {
+   "door": "today",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1323,
+    "contentMs": 2139,
+    "snapMs": null,
+    "fcp": 1444,
+    "bytesRaw": 912149,
+    "bytesGz": 368266,
+    "bytesAtReady": 134583,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 115,
+    "req": 115,
+    "missing": [],
+    "ltl": [
+     [
+      1217,
+      53
+     ],
+     [
+      1558,
+      77
+     ],
+     [
+      1680,
+      50
+     ],
+     [
+      1958,
+      91
+     ]
+    ],
+    "longTasks": 4,
+    "longMs": 258,
+    "longMax": 87,
+    "loaf": [
+     {
+      "t": 193,
+      "d": 370,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1949,
+      "d": 99,
+      "blk": 43,
+      "s": []
+     },
+     {
+      "t": 1635,
+      "d": 94,
+      "blk": 27,
+      "s": []
+     },
+     {
+      "t": 1541,
+      "d": 93,
+      "blk": 35,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 475,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 362,
+    "contentMs": 917,
+    "snapMs": null,
+    "fcp": 630,
+    "bytesRaw": 941480,
+    "bytesGz": 378827,
+    "bytesAtReady": 135646,
+    "bytesAtContent": 377116,
+    "outGz": 0,
+    "files": 127,
+    "req": 127,
+    "missing": [],
+    "ltl": [
+     [
+      228,
+      54
+     ],
+     [
+      700,
+      83
+     ]
+    ],
+    "longTasks": 2,
+    "longMs": 137,
+    "longMax": 82,
+    "loaf": [
+     {
+      "t": 1045,
+      "d": 141,
+      "blk": 16,
+      "s": [
+       "5 http://hub.test/assets/chunk-ANBDSXKS.js  chunk-ANBDSXKS.js 0",
+       "36 MessagePort.onmessage  chunk-JAGTFJMG.js 12821"
+      ]
+     },
+     {
+      "t": 9,
+      "d": 99,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 526,
+      "d": 97,
+      "blk": 27,
+      "s": []
+     },
+     {
+      "t": 699,
+      "d": 83,
+      "blk": 33,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 474,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "todo",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1322,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1385,
+    "bytesRaw": 607763,
+    "bytesGz": 241743,
+    "bytesAtReady": 106924,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 63,
+    "req": 63,
+    "missing": [],
+    "ltl": [
+     [
+      992,
+      53
+     ],
+     [
+      1916,
+      53
+     ]
+    ],
+    "longTasks": 2,
+    "longMs": 102,
+    "longMax": 52,
+    "loaf": [
+     {
+      "t": 181,
+      "d": 343,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/todo/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1484,
+      "d": 80,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1900,
+      "d": 69,
+      "blk": 5,
+      "s": []
+     },
+     {
+      "t": 1273,
+      "d": 63,
+      "blk": 0,
+      "s": [
+       "5 import.then  chunk-JAGTFJMG.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 212,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 397,
+    "contentMs": 867,
+    "snapMs": null,
+    "fcp": 520,
+    "bytesRaw": 713015,
+    "bytesGz": 284144,
+    "bytesAtReady": 106924,
+    "bytesAtContent": 283806,
+    "outGz": 0,
+    "files": 76,
+    "req": 76,
+    "missing": [],
+    "ltl": [
+     [
+      185,
+      51
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 50,
+    "longMax": 50,
+    "loaf": [
+     {
+      "t": 335,
+      "d": 119,
+      "blk": 5,
+      "s": [
+       "7 TimerHandler:setTimeout m index.html?seed=0 329"
+      ]
+     },
+     {
+      "t": 15,
+      "d": 90,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/todo/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 175,
+      "d": 79,
+      "blk": 5,
+      "s": [
+       "7 TimerHandler:setTimeout m index.html?seed=0 329",
+       "49 http://hub.test/assets/boot-YB5YV3NV.js  boot-YB5YV3NV.js 0"
+      ]
+     },
+     {
+      "t": 457,
+      "d": 63,
+      "blk": 2,
+      "s": [
+       "9 TimerHandler:setTimeout m index.html?seed=0 329"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 211,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "budget",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1325,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1391,
+    "bytesRaw": 676801,
+    "bytesGz": 265601,
+    "bytesAtReady": 96110,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 66,
+    "req": 66,
+    "missing": [],
+    "ltl": [
+     [
+      990,
+      52
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 52,
+    "longMax": 52,
+    "loaf": [
+     {
+      "t": 181,
+      "d": 341,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/budget/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1274,
+      "d": 65,
+      "blk": 3,
+      "s": [
+       "6 import.then  chunk-JAGTFJMG.js -1"
+      ]
+     },
+     {
+      "t": 1495,
+      "d": 61,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1895,
+      "d": 56,
+      "blk": 1,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 417,
+    "contentMs": 706,
+    "snapMs": null,
+    "fcp": 515,
+    "bytesRaw": 833550,
+    "bytesGz": 318452,
+    "bytesAtReady": 106280,
+    "bytesAtContent": 253497,
+    "outGz": 0,
+    "files": 74,
+    "req": 74,
+    "missing": [],
+    "ltl": [
+     [
+      166,
+      51
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 53,
+    "longMax": 53,
+    "loaf": [
+     {
+      "t": 320,
+      "d": 116,
+      "blk": 9,
+      "s": [
+       "5 import.then  chunk-JAGTFJMG.js -1"
+      ]
+     },
+     {
+      "t": 4,
+      "d": 94,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/budget/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 159,
+      "d": 78,
+      "blk": 6,
+      "s": [
+       "6 TimerHandler:setTimeout m index.html?seed=0 329",
+       "49 http://hub.test/assets/boot-YB5YV3NV.js  boot-YB5YV3NV.js 0"
+      ]
+     },
+     {
+      "t": 439,
+      "d": 63,
+      "blk": 3,
+      "s": [
+       "9 TimerHandler:setTimeout m index.html?seed=0 329"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 189,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "skin",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1327,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1392,
+    "bytesRaw": 628939,
+    "bytesGz": 247900,
+    "bytesAtReady": 110752,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 69,
+    "req": 69,
+    "missing": [],
+    "ltl": [
+     [
+      1000,
+      50
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 51,
+    "longMax": 51,
+    "loaf": [
+     {
+      "t": 181,
+      "d": 351,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/skin/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1284,
+      "d": 69,
+      "blk": 7,
+      "s": [
+       "6 import.then  chunk-JAGTFJMG.js -1"
+      ]
+     },
+     {
+      "t": 1508,
+      "d": 58,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1930,
+      "d": 56,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 440,
+    "contentMs": 1047,
+    "snapMs": null,
+    "fcp": 517,
+    "bytesRaw": 721263,
+    "bytesGz": 279859,
+    "bytesAtReady": 183672,
+    "bytesAtContent": 270647,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "ltl": [
+     [
+      177,
+      56
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 52,
+    "longMax": 52,
+    "loaf": [
+     {
+      "t": 331,
+      "d": 132,
+      "blk": 14,
+      "s": [
+       "7 import.then  chunk-JAGTFJMG.js -1"
+      ]
+     },
+     {
+      "t": 8,
+      "d": 93,
+      "blk": 0,
+      "s": [
+       "7 http://hub.test/app/skin/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 169,
+      "d": 81,
+      "blk": 11,
+      "s": [
+       "6 TimerHandler:setTimeout m index.html?seed=0 329",
+       "53 http://hub.test/assets/boot-YB5YV3NV.js  boot-YB5YV3NV.js 0"
+      ]
+     },
+     {
+      "t": 251,
+      "d": 63,
+      "blk": 0,
+      "s": [
+       "6 TimerHandler:setTimeout m index.html?seed=0 329"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 211,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "clock",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1320,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1380,
+    "bytesRaw": 680474,
+    "bytesGz": 270199,
+    "bytesAtReady": 106732,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 83,
+    "req": 83,
+    "missing": [],
+    "ltl": [
+     [
+      1909,
+      57
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 50,
+    "longMax": 50,
+    "loaf": [
+     {
+      "t": 182,
+      "d": 338,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1891,
+      "d": 75,
+      "blk": 8,
+      "s": []
+     },
+     {
+      "t": 1268,
+      "d": 66,
+      "blk": 2,
+      "s": [
+       "5 import.then  chunk-JAGTFJMG.js -1"
+      ]
+     },
+     {
+      "t": 1044,
+      "d": 55,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 377,
+    "contentMs": 1115,
+    "snapMs": null,
+    "fcp": 512,
+    "bytesRaw": 729497,
+    "bytesGz": 282593,
+    "bytesAtReady": 106732,
+    "bytesAtContent": 274525,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "ltl": [
+     [
+      177,
+      52
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 52,
+    "longMax": 52,
+    "loaf": [
+     {
+      "t": 329,
+      "d": 114,
+      "blk": 8,
+      "s": [
+       "5 import.then  chunk-JAGTFJMG.js -1"
+      ]
+     },
+     {
+      "t": 11,
+      "d": 95,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 169,
+      "d": 76,
+      "blk": 6,
+      "s": [
+       "49 http://hub.test/assets/boot-YB5YV3NV.js  boot-YB5YV3NV.js 0"
+      ]
+     },
+     {
+      "t": 569,
+      "d": 73,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 230,
+    "errs": 0
+   },
+   "errs": []
+  }
+ ],
+ "tap": []
+}

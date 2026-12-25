@@ -1,0 +1,2591 @@
+{
+ "when": "2026-12-25T16:29:30.986Z",
+ "net": "slow4g",
+ "runs": 3,
+ "res": [
+  {
+   "door": "today",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1252,
+    "contentMs": 2020,
+    "snapMs": null,
+    "fcp": 1316,
+    "bytesRaw": 875364,
+    "bytesGz": 351452,
+    "bytesAtReady": 134444,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 95,
+    "req": 95,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 190,
+      "d": 342,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 1336,
+      "d": 110,
+      "blk": 0,
+      "s": [
+       "26 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 1447,
+      "d": 109,
+      "blk": 25,
+      "s": [
+       "39 Scheduler.yield.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 1266,
+      "d": 53,
+      "blk": 0,
+      "s": [
+       "25 IDBTransaction.oncomplete   -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 535,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 251,
+    "contentMs": 651,
+    "snapMs": null,
+    "fcp": 367,
+    "bytesRaw": 972143,
+    "bytesGz": 392861,
+    "bytesAtReady": 135507,
+    "bytesAtContent": 249321,
+    "outGz": 0,
+    "files": 118,
+    "req": 118,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 421,
+      "d": 111,
+      "blk": 0,
+      "s": [
+       "28 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 296,
+      "d": 81,
+      "blk": 0,
+      "s": [
+       "27 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 532,
+      "d": 79,
+      "blk": 27,
+      "s": [
+       "48 Scheduler.yield.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 77,
+      "blk": 0,
+      "s": [
+       "8 http://hub.test/app/index.html?seed=0  index.html?seed=0 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 535,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "training",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1238,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1258,
+    "bytesRaw": 861239,
+    "bytesGz": 334335,
+    "bytesAtReady": 109739,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 316,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1195,
+      "d": 53,
+      "blk": 0,
+      "s": [
+       "31 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 209,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 258,
+    "contentMs": 700,
+    "snapMs": null,
+    "fcp": 316,
+    "bytesRaw": 967693,
+    "bytesGz": 374938,
+    "bytesAtReady": 102820,
+    "bytesAtContent": 344743,
+    "outGz": 0,
+    "files": 110,
+    "req": 110,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 214,
+      "d": 98,
+      "blk": 2,
+      "s": []
+     },
+     {
+      "t": 6,
+      "d": 67,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/training/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 123,
+      "d": 59,
+      "blk": 0,
+      "s": [
+       "6 TimerHandler:setTimeout s index.html?seed=0 329",
+       "35 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0",
+       "7 TimerHandler:setTimeout s index.html?seed=0 329"
+      ]
+     },
+     {
+      "t": 321,
+      "d": 52,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 214,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "diet",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1235,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1255,
+    "bytesRaw": 687972,
+    "bytesGz": 270924,
+    "bytesAtReady": 108150,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 66,
+    "req": 66,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 181,
+      "d": 319,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1202,
+      "d": 50,
+      "blk": 0,
+      "s": [
+       "29 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 260,
+    "contentMs": 629,
+    "snapMs": null,
+    "fcp": 313,
+    "bytesRaw": 775622,
+    "bytesGz": 306526,
+    "bytesAtReady": 106410,
+    "bytesAtContent": 282610,
+    "outGz": 0,
+    "files": 88,
+    "req": 88,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 216,
+      "d": 93,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 7,
+      "d": 67,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/diet/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 121,
+      "d": 51,
+      "blk": 0,
+      "s": [
+       "7 TimerHandler:setTimeout s index.html?seed=0 329",
+       "36 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 231,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "todo",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1235,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1255,
+    "bytesRaw": 576308,
+    "bytesGz": 228364,
+    "bytesAtReady": 106779,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 57,
+    "req": 57,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 318,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1206,
+      "d": 50,
+      "blk": 0,
+      "s": [
+       "28 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 212,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 252,
+    "contentMs": 590,
+    "snapMs": null,
+    "fcp": 297,
+    "bytesRaw": 755991,
+    "bytesGz": 301343,
+    "bytesAtReady": 104237,
+    "bytesAtContent": 231775,
+    "outGz": 0,
+    "files": 87,
+    "req": 87,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 216,
+      "d": 77,
+      "blk": 0,
+      "s": [
+       "25 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 6,
+      "d": 62,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/todo/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 115,
+      "d": 50,
+      "blk": 0,
+      "s": [
+       "7 TimerHandler:setTimeout s index.html?seed=0 329",
+       "35 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     },
+     {
+      "t": 300,
+      "d": 50,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 211,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "schedule",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1230,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1252,
+    "bytesRaw": 802251,
+    "bytesGz": 305603,
+    "bytesAtReady": 108097,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 64,
+    "req": 64,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 318,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 260,
+    "contentMs": 464,
+    "snapMs": null,
+    "fcp": 312,
+    "bytesRaw": 887681,
+    "bytesGz": 341492,
+    "bytesAtReady": 107295,
+    "bytesAtContent": 308495,
+    "outGz": 0,
+    "files": 86,
+    "req": 86,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 227,
+      "d": 81,
+      "blk": 0,
+      "s": [
+       "29 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 74,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 126,
+      "d": 50,
+      "blk": 0,
+      "s": [
+       "6 TimerHandler:setTimeout s index.html?seed=0 329",
+       "35 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     },
+     {
+      "t": 315,
+      "d": 50,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 200,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "grocery",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1229,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1250,
+    "bytesRaw": 511480,
+    "bytesGz": 203803,
+    "bytesAtReady": 101122,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 46,
+    "req": 46,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 318,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 200,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 254,
+    "contentMs": 568,
+    "snapMs": null,
+    "fcp": 300,
+    "bytesRaw": 703383,
+    "bytesGz": 281765,
+    "bytesAtReady": 101122,
+    "bytesAtContent": 206917,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 223,
+      "d": 73,
+      "blk": 0,
+      "s": [
+       "26 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 8,
+      "d": 61,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 116,
+      "d": 54,
+      "blk": 0,
+      "s": [
+       "6 TimerHandler:setTimeout s index.html?seed=0 329",
+       "38 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 199,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "budget",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1233,
+    "contentMs": 1997,
+    "snapMs": null,
+    "fcp": 1254,
+    "bytesRaw": 645346,
+    "bytesGz": 252233,
+    "bytesAtReady": 106136,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 60,
+    "req": 60,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 181,
+      "d": 317,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1198,
+      "d": 51,
+      "blk": 0,
+      "s": [
+       "30 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 278,
+    "contentMs": 473,
+    "snapMs": null,
+    "fcp": 320,
+    "bytesRaw": 834538,
+    "bytesGz": 319139,
+    "bytesAtReady": 103594,
+    "bytesAtContent": 254181,
+    "outGz": 0,
+    "files": 76,
+    "req": 76,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 245,
+      "d": 84,
+      "blk": 0,
+      "s": [
+       "29 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 72,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 137,
+      "d": 50,
+      "blk": 0,
+      "s": [
+       "6 TimerHandler:setTimeout s index.html?seed=0 329",
+       "35 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 189,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "skin",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1235,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1255,
+    "bytesRaw": 597484,
+    "bytesGz": 234525,
+    "bytesAtReady": 110607,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 63,
+    "req": 63,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 318,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1201,
+      "d": 57,
+      "blk": 2,
+      "s": [
+       "36 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 292,
+    "contentMs": 773,
+    "snapMs": null,
+    "fcp": 316,
+    "bytesRaw": 775668,
+    "bytesGz": 301857,
+    "bytesAtReady": 110607,
+    "bytesAtContent": 250219,
+    "outGz": 0,
+    "files": 90,
+    "req": 90,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 216,
+      "d": 93,
+      "blk": 3,
+      "s": [
+       "33 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 62,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 114,
+      "d": 59,
+      "blk": 0,
+      "s": [
+       "6 TimerHandler:setTimeout s index.html?seed=0 329",
+       "35 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0",
+       "7 TimerHandler:setTimeout s index.html?seed=0 329"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 211,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "chores",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1233,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1255,
+    "bytesRaw": 576510,
+    "bytesGz": 227614,
+    "bytesAtReady": 107333,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 60,
+    "req": 60,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 181,
+      "d": 318,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 213,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 256,
+    "contentMs": 621,
+    "snapMs": null,
+    "fcp": 308,
+    "bytesRaw": 795325,
+    "bytesGz": 306581,
+    "bytesAtReady": 104791,
+    "bytesAtContent": 273077,
+    "outGz": 0,
+    "files": 87,
+    "req": 87,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 225,
+      "d": 80,
+      "blk": 0,
+      "s": [
+       "26 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 69,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 124,
+      "d": 50,
+      "blk": 0,
+      "s": [
+       "7 TimerHandler:setTimeout s index.html?seed=0 329",
+       "35 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 226,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "pledge",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1234,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1254,
+    "bytesRaw": 585417,
+    "bytesGz": 228255,
+    "bytesAtReady": 107305,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 58,
+    "req": 58,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 181,
+      "d": 317,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 255,
+    "contentMs": 437,
+    "snapMs": null,
+    "fcp": 306,
+    "bytesRaw": 696081,
+    "bytesGz": 273399,
+    "bytesAtReady": 107305,
+    "bytesAtContent": 232892,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 223,
+      "d": 80,
+      "blk": 0,
+      "s": [
+       "27 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 66,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 120,
+      "d": 51,
+      "blk": 0,
+      "s": [
+       "7 TimerHandler:setTimeout s index.html?seed=0 329",
+       "35 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 200,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "water",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1230,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1250,
+    "bytesRaw": 759048,
+    "bytesGz": 302467,
+    "bytesAtReady": 105928,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 84,
+    "req": 84,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 318,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 202,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 257,
+    "contentMs": 660,
+    "snapMs": null,
+    "fcp": 308,
+    "bytesRaw": 857001,
+    "bytesGz": 337938,
+    "bytesAtReady": 103386,
+    "bytesAtContent": 308904,
+    "outGz": 0,
+    "files": 103,
+    "req": 103,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 238,
+      "d": 87,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 7,
+      "d": 72,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/water/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 141,
+      "d": 51,
+      "blk": 0,
+      "s": [
+       "7 TimerHandler:setTimeout s index.html?seed=0 329",
+       "36 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 252,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "clock",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1227,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1249,
+    "bytesRaw": 649019,
+    "bytesGz": 256824,
+    "bytesAtReady": 106588,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 77,
+    "req": 77,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 319,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 251,
+    "contentMs": 820,
+    "snapMs": null,
+    "fcp": 304,
+    "bytesRaw": 729374,
+    "bytesGz": 285324,
+    "bytesAtReady": 106588,
+    "bytesAtContent": 269326,
+    "outGz": 0,
+    "files": 94,
+    "req": 94,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 215,
+      "d": 95,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 7,
+      "d": 65,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/clock/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 316,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 125,
+      "d": 50,
+      "blk": 0,
+      "s": [
+       "6 TimerHandler:setTimeout s index.html?seed=0 329",
+       "34 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 222,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "notes",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1324,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1345,
+    "bytesRaw": 610264,
+    "bytesGz": 239333,
+    "bytesAtReady": 124207,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 66,
+    "req": 66,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 182,
+      "d": 342,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1291,
+      "d": 50,
+      "blk": 0,
+      "s": [
+       "28 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 217,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 281,
+    "contentMs": 616,
+    "snapMs": null,
+    "fcp": 326,
+    "bytesRaw": 743046,
+    "bytesGz": 295373,
+    "bytesAtReady": 124207,
+    "bytesAtContent": 246237,
+    "outGz": 0,
+    "files": 92,
+    "req": 92,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 236,
+      "d": 87,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 5,
+      "d": 74,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 214,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "calendar",
+   "vp": "phone",
+   "cold": {
+    "readyMs": 1328,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1348,
+    "bytesRaw": 654007,
+    "bytesGz": 254700,
+    "bytesAtReady": 125507,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 70,
+    "req": 70,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 184,
+      "d": 346,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1294,
+      "d": 51,
+      "blk": 0,
+      "s": [
+       "30 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 217,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 270,
+    "contentMs": 474,
+    "snapMs": null,
+    "fcp": 301,
+    "bytesRaw": 742477,
+    "bytesGz": 286565,
+    "bytesAtReady": 125105,
+    "bytesAtContent": 257387,
+    "outGz": 0,
+    "files": 88,
+    "req": 88,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 298,
+      "d": 84,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 5,
+      "d": 73,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 156,
+      "d": 51,
+      "blk": 0,
+      "s": [
+       "8 TimerHandler:setTimeout s index.html?seed=0 329",
+       "35 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 217,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "today",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1248,
+    "contentMs": 2036,
+    "snapMs": null,
+    "fcp": 1333,
+    "bytesRaw": 914694,
+    "bytesGz": 369556,
+    "bytesAtReady": 134444,
+    "bytesAtContent": 345275,
+    "outGz": 0,
+    "files": 116,
+    "req": 116,
+    "missing": [],
+    "ltl": [
+     [
+      1861,
+      51
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 54,
+    "longMax": 54,
+    "loaf": [
+     {
+      "t": 182,
+      "d": 340,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1475,
+      "d": 77,
+      "blk": 0,
+      "s": [
+       "25 TimerHandler:setTimeout   -1"
+      ]
+     },
+     {
+      "t": 1259,
+      "d": 67,
+      "blk": 6,
+      "s": [
+       "23 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 1851,
+      "d": 60,
+      "blk": 2,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 474,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 260,
+    "contentMs": 629,
+    "snapMs": null,
+    "fcp": 387,
+    "bytesRaw": 1046201,
+    "bytesGz": 420548,
+    "bytesAtReady": 135507,
+    "bytesAtContent": 378189,
+    "outGz": 0,
+    "files": 150,
+    "req": 150,
+    "missing": [],
+    "ltl": [
+     [
+      488,
+      54
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 53,
+    "longMax": 53,
+    "loaf": [
+     {
+      "t": 280,
+      "d": 96,
+      "blk": 11,
+      "s": [
+       "28 IDBTransaction.oncomplete   -1"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 74,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 621,
+      "d": 72,
+      "blk": 0,
+      "s": [
+       "6 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 758,
+      "d": 70,
+      "blk": 0,
+      "s": [
+       "11 MessagePort.onmessage  chunk-ZYAAER5O.js 12821"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 485,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "training",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1232,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1270,
+    "bytesRaw": 892132,
+    "bytesGz": 347587,
+    "bytesAtReady": 110541,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 96,
+    "req": 96,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 316,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1200,
+      "d": 66,
+      "blk": 12,
+      "s": [
+       "32 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 1828,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 205,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 262,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 338,
+    "bytesRaw": 1076889,
+    "bytesGz": 420399,
+    "bytesAtReady": 105095,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 119,
+    "req": 119,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 1,
+    "longMs": 51,
+    "longMax": 51,
+    "loaf": [
+     {
+      "t": 227,
+      "d": 104,
+      "blk": 13,
+      "s": [
+       "30 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 394,
+      "d": 92,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 6,
+      "d": 64,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 119,
+      "d": 54,
+      "blk": 0,
+      "s": [
+       "7 TimerHandler:setTimeout s index.html?seed=0 329",
+       "34 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 209,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "diet",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1231,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1270,
+    "bytesRaw": 718865,
+    "bytesGz": 284176,
+    "bytesAtReady": 108952,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 72,
+    "req": 72,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 316,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1201,
+      "d": 67,
+      "blk": 13,
+      "s": [
+       "32 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 1821,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 262,
+    "contentMs": 1035,
+    "snapMs": null,
+    "fcp": 305,
+    "bytesRaw": 767503,
+    "bytesGz": 304867,
+    "bytesAtReady": 108952,
+    "bytesAtContent": 304375,
+    "outGz": 0,
+    "files": 91,
+    "req": 91,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 222,
+      "d": 100,
+      "blk": 10,
+      "s": [
+       "31 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 378,
+      "d": 73,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 5,
+      "d": 63,
+      "blk": 0,
+      "s": [
+       "6 http://hub.test/app/diet/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 116,
+      "d": 56,
+      "blk": 0,
+      "s": [
+       "7 TimerHandler:setTimeout s index.html?seed=0 329",
+       "37 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 235,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "todo",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1232,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1271,
+    "bytesRaw": 607201,
+    "bytesGz": 241616,
+    "bytesAtReady": 106377,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 63,
+    "req": 63,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 315,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1201,
+      "d": 63,
+      "blk": 10,
+      "s": [
+       "28 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 212,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 253,
+    "contentMs": 683,
+    "snapMs": null,
+    "fcp": 319,
+    "bytesRaw": 779537,
+    "bytesGz": 311321,
+    "bytesAtReady": 106779,
+    "bytesAtContent": 290694,
+    "outGz": 0,
+    "files": 92,
+    "req": 92,
+    "missing": [],
+    "ltl": [
+     [
+      363,
+      50
+     ]
+    ],
+    "longTasks": 1,
+    "longMs": 50,
+    "longMax": 50,
+    "loaf": [
+     {
+      "t": 224,
+      "d": 93,
+      "blk": 9,
+      "s": [
+       "28 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 344,
+      "d": 68,
+      "blk": 7,
+      "s": []
+     },
+     {
+      "t": 8,
+      "d": 59,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/todo/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 118,
+      "d": 55,
+      "blk": 0,
+      "s": [
+       "6 TimerHandler:setTimeout s index.html?seed=0 329",
+       "37 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "schedule",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1233,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1272,
+    "bytesRaw": 833144,
+    "bytesGz": 318855,
+    "bytesAtReady": 108097,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 70,
+    "req": 70,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 178,
+      "d": 315,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1196,
+      "d": 63,
+      "blk": 8,
+      "s": [
+       "28 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 265,
+    "contentMs": 575,
+    "snapMs": null,
+    "fcp": 305,
+    "bytesRaw": 911227,
+    "bytesGz": 351470,
+    "bytesAtReady": 105555,
+    "bytesAtContent": 321747,
+    "outGz": 0,
+    "files": 91,
+    "req": 91,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 299,
+      "d": 80,
+      "blk": 5,
+      "s": []
+     },
+     {
+      "t": 5,
+      "d": 72,
+      "blk": 0,
+      "s": [
+       "5 http://hub.test/app/schedule/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 385,
+      "d": 70,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 230,
+      "d": 68,
+      "blk": 14,
+      "s": [
+       "30 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 204,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "grocery",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1232,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1269,
+    "bytesRaw": 664761,
+    "bytesGz": 268101,
+    "bytesAtReady": 107503,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 84,
+    "req": 84,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 180,
+      "d": 321,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1199,
+      "d": 64,
+      "blk": 10,
+      "s": [
+       "30 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 203,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 263,
+    "contentMs": 567,
+    "snapMs": null,
+    "fcp": 336,
+    "bytesRaw": 830426,
+    "bytesGz": 332017,
+    "bytesAtReady": 107905,
+    "bytesAtContent": 271751,
+    "outGz": 0,
+    "files": 108,
+    "req": 108,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 229,
+      "d": 102,
+      "blk": 14,
+      "s": [
+       "29 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 7,
+      "d": 65,
+      "blk": 0,
+      "s": [
+       "7 http://hub.test/app/grocery/index.html?seed=0  index.html?seed=0 0"
+      ]
+     },
+     {
+      "t": 124,
+      "d": 53,
+      "blk": 0,
+      "s": [
+       "6 TimerHandler:setTimeout s index.html?seed=0 329",
+       "35 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     },
+     {
+      "t": 390,
+      "d": 53,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "budget",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1231,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1272,
+    "bytesRaw": 676239,
+    "bytesGz": 265485,
+    "bytesAtReady": 106136,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 66,
+    "req": 66,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 314,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1198,
+      "d": 63,
+      "blk": 9,
+      "s": [
+       "29 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 255,
+    "contentMs": 530,
+    "snapMs": null,
+    "fcp": 327,
+    "bytesRaw": 858084,
+    "bytesGz": 329117,
+    "bytesAtReady": 105734,
+    "bytesAtContent": 267433,
+    "outGz": 0,
+    "files": 81,
+    "req": 81,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 233,
+      "d": 97,
+      "blk": 13,
+      "s": [
+       "30 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 418,
+      "d": 70,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 8,
+      "d": 68,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 336,
+      "d": 64,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 193,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "skin",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1237,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1275,
+    "bytesRaw": 628377,
+    "bytesGz": 247777,
+    "bytesAtReady": 110607,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 69,
+    "req": 69,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 315,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1194,
+      "d": 67,
+      "blk": 11,
+      "s": [
+       "31 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 206,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 261,
+    "contentMs": 882,
+    "snapMs": null,
+    "fcp": 339,
+    "bytesRaw": 768771,
+    "bytesGz": 300765,
+    "bytesAtReady": 107246,
+    "bytesAtContent": 284585,
+    "outGz": 0,
+    "files": 92,
+    "req": 92,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 225,
+      "d": 104,
+      "blk": 14,
+      "s": [
+       "31 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 388,
+      "d": 74,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 7,
+      "d": 62,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 116,
+      "d": 55,
+      "blk": 0,
+      "s": [
+       "7 TimerHandler:setTimeout s index.html?seed=0 329",
+       "35 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 215,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "chores",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1235,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1272,
+    "bytesRaw": 607403,
+    "bytesGz": 240866,
+    "bytesAtReady": 107333,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 66,
+    "req": 66,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 181,
+      "d": 315,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1203,
+      "d": 67,
+      "blk": 12,
+      "s": [
+       "31 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 202,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 261,
+    "contentMs": 1024,
+    "snapMs": null,
+    "fcp": 332,
+    "bytesRaw": 803851,
+    "bytesGz": 311339,
+    "bytesAtReady": 107333,
+    "bytesAtContent": 309853,
+    "outGz": 0,
+    "files": 91,
+    "req": 91,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 221,
+      "d": 98,
+      "blk": 12,
+      "s": [
+       "29 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 407,
+      "d": 72,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 7,
+      "d": 63,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 327,
+      "d": 59,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 219,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "pledge",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1234,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1273,
+    "bytesRaw": 616310,
+    "bytesGz": 241507,
+    "bytesAtReady": 107305,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 64,
+    "req": 64,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 315,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1203,
+      "d": 67,
+      "blk": 13,
+      "s": [
+       "30 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 253,
+    "contentMs": 526,
+    "snapMs": null,
+    "fcp": 322,
+    "bytesRaw": 719627,
+    "bytesGz": 283377,
+    "bytesAtReady": 107305,
+    "bytesAtContent": 246144,
+    "outGz": 0,
+    "files": 86,
+    "req": 86,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 230,
+      "d": 112,
+      "blk": 15,
+      "s": [
+       "34 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 435,
+      "d": 75,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 352,
+      "d": 65,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 6,
+      "d": 64,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 204,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "water",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1232,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1268,
+    "bytesRaw": 782594,
+    "bytesGz": 312445,
+    "bytesAtReady": 105928,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 89,
+    "req": 89,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 179,
+      "d": 316,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1197,
+      "d": 63,
+      "blk": 9,
+      "s": [
+       "31 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 202,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 263,
+    "contentMs": 769,
+    "snapMs": null,
+    "fcp": 333,
+    "bytesRaw": 886816,
+    "bytesGz": 349926,
+    "bytesAtReady": 105526,
+    "bytesAtContent": 319625,
+    "outGz": 0,
+    "files": 109,
+    "req": 109,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 377,
+      "d": 100,
+      "blk": 11,
+      "s": []
+     },
+     {
+      "t": 226,
+      "d": 97,
+      "blk": 9,
+      "s": [
+       "28 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 65,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 120,
+      "d": 53,
+      "blk": 0,
+      "s": [
+       "7 TimerHandler:setTimeout s index.html?seed=0 329",
+       "35 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 195,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "clock",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1235,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1272,
+    "bytesRaw": 679912,
+    "bytesGz": 270076,
+    "bytesAtReady": 104046,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 83,
+    "req": 83,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 181,
+      "d": 320,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1214,
+      "d": 64,
+      "blk": 8,
+      "s": [
+       "27 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 1416,
+      "d": 51,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 201,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 265,
+    "contentMs": 894,
+    "snapMs": null,
+    "fcp": 331,
+    "bytesRaw": 797493,
+    "bytesGz": 310048,
+    "bytesAtReady": 106588,
+    "bytesAtContent": 287313,
+    "outGz": 0,
+    "files": 102,
+    "req": 102,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 229,
+      "d": 97,
+      "blk": 12,
+      "s": [
+       "31 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 5,
+      "d": 64,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 384,
+      "d": 64,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 119,
+      "d": 52,
+      "blk": 0,
+      "s": [
+       "6 TimerHandler:setTimeout s index.html?seed=0 329",
+       "35 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 234,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "notes",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1323,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1360,
+    "bytesRaw": 623055,
+    "bytesGz": 244692,
+    "bytesAtReady": 124207,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 68,
+    "req": 68,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 182,
+      "d": 340,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1302,
+      "d": 63,
+      "blk": 9,
+      "s": [
+       "28 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 217,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 285,
+    "contentMs": 715,
+    "snapMs": null,
+    "fcp": 354,
+    "bytesRaw": 755837,
+    "bytesGz": 300732,
+    "bytesAtReady": 124207,
+    "bytesAtContent": 258631,
+    "outGz": 0,
+    "files": 94,
+    "req": 94,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 250,
+      "d": 95,
+      "blk": 12,
+      "s": [
+       "28 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 426,
+      "d": 70,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 5,
+      "d": 64,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 353,
+      "d": 61,
+      "blk": 0,
+      "s": []
+     }
+    ],
+    "reads": 0,
+    "nodes": 218,
+    "errs": 0
+   },
+   "errs": []
+  },
+  {
+   "door": "calendar",
+   "vp": "laptop",
+   "cold": {
+    "readyMs": 1326,
+    "contentMs": null,
+    "snapMs": null,
+    "fcp": 1363,
+    "bytesRaw": 666798,
+    "bytesGz": 260059,
+    "bytesAtReady": 125507,
+    "bytesAtContent": null,
+    "outGz": 0,
+    "files": 72,
+    "req": 72,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 182,
+      "d": 339,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 1291,
+      "d": 65,
+      "blk": 11,
+      "s": [
+       "30 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 217,
+    "errs": 0
+   },
+   "warm": {
+    "readyMs": 278,
+    "contentMs": 557,
+    "snapMs": null,
+    "fcp": 345,
+    "bytesRaw": 789145,
+    "bytesGz": 303390,
+    "bytesAtReady": 125507,
+    "bytesAtContent": 261369,
+    "outGz": 0,
+    "files": 91,
+    "req": 91,
+    "missing": [],
+    "ltl": [],
+    "longTasks": 0,
+    "longMs": 0,
+    "longMax": 0,
+    "loaf": [
+     {
+      "t": 243,
+      "d": 95,
+      "blk": 13,
+      "s": [
+       "30 import.then  chunk-ZYAAER5O.js -1"
+      ]
+     },
+     {
+      "t": 399,
+      "d": 76,
+      "blk": 2,
+      "s": []
+     },
+     {
+      "t": 6,
+      "d": 67,
+      "blk": 0,
+      "s": []
+     },
+     {
+      "t": 150,
+      "d": 51,
+      "blk": 0,
+      "s": [
+       "7 TimerHandler:setTimeout s index.html?seed=0 329",
+       "33 http://hub.test/assets/boot-Q36KOV5V.js  boot-Q36KOV5V.js 0"
+      ]
+     }
+    ],
+    "reads": 0,
+    "nodes": 209,
+    "errs": 0
+   },
+   "errs": []
+  }
+ ],
+ "tap": []
+}

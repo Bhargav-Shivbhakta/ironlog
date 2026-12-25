@@ -1,0 +1,11 @@
+request: lspeed-ab15-my36utoj by builder
+PASS 78s #1 PROFSRC=head CPU=6 VP=laptop ONLY=today,skin,clock,todo,budget bash tools/perf/ab-a10.sh base
+    error: No valid patches in input (allow with "--allow-empty")
+PASS 141s #2 CPU=6 VP=laptop ONLY=today,skin,clock,todo,budget bash tools/perf/ab-a10.sh base
+PASS 142s #3 CPU=6 VP=laptop ONLY=today,skin,clock,todo,budget bash tools/perf/ab-a10.sh new
+PASS 55s #4 PROFSRC=head CPU=6 VP=laptop ONLY=today,skin,clock,todo,budget bash tools/perf/ab-a10.sh base
+PASS 142s #5 CPU=6 VP=laptop ONLY=today,skin,clock,todo,budget bash tools/perf/ab-a10.sh base
+PASS 142s #6 CPU=6 VP=laptop ONLY=today,skin,clock,todo,budget bash tools/perf/ab-a10.sh new
+PASS 279s #7 PROFSRC=head bash tools/perf/ab-a10.sh base
+PASS 360s #8 bash tools/perf/ab-a10.sh base
+PASS 360s #9 bash tools/perf/ab-a10.sh new
