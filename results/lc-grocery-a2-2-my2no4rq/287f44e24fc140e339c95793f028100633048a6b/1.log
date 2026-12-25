@@ -1,0 +1,10 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-tall.json --page "features/grocery/dev.html?widgets=cook:T&hour=12" --widths 1440
+PASS precision 1440 | daily  0 taps | T: see both plates (no tap)
+PASS precision 1440 | daily  1 tap  | T: serve to everyone
+PASS precision 1440 | daily  1 tap  | T: pick Lunch
+PASS precision 1440 | weekly 2 taps | T: enter the cooked weight (pot line, type, Save)
+PASS precision 1440 | weekly 2 taps | T: log only my plate (Start cooking, Log mine)
+PASS precision 1440 | weekly 1 tap  | T: tick an ingredient in the list
+grocery-cook-tall.json: 6 job runs, 6 passed, 0 failed; 6 jobs (3 daily, max 1 taps; 3 weekly, max 2 taps)
+
+
