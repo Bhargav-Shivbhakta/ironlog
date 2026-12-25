@@ -3,7 +3,7 @@
    this size class and this look (core/kv/snapshot.js writes it) and, if it was made by this build, puts it in #app-root, inert until the shell has booted.
    Nothing here can fail the page: any problem leaves #app-root empty and the shell draws as usual. the quoted version marker is replaced by tools/release/build.js. */
 /* Font warm-up (LAUNCH A10, 2026-12-24). The first layout that uses a text size asks the system for that font size (Linux: a call to the browser per
-   size, 1-4 ms each at 4x CPU; ~8-11 sizes in the shell's first frame were half of its 50-65 ms task). Here, in small idle tasks before the shell or the
+   size, 1-4 ms each at 4x CPU; ~8-11 sizes in the shell's first frame were half of its 50-65 ms task). Here, in small idle tasks (two sizes each: four were a 50 ms task at 6x CPU) before the shell or the
    snapshot is drawn, the sizes the screens use are laid out once in a hidden box, with the page's own font list less the web font (no font download
    is started early). Nothing is shown; the box is removed at once. The snapshot below waits for it (window.__fontWarm). */
 (function () {
@@ -15,24 +15,25 @@
         if (fam === null) fam = (getComputedStyle(document.documentElement).fontFamily || '').split(',').filter(function (f) { return !/^\s*["']?Inter( Display)?["']?\s*$/i.test(f); }).join(',');
         var box = document.createElement('div'); box.setAttribute('aria-hidden', 'true');
         box.style.cssText = 'position:absolute;top:0;left:-9999px;width:1px;height:1px;overflow:hidden;visibility:hidden;contain:strict;pointer-events:none;font-family:' + fam;
-        for (var j = i; j < Math.min(i + 4, S.length); j++) { var s = document.createElement('span'); s.style.cssText = 'font-size:' + S[j][0] + 'px;font-weight:' + S[j][1]; s.textContent = 'Ag9'; box.appendChild(s); }
+        for (var j = i; j < Math.min(i + 2, S.length); j++) { var s = document.createElement('span'); s.style.cssText = 'font-size:' + S[j][0] + 'px;font-weight:' + S[j][1]; s.textContent = 'Ag9'; box.appendChild(s); }
         document.body.appendChild(box); void box.offsetWidth; box.parentNode.removeChild(box);
       } catch (e) { i = S.length; }
-      i += 4; if (i < S.length) setTimeout(step, 0); else done();
+      i += 2; if (i < S.length) setTimeout(step, 0); else done();
     };
     setTimeout(step, 0);
   } catch (e) { done(); }
 })();
 (function () {
-  /* The snapshot is painted in steps, one frame each (LAUNCH A10): the shell's frame, then (laptop) the sidebar's app groups, then the main area. All in one
+  /* The snapshot is painted in steps, one frame each (LAUNCH A10): the shell's frame, then (laptop) the sidebar's rows, then its app groups, then the main area. All in one
      frame was one 55-80 ms task on a laptop door. window.__snapFinish() puts back at once whatever is still waiting (features/app.js calls it before it
      replaces the snapshot, so the kept widgets are all there). */
   function stage(root, w) {
     try {
       var parts = [], take = function (host, list) { if (!host || !list.length) return; var f = document.createDocumentFragment(); for (var i = 0; i < list.length; i++) f.appendChild(list[i]); parts.push([host, f]); };
-      var box = w >= 701 ? root.querySelector('.hn-scroll') : null, main = root.querySelector('#main'), g = [];
+      var side = w >= 701 ? root.querySelector('.hn-side') : null, box = side ? side.querySelector('.hn-scroll') : null, main = root.querySelector('#main'), g = [];
       if (box) for (var c = box.firstElementChild; c; c = c.nextElementSibling) if (/(^| )hn-grp( |$)/.test(c.className)) g.push(c);
-      take(box, g); take(main, main ? Array.prototype.slice.call(main.childNodes) : []);
+      var grp = g.length ? [box, g] : null; if (grp) { var gf = document.createDocumentFragment(); for (var i = 0; i < g.length; i++) gf.appendChild(g[i]); grp = [box, gf]; }
+      take(side, side ? Array.prototype.slice.call(side.childNodes) : []); if (grp) parts.push(grp); take(main, main ? Array.prototype.slice.call(main.childNodes) : []);
       if (!parts.length) return;
       var put = function () { var p = parts.shift(); if (p) p[0].appendChild(p[1]); }, next = function () { requestAnimationFrame(function () { setTimeout(function () { if (!parts.length) return; put(); if (parts.length) next(); else window.__snapFinish = null; }, 0); }); };
       window.__snapFinish = function () { while (parts.length) put(); window.__snapFinish = null; };

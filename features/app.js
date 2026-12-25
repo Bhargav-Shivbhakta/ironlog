@@ -36,7 +36,7 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   // a routed page of an app ('diet-library') is drawn over that app's own widget
   const kindOf = (name) => (registry.get(name) ? name : name.split('-')[0]);
   const pageSize = (name) => (typeof window !== 'undefined' && isWide() && registry.supports(name, 'W') ? 'W' : 'L');      // no forced layout in the draw
-  let firstDraw = true, lastHtml = '', stopGuard = null, busy = false, dirty = false, search = '', today = null, todayP = null;
+  let firstDraw = true, lastHtml = '', liveDrawn = false, stopGuard = null, busy = false, dirty = false, search = '', today = null, todayP = null;
   // Today's own behaviour (board, edit, swipe, sheets: ~45 KB) loads when Today is drawn or when one of its actions is needed; another door's landing screen does not carry it
   const ensureToday = () => todayP || (todayP = Promise.all([import('./today/today.js'), boardSheet()]).then(([{ createToday }]) => (today = createToday({ store, registry, owned, time, identity, notify, render: () => render(), viewing: () => !!people?.viewing, open: (app) => act('open', app) }))));
   // a toast waits until a sheet that is closing has left the screen, so it never sits on top of the sheet's buttons
@@ -104,7 +104,11 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     // the same screen asked for again while it was being drawn (the route, the boot and an idle redraw all ask on open): what is on the page is kept,
     // widgets and all. Writing it again laid the whole board out a second time and filled every widget again (LAUNCH A10, laptop Today).
     const cmp = name === 'today' ? html.replace(/<button type="button" class="wxline"[^]*?<\/button>/g, '') : html;          // the weather line is brought up to date in place (today/weather.js paint)
-    const same = again && name === 'today' && cmp === lastHtml && !root.dataset.snapshot && !!root.querySelector('#shell'); lastHtml = cmp;      // Today only: another app's page upgrades its widget with a redraw (doors/door.js redrawUpgraded)
+    // An app's own door on a laptop is kept the same way: its landing is the app's own screen (doors/app-entry.js puts it in, data-app-door), not the widget,
+    // and writing the page again took that screen out and put it back, a whole second layout of its laptop page (A10, Skin and Clock). Its
+    // widget's upgrade (doors/door.js redrawUpgraded) has nothing to show there, so a redraw from outside the loop is kept too.
+    const ad = document.documentElement.dataset.appDoor, appScreen = name !== 'today' && isWide() && !!ad && name.split('-')[0] === ad && !!root.querySelector('#main .wgrid-wrap[data-app-page]');
+    const same = ((again && name === 'today') || appScreen) && cmp === lastHtml && (liveDrawn || !root.dataset.snapshot) && !!root.querySelector('#shell'); lastHtml = cmp; if (!same) liveDrawn = true;      // liveDrawn: the snapshot is gone after the first live draw, though its mark stays until the boot ends      // Today only: another app's page upgrades its widget with a redraw (doors/door.js redrawUpgraded)
     if (!same) root.removeAttribute('data-ready');           // set again once the widgets in view have their bodies (tests and tools wait for it)
     if (root.dataset.snapshot && typeof win.__snapFinish === 'function') win.__snapFinish();      // the snapshot is painted in steps (doors/snap.js): all of it, before its widgets are kept
     const kept = root.dataset.snapshot ? new Map([...root.querySelectorAll('.widget[data-id][data-state="ready"]')].map((w) => [w.dataset.id + '|' + w.dataset.size, w.outerHTML])) : null;      // the snapshot's filled widgets
@@ -114,8 +118,12 @@ export function createApp({ root, door, router, registry, owned, store, time, id
     if (same) { /* kept */ }
     else if (firstDraw && !root.dataset.snapshot && args.main) {
       firstDraw = false; root.innerHTML = shellHTML({ ...args, main: '' });
-      const box = isWide() ? root.querySelector('.hn-scroll') : null, grp = box ? [...box.querySelectorAll(':scope>.hn-grp')] : [];
+      // the sidebar's own rows (brand, clock, Today, Search, profile) get a frame of their own too, before its app groups (A10 2026-12-25: the shell frame
+      // with the sidebar's rows, icons and bars together was still the open's longest task on a laptop)
+      const side = isWide() ? root.querySelector('.hn-side') : null, box = side ? side.querySelector('.hn-scroll') : null, grp = box ? [...box.querySelectorAll(':scope>.hn-grp')] : [];
       for (const g of grp) g.remove();
+      const rows = side ? [...side.childNodes] : []; for (const r of rows) r.remove();
+      if (rows.length) { await yieldFrame(); if (side.isConnected) side.append(...rows); }
       if (grp.length) { await yieldFrame(); if (box.isConnected) box.append(...grp); }
       await yieldFrame(); const m = root.querySelector('#main'); if (m && (!box || box.isConnected)) m.innerHTML = args.main; else root.innerHTML = html;
     }
