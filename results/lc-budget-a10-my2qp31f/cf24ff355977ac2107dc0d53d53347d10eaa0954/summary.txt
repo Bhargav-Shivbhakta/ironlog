@@ -1,0 +1,4 @@
+request: lc-budget-a10-my2qp31f by builder
+FAIL 29s #1 node tools/test/launch/a10-speed.js budget
+    FAIL budget phone: ready cold 1.25 s, warm 0.26 s; long tasks cold 1 (worst 58 ms), warm 1 (worst 57 ms); 92 KB gz by ready | long task on a cold open 58 ms (1); long task on a warm open 57 ms (1)
+    FAIL budget laptop: ready cold 1.23 s, warm 0.23 s; long tasks cold 1 (worst 63 ms), warm 1 (worst 67 ms); 92 KB gz by ready | long task on a cold open 63 ms (1); long task on a warm open 67 ms (1)
