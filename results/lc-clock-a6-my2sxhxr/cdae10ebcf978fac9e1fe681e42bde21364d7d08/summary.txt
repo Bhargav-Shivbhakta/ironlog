@@ -1,0 +1,4 @@
+request: lc-clock-a6-my2sxhxr by builder
+FAIL 36s #1 node tools/test/launch/a6-keys.js clock
+    FAIL enter: focus stays on a control after Enter on ck.sheet|world (clock, 390)
+PASS 40s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/clock/dev.html?widgets=clock:L'

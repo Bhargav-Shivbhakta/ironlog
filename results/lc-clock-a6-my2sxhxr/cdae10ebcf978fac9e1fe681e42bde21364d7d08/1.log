@@ -1,0 +1,14 @@
+$ node tools/test/launch/a6-keys.js clock
+PASS labels: every control has a name (clock, 390)
+PASS tab: Tab reaches the controls (12 distinct) and only leaves them when it wraps (3 of 40 on <body>, 5 allowed) (clock, 390)
+FAIL enter: focus stays on a control after Enter on ck.sheet|world (clock, 390)
+info escape: no control of the first 8 opened a sheet by keyboard (clock, 390) (MANUAL)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (clock, 390)
+PASS labels: every control has a name (clock, 1440)
+PASS tab: Tab reaches the controls (32 distinct) and only leaves them when it wraps (1 of 40 on <body>, 3 allowed) (clock, 1440)
+PASS enter: focus stays on a control after Enter on weather.open (it opened a sheet) (clock, 1440)
+PASS escape: the sheet from weather.open closes on Escape and focus goes back to a control (clock, 1440)
+PASS motion: no animation over 1 ms with reduced motion on (4 taps) (clock, 1440)
+1 FAILED
+
+
