@@ -1,0 +1,5 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/water-poke.json --page "features/water/dev.html?widgets=water:L" --widths 390
+PASS precision 390 | weekly 2 taps | Poke a friend (two taps), with Undo while it waits
+water-poke.json: 1 job runs, 1 passed, 0 failed; 1 jobs (0 daily, max -Infinity taps; 1 weekly, max 2 taps)
+
+
