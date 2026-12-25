@@ -1,0 +1,2 @@
+request: lc-clock-a5-dark-1440-my35m6bi by builder
+PASS 31s #1 NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L' --looks precision,almanac,daylight --widths 1440 --larger
