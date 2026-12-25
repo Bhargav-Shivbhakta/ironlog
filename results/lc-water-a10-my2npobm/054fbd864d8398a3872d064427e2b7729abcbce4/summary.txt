@@ -1,0 +1,4 @@
+request: lc-water-a10-my2npobm by builder
+FAIL 28s #1 node tools/test/launch/a10-speed.js water
+    FAIL water phone: ready cold 1.25 s, warm 0.24 s; long tasks cold 1 (worst 61 ms), warm 1 (worst 56 ms); 92 KB gz by ready | long task on a cold open 61 ms (1); long task on a warm open 56 ms (1)
+    FAIL water laptop: ready cold 1.22 s, warm 0.22 s; long tasks cold 1 (worst 65 ms), warm 1 (worst 66 ms); 92 KB gz by ready | long task on a cold open 65 ms (1); long task on a warm open 66 ms (1)
