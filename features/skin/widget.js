@@ -45,7 +45,9 @@ export function installSkin({ model: m, app, registry, look = () => document.doc
     }
     fit(); redrawSheet(); drawApp();
   }
-  function drawApp() { if (!appEl || !appEl.isConnected || !screens) return; const y = appEl.scrollTop, fa = document.activeElement && appEl.contains(document.activeElement) ? document.activeElement.dataset.act : null; const back = keepFocus(appEl); appEl.innerHTML = lap && lap.matches ? screens.lapScreen(m, app.A) : screens.screen(m, app.A); appEl.scrollTop = y; if (fa) { const f = [...appEl.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (f) try { f.focus({ preventScroll: true }); } catch { /* gone */ } } back(); }
+  // the first draw into a new screen reads and sets no scroll place: both force the whole page's style and layout inside this task (A10 2026-12-25: 25 ms of
+  // the 55-65 ms laptop task); a new screen starts at its top anyway
+  function drawApp() { if (!appEl || !appEl.isConnected || !screens) return; const first = !appEl.__skinDrawn, y = first ? 0 : appEl.scrollTop, fa = document.activeElement && appEl.contains(document.activeElement) ? document.activeElement.dataset.act : null; const back = keepFocus(appEl); appEl.innerHTML = lap && lap.matches ? screens.lapScreen(m, app.A) : screens.screen(m, app.A); if (!first) appEl.scrollTop = y; appEl.__skinDrawn = true; if (fa) { const f = [...appEl.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (f) try { f.focus({ preventScroll: true }); } catch { /* gone */ } } back(); }
   if (lap && lap.addEventListener) lap.addEventListener('change', drawApp);
   function mountApp(el) {
     if (el !== appEl) wired = false; appEl = el;
