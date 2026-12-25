@@ -1,0 +1,34 @@
+$ node tools/test/launch/a10-speed.js skin
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| skin | 596 | 234 | 99 | 62 | 1.28 | 0.31 | 0.87 | - | - | 1.30 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| skin | 621 | 245 | 100 | 66 | 1.30 | 0.36 | 1.04 | - | - | 1.36 | 1 / 51 | 1 / 56 | 0 | 0 | BYTES LONGTASK |
+
+Worst frames, skin phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  191 328ms  5 http://hub.test/app/skin/index.html?seed=0  index.html?seed=0 0
+  1241 79ms  41 import.then  chunk-P45TU6PL.js -1
+  540 53ms  51 TimerHandler:setTimeout s index.html?seed=0 329
+
+Worst frames, skin laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  181 334ms  
+  1255 90ms  38 import.then  chunk-P45TU6PL.js -1
+  1890 61ms  
+  1469 60ms  5 TimerHandler:setTimeout  chunk-P45TU6PL.js 114406
+PASS skin phone: ready cold 1.28 s, warm 0.31 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 99 KB gz by ready
+FAIL skin laptop: ready cold 1.30 s, warm 0.36 s; long tasks cold 1 (worst 51 ms), warm 1 (worst 56 ms); 100 KB gz by ready | long task on a cold open 51 ms (1); long task on a warm open 56 ms (1)
+1 FAILED
+skin phone cold ready 1.28 warm 0.31
+skin laptop cold ready 1.30 warm 0.36
+
+
