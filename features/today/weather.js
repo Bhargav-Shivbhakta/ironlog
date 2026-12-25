@@ -108,9 +108,11 @@ function paint(root) {
   }
   for (const el of root.querySelectorAll('.wxline')) {
     if (!state.on) { el.remove(); continue; }
-    const { l, html } = lineInner(); if (el.innerHTML !== html) el.innerHTML = html; el.setAttribute('aria-label', l.label + '. Open weather');
+    // compared with what was last written, not with innerHTML: the browser's serialization never equals the markup, so every paint rewrote the line (a
+    // new layout of the whole shell each time; 5 rewrites on a laptop open, A10 2026-12-25)
+    const { l, html } = lineInner(), label = l.label + '. Open weather'; if (el.__wx !== html) { el.innerHTML = html; el.__wx = html; } if (el.getAttribute('aria-label') !== label) el.setAttribute('aria-label', label);
   }
-  for (const el of root.querySelectorAll('.side-wx')) { const h = cardHTML(); if (el.innerHTML !== h) el.innerHTML = h; }
+  for (const el of root.querySelectorAll('.side-wx')) { const h = cardHTML(); if (el.__wx !== h) { el.innerHTML = h; el.__wx = h; } }
 }
 // draw what is known into the page now, fetch if old, and keep drawing after changes
 let shown = null;
