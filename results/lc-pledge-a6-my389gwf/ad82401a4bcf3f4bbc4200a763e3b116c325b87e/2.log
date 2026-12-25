@@ -1,0 +1,22 @@
+$ THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/pledge/dev.html?widgets=pledge:L'
+buttons.js: 282 control-state measurements (198 labels, 144 icons) over features/pledge/dev.html?widgets=pledge:L · looks precision/almanac/daylight · light/dark · default/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/pledge/dev.html?widgets=pledge:L 390 precision light  rest 0s 0
+features/pledge/dev.html?widgets=pledge:L 390 precision dark  rest 3s 21
+features/pledge/dev.html?widgets=pledge:L 390 almanac light  rest 3s 42
+features/pledge/dev.html?widgets=pledge:L 390 almanac dark  rest 3s 63
+features/pledge/dev.html?widgets=pledge:L 390 daylight light  rest 3s 84
+features/pledge/dev.html?widgets=pledge:L 390 daylight dark  rest 3s 105
+features/pledge/dev.html?widgets=pledge:L 1440 precision light  rest 3s 126
+features/pledge/dev.html?widgets=pledge:L 1440 precision dark  rest 3s 153
+features/pledge/dev.html?widgets=pledge:L 1440 almanac light  rest 3s 180
+features/pledge/dev.html?widgets=pledge:L 1440 almanac dark  rest 3s 204
+features/pledge/dev.html?widgets=pledge:L 1440 daylight light  rest 3s 228
+features/pledge/dev.html?widgets=pledge:L 1440 daylight dark  rest 3s 255
+
+
