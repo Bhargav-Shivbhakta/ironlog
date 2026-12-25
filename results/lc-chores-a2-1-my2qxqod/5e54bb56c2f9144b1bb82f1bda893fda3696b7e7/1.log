@@ -1,0 +1,20 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/chores-app.json --page "features/chores/dev.html?widgets=chores:L&history=1&svc=1&merge=1" --widths 390
+PASS precision 390 | weekly 2 taps | History: performance, consistency and the heat map (More, History)
+PASS precision 390 | weekly 2 taps | History: household pulse and room health (More, History)
+PASS precision 390 | weekly 3 taps | History: weeks of consistency (8 to 12)
+PASS precision 390 | weekly 3 taps | History: the completion log (More, History, Log)
+PASS precision 390 | weekly 3 taps | History: search the log (More, History, Log, type)
+PASS precision 390 | weekly 3 taps | History: search by a person's name
+PASS precision 390 | weekly 4 taps | History: filter by person (Sam)
+PASS precision 390 | weekly 3 taps | History: filter by From and To dates
+PASS precision 390 | weekly 5 taps | History: edit a record (Log, pencil, change the note, Save)
+PASS precision 390 | weekly 5 taps | History: delete one record, then Undo
+PASS precision 390 | weekly 7 taps | History: select several and delete them, then Undo
+PASS precision 390 | weekly 7 taps | Seasons: give a chore a season, then Undo
+PASS precision 390 | weekly 4 taps | Seasons: add a project spread over weeks
+PASS precision 390 | weekly 4 taps | Weather: Connections off, switch it on (More, tools, Connections)
+PASS precision 390 | weekly 2 taps | Link to Schedule: open from the chore (tap it, Link to Schedule)
+PASS precision 390 | weekly 5 taps | Link to Schedule: tick a block and save, then Undo
+chores-app.json: 16 job runs, 16 passed, 0 failed; 16 jobs (0 daily, max -Infinity taps; 16 weekly, max 3 taps)
+
+
