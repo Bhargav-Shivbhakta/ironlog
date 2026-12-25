@@ -1,0 +1,24 @@
+request: lc-training-a2-2-my39slkg by builder
+PASS 49s #1 V=1 node tools/test/training-taps.js tools/test/jobs/training-m.json --page "app/index.html?widgets=training:M" --widths 390
+FAIL 93s #2 V=1 node tools/test/training-taps.js tools/test/jobs/training-pages.json --page "app/index.html?widgets=training:L" --widths 390
+    FAIL precision 390 | weekly 0 taps | P1 See the weight trend and body details | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | P2 See totals, medals, consistency and strength | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | P3 See cardio totals and session length | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | P4 See the energy card and 7-day food | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | H1 Browse past workouts | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | H2 Open one workout | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | H3 Fix a weight in a past workout, saved as you type, with Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | H4 Delete a past workout, with Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | H5 Delete several and restore one | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | H6 Delete a whole week, with Undo | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | H7 Search history | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | H8 Jump to a date | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | H9 Check-ins and cardio tables | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | H10 Delete one for good | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | B1 Save a full backup | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | B2 Open How this works | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | B3 Body details saved | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | Volume chart on Progress | locator.click: Timeout 3000ms exceeded.
+    FAIL precision 390 | weekly 0 taps | P5 Go from Training to Diet | locator.click: Timeout 3000ms exceeded.
+PASS 25s #3 V=1 node tools/test/training-taps.js tools/test/jobs/training-s.json --page "app/index.html?widgets=training:S" --widths 390
+PASS 28s #4 V=1 node tools/test/training-taps.js tools/test/jobs/training-share.json --page "app/index.html?widgets=training:L" --widths 390
