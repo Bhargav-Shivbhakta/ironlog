@@ -1,0 +1,16 @@
+$ node tools/test/launch/a11-offline.js diet
+build:  | Build failed: a widget is over its first-paint budget (see the list above). Fix it, or record the debt with --write-budget (debts only go down).
+PASS diet: the release build has app/index.html
+PASS the service worker controls the page after one visit (diet, 390)
+PASS the door draws offline (diet, 390)
+PASS diet's own controls found to tap offline: d.day|-1, d.sheet|week, d.day|1, d.menu (diet, 390)
+PASS every file came from the device offline, after taps on d.day|-1, d.sheet|week, d.day|1, d.menu (diet, 390)
+PASS no JS errors offline (diet, 390)
+PASS the service worker controls the page after one visit (diet, 1440)
+PASS the door draws offline (diet, 1440)
+PASS diet's own controls found to tap offline: d.sheet|dayp, d.sheet|mealsp, d.day|-1, d.sheet|week (diet, 1440)
+PASS every file came from the device offline, after taps on d.sheet|dayp, d.sheet|mealsp, d.day|-1, d.sheet|week (diet, 1440)
+PASS no JS errors offline (diet, 1440)
+ALL PASS
+
+
