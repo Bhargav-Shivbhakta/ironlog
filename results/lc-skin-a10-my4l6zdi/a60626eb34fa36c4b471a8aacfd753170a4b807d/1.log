@@ -1,0 +1,31 @@
+$ node tools/test/launch/a10-speed.js skin
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| skin | 588 | 230 | 105 | 63 | 1.21 | 0.19 | 0.66 | - | - | 1.23 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| skin | 624 | 245 | 109 | 70 | 1.21 | 0.21 | 0.72 | - | - | 1.24 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+Worst frames, skin phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  184 312ms  
+  511 63ms  60 TimerHandler:setTimeout m index.html?seed=0 329
+  1186 51ms  
+
+Worst frames, skin laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  179 309ms  
+PASS skin phone: ready cold 1.21 s, warm 0.19 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 105 KB gz by ready
+PASS skin laptop: ready cold 1.21 s, warm 0.21 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 109 KB gz by ready
+ALL PASS
+skin phone cold ready 1.21 warm 0.19
+skin laptop cold ready 1.21 warm 0.21
+
+
