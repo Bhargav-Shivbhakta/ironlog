@@ -1,0 +1,18 @@
+{
+ "name": "lc-schedule-a2-2-my4mtyib",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/schedule-s.json --page \"features/schedule/dev.html?widgets=schedule:S\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/schedule-tall.json --page \"features/schedule/dev.html?widgets=schedule:T\" --widths 1440",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/schedule-wide.json --page \"features/schedule/dev.html?widgets=schedule:W\" --widths 1440",
+   "minutes": 12
+  }
+ ]
+}
