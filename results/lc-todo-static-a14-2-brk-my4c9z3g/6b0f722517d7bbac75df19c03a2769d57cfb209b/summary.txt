@@ -1,0 +1,5 @@
+request: lc-todo-static-a14-2-brk-my4c9z3g by builder
+FAIL 18s #1 node tools/test/launch/break.js todo A14 2; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js todo
+    not ok 10 - the real functions pass the same comparators
+    not ok 40 - showDue and score: same as live
+    FAIL todo: unit tests 107 pass, 2 fail, in 20 files
