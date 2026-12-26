@@ -1,0 +1,6 @@
+request: soon-landing3-my40mf3b by builder
+PASS 100s #1 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/soon-check.mjs --base http://127.0.0.1:8941 --shots "$CI_SHOTS"
+PASS 23s #2 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/config-check.mjs --base http://127.0.0.1:8941
+PASS 124s #3 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/a11y-check.mjs
+PASS 74s #4 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/sections-check.mjs --widths 390,1440
+PASS 19s #5 node tools/test/signin.js && node tools/test/signin-soon.js && node tools/test/launch-platform.js
