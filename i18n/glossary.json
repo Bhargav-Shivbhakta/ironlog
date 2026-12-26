@@ -1,0 +1,33 @@
+{
+ "_comment": "Terms that must stay the same in every message (tools/i18n/translate.js sends this with every batch; the native reviewers confirm it first). keep: never translated. apps: the name each app has in each language, decided per language (needsReview until a native speaker signs it off). terms: words with one fixed translation each.",
+ "keep": ["Wren", "Wrenna"],
+ "keepNote": "Wren is the assistant's name and Wrenna the product's: never translated, never transliterated, in every script (rule I-5). In Arabic, Hindi, Telugu, Japanese, Korean and Chinese they stay in Latin letters.",
+ "apps": {
+  "today":    { "en": "Today",    "es": "Hoy",          "fr": "Aujourd’hui",  "de": "Heute",       "pt": "Hoje",          "it": "Oggi",        "hi": "आज",        "te": "ఈరోజు",       "ja": "今日",       "ko": "오늘",     "zh-Hans": "今天",   "ar": "اليوم" },
+  "training": { "en": "Training", "es": "Entreno",      "fr": "Entraînement", "de": "Training",    "pt": "Treino",        "it": "Allenamento", "hi": "ट्रेनिंग",    "te": "శిక్షణ",       "ja": "トレーニング", "ko": "운동",     "zh-Hans": "训练",   "ar": "التمارين" },
+  "diet":     { "en": "Diet",     "es": "Dieta",        "fr": "Alimentation", "de": "Ernährung",   "pt": "Dieta",         "it": "Dieta",       "hi": "आहार",      "te": "ఆహారం",       "ja": "食事",       "ko": "식단",     "zh-Hans": "饮食",   "ar": "الغذاء" },
+  "water":    { "en": "Water",    "es": "Agua",         "fr": "Eau",          "de": "Wasser",      "pt": "Água",          "it": "Acqua",       "hi": "पानी",      "te": "నీరు",        "ja": "水分",       "ko": "물",       "zh-Hans": "喝水",   "ar": "الماء" },
+  "skin":     { "en": "Skin",     "es": "Piel",         "fr": "Peau",         "de": "Haut",        "pt": "Pele",          "it": "Pelle",       "hi": "त्वचा",      "te": "చర్మం",       "ja": "スキンケア",  "ko": "피부",     "zh-Hans": "护肤",   "ar": "البشرة" },
+  "pledge":   { "en": "Pledge",   "es": "Compromiso",   "fr": "Engagement",   "de": "Vorsatz",     "pt": "Compromisso",   "it": "Impegno",     "hi": "संकल्प",     "te": "సంకల్పం",     "ja": "誓い",       "ko": "다짐",     "zh-Hans": "承诺",   "ar": "التعهد" },
+  "grocery":  { "en": "Grocery",  "es": "Compra",       "fr": "Courses",      "de": "Einkauf",     "pt": "Mercado",       "it": "Spesa",       "hi": "किराना",     "te": "కిరాణా",      "ja": "買い物",     "ko": "장보기",   "zh-Hans": "买菜",   "ar": "البقالة" },
+  "budget":   { "en": "Budget",   "es": "Presupuesto",  "fr": "Budget",       "de": "Budget",      "pt": "Orçamento",     "it": "Budget",      "hi": "बजट",       "te": "బడ్జెట్",      "ja": "家計",       "ko": "가계부",   "zh-Hans": "预算",   "ar": "الميزانية" },
+  "chores":   { "en": "Chores",   "es": "Tareas de casa", "fr": "Ménage",     "de": "Haushalt",    "pt": "Tarefas de casa", "it": "Faccende",  "hi": "घर के काम",  "te": "ఇంటి పనులు",   "ja": "家事",       "ko": "집안일",   "zh-Hans": "家务",   "ar": "أعمال المنزل" },
+  "notes":    { "en": "Notes",    "es": "Notas",        "fr": "Notes",        "de": "Notizen",     "pt": "Notas",         "it": "Note",        "hi": "नोट्स",      "te": "నోట్స్",       "ja": "メモ",       "ko": "메모",     "zh-Hans": "笔记",   "ar": "الملاحظات" },
+  "todo":     { "en": "To-Do",    "es": "Pendientes",   "fr": "À faire",      "de": "Aufgaben",    "pt": "Tarefas",       "it": "Da fare",     "hi": "काम की सूची", "te": "చేయవలసినవి",   "ja": "やること",   "ko": "할 일",    "zh-Hans": "待办",   "ar": "المهام" },
+  "schedule": { "en": "Schedule", "es": "Horario",      "fr": "Planning",     "de": "Tagesplan",   "pt": "Agenda do dia", "it": "Programma",   "hi": "दिनचर्या",    "te": "దినచర్య",      "ja": "スケジュール", "ko": "일정표",   "zh-Hans": "日程",   "ar": "الجدول" },
+  "calendar": { "en": "Calendar", "es": "Calendario",   "fr": "Calendrier",   "de": "Kalender",    "pt": "Calendário",    "it": "Calendario",  "hi": "कैलेंडर",    "te": "క్యాలెండర్",    "ja": "カレンダー",  "ko": "캘린더",   "zh-Hans": "日历",   "ar": "التقويم" },
+  "clock":    { "en": "Clock",    "es": "Reloj",        "fr": "Horloge",      "de": "Uhr",         "pt": "Relógio",       "it": "Orologio",    "hi": "घड़ी",       "te": "గడియారం",     "ja": "時計",       "ko": "시계",     "zh-Hans": "时钟",   "ar": "الساعة" }
+ },
+ "terms": {
+  "household": { "note": "the people who live together and share the app (not a family in law)", "es": "hogar", "fr": "foyer", "de": "Haushalt", "pt": "casa", "it": "famiglia", "hi": "घर", "te": "ఇల్లు", "ja": "世帯", "ko": "가구", "zh-Hans": "家庭", "ar": "المنزل" },
+  "circle": { "note": "a small group outside the household that someone shares one app with", "es": "círculo", "fr": "cercle", "de": "Kreis", "pt": "círculo", "it": "cerchia", "hi": "समूह", "te": "బృందం", "ja": "サークル", "ko": "모임", "zh-Hans": "圈子", "ar": "دائرة" },
+  "widget": { "note": "a card on the Today screen", "es": "widget", "fr": "widget", "de": "Widget", "pt": "widget", "it": "widget", "hi": "विजेट", "te": "విజెట్", "ja": "ウィジェット", "ko": "위젯", "zh-Hans": "小组件", "ar": "أداة" },
+  "Undo": { "note": "the button after any change", "es": "Deshacer", "fr": "Annuler", "de": "Rückgängig", "pt": "Desfazer", "it": "Annulla", "hi": "पहले जैसा करें", "te": "రద్దు చేయి", "ja": "取り消す", "ko": "실행 취소", "zh-Hans": "撤销", "ar": "تراجع" },
+  "estimate": { "note": "health and nutrition numbers are always estimates, never medical facts (rule G-5)", "es": "estimación", "fr": "estimation", "de": "Schätzung", "pt": "estimativa", "it": "stima", "hi": "अनुमान", "te": "అంచనా", "ja": "目安", "ko": "추정치", "zh-Hans": "估计", "ar": "تقدير" }
+ },
+ "style": {
+  "all": "Short, plain, friendly words (rule U-10). Use the informal 'you' where the language has one and the app's tone allows it; one form throughout.",
+  "es": "tú, Spain-neutral Spanish that also reads well in Latin America", "fr": "vous", "de": "du", "pt": "você, Brazilian Portuguese", "it": "tu",
+  "hi": "आप, everyday Hindi (Hindustani), common English loan words in Devanagari are fine", "te": "మీరు, everyday Telugu", "ja": "です・ます", "ko": "해요체", "zh-Hans": "你, Simplified Chinese (Mainland)", "ar": "Modern Standard Arabic, gender-neutral wording where it reads naturally"
+ }
+}

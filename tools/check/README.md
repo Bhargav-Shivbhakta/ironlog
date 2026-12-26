@@ -34,6 +34,7 @@ Needs Playwright + Chromium + pngjs for the browser checks (see [tools/test/READ
 | `x1-contrast.js` | X-1 | Runs `tools/test/contrast.js` at 390 and 1440 | low-contrast texts |
 | `x3-touch.js` | X-3 | Visible controls under 44 px at 390 px | small controls |
 | `s4-reads.js` | S-4 | Firestore reads on open from the stub's `__fsLog` (budget 20), plus KB really fetched | pages over budget |
+| `i1-strings.js` | I-1 | Words people read that are not in `i18n/en` or not through `t()` (ratchet: `i18n-baseline.json` per file, never grows), bad `t()` calls, translations with other placeholders or tags | problems |
 
 ## rules-check.js: the one command
 

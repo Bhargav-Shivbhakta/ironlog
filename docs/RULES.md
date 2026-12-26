@@ -102,6 +102,16 @@ What that means in practice (checked by the design critic, U-9, and the verifier
 | X-4 | Every control has a label; icon-only buttons have `aria-label`. | script |
 | X-5 | No text clipped, hidden behind bars or cut off in dropdowns. | script (clipping scan) |
 
+## I: Languages (owner: Localisation lead) (CEO 2026-12-26: 12 languages; Wrenna launches in English and the languages follow after launch, app by app)
+
+| # | Rule | Check |
+|---|---|---|
+| I-1 | Every word people read (screens, labels, toasts, errors, notifications, emails) comes from the message catalogue through `t('area.key', 'English', vars)` (core/i18n). No hard-coded words; files still outside t() may only shrink (tools/check/i18n-baseline.json). Report only until `LANGUAGES_ON` (core/i18n/current.js), strict after; `--strict` shows the real verdict now. | script (`i1-strings.js`) |
+| I-2 | One message per sentence, ICU style: placeholders `{name}` and plurals `{n, plural, one {…} other {…}}`. Never build a sentence by joining pieces or by adding "s". | script + review |
+| I-3 | Dates, times, numbers, money, units and the first day of the week go through core/region (Intl), with the locale's own digits where it uses them. | review |
+| I-4 | Right-to-left: logical CSS (`margin-inline-start`, `inset-inline-end`, `text-align: start`), never left/right for layout; arrows that mean back/next mirror, play and check do not. | review + ui-check in Arabic |
+| I-5 | Every translation is checked by a paid native speaker before its language ships (`needsReview` until then); health and money strings first. "Wren" is never translated. | review |
+
 ## S: Performance (owner: Performance engineer)
 
 | # | Budget | Check |

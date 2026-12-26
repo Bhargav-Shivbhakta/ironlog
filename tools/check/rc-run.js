@@ -20,7 +20,7 @@ function runUnitTests() {
 }
 
 // Legacy checks (tools/check/*.js). A failing check that is not worse than tools/check/baseline.json is known debt (WARN).
-const LEGACY = ['a2-line-cap', 'c1-duplicates', 'u2-tokens', 'u6-steppers', 'd2-firestore', 'k2-secrets', 'k5-unsafe', 'k6-pinned', 's1-size', 'o1-docs', 'r1-cache'];
+const LEGACY = ['a2-line-cap', 'c1-duplicates', 'u2-tokens', 'u6-steppers', 'd2-firestore', 'k2-secrets', 'k5-unsafe', 'k6-pinned', 's1-size', 'o1-docs', 'r1-cache', 'i1-strings'];
 const BROWSER = ['q3-js-errors', 'l3-resize', 'x1-contrast', 'x3-touch', 's4-reads'];
 const STRICT = ['O-1', 'R-1', 'K-2', 'Q-3'];
 async function runLegacy({ base, browser }) {

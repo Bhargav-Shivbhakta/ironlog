@@ -10,7 +10,7 @@ const L = require('./lib');
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 
 const CHECKS = ['a2-line-cap', 'c1-duplicates', 'u2-tokens', 'u6-steppers', 'd2-firestore', 'k2-secrets', 'k5-unsafe',
-  'k6-pinned', 's1-size', 'o1-docs', 'r1-cache', 'q3-js-errors', 'l3-resize', 'x1-contrast', 'x3-touch', 's4-reads'];
+  'k6-pinned', 's1-size', 'o1-docs', 'r1-cache', 'q3-js-errors', 'l3-resize', 'x1-contrast', 'x3-touch', 's4-reads', 'i1-strings'];
 
 const arg = name => { const a = process.argv.find(x => x.startsWith('--' + name + '=')); return a ? a.slice(name.length + 3) : null; };
 const only = (arg('only') || '').split(',').filter(Boolean);
