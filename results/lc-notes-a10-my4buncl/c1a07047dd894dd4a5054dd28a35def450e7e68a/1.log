@@ -1,0 +1,30 @@
+$ node tools/test/launch/a10-speed.js notes
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| notes | 572 | 223 | 104 | 57 | 1.27 | 0.27 | 0.64 | - | - | 1.30 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| notes | 602 | 236 | 108 | 64 | 1.26 | 0.26 | 0.64 | - | - | 1.30 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+Worst frames, notes phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  190 346ms  
+  1240 55ms  
+
+Worst frames, notes laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  183 343ms  
+PASS notes phone: ready cold 1.27 s, warm 0.27 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 104 KB gz by ready
+PASS notes laptop: ready cold 1.26 s, warm 0.26 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 108 KB gz by ready
+ALL PASS
+notes phone cold ready 1.27 warm 0.27
+notes laptop cold ready 1.26 warm 0.26
+
+
