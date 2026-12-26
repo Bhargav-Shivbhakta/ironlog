@@ -1,0 +1,4 @@
+request: sec-probe-my459lqt by builder
+FAIL 14s #1 cd test/rules && npm ci --silent && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore --project demo-hub 'node --test zz-secreview-probe.test.js'
+    not ok 5 - PROBE pledge size: a pledge whose proofs map passes 1 MiB can no longer be written (every tick fails)
+    error: 'Expected PERMISSION_DENIED but got unexpected error: FirebaseError: [code=invalid-argument]: 3 INVALID_ARGUMENT: maximum entity size is 1048576 bytes'
