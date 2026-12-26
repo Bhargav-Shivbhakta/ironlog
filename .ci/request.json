@@ -1,0 +1,22 @@
+{
+ "name": "v3chk-fixed-my4n2wp5",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "NODE_PATH=$(npm root -g) node tools/check/all.js --verbose",
+   "minutes": 50
+  },
+  {
+   "run": "NODE_PATH=$(npm root -g) node tools/check/all.js --static --baseline=tools/check/baseline.json",
+   "minutes": 50
+  },
+  {
+   "run": "NODE_PATH=$(npm root -g) node tools/check/all.js --quick --only=Q-3 --baseline=tools/check/baseline.json",
+   "minutes": 50
+  },
+  {
+   "run": "NODE_PATH=$(npm root -g) node tools/check/all.js --baseline=tools/check/baseline.json",
+   "minutes": 50
+  }
+ ]
+}
