@@ -1,0 +1,7 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/training-wide.json --page "app/index.html?widgets=training:W" --widths 1440
+PASS precision 1440 | daily  1 tap  | W Wide: readiness line opens the check-in
+PASS precision 1440 | daily  1 tap  | W Wide: list on the left, logger on the right
+PASS precision 1440 | daily  1 tap  | W Wide: ⋯ is there
+training-wide.json: 3 job runs, 3 passed, 0 failed; 3 jobs (3 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
