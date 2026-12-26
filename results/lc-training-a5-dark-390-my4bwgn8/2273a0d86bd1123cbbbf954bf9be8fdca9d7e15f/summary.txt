@@ -1,0 +1,2 @@
+request: lc-training-a5-dark-390-my4bwgn8 by builder
+PASS 32s #1 NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'app/index.html?widgets=training:L' --looks precision,almanac,daylight --widths 390 --larger
