@@ -1,0 +1,10 @@
+$ node tools/test/launch/break.js clock A14 2; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js clock
+break.js: A14 #2 engines/clock/cities.js: a trip counts from its first day
+break.js: A14 broken for clock
+  not ok 44 - timer left rounds up and a trip counts from its first day to its last
+FAIL clock: unit tests 66 pass, 1 fail, in 8 files
+PASS clock: no JS errors on the door at 390
+PASS clock: no JS errors on the door at 1440
+1 FAILED
+
+
