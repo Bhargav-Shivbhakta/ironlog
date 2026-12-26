@@ -1,0 +1,2 @@
+request: vfya-probe2-my49xxqm by builder
+PASS 9s #1 cd test/rules && cp ../../firestore.rules . && printf '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore --project demo-hub "node --test --test-concurrency=1 zz-vfy-probe2.test.js"
