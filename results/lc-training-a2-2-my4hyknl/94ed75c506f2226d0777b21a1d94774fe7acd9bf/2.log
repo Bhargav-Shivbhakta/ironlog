@@ -1,0 +1,23 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/training-pages.json --page "app/index.html?widgets=training:L" --widths 390
+PASS precision 390 | weekly 2 taps | P1 See the weight trend and body details
+PASS precision 390 | weekly 3 taps | P2 See totals, medals, consistency and strength
+PASS precision 390 | weekly 3 taps | P3 See cardio totals and session length
+PASS precision 390 | weekly 3 taps | P4 See the energy card and 7-day food
+PASS precision 390 | weekly 2 taps | H1 Browse past workouts
+PASS precision 390 | weekly 2 taps | H2 Open one workout
+PASS precision 390 | weekly 3 taps | H3 Fix a weight in a past workout, saved as you type, with Undo
+PASS precision 390 | weekly 3 taps | H4 Delete a past workout, with Undo
+PASS precision 390 | weekly 9 taps | H5 Delete several and restore one
+PASS precision 390 | weekly 4 taps | H6 Delete a whole week, with Undo
+PASS precision 390 | weekly 2 taps | H7 Search history
+PASS precision 390 | weekly 3 taps | H8 Jump to a date
+PASS precision 390 | weekly 3 taps | H9 Check-ins and cardio tables
+PASS precision 390 | weekly 6 taps | H10 Delete one for good
+PASS precision 390 | weekly 4 taps | B1 Save a full backup
+PASS precision 390 | weekly 3 taps | B2 Open How this works
+PASS precision 390 | weekly 3 taps | B3 Body details saved
+PASS precision 390 | weekly 3 taps | Volume chart on Progress
+PASS precision 390 | weekly 4 taps | P5 Go from Training to Diet
+training-pages.json: 19 job runs, 19 passed, 0 failed; 19 jobs (0 daily, max -Infinity taps; 19 weekly, max 3 taps)
+
+
