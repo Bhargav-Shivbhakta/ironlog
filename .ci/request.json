@@ -1,0 +1,10 @@
+{
+ "name": "lc-clock-a5-dark-390-my4mv5c9",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'features/clock/dev.html?widgets=clock:L' --looks precision,almanac,daylight --widths 390 --larger",
+   "minutes": 45
+  }
+ ]
+}

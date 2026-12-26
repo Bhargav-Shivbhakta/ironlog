@@ -14,13 +14,16 @@ const hrs = (min) => (min >= 90 ? Math.round(min / 6) / 10 + ' h' : min + ' min'
 
 export function setup(m, D) {
   const s = D.setup, pv = s.pv, per = (r) => (pv.groups.find((g) => g.room === r.id) || { chores: [] }).chores.length;
-  const rooms = `<ul class="shl" role="list">${D.lib.rooms.filter((r) => !r.flag || s.flags.has(r.flag) || r.always).map((r) => `<li class="${r.always || s.rooms.has(r.id) ? '' : ''}">${r.always ? `<span class="mk" aria-hidden="true">${ic('check')}</span>` : tk('rm|' + r.id, s.rooms.has(r.id), (s.rooms.has(r.id) ? 'Untick ' : 'Tick ') + r.label)}<span class="t"><span>${esc(r.label)}</span><small>${per(r) ? per(r) + (per(r) === 1 ? ' chore' : ' chores') : 'Nothing new'}</small></span>${ic(ROOM_ICON[r.id] || 'house', 'icon--s')}</li>`).join('')}</ul>`;
+  // first use in plain words (launch A7): an unticked room has no line (the sheet's one line says what a tick does, U-10), not "Nothing new"; "Whole home" (always on) shows when it brings chores or a room is
+  // ticked (a lone tick saying "Nothing new" read as a mistake); a ticked room with nothing to add says so
+  const any = D.lib.rooms.some((r) => !r.always && s.rooms.has(r.id)), what = (r) => (per(r) ? per(r) + (per(r) === 1 ? ' chore' : ' chores') : r.always || s.rooms.has(r.id) ? 'Nothing new' : '');
+  const rooms = `<ul class="shl" role="list">${D.lib.rooms.filter((r) => (r.always ? any || per(r) > 0 : !r.flag || s.flags.has(r.flag))).map((r) => `<li>${r.always ? `<span class="mk" aria-hidden="true">${ic('check')}</span>` : tk('rm|' + r.id, s.rooms.has(r.id), (s.rooms.has(r.id) ? 'Untick ' : 'Tick ') + r.label)}<span class="t"><span>${esc(r.label)}</span>${what(r) ? `<small>${what(r)}</small>` : ''}</span>${ic(ROOM_ICON[r.id] || 'house', 'icon--s')}</li>`).join('')}</ul>`;
   const flags = `<div class="chips" role="group" aria-label="At home">${D.lib.flags.map((f) => chip('fl|' + f.id, ic(FLAG_ICON[f.id] || 'house', 'icon--s') + esc(f.label), s.flags.has(f.id))).join('')}</div>`;
   const list = pv.groups.filter((g) => g.chores.length).map((g) => `<p class="tsec">${esc(g.label)} <small>${g.chores.length}</small></p><ul class="shl" role="list">${g.chores.map((c) => `<li>${av(m.real(c.assignedTo[0]), m.idx(c.assignedTo[0]), c.assignedTo[0] === m.me())}<span class="t"><span>${esc(c.name)}</span><small>${esc(freqLabel(c))} · ${c.estimatedMinutes} min · ${esc(m.name(c.assignedTo[0]))}</small></span></li>`).join('')}</ul>`).join('');
   const split = m.people().map((p) => (p === m.me() ? 'You' : esc(m.name(p))) + ' <b>' + hrs(pv.perPerson[p] || 0) + '</b>').join(' · ');
   const b = `<div class="shs">${h('house', 'Rooms')}${rooms}</div><div class="shs">${h('users', 'At home')}${flags}</div><div class="shs">${h('gauge', 'How thorough')}${seg('lv', D.lib.levels, s.level, 'How thorough', true)}</div>` +
     (pv.count ? `<p class="cline"><b>${pv.count}</b> chores · about <b>${hrs(pv.minutes)}</b> a week${m.people().length > 1 ? ' · split fairly: ' + split : ''}</p>${list}` : '<p class="empty-s">Tick a room to see its chores.</p>');
-  return { t: 'Set up your rooms', sub: 'Tick rooms, chores appear', b, f: btn('setup.save', pv.count ? 'Add ' + pv.count + (pv.count === 1 ? ' chore' : ' chores') : 'Nothing to add', 'btn--primary', 'check', pv.count ? '' : ' disabled') };
+  return { t: 'Set up your rooms', sub: 'Tick rooms, chores appear', b, f: btn('setup.save', pv.count ? 'Add ' + pv.count + (pv.count === 1 ? ' chore' : ' chores') : any ? 'Nothing to add' : 'Tick a room first', 'btn--primary', 'check', pv.count ? '' : ' disabled') };
 }
 
 export function fair(m, D) {
