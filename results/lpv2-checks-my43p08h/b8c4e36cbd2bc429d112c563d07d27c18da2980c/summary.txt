@@ -1,0 +1,40 @@
+request: lpv2-checks-my43p08h by builder
+PASS 95s #1 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/soon-check.mjs --base http://127.0.0.1:8941 --shots "$CI_SHOTS"
+PASS 21s #2 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/config-check.mjs --base http://127.0.0.1:8941
+FAIL 118s #3 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/a11y-check.mjs
+    FAIL site/landing/c2/ 390 dark setting: opts out of forced dark, the page CHANGES in dark mode
+PASS 65s #4 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/sections-check.mjs --widths 390,1440
+FAIL 13s #5 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/test/ui-check.js site/landing/mix/index.html --widths 390,1440 --no-toast
+    FAIL text13: 12.6px "6:30"
+    FAIL text13: 11.0px "Tuesday 22 December"
+    FAIL text13: 11.8px "Your day"
+    FAIL text13: 10.8px "1 of 6 done"
+    FAIL text13: 11.4px "06:30"
+    FAIL text13: 12.0px "Wake up"
+    FAIL text13: 10.1px "Alarm, weekdays"
+    FAIL text13: 11.4px "07:15"
+    FAIL text13: 12.0px "Gym, upper body A"
+    FAIL text13: 10.1px "45 min"
+    FAIL targets: 68x34 Deep work at N:N
+    FAIL targets: 21x34 Lunch at N:N
+    FAIL targets: 33x34 Gym at N:N
+    FAIL targets: 27x34 Dinner at N:N
+    FAIL targets: 342x23 signup--email
+    FAIL contrast: 1.26:1 34px "The alarm hands you the day."
+    FAIL contrast: 1.28:1 17px "Stop it, and Schedule is already"
+    FAIL contrast: 2.33:1 34px "The day closes on one screen."
+    FAIL contrast: 1.11:1 17px "What got done, what moves to tom"
+    FAIL text13: 11.9px "Tuesday 22 December"
+    FAIL text13: 12.7px "Your day"
+    FAIL text13: 11.7px "1 of 6 done"
+    FAIL text13: 12.3px "06:30"
+    FAIL text13: 10.9px "Alarm, weekdays"
+    FAIL text13: 12.3px "07:15"
+    FAIL text13: 10.9px "45 min"
+    FAIL text13: 10.4px "Training"
+    FAIL text13: 12.3px "09:00"
+    FAIL text13: 10.9px "Until 12:30"
+    FAIL contrast: 1.26:1 53px "The alarm hands you the day."
+    FAIL contrast: 1.28:1 20px "Stop it, and Schedule is already"
+    FAIL contrast: 1.10:1 53px "The day closes on one screen."
+    FAIL contrast: 1.11:1 20px "What got done, what moves to tom"

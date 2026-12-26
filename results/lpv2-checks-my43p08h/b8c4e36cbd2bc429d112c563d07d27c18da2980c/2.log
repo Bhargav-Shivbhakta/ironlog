@@ -1,0 +1,41 @@
+$ (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/config-check.mjs --base http://127.0.0.1:8941
+PASS offline: the built-in mix (10 sections)
+PASS offline: the sections started: c2-hero-playground c1-day-story-3h c2-two-screens c3-hey-wren c2-vault signup
+PASS offline: no JS errors 
+PASS one view counted, variant and event only: {"variant":"mix","event":"view"}
+PASS no config document: the default
+PASS variant c1: its sections (and the sign-up form in waitlist mode): c1-nav c1-day-story c1-apps-table c1-pricing signup c1-footer
+PASS variant c1: every section with a script started, no errors 
+PASS variant c2: its sections (and the sign-up form in waitlist mode): c2-nav c2-hero-playground c2-tiles c2-two-screens c2-vault c2-pricing signup c2-footer
+PASS variant c2: every section with a script started, no errors 
+PASS variant c3: its sections (and the sign-up form in waitlist mode): c3-nav c3-nest-film c3-scenes c3-hey-wren c3-share c3-pricing c3-footer
+PASS variant c3: every section with a script started, no errors 
+PASS custom: unknown section dropped, the rest in order: c3-nav c2-vault c1-apps-table faq signup footer
+PASS custom: no errors 
+PASS footer: the link to a section not on the page hides itself (Pricing)
+PASS copy as text: the headline shows the HTML as text, no element made, nothing ran
+PASS copy over the limit: the section keeps its own text
+PASS prices as text: <b>$6.99</b>
+PASS banner: shown, its text as text, the javascript: link dropped
+PASS waitlist: the email form instead of the create link
+PASS waitlist: every create button goes to the form [["Join the waitlist","#signup"],["Join us","#signup"],["Join the waitlist","#signup"]]
+PASS waitlist: a bad email is caught here, nothing sent
+PASS waitlist: the email posted once, a sign-up counted
+PASS A/B: only the pick is kept: [["wrenna.landing.ab.check-1","c3"]]
+PASS A/B: sticky across visits: c3,c3,c3
+PASS preview ?variant=c1: shown, not counted
+PASS c1 open: a sign-up is counted
+PASS c1 waitlist: every button goes to an email form on the page (#signup, 4 buttons)
+PASS c1 waitlist: a sign-up is counted
+PASS c2 open: a sign-up is counted
+PASS c2 waitlist: every button goes to an email form on the page (#signup, 3 buttons)
+PASS c2 waitlist: a sign-up is counted
+PASS c3 open: a sign-up is counted
+PASS c3 waitlist: every button goes to an email form on the page (#join, 2 buttons)
+PASS c3 waitlist: a sign-up is counted
+PASS mix open: a sign-up is counted
+PASS mix waitlist: every button goes to an email form on the page (#signup, 3 buttons)
+PASS mix waitlist: a sign-up is counted
+RESULT: PASS
+
+
