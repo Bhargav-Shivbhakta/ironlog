@@ -1,0 +1,4 @@
+request: lc-pledge-static-a14-1-brk-my4fkbe3 by builder
+FAIL 16s #1 node tools/test/launch/break.js pledge A14 1; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js pledge
+    not ok 49 - strength dips on a miss, the calendar and the history count days
+    FAIL pledge: unit tests 91 pass, 1 fail, in 21 files
