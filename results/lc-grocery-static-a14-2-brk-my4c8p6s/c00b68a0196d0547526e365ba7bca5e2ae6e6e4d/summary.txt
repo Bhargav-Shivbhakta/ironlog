@@ -1,0 +1,4 @@
+request: lc-grocery-static-a14-2-brk-my4c8p6s by builder
+FAIL 27s #1 node tools/test/launch/break.js grocery A14 2; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js grocery
+    not ok 62 - allergens: every US 9 and EU 14 is a tag; specific nuts and fish sit inside the wide ones
+    FAIL grocery: unit tests 125 pass, 1 fail, in 28 files
