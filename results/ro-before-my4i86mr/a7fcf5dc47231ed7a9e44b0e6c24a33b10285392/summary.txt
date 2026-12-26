@@ -1,0 +1,10 @@
+request: ro-before-my4i86mr by builder
+FAIL 12s #1 sed -i "s/return !exists(f) || get(f).data.get('readOnly', false) != true;/return true;   \/\/ CI: switch neutralised (= HEAD behaviour)/" firestore.rules && sed -i "s/return !firestore.exists(f) || firestore.get(f).data.get('readOnly', false) != true;/return true;/" storage.rules && grep -c 'return true;' firestore.rules storage.rules && cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub 'node --test --test-concurrency=1 read-only.test.js'
+    not ok 1 - every write rule in firestore.rules and storage.rules goes through writable() (or is `if false`), and no rule mixes reads with writes
+    error: |-
+    not ok 3 - on: every one of those writes is refused, for the owner, the partner and the household alike
+    error: 'own record create: Expected request to fail, but it succeeded.'
+    not ok 5 - off again: writes pass at once, and the other flags are untouched by the switch
+    error: 'Expected request to fail, but it succeeded.'
+    not ok 7 - Storage: on refuses every client write; reads of your own file go on; off restores
+    error: 'Expected request to fail, but it succeeded.'
