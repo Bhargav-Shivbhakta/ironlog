@@ -24,11 +24,17 @@ export function installBudget({ model: m, registry, look = () => document.docume
   let handle = null, name = null, ready = null; const D = { tx: null, err: '', imp: null, review: [], settings: {}, toggles: [] };
   if (typeof document !== 'undefined' && !document.querySelector('link[data-budget-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./budget.css', import.meta.url).href; l.dataset.budgetCss = ''; document.head.append(l); }
   let started = false;
-  // BUD-251: the first open gives the default categories (engines/budget/seed.js), once, with Undo; never while looking at someone else's Budget
-  let seeded = null;
-  const seedOnce = async () => { try { if (localStorage.getItem('hub.viewAs')) return; } catch { /* no storage: go on */ }
-    try { if ((await eng.settings()).catsSeeded || !eng.mk) return; seeded = await (await import('../../engines/budget/seed.js')).seedDefaults(eng); } catch { seeded = null; } };
-  const ensure = () => (ready = ready || eng.loadCurrency().then(seedOnce).then(() => m.load()).then(() => { if (seeded) { const r = seeded; seeded = null; say(r.msg, r.undo, 'ok'); } }).then(async () => { D.set = await eng.settings(); }).then(() => { if (!started) { started = true; setTimeout(() => startAutos().catch(() => {}), 4000); } }));
+  // BUD-251: the first open gives the default categories (engines/budget/seed.js), once, with Undo; never while looking at someone else's Budget.
+  // Off the open path (launch A10: Today's laptop open stays under 50 ms a task): it starts with the other late work (4 s), and the Add spending form
+  // waits for it, so a first tap never finds an empty Category list.
+  // Only while Budget itself is on screen (its card, its page, or the Add spending form about to open), so the Undo toast is seen with what it undoes.
+  let seedP = null;
+  let late = false; const seedLater = () => { if (late && !seedP) setTimeout(() => seedOnce(), 1000); };       // Budget came on screen after the late work ran (the first-run setup was showing)
+  const onScreen = () => typeof document !== 'undefined' && !!document.querySelector('.widget[data-type="budget"], .pa[data-app="budget"]');
+  const seedOnce = (form = false) => { if (!seedP && !form && !onScreen()) return Promise.resolve(); return (seedP = seedP || (async () => { try { if (localStorage.getItem('hub.viewAs')) return; } catch { /* no storage: go on */ }
+    let r = null; try { if ((D.set || (await eng.settings())).catsSeeded || !eng.mk) return; r = await (await import('../../engines/budget/seed.js')).seedDefaults(eng); } catch { r = null; }
+    if (r) { await refresh(); say(r.msg, r.undo, 'ok'); } })()); };
+  const ensure = () => (ready = ready || eng.loadCurrency().then(() => m.load()).then(async () => { D.set = await eng.settings(); }).then(() => { if (!started) { started = true; setTimeout(() => { late = true; seedOnce(); }, 4000); setTimeout(() => startAutos().catch(() => {}), 4000); } }));
   // the whole history is read only when a screen needs it (History, Reviews, the app sections); the widget runs on this and last month
   async function loadData() { D.book = await eng.book(); D.set = await eng.settings(); }
   const reload = async () => { await m.load(); if (D.book) await loadData(); else D.set = await eng.settings(); };
@@ -37,7 +43,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
   const lockedBody = () => `<div class="wl" role="group" aria-label="Budget is locked"><span class="t">${bic('lock', 'icon--s')} Budget is locked<small>Face ID opens it</small></span>${bbtn('unlock', 'Unlock', 'btn--primary', 'scan-face')}</div>`;
   const cardBody = (size) => (LOCK.isLocked() ? lockedBody() : widgetBody(m, size, look()));
   const keep = (size) => { try { localStorage.removeItem(`budget.peek.${m.me}.${size}.${look()}`); } catch { /* no storage */ } };
-  registry.register({ type: 'budget', app: 'budget', title: 'Budget', icon: 'wallet', async load(size) { await ensure(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); const body = cardBody(size); keep(size, body); return { body }; } });
+  registry.register({ type: 'budget', app: 'budget', title: 'Budget', icon: 'wallet', async load(size) { await ensure(); seedLater(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); const body = cardBody(size); keep(size, body); return { body }; } });
 
   // A6: the card is redrawn after most actions, which replaces the button that had focus or opened the sheet. It is found again by its action.
   let opener = null;
@@ -64,7 +70,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
   }
   async function mountApp(el, tab) {
     if (LOCK.isLocked()) { el.innerHTML = `<div class="pa"><div style="max-width:420px;margin:15vh auto;text-align:center">${lockedBody()}</div></div>`; PG.lockedEl = el; PG.lockedTab = tab; return; }
-    await ensure(); await ensureApp(); await loadData();
+    await ensure(); await ensureApp(); await loadData(); seedLater();
     if (!PG.code) { const [code, shared, kit] = await Promise.all([import('./laptop.js'), import('../pages-a.js'), import('../keep-focus.js')]); PG.code = code; PG.kit = kit; PG.P = code.initPage(); shared.pagesCss(el.ownerDocument);
       Object.assign(act, code.pageActs({ P: PG.P, D, app: appBox, draw: drawPage, go: (t) => pageCtx().go(t), appActs: () => appActsMap }));
       // a page button closes the menu it came from
@@ -99,6 +105,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
   async function show(n) {
     if (LOCK.isLocked()) { const r = await LOCK.unlock(); if (!r.ok) { toast({ message: r.error, kind: 'error' }); placeToast(); return; } }
     if (APPSHEETS.includes(n)) await ensureApp();
+    if (n === 'tx' || n === 'form') await seedOnce(true);          // Add spending's first tap waits for the starter categories
     await prep(n); const c = SHEETS[n](m, D); name = n;
     if (handle && handle.el.isConnected) {
       setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; let f = handle.el.querySelector('.sheet-foot');
@@ -203,6 +210,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
     // shortcuts from the widget: a repeat (Bills tab), a new bill (Bills tab) and a category (month sheet) open their own form; saving closes it and shows the toast with Undo
     allrepeats: async () => { await ensureApp(); await loadData(); return appActsMap.sec('recurring'); },
     rrow: async (a) => { await ensureApp(); await loadData(); appBox.A.from = 'widget'; return appActsMap.row('recurring|' + a); },
+    addcat: async () => { await ensureApp(); await loadData(); appBox.A.from = 'tx'; return appActsMap.add('categories'); },          // Add spending with no categories (all deleted, or the starter set undone)
     addbill: async () => { await ensureApp(); await loadData(); appBox.A.from = 'widget'; return appActsMap.add('bills'); },
     catedit: async (a) => { await ensureApp(); await loadData(); appBox.A.from = 'month'; return appActsMap.row('categories|' + a); },
     // a receipt on this transaction (behind the file store; the picture never goes into the record)
