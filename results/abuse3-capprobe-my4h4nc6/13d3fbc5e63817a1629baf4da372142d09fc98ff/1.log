@@ -1,0 +1,15 @@
+$ cd test/rules && printf '{"firestore":{"rules":"x.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.ci.json && echo "" > x.rules && firebase emulators:exec --config firebase.ci.json --only firestore --project demo-hub "node --test zz-cap-probe.test.js" 2>&1 | grep -E "CAPPROBE|pass|fail"
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+# CAPPROBE p1 string(request.resource.data.values()).size() < 100 :: smallStr=DENY bigStr=DENY mixedSmall=DENY mixedBigNested=DENY listBig=DENY
+# CAPPROBE p2 request.resource.data.values().join('').size() < 100 :: smallStr=ALLOW bigStr=DENY mixedSmall=DENY mixedBigNested=DENY listBig=DENY
+# CAPPROBE p3 string(request.resource.data).size() < 100 :: smallStr=DENY bigStr=DENY mixedSmall=DENY mixedBigNested=DENY listBig=DENY
+# CAPPROBE p4 request.resource.data.values().toSet().size() < 100 :: smallStr=ALLOW bigStr=ALLOW mixedSmall=ALLOW mixedBigNested=ALLOW listBig=ALLOW
+# CAPPROBE p5 string(request.resource.data.values()[0]).size() < 100 :: smallStr=ALLOW bigStr=DENY mixedSmall=ALLOW mixedBigNested=ALLOW listBig=DENY
+# CAPPROBE p6 request.resource.data.keys().join('').size() < 100 :: smallStr=ALLOW bigStr=ALLOW mixedSmall=ALLOW mixedBigNested=ALLOW listBig=ALLOW
+# CAPPROBE p7 debug(request.resource.data) != null :: smallStr=ALLOW bigStr=ALLOW mixedSmall=ALLOW mixedBigNested=ALLOW listBig=ALLOW
+# CAPPROBE p8 request.resource.data.toString().size() < 100 :: smallStr=DENY bigStr=DENY mixedSmall=DENY mixedBigNested=DENY listBig=DENY
+# CAPPROBE p9 request.resource.data.values().join(',').size() < 100 || true :: smallStr=ALLOW bigStr=ALLOW mixedSmall=ALLOW mixedBigNested=ALLOW listBig=ALLOW
+# pass 9
+# fail 0
+
+
