@@ -1,0 +1,40 @@
+$ NODE_PATH=$(npm root -g) node tools/test/xss-payloads.js
+PASS 390px: payloads written (176 records changed, 4 made, 0 refused by the store)
+PASS 390px #today: no injected markup (payload shown as text)
+PASS 390px #todo: no injected markup (payload shown as text)
+PASS 390px #notes: no injected markup (payload shown as text)
+PASS 390px #calendar: no injected markup (payload shown as text)
+PASS 390px #schedule: no injected markup (payload shown as text)
+PASS 390px #grocery: no injected markup (payload shown as text)
+PASS 390px #budget: no injected markup
+PASS 390px #chores: no injected markup (payload shown as text)
+PASS 390px #diet: no injected markup
+PASS 390px #training: no injected markup
+PASS 390px #skin: no injected markup
+PASS 390px #water: no injected markup (payload shown as text)
+PASS 390px #pledge: no injected markup
+PASS 390px #clock: no injected markup (payload shown as text)
+PASS 390px #settings: no injected markup (payload shown as text)
+PASS 390px: the payload's text reached 10 of 15 screens
+390px JS errors: 0
+PASS 1440px: payloads written (176 records changed, 4 made, 0 refused by the store)
+PASS 1440px #today: no injected markup (payload shown as text)
+PASS 1440px #todo: no injected markup (payload shown as text)
+PASS 1440px #notes: no injected markup (payload shown as text)
+PASS 1440px #calendar: no injected markup (payload shown as text)
+PASS 1440px #schedule: no injected markup
+PASS 1440px #grocery: no injected markup (payload shown as text)
+PASS 1440px #budget: no injected markup
+PASS 1440px #chores: no injected markup
+PASS 1440px #diet: no injected markup
+PASS 1440px #training: no injected markup
+PASS 1440px #skin: no injected markup
+PASS 1440px #water: no injected markup
+PASS 1440px #pledge: no injected markup
+PASS 1440px #clock: no injected markup (payload shown as text)
+PASS 1440px #settings: no injected markup
+PASS 1440px: the payload's text reached 6 of 15 screens
+1440px JS errors: 0
+ALL PASS
+
+
