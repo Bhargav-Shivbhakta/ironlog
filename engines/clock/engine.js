@@ -11,6 +11,9 @@ import { addMore } from './engine-more.js';
 export function createClock(d) {
   const C = createCore(d), { s, now, zone, store } = C;
   const E = { C, s };
+  // the time format of the words the engine writes (toasts, world clock): the Hub's one Time setting when the door passes it (d.use24, core/ui/time-text.js
+  // hour24: Auto follows the locale), so a toast never says 07:00 while the screen says 7:00 AM (launch A7); the Clock pref only without it (tests, tools)
+  C.use24 = () => (typeof d.use24 === 'function' ? !!d.use24() : C.prefs().hour24 !== false);
   const prefs = () => C.prefs(), noun = () => (prefs().native.on ? 'Alarm' : 'Reminder');   // honest name until the phone alarm is on
   // ---- loading: a copy of the stored data in memory; the store tells us when it changes
   E.load = async () => {
@@ -30,7 +33,7 @@ export function createClock(d) {
     if (!old && s.alarms.length >= CFG.alarm.maxAlarms) return { error: 'limit', message: 'That is the most reminders Clock keeps (' + CFG.alarm.maxAlarms + '). Delete one first.' };
     const r = AL.normalise({ ...form, id: old ? old.id : C.id('a') }, old || {}); if (r.error) return r;
     const was = old ? { ...old } : null; await C.putAlarm(r.alarm); await E.arm();
-    return C.res(old ? noun() + ' saved' : noun() + ' set ' + timeLabel(r.alarm.time, prefs().hour24 !== false), async () => { if (was) await C.putAlarm(was); else await C.dropAlarm(r.alarm.id); await E.arm(); }, { alarm: r.alarm });
+    return C.res(old ? noun() + ' saved' : noun() + ' set ' + timeLabel(r.alarm.time, C.use24()), async () => { if (was) await C.putAlarm(was); else await C.dropAlarm(r.alarm.id); await E.arm(); }, { alarm: r.alarm });
   };
   E.toggleAlarm = async (id) => {
     const a = C.alarmById(id); if (!a) return null; const was = { ...a };
