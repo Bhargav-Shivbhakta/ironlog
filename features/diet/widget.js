@@ -94,7 +94,7 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     if (n === 'allergies') D.al = JSON.parse(JSON.stringify(m.allergies));
     if (n === 'insights') { const data = await P.INS.insightData(engine, today(), m.v); D.cards = P.INS.buildCards(data, today(), { water: !!ports.water }); D.needs = P.INS.needsOf(data, today()); D.open = D.open || new Set(); }
     await AP.prep(n); D.pinned = await m.pinned();
-    D.svc = { photo: await services.flag('photo'), voice: await services.flag('voice'), plan: await services.flag('plan'), search: await services.flag('search'), barcode: await services.flag('barcode'), fooddb: await services.flag('fooddb'), offbarcode: await services.flag('offbarcode'), link: await services.flag('link') };
+    D.svc = { estimate: (await services.flag('estimate')) && !!((await services.capabilities().catch(() => null)) || {}).ai, photo: await services.flag('photo'), voice: await services.flag('voice'), plan: await services.flag('plan'), search: await services.flag('search'), barcode: await services.flag('barcode'), fooddb: await services.flag('fooddb'), offbarcode: await services.flag('offbarcode'), link: await services.flag('link') };
     D.aiOn = D.svc.plan; D.canSpeak = typeof window !== 'undefined' && !!(window.SpeechRecognition || window.webkitSpeechRecognition);
   }
   function planMissing() {
@@ -134,12 +134,13 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   // Scan a barcode: the live camera in the frame; a number read is looked up at once (scan-cam.js); a camera problem is said in the sheet
   const cam = createScanCam({ onCode: (code) => { if (!D.log) return; D.log.code = code; D.log.camMsg = ''; act['l.lookup'](); }, onState: (st, msg) => { if (!D.log) return; const was = D.log.camMsg || ''; D.log.camMsg = st === 'ready' ? '' : msg; if (was !== D.log.camMsg) draw(); } });
   const camSync = () => cam.sync(handle && handle.el, name === 'log' && !!D.log && D.log.view === 'new' && D.log.nf === 'scan' && !D.log.found && !D.log.busy);
+  const freshCheck = () => Date.now() - (D.checkAt || 0) < 400;
   async function show(n, arg) {
     await parts(); await prep(n, arg); const c = SHEETS[n](m, D), wide = typeof window !== 'undefined' && window.innerWidth > 700;
     const asPage = PAGE_VIEWS.includes(n) && !(wide && n === 'history' && !forcePage) && (forcePage || wide || !!(handle && handle.isPage && handle.el.isConnected));
     if (under && asPage) { const top = handle; restore(); leaving = true; if (top) top.close(true); leaving = false; }
     if (wide && !asPage && handle && handle.isPage && handle.el.isConnected) { under = { h: handle, name }; handle = null; }
-    name = n;
+    name = n; if (n === 'check') D.checkAt = Date.now();
     if (handle && handle.el.isConnected && !!handle.isPage !== asPage) { const old = handle; handle = null; leaving = true; old.close(true); leaving = false; if (old.isPage && router && !routing) router.go('diet'); }
     const b = bodyOf(n, c, asPage), go = () => { if (asPage && router && !routing && routeOf(n)) router.go(routeOf(n)); };
     if (handle && handle.el.isConnected) {
@@ -216,8 +217,9 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
     'm.replace': () => show('log', { mode: 'replace', target: D.meal.id, tab: 'recent' }), 'm.addfood': () => show('log', { mode: 'add', target: D.meal.id, tab: 'recent' }),
     'm.remove': async () => { const id = D.meal.id; closeSheet(); return done(await m.act.remove(id)); }, 'm.done': closeSheet,
     // the allergen check
-    'c.safe': async () => { const c = D.check; m.clearPending(); if (c && c.level === 'unanswered') return show('allergies'); await show('log'); },
-    'c.anyway': async () => { const p = m.pending(); m.clearPending(); if (!p) return closeSheet(); const r = await p.run(); closeSheet(); return done(r); },
+    // the allergy check ignores taps for its first 400 ms: a double tap on Save and log must not land on Log anyway
+    'c.safe': async () => { if (freshCheck()) return; const c = D.check; m.clearPending(); if (c && c.level === 'unanswered') return show('allergies'); await show('log'); },
+    'c.anyway': async () => { if (freshCheck()) return; const p = m.pending(); m.clearPending(); if (!p) return closeSheet(); const r = await p.run(); closeSheet(); return done(r); },
     // pantry, running low, plan
     'p.open': (pid) => { D.pantryOpen = D.pantryOpen === pid ? null : pid; draw(); },
     'p.amt': async (a) => { const [pid, d] = a.split('|'); await m.stockAdd(pid, +d); await refresh(); },
@@ -263,14 +265,14 @@ export function installDiet({ model: m, registry, engine, today, look = () => do
   }, true);
   // a row that is a div with role=button also opens on Enter and Space
   document.addEventListener('keydown', (e) => { const t = e.target; if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('div.row[data-act^="d."]')) { e.preventDefault(); t.click(); } });
-  function onInput(e) { const t = e.target; if (t.matches('[data-mo]')) MOA.input(t); else if (t.matches('[data-fdc]')) { if (kv) kv.set('diet.fdcKey', t.value.trim().slice(0, 80)); } else if (t.matches('[data-ap="rq"],[data-ap="fq"]')) AP.input(t); else if (t.matches('[data-ap^="yl."]')) AP.yieldInput(t); else if (t.matches('[data-lq]')) LG.input.lq(t); else if (t.matches('[data-code]')) LG.input.code(t); else if (t.matches('[data-aiq]')) LG.input.aiq(t); else if (t.matches('[data-voice]')) LG.input.voice(t); else if (t.matches('[data-hname]')) D.hname = t.value; else if (t.matches('[data-pname]')) LG.input.pname(t); else if (t.matches('[data-note]')) { LG.input.note(t); clearTimeout(onInput.t); onInput.t = setTimeout(() => m.act.note(D.meal.id, D.tags, D.noteText), 400); } else if (t.matches('[data-pbudget]')) { const R = D.range, val = +t.value; D.budget = val >= R.max ? null : val; const out = handle.el.querySelector('[data-out="bud"]'); if (out) out.textContent = D.budget == null ? 'No limit' : '$' + D.budget; clearTimeout(onInput.p); onInput.p = setTimeout(async () => { await planPrep({ keep: true, budget: D.budget }); draw(); }, 200); } }
+  function onInput(e) { const t = e.target; if (t.matches('[data-mo]')) MOA.input(t); else if (t.matches('[data-fdc]')) { if (kv) kv.set('diet.fdcKey', t.value.trim().slice(0, 80)); } else if (t.matches('[data-ap="rq"],[data-ap="fq"]')) AP.input(t); else if (t.matches('[data-ap^="yl."]')) AP.yieldInput(t); else if (t.matches('[data-lq]')) LG.input.lq(t); else if (t.matches('[data-code]')) LG.input.code(t); else if (t.matches('[data-own]')) LG.input.own(t); else if (t.matches('[data-aiq]')) LG.input.aiq(t); else if (t.matches('[data-voice]')) LG.input.voice(t); else if (t.matches('[data-hname]')) D.hname = t.value; else if (t.matches('[data-pname]')) LG.input.pname(t); else if (t.matches('[data-note]')) { LG.input.note(t); clearTimeout(onInput.t); onInput.t = setTimeout(() => m.act.note(D.meal.id, D.tags, D.noteText), 400); } else if (t.matches('[data-pbudget]')) { const R = D.range, val = +t.value; D.budget = val >= R.max ? null : val; const out = handle.el.querySelector('[data-out="bud"]'); if (out) out.textContent = D.budget == null ? 'No limit' : '$' + D.budget; clearTimeout(onInput.p); onInput.p = setTimeout(async () => { await planPrep({ keep: true, budget: D.budget }); draw(); }, 200); } }
   // Enter in a field runs its lookup (no extra tap); photo and label open the camera or file chooser straight away
   document.addEventListener('keydown', (e) => { const t = e.target; if (e.key !== 'Enter' || !handle || !t.matches || !handle.el.contains(t)) return;
     const a = t.matches('[data-code]') ? 'l.lookup' : t.matches('[data-aiq]') ? 'l.dish' : t.matches('[data-voice]') ? 'l.say' : null; if (a) { e.preventDefault(); act[a](''); } });
   function onChange(e) { const t = e.target; if (t.matches('[data-ap-file]')) AP.file(t); else if (t.matches('[data-hdate]')) AP.date(t.value); else if (t.matches('[data-file]')) LG.file(t); else if (t.matches('[data-act="d.s.svc|photo"],[data-act^="d.s.svc"]')) { /* routed by the click handler */ } }
-  function onSubmit(e) { const f = e.target; if (f.matches('[data-form="num"]')) { e.preventDefault(); LG.submitNum(f); } }
+  function onSubmit(e) { const f = e.target; if (f.matches('[data-form="num"]')) { e.preventDefault(); LG.submitNum(f); } else if (f.matches('[data-form="own"]')) { e.preventDefault(); LG.A['l.osave'](1); } }
   // the numbers form submits on Enter too
-  document.addEventListener('submit', (e) => { if (LG && e.target.matches && e.target.matches('[data-form="num"]') && handle && handle.el.contains(e.target)) { e.preventDefault(); LG.submitNum(e.target); } }, true);
+  document.addEventListener('submit', (e) => { if (LG && e.target.matches && e.target.matches('[data-form="num"]') && handle && handle.el.contains(e.target)) { e.preventDefault(); LG.submitNum(e.target); } else if (LG && e.target.matches && e.target.matches('[data-form="own"]') && handle && handle.el.contains(e.target)) { e.preventDefault(); LG.A['l.osave'](1); } }, true);
 
   // the shell router calls this for every route: #diet-recipes and the other app pages open as pages; any other route closes an open page
   async function route(r) {
