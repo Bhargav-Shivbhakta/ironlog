@@ -1,0 +1,3 @@
+request: lc-skin-a6-my4bysqt by builder
+PASS 37s #1 node tools/test/launch/a6-keys.js skin
+PASS 37s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/skin/dev.html?widgets=skin:L'
