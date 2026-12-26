@@ -1,0 +1,176 @@
+$ cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub "node --test --test-concurrency=1 zz-v3-probe.test.js"
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: firestore, storage
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Storage Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  storage:[22m[39m downloading cloud-storage-rules-runtime-v1.1.3.jar...
+[33m[1m⚠ [22m[39m Unexpected rules runtime error: WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by com.google.protobuf.UnsafeUtil$MemoryAccessor (file:/home/runner/.cache/firebase/emulators/cloud-storage-rules-runtime-v1.1.3.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.protobuf.UnsafeUtil$MemoryAccessor
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+
+[36m[1mi [22m[39m Running script: [1mnode --test --test-concurrency=1 zz-v3-probe.test.js[22m
+TAP version 13
+# [2026-12-26T15:19:44.703Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x2aba85c1 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L454, evaluation error at L478:24 for 'create' @ L478, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'create' @ L610, false for 'update' @ L454, false for 'update' @ L496, false for 'update' @ L616, false for 'create' @ L454, evaluation error at L610:24 for 'create' @ L610, false for 'update' @ L454, evaluation error at L616:24 for 'update' @ L616, false for 'create' @ L454, false for 'create' @ L610
+# [2026-12-26T15:19:44.805Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x2aba85c2 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L454, evaluation error at L478:24 for 'create' @ L478, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'create' @ L610, false for 'update' @ L454, false for 'update' @ L496, false for 'update' @ L616, false for 'update' @ L454, evaluation error at L616:24 for 'update' @ L616, false for 'update' @ L454, false for 'update' @ L616
+# Subtest: A1 partner into a full / edit-stopped owner tree is refused
+ok 1 - A1 partner into a full / edit-stopped owner tree is refused
+  ---
+  duration_ms: 5026.236649
+  type: 'test'
+  ...
+# Subtest: A2 partner write is still not sized by the rules (by design: the meter puts it back)
+ok 2 - A2 partner write is still not sized by the rules (by design: the meter puts it back)
+  ---
+  duration_ms: 379.029808
+  type: 'test'
+  ...
+# [2026-12-26T15:19:45.579Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x2aba85c8 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L454, evaluation error at L610:24 for 'create' @ L610, false for 'update' @ L454, evaluation error at L616:24 for 'update' @ L616, false for 'create' @ L454, false for 'create' @ L610
+# Subtest: A3 owner untyped 900 KB field passes the rules (by design: the meter puts it back)
+ok 3 - A3 owner untyped 900 KB field passes the rules (by design: the meter puts it back)
+  ---
+  duration_ms: 393.542877
+  type: 'test'
+  ...
+# [2026-12-26T15:19:45.856Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x2aba85cc error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L728:26 for 'update' @ L728, false for 'update' @ L728
+# [2026-12-26T15:19:45.896Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x2aba85cd error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L726:26 for 'create' @ L726, evaluation error at L728:26 for 'update' @ L728, false for 'create' @ L726
+# Subtest: A4 circle editor with no users doc is paused via limits
+ok 4 - A4 circle editor with no users doc is paused via limits
+  ---
+  duration_ms: 317.330525
+  type: 'test'
+  ...
+# [2026-12-26T15:19:46.070Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x2aba85d0 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L421:24 for 'update' @ L421, false for 'update' @ L421
+# Subtest: A5 paused person cannot change their users doc
+ok 5 - A5 paused person cannot change their users doc
+  ---
+  duration_ms: 173.634952
+  type: 'test'
+  ...
+# [2026-12-26T15:19:46.251Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x2aba85d3 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L837:24 for 'create' @ L837, evaluation error at L838:24 for 'update' @ L838, false for 'update' @ L838
+# Subtest: A6 paused person cannot update a community item
+ok 6 - A6 paused person cannot update a community item
+  ---
+  duration_ms: 180.472699
+  type: 'test'
+  ...
+# [2026-12-26T15:19:46.458Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x2aba85d7 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L766:26 for 'create' @ L766, false for 'create' @ L766
+# Subtest: A7 paused link maker: guest refused; paused member makes no link
+ok 7 - A7 paused link maker: guest refused; paused member makes no link
+  ---
+  duration_ms: 207.498281
+  type: 'test'
+  ...
+# [2026-12-26T15:19:46.599Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x2aba85da error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L454, evaluation error at L616:24 for 'update' @ L616, false for 'update' @ L454, false for 'update' @ L616
+# Subtest: A8 paused: soft delete refused, hard delete allowed
+ok 8 - A8 paused: soft delete refused, hard delete allowed
+  ---
+  duration_ms: 160.316734
+  type: 'test'
+  ...
+# [2026-12-26T15:19:46.791Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x2aba85df error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L454, evaluation error at L610:24 for 'create' @ L610, false for 'update' @ L454, evaluation error at L616:24 for 'update' @ L616, false for 'create' @ L454, false for 'create' @ L610
+# Subtest: B1 paused household member loops a kid-link inbox (maker not paused): create + delete
+ok 9 - B1 paused household member loops a kid-link inbox (maker not paused): create + delete
+  ---
+  duration_ms: 364.328237
+  type: 'test'
+  ...
+# Subtest: B2 paused owner toggles an inbox message status without end
+ok 10 - B2 paused owner toggles an inbox message status without end
+  ---
+  duration_ms: 240.10455
+  type: 'test'
+  ...
+# Subtest: B3 paused owner toggles health inbox / bank feed marks, any value and size
+ok 11 - B3 paused owner toggles health inbox / bank feed marks, any value and size
+  ---
+  duration_ms: 217.897021
+  type: 'test'
+  ...
+# Subtest: B4 paused member hard-deletes household records (by design; counted, unbounded only by what exists)
+ok 12 - B4 paused member hard-deletes household records (by design; counted, unbounded only by what exists)
+  ---
+  duration_ms: 145.712828
+  type: 'test'
+  ...
+# Subtest: C1 owner batch of 100 events with every typed field (an ICS import batch)
+ok 13 - C1 owner batch of 100 events with every typed field (an ICS import batch)
+  ---
+  duration_ms: 1020.940966
+  type: 'test'
+  ...
+# Subtest: C2 owner batch of 100 tasks, all 19 typed fields set
+ok 14 - C2 owner batch of 100 tasks, all 19 typed fields set
+  ---
+  duration_ms: 792.044636
+  type: 'test'
+  ...
+# Subtest: C3 owner batch of 100 updates changing every typed field
+ok 15 - C3 owner batch of 100 updates changing every typed field
+  ---
+  duration_ms: 1118.656006
+  type: 'test'
+  ...
+# Subtest: C4 household batch of 20 shop lines with typed fields, and 20 updates
+ok 16 - C4 household batch of 20 shop lines with typed fields, and 20 updates
+  ---
+  duration_ms: 274.371599
+  type: 'test'
+  ...
+# Subtest: C5 partner create and update with every typed field (record + history entry)
+ok 17 - C5 partner create and update with every typed field (record + history entry)
+  ---
+  duration_ms: 141.505949
+  type: 'test'
+  ...
+# Subtest: C6 circle batch of 20 tasks
+ok 18 - C6 circle batch of 20 tasks
+  ---
+  duration_ms: 162.705839
+  type: 'test'
+  ...
+# Subtest: C7 owner batch of 100 with quota flags present on users/A (unrelated kind full)
+ok 19 - C7 owner batch of 100 with quota flags present on users/A (unrelated kind full)
+  ---
+  duration_ms: 529.344483
+  type: 'test'
+  ...
+# Subtest: C8 mixed owner batch: 50 creates + 50 soft deletes
+ok 20 - C8 mixed owner batch: 50 creates + 50 soft deletes
+  ---
+  duration_ms: 743.130337
+  type: 'test'
+  ...
+1..20
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12876.676363
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  storage:[22m[39m Stopping Storage Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+
+
+
