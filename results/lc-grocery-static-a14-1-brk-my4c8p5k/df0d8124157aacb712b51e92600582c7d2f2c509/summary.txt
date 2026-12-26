@@ -1,0 +1,9 @@
+request: lc-grocery-static-a14-1-brk-my4c8p5k by builder
+FAIL 29s #1 node tools/test/launch/break.js grocery A14 1; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js grocery
+    not ok 18 - typing: "milk, eggs 2" makes two lines matched to the catalogue
+    not ok 57 - AnyList text: headings out, "(6)", "- 2 gallons" and "x 3" become amounts, a ticked item is left out
+    not ok 68 - csv, starter list, typing
+    not ok 81 - a recipe by link goes through the server; a measure from the assistant is one thing to buy
+    not ok 84 - a pasted list: one item a line, bullets, counts, measures, headings and links
+    not ok 100 - ?add= and Share become names to check; web addresses are dropped; the address is cleaned
+    FAIL grocery: unit tests 120 pass, 6 fail, in 28 files
