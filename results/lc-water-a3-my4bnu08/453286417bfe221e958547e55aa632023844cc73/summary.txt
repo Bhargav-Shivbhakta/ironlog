@@ -1,0 +1,5 @@
+request: lc-water-a3-my4bnu08 by builder
+PASS 5s #1 node tools/test/shot.js 'app/water/index.html' 390 "$CI_SHOTS/water-door-390.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 5s #2 node tools/test/shot.js 'app/water/index.html' 1024 "$CI_SHOTS/water-door-1024.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 5s #3 node tools/test/shot.js 'app/water/index.html' 1440 "$CI_SHOTS/water-door-1440.png" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log
+PASS 187s #4 node tools/test/launch/only.js water -- node tools/test/doors-open.js
