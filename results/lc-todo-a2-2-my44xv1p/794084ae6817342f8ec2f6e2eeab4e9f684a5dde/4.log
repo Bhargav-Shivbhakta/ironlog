@@ -1,0 +1,13 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/todo-upnext-l.json --page "features/todo/dev.html?widgets=upnext:L" --widths 390
+PASS precision 390 | daily  0 taps | L: see the next things from every app (no tap)
+PASS precision 390 | daily  1 tap  | L: tick a thing in place (Done, Ate it, Drank it)
+PASS precision 390 | daily  2 taps | L: undo a tick from the toast
+PASS precision 390 | daily  2 taps | L: later, in 30 minutes (menu, In 30 minutes)
+PASS precision 390 | daily  2 taps | L: later, tomorrow (menu, Tomorrow)
+PASS precision 390 | weekly 2 taps | L: why is this here (menu, Why)
+PASS precision 390 | daily  1 tap  | L: see tomorrow (Tomorrow button)
+PASS precision 390 | weekly 2 taps | L: choose what shows (More, Choose what shows)
+PASS precision 390 | weekly 1 tap  | L: open the thing in its own app (title)
+todo-upnext-l.json: 9 job runs, 9 passed, 0 failed; 9 jobs (6 daily, max 2 taps; 3 weekly, max 2 taps)
+
+
