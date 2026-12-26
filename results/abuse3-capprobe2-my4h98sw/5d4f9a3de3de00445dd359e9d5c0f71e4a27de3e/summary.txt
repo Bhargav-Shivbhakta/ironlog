@@ -1,0 +1,2 @@
+request: abuse3-capprobe2-my4h98sw by builder
+PASS 12s #1 cd test/rules && printf '{"firestore":{"rules":"x.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.ci.json && echo "" > x.rules && firebase emulators:exec --config firebase.ci.json --only firestore --project demo-hub "node --test zz-cap-probe.test.js" 2>&1 | grep -E "CAPPROBE"

@@ -1,0 +1,12 @@
+$ cd test/rules && printf '{"firestore":{"rules":"x.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.ci.json && echo "" > x.rules && firebase emulators:exec --config firebase.ci.json --only firestore --project demo-hub "node --test zz-cap-probe.test.js" 2>&1 | grep -E "CAPPROBE"
+# CAPPROBE q1 string([1, 2]).size() < 100 :: onlyList=DENY onlyMap=DENY onlyNum=DENY onlyStr=DENY listStr=DENY listMap=DENY smallStr=DENY bigStr=DENY mixedSmall=DENY mixedBigNested=DENY listBig=DENY
+# CAPPROBE q2 string(request.resource.data.get('l', [])).size() < 100 :: onlyList=DENY onlyMap=DENY onlyNum=DENY onlyStr=DENY listStr=DENY listMap=DENY smallStr=DENY bigStr=DENY mixedSmall=DENY mixedBigNested=DENY listBig=DENY
+# CAPPROBE q3 string(request.resource.data.get('m', {})).size() < 100 :: onlyList=DENY onlyMap=DENY onlyNum=DENY onlyStr=DENY listStr=DENY listMap=DENY smallStr=DENY bigStr=DENY mixedSmall=DENY mixedBigNested=DENY listBig=DENY
+# CAPPROBE q4 string(request.resource.data.get('n', 0)).size() < 100 :: onlyList=ALLOW onlyMap=ALLOW onlyNum=ALLOW onlyStr=ALLOW listStr=ALLOW listMap=ALLOW smallStr=ALLOW bigStr=ALLOW mixedSmall=ALLOW mixedBigNested=ALLOW listBig=ALLOW
+# CAPPROBE q5 string(request.resource.data.values()).size() > 0 :: onlyList=DENY onlyMap=DENY onlyNum=DENY onlyStr=DENY listStr=DENY listMap=DENY smallStr=DENY bigStr=DENY mixedSmall=DENY mixedBigNested=DENY listBig=DENY
+# CAPPROBE q6 request.resource.data.values().size() < 100 :: onlyList=ALLOW onlyMap=ALLOW onlyNum=ALLOW onlyStr=ALLOW listStr=ALLOW listMap=ALLOW smallStr=ALLOW bigStr=ALLOW mixedSmall=ALLOW mixedBigNested=ALLOW listBig=ALLOW
+# CAPPROBE q7 string(request.resource.data.get('l', [])).size() > 0 :: onlyList=DENY onlyMap=DENY onlyNum=DENY onlyStr=DENY listStr=DENY listMap=DENY smallStr=DENY bigStr=DENY mixedSmall=DENY mixedBigNested=DENY listBig=DENY
+# CAPPROBE q8 string(request.resource.data.get('m', {})).size() > 0 :: onlyList=DENY onlyMap=DENY onlyNum=DENY onlyStr=DENY listStr=DENY listMap=DENY smallStr=DENY bigStr=DENY mixedSmall=DENY mixedBigNested=DENY listBig=DENY
+# CAPPROBE q9 string(request.resource.data.get('s', '')).size() > 0 :: onlyList=DENY onlyMap=DENY onlyNum=DENY onlyStr=ALLOW listStr=DENY listMap=DENY smallStr=DENY bigStr=DENY mixedSmall=DENY mixedBigNested=DENY listBig=DENY
+
+
