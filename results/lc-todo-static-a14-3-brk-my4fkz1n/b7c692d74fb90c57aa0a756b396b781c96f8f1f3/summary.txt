@@ -1,0 +1,6 @@
+request: lc-todo-static-a14-3-brk-my4fkz1n by builder
+FAIL 15s #1 node tools/test/launch/break.js todo A14 3; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js todo
+    not ok 10 - the real functions pass the same comparators
+    not ok 40 - showDue and score: same as live
+    not ok 41 - sortItems: smart, time and priority order equal live
+    FAIL todo: unit tests 106 pass, 3 fail, in 20 files
