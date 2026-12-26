@@ -139,7 +139,7 @@ function wire(root, ctx) {
     else if (a[0] === 'setupgo') setupGo(a);
     else if (a[0] === 'setupend') {
       let then = null; try { then = sessionStorage.getItem('hub.setupThen'); sessionStorage.removeItem('hub.setupThen'); sessionStorage.removeItem('hub.setupAnswers'); } catch { /* none */ }
-      import('./setup.js').then((m) => m.markSeen(a[1]));
+      import('./setup.js').then((m) => { m.markSeen(a[1]); for (const x of m.takeAdded()) say(x.msg, async () => { await x.undo(); say('Undone'); }); });      // what the setup added, with its Undo
       if (then && el.getAttribute('href') === '#' + a[1]) { e.preventDefault(); ctx.openApp(a[1], then); }       // "Pick rooms": Done opens the app's own screen for it
     }
   });
