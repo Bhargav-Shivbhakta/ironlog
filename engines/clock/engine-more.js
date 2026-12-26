@@ -61,7 +61,7 @@ export function addMore(E, C) {
   E.sw = async (op) => { const was = E.stopwatch(), t = now(), next = { start: SW.start, stop: SW.stop, lap: SW.lap }[op] ? { start: SW.start, stop: SW.stop, lap: SW.lap }[op](was, t) : op === 'reset' ? SW.reset() : was; await C.saveDoc({ stopwatch: next }); return C.res(op === 'reset' ? 'Stopwatch reset' : op === 'lap' ? 'Lap saved' : op === 'stop' ? 'Stopped' : 'Started', async () => C.saveDoc({ stopwatch: was })); };
   // ---- world clock
   E.cities = () => s.doc.worldCities || [];
-  E.worldRows = async () => CT.rows(E.cities(), now(), zone(), { use24: C.prefs().hour24 });
+  E.worldRows = async () => CT.rows(E.cities(), now(), zone(), { use24: C.use24 ? C.use24() : C.prefs().hour24 });
   E.addCity = async (tz, label, place) => {
     if (!CT.validZone(tz)) return { error: 'zone', message: 'That place is not in the list. Try the nearest big city.' };
     if (E.cities().some((c) => c.tz === tz && (c.label || '') === (label || c.label))) return { error: 'dup', message: 'Already on your list.' };
