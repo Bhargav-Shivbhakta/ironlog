@@ -1,0 +1,14 @@
+$ node tools/test/launch/break.js training A14 1; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js training
+break.js: A14 #1 engines/training/plates.js: the plate calculator splits the load over two sides
+break.js: A14 broken for training
+  not ok 37 - golden rest suggestion, fmtSec, plates
+  not ok 83 - plates: owned plates and bar
+  not ok 176 - a chosen rest, bar and plates are used
+  not ok 195 - plates: 100 kg is a bar and 20 + 20 on each side; a weight under the bar says so
+  not ok 198 - the ramp: empty bar for 10, then about 40, 60 and 80 % rounded down to plates you can load
+FAIL training: unit tests 192 pass, 5 fail, in 42 files
+PASS training: no JS errors on the door at 390
+PASS training: no JS errors on the door at 1440
+1 FAILED
+
+
