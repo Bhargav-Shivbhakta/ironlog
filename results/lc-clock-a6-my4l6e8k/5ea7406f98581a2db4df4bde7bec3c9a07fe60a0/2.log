@@ -1,0 +1,22 @@
+$ THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/clock/dev.html?widgets=clock:L'
+buttons.js: 336 control-state measurements (336 labels, 168 icons) over features/clock/dev.html?widgets=clock:L · looks precision/almanac/daylight · light/dark · default/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 0
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/clock/dev.html?widgets=clock:L 390 precision light  rest 0s 0
+features/clock/dev.html?widgets=clock:L 390 precision dark  rest 5s 32
+features/clock/dev.html?widgets=clock:L 390 almanac light  rest 4s 64
+features/clock/dev.html?widgets=clock:L 390 almanac dark  rest 3s 96
+features/clock/dev.html?widgets=clock:L 390 daylight light  rest 3s 128
+features/clock/dev.html?widgets=clock:L 390 daylight dark  rest 3s 160
+features/clock/dev.html?widgets=clock:L 1440 precision light  rest 3s 192
+features/clock/dev.html?widgets=clock:L 1440 precision dark  rest 3s 224
+features/clock/dev.html?widgets=clock:L 1440 almanac light  rest 4s 256
+features/clock/dev.html?widgets=clock:L 1440 almanac dark  rest 4s 288
+features/clock/dev.html?widgets=clock:L 1440 daylight light  rest 4s 320
+features/clock/dev.html?widgets=clock:L 1440 daylight dark  rest 4s 352
+
+
