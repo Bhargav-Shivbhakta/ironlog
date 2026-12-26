@@ -1,0 +1,5 @@
+request: lc-calendar-a2-1-my4fib0s by builder
+PASS 177s #1 V=1 node tools/test/training-taps.js tools/test/jobs/calendar-l.json --page "features/calendar/dev.html?widgets=calendar:L" --widths 390
+PASS 13s #2 V=1 node tools/test/training-taps.js tools/test/jobs/calendar-m.json --page "features/calendar/dev.html?widgets=calendar:M" --widths 390
+PASS 40s #3 V=1 node tools/test/training-taps.js tools/test/jobs/calendar-page.json --page "app/index.html#calendar" --widths 390,1440
+PASS 7s #4 V=1 node tools/test/training-taps.js tools/test/jobs/calendar-s.json --page "features/calendar/dev.html?widgets=calendar:S" --widths 390
