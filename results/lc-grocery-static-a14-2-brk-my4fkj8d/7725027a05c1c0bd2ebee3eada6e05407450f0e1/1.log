@@ -1,0 +1,10 @@
+$ node tools/test/launch/break.js grocery A14 2; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js grocery
+break.js: A14 #2 engines/grocery/allergens.js: the US allergen list is the US one
+break.js: A14 broken for grocery
+  not ok 63 - allergens: every US 9 and EU 14 is a tag; specific nuts and fish sit inside the wide ones
+FAIL grocery: unit tests 126 pass, 1 fail, in 28 files
+PASS grocery: no JS errors on the door at 390
+PASS grocery: no JS errors on the door at 1440
+1 FAILED
+
+
