@@ -1,0 +1,22 @@
+{
+ "name": "lc-skin-a2-3-my4mwhqn",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/skin-s.json --page \"features/skin/dev.html?widgets=skin:S\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/skin-streak.json --page \"features/skin/dev.html?widgets=skin-streak:S\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/skin-tall-inline.json --page \"features/skin/dev.html?widgets=skin:L\" --widths 1440",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/skin-tall.json --page \"features/skin/dev.html?widgets=skin:T\" --widths 1440",
+   "minutes": 12
+  }
+ ]
+}
