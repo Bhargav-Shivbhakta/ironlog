@@ -1,0 +1,15 @@
+$ node tools/test/launch/a8-undo.js diet
+PASS every change shows Undo or asks first: 4 of 32 controls change data (diet 390)
+PASS Undo writes the change back (diet 390)
+WARN writes when a sheet or menu opens (not a change the person made; check they are setup only) (diet 390): d.sheet|week → update settings, create settings
+PASS no JS errors (diet 390)
+PASS a double tap makes one new record, not two (4 controls tried) (diet 390)
+WARN same millisecond: the two controls are not on one screen together (diet 390)
+PASS every change shows Undo or asks first: 0 of 1 controls change data (diet 1440)
+PASS Undo writes the change back (diet 1440)
+PASS no JS errors (diet 1440)
+PASS a double tap makes one new record, not two (0 controls tried) (diet 1440)
+WARN same millisecond: no two controls that change data on the first screen (diet 1440)
+ALL PASS (3 warnings)
+
+
