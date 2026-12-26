@@ -1,0 +1,14 @@
+$ node tools/test/peek-compare.js calendar --looks precision --themes light
+FAIL  calendar S 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  calendar M 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  calendar L 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  calendar W 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  calendar T 390px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  calendar S 1440px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  calendar M 1440px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  calendar L 1440px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  calendar W 1440px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+FAIL  calendar T 1440px precision light  page.waitForFunction: Timeout 20000ms exceeded.
+0 of 10 pass
+
+
