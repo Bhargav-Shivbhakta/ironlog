@@ -21,6 +21,7 @@ export function appActs({ m, eng, D, app, services, show, redraw, reload, done, 
     const from = A.from; A.form = null; A.from = null;
     if (from === 'widget') { closeSheet(); await reload(); return done(r); }
     if (from === 'month') { await reload(); await show('month'); return done(r); }
+    if (from === 'tx') { await reload(); await show('tx'); return done(r); }          // a category added from Add spending: back to the spending, its draft kept
     A.sec = sec; await reload(); await show('sec'); await done(r);
   };
   const fmt = (v) => fmtMoney(v);
