@@ -1,0 +1,22 @@
+{
+ "name": "lc-training-a2-1-my4mskhg",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/training-core.json --page \"app/index.html?widgets=training:L\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/training-door.json --page \"app/training/index.html\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/training-gyms.json --page \"app/index.html?widgets=training:L\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/training-laptop.json --page \"app/index.html?widgets=training:L\" --widths 390",
+   "minutes": 12
+  }
+ ]
+}
