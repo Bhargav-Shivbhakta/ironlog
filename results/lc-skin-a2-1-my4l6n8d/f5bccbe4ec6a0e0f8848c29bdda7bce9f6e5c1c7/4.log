@@ -1,0 +1,5 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/skin-first.json --page "features/skin/dev.html?widgets=skin:L" --widths 390
+PASS precision 390 | weekly 1 tap  | First visit: the starters are on Today; one tap on a starter begins it
+skin-first.json: 1 job runs, 1 passed, 0 failed; 1 jobs (0 daily, max -Infinity taps; 1 weekly, max 1 taps)
+
+
