@@ -1,0 +1,4 @@
+request: lc-today-static-a14-3-brk-my4c6uxw by builder
+FAIL 17s #1 node tools/test/launch/break.js today A14 3; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js today
+    not ok 1 - the block on now ends when it ends; later ones come next
+    FAIL today: unit tests 79 pass, 1 fail, in 22 files

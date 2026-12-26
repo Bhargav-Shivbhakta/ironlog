@@ -1,0 +1,10 @@
+$ node tools/test/launch/break.js today A14 3; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js today
+break.js: A14 #3 features/today/banner-data.js: the block that starts this minute is the current one
+break.js: A14 broken for today
+  not ok 1 - the block on now ends when it ends; later ones come next
+FAIL today: unit tests 79 pass, 1 fail, in 22 files
+PASS today: no JS errors on the door at 390
+PASS today: no JS errors on the door at 1440
+1 FAILED
+
+
