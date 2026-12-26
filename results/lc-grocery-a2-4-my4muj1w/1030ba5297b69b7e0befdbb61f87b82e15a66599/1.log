@@ -1,0 +1,10 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/grocery-g10.json --page "features/grocery/dev.html?widgets=grocery:L" --widths 390
+PASS precision 390 | weekly 3 taps | L: add the week's meals to the list (More, From your meals, Add)
+PASS precision 390 | weekly 4 taps | L: why a line is there, and the planned dinner instead of the quick one
+PASS precision 390 | weekly 4 taps | L: make a cycle (More, Staples, New cycle, Save)
+PASS precision 390 | weekly 2 taps | L: add a store (More, Stores and aisles)
+PASS precision 390 | weekly 2 taps | L: see what to use up (More, Use it up)
+PASS precision 390 | weekly 2 taps | L: lunchbox (More, Lunchbox)
+grocery-g10.json: 6 job runs, 6 passed, 0 failed; 6 jobs (0 daily, max -Infinity taps; 6 weekly, max 3 taps)
+
+
