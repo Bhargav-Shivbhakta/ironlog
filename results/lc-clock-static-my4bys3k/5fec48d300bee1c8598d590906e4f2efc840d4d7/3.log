@@ -1,0 +1,61 @@
+$ node --test --test-name-pattern='^clock:|bug: clock ' test/migration/release-migrate.test.js > /tmp/a13.log 2>&1; s=$?; cat /tmp/a13.log; grep -q '^# pass [1-9]' /tmp/a13.log && [ $s = 0 ]
+TAP version 13
+# Subtest: clock: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 1 - clock: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 64.56454
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: clock with a wrong alarm days FAILS
+ok 2 - verify bites a converter bug: clock with a wrong alarm days FAILS
+  ---
+  duration_ms: 16.661193
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: clock with a wrong alarm sound FAILS
+ok 3 - verify bites a converter bug: clock with a wrong alarm sound FAILS
+  ---
+  duration_ms: 10.378221
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: clock with a wrong focus session day FAILS
+ok 4 - verify bites a converter bug: clock with a wrong focus session day FAILS
+  ---
+  duration_ms: 8.808162
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: clock with a wrong running timer end FAILS
+ok 5 - verify bites a converter bug: clock with a wrong running timer end FAILS
+  ---
+  duration_ms: 9.311786
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: clock with a wrong world city FAILS
+ok 6 - verify bites a converter bug: clock with a wrong world city FAILS
+  ---
+  duration_ms: 7.315917
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: clock with a wrong focus goal FAILS
+ok 7 - verify bites a converter bug: clock with a wrong focus goal FAILS
+  ---
+  duration_ms: 7.003316
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: clock with a wrong stopwatch time FAILS
+ok 8 - verify bites a converter bug: clock with a wrong stopwatch time FAILS
+  ---
+  duration_ms: 7.332161
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 200.493304
+
+
