@@ -1,0 +1,22 @@
+{
+ "name": "lc-calendar-a2-1-my4mx3vh",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/calendar-l.json --page \"features/calendar/dev.html?widgets=calendar:L\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/calendar-m.json --page \"features/calendar/dev.html?widgets=calendar:M\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/calendar-page.json --page \"app/index.html#calendar\" --widths 390,1440",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/calendar-s.json --page \"features/calendar/dev.html?widgets=calendar:S\" --widths 390",
+   "minutes": 12
+  }
+ ]
+}
