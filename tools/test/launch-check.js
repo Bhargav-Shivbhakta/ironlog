@@ -29,7 +29,7 @@ const MANUAL = {
   A10: ['Scripted (tools/test/launch/a10-speed.js): ready cold/warm and long tasks on open; tap feedback and 5 years of data are not', 'First paint <= 8 KB or its recorded debt (node tools/release/build.js budget line)', 'Door ready <= 1.5 s cold, <= 0.5 s warm at 4x CPU + slow 4G (tools/perf/profile.js)', 'No task over 50 ms on open, tap, scroll (tools/perf/longtasks.js)', 'Tap feedback <= 100 ms (tools/perf/taps.js)', '5 years of data stays fast (tools/perf/hotpaths.js)'],
   A11: ['A11b: a change made offline reaches the server after reconnecting (needs a Firestore emulator test with disableNetwork / enableNetwork)'],
   A12: ['No "safe" or medical claim in AI answers or server text (functions/) for this app'],
-  A14: ['3 deliberate breaks caught by the golden tests (tools/mutation/<app>-*.mjs where it exists, or the verifier breaks 3 functions)'],
+  A14: ['3 deliberate breaks caught: launch-check <app> --break A14 runs the app\'s three real code breaks (tools/test/launch/a14-breaks.js), one job each; all three must FAIL. Locally, in a throwaway copy: LC_BREAK_OK=1 node tools/test/launch/a14-breaks.js --prove <app>'],
   A15: ['Every Must and Should in docs/product/<app>-ten.md is built', 'Every gap from the competitor research is closed (docs/ratings/market/)', 'A fresh rater scores 10 on every measure in docs/ratings/METRICS.md', 'Side by side against EVERY competing app in the category'],
   A16: ['Scripted: Today by tools/test/a16-today.js (the day\'s pick vs widgets, Calendar M vs Schedule); other apps by tools/test/launch/a16-dupes.js on the door (facts with a number, the profile in a header); sheets and words without numbers are by eye', 'The profile is only in the nav, never in a header', 'A banner never repeats what a widget below it shows'],
 };
@@ -89,7 +89,8 @@ function sharedJobs(only) {
 }
 
 function submit(job, brk) {
-  const cmds = job.cmds.map((c) => (brk ? `node tools/test/launch/break.js ${job.app === '*' ? brk.app : job.app} ${c.line} && ` : '') + c.run);
+  // a break that cannot be applied leaves the code as it is, so the line passes and the report shows the break as NOT caught (never as caught)
+  const cmds = job.cmds.map((c) => (brk ? `node tools/test/launch/break.js ${job.app === '*' ? brk.app : job.app} ${c.line}${job.brkArg ? ' ' + job.brkArg : ''}; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; ` : '') + c.run);
   const args = ['tools/ci/submit.js', '--name', 'lc-' + job.key + (brk ? '-brk' : ''), '--no-wait', '--minutes', String(job.minutes), ...cmds.flatMap((c) => ['--cmd', c])];
   return new Promise((ok) => { const p = spawn('node', args, { cwd: ROOT }); let o = ''; p.stdout.on('data', (d) => (o += d)); p.stderr.on('data', (d) => (o += d)); p.on('close', () => {
     const m = o.match(/later: node tools\/ci\/fetch\.js (\S+) (\w+)/); ok(m ? { ...job, name: m[1], sha: m[2] } : { ...job, error: o.trim().split('\n').slice(-2).join(' | ') }); }); });
@@ -237,7 +238,8 @@ async function waitAll(state, file, limitMin) {
   let only = null, brk = null;
   if (val('--break')) { if (apps.length !== 1) { console.log('--break needs exactly one app'); process.exit(2); } only = val('--break') === 'all' ? AUTO : val('--break').split(','); brk = { app: apps[0] }; }
   let jobs = [];
-  if (brk) for (const line of only) jobs.push(...jobsFor(apps[0], [line]).map((j) => ({ ...j, key: j.key + '-' + line.toLowerCase() })), ...sharedJobs([line]).map((j) => ({ ...j, key: j.key + '-' + apps[0] })));
+  // A14: the unit-test job three times, one per real code break of the app (tools/test/launch/a14-breaks.js); every one must turn the line FAIL (3 of 3)
+  if (brk) for (const line of only) jobs.push(...jobsFor(apps[0], [line]).flatMap((j) => (line === 'A14' && j.key.endsWith('-static') ? [1, 2, 3].map((n) => ({ ...j, key: j.key + '-a14-' + n, brkArg: n })) : [{ ...j, key: j.key + '-' + line.toLowerCase() }])), ...sharedJobs([line]).map((j) => ({ ...j, key: j.key + '-' + apps[0] })));
   else { const ln = val('--lines') ? val('--lines').split(',') : null, kf = val('--keys') ? new RegExp(val('--keys')) : null;
     for (const a of apps) jobs.push(...jobsFor(a, ln)); jobs.push(...sharedJobs(ln)); if (kf) jobs = jobs.filter((j) => kf.test(j.key)); only = ln; }
   if (argv.includes('--plan')) { for (const j of jobs) { console.log(`# ${j.key} (${j.minutes} min)`); j.cmds.forEach((c) => console.log(`  ${c.line}  ${c.run}`)); } console.log(`${jobs.length} jobs`); return; }
