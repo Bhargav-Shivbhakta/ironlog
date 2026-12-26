@@ -1,0 +1,5 @@
+request: lc-chores-a2-4-my4i2ew5 by builder
+PASS 27s #1 V=1 node tools/test/training-taps.js tools/test/jobs/chores-settings.json --page "app/chores/index.html" --widths 390
+PASS 12s #2 V=1 node tools/test/training-taps.js tools/test/jobs/chores-setup.json --page "features/chores/dev.html?widgets=chores:L&empty=1" --widths 390
+PASS 61s #3 V=1 node tools/test/training-taps.js tools/test/jobs/chores-tall.json --page "features/chores/dev.html?widgets=chores:T" --widths 1440
+PASS 14s #4 V=1 node tools/test/training-taps.js tools/test/jobs/chores-time.json --page "features/chores/dev.html?widgets=chores:L" --widths 390
