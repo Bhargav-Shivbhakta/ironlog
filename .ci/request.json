@@ -1,0 +1,10 @@
+{
+ "name": "lc-calendar-a5-1440-my4mxb7i",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/ui-check.js 'features/calendar/dev.html?widgets=calendar:L' --looks precision,almanac,daylight --widths 1440 --larger",
+   "minutes": 45
+  }
+ ]
+}
