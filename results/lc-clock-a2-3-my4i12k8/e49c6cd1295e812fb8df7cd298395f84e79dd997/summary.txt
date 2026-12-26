@@ -1,0 +1,3 @@
+request: lc-clock-a2-3-my4i12k8 by builder
+PASS 8s #1 V=1 node tools/test/training-taps.js tools/test/jobs/clock-tall.json --page "features/clock/dev.html?widgets=clock:T" --widths 1440
+PASS 7s #2 V=1 node tools/test/training-taps.js tools/test/jobs/clock-wide.json --page "features/clock/dev.html?widgets=clock:W" --widths 1440
