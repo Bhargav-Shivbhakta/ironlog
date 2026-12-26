@@ -1,0 +1,10 @@
+$ node tools/test/launch/break.js calendar A14 2; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js calendar
+break.js: A14 #2 engines/calendar/backup.js: a backup from this version opens (only a newer one is refused)
+break.js: A14 broken for calendar
+  not ok 69 - booking slots, request check, summary; invites; subscriptions; backup
+FAIL calendar: unit tests 86 pass, 1 fail, in 17 files
+PASS calendar: no JS errors on the door at 390
+PASS calendar: no JS errors on the door at 1440
+1 FAILED
+
+
