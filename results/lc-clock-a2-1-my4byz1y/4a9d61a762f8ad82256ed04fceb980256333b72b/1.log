@@ -1,0 +1,7 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/clock-door.json --page "app/clock/index.html" --widths 390
+PASS precision 390 | weekly 2 taps | Door, no reminders yet: Wake up from the quick starts opens the reminder filled in, Save (2 taps)
+PASS precision 390 | weekly 1 tap  | Door, no reminders yet: Bedtime from the quick starts opens the reminder filled in (1 tap)
+PASS precision 390 | weekly 2 taps | Door: a 20 minute power nap from the Timers tab (2 taps)
+clock-door.json: 3 job runs, 3 passed, 0 failed; 3 jobs (0 daily, max -Infinity taps; 3 weekly, max 2 taps)
+
+
