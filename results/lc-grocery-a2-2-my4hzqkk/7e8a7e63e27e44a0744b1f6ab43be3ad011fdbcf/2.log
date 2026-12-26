@@ -1,0 +1,6 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-units.json --page "features/grocery/dev.html?widgets=cook:L&hour=12" --widths 390
+PASS precision 390 | daily  2 taps | Cook: amounts in US units (open Cook, US)
+PASS precision 390 | weekly 2 taps | Cook: back to the recipe's own units (open Cook, As written)
+grocery-cook-units.json: 2 job runs, 2 passed, 0 failed; 2 jobs (1 daily, max 2 taps; 1 weekly, max 2 taps)
+
+
