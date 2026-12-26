@@ -1,0 +1,4 @@
+request: ro-rules1-my4hbu36 by builder
+FAIL 135s #1 firestore + storage rules (emulator)
+    not ok 203 - on: every one of those writes is refused, for the owner, the partner and the household alike
+    error: 'Provided document reference is from a different Firestore instance.'
