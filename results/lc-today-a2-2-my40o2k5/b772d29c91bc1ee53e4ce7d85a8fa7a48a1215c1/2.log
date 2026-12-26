@@ -1,0 +1,12 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/today-week.json --page "app/index.html" --widths 390,1440
+PASS precision 390 | daily  1 tap  | See the whole week on one page (1 tap)
+PASS precision 390 | daily  1 tap  | Back to the Day view (1 tap)
+PASS precision 390 | daily  2 taps | A day of the week opens in Calendar (2 taps)
+PASS precision 390 | daily  2 taps | An item of the week opens in its app (2 taps)
+PASS precision 1440 | daily  1 tap  | See the whole week on one page (1 tap)
+PASS precision 1440 | daily  1 tap  | Back to the Day view (1 tap)
+PASS precision 1440 | daily  2 taps | A day of the week opens in Calendar (2 taps)
+PASS precision 1440 | daily  2 taps | An item of the week opens in its app (2 taps)
+today-week.json: 8 job runs, 8 passed, 0 failed; 4 jobs (4 daily, max 2 taps; 0 weekly, max 0 taps)
+
+

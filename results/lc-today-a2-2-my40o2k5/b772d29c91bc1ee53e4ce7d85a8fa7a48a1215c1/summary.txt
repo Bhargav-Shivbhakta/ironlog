@@ -1,0 +1,3 @@
+request: lc-today-a2-2-my40o2k5 by builder
+PASS 71s #1 V=1 node tools/test/training-taps.js tools/test/jobs/today-settings.json --page "app/index.html" --widths 390,1440
+PASS 26s #2 V=1 node tools/test/training-taps.js tools/test/jobs/today-week.json --page "app/index.html" --widths 390,1440
