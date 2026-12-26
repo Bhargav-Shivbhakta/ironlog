@@ -1,0 +1,5 @@
+request: cleanup-checks-my4b0bsb by builder
+FAIL 47s #1 journeys
+    FAIL  J5  shopping trip: Finish trip in Grocery closes the To-Do trip task and asks to log the spend  (no control [data-act="g.finish"])
+PASS 193s #2 node tools/test/doors-open.js
+PASS 130s #3 node tools/test/nav-check.js
