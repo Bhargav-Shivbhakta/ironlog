@@ -1,0 +1,11 @@
+$ node tools/test/launch/break.js budget A14 3; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js budget
+break.js: A14 #3 engines/budget/bills.js: a bill due today is not overdue
+break.js: A14 broken for budget
+  not ok 28 - golden bill status, label, due date, days away, occurrences: 12 calendar days x 3 zones x random bills
+  not ok 36 - golden "Needs you" list: titles, notes, actions
+FAIL budget: unit tests 140 pass, 2 fail, in 25 files
+PASS budget: no JS errors on the door at 390
+PASS budget: no JS errors on the door at 1440
+1 FAILED
+
+
