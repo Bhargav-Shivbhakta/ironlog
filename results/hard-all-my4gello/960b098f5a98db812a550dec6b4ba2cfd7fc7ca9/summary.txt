@@ -1,0 +1,7 @@
+request: hard-all-my4gello by builder
+PASS 141s #1 all node tests
+PASS 3s #2 functions tests
+PASS 125s #3 firestore + storage rules (emulator)
+PASS 25s #4 cd functions && npm ci --ignore-scripts --no-audit --no-fund && cd .. && export GCLOUD_PROJECT=demo-hub && rm -rf /tmp/emu-bk && firebase emulators:exec --only firestore --project demo-hub --export-on-exit=/tmp/emu-bk "node tools/release/emulator/restore-and-delete.js --phase backup" && firebase emulators:exec --only auth,firestore,storage --project demo-hub --import=/tmp/emu-bk "node tools/release/emulator/restore-and-delete.js --phase restore"
+PASS 3s #5 node tools/test/admin-frame.js
+PASS 0s #6 node --test tools/release/supply-chain.test.js tools/release/ttl-policies.test.js tools/release/notices.test.js tools/release/restore-copy.test.js tools/release/zap-baseline.test.js

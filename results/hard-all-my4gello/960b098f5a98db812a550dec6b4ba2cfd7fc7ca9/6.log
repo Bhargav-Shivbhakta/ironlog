@@ -1,0 +1,103 @@
+$ node --test tools/release/supply-chain.test.js tools/release/ttl-policies.test.js tools/release/notices.test.js tools/release/restore-copy.test.js tools/release/zap-baseline.test.js
+TAP version 13
+# Subtest: every vendored library, icon set and font is named in vendor/NOTICES.txt with its version and licence
+ok 1 - every vendored library, icon set and font is named in vendor/NOTICES.txt with its version and licence
+  ---
+  duration_ms: 3.442837
+  type: 'test'
+  ...
+# Subtest: the release build ships the notices and licence texts
+ok 2 - the release build ships the notices and licence texts
+  ---
+  duration_ms: 1.842053
+  type: 'test'
+  ...
+# Subtest: plan: missing, different, same and only-in-live, under the path only (a field-less parent is walked)
+ok 3 - plan: missing, different, same and only-in-live, under the path only (a field-less parent is walked)
+  ---
+  duration_ms: 2.857199
+  type: 'test'
+  ...
+# Subtest: apply: creates the missing ones, replaces only with overwrite, never deletes, keeps a document that appeared meanwhile
+ok 4 - apply: creates the missing ones, replaces only with overwrite, never deletes, keeps a document that appeared meanwhile
+  ---
+  duration_ms: 2.680791
+  type: 'test'
+  ...
+# Subtest: paths: a document or a collection, never .., //, or a leading slash
+ok 5 - paths: a document or a collection, never .., //, or a leading slash
+  ---
+  duration_ms: 0.632816
+  type: 'test'
+  ...
+# Subtest: every GitHub Action is pinned to a full commit SHA
+ok 6 - every GitHub Action is pinned to a full commit SHA
+  ---
+  duration_ms: 2.71203
+  type: 'test'
+  ...
+# Subtest: every global npm tool in a workflow has an exact version and --ignore-scripts
+ok 7 - every global npm tool in a workflow has an exact version and --ignore-scripts
+  ---
+  duration_ms: 1.161689
+  type: 'test'
+  ...
+# Subtest: lockfiles: npm registry only, every package has an integrity hash
+ok 8 - lockfiles: npm registry only, every package has an integrity hash
+  ---
+  duration_ms: 7.843723
+  type: 'test'
+  ...
+# Subtest: every direct dependency is a reviewed package name; deployed and shipped ones are exact or locked
+ok 9 - every direct dependency is a reviewed package name; deployed and shipped ones are exact or locked
+  ---
+  duration_ms: 20.160331
+  type: 'test'
+  ...
+# Subtest: every expireAt the functions write has a TTL policy
+ok 10 - every expireAt the functions write has a TTL policy
+  ---
+  duration_ms: 11.464152
+  type: 'test'
+  ...
+# Subtest: the privacy promises that depend on TTL are covered
+ok 11 - the privacy promises that depend on TTL are covered
+  ---
+  duration_ms: 0.163414
+  type: 'test'
+  ...
+# Subtest: the commands set the field expireAt per group, for the given project only
+ok 12 - the commands set the field expireAt per group, for the given project only
+  ---
+  duration_ms: 0.587271
+  type: 'test'
+  ...
+# Subtest: the script parses and refuses bad targets before any request
+ok 13 - the script parses and refuses bad targets before any request
+  ---
+  duration_ms: 25.039608
+  type: 'test'
+  ...
+# Subtest: the rules file: id, action, reason per line; the header rules FAIL
+ok 14 - the rules file: id, action, reason per line; the header rules FAIL
+  ---
+  duration_ms: 0.668271
+  type: 'test'
+  ...
+# Subtest: the header check asks for what firebase.json sends
+ok 15 - the header check asks for what firebase.json sends
+  ---
+  duration_ms: 0.545894
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 166.358744
+
+
