@@ -1,0 +1,9 @@
+$ node tools/test/launch/a1-parity.js skin
+info skin: 44 feature ids in docs/features, 44 home-map rows: {"App":15,"Engine-only":7,"Widget":19,"Sheet":3}
+PASS skin: the original's feature list has ids
+PASS skin: every feature id has a home-map row
+PASS skin: no feature UNHOMED
+PASS skin: features/skin/README.md has a control-by-control parity section
+ALL PASS
+
+

@@ -1,0 +1,6 @@
+$ node tools/test/launch/a17-tokens.js skin --verbose
+info skin: 528 kit tokens; 79 files scanned
+info skin: var(--x) names not in design/tokens.css (app-local or kit-component vars; check they map to a token): t1 t2 p
+PASS skin: hand-written design values 0 {}
+
+
