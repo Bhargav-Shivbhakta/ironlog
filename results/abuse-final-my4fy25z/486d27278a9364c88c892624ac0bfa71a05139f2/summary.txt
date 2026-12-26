@@ -1,0 +1,13 @@
+request: abuse-final-my4fy25z by builder
+PASS 148s #1 firestore + storage rules (emulator)
+FAIL 151s #2 all node tests
+    not ok 2407 - the waitlist closer shows the founding-member prices from functions/config/plans.js
+    error: 'personal'
+    not ok 454 - tools/release/build.test.js
+    error: 'test failed'
+    not ok 2690 - the barrel holds the peek and its imports; importers outside the group import the barrel, members do not
+    error: |-
+    not ok 2691 - built: each listed peek is one chunk, and an app not listed is left as it was
+    error: |-
+PASS 12s #3 functions tests
+PASS 186s #4 XSS_TAPS=20 node tools/test/xss-payloads.js
