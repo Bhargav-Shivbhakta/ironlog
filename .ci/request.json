@@ -1,0 +1,10 @@
+{
+ "name": "lc-skin-a5-dark-390-my4mwq21",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:L' --looks precision,almanac,daylight --widths 390 --larger",
+   "minutes": 45
+  }
+ ]
+}

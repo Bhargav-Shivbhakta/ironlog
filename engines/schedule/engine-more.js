@@ -178,12 +178,12 @@ export function createMore(S) {
   M.stats = async () => { const week = await S.week(), { cats, pins } = await S.categories(), days = []; const today = S.rnow().date; for (let i = 6; i >= 0; i--) { const d = addDays(today, -i), day = await S.day(d); days.push({ d, label: ST.SHORT[weekday(d)], pct: day.progress.total ? Math.round((100 * day.progress.done) / day.progress.total) : null }); } return ST.summary(Object.fromEntries(WEEK_ORDER.map((k) => [k, week[k].blocks])), days, (a) => categorize(a, cats, pins)); };
   M.focusToday = async () => { const rows = await store.query('focusSessions', [['date', '==', S.rnow().date]]).catch(() => []); return rows.filter((r) => !r.deleted).reduce((s, r) => s + (Number(r.minutes) || 0), 0); };
 
-  // ---- search ----
+  // ---- search ----  (sub: the old one-line text, 24-hour; lead + time: for screens, which write the time in the person's own format)
   M.search = async (q) => {
     const t = String(q || '').trim().toLowerCase(); if (!t) return [];
     const out = [], week = await S.week(), today = S.rnow().date;
-    for (const day of WEEK_ORDER) for (const b of week[day].blocks) if ((b.activity || '').toLowerCase().includes(t)) out.push({ kind: 'block', id: b.id, title: b.activity, sub: 'Routine \u00b7 ' + day + ' ' + b.start, day });
-    for (const e of await S.eventsAll()) if (((e.title || '') + ' ' + (e.location || '')).toLowerCase().includes(t)) out.push({ kind: 'event', id: e.id, date: e.date, title: e.title, sub: 'Event \u00b7 ' + e.date + (e.time ? ' ' + e.time : '') });
+    for (const day of WEEK_ORDER) for (const b of week[day].blocks) if ((b.activity || '').toLowerCase().includes(t)) out.push({ kind: 'block', id: b.id, title: b.activity, sub: 'Routine \u00b7 ' + day + ' ' + b.start, lead: 'Routine \u00b7 ' + day, time: b.start, day });
+    for (const e of await S.eventsAll()) if (((e.title || '') + ' ' + (e.location || '')).toLowerCase().includes(t)) out.push({ kind: 'event', id: e.id, date: e.date, title: e.title, sub: 'Event \u00b7 ' + e.date + (e.time ? ' ' + e.time : ''), lead: 'Event \u00b7 ' + e.date, time: e.time || '' });
     for (const [k, a] of Object.entries(apps)) if (a && a.search) for (const r of (await a.search(t)) || []) out.push({ kind: k, ...r });
     return out.slice(0, 30).map((r) => ({ ...r, today }));
   };
