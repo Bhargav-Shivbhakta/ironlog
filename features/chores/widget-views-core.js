@@ -39,8 +39,19 @@ export function bodyM(m) { const l = m.b.mine; return l.length ? rows(m, l.slice
 export function okCard(m) { const w = m.waiting || []; if (!w.length) return ''; const t = w[0], more = w.length - 1;
   return `<div class="ch-ok" role="group" aria-label="Waiting for your OK"><span class="ch-ok-ic" aria-hidden="true">${ic('circle-check')}</span><span class="t"><span class="tt">${esc(t.label)} did <b>${esc(t.chore)}</b></span><small>Needs your OK${more > 0 ? ' · ' + more + ' more' : ''}</small></span>` +
     `<span class="ch-ok-b">${btn('hno|' + t.id, 'Not done', 'btn--plain', '', ` aria-label="${esc(t.chore)} was not done"`)}${btn('hok|' + t.id, 'Approve', 'btn--primary', '', ` aria-label="Approve ${esc(t.chore)}, done by ${esc(t.label)}"`)}</span></div>`; }
+// Coming up (CEO 2026-12-25): the chores due in the next four days, under today's list. Each row shows only while it fits (.fitrow, fit.js), so the Today card
+// keeps its size and the phone page fills its room; a row opens the chore.
+const WDN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const plusDays = (k, n) => new Date(Date.parse(k + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+export function comingUp(m) {
+  const t = m.b.today, last = plusDays(t, 4), on = new Set((m.b.mine || []).concat(m.b.others || []).map((r) => r.id));
+  const up = (m.b.all || []).filter((r) => r.nd && r.nd > t && r.nd <= last && !on.has(r.id) && r.status !== 'resting').sort((a, b) => a.nd.localeCompare(b.nd) || a.name.localeCompare(b.name)).slice(0, 6);
+  if (!up.length) return '';
+  const when = (k) => (k === plusDays(t, 1) ? 'Tomorrow' : WDN[new Date(k + 'T00:00:00Z').getUTCDay()]);
+  return `<p class="ch-up-h fitrow">Coming up</p>` + up.map((r) => `<div class="wl ch-up fitrow"><span class="ch-up-ic" aria-hidden="true">${ic('calendar-days')}</span><button type="button" class="rowbtn" data-act="c.open|${r.id}" aria-label="${esc(r.name)}, ${when(r.nd)}. Open chore"><span class="t"><span class="tt">${esc(r.name)}</span><small>${[when(r.nd), r.room, r.minutes ? r.minutes + ' min' : ''].filter(Boolean).map(esc).join(' · ')}</small></span></button></div>`).join('');
+}
 export function bodyL(m) { const l = listFor(m);
-  return okCard(m) + countLine(m) + fitRow(m) + planHead(m) + (l.length ? rows(m, l, { later: 1, av: !m.ui.fit }, 3) : '<p class="empty-s">Nothing due. You are clear.</p>') + footLine(m); }
+  return okCard(m) + countLine(m) + fitRow(m) + planHead(m) + (l.length ? rows(m, l, { later: 1, av: !m.ui.fit }, 3) : '<p class="empty-s">Nothing due. You are clear.</p>') + comingUp(m) + footLine(m); }
 // no chores yet: one tap to the room setup (the starter library)
 export const emptyBody = (m, size) => `<div class="empty-s" style="display:grid;gap:10px"><p>No chores yet.</p>${btn('setup.open', 'Pick your rooms', 'btn--primary', 'spray-can')}${size === 'S' ? '' : btn('add.open', 'Add a chore', 'btn--secondary', 'plus')}</div>`;
 export const BODIES_CORE = { S: bodyS, M: bodyM, L: bodyL };

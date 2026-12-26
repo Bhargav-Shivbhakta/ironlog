@@ -8,8 +8,23 @@ export function collapse(body) { body.querySelectorAll('[data-fill] .ev:not(.ev-
 export function markRepeats(body) {
   const w = body.closest('.widget'), screen = body.closest('.tpage') || body.closest('.board') || body.ownerDocument;
   const sched = w && w.dataset.size === 'M' && [...screen.querySelectorAll('.widget[data-type="schedule"]')].some((x) => x !== w && x.getClientRects().length);
-  body.querySelectorAll('[data-fill] .ev[data-app="schedule"]').forEach((r) => { if (sched) { r.dataset.dup = '1'; r.hidden = true; } else delete r.dataset.dup; });
+  // and (CEO 2026-12-25) an event of today that the Schedule widget already shows as a row: it appears once, in Schedule
+  const onToday = !!body.querySelector('.weekstrip button.is-today[aria-pressed="true"]'), key = (x) => String(x || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  if (sched && typeof MutationObserver === 'function') for (const x of screen.querySelectorAll('.widget[data-type="schedule"]')) watchSched(x);
+  // what Schedule shows: each element's own words (a row's name sits beside its badges and times), and the Schedule blocks this card lists itself
+  const own = (e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ');
+  const shown = sched && onToday ? new Set([...[...screen.querySelectorAll('.widget[data-type="schedule"] .widget-body *')].map(own), ...[...body.querySelectorAll('[data-fill] .ev[data-app="schedule"] .tt')].map(own)].map(key).filter(Boolean)) : null;
+  body.querySelectorAll('[data-fill] .ev:not(.ev-more)').forEach((r) => {
+    const dup = sched && (r.dataset.app === 'schedule' || (!!shown && r.dataset.app === 'calendar' && shown.has(key(r.querySelector('.tt') && own(r.querySelector('.tt'))))));
+    if (dup) { r.dataset.dup = '1'; r.hidden = true; } else delete r.dataset.dup;
+  });
 }
+// the Schedule widget redraws its own rows (a tick, the clock): look again then too, once per redraw
+const watched = new WeakSet();
+let again = 0;
+function watchSched(el) { if (watched.has(el)) return; watched.add(el); new MutationObserver(() => { clearTimeout(again); again = setTimeout(() => fit(), 60); }).observe(el, { childList: true, subtree: true }); }
+// a Schedule widget drawn after this one (features/today/frames.js says so): look again, so its rows are not shown twice
+if (typeof document !== 'undefined') document.addEventListener('hub:filled', (e) => { if (e.detail === 'calendar' || (e.detail === 'schedule' && document.querySelector('.widget[data-type="calendar"][data-size="M"]'))) fit(); });          // its own body put in later than load() expected, or a Schedule drawn after it
 // List "more": the count of the day it stops in ("3 more"), never the whole fortnight ("136 more"); when the next day is the one left out, "See all"
 const sameDay = (lst) => { const g = [...lst.querySelectorAll('.ag-day')].filter((x) => !x.hidden).pop(); return g ? [...g.querySelectorAll('.ev')].filter((r) => r.hidden).length : 0; };
 export function fit(root = document) {

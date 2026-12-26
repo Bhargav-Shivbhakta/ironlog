@@ -123,3 +123,9 @@
 .sheet[data-app="diet"] .chip{max-width:100%;white-space:normal;text-align:start;overflow-wrap:anywhere;height:auto;min-height:var(--touch-min)}
 .sheet[data-app="diet"] .row-title,.sheet[data-app="diet"] .row-sub{overflow-wrap:anywhere}
 .wl .tick{flex:none}
+/* a meal that needs something Grocery is low on (widget-views-core.js mrow, CEO 2026-12-25): said in the row's line, with Add to my list beside Ate it */
+.dw-need{color:var(--color-danger);font-weight:600}
+.dw-need.ok{color:var(--color-ink-2);font-weight:400}
+.dw-mrow .dw-buy{flex:none;color:var(--color-accent-ink);margin-inline:-6px}          /* a 44 px target; its icon sits closer to the row's text and Ate it */
+.dw-mrow .t{min-width:0}
+.dw-mrow .t .tt,.dw-mrow .t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

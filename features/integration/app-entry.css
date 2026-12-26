@@ -16,6 +16,12 @@ html[data-app-door="water"] .content>.lt:has(+[data-app-page] .door-screen),.con
   :is(html[data-app-door="training"],html[data-app-door="diet"],html[data-app-door="grocery"],html[data-app-door="chores"],html[data-app-door="water"]) .wgrid-wrap[data-app-page] .wgrid>.widget{background:transparent;border:0;box-shadow:none;border-radius:0;padding-inline:0;overflow:visible}
   :is(html[data-app-door="training"],html[data-app-door="diet"],html[data-app-door="grocery"],html[data-app-door="chores"],html[data-app-door="water"]) .wgrid-wrap[data-app-page] .wgrid>.widget>.whrow>.widget-head{display:none}
   :is(html[data-app-door="training"],html[data-app-door="diet"],html[data-app-door="grocery"],html[data-app-door="chores"],html[data-app-door="water"]) .wgrid-wrap[data-app-page] .wgrid>.widget>.whrow{justify-content:flex-end;margin-inline-end:0}
+  /* Training and Chores (CEO 2026-12-25): the head's tools sit on the title's row, so the page starts with the app. Training is its Tall widget and, on its own door, grows with
+     its rows (the sets, the actions, Up next) and the page scrolls (inside Today it keeps room for Back to Today); Chores keeps its height and fills it with Coming up. */
+  :is(html[data-app-door="training"],html[data-app-door="chores"]) .wgrid-wrap[data-app-page]{position:relative}
+  :is(html[data-app-door="training"],html[data-app-door="chores"]) .wgrid-wrap[data-app-page] .wgrid>.widget>.whrow{position:absolute;top:-46px;right:0;min-height:44px;z-index:2}          /* level with the title (the page title row is 44 px; the bar above it stays clear) */
+  html[data-app-door="training"]:not([data-door="today"]) .wgrid-wrap[data-app-page] .wgrid>.widget{height:auto;min-height:0;display:block;container-type:inline-size}          /* the kit sizes a widget by its grid cell (container-type:size); this page grows with its rows */
+  html[data-app-door="training"]:not([data-door="today"]) .wgrid-wrap[data-app-page] .wgrid>.widget>.widget-body{height:auto;min-height:0;overflow:visible}
   .door-screen .scr[data-app="skin"]{min-height:calc(100dvh - 110px)}
   .door-screen .d-ptabs{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:5}
   .door-screen .pc-tabs{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom,0px))}

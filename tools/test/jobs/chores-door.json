@@ -40,5 +40,27 @@
     "expect": "Undone"
    }
   ]
+ },
+ {
+  "name": "Door (phone): Coming up fills the page, the tools sit on the title's row; a Coming up row opens its chore (CEO 2026-12-25)",
+  "taps": 1,
+  "daily": false,
+  "steps": [
+   {
+    "wait": 2500
+   },
+   {
+    "expect": ".widget[data-type=\"chores\"] .whrow .wtools"
+   },
+   {
+    "expect": ".widget[data-type=\"chores\"] .ch-up-h:visible"
+   },
+   {
+    "click": ".widget[data-type=\"chores\"] .ch-up:visible .rowbtn >> nth=0"
+   },
+   {
+    "expect": ".sheet"
+   }
+  ]
  }
 ]

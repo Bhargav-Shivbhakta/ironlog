@@ -12,3 +12,5 @@ export function fit(root = document) {
     });
   });
 }
+// a body that went in later than its own load() expected (features/today/frames.js puts at most 3 in per frame and says when each is in): fit it then
+if (typeof document !== 'undefined') document.addEventListener('hub:filled', (e) => { if (e.detail === 'training') fit(); });
