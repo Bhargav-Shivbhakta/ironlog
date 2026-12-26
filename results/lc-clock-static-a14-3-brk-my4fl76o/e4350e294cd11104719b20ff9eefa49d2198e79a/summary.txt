@@ -1,0 +1,4 @@
+request: lc-clock-static-a14-3-brk-my4fl76o by builder
+FAIL 18s #1 node tools/test/launch/break.js clock A14 3; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js clock
+    not ok 46 - sleep: wind-down time, goal limits and night range
+    FAIL clock: unit tests 67 pass, 1 fail, in 8 files
