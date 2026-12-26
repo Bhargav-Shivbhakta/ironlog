@@ -1,0 +1,73 @@
+$ cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore --project demo-hub "node --test --test-concurrency=1 zz-vfy-probe.test.js"
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode --test --test-concurrency=1 zz-vfy-probe.test.js[22m
+TAP version 13
+# [2026-12-26T10:05:03.385Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x89f2d958 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L390, evaluation error at L540:24 for 'create' @ L540, false for 'update' @ L390, evaluation error at L545:24 for 'update' @ L545, false for 'update' @ L390, false for 'update' @ L545
+# PROBE1 merge refused: permission-denied
+# PROBE1 merge allowed = false
+# PROBE1 proof still stored = false
+# Subtest: PROBE1 old pledgeShares with photo: merge-set of the new share record (no proof key), as store.create does for fixed kinds
+ok 1 - PROBE1 old pledgeShares with photo: merge-set of the new share record (no proof key), as store.create does for fixed kinds
+  ---
+  duration_ms: 4238.111651
+  type: 'test'
+  ...
+# PROBE2 B sees img = true
+# PROBE2 partner read allowed = true
+# Subtest: PROBE2 old pledgeShares with photo is still readable by partner B (view)
+ok 2 - PROBE2 old pledgeShares with photo is still readable by partner B (view)
+  ---
+  duration_ms: 301.176124
+  type: 'test'
+  ...
+# [2026-12-26T10:05:03.973Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x89f2d961 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L390, evaluation error at L540:24 for 'create' @ L540, false for 'update' @ L390, evaluation error at L545:24 for 'update' @ L545, false for 'update' @ L390, false for 'update' @ L545
+# PROBE3 stop-record merge allowed = false
+# PROBE3 merge with proof: delete() allowed = true
+# Subtest: PROBE3 the active:false (stop) record merged over an old photo record
+ok 3 - PROBE3 the active:false (stop) record merged over an old photo record
+  ---
+  duration_ms: 273.041679
+  type: 'test'
+  ...
+# [2026-12-26T10:05:04.260Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x89f2d965 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L390, evaluation error at L540:24 for 'create' @ L540, false for 'update' @ L390, evaluation error at L545:24 for 'update' @ L545, false for 'update' @ L390, false for 'update' @ L545
+# PROBE4 refused: permission-denied
+# PROBE4 second photo same day allowed = false
+# Subtest: PROBE4 replacing the same day photo: store.create on an existing pledgeProofs id (merge, fresh create stamps)
+ok 4 - PROBE4 replacing the same day photo: store.create on an existing pledgeProofs id (merge, fresh create stamps)
+  ---
+  duration_ms: 240.05957
+  type: 'test'
+  ...
+# PROBE5 republish allowed = true
+# Subtest: PROBE5 republish pledgeProofShares (merge, fresh create stamps) to a new referee
+ok 5 - PROBE5 republish pledgeProofShares (merge, fresh create stamps) to a new referee
+  ---
+  duration_ms: 208.371764
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5515.58109
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+
+
