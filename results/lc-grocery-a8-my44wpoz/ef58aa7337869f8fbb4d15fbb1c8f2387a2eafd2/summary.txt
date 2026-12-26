@@ -1,0 +1,3 @@
+request: lc-grocery-a8-my44wpoz by builder
+FAIL 139s #1 node tools/test/launch/a8-undo.js grocery
+    FAIL a double tap makes one new record, not two (3 controls tried) (grocery 390) | ["g.addc|p-eggs: 3 × shopLines","g.addc|p-milk: 3 × shopLines","g.addc|p-oats: 3 × shopLines"]
