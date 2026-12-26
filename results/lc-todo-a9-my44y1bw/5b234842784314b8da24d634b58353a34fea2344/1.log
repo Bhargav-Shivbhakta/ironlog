@@ -1,0 +1,24 @@
+$ node tools/test/view-only.js todo
+PASS the widget is drawn (todo, view)
+PASS no Today edit mode (todo, view)
+PASS says it is view only (todo, view)
+PASS the store can be watched (todo, view)
+PASS nothing written after 4 taps (todo, view)
+PASS no field left to type a change into (todo, view)
+PASS nothing offered that the store has to refuse (todo, view)
+PASS no JS errors (todo, view)
+PASS the widget is drawn (todo, own)
+PASS the store can be watched (todo, own)
+PASS nothing written after 60 taps (todo, own)
+PASS nothing offered that the store has to refuse (todo, own)
+PASS no JS errors (todo, own)
+PASS the widget is drawn (todo, edit)
+PASS with edit the controls stay (todo, edit)
+PASS the counter does see a write (todo, edit)
+PASS the shared task is shown with no tick; mine keep theirs (todo page, own)
+PASS no JS errors (todo page, own)
+PASS a shared task given to me keeps its tick (todo page, own)
+PASS and ticking it is saved (todo page, own)
+ALL PASS
+
+
