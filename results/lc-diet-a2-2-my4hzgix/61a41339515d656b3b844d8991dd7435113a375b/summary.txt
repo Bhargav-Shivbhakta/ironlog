@@ -1,0 +1,5 @@
+request: lc-diet-a2-2-my4hzgix by builder
+PASS 25s #1 V=1 node tools/test/training-taps.js tools/test/jobs/diet-keys.json --page "features/diet/dev.html?widgets=diet:L&keys=1" --widths 390
+PASS 29s #2 V=1 node tools/test/training-taps.js tools/test/jobs/diet-pages.json --page "features/diet/dev.html?widgets=diet:L" --widths 390
+PASS 6s #3 V=1 node tools/test/training-taps.js tools/test/jobs/diet-schedule.json --page "features/diet/dev.html?widgets=diet:L" --widths 390
+PASS 7s #4 V=1 node tools/test/training-taps.js tools/test/jobs/diet-train.json --page "features/diet/dev.html?widgets=diet:L&train=1" --widths 390
