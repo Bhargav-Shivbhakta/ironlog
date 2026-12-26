@@ -1,0 +1,8 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/grocery-door-tabs.json --page "app/grocery/index.html" --widths 390
+PASS precision 390 | daily  0 taps | Door (phone): the row shows List, Meals, Pantry and Cook, List is where you are
+PASS precision 390 | daily  1 tap  | Door (phone): Meals in one tap
+PASS precision 390 | daily  1 tap  | Door (phone): Pantry in one tap
+PASS precision 390 | daily  1 tap  | Door (phone): Cook in one tap
+grocery-door-tabs.json: 4 job runs, 4 passed, 0 failed; 4 jobs (4 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
