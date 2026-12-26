@@ -1,0 +1,43 @@
+request: abuse-rules2-my4da5a6 by builder
+FAIL 87s #1 firestore + storage rules (emulator)
+    not ok 68 - household and grant together: the higher access wins, a lower grant never reduces household edit
+    error: |-
+    not ok 3 - checkins
+    error: |-
+    not ok 4 - water
+    error: |-
+    not ok 5 - trainingPlan
+    error: |-
+    not ok 10 - meals
+    error: |-
+    not ok 12 - goals
+    error: |-
+    not ok 20 - routines
+    error: |-
+    not ok 21 - blockDone
+    error: |-
+    not ok 22 - scheduleCategories
+    error: |-
+    not ok 29 - notes
+    error: |-
+    not ok 30 - lists
+    error: |-
+    not ok 48 - transactions
+    error: |-
+    not ok 55 - incomeSources
+    error: |-
+    not ok 56 - taxReturns
+    error: |-
+    not ok 89 - every registry kind: the owner (or a household member) writes; a stranger and signed-out do not; partner follows the share level
+    error: '13 subtests failed'
+    not ok 108 - every personal app: view = the partner reads and cannot add, change or delete; edit = can
+    error: |-
+    not ok 166 - voice log water: own, and the other person only with their edit switch (history entry); refused in plain words otherwise
+    error: |-
+    not ok 171 - edit level: partner reads, adds, changes and soft-deletes, each with a history entry
+    error: |-
+    not ok 173 - a partner history entry needs the matching record write in the same batch
+    error: |-
+    not ok 175 - largest allowed partner batch: one partner record (late create of a day record) + its history entry
+    error: |-
+PASS 8s #2 cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub "node --test --test-concurrency=1 abuse.test.js storage.test.js" 2>&1 | grep -vE "^# *(segments|simple|\\}|\\])" | tail -150
