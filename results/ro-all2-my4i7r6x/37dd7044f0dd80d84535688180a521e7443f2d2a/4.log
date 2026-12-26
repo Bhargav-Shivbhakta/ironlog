@@ -1,0 +1,105 @@
+$ git show HEAD:firestore.rules > firestore.rules && git show HEAD:storage.rules > storage.rules && cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub "node --test --test-concurrency=1 read-only.test.js"
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: firestore, storage
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[33m[1m⚠ [22m[39m Unexpected rules runtime error: WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by com.google.protobuf.UnsafeUtil$MemoryAccessor (file:/home/runner/.cache/firebase/emulators/cloud-storage-rules-runtime-v1.1.3.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.protobuf.UnsafeUtil$MemoryAccessor
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+
+[36m[1mi [22m[39m Running script: [1mnode --test --test-concurrency=1 read-only.test.js[22m
+TAP version 13
+# Subtest: every write rule in firestore.rules and storage.rules goes through writable() (or is `if false`), and no rule mixes reads with writes
+ok 1 - every write rule in firestore.rules and storage.rules goes through writable() (or is `if false`), and no rule mixes reads with writes
+  ---
+  duration_ms: 4005.613749
+  type: 'test'
+  ...
+# Subtest: off (no flags doc, readOnly false): the app's writes pass
+ok 2 - off (no flags doc, readOnly false): the app's writes pass
+  ---
+  duration_ms: 1097.810602
+  type: 'test'
+  ...
+# [2026-12-26T14:30:23.411Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a1668 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L398, evaluation error at L555:24 for 'create' @ L555, false for 'update' @ L398, evaluation error at L560:24 for 'update' @ L560, false for 'create' @ L398, false for 'create' @ L555
+# [2026-12-26T14:30:23.444Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a1669 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L398, evaluation error at L560:24 for 'update' @ L560, false for 'update' @ L398, false for 'update' @ L560
+# [2026-12-26T14:30:23.468Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a166a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L399, evaluation error at L569:24 for 'delete' @ L569, false for 'delete' @ L399, false for 'delete' @ L569
+# [2026-12-26T14:30:23.517Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a166b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L398, evaluation error at L423:24 for 'create' @ L423, Unable to evaluate the expression as the maximum of 1000 expressions to evaluate has been reached. for 'create' @ L555, false for 'update' @ L398, false for 'update' @ L440, false for 'update' @ L560, false for 'create' @ L398, evaluation error at L555:24 for 'create' @ L555, false for 'update' @ L398, evaluation error at L560:24 for 'update' @ L560, false for 'create' @ L398, false for 'create' @ L555
+# [2026-12-26T14:30:23.546Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a166c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L603:26 for 'create' @ L603, evaluation error at L607:26 for 'update' @ L607, false for 'create' @ L603
+# [2026-12-26T14:30:23.572Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a166d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L607:26 for 'update' @ L607, false for 'update' @ L607
+# [2026-12-26T14:30:23.613Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a166e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L398, evaluation error at L412:24 for 'update' @ L412, false for 'update' @ L560, false for 'update' @ L398, false for 'update' @ L412, false for 'update' @ L560
+# [2026-12-26T14:30:23.638Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a166f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'delete' @ L399, evaluation error at L422:24 for 'delete' @ L422, false for 'delete' @ L569, false for 'delete' @ L399, false for 'delete' @ L422, false for 'delete' @ L569
+# [2026-12-26T14:30:23.662Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a1670 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L365:24 for 'update' @ L365, false for 'update' @ L365
+# [2026-12-26T14:30:23.692Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a1671 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L402:32 for 'create' @ L402, evaluation error at L402:32 for 'update' @ L402, false for 'update' @ L402
+# [2026-12-26T14:30:23.734Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a1672 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L398, evaluation error at L555:24 for 'create' @ L555, false for 'update' @ L398, evaluation error at L560:24 for 'update' @ L560, false for 'create' @ L398, evaluation error at L555:24 for 'create' @ L555, false for 'update' @ L398, evaluation error at L560:24 for 'update' @ L560, false for 'create' @ L398, false for 'create' @ L555
+# Subtest: on: every one of those writes is refused, for the owner, the partner and the household alike
+ok 3 - on: every one of those writes is refused, for the owner, the partner and the household alike
+  ---
+  duration_ms: 586.366365
+  type: 'test'
+  ...
+# Subtest: on: reads keep working (own records, partner's shared records, household records, queries)
+ok 4 - on: reads keep working (own records, partner's shared records, household records, queries)
+  ---
+  duration_ms: 469.191172
+  type: 'test'
+  ...
+# [2026-12-26T14:30:24.535Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a1681 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L398, evaluation error at L555:24 for 'create' @ L555, false for 'update' @ L398, evaluation error at L560:24 for 'update' @ L560, false for 'create' @ L398, false for 'create' @ L555
+# Subtest: off again: writes pass at once, and the other flags are untouched by the switch
+ok 5 - off again: writes pass at once, and the other flags are untouched by the switch
+  ---
+  duration_ms: 445.035582
+  type: 'test'
+  ...
+# [2026-12-26T14:30:24.930Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a168b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L731, false for 'update' @ L731
+# [2026-12-26T14:30:24.939Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a168c error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-26T14:30:24.973Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a168e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L731, false for 'update' @ L731
+# [2026-12-26T14:30:24.983Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a168f error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# [2026-12-26T14:30:25.016Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a1691 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L731, false for 'update' @ L731
+# [2026-12-26T14:30:25.031Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x387a1692 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+# Subtest: site/status: anyone reads it (signed out too) for the banner; no client writes it, admins included; config/flags stays closed
+ok 6 - site/status: anyone reads it (signed out too) for the banner; no client writes it, admins included; config/flags stays closed
+  ---
+  duration_ms: 323.024196
+  type: 'test'
+  ...
+# Subtest: Storage: on refuses every client write; reads of your own file go on; off restores
+ok 7 - Storage: on refuses every client write; reads of your own file go on; off restores
+  ---
+  duration_ms: 2308.657716
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9521.033708
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  storage:[22m[39m Stopping Storage Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+
