@@ -1,0 +1,16 @@
+$ node tools/test/launch/a11-offline.js notes
+build:  | Build failed: a widget is over its first-paint budget (see the list above). Fix it, or record the debt with --write-budget (debts only go down).
+PASS notes: the release build has app/index.html
+PASS the service worker controls the page after one visit (notes, 390)
+PASS the door draws offline (notes, 390)
+PASS notes's own controls found to tap offline: nt.new, nt.menu|lapmore|, nt.laptab|all, nt.laptab|lists (notes, 390)
+PASS every file came from the device offline, after taps on nt.new, nt.menu|lapmore|, nt.laptab|all, nt.laptab|lists (notes, 390)
+PASS no JS errors offline (notes, 390)
+PASS the service worker controls the page after one visit (notes, 1440)
+PASS the door draws offline (notes, 1440)
+PASS notes's own controls found to tap offline: nt.new, nt.menu|lapmore|, nt.laptab|all, nt.laptab|lists (notes, 1440)
+PASS every file came from the device offline, after taps on nt.new, nt.menu|lapmore|, nt.laptab|all, nt.laptab|lists (notes, 1440)
+PASS no JS errors offline (notes, 1440)
+ALL PASS
+
+
