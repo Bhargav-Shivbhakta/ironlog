@@ -1,0 +1,35 @@
+$ node tools/test/launch/a10-speed.js today
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 859 | 345 | 132 | 96 | 1.27 | 0.26 | 0.69 | 2.05 | 343 | 1.33 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| today | 897 | 363 | 132 | 118 | 1.27 | 0.28 | 0.75 | 2.06 | 345 | 1.37 | 2 / 59 | 1 / 62 | 0 | 0 | BYTES LONGTASK |
+
+Worst frames, today phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  194 354ms  
+  1489 128ms  13 Scheduler.yield.then  chunk-TNBJFY63.js -1
+  1377 112ms  29 TimerHandler:setTimeout   -1
+  1300 57ms  26 IDBTransaction.oncomplete   -1
+
+Worst frames, today laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  182 343ms  
+  1501 90ms  30 TimerHandler:setTimeout   -1
+  1858 72ms  
+  1413 66ms  
+PASS today phone: ready cold 1.27 s, warm 0.26 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 132 KB gz by ready
+FAIL today laptop: ready cold 1.27 s, warm 0.28 s; long tasks cold 2 (worst 59 ms), warm 1 (worst 62 ms); 132 KB gz by ready | long task on a cold open 59 ms (2); long task on a warm open 62 ms (1)
+1 FAILED
+today phone cold ready 1.27 warm 0.26
+today laptop cold ready 1.27 warm 0.28
+
+

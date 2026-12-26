@@ -1,0 +1,3 @@
+request: lc-today-a10-my4cs1bg by builder
+FAIL 29s #1 node tools/test/launch/a10-speed.js today
+    FAIL today laptop: ready cold 1.27 s, warm 0.28 s; long tasks cold 2 (worst 59 ms), warm 1 (worst 62 ms); 132 KB gz by ready | long task on a cold open 59 ms (2); long task on a warm open 62 ms (1)
