@@ -1,0 +1,30 @@
+$ node tools/test/launch/a10-speed.js chores
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| chores | 570 | 225 | 106 | 60 | 1.27 | 0.28 | 0.67 | - | - | 1.30 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| chores | 601 | 238 | 95 | 67 | 1.24 | 0.26 | 0.97 | - | - | 1.28 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+Worst frames, chores phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  187 322ms  
+  1234 63ms  5 import.then  chunk-TNBJFY63.js -1
+
+Worst frames, chores laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  181 319ms  
+PASS chores phone: ready cold 1.27 s, warm 0.28 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 106 KB gz by ready
+PASS chores laptop: ready cold 1.24 s, warm 0.26 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 95 KB gz by ready
+ALL PASS
+chores phone cold ready 1.27 warm 0.28
+chores laptop cold ready 1.24 warm 0.26
+
+
