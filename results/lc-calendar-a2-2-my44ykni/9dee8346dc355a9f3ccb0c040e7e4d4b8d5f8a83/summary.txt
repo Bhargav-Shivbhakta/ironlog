@@ -1,0 +1,3 @@
+request: lc-calendar-a2-2-my44ykni by builder
+PASS 14s #1 V=1 node tools/test/training-taps.js tools/test/jobs/calendar-tall.json --page "features/calendar/dev.html?widgets=calendar:T" --widths 1440
+PASS 37s #2 V=1 node tools/test/training-taps.js tools/test/jobs/calendar-wide.json --page "features/calendar/dev.html?widgets=calendar:W" --widths 1440
