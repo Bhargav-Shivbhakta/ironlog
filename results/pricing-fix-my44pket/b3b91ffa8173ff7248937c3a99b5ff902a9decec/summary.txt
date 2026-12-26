@@ -1,0 +1,4 @@
+request: pricing-fix-my44pket by builder
+PASS 119s #1 firestore + storage rules (emulator)
+PASS 90s #2 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/soon-check.mjs --base http://127.0.0.1:8941
+PASS 22s #3 (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/landing/config-check.mjs --base http://127.0.0.1:8941
