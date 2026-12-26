@@ -1,0 +1,5 @@
+request: vfya2-fn-my4bjf2k by builder
+PASS 5s #1 cd functions && (npm ci --no-audit --no-fund >/dev/null 2>&1 || true) && npm test
+FAIL 9s #2 node --test tools/release/build.test.js
+    not ok 1 - tools/release/build.test.js
+    error: 'test failed'
