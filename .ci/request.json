@@ -1,0 +1,10 @@
+{
+ "name": "lc-skin-a5-1440-my4mwoup",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/ui-check.js 'features/skin/dev.html?widgets=skin:L' --looks precision,almanac,daylight --widths 1440 --larger",
+   "minutes": 45
+  }
+ ]
+}

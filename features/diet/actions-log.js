@@ -1,10 +1,13 @@
 // Actions of the Log food sheet and the New food screens (search, recent, saved, plate, numbers, barcode, label, dish, photo, voice). Every outside call goes through services.js,
 // so each one has its own error state and its own fallback (add by numbers). Nothing here talks to a server directly.
-import { keyInfo, stepFood } from './sheets-log.js';
+import { keyInfo, stepFood, ownOf } from './sheets-log.js';
 import { ERRORS } from './services.js';
 
 const b64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s); };
 const num = (v) => parseFloat(String(v).replace(',', '.')) || 0;
+// why Ask Wren is not there, in plain words (the server's refusal codes, services.js ERRORS)
+export const WREN_WHY = { not_configured: 'Wren is off, so add it yourself.', paid: 'Ask Wren comes with a plan. Add it yourself for now.', quota: 'This month’s Wren actions are used up. Add it yourself for now.',
+  consent_required: 'Turn on Wren in your account settings first. Add it yourself for now.', blocked: 'Wren is not available for your age group. Add it yourself.' };
 const fail = (r) => ({ say: r.say || ERRORS.unknown.say, fallback: r.fallback || 'manual', retry: !!r.retry, code: r.code });
 export function logActions(c) {
   const { m, D, services } = c, L = () => D.log;
@@ -12,7 +15,9 @@ export function logActions(c) {
   let timer = null, last = null;
   const found = (items, extra = {}) => { Object.assign(L(), { busy: false, err: null, found: items, amt: null, ...extra }); c.redraw(); };
   const oops = (r) => { Object.assign(L(), { busy: false, err: fail(r), found: null }); c.redraw(); };
-  const run = async (fn) => { last = fn; Object.assign(L(), { busy: true, err: null }); c.redraw(); try { await fn(); } catch (e) { console.error(e); oops({ code: 'unknown' }); } };
+  // one outside call at a time: a second tap while one is under way does nothing (a double tap on Ask Wren must not cost two Wren actions)
+  let inflight = false;
+  const run = async (fn) => { if (inflight) return; inflight = true; last = fn; Object.assign(L(), { busy: true, err: null }); c.redraw(); try { await fn(); } catch (e) { console.error(e); oops({ code: 'unknown' }); } finally { inflight = false; } };
   const target = () => (L().target ? m.entryOf(L().target) : null);
   async function logKey(key) {
     const i = keyInfo(m, D, key), Lg = L(); if (!i) return null; const [k, id] = key.split(':'), slot = Lg.mode === 'log' ? Lg.slot : null;
@@ -34,7 +39,21 @@ export function logActions(c) {
     'l.plog': async () => { const p = D.plate.slice(), nm = D.plateName, sv = D.plateSave; if (!p.length) return; const r = await m.act.logPlate(p, nm || 'Plate', sv); if (!r.sheet) { D.plate = []; D.plateSave = false; D.plateName = ''; } return go(r); },
     'l.planadd': async (id) => go(await (async () => { const res = await c.engine.diary.addMeal(m.v.date, id); return { msg: res.changed === false ? 'Already on your day' : 'Added to your day', action: res.undo ? { label: 'Undo', run: async () => { await c.engine.diary.revert(res.undo); await c.reload(); } } : null, res }; })()),
     'l.preset': (k) => { L().numv = { ...(L().numv || {}), k }; c.redraw(); },
-    'l.new': (mode) => { Object.assign(L(), { view: 'new', nf: mode, found: null, err: null, busy: false, code: '', aiq: '', said: '', amt: null }); c.redraw(); },
+    'l.new': (mode) => { if (mode === 'wren') return A['l.wren'](); Object.assign(L(), { view: 'new', nf: mode, found: null, err: null, busy: false, code: '', aiq: '', said: '', amt: null, notice: '', ...(mode === 'own' ? { own: { n: (L().q || '').trim(), per: '100' } } : {}) }); c.redraw(); },
+    // Add it yourself: saved to your foods (with Undo), then logged when asked; a second tap while it saves does nothing
+    // Ask Wren: one typed food becomes Wren's estimate in the Add it yourself form, to check and edit before it is saved. A refusal (no plan, allowance
+    // used up, Wren off) says why in plain words, opens Add it yourself with the name filled in, and hides Ask Wren for the rest of this visit.
+    'l.wren': () => { if (inflight) return; const q = (L().q || '').trim(); Object.assign(L(), { view: 'new', nf: 'wren', found: null, err: null, notice: '' });
+      return run(async () => { const r = await services.estimate({ text: q });
+        if (r.ok) { const f = r.item, serv = !(f.unit === 'g' && f.basis === 100), k = serv && f.basis > 1 ? 1 / f.basis : 1, v = (x) => (x == null ? '' : String(Math.round(x * k * 10) / 10));
+          Object.assign(L(), { busy: false, nf: 'own', own: { n: f.name || q, per: serv ? 'serving' : '100', k: v(f.calories), p: v(f.protein), c: v(f.carbs), f: v(f.fat), wren: true, via: f.via || '' } }); return c.redraw(); }
+        D.wrenWhy = WREN_WHY[r.code] || null;
+        Object.assign(L(), { busy: false, nf: 'own', own: { n: q, per: '100' }, notice: WREN_WHY[r.code] || r.say }); c.redraw(); }); },
+    'l.oper': (v) => { L().own = { ...(L().own || {}), per: v }; c.redraw(); },
+    'l.osave': async (andLog) => { const l = L(); if (l.osaving) return; const r = ownOf(l.own); if (r.error) { l.notice = r.error; c.redraw(); return; }
+      l.osaving = true; try { const s = await m.act.newFood(r.food, r.food.defaultQty, false); Object.assign(l, { view: null, own: null, notice: '', q: '' });
+        if (+andLog === 1) return go(await m.act.logFood(s.savedId, r.food.defaultQty, {}));
+        await c.reload(); c.say({ msg: s.msg, action: { label: 'Undo', run: async () => { await c.engine.library.foods.remove(s.savedId); await c.reload(); } } }); } finally { l.osaving = false; } },
     'l.nback': () => { Object.assign(L(), { view: null, found: null, err: null, busy: false }); c.redraw(); },
     'l.back': () => c.close(),
     'l.manual': () => { Object.assign(L(), { view: null, tab: 'num', found: null, err: null, busy: false, q: '' }); c.redraw(); },
@@ -57,6 +76,7 @@ export function logActions(c) {
   };
   const input = {
     lq: (el) => { const l = L(); l.q = el.value; l.open = null; clearTimeout(timer); timer = setTimeout(async () => { c.region(); const q = (l.q || '').trim(); if (q.length < 2) { l.remote = []; l.notice = ''; return; } const r = await services.search({ q, local: m.S.foods }); if ((l.q || '').trim() !== q) return; l.remote = r.items.filter((x) => !x.id); l.notice = r.notice || ''; c.region(); }, 250); c.region(); },
+    own: (el) => { L().own = { ...(L().own || {}), [el.dataset.own]: el.value }; },
     code: (el) => { L().code = el.value; }, aiq: (el) => { L().aiq = el.value; }, voice: (el) => { L().said = el.value; }, pname: (el) => { D.plateName = el.value; },
     note: (el) => { D.noteText = el.value; },
   };
