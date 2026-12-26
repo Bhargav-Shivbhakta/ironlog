@@ -1,0 +1,53 @@
+$ node --test tools/release/build.test.js
+TAP version 13
+# (node:3991) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/tools/release/build.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/tools/release/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: every door page points at hashed files that exist, with one module entry
+ok 1 - every door page points at hashed files that exist, with one module entry
+  ---
+  duration_ms: 5.720174
+  type: 'test'
+  ...
+# Subtest: the shell carries no app engine: an app opens only when its widget is drawn
+ok 2 - the shell carries no app engine: an app opens only when its widget is drawn
+  ---
+  duration_ms: 1.138631
+  type: 'test'
+  ...
+# Subtest: the shell stays inside the door budget: eager JS + kit CSS + Today CSS <= 80 KB gzip; with the hub, the precision look and the icon sprite <= 86.5 KB (was 85: the boot is split in three scripts so none runs over 50 ms on a phone, which costs about 1 KB of compression) (a guard: the budget of 80 KB including a door and its first widget is not met yet)
+ok 3 - the shell stays inside the door budget: eager JS + kit CSS + Today CSS <= 80 KB gzip; with the hub, the precision look and the icon sprite <= 86.5 KB (was 85: the boot is split in three scripts so none runs over 50 ms on a phone, which costs about 1 KB of compression) (a guard: the budget of 80 KB including a door and its first widget is not met yet)
+  ---
+  duration_ms: 4.844701
+  type: 'test'
+  ...
+# Subtest: the map written into each page names every feature stylesheet by its hashed file; the flat copies for new URL(import.meta.url) exist
+ok 4 - the map written into each page names every feature stylesheet by its hashed file; the flat copies for new URL(import.meta.url) exist
+  ---
+  duration_ms: 3.232545
+  type: 'test'
+  ...
+# Subtest: the service worker lists the shell exactly and its version follows the files
+ok 5 - the service worker lists the shell exactly and its version follows the files
+  ---
+  duration_ms: 4.091954
+  type: 'test'
+  ...
+# Subtest: names carry a content hash and the bundle is minified (gzip of the entry under 50 KB)
+ok 6 - names carry a content hash and the bundle is minified (gzip of the entry under 50 KB)
+  ---
+  duration_ms: 0.825838
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8289.678664
+
+

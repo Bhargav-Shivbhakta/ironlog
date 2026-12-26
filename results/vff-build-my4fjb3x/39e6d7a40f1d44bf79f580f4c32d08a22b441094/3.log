@@ -1,0 +1,32 @@
+$ node tools/release/build.js >/dev/null 2>&1; node --test tools/release/dist-peeks.test.js > /tmp/dp.log 2>&1; s=$?; cat /tmp/dp.log; grep -q '^# skipped 0' /tmp/dp.log && [ $s = 0 ]
+TAP version 13
+# (node:4255) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/tools/release/dist-peeks.test.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/tools/release/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:4255) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/integration/lazy.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# Subtest: dist: every relative import of every built file exists, none points into the source tree
+ok 1 - dist: every relative import of every built file exists, none points into the source tree
+  ---
+  duration_ms: 38.741623
+  type: 'test'
+  ...
+# Subtest: dist: each app's peek is bundled (one entry in PEEKS, its code in some built file)
+ok 2 - dist: each app's peek is bundled (one entry in PEEKS, its code in some built file)
+  ---
+  duration_ms: 28.391431
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 146.041138
+
+

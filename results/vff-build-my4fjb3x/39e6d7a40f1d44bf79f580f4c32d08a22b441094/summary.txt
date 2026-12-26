@@ -1,0 +1,4 @@
+request: vff-build-my4fjb3x by builder
+PASS 9s #1 node tools/release/build.js
+PASS 9s #2 node --test tools/release/build.test.js
+PASS 9s #3 node tools/release/build.js >/dev/null 2>&1; node --test tools/release/dist-peeks.test.js > /tmp/dp.log 2>&1; s=$?; cat /tmp/dp.log; grep -q '^# skipped 0' /tmp/dp.log && [ $s = 0 ]
