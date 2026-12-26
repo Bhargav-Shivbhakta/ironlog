@@ -24,3 +24,15 @@ test('pick: by equipment, goal and days a week, closest days first', () => {
   const r = pickReady({ kit: 'none', days: 3, goal: 'muscle' }); assert.ok(r.length >= 3); assert.ok(r.every((p) => p.kit === 'none' && p.goal === 'muscle' && p.days <= 3)); assert.equal(r[0].days, 3);
   assert.ok(pickReady({ kit: 'home', goal: 'strength' }).some((p) => p.split === 'strength3')); assert.equal(pickReady({ kit: 'none', goal: 'strength', days: 3 }).some((p) => p.split === 'strength3'), false);
 });
+// launch check 2026-12-26: setup's "Where do you train?" builds a real first workout, starting today
+test('starter: the full-body programme for the kit, first day today, then every other day, valid', async () => {
+  const { starterDraft } = await import('../programmes.js');
+  for (const [day, wd] of [['2026-12-26', 'Saturday'], ['2026-12-28', 'Monday'], ['2026-12-27', 'Sunday']]) for (const kit of ['gym', 'home', 'none']) {
+    const d = starterDraft(kit, day); assert.equal(validate(d), null); assert.equal(d.start, day); assert.equal(d.starter, kit);
+    const used = WEEKDAYS.filter((w) => d.days[w].exercises.length); assert.equal(used.length, 3, kit + ' ' + day);
+    assert.ok(d.days[wd].exercises.length >= 4, kit + ' ' + day + ': a workout today'); assert.equal(d.days[wd].name, 'Full body A');
+    for (const w of used) for (const e of d.days[w].exercises) { assert.ok(eqOf.has(e.name), e.name); if (ALLOWED[kit]) assert.ok(ALLOWED[kit].has(e.kind), kit + ': ' + e.name); }
+    const plan = buildProgramme(d); assert.equal(plan.week[wd].status, 'Train'); assert.ok(plan.workouts[1][wd].length >= 4);
+  }
+  assert.equal(starterDraft('nope', '2026-12-26').starter, 'gym');
+});
