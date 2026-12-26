@@ -1,0 +1,10 @@
+request: lc-notes-static-a14-3-brk-my4c9n0e by builder
+FAIL 17s #1 node tools/test/launch/break.js notes A14 3; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js notes
+    not ok 4 - rules answer (the server could not use the model): the on-device version is used and says so
+    not ok 9 - spoken lists: commas, "and", filler words, pairs kept together; commands find the list by name
+    not ok 29 - limits: 5,000 items in one list is fine and one tick writes one record; 300,000 characters in a note; one more is refused with a plain line
+    not ok 37 - the Jot field: a note takes the line on top (the message is plain text); "[ ] name" makes a list; a command adds to a named list
+    not ok 62 - paste lines: bullets, numbers, [ ], tabs, blanks, long lines: same items as live
+    not ok 124 - engine: price, photo, drawing, place and voice are saved, searchable where they are words, and each undoes
+    not ok 125 - engine: a trip makes one packing list, a recipe adds only what is missing, shared text becomes a note or a list
+    FAIL notes: unit tests 153 pass, 7 fail, in 35 files
