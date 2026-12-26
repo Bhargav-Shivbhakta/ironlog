@@ -185,3 +185,12 @@ test('a skipped day stays quiet; tomorrow and yesterday are the right way round'
   assert.equal(row('Asia/Tokyo').day, 'tomorrow'); assert.equal(row('Pacific/Honolulu').day, 'today'); assert.equal(row('Asia/Tokyo').day === 'tomorrow', true);
   const early = Date.UTC(2026, 11, 14, 2, 0); assert.equal(CT.info({ id: 'y', label: 'y', tz: 'America/Los_Angeles' }, early, 'UTC').day, 'yesterday'); assert.equal(CT.info({ id: 'z', label: 'z', tz: 'UTC' }, early, 'UTC').day, 'today');
 });
+
+// Launch A14 (2026-12-26): a break that dropped Sunday (day 0) from an alarm's days went unseen. Sunday is a weekday like the others.
+test('Sunday alarms: day 0 is kept, rings on Sunday, and is next from a Saturday', () => {
+  const r = AL.normalise({ time: '08:15', days: [0] }); assert.deepEqual(r.alarm.days, [0]);
+  assert.deepEqual(AL.normalise({ time: '08:15', days: [6, 0, 7, -1] }).alarm.days, [0, 6], 'out-of-range days go, Sunday stays');
+  assert.equal(AL.occursOn(r.alarm, '2026-12-27'), true, '27 Dec 2026 is a Sunday'); assert.equal(AL.occursOn(r.alarm, '2026-12-26'), false);
+  const sat = Date.UTC(2026, 11, 26, 9, 0), next = AL.nextOccurrence({ ...r.alarm, on: true }, sat, 'UTC');
+  assert.equal(next.ms, Date.UTC(2026, 11, 27, 8, 15)); assert.equal(next.date, '2026-12-27');
+});

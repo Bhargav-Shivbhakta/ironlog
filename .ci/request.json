@@ -1,0 +1,22 @@
+{
+ "name": "lc-budget-a2-2-my4mt28w",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/budget-comments.json --page \"features/budget/preview.html?widgets=budget:L\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/budget-core.json --page \"features/budget/preview.html?widgets=budget:L\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/budget-finish.json --page \"features/budget/preview.html?widgets=budget:L&keys=1&svc=advisor,assistant,aiRecap\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/budget-future.json --page \"features/budget/preview.html?widgets=budget:L\" --widths 390",
+   "minutes": 12
+  }
+ ]
+}
