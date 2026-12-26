@@ -1,0 +1,21 @@
+$ node tools/test/view-only.js chores
+PASS the widget is drawn (chores, view)
+PASS no Today edit mode (chores, view)
+PASS says it is view only (chores, view)
+PASS the store can be watched (chores, view)
+PASS nothing written after 15 taps (chores, view)
+PASS no field left to type a change into (chores, view)
+PASS nothing offered that the store has to refuse (chores, view)
+PASS no JS errors (chores, view)
+PASS the widget is drawn (chores, own)
+PASS says it is view only (chores, own)
+PASS the store can be watched (chores, own)
+PASS nothing written after 15 taps (chores, own)
+PASS no field left to type a change into (chores, own)
+PASS nothing offered that the store has to refuse (chores, own)
+PASS no JS errors (chores, own)
+PASS the widget is drawn (chores, edit)
+PASS with edit the controls stay (chores, edit)
+ALL PASS
+
+
