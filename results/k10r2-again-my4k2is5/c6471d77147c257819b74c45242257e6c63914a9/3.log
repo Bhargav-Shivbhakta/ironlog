@@ -1,0 +1,131 @@
+$ node --test tools/release/migrate-admin.test.js
+TAP version 13
+# Subtest: training --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 1 - training --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 60.817166
+  type: 'test'
+  ...
+# (node:9177) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/features/today/settings-look.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: water --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 2 - water --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 36.124375
+  type: 'test'
+  ...
+# Subtest: today --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 3 - today --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 33.175248
+  type: 'test'
+  ...
+# Subtest: diet --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 4 - diet --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 21.114607
+  type: 'test'
+  ...
+# Subtest: chores --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 5 - chores --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 30.269914
+  type: 'test'
+  ...
+# Subtest: todo --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 6 - todo --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 32.24094
+  type: 'test'
+  ...
+# Subtest: schedule --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 7 - schedule --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 259.118278
+  type: 'test'
+  ...
+# Subtest: budget --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 8 - budget --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 25.332287
+  type: 'test'
+  ...
+# Subtest: grocery --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 9 - grocery --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 38.708158
+  type: 'test'
+  ...
+# Subtest: pledge --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 10 - pledge --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 21.414438
+  type: 'test'
+  ...
+# Subtest: skin --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 11 - skin --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 108.572015
+  type: 'test'
+  ...
+# Subtest: notes --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 12 - notes --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 39.726943
+  type: 'test'
+  ...
+# Subtest: clock --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 13 - clock --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 29.569854
+  type: 'test'
+  ...
+# Subtest: calendar --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+ok 14 - calendar --admin: same records as the signed-in copy, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 6.167497
+  type: 'test'
+  ...
+# Subtest: admin guard: refuses what the rules refuse an owner (other tree, other household, non-member, old tree, shares, foreign stamps, merge)
+ok 15 - admin guard: refuses what the rules refuse an owner (other tree, other household, non-member, old tree, shares, foreign stamps, merge)
+  ---
+  duration_ms: 0.798263
+  type: 'test'
+  ...
+# Subtest: admin sessions expose no batch, update or delete; a refused write leaves the whole transaction unwritten
+ok 16 - admin sessions expose no batch, update or delete; a refused write leaves the whole transaction unwritten
+  ---
+  duration_ms: 0.659784
+  type: 'test'
+  ...
+# Subtest: admin preflight: every --people account exists and is a member of the old account's household
+ok 17 - admin preflight: every --people account exists and is a member of the old account's household
+  ---
+  duration_ms: 0.825825
+  type: 'test'
+  ...
+# Subtest: migrate-app args: --admin and --confirm COPY (only with --run, only the word COPY); --admin never with --emulator
+ok 18 - migrate-app args: --admin and --confirm COPY (only with --run, only the word COPY); --admin never with --emulator
+  ---
+  duration_ms: 0.58813
+  type: 'test'
+  ...
+# Subtest: migrate-app finish(): dry run writes nothing; --confirm COPY copies without a prompt and ends with VERIFY PASS
+ok 19 - migrate-app finish(): dry run writes nothing; --confirm COPY copies without a prompt and ends with VERIFY PASS
+  ---
+  duration_ms: 3.73161
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 836.846605
+
+
