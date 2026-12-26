@@ -1,0 +1,4 @@
+request: lc-today-a6-my4l7q6i by builder
+FAIL 46s #1 node tools/test/launch/a6-keys.js today
+    FAIL enter: focus stays on a control after Enter on banner.menu (today, 390)
+PASS 776s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'app/index.html'
