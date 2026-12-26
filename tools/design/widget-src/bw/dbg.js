@@ -1,2 +1,0 @@
-const srv=require('./srv.js');(async()=>{const {b,p}=await srv('design/widgets/budget.html',1440,900,1);await p.click('#c-look [data-v=almanac]');await p.waitForTimeout(300);
-console.log(await p.evaluate(()=>{const e=document.querySelector('.widget--S .t-num, .widget--S .t-big');const s=getComputedStyle(e);const sm=e.querySelector('small');return e.className+' | '+s.fontFamily+' '+s.fontSize+' '+s.fontWeight+' | small display '+getComputedStyle(sm).display+' | '+document.fonts.check('40px Newsreader')}));await b.close()})();

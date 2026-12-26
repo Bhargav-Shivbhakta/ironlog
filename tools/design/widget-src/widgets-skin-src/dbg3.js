@@ -1,2 +1,0 @@
-const L=require('./lib.js');(async()=>{const {b,p}=await L('design/widgets/skin.html',{look:'precision',dev:'laptop',dpr:1});
-console.log(JSON.stringify(await p.evaluate(()=>{const c=document.querySelector('#f .widget--W .widget-body');[...c.querySelectorAll('[data-drop]')].forEach(e=>e.style.display='');const B=c.getBoundingClientRect().bottom;return [...c.querySelectorAll('*')].map(x=>{const r=x.getBoundingClientRect();return [x.tagName+'.'+(typeof x.className==='string'?x.className:''),Math.round(r.bottom-B)]}).sort((a,b)=>b[1]-a[1]).slice(0,6)})));await b.close()})();

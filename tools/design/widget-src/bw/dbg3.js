@@ -1,2 +1,0 @@
-const srv=require('./srv.js');(async()=>{const {b,p}=await srv('design/widgets/budget.html?sheet=needs',1440,1000,1);await p.click('#f-main .wsheet [data-act="bud.bill|1"]');await p.waitForTimeout(500);
-await p.locator('#f-main .wsheet').evaluate(e=>e.scrollIntoView({block:'end'}));const sb=await p.locator('#f-main .wsheet').boundingBox();console.log(sb,await p.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return e.className+' / '+e.parentElement.className},[sb.x+sb.width/2,sb.y-30]));await b.close()})();
