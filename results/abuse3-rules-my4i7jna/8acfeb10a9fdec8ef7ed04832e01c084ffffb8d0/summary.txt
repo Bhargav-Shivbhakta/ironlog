@@ -1,0 +1,42 @@
+request: abuse3-rules-my4i7jna by builder
+FAIL 139s #1 firestore + storage rules (emulator)
+    not ok 46 - a partner with edit share on goals still cannot read prefs, habits, pin or menus (or the rest of goals other than the allowed ones)
+    error: |-
+    not ok 49 - grants: a viewer or editor grant on goals opens targets but none of the eight Diet documents, for reading or writing
+    error: |-
+    not ok 68 - editor: writes with a history entry; without one, with a wrong kind or for an ungranted kind it is denied
+    error: |-
+    not ok 69 - coach: sets the plan (plan kinds) with a history entry; cannot write other kinds, even granted
+    error: |-
+    not ok 73 - lowering a grant takes effect at once; the editor is now read-only
+    error: |-
+    not ok 78 - household and grant together: the higher access wins, a lower grant never reduces household edit
+    error: |-
+    not ok 80 - grantee history entries: a lone entry or a viewer entry is denied; the owner reads and purges them
+    error: |-
+    not ok 96 - L4 Budget: a member adds, edits or deletes only their own comment and reaction; another member's are refused
+    error: |-
+    not ok 98 - L6 focusPresence heartbeat and leave, as the store writes them (merge-set, fresh create stamps), pass for your own record only
+    error: |-
+    not ok 1 - workouts
+    error: |-
+    not ok 2 - cardio
+    error: |-
+    not ok 3 - checkins
+    error: |-
+    not ok 4 - water
+    error: |-
+    not ok 5 - trainingPlan
+    error: |-
+    not ok 6 - body
+    error: |-
+    not ok 7 - waterPlan
+    error: |-
+    not ok 9 - recipes
+    error: |-
+    not ok 10 - meals
+    error: |-
+    not ok 11 - diary
+    error: |-
+    not ok 12 - goals
+    error: |-
