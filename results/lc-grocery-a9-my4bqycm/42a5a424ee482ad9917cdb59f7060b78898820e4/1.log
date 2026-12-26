@@ -1,0 +1,21 @@
+$ node tools/test/view-only.js grocery
+PASS the widget is drawn (grocery, view)
+PASS no Today edit mode (grocery, view)
+PASS says it is view only (grocery, view)
+PASS the store can be watched (grocery, view)
+PASS nothing written after 34 taps (grocery, view)
+PASS no field left to type a change into (grocery, view)
+PASS nothing offered that the store has to refuse (grocery, view)
+PASS no JS errors (grocery, view)
+PASS the widget is drawn (grocery, own)
+PASS says it is view only (grocery, own)
+PASS the store can be watched (grocery, own)
+PASS nothing written after 60 taps (grocery, own)
+PASS no field left to type a change into (grocery, own)
+PASS nothing offered that the store has to refuse (grocery, own)
+PASS no JS errors (grocery, own)
+PASS the widget is drawn (grocery, edit)
+PASS with edit the controls stay (grocery, edit)
+ALL PASS
+
+
