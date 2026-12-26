@@ -1,0 +1,12 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/today-settings-laptop.json --page "app/index.html" --widths 390,1440
+SKIP precision 390 | Budget laptop: the Settings tab, change one switch | not for this width
+SKIP precision 390 | Chores laptop: the Settings tab, change one switch | not for this width
+SKIP precision 390 | Diet laptop: the Settings tab, change one switch | not for this width
+SKIP precision 390 | Training laptop: the Settings tab, change one switch | not for this width
+PASS precision 1440 | weekly 2 taps | Budget laptop: the Settings tab, change one switch
+PASS precision 1440 | weekly 2 taps | Chores laptop: the Settings tab, change one switch
+PASS precision 1440 | weekly 2 taps | Diet laptop: the Settings tab, change one switch
+PASS precision 1440 | weekly 2 taps | Training laptop: the Settings tab, change one switch
+today-settings-laptop.json: 4 job runs, 4 passed, 0 failed; 4 jobs (0 daily, max -Infinity taps; 4 weekly, max 2 taps)
+
+
