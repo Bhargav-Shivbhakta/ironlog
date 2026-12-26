@@ -1,0 +1,6 @@
+request: lc-chores-static-my4mvj3k by builder
+PASS 0s #1 node tools/test/launch/a1-parity.js chores
+PASS 1s #2 node tools/test/launch/a12-safe.js chores
+PASS 0s #3 node --test --test-name-pattern='^chores:|bug: chores ' test/migration/release-migrate.test.js > /tmp/a13.log 2>&1; s=$?; cat /tmp/a13.log; grep -q '^# pass [1-9]' /tmp/a13.log && [ $s = 0 ]
+PASS 21s #4 node tools/test/launch/a14-unit.js chores
+PASS 0s #5 node tools/test/launch/a17-tokens.js chores --verbose
