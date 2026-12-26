@@ -1,0 +1,11 @@
+request: lc-chores-static-a14-1-brk-my4c9adz by builder
+FAIL 20s #1 node tools/test/launch/break.js chores A14 1; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js chores
+    not ok 6 - merge on the store: the old lists become one list; reversible; running it twice does not double anything
+    not ok 15 - the log: filter, edit moves the chore's date, delete and restore, heat map; the backup round trip with Undo last restore
+    not ok 19 - done for yesterday, a duplicate asks first, "earlier" has no clock time
+    not ok 40 - golden done and undo: dates, notes, doers, rotation, repeats [UTC]
+    not ok 42 - golden done and undo: dates, notes, doers, rotation, repeats [Asia/Kolkata]
+    not ok 44 - golden done and undo: dates, notes, doers, rotation, repeats [America/New_York]
+    not ok 47 - golden recalc of lastCompleted, input checks and backup checks
+    not ok 61 - merge: the same chore in both old lists becomes one; linked or same-named household chores are matched, not copied; nothing counted twice
+    FAIL chores: unit tests 114 pass, 8 fail, in 17 files
