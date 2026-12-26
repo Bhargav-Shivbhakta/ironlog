@@ -1,0 +1,8 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/skin-check.json --page "features/skin/dev.html?widgets=skin:L&app=shelf&ing=1" --widths 390
+PASS precision 390 | weekly 2 taps | Shelf: check a pasted ingredient list (two taps)
+PASS precision 390 | weekly 3 taps | Shelf: add a word to my avoid list, then Undo
+PASS precision 390 | weekly 1 tap  | Shelf: the avoid list shows which products on the shelf have its words
+PASS precision 390 | weekly 1 tap  | Shelf: a product shows what its label holds (one tap)
+skin-check.json: 4 job runs, 4 passed, 0 failed; 4 jobs (0 daily, max -Infinity taps; 4 weekly, max 3 taps)
+
+
