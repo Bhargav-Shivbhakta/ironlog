@@ -1,0 +1,6 @@
+request: wren-all-my41ykgs by builder
+PASS 140s #1 all node tests
+PASS 3s #2 functions tests
+PASS 128s #3 firestore + storage rules (emulator)
+PASS 8s #4 release build + budget
+PASS 6s #5 cd functions && npm ci --silent >/dev/null 2>&1; node --test
