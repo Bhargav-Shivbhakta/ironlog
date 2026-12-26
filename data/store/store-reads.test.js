@@ -110,3 +110,14 @@ test('a record the server says does not exist is asked for once, until a write o
   await store.create('settings', { activeSet: 'b' }, { id: r.id }); assert.equal((await store.get(r)).activeSet, 'b');
   asked.length = 0; bus.emit('app.visible', {}); await bus.idle(); await store.get(r); assert.deepEqual(asked, ['server']);
 });
+// strict server reads (verifier 2026-12-26): "not on the server" only when the server said so; offline is an error, never an empty answer
+test('a strict server read throws offline instead of reading the empty cache as "none"', async () => {
+  const { store, backend } = setup(); await store.create('settings', { a: 1 }, { id: 'budget' }); await settle();
+  assert.equal((await store.get({ kind: 'settings', id: 'budget' }, { source: 'server', strict: true })).a, 1);
+  assert.equal(await store.get({ kind: 'settings', id: 'nothere' }, { source: 'server', strict: true }), null, 'online: the server says it is not there');
+  const fresh = createStore({ backend: createMemoryBackend({ server: backend.server || createMemoryServer({ clock: () => 1000 }), clock: () => 900, online: false }), ids: () => 'z' });
+  fresh.plug({ session: () => ({ uid: 'alice', hid: 'h1' }) });
+  await assert.rejects(fresh.get({ kind: 'settings', id: 'budget' }, { source: 'server', strict: true }), /offline/);
+  await assert.rejects(fresh.query('budgetCategories', [], { source: 'server', strict: true }), /offline/);
+  assert.equal(await fresh.get({ kind: 'settings', id: 'budget' }, { source: 'server' }), null, 'without strict the old answer stays (the cache)');
+});

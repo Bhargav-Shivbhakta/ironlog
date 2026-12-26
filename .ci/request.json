@@ -1,0 +1,10 @@
+{
+ "name": "lc-today-a5-dark-820-my4mxyji",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'app/index.html' --looks precision,almanac,daylight --widths 820 --larger",
+   "minutes": 45
+  }
+ ]
+}
