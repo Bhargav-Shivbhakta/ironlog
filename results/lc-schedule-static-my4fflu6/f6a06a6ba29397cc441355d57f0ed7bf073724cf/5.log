@@ -1,0 +1,6 @@
+$ node tools/test/launch/a17-tokens.js schedule --verbose
+info schedule: 528 kit tokens; 58 files scanned
+info schedule: var(--x) names not in design/tokens.css (app-local or kit-component vars; check they map to a token): p h
+PASS schedule: hand-written design values 0 {}
+
+

@@ -1,0 +1,85 @@
+$ node --test --test-name-pattern='^schedule:|bug: schedule ' test/migration/release-migrate.test.js > /tmp/a13.log 2>&1; s=$?; cat /tmp/a13.log; grep -q '^# pass [1-9]' /tmp/a13.log && [ $s = 0 ]
+TAP version 13
+# Subtest: schedule: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+ok 1 - schedule: dry run plans, run copies only this app's new paths, verify passes, second run copies nothing, old tree untouched
+  ---
+  duration_ms: 358.509609
+  type: 'test'
+  ...
+# Subtest: schedule: routines from the engine (ids, oldest saved shape), ticks by block id, one past the day reported, settings, events without To-Do items
+ok 2 - schedule: routines from the engine (ids, oldest saved shape), ticks by block id, one past the day reported, settings, events without To-Do items
+  ---
+  duration_ms: 2.586852
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong block link FAILS
+ok 3 - verify bites a converter bug: schedule with a wrong block link FAILS
+  ---
+  duration_ms: 227.124442
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong tick source FAILS
+ok 4 - verify bites a converter bug: schedule with a wrong tick source FAILS
+  ---
+  duration_ms: 224.409839
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong block start FAILS
+ok 5 - verify bites a converter bug: schedule with a wrong block start FAILS
+  ---
+  duration_ms: 231.487604
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong tick block id FAILS
+ok 6 - verify bites a converter bug: schedule with a wrong tick block id FAILS
+  ---
+  duration_ms: 212.205401
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong event title FAILS
+ok 7 - verify bites a converter bug: schedule with a wrong event title FAILS
+  ---
+  duration_ms: 199.026126
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong settings auto FAILS
+ok 8 - verify bites a converter bug: schedule with a wrong settings auto FAILS
+  ---
+  duration_ms: 218.752145
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong event without the new shape FAILS
+ok 9 - verify bites a converter bug: schedule with a wrong event without the new shape FAILS
+  ---
+  duration_ms: 197.872061
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong fortnightly event repeating weekly FAILS
+ok 10 - verify bites a converter bug: schedule with a wrong fortnightly event repeating weekly FAILS
+  ---
+  duration_ms: 201.733994
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong event on the wrong day in the new shape FAILS
+ok 11 - verify bites a converter bug: schedule with a wrong event on the wrong day in the new shape FAILS
+  ---
+  duration_ms: 203.096689
+  type: 'test'
+  ...
+# Subtest: verify bites a converter bug: schedule with a wrong event a Calendar edit would not write back to Schedule FAILS
+ok 12 - verify bites a converter bug: schedule with a wrong event a Calendar edit would not write back to Schedule FAILS
+  ---
+  duration_ms: 206.973426
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2552.1949
+
+
