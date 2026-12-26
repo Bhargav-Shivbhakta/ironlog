@@ -1,0 +1,9 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/schedule-m.json --page "features/schedule/dev.html?widgets=schedule:M" --widths 390
+PASS precision 390 | daily  0 taps | M: 1 See now and next with the day meter
+PASS precision 390 | daily  1 tap  | M: 2 Tick a block (one tap)
+PASS precision 390 | daily  1 tap  | M: 3 Undo from the toast
+PASS precision 390 | daily  1 tap  | M: 4 Open a block and see what is linked
+PASS precision 390 | daily  2 taps | M: 5 Move the block 15 minutes (tap it, tap +15 min)
+schedule-m.json: 5 job runs, 5 passed, 0 failed; 5 jobs (5 daily, max 2 taps; 0 weekly, max 0 taps)
+
+
