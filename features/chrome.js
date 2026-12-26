@@ -36,7 +36,7 @@ const row = (k, label, icon, act, cur, tag = 'a', more = '') => `<${tag} ${tag =
 
 // o: {route, app, title, edit, phoneEditBar, paged, panelOn, owned(app), main, panel, sky, groups:[{name, apps}], folded:[name], me:{name, sub}, toolsHTML}
 export function shellHTML(o) {
-  const cur = SHELL.includes(o.route) ? o.route : o.route.split('-')[0], me = o.me || { name: o.name || '', sub: '' }, rail = document.documentElement.dataset.side === 'rail', c = clockWords();
+  const cur = o.setup && APPS[o.setup] ? o.setup : SHELL.includes(o.route) ? o.route : o.route.split('-')[0], me = o.me || { name: o.name || '', sub: '' }, rail = document.documentElement.dataset.side === 'rail', c = clockWords();
   const apps = (o.groups || []).map((g, i) => `<div class="hn-grp${(o.folded || []).includes(g.name) ? ' is-fold' : ''}"><button type="button" class="hn-gh" data-act="hn.fold|${esc(g.name)}" aria-expanded="${!(o.folded || []).includes(g.name)}" aria-controls="hn-g${i}" aria-label="${esc(g.name)}"><span class="hn-lbl">${esc(g.name)}</span>${ic('chevron-right', 'hn-dis')}</button>` +
     `<div class="hn-gb" id="hn-g${i}"><nav class="hn-nav" aria-label="${esc(g.name)}">${g.apps.map((k) => (o.owned(k) ? row(k, APPS[k][0], APPS[k][1], 'open|' + k, cur === k) + '</a>' : row(k, APPS[k][0] + ', not in your apps', APPS[k][1], 'paywall|' + k, false) + '<span class="hn-get hn-lbl" aria-hidden="true">Get</span></a>')).join('')}</nav></div></div>`).join('');
   const side = `<aside class="hn-side" aria-label="Sidebar"><div class="hn-hl" aria-hidden="true"></div>` +
