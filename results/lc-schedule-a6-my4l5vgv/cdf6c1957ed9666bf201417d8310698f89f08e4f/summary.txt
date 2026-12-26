@@ -1,0 +1,3 @@
+request: lc-schedule-a6-my4l5vgv by builder
+PASS 33s #1 node tools/test/launch/a6-keys.js schedule
+PASS 77s #2 THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/schedule/dev.html?widgets=schedule:L'
