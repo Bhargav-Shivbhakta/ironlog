@@ -1,0 +1,5 @@
+request: lc-notes-static-a14-1-brk-my4fkwc6 by builder
+FAIL 16s #1 node tools/test/launch/break.js notes A14 1; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js notes
+    not ok 58 - toggle: the item, its sub-items, the parent, and "finished" match live
+    not ok 72 - ticks, progress, rows and delete go through all three levels
+    FAIL notes: unit tests 158 pass, 2 fail, in 35 files
