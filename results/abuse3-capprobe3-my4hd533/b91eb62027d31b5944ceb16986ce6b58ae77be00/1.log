@@ -1,0 +1,12 @@
+$ cd test/rules && printf '{"firestore":{"rules":"x.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.ci.json && echo "" > x.rules && firebase emulators:exec --config firebase.ci.json --only firestore --project demo-hub "node --test zz-cap-probe.test.js" 2>&1 | grep -E "CAPPROBE"
+# CAPPROBE j10 request.resource.data.values().join('').size() < 10 :: str5k=DENY nest5k=DENY deep5k=DENY list5k=DENY num1=ALLOW map1=DENY list2=DENY sets50=DENY nums50=DENY bool=ALLOW nul=ALLOW ts=DENY
+# CAPPROBE j100 request.resource.data.values().join('').size() < 100 :: str5k=DENY nest5k=DENY deep5k=DENY list5k=DENY num1=ALLOW map1=DENY list2=DENY sets50=DENY nums50=ALLOW bool=ALLOW nul=ALLOW ts=DENY
+# CAPPROBE j300 request.resource.data.values().join('').size() < 300 :: str5k=DENY nest5k=DENY deep5k=DENY list5k=DENY num1=ALLOW map1=DENY list2=DENY sets50=DENY nums50=ALLOW bool=ALLOW nul=ALLOW ts=DENY
+# CAPPROBE j1000 request.resource.data.values().join('').size() < 1000 :: str5k=DENY nest5k=DENY deep5k=DENY list5k=DENY num1=ALLOW map1=DENY list2=DENY sets50=DENY nums50=ALLOW bool=ALLOW nul=ALLOW ts=DENY
+# CAPPROBE j3000 request.resource.data.values().join('').size() < 3000 :: str5k=DENY nest5k=DENY deep5k=DENY list5k=DENY num1=ALLOW map1=DENY list2=DENY sets50=DENY nums50=ALLOW bool=ALLOW nul=ALLOW ts=DENY
+# CAPPROBE j6000 request.resource.data.values().join('').size() < 6000 :: str5k=ALLOW nest5k=DENY deep5k=DENY list5k=DENY num1=ALLOW map1=DENY list2=DENY sets50=DENY nums50=ALLOW bool=ALLOW nul=ALLOW ts=DENY
+# CAPPROBE j20000 request.resource.data.values().join('').size() < 20000 :: str5k=ALLOW nest5k=DENY deep5k=DENY list5k=DENY num1=ALLOW map1=DENY list2=DENY sets50=DENY nums50=ALLOW bool=ALLOW nul=ALLOW ts=DENY
+# CAPPROBE j60000 request.resource.data.values().join('').size() < 60000 :: str5k=ALLOW nest5k=DENY deep5k=DENY list5k=DENY num1=ALLOW map1=DENY list2=DENY sets50=DENY nums50=ALLOW bool=ALLOW nul=ALLOW ts=DENY
+# CAPPROBE jnest request.resource.data.values().join('').matches('.*xxxxxxxxxx.*') :: str5k=ALLOW nest5k=DENY deep5k=DENY list5k=DENY num1=DENY map1=DENY list2=DENY sets50=DENY nums50=DENY bool=DENY nul=DENY ts=DENY
+
+
