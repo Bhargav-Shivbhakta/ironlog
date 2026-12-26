@@ -46,6 +46,8 @@ export function serverTransport({ call, flags = async () => null }) {
         const outs = await Promise.all(parts.map((d) => ai('diet.estimateFood', { description: d.slice(0, 160) })));
         return { items: outs.map((o) => food({ name: o.name, calories: o.kcal, protein: o.proteinG, carbs: o.carbG, fat: o.fatG, source: restaurant ? 'restaurant' : 'estimate', via: 'AI estimate · check it if you can' + (o.servingDescription ? ' · ' + o.servingDescription : '') })) };
       }
+      if (path === PATHS.estimate) { const o = await ai('diet.estimateFood', { description: String(body.text).slice(0, 160) });
+        return { item: food({ name: o.name, calories: o.kcal, protein: o.proteinG, carbs: o.carbG, fat: o.fatG, source: 'estimate', via: o.servingDescription || '' }) }; }
       if (path === PATHS.plan) {
         const t = body.targets || {}, o = await ai('diet.mealPlan', { targets: { kcal: t.kcal, proteinG: t.protein, carbG: t.carbs, fatG: t.fat }, days: Math.min(7, (body.options && body.options.days) || 7), recipes: (body.recipes || []).map((r) => ({ id: r.id, name: r.name, kcal: r.kcal || 1 })), pantry: body.pantry || [], ...(body.options && body.options.budget != null ? { budgetPerDay: body.options.budget } : {}) });
         return { plan: o };

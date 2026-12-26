@@ -15,6 +15,7 @@ const BREAKS = [
   ['sleep.js', 'the sleep goal stays within 4 to 12 hours', (s) => s.replace('S.minHours, S.maxHours', 'S.minHours, 24')],
   ['alarms.js', 'a skipped day stays quiet', (s) => s.replace(' && !(a.skip || []).includes(date)', '')],
   ['cities.js', 'tomorrow and yesterday the right way round', (s) => s.replace("dayDiff > 0 ? 'tomorrow' : dayDiff < 0 ? 'yesterday'", "dayDiff > 0 ? 'yesterday' : dayDiff < 0 ? 'tomorrow'")],
+  ['alarms.js', 'Sunday (day 0) stays an alarm day', (s) => s.replace('filter((d) => d >= 0 && d <= 6)', 'filter((d) => d > 0 && d <= 6)')],
   ['focus.js', 'minutes = round(seconds / 60)', (s) => s.replaceAll('Math.round(worked / 60)', 'Math.floor(worked / 60)')],
 ];
 let bad = 0;
