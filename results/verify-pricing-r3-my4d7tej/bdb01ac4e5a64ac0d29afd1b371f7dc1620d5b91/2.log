@@ -1,0 +1,17 @@
+$ node tools/test/demo-storage.js
+PASS 390px demo: the page's own storage works (in memory)
+PASS 390px demo: every door opened 
+PASS 390px demo, 12 doors: origin localStorage empty []
+PASS 390px demo: origin sessionStorage empty []
+PASS 390px demo: no IndexedDB database []
+PASS 390px demo: no JS errors 
+PASS 1440px demo: the page's own storage works (in memory)
+PASS 1440px demo: every door opened 
+PASS 1440px demo, 12 doors: origin localStorage empty []
+PASS 1440px demo: origin sessionStorage empty []
+PASS 1440px demo: no IndexedDB database []
+PASS 1440px demo: no JS errors 
+PASS control (no demo): the check sees 7 localStorage keys and 2 databases
+all passed
+
+
