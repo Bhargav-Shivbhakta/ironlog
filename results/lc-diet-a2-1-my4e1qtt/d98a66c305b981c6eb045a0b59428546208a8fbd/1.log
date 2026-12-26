@@ -1,0 +1,15 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/diet-cook.json --page "features/diet/dev.html?widgets=diet:L&partner=1&hour=12" --widths 390
+PASS precision 390 | daily  2 taps | C1 See each person's kcal and protein for this meal
+PASS precision 390 | weekly 3 taps | C2 Tick an ingredient while cooking
+PASS precision 390 | weekly 3 taps | C3 Pick another meal to cook
+PASS precision 390 | weekly 3 taps | C4 Take a recipe out of my meal, inside Cook
+PASS precision 390 | weekly 3 taps | C5 Add a recipe to my meal, inside Cook
+PASS precision 390 | weekly 3 taps | C6 Create a meal for the other person
+PASS precision 390 | weekly 9 taps | M1 Add a meal for the other person with rule, icon and Schedule link
+PASS precision 390 | weekly 2 taps | M2 Edit this meal from Today (meal name)
+PASS precision 390 | weekly 3 taps | Y1 Cooking yield worked out and saved
+PASS precision 390 | weekly 6 taps | R1 Build a recipe, Save and log
+PASS precision 390 | weekly 5 taps | F1 Own food with all its numbers
+diet-cook.json: 11 job runs, 11 passed, 0 failed; 11 jobs (1 daily, max 2 taps; 10 weekly, max 3 taps)
+
+
