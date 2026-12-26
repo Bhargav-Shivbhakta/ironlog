@@ -45,6 +45,8 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
   const wake = createWake();         // keep the screen on while a workout is under way, when the person asked for it (Settings › Training)
   const wakeSync = () => { const S = m.state, P = m.prefs ? m.prefs() : null; wake.sync(!!(P && P.wake && S && S.startedAt && !S.saved && !S.past && !S.restDay)); };
   addEventListener('hub:settings', (e) => { if (e.detail === 'training' && m.reloadPrefs) m.reloadPrefs().then(() => refresh()).catch(() => {}); });
+  // the programme was written outside this screen (first-run setup's starter, or its Undo): today's model is read again, so the open page shows it
+  addEventListener('hub:plan', (e) => { if (e.detail === 'training' && m.state) Promise.resolve(m.load()).then(() => refresh()).catch(() => {}); });
   const hosts = new Set();
   async function refresh() {
     await ensure();      // a tap on the peek asks for a refresh before the first load: without this the held tap was lost
