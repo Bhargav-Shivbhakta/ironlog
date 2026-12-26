@@ -1,0 +1,14 @@
+{
+ "name": "lc-today-a2-2-my4mxp4o",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/today-settings.json --page \"app/index.html\" --widths 390,1440",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/today-week.json --page \"app/index.html\" --widths 390,1440",
+   "minutes": 12
+  }
+ ]
+}
