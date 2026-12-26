@@ -1,0 +1,15 @@
+$ node tools/test/launch/a8-undo.js grocery
+PASS every change shows Undo or asks first: 3 of 12 controls change data (grocery 390)
+PASS Undo writes the change back (grocery 390)
+WARN saves only a remembered choice (settings), no toast (grocery 390): g.add
+PASS no JS errors (grocery 390)
+PASS a double tap makes one new record, not two (3 controls tried) (grocery 390)
+PASS two changes in the same millisecond both reach the store (g.addc|p-eggs + g.addc|p-milk) (grocery 390)
+PASS every change shows Undo or asks first: 0 of 90 controls change data (grocery 1440)
+PASS Undo writes the change back (grocery 1440)
+PASS no JS errors (grocery 1440)
+PASS a double tap makes one new record, not two (0 controls tried) (grocery 1440)
+WARN same millisecond: no two controls that change data on the first screen (grocery 1440)
+ALL PASS (2 warnings)
+
+
