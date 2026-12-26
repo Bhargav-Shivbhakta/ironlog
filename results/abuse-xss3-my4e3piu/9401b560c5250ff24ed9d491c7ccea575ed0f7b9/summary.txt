@@ -1,0 +1,3 @@
+request: abuse-xss3-my4e3piu by builder
+PASS 179s #1 node tools/test/xss-payloads.js
+PASS 52s #2 XSS_TAPS=40 XSS_ROUTES=todo,notes,calendar,schedule,grocery,budget,chores XSS_WIDTHS=390 node tools/test/xss-payloads.js

@@ -1,0 +1,14 @@
+$ XSS_TAPS=40 XSS_ROUTES=todo,notes,calendar,schedule,grocery,budget,chores XSS_WIDTHS=390 node tools/test/xss-payloads.js
+PASS 390px: payloads written (183 records changed, 4 made, 0 refused by the store)
+PASS 390px #todo: no injected markup (payload shown as text)
+PASS 390px #notes: no injected markup (payload shown as text)
+PASS 390px #calendar: no injected markup (payload shown as text)
+PASS 390px #schedule: no injected markup (payload shown as text)
+PASS 390px #grocery: no injected markup (payload shown as text)
+PASS 390px #budget: no injected markup
+PASS 390px #chores: no injected markup (payload shown as text)
+PASS 390px: the payload's text reached 6 of 7 screens
+390px JS errors: 0
+ALL PASS
+
+
