@@ -14,7 +14,7 @@ const DATE_KINDS = ['diary', 'checkins', 'workouts', 'cardio', 'water', 'choreLo
 // Every other (kind, field) a client reads with a range filter. data/store/indexes.test.js scans the source and fails when a query is missing here.
 const RANGE = [['tasks', 'completedOn'], ['tasks', 'doneAt'], ['events', 'start.date'], ['events', 'repeat.freq'], ['shopLines', 'week'], ['shopLines', 'boughtAt'],
   ['transactions', 'date'], ['focusSessions', 'startedAt'], ['healthInbox', 'start'], ['blockDone', 'date'], ['blockDone', 'moveTo']];
-const TTL = ['billingEvents', 'idem', 'caches', 'jobs', 'deletions', 'invites', 'healthInbox', 'bankFeed', 'reminders', 'proposals', 'weatherCache', 'foodCache', 'ipLimits', 'signupTickets'];
+const TTL = require('../config/ttl').ALL;      // the one TTL list (functions/config/ttl.js), also used by tools/release/ttl-policies.js
 async function build() {
   const { KINDS } = await import(pathToFileURL(path.join(__dirname, '../../data/kinds.js')).href);
   const synced = Object.values(KINDS).filter((k) => ['window', 'all'].includes(k.sync)).map((k) => k.kind).sort();

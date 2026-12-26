@@ -84,6 +84,10 @@ async function joinHousehold(ctx, req, { setup = false } = {}) {
 // Shared by leaveHousehold, removeMember and account deletion. The person's own data stays theirs; the partner keeps the shared records.
 async function detach(ctx, uid) {
   const u = await store.get(ctx.db, `users/${uid}`); const hid = u && u.householdId; if (!hid) return { left: false };
+  // the households a person was in (server-only, userSecrets): their files stay in each for the members until the account is deleted, which
+  // erases them (data-rights/deletion.js eraseAll, K-10 H5). At most the last 20.
+  const sec = await store.get(ctx.db, `userSecrets/${uid}`); const past = ((sec && sec.pastHouseholds) || []).filter((h) => h !== hid);
+  await ctx.db.doc(`userSecrets/${uid}`).set({ pastHouseholds: [...past, hid].slice(-20) }, { merge: true });
   await ctx.db.doc(`households/${hid}/members/${uid}`).delete(); await ctx.db.doc(`users/${uid}`).set({ householdId: '', wasMember: true }, { merge: true });   // wasMember: the sign-up gate lets them back in (account/gate.js)
   // Helper links the leaver made for this household stop working at once (review L10); the partner can make new ones.
   for (const d of (await ctx.db.collection('choreHelpers').where('uid', '==', uid).get()).docs) if (d.data().hid === hid && !d.data().revoked) await d.ref.set({ revoked: true, revokedAt: ctx.now(), revokedBy: 'left' }, { merge: true });

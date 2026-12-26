@@ -65,7 +65,12 @@ function signIn(note = '') {
   });
 }
 
+// Never inside a frame (release hardening 2026-12-26): Firebase Hosting sends frame-ancestors 'none', but a copy served without headers (GitHub
+// Pages serves this folder too) could be framed by another site and its buttons clicked through a decoy (clickjacking). The admin site
+// frames the landing page for its preview, never itself.
+export function framed(w = window) { try { return w.top !== w.self; } catch { return true; } }
 async function start() {
+  if (framed()) { root.textContent = 'Open the admin site in its own tab.'; return; }
   // made-up data for checks and design work; only on a local address, and the release build has no demo file (tools/release/build-admin.js)
   const local = ['localhost', '127.0.0.1', 'hub.test'].includes(location.hostname);
   try {

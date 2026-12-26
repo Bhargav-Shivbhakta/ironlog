@@ -20,6 +20,7 @@ function loadEsbuild() { for (const p of ['esbuild', '/opt/npm-tools/node_module
 const esbuild = loadEsbuild();
 const rel = (f) => path.relative(ROOT, f).split(path.sep).join('/'), gz = (b) => zlib.gzipSync(b, { level: 9 }).length;
 const walk = (d, o = []) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) { const f = path.join(d, e.name); e.isDirectory() ? walk(f, o) : o.push(f); } return o; };
+const NOTICE_FILES = ['vendor/NOTICES.txt', 'vendor/zxing/LICENSE.txt', 'design/kit/fonts/LICENSE-Inter.txt', 'design/kit/fonts/LICENSE-Newsreader.txt'];   // vendor/NOTICES.txt
 const put = (to, data) => { fs.mkdirSync(path.dirname(path.join(OUT, to)), { recursive: true }); fs.writeFileSync(path.join(OUT, to), data); };
 
 (async () => {
@@ -95,6 +96,8 @@ const laterSet = new Set(['doors/app-entry.js', 'features/today/settings.js', 'f
   // self-hosted fonts (design/kit/fonts.css, review M7) sit beside the built kit CSS; the pinned barcode reader (features/grocery/camera.js ZXING) keeps its path
   for (const f of fs.readdirSync(path.join(ROOT, 'design/kit/fonts')).filter((x) => x.endsWith('.woff2'))) put('design/kit/fonts/' + f, fs.readFileSync(path.join(ROOT, 'design/kit/fonts', f)));
   for (const f of ['vendor/zxing/zxing-library-0.21.3.min.js']) { put(f, fs.readFileSync(path.join(ROOT, f))); assets[f] = f; }
+  // the licence texts that must travel with the third-party files (release hardening 2026-12-26; tools/release/notices.test.js)
+  for (const f of NOTICE_FILES) put(f, fs.readFileSync(path.join(ROOT, f)));
   { const ver = /export const SDK_VERSION = '([\d.]+)'/.exec(fs.readFileSync(path.join(ROOT, 'doors/sdk-pins.js'), 'utf8'))[1];       // the pinned Firebase SDK (doors/backends.js loadSdk), same path in dist
     const d = 'vendor/firebase/' + ver; for (const f of fs.readdirSync(path.join(ROOT, d))) put(d + '/' + f, fs.readFileSync(path.join(ROOT, d, f))); }
   const ex = 'features/training/library/exercises.json'; if (fs.existsSync(path.join(ROOT, ex))) put('assets/library/exercises.json', fs.readFileSync(path.join(ROOT, ex)));

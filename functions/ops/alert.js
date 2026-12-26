@@ -3,7 +3,7 @@
 // mail adapter (adapters/resend.js sendOps), at most once per kind every OPS.alertEveryMin minutes; a "recovered" email when it clears.
 // State: ops/alerts/items/{kind} {open, since, lastMail, count}. Facts are plain lines the caller writes (counts, names of functions, money
 // totals); never a person's data. Mail being off (no key yet) never breaks the caller: the log line is still written.
-const KINDS = new Set(['ai.spend', 'firestore.reads', 'firestore.writes', 'backup', 'uptime', 'errors', 'waitlist.cap']);
+const KINDS = new Set(['ai.spend', 'firestore.reads', 'firestore.writes', 'backup', 'uptime', 'errors', 'waitlist.cap', 'deletion']);
 const ref = (ctx, kind) => ctx.db.doc(`ops/alerts/items/${kind.replace(/[^a-z.]/g, '')}`);
 
 async function mail(ctx, kind, facts, recovered) {

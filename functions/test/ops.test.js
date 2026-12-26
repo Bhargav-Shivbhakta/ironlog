@@ -101,6 +101,7 @@ function countable(db) {   // MemDb has no count() or root listCollections: add 
 }
 test('backup: exports the whole database to gs://<bucket>/daily/<day>, records counts, removes folders older than 30 days', async () => {
   const db = countable(new MemDb());
+  db.seed('ops/backups/runs/2026-12-16', { day: '2026-12-16', operation: 'projects/demo-p/databases/(default)/operations/op0', result: 'ok' });   // yesterday's export is known good: the clean-up may run
   db.seed('users/u1', { a: 1 }); db.seed('users/u2', { a: 1 }); db.seed('users/u1/tasks/t1', {}); db.seed('users/u1/tasks/t2', {}); db.seed('users/u2/tasks/t3', {}); db.seed('households/h1', {});
   const responses = [
     (url, init) => { assert.equal(url, 'https://firestore.googleapis.com/v1/projects/demo-p/databases/(default):exportDocuments'); assert.equal(init.method, 'POST'); assert.deepEqual(JSON.parse(init.body), { outputUriPrefix: 'gs://wr-backups/daily/2026-12-17' }); assert.equal(init.headers.authorization, 'Bearer ya29.test'); return { status: 200, json: { name: 'projects/demo-p/databases/(default)/operations/op1' } }; },

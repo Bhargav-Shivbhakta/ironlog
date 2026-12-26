@@ -1,0 +1,53 @@
+Third-party software and fonts in Wrenna
+=======================================
+
+Wrenna's web app includes the following third-party work. Each is used under its own licence, reproduced or linked below. The full licence
+texts that must travel with the files are served next to them:
+  /vendor/firebase/10.14.1/NOTICE.txt, /vendor/zxing/LICENSE.txt, /design/kit/fonts/LICENSE-Inter.txt, /design/kit/fonts/LICENSE-Newsreader.txt
+(release hardening 2026-12-26; the build copies this file and those to dist/, tools/release/notices.test.js checks it.)
+
+1. Firebase JavaScript SDK 10.14.1 (app, app-check, auth, firestore, functions), Copyright Google LLC.
+   Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0
+   Changed: the import of firebase-app.js is relative, and the sourceMappingURL comments are removed (tools/release/vendor-sdk.js).
+
+2. ZXing for JavaScript (@zxing/library) 0.21.3, Copyright the ZXing authors and the zxing-js contributors.
+   Apache License 2.0 (the package's LICENSE file; its package.json says MIT, the stricter of the two is followed). Full text: /vendor/zxing/LICENSE.txt
+   Unchanged (umd/index.min.js).
+
+3. Lucide 0.460.0 (icons), https://lucide.dev. ISC License.
+   Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of Feather (MIT). All other copyright (c) for Lucide are held
+   by Lucide Contributors 2022.
+   Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the
+   above copyright notice and this permission notice appear in all copies.
+   THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+   MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY
+   DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+   ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+   Feather icons, Copyright (c) 2013-2022 Cole Bemis. MIT License (below).
+
+4. Tabler Icons 3.59.0 (food and diet marks), https://tabler.io/icons. MIT License. Copyright (c) 2020-2026 Paweł Kuna.
+
+5. Inter, Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter). SIL Open Font License 1.1.
+   Full text: /design/kit/fonts/LICENSE-Inter.txt
+
+6. Newsreader, Copyright 2020 The Newsreader Project Authors (https://github.com/productiontype/Newsreader). SIL Open Font License 1.1.
+   Full text: /design/kit/fonts/LICENSE-Newsreader.txt
+
+MIT License (Feather, Tabler Icons)
+-----------------------------------
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Data
+----
+Food and product searches call Open Food Facts, Open Beauty Facts and Open Products Facts (database: Open Database License 1.0; product
+images: CC BY-SA). Results are shown to the person who searched and cached on our server for a while; they are not republished as a database.
+Food data also comes from USDA FoodData Central (public domain, U.S. Government work).

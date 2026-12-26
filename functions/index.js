@@ -136,8 +136,8 @@ exports.blockUser = call('core', 'blockUser', (c, r) => safety.blockUser(c, r));
 exports.unblockUser = call('core', 'unblockUser', (c, r) => safety.unblockUser(c, r));
 exports.dataRights = onTaskDispatched({ ...opts('rights'), retryConfig: { maxAttempts: 5, minBackoffSeconds: 300 } }, async (req) => {
   const c = bound('rights')(); if (req.data.jobId) await exp.runExport(c, req.data); else await del.runDeletion(c, req.data); });
-exports.onAuthUserDeleted = v1.region(REGION).runWith({ memory: '1GB', timeoutSeconds: 540, secrets: [] }).auth.user().onDelete(async (user) => { await del.onUserDeleted(bound('rights')(), { uid: user.uid }); });
-exports.purgeOld = onSchedule({ ...opts('rights'), schedule: 'every day 04:07' }, async () => { const c = bound('rights')(); await purgeMod.purge(c, { limit: 2000 }); await circles.reap(c); await skinShare.reap(c); });
+exports.onAuthUserDeleted = v1.region(REGION).runWith({ memory: '1GB', timeoutSeconds: 540, secrets: [], failurePolicy: true }).auth.user().onDelete(async (user) => { await del.onUserDeleted(bound('rights')(), { uid: user.uid, email: user.email || null }); });   // the email also clears the waitlist entry (deletion.js eraseWaitlist); failurePolicy: retried on failure (eraseAll is idempotent)
+exports.purgeOld = onSchedule({ ...opts('rights'), schedule: 'every day 04:07' }, async () => { const c = bound('rights')(); await purgeMod.purge(c, { limit: 2000 }); await del.stuck(c); await circles.reap(c); await skinShare.reap(c); });
 
 // -- grocery: Kroger cart (grocery-kroger.js) ------------------------------------------------------------------------------------
 const kroger = lazy('./grocery-kroger');

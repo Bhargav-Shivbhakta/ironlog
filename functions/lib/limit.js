@@ -57,7 +57,10 @@ async function usage(ctx, uid, key, caps) {
 }
 // Free lookups that cost us (food, maps, weather; ENTITLEMENTS §5.3): per account a minute window (LIMITS[group]) and a daily cap, and per
 // caller IP the same two. The IP is never stored: only sha256(ip | day) keys an ipLimits/{hash} counter, which a TTL policy removes after
-// 2 days (expireAt), so counters cannot be joined across days or to an account. No IP (tests, the emulator) = only the account limits.
+// its day ends (expireAt, ipExpire), so counters cannot be joined across days or to an account. No IP (tests, the emulator) = only the account limits.
+// expireAt of an ipLimits/{sha256(ip|day)} counter: fixed by the key's own UTC day (end of that day + 1 hour), never moved by a later write
+// (K-10 H6). With Firestore's TTL delay (up to about a day after expireAt) a counter is gone within 3 days of its first write.
+const ipExpire = (ctx) => ctx.ts(Date.parse(dayKey(ctx.now()) + 'T00:00:00Z') + 86400e3 + 3600e3);
 const ipOf = (req) => { const r = req && req.rawRequest; const h = r && r.headers ? String(r.headers['x-forwarded-for'] || '').split(',')[0].trim() : ''; return String((r && r.ip) || h || '').slice(0, 64); };
 async function count(ctx, path, group, lim, windowSec, extra) {
   const ref = ctx.db.doc(path); const now = ctx.now();
@@ -73,7 +76,7 @@ async function lookup(ctx, req, uid, group) {
   await hit(ctx, uid, group);
   const day = await count(ctx, `limits/${uid}`, `${group}Day`, cap.day, 86400); if (!day.ok) fail('quota.exceeded', { retryAfterSec: day.retryAfterSec });
   const ip = ipOf(req); if (!ip) return;
-  const { sha256 } = require('./crypto'); const path = `ipLimits/${sha256(`${ip}|${dayKey(ctx.now())}`).slice(0, 40)}`; const exp = { expireAt: ctx.ts(ctx.now() + 2 * 86400e3) };
+  const { sha256 } = require('./crypto'); const path = `ipLimits/${sha256(`${ip}|${dayKey(ctx.now())}`).slice(0, 40)}`; const exp = { expireAt: ipExpire(ctx) };
   const m = await count(ctx, path, group, cap.ipMinute, 60, exp); if (!m.ok) fail('rate.limited', { retryAfterSec: m.retryAfterSec });
   const dd = await count(ctx, path, `${group}Day`, cap.ipDay, 86400, exp); if (!dd.ok) fail('quota.exceeded', { retryAfterSec: dd.retryAfterSec });
 }
@@ -82,7 +85,7 @@ async function lookup(ctx, req, uid, group) {
 async function ipHit(ctx, ip, group) {
   if (!ip) return { ok: true }; const { limit: lim, windowSec } = ctx.plans.LIMITS[group];
   const { sha256 } = require('./crypto'); const path = `ipLimits/${sha256(`${ip}|${dayKey(ctx.now())}`).slice(0, 40)}`;
-  return count(ctx, path, group, lim, windowSec, { expireAt: ctx.ts(ctx.now() + 2 * 86400e3) });
+  return count(ctx, path, group, lim, windowSec, { expireAt: ipExpire(ctx) });
 }
 // The caller's IP from X-Forwarded-For, counted from the END: each proxy we trust appends the address that connected to it, so the
 // entries before them are whatever the caller sent and can be faked. hops = how many trusted proxies stand in front of the function:

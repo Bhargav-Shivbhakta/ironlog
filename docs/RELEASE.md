@@ -322,7 +322,7 @@ restore drill `tools/release/restore-drill.js` (runbook: [runbooks/data-restore.
 
 ```
 gsutil mb -l US -b on --pap enforced gs://<P>-backups                     # private (public access prevention), US multi-region like nam5
-printf '{"rule":[{"action":{"type":"Delete"},"condition":{"age":30}}]}' > /tmp/lc.json && gsutil lifecycle set /tmp/lc.json gs://<P>-backups
+printf '{"rule":[{"action":{"type":"Delete"},"condition":{"age":45}}]}' > /tmp/lc.json && gsutil lifecycle set /tmp/lc.json gs://<P>-backups   # 45: a net behind the function's own 30-day clean-up, which never removes the newest good backup
 gcloud projects add-iam-policy-binding <P> --member=serviceAccount:<P>@appspot.gserviceaccount.com --role=roles/datastore.importExportAdmin
 gsutil iam ch serviceAccount:<P>@appspot.gserviceaccount.com:objectAdmin gs://<P>-backups
 gsutil iam ch serviceAccount:service-<N>@gcp-sa-firestore.iam.gserviceaccount.com:admin gs://<P>-backups    # Firestore's own agent writes the files
@@ -361,7 +361,11 @@ day/month, only if it turned it on); the degrade ladder (`DEGRADE`) steps by its
 4. **Firestore alert policies** (a second net that does not depend on our code): Monitoring → Alerting → Edit notification channels → add your
    email; then `gcloud alpha monitoring policies create --policy-from-file=tools/ops/monitoring/firestore-reads.json --project <P>` and the same
    for `firestore-writes.json`, and attach the channel in the console. Change the thresholds there after the first busy week.
-5. **Error reports TTL**: console → Firestore → TTL → add policy: collection group `opsErrors`, field `expireAt`; and `opsRate`, `expireAt`.
+5. **TTL policies** (every record the server gives an `expireAt`: IP counters, sign-up tickets, invites, caches, stored AI answers, error
+   reports, deletion tombstones, billing events after 400 days; the privacy policy's "within three days" and "400 days" depend on them).
+   One list, `functions/config/ttl.js`: the indexes deploy (A3 step 3) sets them from `firestore.indexes.json`; to set or re-check them by
+   hand: `node tools/release/ttl-policies.js --project <P>` (dry run), then `--run`; `gcloud firestore fields ttls list --project <P>`.
+   A new `expireAt` in the code fails `tools/release/ttl-policies.test.js` until it is listed.
 
 ## J. GitHub security (CEO steps, once; free for a public repo)
 

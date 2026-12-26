@@ -25,7 +25,7 @@
 //   challenge (reCAPTCHA / App Check on the page) or a mailed confirmation link (double opt-in), both waiting on the email provider the
 //   CEO has not chosen yet (docs/RELEASE.md K1b). Both are limited per instance and per caller IP
 //   (lib/limit.js ipHit, LIMITS.waitlistIp, as calendarPublic): the IP is the trusted X-Forwarded-For hop (lib/limit.js forwardedIp,
-//   index.js), only used to key a counter by sha256(ip | day), kept two days at most (ipLimits/, TTL), never stored itself. No App Check:
+//   index.js), only used to key a counter by sha256(ip | day), deleted within three days (ipLimits/, TTL from the key's day), never stored itself. No App Check:
 //   the page loads no Firebase SDK (docs/DECISIONS.md 2026-12-25).
 
 const VARIANTS = new Set(['c1', 'c2', 'c3', 'mix', 'custom']);
