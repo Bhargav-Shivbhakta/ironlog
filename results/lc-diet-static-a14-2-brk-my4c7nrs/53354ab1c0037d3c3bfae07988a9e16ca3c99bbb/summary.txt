@@ -1,0 +1,8 @@
+request: lc-diet-static-a14-2-brk-my4c7nrs by builder
+FAIL 18s #1 node tools/test/launch/break.js diet A14 2; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js diet
+    not ok 15 - a: contains peanuts, red, from the package label, safe choice primary
+    not ok 16 - b: may contain is red for an allergy, amber for an intolerance (b2)
+    not ok 17 - c: a restaurant dish has unknown allergens: red for an allergy, with the dish hint; amber for an intolerance
+    not ok 22 - the plan swap: a recipe with an allergen is not safe and says why
+    not ok 91 - an intolerance is never planned: the tahini recipe is swapped, with the reason
+    FAIL diet: unit tests 200 pass, 5 fail, in 35 files
