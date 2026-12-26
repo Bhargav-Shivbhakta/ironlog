@@ -1,0 +1,6 @@
+request: wren-final-my42j779 by builder
+PASS 108s #1 all node tests
+PASS 2s #2 functions tests
+PASS 91s #3 firestore + storage rules (emulator)
+PASS 7s #4 release build + budget
+PASS 3s #5 cd functions && npm ci --silent >/dev/null 2>&1; node --test
