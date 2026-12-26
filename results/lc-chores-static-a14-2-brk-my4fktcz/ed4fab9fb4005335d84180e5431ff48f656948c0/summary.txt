@@ -1,0 +1,18 @@
+request: lc-chores-static-a14-2-brk-my4fktcz by builder
+FAIL 23s #1 node tools/test/launch/break.js chores A14 2; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js chores
+    not ok 7 - fair-share view: numbers for the split; either person can hide it for themselves, and the partner's choice is separate
+    not ok 9 - reminders on the store: before and after, switched off per rule, sent once, quiet once done
+    not ok 12 - automations from other apps: block tick, trip hold, hard day, supplies to Grocery (stubs stand in for the other apps)
+    not ok 15 - the log: filter, edit moves the chore's date, delete and restore, heat map; the backup round trip with Undo last restore
+    not ok 18 - done: one chore record updated, one log record with a fixed id, chore.done emitted; undo puts everything back
+    not ok 19 - done for yesterday, a duplicate asks first, "earlier" has no clock time
+    not ok 20 - rotation: done passes the turn; fair rotation starts only when both agree, then the turn goes to the lighter person
+    not ok 22 - every event the engine sends is in the bus catalogue (the ones it is not yet are listed in the README)
+    not ok 25 - two phones tick, move and pass the same chore at once: the same end state, one completion
+    not ok 26 - board: your due list, the partner's, done today, moved, counts, week numbers, the plan for N minutes
+    not ok 27 - points: off by default; on: effort points on a done chore, a streak, a board with ranks; leaderboard is its own switch
+    not ok 28 - points: rewards, redeeming spends, too few points says how many to go, undo gives them back
+    not ok 35 - photo proof on the engine: attach to a done record, remove, the record keeps working when the upload fails
+    not ok 36 - helper links: create (the server signs), the helper ticks, it counts as done with the label; revoked, ended and off-list ticks are refused
+    not ok 37 - "who is not a function": the engine and the model take a plain value or nothing for who, people and today
+    FAIL chores: unit tests 98 pass, 24 fail, in 17 files
