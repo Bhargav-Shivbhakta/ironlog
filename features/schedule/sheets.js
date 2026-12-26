@@ -100,10 +100,12 @@ export function free(m, D) {
   return { t: 'Free time today', sub: dur(w.reduce((a, q) => a + q.end - q.start, 0)) + ' open between now and ' + hmShow(m.b.days[0].bounds.dayEnd), b };
 }
 
+// a result's second line with its time in the person's Time setting (lead + time from the engine; sub is the old 24-hour line), as the Hub search does
+export const subOf = (x) => (x.lead != null ? [x.lead, x.time ? hmShow(x.time) : ''].filter(Boolean).join(' ') : x.sub || '');
 export const searchRes = (D) => {
   const q = (D.q || '').trim(); if (!q) return '<p class="empty-s">Search blocks, events, chores and tasks, for example “gym”, “dentist” or “laundry”.</p>';
   const r = D.res || []; if (!r.length) return `<p class="empty-s">Nothing matches “${esc(q)}”.</p>`;
-  return `<ul class="shl" role="list">${r.slice(0, 14).map((x) => `<li><button type="button" class="rowbtn" data-act="s.srch.go|${esc(x.kind)}~${esc(x.date || '')}~${esc(x.id || '')}"><span class="lead-dot" style="--c:var(--app-${x.app || 'schedule'}-graphic)"></span><span class="t"><span>${esc(x.title)}</span><small>${esc(x.sub || '')}</small></span>${ic('chevron-right', 'chev')}</button></li>`).join('')}</ul>`;
+  return `<ul class="shl" role="list">${r.slice(0, 14).map((x) => `<li><button type="button" class="rowbtn" data-act="s.srch.go|${esc(x.kind)}~${esc(x.date || '')}~${esc(x.id || '')}"><span class="lead-dot" style="--c:var(--app-${x.app || 'schedule'}-graphic)"></span><span class="t"><span>${esc(x.title)}</span><small>${esc(subOf(x))}</small></span>${ic('chevron-right', 'chev')}</button></li>`).join('')}</ul>`;
 };
 export const search = (m, D) => ({ t: 'Search Schedule', b: `<div class="input-wrap">${ic('search', 'icon--s lead')}<input class="input" id="srch-q" data-in="srch" placeholder="Blocks, events, chores, tasks" value="${esc(D.q || '')}" autocomplete="off" aria-label="Search Schedule"></div><div id="srch-res" aria-live="polite">${searchRes(D)}</div>` });
 
