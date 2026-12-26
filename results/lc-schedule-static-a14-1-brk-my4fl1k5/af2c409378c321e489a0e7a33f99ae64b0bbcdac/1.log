@@ -1,0 +1,11 @@
+$ node tools/test/launch/break.js schedule A14 1; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js schedule
+break.js: A14 #1 engines/schedule/agenda.js: a one-off event is on its own date
+break.js: A14 broken for schedule
+  not ok 46 - events on a date (repeats, month ends, automatic blocks) equal the live ones in three zones
+  not ok 47 - clashes, free windows, task ranking equal the live ones in three zones
+FAIL schedule: unit tests 109 pass, 2 fail, in 15 files
+PASS schedule: no JS errors on the door at 390
+PASS schedule: no JS errors on the door at 1440
+1 FAILED
+
+
