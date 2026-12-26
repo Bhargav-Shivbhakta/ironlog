@@ -1,0 +1,3 @@
+request: abuse-rules5-my4drt7k by builder
+PASS 147s #1 firestore + storage rules (emulator)
+PASS 39s #2 cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub "node --test --test-concurrency=1 abuse.test.js admin.test.js circles.test.js colours.test.js community.test.js diet.test.js functions-only.test.js" 2>&1 | grep -E "^(not )?ok|^    not ok|^# (pass|fail)" | cut -c1-200 | head -80

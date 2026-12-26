@@ -1,0 +1,60 @@
+$ cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub "node --test --test-concurrency=1 abuse.test.js admin.test.js circles.test.js colours.test.js community.test.js diet.test.js functions-only.test.js" 2>&1 | grep -E "^(not )?ok|^    not ok|^# (pass|fail)" | cut -c1-200 | head -80
+ok 1 - quota.no on a person: no new record of that kind (or of any kind with all); updates and deletes go on; other kinds go on
+ok 2 - quota.until in the future pauses every write of that person (own, partner, household, circle, shares, inbox); past, it writes again; others are not paused
+ok 3 - quota.no on a household or a circle stops new records there (both members); changing goes on
+ok 4 - a person can never write their own quota (or take it away); the name can still change while a quota is set
+ok 5 - typed-in fields are sized: short ones (title, name, label, location, url) 2,000 characters, long ones recordChars(kind): 16,000, a note 300,000
+ok 6 - quota.no edit (far past the data size) stops changes too; deleting still goes on
+ok 7 - cross-person matrix: a stranger, a household partner and a circle member write nothing of another person's that the owner did not open
+ok 8 - anyone may get the two public documents, signed in or not
+ok 9 - nobody writes, deletes or lists them from a client, admin included; no other site document is readable
+ok 10 - history, admin log, config, ops and server records: no client access, admin included (the log is append-only by the server)
+ok 11 - an admin cannot read or change anyone's data
+ok 12 - members of every role read the circle, its members and its records; a stranger and signed-out cannot
+ok 13 - owner, editor and coach create and update records; viewer and stranger cannot
+ok 14 - records keep the stamps and the null owner of a shared space
+ok 15 - hard delete: the circle owner only
+ok 16 - comments: owner, editor and coach write them; a viewer reads only
+ok 17 - kinds outside the circle list are denied (read and write), including personal-only kinds
+ok 18 - a closing circle is read-only for everyone, owner included
+ok 19 - the circle and its member list are written by functions only (no role change, no join, no close)
+ok 20 - circle history: members who can write add entries; the owner reads and purges; nobody edits
+ok 21 - leaving or removal ends access at once (membership document deleted by a function)
+ok 22 - role lowered to viewer: writes stop at once
+ok 23 - my circles list (circleRefs): the person reads it; only functions write it
+ok 24 - a closing circle is read-only for everyone but the owner delete; members and ownership are never client-writable
+ok 25 - circle task lists: an editor adds a list and a task with its list id; a viewer reads but cannot write; a stranger neither
+ok 26 - circle shared lists: an editor adds a list and its items as separate records; a viewer reads but cannot write; a stranger neither
+ok 27 - your own colour always; theirs only as far as their switch: the colour field and nothing else
+ok 28 - with their colour switch on, the partner still cannot change any of their Today records
+ok 29 - allow: share a routine; it is mine until a moderator makes it readable; edit and delete my own
+ok 30 - deny: other people, self-approval, who wrote what, and writes without the owner record or the counter
+ok 31 - deny: personal data, contact details, claims, someone else’s name, extra fields; allow my own first name
+ok 32 - rate limit: five new posts a day, one item a counter write; one review a product
+ok 33 - reports: one a person an item, on shared items only, readable by nobody
+ok 34 - the app’s own port and engine work under these rules, end to end
+ok 35 - the owner reads, writes and deletes all nine Diet documents
+ok 36 - a partner with edit share on goals still cannot read prefs, habits, pin or menus (or the rest of goals other than the allowed ones)
+ok 37 - allergies: a household member reads the one document while share is true; never list; never write; not while share is false, missing or the reader is not a member
+ok 38 - allergies: when the share level of goals is none the partner still reads the allergy list (its own switch decides), but nothing else
+ok 39 - grants: a viewer or editor grant on goals opens targets but none of the eight Diet documents, for reading or writing
+ok 40 - review H2: setup, pace and proposal (body figures) are owner-only for a household partner at edit, a viewer, an editor and a coach; targets stays shareable
+ok 41 - account/*: the person reads their entitlement; nobody writes it from the client; nobody else reads it
+ok 42 - admin-only collections (blocks, reports, limits, jobs, billingEvents, billingLinks, entitlements, invites): no client access at all
+ok 43 - anything not named is denied: no catch-all, signed-in or not
+ok 44 - bankFeed: the person reads it, marks it imported and deletes it
+ok 45 - bankFeed: nobody can create it or change its content from the client
+ok 46 - bankFeed: partner, grantee, stranger and signed-out cannot read, write or delete
+ok 47 - healthInbox: the person reads it, marks it imported and deletes it
+ok 48 - healthInbox: nobody can create it or change its content from the client
+ok 49 - healthInbox: partner, grantee, stranger and signed-out cannot read, write or delete
+ok 50 - function-only collections: every client read and write is denied
+ok 51 - account docs the functions write (entitlement, byok, export, deletion, blocks): the person reads, nobody writes or deletes
+ok 52 - helperTicks: members of the household read, confirm or dismiss a pending tick; then mark a confirmed one applied
+ok 53 - helperTicks: nobody creates or deletes one; a decision cannot change anything else, be made by someone else, or be re-decided
+ok 54 - helperTicks: not readable or decidable by another household, a non-member or a signed-out visitor
+ok 55 - pushSubscriptions (review M2): only registerPush writes them; the person reads their own; nobody else reads; no client create, update or delete
+# pass 55
+# fail 0
+
+
