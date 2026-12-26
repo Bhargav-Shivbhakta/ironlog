@@ -1,0 +1,6 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/grocery-cook-dinner.json --page "features/grocery/dev.html?widgets=cook:L" --widths 390
+PASS precision 390 | daily  0 taps | Dinner L: pot not weighed, no NaN anywhere (no tap)
+PASS precision 390 | daily  1 tap  | Dinner L: Start cooking, still no NaN (sheet or page)
+grocery-cook-dinner.json: 2 job runs, 2 passed, 0 failed; 2 jobs (2 daily, max 1 taps; 0 weekly, max 0 taps)
+
+
