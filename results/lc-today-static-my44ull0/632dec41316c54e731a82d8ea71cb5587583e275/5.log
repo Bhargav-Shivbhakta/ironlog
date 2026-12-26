@@ -1,0 +1,6 @@
+$ node tools/test/launch/a17-tokens.js today --verbose
+info today: 528 kit tokens; 66 files scanned
+info today: var(--x) names not in design/tokens.css (app-local or kit-component vars; check they map to a token): glass-bar glass-pill glass-pill-ring glass-pill-2 tp-pad tp-bottom td-side r tw-c row-min side-label
+PASS today: hand-written design values 0 {}
+
+
