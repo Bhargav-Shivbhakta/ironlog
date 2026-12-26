@@ -1,0 +1,15 @@
+$ node tools/test/launch/a8-undo.js todo
+PASS every change shows Undo or asks first: 2 of 13 controls change data (todo 390)
+PASS Undo writes the change back (todo 390)
+WARN writes when a sheet or menu opens (not a change the person made; check they are setup only) (todo 390): td.menu|tmore|L → update settings
+PASS no JS errors (todo 390)
+PASS a double tap makes one new record, not two (2 controls tried) (todo 390)
+WARN same millisecond: no two controls that change data on the first screen (todo 390)
+PASS every change shows Undo or asks first: 0 of 58 controls change data (todo 1440)
+PASS Undo writes the change back (todo 1440)
+PASS no JS errors (todo 1440)
+PASS a double tap makes one new record, not two (0 controls tried) (todo 1440)
+WARN same millisecond: no two controls that change data on the first screen (todo 1440)
+ALL PASS (3 warnings)
+
+
