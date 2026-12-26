@@ -1,0 +1,5 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-cash.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+PASS precision 390 | weekly 3 taps | Bills › Month ahead: the month's bills and pay with the projected balance, a day opens its list
+budget-cash.json: 1 job runs, 1 passed, 0 failed; 1 jobs (0 daily, max -Infinity taps; 1 weekly, max 3 taps)
+
+
