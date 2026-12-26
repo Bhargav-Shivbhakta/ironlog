@@ -1,0 +1,22 @@
+request: abuse-node-xss-my4dpzkh by builder
+FAIL 128s #1 all node tests
+    not ok 2387 - the waitlist closer shows the founding-member prices from functions/config/plans.js
+    error: 'personal'
+PASS 5s #2 functions tests
+    not ok 402 - the limits fit inside the margin test's heavy-person assumptions # TODO NO: at the hard limits an abusive account uses 5x the assumed writes, ~1.5x the stored GiB and 4x the downloads, so that plan's margin falls to 65-68 % (Personal) or 51-60 % (Household, all six seats abusive at once). CEO decision: accept (abuse is rare, the account is paused and can be closed under the terms), tighten (writes.perMonth 12,000, bytes.person 40 MB, egress 250 MB: real heavy users would hit them), or raise COSTS.firestorePerson and re-run the margin test (lowers CAP_SCALE).
+    error: |-
+FAIL 136s #3 node tools/test/xss-payloads.js
+    FAIL 390px #todo: injected img[onerror], img[src=x], svg[onload], inline script, a[href=javascript:window.__xss=1], iframe[src=javascript:window.__xss=1], iframe, a payload ran (2) (payload shown as text)
+    FAIL 390px #notes: no injected markup, a payload ran (2) (payload shown as text)
+    FAIL 390px #calendar: no injected markup, a payload ran (2)
+    FAIL 390px #schedule: no injected markup, a payload ran (2) (payload shown as text)
+    FAIL 390px #grocery: no injected markup, a payload ran (2) (payload shown as text)
+    FAIL 390px #budget: no injected markup, a payload ran (2)
+    FAIL 390px #chores: no injected markup, a payload ran (2) (payload shown as text)
+    FAIL 390px #diet: no injected markup, a payload ran (2)
+    FAIL 390px #training: no injected markup, a payload ran (2)
+    FAIL 390px #skin: no injected markup, a payload ran (2)
+    FAIL 390px #water: no injected markup, a payload ran (2)
+    FAIL 390px #pledge: no injected markup, a payload ran (2)
+    FAIL 390px #clock: no injected markup, a payload ran (2) (payload shown as text)
+    FAIL 390px #settings: no injected markup, a payload ran (2) (payload shown as text)

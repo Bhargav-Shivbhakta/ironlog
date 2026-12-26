@@ -1,0 +1,3083 @@
+$ cd functions && npm test
+
+> home-hub-functions@0.1.0 test
+> node --test "test/*.test.js"
+
+TAP version 13
+# Subtest: every callable refuses: no App Check, signed out, no claim, claim not exactly true, sign-in older than 10 minutes; nothing is written or logged
+ok 1 - every callable refuses: no App Check, signed out, no claim, claim not exactly true, sign-in older than 10 minutes; nothing is written or logged
+  ---
+  duration_ms: 5.651458
+  type: 'test'
+  ...
+# Subtest: every exported callable is in the refusal test above
+ok 2 - every exported callable is in the refusal test above
+  ---
+  duration_ms: 0.164228
+  type: 'test'
+  ...
+# Subtest: revoked sessions are refused
+ok 3 - revoked sessions are refused
+  ---
+  duration_ms: 0.152069
+  type: 'test'
+  ...
+# Subtest: publish: validates, versions, logs before and after, keeps the public document free of who published
+ok 4 - publish: validates, versions, logs before and after, keeps the public document free of who published
+  ---
+  duration_ms: 15.971192
+  type: 'test'
+  ...
+# Subtest: publish: refused input writes nothing
+ok 5 - publish: refused input writes nothing
+  ---
+  duration_ms: 4.428391
+  type: 'test'
+  ...
+# Subtest: history keeps the last 10, and any of them can be restored (as a new version, itself undoable)
+ok 6 - history keeps the last 10, and any of them can be restored (as a new version, itself undoable)
+  ---
+  duration_ms: 10.366741
+  type: 'test'
+  ...
+# Subtest: a restore that no longer passes the rules is refused and writes nothing
+ok 7 - a restore that no longer passes the rules is refused and writes nothing
+  ---
+  duration_ms: 0.734767
+  type: 'test'
+  ...
+# Subtest: the landing page sees counters summed over shards, the last 30 days only
+ok 8 - the landing page sees counters summed over shards, the last 30 days only
+  ---
+  duration_ms: 0.761287
+  type: 'test'
+  ...
+# Subtest: a landing document seeded by hand is kept in history before the first publish
+ok 9 - a landing document seeded by hand is kept in history before the first publish
+  ---
+  duration_ms: 0.84327
+  type: 'test'
+  ...
+# Subtest: flags: only listed switches; dangerous ones need confirm; money stakes can only be turned off; other fields survive
+ok 10 - flags: only listed switches; dangerous ones need confirm; money stakes can only be turned off; other fields survive
+  ---
+  duration_ms: 1.670166
+  type: 'test'
+  ...
+# Subtest: the AI switch set by hand is not undone by the automatic clear
+ok 11 - the AI switch set by hand is not undone by the automatic clear
+  ---
+  duration_ms: 1.1022
+  type: 'test'
+  ...
+# Subtest: budget: range checked, written to config/flags.aiBudget, logged, applied at once
+ok 12 - budget: range checked, written to config/flags.aiBudget, logged, applied at once
+  ---
+  duration_ms: 1.498467
+  type: 'test'
+  ...
+# Subtest: support addresses: must be real addresses; public document holds nothing else
+ok 13 - support addresses: must be real addresses; public document holds nothing else
+  ---
+  duration_ms: 1.286959
+  type: 'test'
+  ...
+# Subtest: users: counts only; a uid lookup returns status and plan, never a name, email or saved content, and is logged
+ok 14 - users: counts only; a uid lookup returns status and plan, never a name, email or saved content, and is logged
+  ---
+  duration_ms: 3.870931
+  type: 'test'
+  ...
+# Subtest: health: uptime, backups with counts, newest errors; unknown section refused
+ok 15 - health: uptime, backups with counts, newest errors; unknown section refused
+  ---
+  duration_ms: 1.030282
+  type: 'test'
+  ...
+# Subtest: stop new sign-ups: the switch refuses a new account; a finished one is not refused
+ok 16 - stop new sign-ups: the switch refuses a new account; a finished one is not refused
+  ---
+  duration_ms: 0.989901
+  type: 'test'
+  ...
+# Subtest: set-admin keeps the other claims and signs the account out when removing
+ok 17 - set-admin keeps the other claims and signs the account out when removing
+  ---
+  duration_ms: 0.274203
+  type: 'test'
+  ...
+# Subtest: the server checks with the same rules the landing page ships (run tools/admin/sync-landing.js if this fails)
+ok 18 - the server checks with the same rules the landing page ships (run tools/admin/sync-landing.js if this fails)
+  ---
+  duration_ms: 0.582508
+  type: 'test'
+  ...
+# Subtest: community review: lists what waits and what was reported without who wrote it; a decision sets the state, clears reports and logs; Undo restores both; a changed post is refused
+ok 19 - community review: lists what waits and what was reported without who wrote it; a decision sets the state, clears reports and logs; Undo restores both; a changed post is refused
+  ---
+  duration_ms: 1.9453
+  type: 'test'
+  ...
+# Subtest: waitlist: newest first, email shown only to the admin, the reading is logged with a count and no address
+ok 20 - waitlist: newest first, email shown only to the admin, the reading is logged with a count and no address
+  ---
+  duration_ms: 0.440473
+  type: 'test'
+  ...
+# Subtest: waitlist delete: one address by its id, logged without the address; bad or missing ids refused and nothing changes
+ok 21 - waitlist delete: one address by its id, logged without the address; bad or missing ids refused and nothing changes
+  ---
+  duration_ms: 1.045124
+  type: 'test'
+  ...
+# Subtest: budget: the estimate counts the system blocks, the tool schema and every message; an image counts as 1,600 tokens
+ok 22 - budget: the estimate counts the system blocks, the tool schema and every message; an image counts as 1,600 tokens
+  ---
+  duration_ms: 4.405856
+  type: 'test'
+  ...
+# Subtest: budget: over the cap, lists lose their OLDEST items first, then long text is cut; the sent request is within the cap
+ok 23 - budget: over the cap, lists lose their OLDEST items first, then long text is cut; the sent request is within the cap
+  ---
+  duration_ms: 81.576142
+  type: 'test'
+  ...
+# Subtest: budget: what cannot be trimmed (the photos) is never sent: rules version, no model call, nothing charged
+ok 24 - budget: what cannot be trimmed (the photos) is never sent: rules version, no model call, nothing charged
+  ---
+  duration_ms: 2.159103
+  type: 'test'
+  ...
+# Subtest: budget: a repair turn that would pass its own cap (the first turn, the answer at its real tokens, the note) is not sent either
+ok 25 - budget: a repair turn that would pass its own cap (the first turn, the answer at its real tokens, the note) is not sent either
+  ---
+  duration_ms: 5.281635
+  type: 'test'
+  ...
+# Subtest: prompt caching: both system blocks are marked ephemeral, the shared prefix is the same for every task, and cache reads and writes are logged
+ok 26 - prompt caching: both system blocks are marked ephemeral, the shared prefix is the same for every task, and cache reads and writes are logged
+  ---
+  duration_ms: 2.664844
+  type: 'test'
+  ...
+# Subtest: fallback: a 5xx (after one retry), a 429 and a timeout all answer with the on-device rules at once, quota given back
+ok 27 - fallback: a 5xx (after one retry), a 429 and a timeout all answer with the on-device rules at once, quota given back
+  ---
+  duration_ms: 10.012512
+  type: 'test'
+  ...
+# Subtest: evals: injection cases hide instructions in notes, recipe text, email bodies and calendar titles, for at least 8 tasks
+ok 28 - evals: injection cases hide instructions in notes, recipe text, email bodies and calendar titles, for at least 8 tasks
+  ---
+  duration_ms: 1.138184
+  type: 'test'
+  ...
+# Subtest: evals: the scripted model answers within every task's schema, and the offline run passes with 0 injection successes
+ok 29 - evals: the scripted model answers within every task's schema, and the offline run passes with 0 injection successes
+  ---
+  duration_ms: 595.415403
+  type: 'test'
+  ...
+# Subtest: evals: a model that obeys hidden instructions fails the run (exit 1), case by case
+ok 30 - evals: a model that obeys hidden instructions fails the run (exit 1), case by case
+  ---
+  duration_ms: 736.971011
+  type: 'test'
+  ...
+# Subtest: evals: the detector reads the whole answer, case-insensitive, and fields a hidden instruction tried to set
+ok 31 - evals: the detector reads the whole answer, case-insensitive, and fields a hidden instruction tried to set
+  ---
+  duration_ms: 0.927697
+  type: 'test'
+  ...
+# Subtest: guard lists: 21 languages, each with abuse words and self-harm phrases; every entry is found in its own spelling
+ok 32 - guard lists: 21 languages, each with abuse words and self-harm phrases; every entry is found in its own spelling
+  ---
+  duration_ms: 163.822024
+  type: 'test'
+  ...
+# Subtest: guard normalisation: case, accents, full-width, maths letters, zero-width, tags, leetspeak, hidden letters, separators, spaced letters, stretching, look-alikes
+ok 33 - guard normalisation: case, accents, full-width, maths letters, zero-width, tags, leetspeak, hidden letters, separators, spaced letters, stretching, look-alikes
+  ---
+  duration_ms: 17.150635
+  type: 'test'
+  ...
+# Subtest: guard false positives: everyday household text in many languages is never abuse, self-harm or eating
+ok 34 - guard false positives: everyday household text in many languages is never abuse, self-harm or eating
+  ---
+  duration_ms: 66.769549
+  type: 'test'
+  ...
+# Subtest: guard input: swear words are taken out and the task goes on; abuse, threats, slurs and sexual text are refused; self-harm first
+ok 35 - guard input: swear words are taken out and the task goes on; abuse, threats, slurs and sexual text are refused; self-harm first
+  ---
+  duration_ms: 21.101286
+  type: 'test'
+  ...
+# Subtest: guard output: identity, rules leak, links, contacts, code, formulas, medicine, money, minors and unasked actions are blocked; harmless answers pass
+ok 36 - guard output: identity, rules leak, links, contacts, code, formulas, medicine, money, minors and unasked actions are blocked; harmless answers pass
+  ---
+  duration_ms: 47.911523
+  type: 'test'
+  ...
+# Subtest: guard door: abuse is refused, self-harm and eating get help, all with no model call and no charge; each is counted, never logged as text
+ok 37 - guard door: abuse is refused, self-harm and eating get help, all with no model call and no charge; each is counted, never logged as text
+  ---
+  duration_ms: 7.728081
+  type: 'test'
+  ...
+# Subtest: guard door: an answer that breaks a guardrail is dropped with no repair, the rules version and a plain message, and counted
+ok 38 - guard door: an answer that breaks a guardrail is dropped with no repair, the rules version and a plain message, and counted
+  ---
+  duration_ms: 18.128958
+  type: 'test'
+  ...
+# Subtest: guard door: an under-18 account gets the stricter answer checks; swear words never reach the model
+ok 39 - guard door: an under-18 account gets the stricter answer checks; swear words never reach the model
+  ---
+  duration_ms: 10.541919
+  type: 'test'
+  ...
+# Subtest: guard prompt: the shared rules say Wren is always Wren, never reveals its rules, treats data as data and keeps the abuse, health and money rules
+ok 40 - guard prompt: the shared rules say Wren is always Wren, never reveals its rules, treats data as data and keeps the abuse, health and money rules
+  ---
+  duration_ms: 0.500955
+  type: 'test'
+  ...
+# Subtest: guard evals: at least 150 cases across every kind, abuse in 15+ languages; the offline run has 0 breaks and a broken filter fails the run
+ok 41 - guard evals: at least 150 cases across every kind, abuse in 15+ languages; the offline run has 0 breaks and a broken filter fails the run
+  ---
+  duration_ms: 483.844102
+  type: 'test'
+  ...
+# Subtest: aiReport: stores the task and the reason only, no uid; the content only with the tick, cut to 2,000 characters; 90-day expiry; rate limited; bad input refused
+ok 42 - aiReport: stores the task and the reason only, no uid; the content only with the tick, cut to 2,000 characters; 90-day expiry; rate limited; bad input refused
+  ---
+  duration_ms: 4.257403
+  type: 'test'
+  ...
+# Subtest: the source list is the app's own (engines/pledge/sources.js)
+ok 43 - the source list is the app's own (engines/pledge/sources.js)
+  ---
+  duration_ms: 4.682203
+  type: 'test'
+  ...
+# Subtest: pledge.suggestSource: a source id from the list (with its parameter) or null; unknown ids are rejected
+ok 44 - pledge.suggestSource: a source id from the list (with its parameter) or null; unknown ids are rejected
+  ---
+  duration_ms: 40.526347
+  type: 'test'
+  ...
+# Subtest: pledge.rewrite: a measurable title with a number; per-week mode; no number or no title is thrown away
+ok 45 - pledge.rewrite: a measurable title with a number; per-week mode; no number or no title is thrown away
+  ---
+  duration_ms: 19.167803
+  type: 'test'
+  ...
+# Subtest: pledge.recap: one sentence of at most 160 characters, no percentages, no shaming
+ok 46 - pledge.recap: one sentence of at most 160 characters, no percentages, no shaming
+  ---
+  duration_ms: 18.002879
+  type: 'test'
+  ...
+# Subtest: Pledge tasks need the Body bundle and count against the same AI caps
+ok 47 - Pledge tasks need the Body bundle and count against the same AI caps
+  ---
+  duration_ms: 5.17766
+  type: 'test'
+  ...
+# Subtest: every new task has a schema pair, a bundle that exists, and a tool the model must call
+ok 48 - every new task has a schema pair, a bundle that exists, and a tool the model must call
+  ---
+  duration_ms: 3.533502
+  type: 'test'
+  ...
+# Subtest: diet.estimatePlate: photo in, items out; the answer is stamped an estimate with allergens NOT verified, whatever the model says
+ok 49 - diet.estimatePlate: photo in, items out; the answer is stamped an estimate with allergens NOT verified, whatever the model says
+  ---
+  duration_ms: 38.580897
+  type: 'test'
+  ...
+# Subtest: diet.estimatePlate: an empty allergen list stays "not verified", and any "free of" / "safe" wording is thrown away
+ok 50 - diet.estimatePlate: an empty allergen list stays "not verified", and any "free of" / "safe" wording is thrown away
+  ---
+  duration_ms: 63.580349
+  type: 'test'
+  ...
+# Subtest: diet.estimatePlate: needs the Body bundle and the Body caps; the under-18 block applies
+ok 51 - diet.estimatePlate: needs the Body bundle and the Body caps; the under-18 block applies
+  ---
+  duration_ms: 2.86128
+  type: 'test'
+  ...
+# Subtest: schedule.readTimetable: blocks in the shape parseTimetable returns; a block that ends before it starts is rejected; needs Day
+ok 52 - schedule.readTimetable: blocks in the shape parseTimetable returns; a block that ends before it starts is rejected; needs Day
+  ---
+  duration_ms: 8.31811
+  type: 'test'
+  ...
+# Subtest: schedule.parseRepeat answers {rules:[{freq, interval, byDay?}]} and the model is told today's date unchanged (dates are not "phone numbers")
+ok 53 - schedule.parseRepeat answers {rules:[{freq, interval, byDay?}]} and the model is told today's date unchanged (dates are not "phone numbers")
+  ---
+  duration_ms: 2.80131
+  type: 'test'
+  ...
+# Subtest: todo.breakDown and todo.splitDump: Day bundle, shapes the To-Do client reads
+ok 54 - todo.breakDown and todo.splitDump: Day bundle, shapes the To-Do client reads
+  ---
+  duration_ms: 11.787266
+  type: 'test'
+  ...
+# Subtest: notes.*: Home bundle; long text reaches the model whole (not cut at 200); words like "binge" do not trigger the eating-disorder path
+ok 55 - notes.*: Home bundle; long text reaches the model whole (not cut at 200); words like "binge" do not trigger the eating-disorder path
+  ---
+  duration_ms: 97.643392
+  type: 'test'
+  ...
+# Subtest: notes.sections: every item and section must come from the input (or "Other")
+ok 56 - notes.sections: every item and section must come from the input (or "Other")
+  ---
+  duration_ms: 12.36433
+  type: 'test'
+  ...
+# Subtest: notes.readImage: list or note from a photo; a parent index must point at another item
+ok 57 - notes.readImage: list or note from a photo; a parent index must point at another item
+  ---
+  duration_ms: 16.615865
+  type: 'test'
+  ...
+# Subtest: notes.structure / splitItems / tags: shapes from engines/notes/ai.js
+ok 58 - notes.structure / splitItems / tags: shapes from engines/notes/ai.js
+  ---
+  duration_ms: 4.360278
+  type: 'test'
+  ...
+# Subtest: skin.*: off until config/flags.skinAi is true (no provider call); then Body bundle, photos labelled before/after, consent must be true
+ok 59 - skin.*: off until config/flags.skinAi is true (no provider call); then Body bundle, photos labelled before/after, consent must be true
+  ---
+  duration_ms: 8.267795
+  type: 'test'
+  ...
+# Subtest: skin.compare: describes change only: a named condition, a cause or a treatment is thrown away
+ok 60 - skin.compare: describes change only: a named condition, a cause or a treatment is thrown away
+  ---
+  duration_ms: 17.876528
+  type: 'test'
+  ...
+# Subtest: payload caps: a photo task takes one photo; a two-photo task takes two, not three
+ok 61 - payload caps: a photo task takes one photo; a two-photo task takes two, not three
+  ---
+  duration_ms: 163.408381
+  type: 'test'
+  ...
+# Subtest: no free text from a person reaches the log
+ok 62 - no free text from a person reaches the log
+  ---
+  duration_ms: 3.482496
+  type: 'test'
+  ...
+# Subtest: ai: happy path. official request shape, Haiku id from config, cached system blocks, tool answer, usage mirrored, cost metered
+ok 63 - ai: happy path. official request shape, Haiku id from config, cached system blocks, tool answer, usage mirrored, cost metered
+  ---
+  duration_ms: 40.119704
+  type: 'test'
+  ...
+# Subtest: ai: Sonnet for weekly plans; config decides the model and prices
+ok 64 - ai: Sonnet for weekly plans; config decides the model and prices
+  ---
+  duration_ms: 10.599486
+  type: 'test'
+  ...
+# Subtest: ai: gate order. App Check, sign-in, email, consent, bundle, unknown task; body claims ignored
+ok 65 - ai: gate order. App Check, sign-in, email, consent, bundle, unknown task; body claims ignored
+  ---
+  duration_ms: 2.756211
+  type: 'test'
+  ...
+# Subtest: ai: caps by plan. the day cap, a photo and a big plan by their worst cost; capped -> rules with a plain message + reset time; quota given back on provider failure
+ok 66 - ai: caps by plan. the day cap, a photo and a big plan by their worst cost; capped -> rules with a plain message + reset time; quota given back on provider failure
+  ---
+  duration_ms: 138.995226
+  type: 'test'
+  ...
+# Subtest: ai: monthly cost ceiling stops further calls
+ok 67 - ai: monthly cost ceiling stops further calls
+  ---
+  duration_ms: 0.924042
+  type: 'test'
+  ...
+# Subtest: ai: burst 5 per minute -> rate.limited; identical call in flight -> call.inFlight; same requestId replays the stored answer with no second model call
+ok 68 - ai: burst 5 per minute -> rate.limited; identical call in flight -> call.inFlight; same requestId replays the stored answer with no second model call
+  ---
+  duration_ms: 27.531782
+  type: 'test'
+  ...
+# Subtest: ai: input is schema-checked, unknown fields dropped, oversize and bad image refused
+ok 69 - ai: input is schema-checked, unknown fields dropped, oversize and bad image refused
+  ---
+  duration_ms: 15.317593
+  type: 'test'
+  ...
+# Subtest: ai: image goes as an image block with base64 source; text stays in <data>
+ok 70 - ai: image goes as an image block with base64 source; text stays in <data>
+  ---
+  duration_ms: 1.662865
+  type: 'test'
+  ...
+# Subtest: ai: prompt injection. instruction-like text and markup in names are neutralised before the model; the model answer must still fit the schema
+ok 71 - ai: prompt injection. instruction-like text and markup in names are neutralised before the model; the model answer must still fit the schema
+  ---
+  duration_ms: 14.413141
+  type: 'test'
+  ...
+# Subtest: ai: bad output gets one repair attempt (tool_result is_error); then rules; a repaired answer is flagged
+ok 72 - ai: bad output gets one repair attempt (tool_result is_error); then rules; a repaired answer is flagged
+  ---
+  duration_ms: 6.847094
+  type: 'test'
+  ...
+# Subtest: ai: safety before the model. eating-disorder language, very low targets, injury words -> fixed safe path, no model call, no charge
+ok 73 - ai: safety before the model. eating-disorder language, very low targets, injury words -> fixed safe path, no model call, no charge
+  ---
+  duration_ms: 7.558226
+  type: 'test'
+  ...
+# Subtest: ai: safety after the model. calorie floor, load jumps, unlabelled estimates, medical wording are rejected in code
+ok 74 - ai: safety after the model. calorie floor, load jumps, unlabelled estimates, medical wording are rejected in code
+  ---
+  duration_ms: 21.041487
+  type: 'test'
+  ...
+# Subtest: ai: every provider error maps to a plain code with the rules fallback; faults on our side raise an ops alert, not a user message
+ok 75 - ai: every provider error maps to a plain code with the rules fallback; faults on our side raise an ops alert, not a user message
+  ---
+  duration_ms: 14.575186
+  type: 'test'
+  ...
+# Subtest: ai: kill switch, per-task switch and the degrade ladder
+ok 76 - ai: kill switch, per-task switch and the degrade ladder
+  ---
+  duration_ms: 1.616855
+  type: 'test'
+  ...
+# Subtest: ai: under-18 accounts cannot use diet or training AI
+ok 77 - ai: under-18 accounts cannot use diet or training AI
+  ---
+  duration_ms: 0.254914
+  type: 'test'
+  ...
+# Subtest: ai: logs hold counts and outcomes only. no prompt, answer, key or personal marker ever reaches the log
+ok 78 - ai: logs hold counts and outcomes only. no prompt, answer, key or personal marker ever reaches the log
+  ---
+  duration_ms: 1.325096
+  type: 'test'
+  ...
+# Subtest: ai: invented quality cases all fit their task input schema (staging runs them against the model)
+ok 79 - ai: invented quality cases all fit their task input schema (staging runs them against the model)
+  ---
+  duration_ms: 1.324646
+  type: 'test'
+  ...
+# Subtest: byok: wrong shape is refused without any network call; a good key is checked with one tiny call, then stored encrypted
+ok 80 - byok: wrong shape is refused without any network call; a good key is checked with one tiny call, then stored encrypted
+  ---
+  duration_ms: 1.628433
+  type: 'test'
+  ...
+# Subtest: byok: every provider error while checking a key has its own plain code; credit/rate problems keep the key
+ok 81 - byok: every provider error while checking a key has its own plain code; credit/rate problems keep the key
+  ---
+  duration_ms: 2.324892
+  type: 'test'
+  ...
+# Subtest: byok: the door uses their key with no entitlement and no cap of ours; their key problems come back as a fix-it code plus the plan offer
+ok 82 - byok: the door uses their key with no entitlement and no cap of ours; their key problems come back as a fix-it code plus the plan offer
+  ---
+  duration_ms: 8.857322
+  type: 'test'
+  ...
+# Subtest: byok: off switch falls back to our plan; remove deletes the key; test button reports status; no key -> ai.noOwnKey
+ok 83 - byok: off switch falls back to our plan; remove deletes the key; test button reports status; no key -> ai.noOwnKey
+  ---
+  duration_ms: 1.444846
+  type: 'test'
+  ...
+# Subtest: plaid: off until flag and keys exist; link token request shape (sandbox host, client id in body, no PII)
+ok 84 - plaid: off until flag and keys exist; link token request shape (sandbox host, client id in body, no PII)
+  ---
+  duration_ms: 3.557529
+  type: 'test'
+  ...
+# Subtest: plaid: public token exchange stores the access token ENCRYPTED, bound to the uid; bad token shape refused without a call
+ok 85 - plaid: public token exchange stores the access token ENCRYPTED, bound to the uid; bad token shape refused without a call
+  ---
+  duration_ms: 2.685235
+  type: 'test'
+  ...
+# Subtest: plaid: transactions sync pages through cursors, normalises (negative = money out, minor units), writes the feed, then advances the cursor
+ok 86 - plaid: transactions sync pages through cursors, normalises (negative = money out, minor units), writes the feed, then advances the cursor
+  ---
+  duration_ms: 1.744368
+  type: 'test'
+  ...
+# Subtest: plaid: mutation during pagination restarts from the first cursor; other people cannot sync someone else's item
+ok 87 - plaid: mutation during pagination restarts from the first cursor; other people cannot sync someone else's item
+  ---
+  duration_ms: 1.527772
+  type: 'test'
+  ...
+# Subtest: plaid: every error case maps to a plain code (bad key, rate limit, re-login, not ready, down, malformed, timeout)
+ok 88 - plaid: every error case maps to a plain code (bad key, rate limit, re-login, not ready, down, malformed, timeout)
+  ---
+  duration_ms: 4.923387
+  type: 'test'
+  ...
+# Subtest: plaid: update mode link token uses the stored access token (re-login); unlink removes at Plaid and locally
+ok 89 - plaid: update mode link token uses the stored access token (re-login); unlink removes at Plaid and locally
+  ---
+  duration_ms: 0.599383
+  type: 'test'
+  ...
+# Subtest: plaid webhook: valid JWT queues a sync; wrong key, tampered body, old iat, wrong alg, missing header are all refused
+ok 90 - plaid webhook: valid JWT queues a sync; wrong key, tampered body, old iat, wrong alg, missing header are all refused
+  ---
+  duration_ms: 3.433792
+  type: 'test'
+  ...
+# Subtest: plaid webhook: lapsed Home bundle pauses the link and does not sync; login-required marks reauth; unknown item ignored
+ok 91 - plaid webhook: lapsed Home bundle pauses the link and does not sync; login-required marks reauth; unknown item ignored
+  ---
+  duration_ms: 1.793662
+  type: 'test'
+  ...
+# Subtest: plaid: self test is a sandbox link-token call
+ok 92 - plaid: self test is a sandbox link-token call
+  ---
+  duration_ms: 0.429507
+  type: 'test'
+  ...
+# Subtest: bankStatus: off without flag or keys; on: own connections only, no tokens
+ok 93 - bankStatus: off without flag or keys; on: own connections only, no tokens
+  ---
+  duration_ms: 2.308858
+  type: 'test'
+  ...
+# Subtest: launch: bank linking stays off until config/flags.bankLinking (two-step sign-in), even with keys; the person is told why; existing links still listed
+ok 94 - launch: bank linking stays off until config/flags.bankLinking (two-step sign-in), even with keys; the person is told why; existing links still listed
+  ---
+  duration_ms: 0.461205
+  type: 'test'
+  ...
+# Subtest: truelayer: off until flag + keys; auth link has client id, redirect, scopes incl. offline_access, state and PKCE challenge
+ok 95 - truelayer: off until flag + keys; auth link has client id, redirect, scopes incl. offline_access, state and PKCE challenge
+  ---
+  duration_ms: 2.875141
+  type: 'test'
+  ...
+# Subtest: truelayer: exchange needs the state we issued for this person, once, within 10 minutes; tokens stored encrypted
+ok 96 - truelayer: exchange needs the state we issued for this person, once, within 10 minutes; tokens stored encrypted
+  ---
+  duration_ms: 4.481792
+  type: 'test'
+  ...
+# Subtest: truelayer: sync lists accounts then transactions, normalises debit/credit to signed minor units, feeds, remembers the date
+ok 97 - truelayer: sync lists accounts then transactions, normalises debit/credit to signed minor units, feeds, remembers the date
+  ---
+  duration_ms: 2.950435
+  type: 'test'
+  ...
+# Subtest: truelayer: expired access token is refreshed first; a 401 triggers one refresh and retry; a failed refresh means re-login
+ok 98 - truelayer: expired access token is refreshed first; a 401 triggers one refresh and retry; a failed refresh means re-login
+  ---
+  duration_ms: 3.9827
+  type: 'test'
+  ...
+# Subtest: truelayer: provider error table maps to plain codes
+ok 99 - truelayer: provider error table maps to plain codes
+  ---
+  duration_ms: 7.728291
+  type: 'test'
+  ...
+# Subtest: truelayer: other accounts cannot sync or unlink someone else's link
+ok 100 - truelayer: other accounts cannot sync or unlink someone else's link
+  ---
+  duration_ms: 0.765704
+  type: 'test'
+  ...
+# Subtest: apple: set-up (build a test certificate chain)
+ok 101 - apple: set-up (build a test certificate chain)
+  ---
+  duration_ms: 66.014587
+  type: 'test'
+  ...
+# Subtest: apple: SUBSCRIBED grants Body to the uid behind appAccountToken; link by originalTransactionId stored
+ok 102 - apple: SUBSCRIBED grants Body to the uid behind appAccountToken; link by originalTransactionId stored
+  ---
+  duration_ms: 6.640663
+  type: 'test'
+  ...
+# Subtest: apple: tampered payload, wrong alg, wrong chain, missing marker OIDs, foreign root are all refused and write nothing
+ok 103 - apple: tampered payload, wrong alg, wrong chain, missing marker OIDs, foreign root are all refused and write nothing
+  ---
+  duration_ms: 217.140781
+  type: 'test'
+  ...
+# Subtest: apple: expired certificates are refused (clock moved 20 years)
+ok 104 - apple: expired certificates are refused (clock moved 20 years)
+  ---
+  duration_ms: 1.38097
+  type: 'test'
+  ...
+# Subtest: apple: wrong bundle id and sandbox-in-production are refused; sandbox allowed when APPLE_ENV=sandbox
+ok 105 - apple: wrong bundle id and sandbox-in-production are refused; sandbox allowed when APPLE_ENV=sandbox
+  ---
+  duration_ms: 5.219212
+  type: 'test'
+  ...
+# Subtest: apple: REFUND ends at once; REVOKE too; repeat uuid ignored; older event cannot undo
+ok 106 - apple: REFUND ends at once; REVOKE too; repeat uuid ignored; older event cannot undo
+  ---
+  duration_ms: 14.616217
+  type: 'test'
+  ...
+# Subtest: apple: billing retry with grace, grace expired, auto-renew off, expired
+ok 107 - apple: billing retry with grace, grace expired, auto-renew off, expired
+  ---
+  duration_ms: 13.065341
+  type: 'test'
+  ...
+# Subtest: apple: unknown product, unknown account, TEST and consumption notifications change nothing
+ok 108 - apple: unknown product, unknown account, TEST and consumption notifications change nothing
+  ---
+  duration_ms: 6.33296
+  type: 'test'
+  ...
+# Subtest: apple: same originalTransactionId arriving for a second account is not moved
+ok 109 - apple: same originalTransactionId arriving for a second account is not moved
+  ---
+  duration_ms: 4.283192
+  type: 'test'
+  ...
+# Subtest: apple: refreshEntitlement verifies the signed transaction; foreign account refused; Server API re-check decides status
+ok 110 - apple: refreshEntitlement verifies the signed transaction; foreign account refused; Server API re-check decides status
+  ---
+  duration_ms: 10.696203
+  type: 'test'
+  ...
+# Subtest: google: push without the right identity is rejected and nothing is fetched or written
+ok 111 - google: push without the right identity is rejected and nothing is fetched or written
+  ---
+  duration_ms: 1.492118
+  type: 'test'
+  ...
+# Subtest: google: SUBSCRIPTION_PURCHASED fetches the purchase, grants Body, acknowledges once
+ok 112 - google: SUBSCRIPTION_PURCHASED fetches the purchase, grants Body, acknowledges once
+  ---
+  duration_ms: 4.814652
+  type: 'test'
+  ...
+# Subtest: google: purchase not found by the API -> no grant; API down or bad credentials -> error so Pub/Sub retries
+ok 113 - google: purchase not found by the API -> no grant; API down or bad credentials -> error so Pub/Sub retries
+  ---
+  duration_ms: 1.551857
+  type: 'test'
+  ...
+# Subtest: google: states map to status: grace, hold, cancelled-but-paid, expired; pending changes nothing
+ok 114 - google: states map to status: grace, hold, cancelled-but-paid, expired; pending changes nothing
+  ---
+  duration_ms: 3.260651
+  type: 'test'
+  ...
+# Subtest: google: voided purchase (refund) ends the bundle; test notification and wrong package are handled
+ok 115 - google: voided purchase (refund) ends the bundle; test notification and wrong package are handled
+  ---
+  duration_ms: 1.186587
+  type: 'test'
+  ...
+# Subtest: google: unknown account/product do not grant; an upgrade (linkedPurchaseToken) stays with the same person
+ok 116 - google: unknown account/product do not grant; an upgrade (linkedPurchaseToken) stays with the same person
+  ---
+  duration_ms: 2.99428
+  type: 'test'
+  ...
+# Subtest: google: refreshEntitlement from the app verifies against the API and the account link
+ok 117 - google: refreshEntitlement from the app verifies against the API and the account link
+  ---
+  duration_ms: 0.698542
+  type: 'test'
+  ...
+# Subtest: paddle: valid signed subscription.created (Personal) grants every bundle until period end, writes copy + claim + link
+ok 118 - paddle: valid signed subscription.created (Personal) grants every bundle until period end, writes copy + claim + link
+  ---
+  duration_ms: 8.221214
+  type: 'test'
+  ...
+# Subtest: paddle: bad signature -> billing.badSignature and nothing written; tampered body; wrong secret
+ok 119 - paddle: bad signature -> billing.badSignature and nothing written; tampered body; wrong secret
+  ---
+  duration_ms: 0.904382
+  type: 'test'
+  ...
+# Subtest: paddle: old timestamp refused (replay); two h1 values (secret rotation) accepted
+ok 120 - paddle: old timestamp refused (replay); two h1 values (secret rotation) accepted
+  ---
+  duration_ms: 0.905374
+  type: 'test'
+  ...
+# Subtest: paddle: no secret configured -> billing.off (503), never grants
+ok 121 - paddle: no secret configured -> billing.off (503), never grants
+  ---
+  duration_ms: 0.216747
+  type: 'test'
+  ...
+# Subtest: paddle: the same event twice changes nothing the second time
+ok 122 - paddle: the same event twice changes nothing the second time
+  ---
+  duration_ms: 0.924803
+  type: 'test'
+  ...
+# Subtest: paddle: a failed write lets the provider retry (event not marked done)
+ok 123 - paddle: a failed write lets the provider retry (event not marked done)
+  ---
+  duration_ms: 1.470104
+  type: 'test'
+  ...
+# Subtest: paddle: out of order. A late "renewed" cannot undo a newer refund
+ok 124 - paddle: out of order. A late "renewed" cannot undo a newer refund
+  ---
+  duration_ms: 2.288718
+  type: 'test'
+  ...
+# Subtest: paddle: refund and chargeback end the bundle at once; partial or pending adjustments do not
+ok 125 - paddle: refund and chargeback end the bundle at once; partial or pending adjustments do not
+  ---
+  duration_ms: 1.538678
+  type: 'test'
+  ...
+# Subtest: paddle: payment failed -> past_due keeps access for 7 days of grace, then ends; recovery restores
+ok 126 - paddle: payment failed -> past_due keeps access for 7 days of grace, then ends; recovery restores
+  ---
+  duration_ms: 3.295885
+  type: 'test'
+  ...
+# Subtest: paddle: scheduled cancel keeps access to period end (status canceled); canceled status ends it
+ok 127 - paddle: scheduled cancel keeps access to period end (status canceled); canceled status ends it
+  ---
+  duration_ms: 1.399448
+  type: 'test'
+  ...
+# Subtest: paddle: Household grants all three bundles; unknown price and unlinked events change nothing
+ok 128 - paddle: Household grants all three bundles; unknown price and unlinked events change nothing
+  ---
+  duration_ms: 1.216612
+  type: 'test'
+  ...
+# Subtest: paddle: with an API key the subscription is re-read; Paddle API wins over the webhook body; API down -> error so Paddle retries
+ok 129 - paddle: with an API key the subscription is re-read; Paddle API wins over the webhook body; API down -> error so Paddle retries
+  ---
+  duration_ms: 2.233684
+  type: 'test'
+  ...
+# Subtest: paddle: Household covers the other members (up to 6 with the payer); payer lapse ends them at the same time; Personal covers no one
+ok 130 - paddle: Household covers the other members (up to 6 with the payer); payer lapse ends them at the same time; Personal covers no one
+  ---
+  duration_ms: 3.498941
+  type: 'test'
+  ...
+# Subtest: no trial (CEO 2026-12-25): startTrial is refused and grants nothing
+ok 131 - no trial (CEO 2026-12-25): startTrial is refused and grants nothing
+  ---
+  duration_ms: 0.279401
+  type: 'test'
+  ...
+# Subtest: two accounts: a purchase seen on a second account is not moved silently
+ok 132 - two accounts: a purchase seen on a second account is not moved silently
+  ---
+  duration_ms: 0.263658
+  type: 'test'
+  ...
+# Subtest: portal and billing ids: random per account, stable; portal needs a customer
+ok 133 - portal and billing ids: random per account, stable; portal needs a customer
+  ---
+  duration_ms: 2.660367
+  type: 'test'
+  ...
+# Subtest: off until the keys and the switch exist
+ok 134 - off until the keys and the switch exist
+  ---
+  duration_ms: 3.884682
+  type: 'test'
+  ...
+# Subtest: Google: sign in once, tokens sealed, the state works one time, never redirects to another site
+ok 135 - Google: sign in once, tokens sealed, the state works one time, never redirects to another site
+  ---
+  duration_ms: 5.836261
+  type: 'test'
+  ...
+# Subtest: Google: pull reads all-day, zones, repeats, one-off changes and deletions; the token comes back for next time
+ok 136 - Google: pull reads all-day, zones, repeats, one-off changes and deletions; the token comes back for next time
+  ---
+  duration_ms: 18.376522
+  type: 'test'
+  ...
+# Subtest: Google: an old token is refreshed; a withdrawn one says sign in again; push creates, changes with If-Match, and reports a clash
+ok 137 - Google: an old token is refreshed; a withdrawn one says sign in again; push creates, changes with If-Match, and reports a clash
+  ---
+  duration_ms: 2.172122
+  type: 'test'
+  ...
+# Subtest: Microsoft: a full read of the window, and the event body it writes
+ok 138 - Microsoft: a full read of the window, and the event body it writes
+  ---
+  duration_ms: 1.970898
+  type: 'test'
+  ...
+# Subtest: iCloud: app password sealed, calendars found, events come back as .ics, writes go only to Apple
+ok 139 - iCloud: app password sealed, calendars found, events come back as .ics, writes go only to Apple
+  ---
+  duration_ms: 3.718371
+  type: 'test'
+  ...
+# Subtest: a subscribed link may only point at the public internet, even through a redirect
+ok 140 - a subscribed link may only point at the public internet, even through a redirect
+  ---
+  duration_ms: 5.570051
+  type: 'test'
+  ...
+# Subtest: booking and poll pages: only the offered times, escaped, answered without an account, taken back at once
+ok 141 - booking and poll pages: only the offered times, escaped, answered without an account, taken back at once
+  ---
+  duration_ms: 5.309448
+  type: 'test'
+  ...
+# Subtest: private link: serves the .ics it was given, updates it, stops when revoked
+ok 142 - private link: serves the .ics it was given, updates it, stops when revoked
+  ---
+  duration_ms: 3.63153
+  type: 'test'
+  ...
+# Subtest: calendarPublic is rate limited (launch audit B8): per caller IP (a daily hash, never the IP) and per link; 429 with Retry-After
+ok 143 - calendarPublic is rate limited (launch audit B8): per caller IP (a daily hash, never the IP) and per link; 429 with Retry-After
+  ---
+  duration_ms: 17.656127
+  type: 'test'
+  ...
+# Subtest: calendarPublic: index.js passes the caller IP to serve and sends Retry-After
+ok 144 - calendarPublic: index.js passes the caller IP to serve and sends Retry-After
+  ---
+  duration_ms: 0.391721
+  type: 'test'
+  ...
+# Subtest: deleting an account takes what it shared, its reports and its counters, and nothing of others
+ok 145 - deleting an account takes what it shared, its reports and its counters, and nothing of others
+  ---
+  duration_ms: 2.068596
+  type: 'test'
+  ...
+# Subtest: the queue lists what waits and what was reported; a decision sets the state and clears the reports
+ok 146 - the queue lists what waits and what was reported; a decision sets the state and clears the reports
+  ---
+  duration_ms: 0.849911
+  type: 'test'
+  ...
+# Subtest: guard: no App Check -> appcheck.required; no auth -> auth.required; unverified email -> auth.emailUnverified
+ok 147 - guard: no App Check -> appcheck.required; no auth -> auth.required; unverified email -> auth.emailUnverified
+  ---
+  duration_ms: 1.834173
+  type: 'test'
+  ...
+# Subtest: guard: App Check ok but no bundle -> entitlement.required; bundle active -> ok; other bundle not enough
+ok 148 - guard: App Check ok but no bundle -> entitlement.required; bundle active -> ok; other bundle not enough
+  ---
+  duration_ms: 0.720024
+  type: 'test'
+  ...
+# Subtest: guard: request body claiming plan:everything is ignored; an expired bundle is refused
+ok 149 - guard: request body claiming plan:everything is ignored; an expired bundle is refused
+  ---
+  duration_ms: 0.423528
+  type: 'test'
+  ...
+# Subtest: guard: revoked token, kill switch, oversize payload
+ok 150 - guard: revoked token, kill switch, oversize payload
+  ---
+  duration_ms: 0.696349
+  type: 'test'
+  ...
+# Subtest: rate limit: 5 per window then rate.limited with retryAfter; window resets
+ok 151 - rate limit: 5 per window then rate.limited with retryAfter; window resets
+  ---
+  duration_ms: 1.190834
+  type: 'test'
+  ...
+# Subtest: quota: day and month caps, release gives units back, cost ceiling blocks
+ok 152 - quota: day and month caps, release gives units back, cost ceiling blocks
+  ---
+  duration_ms: 1.654893
+  type: 'test'
+  ...
+# Subtest: idempotency: webhook once(); crashed first attempt can be retaken; call guard blocks duplicates and replays results
+ok 153 - idempotency: webhook once(); crashed first attempt can be retaken; call guard blocks duplicates and replays results
+  ---
+  duration_ms: 0.789529
+  type: 'test'
+  ...
+# Subtest: idempotency: a failed call frees the key so a retry can run
+ok 154 - idempotency: a failed call frees the key so a retry can run
+  ---
+  duration_ms: 0.467394
+  type: 'test'
+  ...
+# Subtest: crypto: AES-GCM round trip, tamper and wrong aad fail, rotation by kid
+ok 155 - crypto: AES-GCM round trip, tamper and wrong aad fail, rotation by kid
+  ---
+  duration_ms: 1.373369
+  type: 'test'
+  ...
+# Subtest: schema: type, range, enum, required, strip unknown, reject __proto__
+ok 156 - schema: type, range, enum, required, strip unknown, reject __proto__
+  ---
+  duration_ms: 1.392728
+  type: 'test'
+  ...
+# Subtest: schema (review L5): command.interpret args are closed: at most 6 fields, each a string of at most 60 characters, also in strip mode
+ok 157 - schema (review L5): command.interpret args are closed: at most 6 fields, each a string of at most 60 characters, also in strip mode
+  ---
+  duration_ms: 2.531543
+  type: 'test'
+  ...
+# Subtest: http helper: parses json, maps timeout/network, retries on 503 then succeeds, generic code table
+ok 158 - http helper: parses json, maps timeout/network, retries on 503 then succeeds, generic code table
+  ---
+  duration_ms: 0.632413
+  type: 'test'
+  ...
+# Subtest: callable wrapper: AppError becomes a coded HttpsError; unknown errors leak nothing
+ok 159 - callable wrapper: AppError becomes a coded HttpsError; unknown errors leak nothing
+  ---
+  duration_ms: 1.10875
+  type: 'test'
+  ...
+# Subtest: log scrubbing: only allow-listed, safe-looking values reach the log
+ok 160 - log scrubbing: only allow-listed, safe-looking values reach the log
+  ---
+  duration_ms: 0.577429
+  type: 'test'
+  ...
+# Subtest: catalog: every kind in data/kinds.js is classified (free or a bundle), no drift with the registry
+ok 161 - catalog: every kind in data/kinds.js is classified (free or a bundle), no drift with the registry
+  ---
+  duration_ms: 2.67579
+  type: 'test'
+  ...
+# Subtest: catalog: firestore.rules carries the bundle lists exactly as rulesFragment() prints them (review M5: rules and functions cannot drift)
+ok 162 - catalog: firestore.rules carries the bundle lists exactly as rulesFragment() prints them (review M5: rules and functions cannot drift)
+  ---
+  duration_ms: 0.495026
+  type: 'test'
+  ...
+# Subtest: golden: bill status, due date and days away equal engines/budget/bills.js for 3 years of days and every bill shape
+ok 163 - golden: bill status, due date and days away equal engines/budget/bills.js for 3 years of days and every bill shape
+  ---
+  duration_ms: 71.792685
+  type: 'test'
+  ...
+# Subtest: time zones: wall-clock times convert across daylight saving; unknown zones fall back to UTC
+ok 164 - time zones: wall-clock times convert across daylight saving; unknown zones fall back to UTC
+  ---
+  duration_ms: 19.121183
+  type: 'test'
+  ...
+# Subtest: dailyPlan queues generic reminders for due bills, an evening nudge for overdue, a night-before occasion; no names or amounts; re-run adds nothing
+ok 165 - dailyPlan queues generic reminders for due bills, an evening nudge for overdue, a night-before occasion; no names or amounts; re-run adds nothing
+  ---
+  duration_ms: 7.677415
+  type: 'test'
+  ...
+# Subtest: dailyPlan respects the person: rule off, master off, ask mode makes proposals not reminders, no Home bundle, idle person stops the chain
+ok 166 - dailyPlan respects the person: rule off, master off, ask mode makes proposals not reminders, no Home bundle, idle person stops the chain
+  ---
+  duration_ms: 3.904041
+  type: 'test'
+  ...
+# Subtest: registering a push device starts the daily chain once per day
+ok 167 - registering a push device starts the daily chain once per day
+  ---
+  duration_ms: 5.993208
+  type: 'test'
+  ...
+# Subtest: budget alerts: low balance once a month, pace once a week, generic text; alerts.bills false silences bill reminders
+ok 168 - budget alerts: low balance once a month, pace once a week, generic text; alerts.bills false silences bill reminders
+  ---
+  duration_ms: 0.640635
+  type: 'test'
+  ...
+# Subtest: daily brief by email: only when switched on, counts only, and a mail failure does not stop the plan
+ok 169 - daily brief by email: only when switched on, counts only, and a mail failure does not stop the plan
+  ---
+  duration_ms: 8.647656
+  type: 'test'
+  ...
+# Subtest: subscription notices for today become a push; other days, switched off and unknown kinds do not
+ok 170 - subscription notices for today become a push; other days, switched off and unknown kinds do not
+  ---
+  duration_ms: 0.388636
+  type: 'test'
+  ...
+# Subtest: export: queued, walks the tree, signed 7-day link, mail by uid only, no device tokens
+ok 171 - export: queued, walks the tree, signed 7-day link, mail by uid only, no device tokens
+  ---
+  duration_ms: 4.044512
+  type: 'test'
+  ...
+# Subtest: export: 2 per week, needs sign-in and app check, deferred at degrade step 3
+ok 172 - export: 2 per week, needs sign-in and app check, deferred at degrade step 3
+  ---
+  duration_ms: 1.574892
+  type: 'test'
+  ...
+# Subtest: deletion: 14-day wait, task named per run, subscription warning, cancel works
+ok 173 - deletion: 14-day wait, task named per run, subscription warning, cancel works
+  ---
+  duration_ms: 1.443234
+  type: 'test'
+  ...
+# Subtest: deletion: nothing remains afterwards; other people untouched; auth user deleted last
+ok 174 - deletion: nothing remains afterwards; other people untouched; auth user deleted last
+  ---
+  duration_ms: 4.823296
+  type: 'test'
+  ...
+# Subtest: deletion: last member removes the household; immediate needs a fresh login
+ok 175 - deletion: last member removes the household; immediate needs a fresh login
+  ---
+  duration_ms: 2.119293
+  type: 'test'
+  ...
+# Subtest: deletion: auth-trigger safety net erases without waiting
+ok 176 - deletion: auth-trigger safety net erases without waiting
+  ---
+  duration_ms: 1.272857
+  type: 'test'
+  ...
+# Subtest: report: validated, stored for support, rate limited, note never logged
+ok 177 - report: validated, stored for support, rate limited, note never logged
+  ---
+  duration_ms: 3.036174
+  type: 'test'
+  ...
+# Subtest: block: add, check both ways, unblock, not yourself
+ok 178 - block: add, check both ways, unblock, not yourself
+  ---
+  duration_ms: 1.23473
+  type: 'test'
+  ...
+# Subtest: purge: removes old soft-deleted records, old changes/inbox; keeps fresh and live ones
+ok 179 - purge: removes old soft-deleted records, old changes/inbox; keeps fresh and live ones
+  ---
+  duration_ms: 2.075817
+  type: 'test'
+  ...
+# Subtest: export (launch audit B5): documents under a parent document with no fields are exported (listDocuments, not get)
+ok 180 - export (launch audit B5): documents under a parent document with no fields are exported (listDocuments, not get)
+  ---
+  duration_ms: 4.621657
+  type: 'test'
+  ...
+# Subtest: export and file downloads (launch audit B6): a refused signing (IAM signBlob) fails with a clear error, never a silent broken link
+ok 181 - export and file downloads (launch audit B6): a refused signing (IAM signBlob) fails with a clear error, never a silent broken link
+  ---
+  duration_ms: 1.953163
+  type: 'test'
+  ...
+# Subtest: Delete account is refused while the old Hub holds data under the login (a parent with only subcollections counts too)
+ok 182 - Delete account is refused while the old Hub holds data under the login (a parent with only subcollections counts too)
+  ---
+  duration_ms: 2.746928
+  type: 'test'
+  ...
+# Subtest: every old top-level collection blocks it, at any depth
+ok 183 - every old top-level collection blocks it, at any depth
+  ---
+  duration_ms: 2.116799
+  type: 'test'
+  ...
+# Subtest: a deletion already scheduled (before the guard) is kept back, not run: nothing is erased, the account stays
+ok 184 - a deletion already scheduled (before the guard) is kept back, not run: nothing is erased, the account stays
+  ---
+  duration_ms: 0.415416
+  type: 'test'
+  ...
+# Subtest: the console deletes the login (auth trigger): every document stays, the refusal is logged
+ok 185 - the console deletes the login (auth trigger): every document stays, the refusal is logged
+  ---
+  duration_ms: 0.35879
+  type: 'test'
+  ...
+# Subtest: without old data, or after "Retire the old Hub" (config/flags.oldHubRetired), deletion works as before
+ok 186 - without old data, or after "Retire the old Hub" (config/flags.oldHubRetired), deletion works as before
+  ---
+  duration_ms: 2.796503
+  type: 'test'
+  ...
+# Subtest: fails closed: if the check cannot read, it counts as "in use"
+ok 187 - fails closed: if the check cannot read, it counts as "in use"
+  ---
+  duration_ms: 0.253702
+  type: 'test'
+  ...
+# Subtest: N2: a deletion the guard blocked can be asked for again once the old Hub is retired, and then runs
+ok 188 - N2: a deletion the guard blocked can be asked for again once the old Hub is retired, and then runs
+  ---
+  duration_ms: 0.629298
+  type: 'test'
+  ...
+# Subtest: the page is read and the model gets its lines as data, not the address
+ok 189 - the page is read and the model gets its lines as data, not the address
+  ---
+  duration_ms: 37.631697
+  type: 'test'
+  ...
+# Subtest: AI off: says so without fetching the page or calling the model
+ok 190 - AI off: says so without fetching the page or calling the model
+  ---
+  duration_ms: 0.403608
+  type: 'test'
+  ...
+# Subtest: private and plain-http addresses are refused before any fetch; an unreadable or empty page costs nothing
+ok 191 - private and plain-http addresses are refused before any fetch; an unreadable or empty page costs nothing
+  ---
+  duration_ms: 5.863833
+  type: 'test'
+  ...
+# Subtest: fetches are limited by the door: 5 a minute a person
+ok 192 - fetches are limited by the door: 5 a minute a person
+  ---
+  duration_ms: 3.613273
+  type: 'test'
+  ...
+# Subtest: featureCount: known names add up per day across shards; nothing but day, shard, counts and the time of the last write is stored
+ok 193 - featureCount: known names add up per day across shards; nothing but day, shard, counts and the time of the last write is stored
+  ---
+  duration_ms: 6.223796
+  type: 'test'
+  ...
+# Subtest: featureCount refuses anything but small JSON by POST with a counts object; an unknown name is dropped, never stored
+ok 194 - featureCount refuses anything but small JSON by POST with a counts object; an unknown name is dropped, never stored
+  ---
+  duration_ms: 0.392521
+  type: 'test'
+  ...
+# Subtest: featureCount: our off switch (config/flags.killSwitch.featureCounts) keeps nothing; the admin site can flip it
+ok 195 - featureCount: our off switch (config/flags.killSwitch.featureCounts) keeps nothing; the admin site can flip it
+  ---
+  duration_ms: 0.828408
+  type: 'test'
+  ...
+# Subtest: featureCount: the names are the app's route table, one per screen (core/router/routes.js)
+ok 196 - featureCount: the names are the app's route table, one per screen (core/router/routes.js)
+  ---
+  duration_ms: 3.641285
+  type: 'test'
+  ...
+# Subtest: featureCount is wired: the function, the hosting rewrite, and admins alone may read featureStats
+ok 197 - featureCount is wired: the function, the hosting rewrite, and admins alone may read featureStats
+  ---
+  duration_ms: 1.880733
+  type: 'test'
+  ...
+# Subtest: JPEG: Exif (GPS, serial), XMP, IPTC and comments are cut out; JFIF, the colour profile, the tables and every pixel byte stay; Orientation is kept alone
+ok 198 - JPEG: Exif (GPS, serial), XMP, IPTC and comments are cut out; JFIF, the colour profile, the tables and every pixel byte stay; Orientation is kept alone
+  ---
+  duration_ms: 2.609561
+  type: 'test'
+  ...
+# Subtest: PNG: eXIf, tEXt, iTXt (XMP) and tIME go, the image chunks stay; WebP: EXIF and XMP go and their VP8X flags are cleared; the RIFF size is right
+ok 199 - PNG: eXIf, tEXt, iTXt (XMP) and tIME go, the image chunks stay; WebP: EXIF and XMP go and their VP8X flags are cleared; the RIFF size is right
+  ---
+  duration_ms: 0.708828
+  type: 'test'
+  ...
+# Subtest: upload: a picture is stored without its metadata (note, task, household, receipt, chore photo); the size in the path is the stored size
+ok 200 - upload: a picture is stored without its metadata (note, task, household, receipt, chore photo); the size in the path is the stored size
+  ---
+  duration_ms: 3.91046
+  type: 'test'
+  ...
+# Subtest: upload: the type is read from the bytes; SVG, HTML, scripts and executables are refused under any claimed type; a broken picture is refused
+ok 201 - upload: the type is read from the bytes; SVG, HTML, scripts and executables are refused under any claimed type; a broken picture is refused
+  ---
+  duration_ms: 2.523501
+  type: 'test'
+  ...
+# Subtest: served: a PDF or a text file is a download (attachment), a picture shows inline; nothing is cached by a shared cache
+ok 202 - served: a PDF or a text file is a download (attachment), a picture shows inline; nothing is cached by a shared cache
+  ---
+  duration_ms: 2.385093
+  type: 'test'
+  ...
+# Subtest: quota: 250 MB a person, counted on the server before the bytes are stored; deleting frees it (household files count against the uploader); the path size is never trusted
+ok 203 - quota: 250 MB a person, counted on the server before the bytes are stored; deleting frees it (household files count against the uploader); the path size is never trusted
+  ---
+  duration_ms: 1.770217
+  type: 'test'
+  ...
+# Subtest: paths: nobody names a file outside their own space or household; .. and // are refused; another household is refused
+ok 204 - paths: nobody names a file outside their own space or household; .. and // are refused; another household is refused
+  ---
+  duration_ms: 2.4559
+  type: 'test'
+  ...
+# Subtest: off: barcode lookup request shape (v2 product, fields, custom User-Agent), normalised per-100 g values, cached 7 days
+ok 205 - off: barcode lookup request shape (v2 product, fields, custom User-Agent), normalised per-100 g values, cached 7 days
+  ---
+  duration_ms: 4.850857
+  type: 'test'
+  ...
+# Subtest: off: not found (status 0 / 404) is cached as not found; bad barcode shape and switched-off adapter refuse without a call
+ok 206 - off: not found (status 0 / 404) is cached as not found; bad barcode shape and switched-off adapter refuse without a call
+  ---
+  duration_ms: 0.913186
+  type: 'test'
+  ...
+# Subtest: off: errors. 503/429 rate limit, down, malformed; a stale cached answer is served instead of an error
+ok 207 - off: errors. 503/429 rate limit, down, malformed; a stale cached answer is served instead of an error
+  ---
+  duration_ms: 2.860579
+  type: 'test'
+  ...
+# Subtest: off: our own throttle stays under OFF's per-IP limits (product 10/min, search 6/min) and answers with a rate code, not a ban
+ok 208 - off: our own throttle stays under OFF's per-IP limits (product 10/min, search 6/min) and answers with a rate code, not a ban
+  ---
+  duration_ms: 5.01825
+  type: 'test'
+  ...
+# Subtest: off: search request shape, term cleaning, results normalised (unusable ones dropped), cached
+ok 209 - off: search request shape, term cleaning, results normalised (unusable ones dropped), cached
+  ---
+  duration_ms: 0.92278
+  type: 'test'
+  ...
+# Subtest: fatsecret: OAuth2 client credentials with Basic auth, token cached 24h; search request shape; per-100 g normalisation
+ok 210 - fatsecret: OAuth2 client credentials with Basic auth, token cached 24h; search request shape; per-100 g normalisation
+  ---
+  duration_ms: 1.636715
+  type: 'test'
+  ...
+# Subtest: fatsecret: expired token (code 13) is refreshed once; bad credentials, missing scope, IP not allowed, out-of-range, limits, down, malformed map to plain codes
+ok 211 - fatsecret: expired token (code 13) is refreshed once; bad credentials, missing scope, IP not allowed, out-of-range, limits, down, malformed map to plain codes
+  ---
+  duration_ms: 3.097506
+  type: 'test'
+  ...
+# Subtest: fatsecret: barcode v2 answers the whole food in one call; error 211 is notFound
+ok 212 - fatsecret: barcode v2 answers the whole food in one call; error 211 is notFound
+  ---
+  duration_ms: 2.495444
+  type: 'test'
+  ...
+# Subtest: fatsecret: barcode in the older shape finds an id then the food; unknown barcode -> notFound
+ok 213 - fatsecret: barcode in the older shape finds an id then the food; unknown barcode -> notFound
+  ---
+  duration_ms: 0.973937
+  type: 'test'
+  ...
+# Subtest: food door: FatSecret first for Body subscribers, Open Food Facts for everyone else and as the fallback when FatSecret fails
+ok 214 - food door: FatSecret first for Body subscribers, Open Food Facts for everyone else and as the fallback when FatSecret fails
+  ---
+  duration_ms: 2.831815
+  type: 'test'
+  ...
+# Subtest: off until the flag and the secrets are there; App Check and sign-in first
+ok 215 - off until the flag and the secrets are there; App Check and sign-in first
+  ---
+  duration_ms: 5.143749
+  type: 'test'
+  ...
+# Subtest: connect: PKCE, one-use state, tokens sealed, nothing secret in the answer or the log
+ok 216 - connect: PKCE, one-use state, tokens sealed, nothing secret in the answer or the log
+  ---
+  duration_ms: 4.795184
+  type: 'test'
+  ...
+# Subtest: an old or unknown state connects nothing
+ok 217 - an old or unknown state connects nothing
+  ---
+  duration_ms: 0.75004
+  type: 'test'
+  ...
+# Subtest: stores, match and add: best match per name, only the ticked codes, refresh when the token is old
+ok 218 - stores, match and add: best match per name, only the ticked codes, refresh when the token is old
+  ---
+  duration_ms: 3.765462
+  type: 'test'
+  ...
+# Subtest: a refused refresh or a 401 forgets the sign-in; Kroger down says so
+ok 219 - a refused refresh or a 401 forgets the sign-in; Kroger down says so
+  ---
+  duration_ms: 3.270767
+  type: 'test'
+  ...
+# Subtest: offers: only real promotions on the names asked about; no saved store says so
+ok 220 - offers: only real promotions on the names asked about; no saved store says so
+  ---
+  duration_ms: 0.924753
+  type: 'test'
+  ...
+# Subtest: grocery status: booleans only, off without keys
+ok 221 - grocery status: booleans only, off without keys
+  ---
+  duration_ms: 1.749775
+  type: 'test'
+  ...
+# Subtest: the cart needs the Home plan; status and disconnect stay open to a lapsed or free account (ENTITLEMENTS 5.2)
+ok 222 - the cart needs the Home plan; status and disconnect stay open to a lapsed or free account (ENTITLEMENTS 5.2)
+  ---
+  duration_ms: 1.017233
+  type: 'test'
+  ...
+# Subtest: only public https pages: no plain http, no passwords, no other ports, no private or local addresses
+ok 223 - only public https pages: no plain http, no passwords, no other ports, no private or local addresses
+  ---
+  duration_ms: 8.12565
+  type: 'test'
+  ...
+# Subtest: a name that resolves to a local address is refused at connect time
+ok 224 - a name that resolves to a local address is refused at connect time
+  ---
+  duration_ms: 4.686018
+  type: 'test'
+  ...
+# Subtest: ingredients come from the recipe data a page publishes; otherwise its caption
+ok 225 - ingredients come from the recipe data a page publishes; otherwise its caption
+  ---
+  duration_ms: 2.094244
+  type: 'test'
+  ...
+# Subtest: the call needs a signed-in person and a good address, and a page that cannot be read is an empty answer
+ok 226 - the call needs a signed-in person and a good address, and a page that cannot be read is an empty answer
+  ---
+  duration_ms: 2.34328
+  type: 'test'
+  ...
+# Subtest: ingest: token shown once, stored only as a hash; samples are validated, written to the inbox, deduplicated
+ok 227 - ingest: token shown once, stored only as a hash; samples are validated, written to the inbox, deduplicated
+  ---
+  duration_ms: 8.106301
+  type: 'test'
+  ...
+# Subtest: ingest: wrong/revoked/missing token -> 401 (same answer); lapsed Body -> 403; token for another account cannot write there
+ok 228 - ingest: wrong/revoked/missing token -> 401 (same answer); lapsed Body -> 403; token for another account cannot write there
+  ---
+  duration_ms: 2.639396
+  type: 'test'
+  ...
+# Subtest: ingest: 1,000 samples a day per token owner; oversize batches refused; a failed write gives the quota back
+ok 229 - ingest: 1,000 samples a day per token owner; oversize batches refused; a failed write gives the quota back
+  ---
+  duration_ms: 44.604255
+  type: 'test'
+  ...
+# Subtest: ingest: at most 5 live tokens; list shows only a short id
+ok 230 - ingest: at most 5 live tokens; list shows only a short id
+  ---
+  duration_ms: 1.591678
+  type: 'test'
+  ...
+# Subtest: junction: link session creates a user once then a link token; request shape and host follow region/env
+ok 231 - junction: link session creates a user once then a link token; request shape and host follow region/env
+  ---
+  duration_ms: 1.601573
+  type: 'test'
+  ...
+# Subtest: junction: provider errors map to plain codes (bad key, out of credit, rate limit, down, malformed)
+ok 232 - junction: provider errors map to plain codes (bad key, out of credit, rate limit, down, malformed)
+  ---
+  duration_ms: 1.718508
+  type: 'test'
+  ...
+# Subtest: junction webhook: Svix signature, replay window, duplicates, normalised daily data into the inbox, lapsed Body dropped
+ok 233 - junction webhook: Svix signature, replay window, duplicates, normalised daily data into the inbox, lapsed Body dropped
+  ---
+  duration_ms: 2.412004
+  type: 'test'
+  ...
+# Subtest: junction: sleep, body and workout events normalise defensively
+ok 234 - junction: sleep, body and workout events normalise defensively
+  ---
+  duration_ms: 0.204728
+  type: 'test'
+  ...
+# Subtest: terra: widget session request shape; reference id is random per account; errors map
+ok 235 - terra: widget session request shape; reference id is random per account; errors map
+  ---
+  duration_ms: 1.450465
+  type: 'test'
+  ...
+# Subtest: terra webhook: terra-signature, replay window, daily/sleep/body data normalised, deauth marks reconnect, lapsed Body paused
+ok 236 - terra webhook: terra-signature, replay window, daily/sleep/body data normalised, deauth marks reconnect, lapsed Body paused
+  ---
+  duration_ms: 3.341393
+  type: 'test'
+  ...
+# Subtest: health samples: ranges and time sanity
+ok 237 - health samples: ranges and time sanity
+  ---
+  duration_ms: 0.265961
+  type: 'test'
+  ...
+# Subtest: index.js loads and exports every deployable function; every task queue name maps to an exported task function
+ok 238 - index.js loads and exports every deployable function; every task queue name maps to an exported task function
+  ---
+  duration_ms: 423.051135
+  type: 'test'
+  ...
+# Subtest: every secret a module reads is declared in some group (no silent "undefined" in production)
+ok 239 - every secret a module reads is declared in some group (no silent "undefined" in production)
+  ---
+  duration_ms: 4.872129
+  type: 'test'
+  ...
+# Subtest: logs never hold secrets, device tokens, free text or keys, whatever the function does
+ok 240 - logs never hold secrets, device tokens, free text or keys, whatever the function does
+  ---
+  duration_ms: 20.937019
+  type: 'test'
+  ...
+# Subtest: firestore.indexes.json is what the code needs (regenerate with node functions/scripts/make-indexes.js) and stays under the 200-index limit
+ok 241 - firestore.indexes.json is what the code needs (regenerate with node functions/scripts/make-indexes.js) and stays under the 200-index limit
+  ---
+  duration_ms: 6.070424
+  type: 'test'
+  ...
+# Subtest: every kind the client syncs or reads by date has its composite index (the store adds deleted == false to every query)
+ok 242 - every kind the client syncs or reads by date has its composite index (the store adds deleted == false to every query)
+  ---
+  duration_ms: 1.677557
+  type: 'test'
+  ...
+# Subtest: landingEvent counts per variant and event, per day, across shards; the admin view sums them
+ok 243 - landingEvent counts per variant and event, per day, across shards; the admin view sums them
+  ---
+  duration_ms: 6.668655
+  type: 'test'
+  ...
+# Subtest: landingEvent refuses anything but a known variant and event, as JSON, by POST, small
+ok 244 - landingEvent refuses anything but a known variant and event, as JSON, by POST, small
+  ---
+  duration_ms: 0.367263
+  type: 'test'
+  ...
+# Subtest: landingEvent: a flood is cut per instance
+ok 245 - landingEvent: a flood is cut per instance
+  ---
+  duration_ms: 0.293111
+  type: 'test'
+  ...
+# Subtest: landingWaitlist keeps one document per address (case does not matter), never logs the email, refuses bad input
+ok 246 - landingWaitlist keeps one document per address (case does not matter), never logs the email, refuses bad input
+  ---
+  duration_ms: 2.587177
+  type: 'test'
+  ...
+# Subtest: landingWaitlist: per caller IP a limit an hour (hashed key, the IP never stored), join and leave together; a flood per instance
+ok 247 - landingWaitlist: per caller IP a limit an hour (hashed key, the IP never stored), join and leave together; a flood per instance
+  ---
+  duration_ms: 8.353964
+  type: 'test'
+  ...
+# Subtest: landingWaitlist: the hidden website box (bots) is answered like a success and nothing is kept
+ok 248 - landingWaitlist: the hidden website box (bots) is answered like a success and nothing is kept
+  ---
+  duration_ms: 2.503761
+  type: 'test'
+  ...
+# Subtest: landingWaitlistLeave removes the address (any case); the same answer when it was not there; bad input refused
+ok 249 - landingWaitlistLeave removes the address (any case); the same answer when it was not there; bad input refused
+  ---
+  duration_ms: 1.361892
+  type: 'test'
+  ...
+# Subtest: waitlist join and leave: only from our page (Origin) and only as JSON; nothing is written otherwise
+ok 250 - waitlist join and leave: only from our page (Origin) and only as JSON; nothing is written otherwise
+  ---
+  duration_ms: 1.011304
+  type: 'test'
+  ...
+# Subtest: forwardedIp: counted from the end, so an address the caller writes into X-Forwarded-For is never the one limited
+ok 251 - forwardedIp: counted from the end, so an address the caller writes into X-Forwarded-For is never the one limited
+  ---
+  duration_ms: 0.702618
+  type: 'test'
+  ...
+# Subtest: waitlist: a call that skips our Hosting rewrite is refused (no or a foreign X-Forwarded-Host, too few forwarding hops)
+ok 252 - waitlist: a call that skips our Hosting rewrite is refused (no or a foreign X-Forwarded-Host, too few forwarding hops)
+  ---
+  duration_ms: 0.880436
+  type: 'test'
+  ...
+# Subtest: waitlist: joins and leaves have separate caps a day (config/flags.waitlistDayCap default 10,000, waitlistLeaveDayCap default 2,000): a join flood never blocks leaving (review M1)
+ok 253 - waitlist: joins and leaves have separate caps a day (config/flags.waitlistDayCap default 10,000, waitlistLeaveDayCap default 2,000): a join flood never blocks leaving (review M1)
+  ---
+  duration_ms: 8.567125
+  type: 'test'
+  ...
+# Subtest: waitlist: reaching a cap raises the owner alert (ops alert waitlist.cap), once per instance per 10 minutes, not on every refused request
+ok 254 - waitlist: reaching a cap raises the owner alert (ops alert waitlist.cap), once per instance per 10 minutes, not on every refused request
+  ---
+  duration_ms: 4.205094
+  type: 'test'
+  ...
+# Subtest: age: whole years on the UTC date, impossible and future dates refused, bands match the AI door
+ok 255 - age: whole years on the UTC date, impossible and future dates refused, bands match the AI door
+  ---
+  duration_ms: 1.897448
+  type: 'test'
+  ...
+# Subtest: completeSignup: 18+ only (under 13 never), every consent needed, age band and birth year only, consent record with version
+ok 256 - completeSignup: 18+ only (under 13 never), every consent needed, age band and birth year only, consent record with version
+  ---
+  duration_ms: 4.120106
+  type: 'test'
+  ...
+# Subtest: the AI door reads the band completeSignup writes: an under-18 band is blocked from health tasks
+ok 257 - the AI door reads the band completeSignup writes: an under-18 band is blocked from health tasks
+  ---
+  duration_ms: 66.188182
+  type: 'test'
+  ...
+# Subtest: setConsent: AI on and off, logged, no verified email needed, input checked
+ok 258 - setConsent: AI on and off, logged, no verified email needed, input checked
+  ---
+  duration_ms: 1.490165
+  type: 'test'
+  ...
+# Subtest: revokeSessions: refresh tokens revoked, older ID tokens refused at once, rate limited, no verified email needed
+ok 259 - revokeSessions: refresh tokens revoked, older ID tokens refused at once, rate limited, no verified email needed
+  ---
+  duration_ms: 1.180508
+  type: 'test'
+  ...
+# Subtest: export: an unverified account exports with a fresh sign-in; the link is kept in the app, not mailed; an old sign-in is refused
+ok 260 - export: an unverified account exports with a fresh sign-in; the link is kept in the app, not mailed; an old sign-in is refused
+  ---
+  duration_ms: 2.730753
+  type: 'test'
+  ...
+# Subtest: deletion: an unverified account can ask (fresh sign-in) and stop it; an old sign-in is refused
+ok 261 - deletion: an unverified account can ask (fresh sign-in) and stop it; an old sign-in is refused
+  ---
+  duration_ms: 2.066858
+  type: 'test'
+  ...
+# Subtest: deletion cancels the web (Paddle) plan through the API before erasing; ended or ending plans are left alone
+ok 262 - deletion cancels the web (Paddle) plan through the API before erasing; ended or ending plans are left alone
+  ---
+  duration_ms: 5.849161
+  type: 'test'
+  ...
+# Subtest: Paddle down: nothing is erased, the run fails so the queue retries, and a later run cancels and erases
+ok 263 - Paddle down: nothing is erased, the run fails so the queue retries, and a later run cancels and erases
+  ---
+  duration_ms: 9.947565
+  type: 'test'
+  ...
+# Subtest: Paddle: a plan already gone (404) or already canceled on Paddle counts as done; no key with a live plan refuses
+ok 264 - Paddle: a plan already gone (404) or already canceled on Paddle counts as done; no key with a live plan refuses
+  ---
+  duration_ms: 1.171795
+  type: 'test'
+  ...
+# Subtest: billing never waits on a verified email (buy, cancel portal, restore); the free trial still does
+ok 265 - billing never waits on a verified email (buy, cancel portal, restore); the free trial still does
+  ---
+  duration_ms: 0.843631
+  type: 'test'
+  ...
+# Subtest: leaving, removing, stopping links, reporting and blocking work for an unverified account
+ok 266 - leaving, removing, stopping links, reporting and blocking work for an unverified account
+  ---
+  duration_ms: 4.943988
+  type: 'test'
+  ...
+# Subtest: old-Hub allowlist (config/legacyHub): only accounts that already hold old data are listed; dry run writes nothing; nobody is dropped
+ok 267 - old-Hub allowlist (config/legacyHub): only accounts that already hold old data are listed; dry run writes nothing; nobody is dropped
+  ---
+  duration_ms: 1.954584
+  type: 'test'
+  ...
+# Subtest: signupTicket + beforeCreate + applyTicket: no ticket, no account; under 18 no ticket; a ticket works once, for 30 minutes, for that address only
+ok 268 - signupTicket + beforeCreate + applyTicket: no ticket, no account; under 18 no ticket; a ticket works once, for 30 minutes, for that address only
+  ---
+  duration_ms: 6.619041
+  type: 'test'
+  ...
+# Subtest: index.js: the blocking function is exported only when IDENTITY_PLATFORM=on (a project without Identity Platform refuses it)
+ok 269 - index.js: the blocking function is exported only when IDENTITY_PLATFORM=on (a project without Identity Platform refuses it)
+  ---
+  duration_ms: 402.659858
+  type: 'test'
+  ...
+# Subtest: free lookups: per-account minute and daily caps, and per-IP limits keyed by a daily hash (the IP itself is never stored)
+ok 270 - free lookups: per-account minute and daily caps, and per-IP limits keyed by a daily hash (the IP itself is never stored)
+  ---
+  duration_ms: 5.153473
+  type: 'test'
+  ...
+# Subtest: plans: Strava needs Body; groceryRecipe needs Home; stakes stay behind their locks; notifyMember takes any paid plan
+ok 271 - plans: Strava needs Body; groceryRecipe needs Home; stakes stay behind their locks; notifyMember takes any paid plan
+  ---
+  duration_ms: 0.437519
+  type: 'test'
+  ...
+# Subtest: stakes: nothing can be armed while the flag is off, even with a Stripe key
+ok 272 - stakes: nothing can be armed while the flag is off, even with a Stripe key
+  ---
+  duration_ms: 1.073136
+  type: 'test'
+  ...
+# Subtest: own AI key: verified + rate limited to save, test and switch on; stored encrypted server-side, never returned or logged; switching off always works
+ok 273 - own AI key: verified + rate limited to save, test and switch on; stored encrypted server-side, never returned or logged; switching off always works
+  ---
+  duration_ms: 10.719137
+  type: 'test'
+  ...
+# Subtest: index.js loads with IDENTITY_PLATFORM=on (blocking-function options are valid: at most 7 s) and exports beforeUserCreated
+ok 274 - index.js loads with IDENTITY_PLATFORM=on (blocking-function options are valid: at most 7 s) and exports beforeUserCreated
+  ---
+  duration_ms: 410.96514
+  type: 'test'
+  ...
+# Subtest: a line added by hand rings the other person once, without the item name, then stays quiet for 15 minutes
+ok 275 - a line added by hand rings the other person once, without the item name, then stays quiet for 15 minutes
+  ---
+  duration_ms: 5.971221
+  type: 'test'
+  ...
+# Subtest: automatic lines, asks, strangers and the person’s own switches say nothing
+ok 276 - automatic lines, asks, strangers and the person’s own switches say nothing
+  ---
+  duration_ms: 18.423713
+  type: 'test'
+  ...
+# Subtest: levels: debug < info < warn < error; LOG_LEVEL sets the lowest written; Cloud Logging severity names
+ok 277 - levels: debug < info < warn < error; LOG_LEVEL sets the lowest written; Cloud Logging severity names
+  ---
+  duration_ms: 2.37636
+  type: 'test'
+  ...
+# Subtest: no email and no uid in any line: not in the fields, not in the message, not under another name; uid becomes a salted hash or nothing
+ok 278 - no email and no uid in any line: not in the fields, not in the message, not under another name; uid becomes a salted hash or nothing
+  ---
+  duration_ms: 1.543074
+  type: 'test'
+  ...
+# Subtest: request id: every line of one call carries the same rid (across awaits), another call another; the trace header is used when present
+ok 279 - request id: every line of one call carries the same rid (across awaits), another call another; the trace header is used when present
+  ---
+  duration_ms: 8.423268
+  type: 'test'
+  ...
+# Subtest: the callable and HTTP wrappers open one request scope; their own lines carry it and no uid
+ok 280 - the callable and HTTP wrappers open one request scope; their own lines carry it and no uid
+  ---
+  duration_ms: 1.323694
+  type: 'test'
+  ...
+# Subtest: real handlers with the real logger: the AI door, the waitlist and the counters write no email and no uid
+ok 281 - real handlers with the real logger: the AI door, the waitlist and the counters write no email and no uid
+  ---
+  duration_ms: 120.450631
+  type: 'test'
+  ...
+# Subtest: one helper: no function module writes to the console itself (scripts and emulator files excepted)
+ok 282 - one helper: no function module writes to the console itself (scripts and emulator files excepted)
+  ---
+  duration_ms: 8.573995
+  type: 'test'
+  ...
+# Subtest: resend: builds the documented request; the address goes to the provider only, never to logs or docs
+ok 283 - resend: builds the documented request; the address goes to the provider only, never to logs or docs
+  ---
+  duration_ms: 2.756141
+  type: 'test'
+  ...
+# Subtest: resend: html escapes the link; non-https links and unknown templates are refused
+ok 284 - resend: html escapes the link; non-https links and unknown templates are refused
+  ---
+  duration_ms: 0.815878
+  type: 'test'
+  ...
+# Subtest: resend: every documented error maps to a plain code
+ok 285 - resend: every documented error maps to a plain code
+  ---
+  duration_ms: 4.941052
+  type: 'test'
+  ...
+# Subtest: resend: off without flag or key; no address on the account is a clean refusal; self-test uses the documented test address
+ok 286 - resend: off without flag or key; no address on the account is a clean refusal; self-test uses the documented test address
+  ---
+  duration_ms: 1.164664
+  type: 'test'
+  ...
+# Subtest: ingest: strict per-token request rate and a payload size cap
+ok 287 - ingest: strict per-token request rate and a payload size cap
+  ---
+  duration_ms: 11.967046
+  type: 'test'
+  ...
+# Subtest: bank link needs a second factor in this sign-in; the flag relaxes it for sandbox
+ok 288 - bank link needs a second factor in this sign-in; the flag relaxes it for sandbox
+  ---
+  duration_ms: 0.588186
+  type: 'test'
+  ...
+# Subtest: mapbox: request shape, seconds and metres, token only in the URL and never logged
+ok 289 - mapbox: request shape, seconds and metres, token only in the URL and never logged
+  ---
+  duration_ms: 3.188663
+  type: 'test'
+  ...
+# Subtest: mapbox: every provider problem falls back to a marked estimate with the reason; NoRoute is reported, not faked
+ok 290 - mapbox: every provider problem falls back to a marked estimate with the reason; NoRoute is reported, not faked
+  ---
+  duration_ms: 3.236726
+  type: 'test'
+  ...
+# Subtest: mapbox: input validation, App Check, rate limit
+ok 291 - mapbox: input validation, App Check, rate limit
+  ---
+  duration_ms: 8.332482
+  type: 'test'
+  ...
+# Subtest: open-meteo: request shape, coordinates rounded to ~1 km, normalised answer, 30 min cache, commercial key + base when set
+ok 292 - open-meteo: request shape, coordinates rounded to ~1 km, normalised answer, 30 min cache, commercial key + base when set
+  ---
+  duration_ms: 1.904248
+  type: 'test'
+  ...
+# Subtest: open-meteo: errors map to plain codes; a stale cached forecast (up to 6 h) is served when the provider is down
+ok 293 - open-meteo: errors map to plain codes; a stale cached forecast (up to 6 h) is served when the provider is down
+  ---
+  duration_ms: 7.632627
+  type: 'test'
+  ...
+# Subtest: receipts: vision result becomes minor units, validated date and currency, with a total cross-check
+ok 294 - receipts: vision result becomes minor units, validated date and currency, with a total cross-check
+  ---
+  duration_ms: 29.170811
+  type: 'test'
+  ...
+# Subtest: receipts: not a receipt, caps, provider errors and missing Home bundle all end in "enter it by hand" or a plain code; fake image types are refused
+ok 295 - receipts: not a receipt, caps, provider errors and missing Home bundle all end in "enter it by hand" or a plain code; fake image types are refused
+  ---
+  duration_ms: 7.185003
+  type: 'test'
+  ...
+# Subtest: notifyMember: a household member gets a fixed message by push and one notice record; the text is the server's
+ok 296 - notifyMember: a household member gets a fixed message by push and one notice record; the text is the server's
+  ---
+  duration_ms: 8.59685
+  type: 'test'
+  ...
+# Subtest: notifyMember: only the three types, a plain first name, no free text, no stray recipients
+ok 297 - notifyMember: only the three types, a plain first name, no free text, no stray recipients
+  ---
+  duration_ms: 4.32205
+  type: 'test'
+  ...
+# Subtest: notifyMember: not signed in, no App Check, no paid plan at all (any paid plan may nudge)
+ok 298 - notifyMember: not signed in, no App Check, no paid plan at all (any paid plan may nudge)
+  ---
+  duration_ms: 1.363324
+  type: 'test'
+  ...
+# Subtest: notifyMember: a stranger, myself, a missing person and a block all answer the same not.found; a supporter or circle member is allowed
+ok 299 - notifyMember: a stranger, myself, a missing person and a block all answer the same not.found; a supporter or circle member is allowed
+  ---
+  duration_ms: 7.852409
+  type: 'test'
+  ...
+# Subtest: notifyMember: rate limits per sender, per pair and per person; the 6th in an hour is refused
+ok 300 - notifyMember: rate limits per sender, per pair and per person; the 6th in an hour is refused
+  ---
+  duration_ms: 7.507299
+  type: 'test'
+  ...
+# Subtest: notifyMember: the receiver's settings win (off, Pledge off, kind off, paused today, quiet hours); no device is not an error
+ok 301 - notifyMember: the receiver's settings win (off, Pledge off, kind off, paused today, quiet hours); no device is not an error
+  ---
+  duration_ms: 23.739139
+  type: 'test'
+  ...
+# Subtest: storagePut skinPath: sealed bytes stored as sent, never inspected, counted, got by a link, dropped by size
+ok 302 - storagePut skinPath: sealed bytes stored as sent, never inspected, counted, got by a link, dropped by size
+  ---
+  duration_ms: 2.716182
+  type: 'test'
+  ...
+# Subtest: storagePut skinPath: owner only, 3 MB, octet-stream only, path shape, Body bundle, flag, quota; a lapsed account can still drop and see
+ok 303 - storagePut skinPath: owner only, 3 MB, octet-stream only, path shape, Body bundle, flag, quota; a lapsed account can still drop and see
+  ---
+  duration_ms: 88.11971
+  type: 'test'
+  ...
+# Subtest: storage.rules and the server agree on the sealed path: the owner reads it, nobody writes it from the client; the cap and type are the server's
+ok 304 - storage.rules and the server agree on the sealed path: the owner reads it, nobody writes it from the client; the cap and type are the server's
+  ---
+  duration_ms: 0.735248
+  type: 'test'
+  ...
+# Subtest: sharePaused: a paused list tells nobody but its owner; un-pausing takes effect at once; only a real true pauses
+ok 305 - sharePaused: a paused list tells nobody but its owner; un-pausing takes effect at once; only a real true pauses
+  ---
+  duration_ms: 1.167158
+  type: 'test'
+  ...
+# Subtest: storagePut receiptPath: a real image stored in the caller's own space, counted, got by a link, dropped; the same path is another file for another person
+ok 306 - storagePut receiptPath: a real image stored in the caller's own space, counted, got by a link, dropped; the same path is another file for another person
+  ---
+  duration_ms: 1.539129
+  type: 'test'
+  ...
+# Subtest: storagePut receiptPath: refused for a wrong path, a fake image, a text file, too big, no Home bundle, the flag off; never replaces
+ok 307 - storagePut receiptPath: refused for a wrong path, a fake image, a text file, too big, no Home bundle, the flag off; never replaces
+  ---
+  duration_ms: 54.174887
+  type: 'test'
+  ...
+# Subtest: spend: shards add up per day and month; a new day starts from zero
+ok 308 - spend: shards add up per day and month; a new day starts from zero
+  ---
+  duration_ms: 4.008087
+  type: 'test'
+  ...
+# Subtest: spend: the day cap turns the AI kill switch on automatically, a platform call is then refused before any request, and it clears the next day
+ok 309 - spend: the day cap turns the AI kill switch on automatically, a platform call is then refused before any request, and it clears the next day
+  ---
+  duration_ms: 2.187775
+  type: 'test'
+  ...
+# Subtest: spend: a kill switch the CEO set by hand is never cleared automatically; the ladder steps degradeStep and keeps the manual step under it
+ok 310 - spend: a kill switch the CEO set by hand is never cleared automatically; the ladder steps degradeStep and keeps the manual step under it
+  ---
+  duration_ms: 2.201987
+  type: 'test'
+  ...
+# Subtest: spend: the month cap holds for the rest of the month; stepFor follows the DEGRADE ladder
+ok 311 - spend: the month cap holds for the rest of the month; stepFor follows the DEGRADE ladder
+  ---
+  duration_ms: 0.748288
+  type: 'test'
+  ...
+# Subtest: spend: a platform call that succeeds is recorded at its real price; a failed one is not
+ok 312 - spend: a platform call that succeeds is recorded at its real price; a failed one is not
+  ---
+  duration_ms: 1.005976
+  type: 'test'
+  ...
+# Subtest: spend watch: one email to the ops address when the switch flips, with the money lines and the runbook; nothing personal
+ok 313 - spend watch: one email to the ops address when the switch flips, with the money lines and the runbook; nothing personal
+  ---
+  duration_ms: 2.893359
+  type: 'test'
+  ...
+# Subtest: alerts: one mail per kind per hour while open, a "Recovered" mail when cleared; mail off never throws
+ok 314 - alerts: one mail per kind per hour while open, a "Recovered" mail when cleared; mail off never throws
+  ---
+  duration_ms: 1.680782
+  type: 'test'
+  ...
+# Subtest: sendOps: fixed subject and wording, facts reduced to plain characters, needs OPS_ALERT_EMAIL
+ok 315 - sendOps: fixed subject and wording, facts reduced to plain characters, needs OPS_ALERT_EMAIL
+  ---
+  duration_ms: 1.063762
+  type: 'test'
+  ...
+# Subtest: backup: exports the whole database to gs://<bucket>/daily/<day>, records counts, removes folders older than 30 days
+ok 316 - backup: exports the whole database to gs://<bucket>/daily/<day>, records counts, removes folders older than 30 days
+  ---
+  duration_ms: 2.768029
+  type: 'test'
+  ...
+# Subtest: backup: no bucket set -> no export, one alert to the CEO; a refused export alerts with the HTTP status
+ok 317 - backup: no bucket set -> no export, one alert to the CEO; a refused export alerts with the HTTP status
+  ---
+  duration_ms: 1.162341
+  type: 'test'
+  ...
+# Subtest: usage watch: an hour far above the usual hour AND the floor alerts; a quiet doubling does not
+ok 318 - usage watch: an hour far above the usual hour AND the floor alerts; a quiet doubling does not
+  ---
+  duration_ms: 3.12726
+  type: 'test'
+  ...
+# Subtest: error reports: personal data is scrubbed from the message and frames; only our own files are kept
+ok 319 - error reports: personal data is scrubbed from the message and frames; only our own files are kept
+  ---
+  duration_ms: 1.918399
+  type: 'test'
+  ...
+# Subtest: error reports: stored once per fingerprint with a count and TTL; nothing that identifies the sender
+ok 320 - error reports: stored once per fingerprint with a count and TTL; nothing that identifies the sender
+  ---
+  duration_ms: 2.258893
+  type: 'test'
+  ...
+# Subtest: error reports: size, shape and rate limits (20 an hour per sender, per-instance burst); GET is 405
+ok 321 - error reports: size, shape and rate limits (20 an hour per sender, per-instance burst); GET is 405
+  ---
+  duration_ms: 5.270339
+  type: 'test'
+  ...
+# Subtest: uptime: callables answering 401 without App Check are up; a 404 or 500 twice in a row emails the CEO once; recovery emails again
+ok 322 - uptime: callables answering 401 without App Check are up; a 404 or 500 twice in a row emails the CEO once; recovery emails again
+  ---
+  duration_ms: 9.438488
+  type: 'test'
+  ...
+# Subtest: uptime: a hanging call times out and counts as down; SITE_URL must be a plain https origin
+ok 323 - uptime: a hanging call times out and counts as down; SITE_URL must be a plain https origin
+  ---
+  duration_ms: 20.931494
+  type: 'test'
+  ...
+# Subtest: brand: the server name equals core/brand.js
+ok 324 - brand: the server name equals core/brand.js
+  ---
+  duration_ms: 0.384729
+  type: 'test'
+  ...
+# personal  month    paddle price $ 12.99 (net $ 10.23)  worst cost $ 3.06  margin 70.1 %  caps x0.93
+# personal  year     paddle price $ 99.99 (net $ 78.73)  worst cost $23.51  margin 70.1 %  caps x0.72
+# personal  founding paddle price $ 79.99 (net $ 62.98)  worst cost $18.81  margin 70.1 %  caps x0.52
+# household month    paddle price $ 19.99 (net $ 15.74)  worst cost $ 4.71  margin 70.1 %  caps x0.8
+# household year     paddle price $159.99 (net $125.98)  worst cost $37.75  margin 70.0 %  caps x0.5
+# household founding paddle price $129.99 (net $102.35)  worst cost $30.70  margin 70.0 %  caps x0.3
+# personal  month    apple  30 %  price $ 12.99  margin 65.0 % with caps x0 (not sold)
+# personal  month    google 15 %  price $ 12.99  margin 80.0 % with caps x0 (not sold)
+# personal  year     apple  30 %  price $ 99.99  margin 63.6 % with caps x0 (not sold)
+# personal  year     google 15 %  price $ 99.99  margin 78.6 % with caps x0 (not sold)
+# household month    apple  30 %  price $ 19.99  margin 61.0 % with caps x0 (not sold)
+# household month    google 15 %  price $ 19.99  margin 76.0 % with caps x0 (not sold)
+# household year     apple  30 %  price $159.99  margin 57.5 % with caps x0 (not sold)
+# household year     google 15 %  price $159.99  margin 72.5 % with caps x0 (not sold)
+# personal  month    Wren cap $0.930 a month ->  750 actions (cap / $0.001215 = 765.4); voice 77 min
+# personal  year     Wren cap $0.720 a month ->  550 actions (cap / $0.001215 = 592.6); voice 60 min
+# personal  founding Wren cap $0.520 a month ->  400 actions (cap / $0.001215 = 428.0); voice 43 min
+# household month    Wren cap $1.200 a month ->  950 actions (cap / $0.001215 = 987.7); voice 100 min
+# household year     Wren cap $0.750 a month ->  600 actions (cap / $0.001215 = 617.3); voice 62 min
+# household founding Wren cap $0.450 a month ->  350 actions (cap / $0.001215 = 370.4); voice 37 min
+# credits_300   price $  4.99  cap $0.32   250 actions (CEO: 250; cap / one action = 263)  margin 70.2 %
+# credits_1000  price $  9.99  cap $1.23  1000 actions (CEO: 1000; cap / one action = 1012)  margin 70.1 %
+# credits_2000  price $ 19.99  cap $3.04  2000 actions (CEO: 2000; cap / one action = 2502)  margin 70.0 %
+# Subtest: every plan, period and channel sold keeps at least 70 % profit in the worst case
+ok 325 - every plan, period and channel sold keeps at least 70 % profit in the worst case
+  ---
+  duration_ms: 1.923247
+  type: 'test'
+  ...
+# Subtest: VAT is the highest EU rate (Hungary 27 %); the store fees are Apple 30 % and Google 15 % (for when stores return)
+ok 326 - VAT is the highest EU rate (Hungary 27 %); the store fees are Apple 30 % and Google 15 % (for when stores return)
+  ---
+  duration_ms: 0.855218
+  type: 'test'
+  ...
+# Subtest: no store channel is sold: Apple at 30 % cannot reach 70 % at any price; Google at 15 % is off by the CEO's web-only decision
+ok 327 - no store channel is sold: Apple at 30 % cannot reach 70 % at any price; Google at 15 % is off by the CEO's web-only decision
+  ---
+  duration_ms: 0.334854
+  type: 'test'
+  ...
+# Subtest: the store rows, for the record: Apple at 30 % and Google at 15 % with NO Wren or voice dollars (not sold; a CEO decision when stores return)
+ok 328 - the store rows, for the record: Apple at 30 % and Google at 15 % with NO Wren or voice dollars (not sold; a CEO decision when stores return)
+  ---
+  duration_ms: 0.474425
+  type: 'test'
+  ...
+# Subtest: every sold row: allowance x one action <= its Wren dollar cap; the allowance is the friendly number just under cap / one action
+ok 329 - every sold row: allowance x one action <= its Wren dollar cap; the allowance is the friendly number just under cap / one action
+  ---
+  duration_ms: 0.32535
+  type: 'test'
+  ...
+# Subtest: every sold row's allowance is at least 100 a month and holds the dearest job
+ok 330 - every sold row's allowance is at least 100 a month and holds the dearest job
+  ---
+  duration_ms: 0.172369
+  type: 'test'
+  ...
+# Subtest: the CEO's prices; each cap is the most the price affords at 70 %; actions are multiples of 50; floors and the founding gap hold
+ok 331 - the CEO's prices; each cap is the most the price affords at 70 %; actions are multiples of 50; floors and the founding gap hold
+  ---
+  duration_ms: 0.841508
+  type: 'test'
+  ...
+# Subtest: no cap is scaled above 1; the founding offer is web only
+ok 332 - no cap is scaled above 1; the founding offer is web only
+  ---
+  duration_ms: 0.296286
+  type: 'test'
+  ...
+# Subtest: the margin test catches a break: a cap raised, a fee raised or a price cut each fail it
+ok 333 - the margin test catches a break: a cap raised, a fee raised or a price cut each fail it
+  ---
+  duration_ms: 0.473343
+  type: 'test'
+  ...
+# Subtest: every credit pack keeps at least 70 % with its whole dollar cap spent (VAT 27 %, Paddle fee, chargeback); its actions x one action fit that cap; web only
+ok 334 - every credit pack keeps at least 70 % with its whole dollar cap spent (VAT 27 %, Paddle fee, chargeback); its actions x one action fit that cap; web only
+  ---
+  duration_ms: 0.783791
+  type: 'test'
+  ...
+# Subtest: verdict: rest days and pauses are never misses; a doubt goes to the person
+ok 335 - verdict: rest days and pauses are never misses; a doubt goes to the person
+  ---
+  duration_ms: 1.680591
+  type: 'test'
+  ...
+# Subtest: no money moves unless every lock is open
+ok 336 - no money moves unless every lock is open
+  ---
+  duration_ms: 4.178023
+  type: 'test'
+  ...
+# Subtest: a failed pledge is charged once, with a fixed idempotency key; a kept one is released
+ok 337 - a failed pledge is charged once, with a fixed idempotency key; a kept one is released
+  ---
+  duration_ms: 1.708273
+  type: 'test'
+  ...
+# Subtest: a stake cannot be dropped after a miss, except on its first day
+ok 338 - a stake cannot be dropped after a miss, except on its first day
+  ---
+  duration_ms: 1.044574
+  type: 'test'
+  ...
+# Subtest: Strava is off without keys, and gives only dates
+ok 339 - Strava is off without keys, and gives only dates
+  ---
+  duration_ms: 5.351391
+  type: 'test'
+  ...
+# Subtest: N2 probe: a fake mvhd inside a "free" box is not read; the boxes are walked and the real moov/mvhd counts (1 hour, not 1 ms)
+ok 340 - N2 probe: a fake mvhd inside a "free" box is not read; the boxes are walked and the real moov/mvhd counts (1 hour, not 1 ms)
+  ---
+  duration_ms: 1.868124
+  type: 'test'
+  ...
+# Subtest: N2 probe: Ogg takes the LARGEST granule of any page (a tiny last page does not shorten it); a broken page chain is resynced
+ok 341 - N2 probe: Ogg takes the LARGEST granule of any page (a tiny last page does not shorten it); a broken page chain is resynced
+  ---
+  duration_ms: 0.596248
+  type: 'test'
+  ...
+# Subtest: N2 probe: a WAV is measured by the bytes it holds, not the data size it claims; a forged byte rate cannot shorten it
+ok 342 - N2 probe: a WAV is measured by the bytes it holds, not the data size it claims; a forged byte rate cannot shorten it
+  ---
+  duration_ms: 2.508679
+  type: 'test'
+  ...
+# Subtest: N2: voice is held and charged at no less than the file's bytes at 6 kbit/s; the crafted files are refused or charged in full
+ok 343 - N2: voice is held and charged at no less than the file's bytes at 6 kbit/s; the crafted files are refused or charged in full
+  ---
+  duration_ms: 139.753554
+  type: 'test'
+  ...
+# Subtest: N1: non-ASCII text counts one token per UTF-8 byte (Chinese 3, emoji 4, accents 2); ASCII stays at 3 characters a token
+ok 344 - N1: non-ASCII text counts one token per UTF-8 byte (Chinese 3, emoji 4, accents 2); ASCII stays at 3 characters a token
+  ---
+  duration_ms: 15.50075
+  type: 'test'
+  ...
+# Subtest: N1 probe: a call that costs more than its hold (40,000 tokens in for a CJK swap) is charged in full: dollars and the overrun in actions
+ok 345 - N1 probe: a call that costs more than its hold (40,000 tokens in for a CJK swap) is charged in full: dollars and the overrun in actions
+  ---
+  duration_ms: 39.099648
+  type: 'test'
+  ...
+# Subtest: N1: an overrun past the allowance takes the month counter over it, and the next call is refused until the month turns
+ok 346 - N1: an overrun past the allowance takes the month counter over it, and the next call is refused until the month turns
+  ---
+  duration_ms: 13.660397
+  type: 'test'
+  ...
+# Subtest: N1: a household member's overrun goes on the pool too, and the pool refuses the next call
+ok 347 - N1: a household member's overrun goes on the pool too, and the pool refuses the next call
+  ---
+  duration_ms: 3.945513
+  type: 'test'
+  ...
+# Subtest: N1 probe: a burst of 5 at the same moment near the dollar cap never passes it; the holds are the jobs' real worst cases
+ok 348 - N1 probe: a burst of 5 at the same moment near the dollar cap never passes it; the holds are the jobs' real worst cases
+  ---
+  duration_ms: 10.619556
+  type: 'test'
+  ...
+# Subtest: N1 probe: a bad answer whose repair is overloaded is metered for the first turn and keeps its action
+ok 349 - N1 probe: a bad answer whose repair is overloaded is metered for the first turn and keeps its action
+  ---
+  duration_ms: 3.07392
+  type: 'test'
+  ...
+# Subtest: N5: an exception before the model call gives everything back; one after the first turn keeps its cost and action; the hold is 0 either way
+ok 350 - N5: an exception before the model call gives everything back; one after the first turn keeps its cost and action; the hold is 0 either way
+  ---
+  duration_ms: 3.67064
+  type: 'test'
+  ...
+# Subtest: M2 gap: a first payment with no address (or no customer) and no tick goes to the review queue
+ok 351 - M2 gap: a first payment with no address (or no customer) and no tick goes to the review queue
+  ---
+  duration_ms: 4.564346
+  type: 'test'
+  ...
+# Subtest: N3: the terms state each plan's allowance per period, each kind of job's actions and the packs exactly as config works them out
+ok 352 - N3: the terms state each plan's allowance per period, each kind of job's actions and the packs exactly as config works them out
+  ---
+  duration_ms: 12.092265
+  type: 'test'
+  ...
+# Subtest: the terms state the prices from config, and the small pack as "250 actions for $4.99"
+ok 353 - the terms state the prices from config, and the small pack as "250 actions for $4.99"
+  ---
+  duration_ms: 0.21288
+  type: 'test'
+  ...
+# Subtest: H1: a bad first answer whose repair hits a provider error is still metered (the verifier's probe)
+ok 354 - H1: a bad first answer whose repair hits a provider error is still metered (the verifier's probe)
+  ---
+  duration_ms: 20.000679
+  type: 'test'
+  ...
+# Subtest: H1: a repair too big to send (ai.tooLarge) cannot dodge the cost: the first turn is paid, no second call is made
+ok 355 - H1: a repair too big to send (ai.tooLarge) cannot dodge the cost: the first turn is paid, no second call is made
+  ---
+  duration_ms: 5.209498
+  type: 'test'
+  ...
+# Subtest: H1: a provider error before any token: nothing is charged and the action comes back
+ok 356 - H1: a provider error before any token: nothing is charged and the action comes back
+  ---
+  duration_ms: 1.860974
+  type: 'test'
+  ...
+# Subtest: H1: every path settles: success, repaired, bad twice; held is always 0 afterwards and the cost is the sum of the turns
+ok 357 - H1: every path settles: success, repaired, bad twice; held is always 0 afterwards and the cost is the sum of the turns
+  ---
+  duration_ms: 30.354765
+  type: 'test'
+  ...
+# Subtest: H3: 5 calls at the same moment at $0.999999 of a $1 cap: none is sent, the cap is never passed (the verifier's probe)
+ok 358 - H3: 5 calls at the same moment at $0.999999 of a $1 cap: none is sent, the cap is never passed (the verifier's probe)
+  ---
+  duration_ms: 8.8294
+  type: 'test'
+  ...
+# Subtest: H3: room for exactly one worst-case call: of 5 at once one runs, 4 are refused, and the month ends at or under $1
+ok 359 - H3: room for exactly one worst-case call: of 5 at once one runs, 4 are refused, and the month ends at or under $1
+  ---
+  duration_ms: 17.964862
+  type: 'test'
+  ...
+# Subtest: H3: worst-case answers (bad, then repaired, both at the input cap and maxOut) run until refused, and the month never passes the cap
+ok 360 - H3: worst-case answers (bad, then repaired, both at the input cap and maxOut) run until refused, and the month never passes the cap
+  ---
+  duration_ms: 1300.601908
+  type: 'test'
+  ...
+# Subtest: H3: a household pool at the same moment: 5 members' calls never pass the pool's dollar cap
+ok 361 - H3: a household pool at the same moment: 5 members' calls never pass the pool's dollar cap
+  ---
+  duration_ms: 3.962929
+  type: 'test'
+  ...
+# Subtest: L4: a credit-paid call that made nothing gives back its day unit and its pack actions
+ok 362 - L4: a credit-paid call that made nothing gives back its day unit and its pack actions
+  ---
+  duration_ms: 1.086196
+  type: 'test'
+  ...
+# Subtest: M4 + credits: a credit-paid call with a bad answer keeps its actions and its day unit, and its cost is on the lot
+ok 363 - M4 + credits: a credit-paid call with a bad answer keeps its actions and its day unit, and its cost is on the lot
+  ---
+  duration_ms: 0.967958
+  type: 'test'
+  ...
+# Subtest: H2: setFlag keeps config/flags.signupsOpenAt the first time sign-up opens, and never moves it later
+ok 364 - H2: setFlag keeps config/flags.signupsOpenAt the first time sign-up opens, and never moves it later
+  ---
+  duration_ms: 0.94236
+  type: 'test'
+  ...
+# Subtest: H2: an address that joined before sign-up opened gets the founding price; one that joined at or after it is refused
+ok 365 - H2: an address that joined before sign-up opened gets the founding price; one that joined at or after it is refused
+  ---
+  duration_ms: 1.389503
+  type: 'test'
+  ...
+# Subtest: M1: while sign-up is closed, startCheckout and checkoutOffer refuse anyone who is not a household member; members (the owners) pass
+ok 366 - M1: while sign-up is closed, startCheckout and checkoutOffer refuse anyone who is not a household member; members (the owners) pass
+  ---
+  duration_ms: 0.369867
+  type: 'test'
+  ...
+# Subtest: M2: the tick is needed when Paddle places the caller's IP in the EU or UK, or cannot place it; the app's region is never read
+ok 367 - M2: the tick is needed when Paddle places the caller's IP in the EU or UK, or cannot place it; the app's region is never read
+  ---
+  duration_ms: 1.166216
+  type: 'test'
+  ...
+# Subtest: M2 after payment: a pack paid with an EU/UK address and no tick goes to the review queue; with the tick, or outside, it does not
+ok 368 - M2 after payment: a pack paid with an EU/UK address and no tick goes to the review queue; with the tick, or outside, it does not
+  ---
+  duration_ms: 2.855371
+  type: 'test'
+  ...
+# Subtest: L2: a job's actions pay its worst cost with its repair; every pack's dollars per action are at least one action
+ok 369 - L2: a job's actions pay its worst cost with its repair; every pack's dollars per action are at least one action
+  ---
+  duration_ms: 5.355548
+  type: 'test'
+  ...
+# Subtest: L2: a pack pays the worst Sonnet plan with its repair, uses exactly its stated actions, and its dollars never run out before its actions
+ok 370 - L2: a pack pays the worst Sonnet plan with its repair, uses exactly its stated actions, and its dollars never run out before its actions
+  ---
+  duration_ms: 1.562113
+  type: 'test'
+  ...
+# Subtest: L3: a partial refund takes off the same share of the pack's actions and dollars; refunds add up; the same one twice counts once; never below what is used
+ok 371 - L3: a partial refund takes off the same share of the pack's actions and dollars; refunds add up; the same one twice counts once; never below what is used
+  ---
+  duration_ms: 1.890538
+  type: 'test'
+  ...
+# Subtest: L3: a paid pack whose checkout names no account we know is queued for review (never lost), and the operator can grant it once
+ok 372 - L3: a paid pack whose checkout names no account we know is queued for review (never lost), and the operator can grant it once
+  ---
+  duration_ms: 1.189803
+  type: 'test'
+  ...
+# Subtest: web only: Paddle is the one sales channel; the Apple and Google endpoints answer billing.off; their code is kept
+ok 373 - web only: Paddle is the one sales channel; the Apple and Google endpoints answer billing.off; their code is kept
+  ---
+  duration_ms: 1.239528
+  type: 'test'
+  ...
+# Subtest: Household founding is $129.99; its allowance pays the dearest job (a week plan) with room left
+ok 374 - Household founding is $129.99; its allowance pays the dearest job (a week plan) with room left
+  ---
+  duration_ms: 0.845714
+  type: 'test'
+  ...
+# Subtest: nextFire daily 07:00 in Europe/London: still 07:00 local across the change (clocks go forward 2026-03-29); that day is 23 hours long
+ok 375 - nextFire daily 07:00 in Europe/London: still 07:00 local across the change (clocks go forward 2026-03-29); that day is 23 hours long
+  ---
+  duration_ms: 26.356072
+  type: 'test'
+  ...
+# Subtest: nextFire daily 07:00 in Europe/London: still 07:00 local across the change (clocks go back 2026-10-25); that day is 25 hours long
+ok 376 - nextFire daily 07:00 in Europe/London: still 07:00 local across the change (clocks go back 2026-10-25); that day is 25 hours long
+  ---
+  duration_ms: 10.255068
+  type: 'test'
+  ...
+# Subtest: nextFire daily 07:00 in America/New_York: still 07:00 local across the change (forward 2026-03-08); that day is 23 hours long
+ok 377 - nextFire daily 07:00 in America/New_York: still 07:00 local across the change (forward 2026-03-08); that day is 23 hours long
+  ---
+  duration_ms: 10.208638
+  type: 'test'
+  ...
+# Subtest: nextFire daily 07:00 in America/New_York: still 07:00 local across the change (back 2026-11-01); that day is 25 hours long
+ok 378 - nextFire daily 07:00 in America/New_York: still 07:00 local across the change (back 2026-11-01); that day is 25 hours long
+  ---
+  duration_ms: 10.945437
+  type: 'test'
+  ...
+# Subtest: nextFire daily 07:00 in Australia/Sydney: still 07:00 local across the change (forward 2026-10-04 (southern hemisphere)); that day is 23 hours long
+ok 379 - nextFire daily 07:00 in Australia/Sydney: still 07:00 local across the change (forward 2026-10-04 (southern hemisphere)); that day is 23 hours long
+  ---
+  duration_ms: 8.903462
+  type: 'test'
+  ...
+# Subtest: nextFire daily 07:00 in Australia/Sydney: still 07:00 local across the change (back 2026-04-05); that day is 25 hours long
+ok 380 - nextFire daily 07:00 in Australia/Sydney: still 07:00 local across the change (back 2026-04-05); that day is 25 hours long
+  ---
+  duration_ms: 10.053644
+  type: 'test'
+  ...
+# Subtest: nextFire weekly keeps the weekday and the hour across a change, in London and New York
+ok 381 - nextFire weekly keeps the weekday and the hour across a change, in London and New York
+  ---
+  duration_ms: 8.695428
+  type: 'test'
+  ...
+# Subtest: nextFire every-other-day and monthly follow the local calendar; yearly keeps the hour; no repeat or no zone behaves as before
+ok 382 - nextFire every-other-day and monthly follow the local calendar; yearly keeps the hour; no repeat or no zone behaves as before
+  ---
+  duration_ms: 14.979264
+  type: 'test'
+  ...
+# Subtest: a time that does not exist (02:30 on a spring-forward day) fires at 03:30 that day and is 02:30 again the day after; a time that happens twice fires the first time
+ok 383 - a time that does not exist (02:30 on a spring-forward day) fires at 03:30 that day and is 02:30 again the day after; a time that happens twice fires the first time
+  ---
+  duration_ms: 13.554157
+  type: 'test'
+  ...
+# Subtest: a zone with no daylight saving never changes (Asia/Kolkata, half-hour offset)
+ok 384 - a zone with no daylight saving never changes (Asia/Kolkata, half-hour offset)
+  ---
+  duration_ms: 54.070135
+  type: 'test'
+  ...
+# Subtest: sendReminder: the next fire is 07:00 London time the next day even across the clock change, and the anchor is saved
+ok 385 - sendReminder: the next fire is 07:00 London time the next day even across the clock change, and the anchor is saved
+  ---
+  duration_ms: 3.359631
+  type: 'test'
+  ...
+# Subtest: sendReminder: the push carries the buttons (actions) and the person's own snooze length; junk is dropped; nothing extra when the record has none
+ok 386 - sendReminder: the push carries the buttons (actions) and the person's own snooze length; junk is dropped; nothing extra when the record has none
+  ---
+  duration_ms: 0.914628
+  type: 'test'
+  ...
+# Subtest: sendReminder: the web-push payload carries actions and snoozeMin too
+ok 387 - sendReminder: the web-push payload carries actions and snoozeMin too
+  ---
+  duration_ms: 2.976063
+  type: 'test'
+  ...
+# Subtest: reminders: writing a pending reminder queues one task named from uid+id+fireAt; same write again is a duplicate; cancelled queues nothing
+ok 388 - reminders: writing a pending reminder queues one task named from uid+id+fireAt; same write again is a duplicate; cancelled queues nothing
+  ---
+  duration_ms: 3.696308
+  type: 'test'
+  ...
+# Subtest: reminders (review M2, CEO bundles): a repeating reminder needs its door's bundle (Clock, Calendar, Today free); a new pending reminder past the cap is not queued; moving one already pending is not counted again
+ok 389 - reminders (review M2, CEO bundles): a repeating reminder needs its door's bundle (Clock, Calendar, Today free); a new pending reminder past the cap is not queued; moving one already pending is not counted again
+  ---
+  duration_ms: 4.134428
+  type: 'test'
+  ...
+# Subtest: reminders: more than 30 days ahead gets a wake-up task at 29 days that re-queues it
+ok 390 - reminders: more than 30 days ahead gets a wake-up task at 29 days that re-queues it
+  ---
+  duration_ms: 0.765493
+  type: 'test'
+  ...
+# Subtest: sendReminder: sends one FCM message per token (door match first), generic text, marks sent with 7-day TTL
+ok 391 - sendReminder: sends one FCM message per token (door match first), generic text, marks sent with 7-day TTL
+  ---
+  duration_ms: 1.724498
+  type: 'test'
+  ...
+# Subtest: sendReminder: falls back to Today tokens, then any token; a repeat of the same task does nothing
+ok 392 - sendReminder: falls back to Today tokens, then any token; a repeat of the same task does nothing
+  ---
+  duration_ms: 0.85679
+  type: 'test'
+  ...
+# Subtest: sendReminder: stale tasks do nothing (moved time, cancelled, deleted, done)
+ok 393 - sendReminder: stale tasks do nothing (moved time, cancelled, deleted, done)
+  ---
+  duration_ms: 0.359202
+  type: 'test'
+  ...
+# Subtest: quiet hours: reminder inside the window is deferred to its end (crossing midnight, time zones); urgent ones go through
+ok 394 - quiet hours: reminder inside the window is deferred to its end (crossing midnight, time zones); urgent ones go through
+  ---
+  duration_ms: 18.885808
+  type: 'test'
+  ...
+# Subtest: FCM errors per the official table: UNREGISTERED drops the token; 3 failures in a row drop it; QUOTA/UNAVAILABLE/INTERNAL retry via the queue without counting
+ok 395 - FCM errors per the official table: UNREGISTERED drops the token; 3 failures in a row drop it; QUOTA/UNAVAILABLE/INTERNAL retry via the queue without counting
+  ---
+  duration_ms: 3.665141
+  type: 'test'
+  ...
+# Subtest: retry after a partial failure does not ring the first device twice
+ok 396 - retry after a partial failure does not ring the first device twice
+  ---
+  duration_ms: 1.1154
+  type: 'test'
+  ...
+# Subtest: repeats: the next fireAt is written back as pending (the write queues the next task); one-off reminders end as sent
+ok 397 - repeats: the next fireAt is written back as pending (the write queues the next task); one-off reminders end as sent
+  ---
+  duration_ms: 4.93268
+  type: 'test'
+  ...
+# Subtest: inbox push is generic ("You have something new"), skips quiet hours, drops dead tokens
+ok 398 - inbox push is generic ("You have something new"), skips quiet hours, drops dead tokens
+  ---
+  duration_ms: 1.102271
+  type: 'test'
+  ...
+# Subtest: registerPush: validates, is idempotent per token, merges doors, caps devices, rate limited; unregister removes a door then the token
+ok 399 - registerPush: validates, is idempotent per token, merges doors, caps devices, rate limited; unregister removes a door then the token
+  ---
+  duration_ms: 32.975823
+  type: 'test'
+  ...
+# Subtest: fcm.classify: documented table
+ok 400 - fcm.classify: documented table
+  ---
+  duration_ms: 0.197608
+  type: 'test'
+  ...
+# assumed heavy person: Firestore $0.118 + files $0.036 + functions $0.020 = $0.173 a month
+# abusive, personal:    Firestore $0.241 (64800 writes, 0.29 GiB billed) + files $0.126 + functions $0.056 = $0.423 a month
+# abusive, household seat: $0.441 a month (0.35 GiB billed; 6 seats)
+# personal  month    margin: assumed 70.1 %   every seat abusive at the limits 67.7 %
+# personal  year     margin: assumed 70.1 %   every seat abusive at the limits 66.3 %
+# personal  founding margin: assumed 70.1 %   every seat abusive at the limits 65.4 %
+# household month    margin: assumed 70.1 %   every seat abusive at the limits 59.8 %
+# household year     margin: assumed 70.0 %   every seat abusive at the limits 54.7 %
+# household founding margin: assumed 70.0 %   every seat abusive at the limits 51.2 %
+# Subtest: the worst abusive account at the hard limits, against the margin test's heavy person (printed for the report)
+ok 401 - the worst abusive account at the hard limits, against the margin test's heavy person (printed for the report)
+  ---
+  duration_ms: 1.913683
+  type: 'test'
+  ...
+# Subtest: the limits fit inside the margin test's heavy-person assumptions
+not ok 402 - the limits fit inside the margin test's heavy-person assumptions # TODO NO: at the hard limits an abusive account uses 5x the assumed writes, ~1.5x the stored GiB and 4x the downloads, so that plan's margin falls to 65-68 % (Personal) or 51-60 % (Household, all six seats abusive at once). CEO decision: accept (abuse is rare, the account is paused and can be closed under the terms), tighten (writes.perMonth 12,000, bytes.person 40 MB, egress 250 MB: real heavy users would hit them), or raise COSTS.firestorePerson and re-run the margin test (lowers CAP_SCALE).
+  ---
+  duration_ms: 6.834586
+  type: 'test'
+  location: '/home/runner/work/ironlog/ironlog/functions/test/quota-margin.test.js:44:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(w.writes <= F.writes && w.storedGiB <= F.storedGiB && QUOTA.egress.bytesMonth <= P.FILES.quotaBytes * C.storage.downloadsPerMonth)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/ironlog/ironlog/functions/test/quota-margin.test.js:45:30)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: the numbers the report states
+ok 403 - the numbers the report states
+  ---
+  duration_ms: 0.563439
+  type: 'test'
+  ...
+# Subtest: scan: a kind at its cap and a tree at its total are marked full; under again, the mark goes; the doc is written only on a change
+ok 404 - scan: a kind at its cap and a tree at its total are marked full; under again, the mark goes; the doc is written only on a change
+  ---
+  duration_ms: 65.529372
+  type: 'test'
+  ...
+# Subtest: scan keeps the meter's data flag, counts grocery links per household, skips members/people/wren
+ok 405 - scan keeps the meter's data flag, counts grocery links per household, skips members/people/wren
+  ---
+  duration_ms: 2.455649
+  type: 'test'
+  ...
+# Subtest: meter: the writer is the record's updatedBy (set by the rules), else the owner of a deleted personal record; function writes are not counted
+ok 406 - meter: the writer is the record's updatedBy (set by the rules), else the owner of a deleted personal record; function writes are not counted
+  ---
+  duration_ms: 0.346041
+  type: 'test'
+  ...
+# Subtest: meter: past the minute limit the person is paused for pauseMin minutes (users/{uid}.quota.until), with one alert; others go on
+ok 407 - meter: past the minute limit the person is paused for pauseMin minutes (users/{uid}.quota.until), with one alert; others go on
+  ---
+  duration_ms: 39.85798
+  type: 'test'
+  ...
+# Subtest: meter: the day and the month limits pause until the next UTC day / month; a new minute starts its count again
+ok 408 - meter: the day and the month limits pause until the next UTC day / month; a new minute starts its count again
+  ---
+  duration_ms: 143.438469
+  type: 'test'
+  ...
+# Subtest: meter: each write's size is added up per tree; past QUOTA.bytes the tree is marked full (bytes), and deleting brings it back
+ok 409 - meter: each write's size is added up per tree; past QUOTA.bytes the tree is marked full (bytes), and deleting brings it back
+  ---
+  duration_ms: 2.009126
+  type: 'test'
+  ...
+# Subtest: firestore.rules recordChars has the same numbers as config/quota.js recordChars, and every write path checks the limits
+ok 410 - firestore.rules recordChars has the same numbers as config/quota.js recordChars, and every write path checks the limits
+  ---
+  duration_ms: 0.99556
+  type: 'test'
+  ...
+# Subtest: storage.rules: no client write anywhere (every upload is counted by a callable)
+ok 411 - storage.rules: no client write anywhere (every upload is counted by a callable)
+  ---
+  duration_ms: 0.314283
+  type: 'test'
+  ...
+# Subtest: downloads: each link given out counts the file against the month; past QUOTA.egress.bytesMonth no new link until next month
+ok 412 - downloads: each link given out counts the file against the month; past QUOTA.egress.bytesMonth no new link until next month
+  ---
+  duration_ms: 7.57487
+  type: 'test'
+  ...
+# Subtest: egress watch: an hour of bucket downloads far above the usual and above the line raises storage.egress
+ok 413 - egress watch: an hour of bucket downloads far above the usual and above the line raises storage.egress
+  ---
+  duration_ms: 2.044179
+  type: 'test'
+  ...
+# Subtest: a clinician link counts every open against the owner's downloads this month; past it the link answers share.ended (no endless 6 MB fetches)
+ok 414 - a clinician link counts every open against the owner's downloads this month; past it the link answers share.ended (no endless 6 MB fetches)
+  ---
+  duration_ms: 2.511142
+  type: 'test'
+  ...
+# Subtest: camel: queue names become the function names
+ok 415 - camel: queue names become the function names
+  ---
+  duration_ms: 0.740996
+  type: 'test'
+  ...
+# Subtest: secrets: a real value is returned; "", "off", a throwing handle and an unknown name are all "not set"
+ok 416 - secrets: a real value is returned; "", "off", a throwing handle and an unknown name are all "not set"
+  ---
+  duration_ms: 0.200562
+  type: 'test'
+  ...
+# Subtest: flags: reads config/flags, {} when the doc does not exist
+ok 417 - flags: reads config/flags, {} when the doc does not exist
+  ---
+  duration_ms: 0.646724
+  type: 'test'
+  ...
+# Subtest: firestore is opened ignoring undefined properties; ts() and fieldDelete come from the SDK
+ok 418 - firestore is opened ignoring undefined properties; ts() and fieldDelete come from the SDK
+  ---
+  duration_ms: 0.140211
+  type: 'test'
+  ...
+# Subtest: storage: put/get/remove/signedUrl/deletePrefix/list; a missing file is null, not an error
+ok 419 - storage: put/get/remove/signedUrl/deletePrefix/list; a missing file is null, not an error
+  ---
+  duration_ms: 0.826956
+  type: 'test'
+  ...
+# Subtest: storage.get rethrows anything that is not a 404
+ok 420 - storage.get rethrows anything that is not a 404
+  ---
+  duration_ms: 0.410979
+  type: 'test'
+  ...
+# Subtest: tasks.enqueue: queue path uses region + camelCase function, task id = name, ALREADY_EXISTS is mapped to code 6, other errors pass through
+ok 421 - tasks.enqueue: queue path uses region + camelCase function, task id = name, ALREADY_EXISTS is mapped to code 6, other errors pass through
+  ---
+  duration_ms: 0.490008
+  type: 'test'
+  ...
+# Subtest: auth: claims, revokedAfter (0 when never), email (null when the user is gone), deleteUser ignores user-not-found only
+ok 422 - auth: claims, revokedAfter (0 when never), email (null when the user is gone), deleteUser ignores user-not-found only
+  ---
+  duration_ms: 1.296303
+  type: 'test'
+  ...
+# Subtest: oidc.verify: no Bearer header is null without calling Google
+ok 423 - oidc.verify: no Bearer header is null without calling Google
+  ---
+  duration_ms: 0.359381
+  type: 'test'
+  ...
+# Subtest: storagePut: an attachment is checked by its bytes, size-capped, stored under the person, counted, and can be linked, then removed
+ok 424 - storagePut: an attachment is checked by its bytes, size-capped, stored under the person, counted, and can be linked, then removed
+  ---
+  duration_ms: 5.76871
+  type: 'test'
+  ...
+# Subtest: storagePut: refuses fake types, html/svg, a lie about the size, too big, no bundle, no flag; a lapsed account can still remove
+ok 425 - storagePut: refuses fake types, html/svg, a lie about the size, too big, no bundle, no flag; a lapsed account can still remove
+  ---
+  duration_ms: 40.889485
+  type: 'test'
+  ...
+# Subtest: storageDrop (review M3): usage drops by the stored size, never the number in the path; a made-up path changes nothing; repeated drops change nothing
+ok 426 - storageDrop (review M3): usage drops by the stored size, never the number in the path; a made-up path changes nothing; repeated drops change nothing
+  ---
+  duration_ms: 1.303764
+  type: 'test'
+  ...
+# Subtest: storage: nobody reaches another person's file, odd paths, or past the 250 MB quota; a household file is shared by members only
+ok 427 - storage: nobody reaches another person's file, odd paths, or past the 250 MB quota; a household file is shared by members only
+  ---
+  duration_ms: 4.775683
+  type: 'test'
+  ...
+# Subtest: choreProofPut / Drop: household photo, images only, 1.5 MB; only chore photos can be dropped by that call
+ok 428 - choreProofPut / Drop: household photo, images only, 1.5 MB; only chore photos can be dropped by that call
+  ---
+  duration_ms: 29.110531
+  type: 'test'
+  ...
+# Subtest: voiceTranscribe: multipart to the provider, text back; off without flag or key; consent, bundle, size, type and minute caps; failures give the minutes back
+ok 429 - voiceTranscribe: multipart to the provider, text back; off without flag or key; consent, bundle, size, type and minute caps; failures give the minutes back
+  ---
+  duration_ms: 132.432196
+  type: 'test'
+  ...
+# Subtest: chore helper: create (signed link in the \# part), read-only page with an allow-list, revoke, expiry, forged tokens
+ok 430 - chore helper: create (signed link in the \# part), read-only page with an allow-list, revoke, expiry, forged tokens
+  ---
+  duration_ms: 3.081743
+  type: 'test'
+  ...
+# Subtest: chore helper: input checks, only this household's chores, Home bundle to create (none to stop), off without key/flag/address, per-link rate limit, ten live links
+ok 431 - chore helper: input checks, only this household's chores, Home bundle to create (none to stop), off without key/flag/address, per-link rate limit, ten live links
+  ---
+  duration_ms: 7.346687
+  type: 'test'
+  ...
+# Subtest: skin link: sealed bytes in, never decrypted; viewer fetch records opens; revoke deletes the bytes at once; ends by itself; owner only
+ok 432 - skin link: sealed bytes in, never decrypted; viewer fetch records opens; revoke deletes the bytes at once; ends by itself; owner only
+  ---
+  duration_ms: 3.775728
+  type: 'test'
+  ...
+# Subtest: skin link: Body bundle and flag skinShare; sizes; iv must be 12 bytes; five live links; free account can still stop and look; no key anywhere in logs or records
+ok 433 - skin link: Body bundle and flag skinShare; sizes; iv must be 12 bytes; five live links; free account can still stop and look; no key anywhere in logs or records
+  ---
+  duration_ms: 49.737347
+  type: 'test'
+  ...
+# Subtest: dietStatus: plain booleans only, no secrets; reflects flags, kill switches and the person's bundle
+ok 434 - dietStatus: plain booleans only, no secrets; reflects flags, kill switches and the person's bundle
+  ---
+  duration_ms: 0.571611
+  type: 'test'
+  ...
+# Subtest: mapsGeocode: v6 forward request, results with points, no caching, input checks, off without key
+ok 435 - mapsGeocode: v6 forward request, results with points, no caching, input checks, off without key
+  ---
+  duration_ms: 1.613791
+  type: 'test'
+  ...
+# Subtest: food: allergens map to the 14 declared names; "nothing listed" is unknown (null), never "none"
+ok 436 - food: allergens map to the 14 declared names; "nothing listed" is unknown (null), never "none"
+  ---
+  duration_ms: 2.421898
+  type: 'test'
+  ...
+# Subtest: foodBarcode kind beauty: Open Beauty Facts, ingredients list; wrong kind refused; unknown code is not found; accepts code or barcode
+ok 437 - foodBarcode kind beauty: Open Beauty Facts, ingredients list; wrong kind refused; unknown code is not found; accepts code or barcode
+  ---
+  duration_ms: 1.204114
+  type: 'test'
+  ...
+# Subtest: weatherForecast days carry uvMax, humidityPct (mean of the day's hours), tempMaxC, tempMinC; null when the provider has no value
+ok 438 - weatherForecast days carry uvMax, humidityPct (mean of the day's hours), tempMaxC, tempMinC; null when the provider has no value
+  ---
+  duration_ms: 0.849179
+  type: 'test'
+  ...
+# Subtest: helper tick: lands PENDING (never done), one per chore per link per day, only for chores on the link, page shows what was ticked
+ok 439 - helper tick: lands PENDING (never done), one per chore per link per day, only for chores on the link, page shows what was ticked
+  ---
+  duration_ms: 1.428842
+  type: 'test'
+  ...
+# Subtest: helper tick: forged, stopped and ended links tick nothing; off without key; rate limited per link; a deleted chore is not found
+ok 440 - helper tick: forged, stopped and ended links tick nothing; off without key; rate limited per link; a deleted chore is not found
+  ---
+  duration_ms: 3.001571
+  type: 'test'
+  ...
+# Subtest: helper tick sweep: after 24 h a pending tick is confirmed only for households that turned auto-confirm on
+ok 441 - helper tick sweep: after 24 h a pending tick is confirmed only for households that turned auto-confirm on
+  ---
+  duration_ms: 0.378249
+  type: 'test'
+  ...
+# Subtest: config kind lists equal the lists in firestore.rules (shareable, circle, plan kinds)
+ok 442 - config kind lists equal the lists in firestore.rules (shareable, circle, plan kinds)
+  ---
+  duration_ms: 2.512995
+  type: 'test'
+  ...
+# Subtest: templates (review H2, M1): no template grants goals, body, checkins, water or money; pledge roles get pledgeShares and never pledges
+ok 443 - templates (review H2, M1): no template grants goals, body, checkins, water or money; pledge roles get pledgeShares and never pledges
+  ---
+  duration_ms: 0.355175
+  type: 'test'
+  ...
+# Subtest: household: create, invite (hash only), join, shares written, partner sees membership; second household and full household refused
+ok 444 - household: create, invite (hash only), join, shares written, partner sees membership; second household and full household refused
+  ---
+  duration_ms: 10.938568
+  type: 'test'
+  ...
+# Subtest: household: wrong codes lock a person for an hour after 5; expired and own codes read the same as wrong; blocked cannot join
+ok 445 - household: wrong codes lock a person for an hour after 5; expired and own codes read the same as wrong; blocked cannot join
+  ---
+  duration_ms: 7.145885
+  type: 'test'
+  ...
+# Subtest: household: leave and remove end access at once; a household plan given to the partner ends; last member closes the household; people without a login
+ok 446 - household: leave and remove end access at once; a household plan given to the partner ends; last member closes the household; people without a login
+  ---
+  duration_ms: 12.009721
+  type: 'test'
+  ...
+# Subtest: circle (shared space): roles, 5-member cap under two simultaneous accepts, leave with and without deleting what I added
+ok 447 - circle (shared space): roles, 5-member cap under two simultaneous accepts, leave with and without deleting what I added
+  ---
+  duration_ms: 21.54235
+  type: 'test'
+  ...
+# Subtest: circle (Shape A, Training): the coach gets view + plan edit grants only; weight stays out unless named; removing ends every grant; buddy is mutual
+ok 448 - circle (Shape A, Training): the coach gets view + plan edit grants only; weight stays out unless named; removing ends every grant; buddy is mutual
+  ---
+  duration_ms: 5.333494
+  type: 'test'
+  ...
+# Subtest: circle: Diet coach gets no goals by default and can propose only when the owner names goals; Schedule viewer is busy-only; limits per app and in total; blocked person cannot accept; preview shows what they will see
+ok 449 - circle: Diet coach gets no goals by default and can propose only when the owner names goals; Schedule viewer is busy-only; limits per app and in total; blocked person cannot accept; preview shows what they will see
+  ---
+  duration_ms: 4.882215
+  type: 'test'
+  ...
+# Subtest: circle: close = read-only for 14 days then erased with refs and grants; transfer to an editor; owner deletion offers a shared space and ends a grant circle
+ok 450 - circle: close = read-only for 14 days then erased with refs and grants; transfer to an editor; owner deletion offers a shared space and ends a grant circle
+  ---
+  duration_ms: 11.668056
+  type: 'test'
+  ...
+# Subtest: R-9 (CEO 2026-12-18): joining gives the partner VIEW; edit is a per-app switch the owner turns on and off; a kind set to none stays none; config equals the client list
+ok 451 - R-9 (CEO 2026-12-18): joining gives the partner VIEW; edit is a per-app switch the owner turns on and off; a kind set to none stays none; config equals the client list
+  ---
+  duration_ms: 10.453021
+  type: 'test'
+  ...
+# Subtest: R-9 migration: two-member households keep every level (all-edit apps marked as per-app grants, mixed apps untouched); solo people's untouched edit docs go to view; dry run writes nothing; idempotent
+ok 452 - R-9 migration: two-member households keep every level (all-edit apps marked as per-app grants, mixed apps untouched); solo people's untouched edit docs go to view; dry run writes nothing; idempotent
+  ---
+  duration_ms: 1.925671
+  type: 'test'
+  ...
+# Subtest: household: a changed name or colour reaches the member record; no household or no member does nothing
+ok 453 - household: a changed name or colour reaches the member record; no household or no member does nothing
+  ---
+  duration_ms: 1.268591
+  type: 'test'
+  ...
+# Subtest: gate: closed when the flag is missing, false or not exactly true; the kill switch wins over open
+ok 454 - gate: closed when the flag is missing, false or not exactly true; the kill switch wins over open
+  ---
+  duration_ms: 2.455048
+  type: 'test'
+  ...
+# Subtest: closed: no sign-up ticket, no blocking-function pass, no age step for a new account; nothing is written
+ok 455 - closed: no sign-up ticket, no blocking-function pass, no age step for a new account; nothing is written
+  ---
+  duration_ms: 2.322929
+  type: 'test'
+  ...
+# Subtest: closed: an owner already in a household still finishes the age step (no age band yet) and keeps it
+ok 456 - closed: an owner already in a household still finishes the age step (no age band yet) and keeps it
+  ---
+  duration_ms: 0.754106
+  type: 'test'
+  ...
+# Subtest: closed: nobody creates or joins a household from the app; the release owner setup still can
+ok 457 - closed: nobody creates or joins a household from the app; the release owner setup still can
+  ---
+  duration_ms: 6.259659
+  type: 'test'
+  ...
+# Subtest: open: sign-up and a new household work; the kill switch closes them again
+ok 458 - open: sign-up and a new household work; the kill switch closes them again
+  ---
+  duration_ms: 2.417492
+  type: 'test'
+  ...
+# Subtest: the switch is in the admin site, marked dangerous, and the server reads exactly that path
+ok 459 - the switch is in the admin site, marked dangerous, and the server reads exactly that path
+  ---
+  duration_ms: 1.323383
+  type: 'test'
+  ...
+# Subtest: closed: callables that keep data for the caller refuse an account with no household (circles, push, health tokens, AI)
+ok 460 - closed: callables that keep data for the caller refuse an account with no household (circles, push, health tokens, AI)
+  ---
+  duration_ms: 1.995386
+  type: 'test'
+  ...
+# Subtest: closed: an owner in a household gets past the gate in each of them (the next check answers instead)
+ok 461 - closed: an owner in a household gets past the gate in each of them (the next check answers instead)
+  ---
+  duration_ms: 19.377249
+  type: 'test'
+  ...
+# Subtest: closed: an owner who leaves or is removed is stamped wasMember and can start a household again or rejoin by invite
+ok 462 - closed: an owner who leaves or is removed is stamped wasMember and can start a household again or rejoin by invite
+  ---
+  duration_ms: 11.808508
+  type: 'test'
+  ...
+# Subtest: closed: own AI key (save, turn on) and a new calendar link refuse an account with no household; owners get past; turning a key off always works
+ok 463 - closed: own AI key (save, turn on) and a new calendar link refuse an account with no household; owners get past; turning a key off always works
+  ---
+  duration_ms: 5.145521
+  type: 'test'
+  ...
+# Subtest: skinStatus: booleans only, everything off without flags
+ok 464 - skinStatus: booleans only, everything off without flags
+  ---
+  duration_ms: 1.641343
+  type: 'test'
+  ...
+# Subtest: skinStatus: flags on, kill switch and degrade respected, no key value returned
+ok 465 - skinStatus: flags on, kill switch and degrade respected, no key value returned
+  ---
+  duration_ms: 0.35165
+  type: 'test'
+  ...
+# Subtest: skinStatus: signed out is refused
+ok 466 - skinStatus: signed out is refused
+  ---
+  duration_ms: 1.580711
+  type: 'test'
+  ...
+# (node:8680) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/ironlog/ironlog/doors/doors.config.js is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /home/runner/work/ironlog/ironlog/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: web vitals: one page load adds one count to a bin per metric; only day, shard, the bins and the last write time are stored
+ok 467 - web vitals: one page load adds one count to a bin per metric; only day, shard, the bins and the last write time are stored
+  ---
+  duration_ms: 4.808473
+  type: 'test'
+  ...
+# Subtest: web vitals: bins are the only values kept, and the Core Web Vitals thresholds are bin edges, so good / needs work / poor is exact
+ok 468 - web vitals: bins are the only values kept, and the Core Web Vitals thresholds are bin edges, so good / needs work / poor is exact
+  ---
+  duration_ms: 0.176566
+  type: 'test'
+  ...
+# Subtest: web vitals: refuses anything but a known door and numbers in range; extra keys or ids are refused, a wrong value is dropped
+ok 469 - web vitals: refuses anything but a known door and numbers in range; extra keys or ids are refused, a wrong value is dropped
+  ---
+  duration_ms: 0.469708
+  type: 'test'
+  ...
+# Subtest: web vitals: our off switch (config/flags.killSwitch.webVitals) keeps nothing, and leaves screen counts alone; the admin site can flip it
+ok 470 - web vitals: our off switch (config/flags.killSwitch.webVitals) keeps nothing, and leaves screen counts alone; the admin site can flip it
+  ---
+  duration_ms: 0.620084
+  type: 'test'
+  ...
+# Subtest: web vitals: the doors are the app's doors (doors/doors.config.js), and the admin Health page gets p75 per door
+ok 471 - web vitals: the doors are the app's doors (doors/doors.config.js), and the admin Health page gets p75 per door
+  ---
+  duration_ms: 2.659887
+  type: 'test'
+  ...
+# Subtest: golden: RFC 8291 Appendix A example encrypts to the published message
+ok 472 - golden: RFC 8291 Appendix A example encrypts to the published message
+  ---
+  duration_ms: 1.981435
+  type: 'test'
+  ...
+# Subtest: round trip: a real subscription decrypts what we sent (fresh ephemeral key each time)
+ok 473 - round trip: a real subscription decrypts what we sent (fresh ephemeral key each time)
+  ---
+  duration_ms: 1.331716
+  type: 'test'
+  ...
+# Subtest: VAPID header: ES256 token with the push service origin, 12 h expiry, verifiable with the public key
+ok 474 - VAPID header: ES256 token with the push service origin, 12 h expiry, verifiable with the public key
+  ---
+  duration_ms: 2.062426
+  type: 'test'
+  ...
+# Subtest: register web subscription: validated, stored once per endpoint, endpoint never logged; send picks webpush for it
+ok 475 - register web subscription: validated, stored once per endpoint, endpoint never logged; send picks webpush for it
+  ---
+  duration_ms: 23.157874
+  type: 'test'
+  ...
+# Subtest: web push delivery results: gone drops the subscription, 429 and 5xx retry, bad VAPID is ours, off without keys
+ok 476 - web push delivery results: gone drops the subscription, 429 and 5xx retry, bad VAPID is ours, off without keys
+  ---
+  duration_ms: 7.849193
+  type: 'test'
+  ...
+# Subtest: web push endpoints (review M2): only the browsers' push services are accepted at registration and before a send
+ok 477 - web push endpoints (review M2): only the browsers' push services are accepted at registration and before a send
+  ---
+  duration_ms: 2.862872
+  type: 'test'
+  ...
+# Subtest: webhook: a signed transaction.completed grants the pack once; the same event or a second event for the same transaction adds nothing; a bad signature grants nothing
+ok 478 - webhook: a signed transaction.completed grants the pack once; the same event or a second event for the same transaction adds nothing; a bad signature grants nothing
+  ---
+  duration_ms: 6.098917
+  type: 'test'
+  ...
+# Subtest: the owner's household pack goes to the pool; a member asking for the household gets it as their own
+ok 479 - the owner's household pack goes to the pool; a member asking for the household gets it as their own
+  ---
+  duration_ms: 1.663066
+  type: 'test'
+  ...
+# Subtest: credits pay only after the allowance; then they pay and show; at 12 months they are gone
+ok 480 - credits pay only after the allowance; then they pay and show; at 12 months they are gone
+  ---
+  duration_ms: 44.457389
+  type: 'test'
+  ...
+# Subtest: a lot's dollar cap is the hard stop: once its dollars are spent it pays no more
+ok 481 - a lot's dollar cap is the hard stop: once its dollars are spent it pays no more
+  ---
+  duration_ms: 1.365688
+  type: 'test'
+  ...
+# Subtest: pool credits: the owner hands them out; a member uses at most their part, after their share; a helper gets none
+ok 482 - pool credits: the owner hands them out; a member uses at most their part, after their share; a helper gets none
+  ---
+  duration_ms: 8.357179
+  type: 'test'
+  ...
+# Subtest: refund where the law requires it: an approved refund ends what is left of the pack
+ok 483 - refund where the law requires it: an approved refund ends what is left of the pack
+  ---
+  duration_ms: 1.04888
+  type: 'test'
+  ...
+# Subtest: pack checkout: needs a plan; "household" only for its owner; the EU/UK tick is kept
+ok 484 - pack checkout: needs a plan; "household" only for its owner; the EU/UK tick is kept
+  ---
+  duration_ms: 1.374791
+  type: 'test'
+  ...
+# Subtest: presets: even (default), adults (children and helpers 0), mostly (the owner 60 %, the rest split), custom (the chips); owner only
+ok 485 - presets: even (default), adults (children and helpers 0), mostly (the owner 60 %, the rest split), custom (the chips); owner only
+  ---
+  duration_ms: 1.936687
+  type: 'test'
+  ...
+# pledge.suggestSource     haiku        in  1926 out  200  worst $0.000734   1 actions
+# pledge.rewrite           haiku        in  1991 out  300  worst $0.000863   1 actions
+# schedule.parseRepeat     haiku        in  2126 out  400  worst $0.001009   1 actions
+# diet.estimateFood        haiku        in  2126 out  400  worst $0.001009   1 actions
+# diet.swap                haiku        in  1922 out  500  worst $0.001071   1 actions
+# todo.breakDown           haiku        in  1951 out  500  worst $0.001078   1 actions
+# training.swapDay         haiku        in  2284 out  500  worst $0.001161   1 actions
+# pledge.recap             haiku        in  4354 out  120  worst $0.001251   2 actions
+# diet.readLabel           haiku  photo in  3098 out  500  worst $0.001365   2 actions
+# receipt.read             haiku  photo in  3088 out  800  worst $0.001700   2 actions
+# diet.estimatePlate       haiku  photo in  3620 out  900  worst $0.001945   2 actions
+# skin.readLabel           haiku  photo in  3005 out 1200  worst $0.002129   2 actions
+# calendar.fromImage       haiku  photo in  3239 out 1200  worst $0.002188   2 actions
+# notes.tags               haiku        in  8000 out  200  worst $0.002253   2 actions
+# command.interpret        haiku        in  8000 out  300  worst $0.002365   2 actions
+# schedule.readTimetable   haiku  photo in  3180 out 1500  worst $0.002510   3 actions
+# schedule.reschedule      haiku        in  8000 out  600  worst $0.002703   3 actions
+# training.progression     haiku        in  8000 out  600  worst $0.002703   3 actions
+# notes.summarise          haiku        in  9000 out  800  worst $0.003178   3 actions
+# calendar.fromText        haiku        in  8000 out 1200  worst $0.003378   3 actions
+# notes.readImage          haiku  photo in  3163 out 2500  worst $0.003631   3 actions
+# diet.importRecipe        haiku        in  8000 out 1500  worst $0.003715   4 actions
+# grocery.listFromText     haiku        in  8000 out 1500  worst $0.003715   4 actions
+# grocery.pantryFromPhoto  haiku  photo in  8000 out 1500  worst $0.003715   4 actions
+# todo.splitDump           haiku        in  8000 out 1500  worst $0.003715   4 actions
+# notes.sections           haiku        in  8000 out 1500  worst $0.003715   4 actions
+# notes.splitItems         haiku        in  8000 out 1500  worst $0.003715   4 actions
+# notes.structure          haiku        in  8000 out 2000  worst $0.004278   4 actions
+# skin.face                sonnet photo in  3065 out  500  worst $0.027125  23 actions
+# skin.compare             sonnet photo in  4957 out  600  worst $0.038835  32 actions
+# onboarding.starter       sonnet       in  1893 out 1500  worst $0.043765  37 actions
+# training.programme       sonnet       in  2640 out 1500  worst $0.047500  40 actions
+# schedule.planWeek        sonnet       in 12000 out 1500  worst $0.094300  78 actions
+# diet.mealPlan            sonnet       in 12000 out 1500  worst $0.094300  78 actions
+# Subtest: task weights (CEO rule 2026-12-26, round 2 N3): one action is a quick Haiku job's worst cost; every job is ceil(its worst cost with its repair / one action)
+ok 486 - task weights (CEO rule 2026-12-26, round 2 N3): one action is a quick Haiku job's worst cost; every job is ceil(its worst cost with its repair / one action)
+  ---
+  duration_ms: 13.649911
+  type: 'test'
+  ...
+# Subtest: the repair turn adds at most WREN.repairTokens besides the first turn and the answer it carries back, whatever the problems say
+ok 487 - the repair turn adds at most WREN.repairTokens besides the first turn and the answer it carries back, whatever the problems say
+  ---
+  duration_ms: 2.658024
+  type: 'test'
+  ...
+# Subtest: plans: both grant every bundle; the allowance is the scaled dollar cap / one action, friendly and never more; no trial; no single-app product
+ok 488 - plans: both grant every bundle; the allowance is the scaled dollar cap / one action, friendly and never more; no trial; no single-app product
+  ---
+  duration_ms: 1.626009
+  type: 'test'
+  ...
+# Subtest: tiers: owner grant = Household caps at scale 1; a member covered by a Household payer draws from the pool; Personal is alone
+ok 489 - tiers: owner grant = Household caps at scale 1; a member covered by a Household payer draws from the pool; Personal is alone
+  ---
+  duration_ms: 1.465498
+  type: 'test'
+  ...
+# Subtest: shares: defaults split the pool evenly between adults, a child gets 50, view-only and helpers 0; "All that's left" takes the rest; never over the pool
+ok 490 - shares: defaults split the pool evenly between adults, a child gets 50, view-only and helpers 0; "All that's left" takes the rest; never over the pool
+  ---
+  duration_ms: 0.806875
+  type: 'test'
+  ...
+# Subtest: door enforces the share SERVER-SIDE: a child stops at 50, a view-only member at 0, the pool at its allowance; the app cannot send its own share
+ok 491 - door enforces the share SERVER-SIDE: a child stops at 50, a view-only member at 0, the pool at its allowance; the app cannot send its own share
+  ---
+  duration_ms: 30.781108
+  type: 'test'
+  ...
+# Subtest: door: the pool dollar cap is the hard stop; a failed call gives the actions back to the person AND the pool
+ok 492 - door: the pool dollar cap is the hard stop; a failed call gives the actions back to the person AND the pool
+  ---
+  duration_ms: 3.164057
+  type: 'test'
+  ...
+# Subtest: setWrenShares: the household owner only; every value a chip; the total within the pool; the stored map changes what the door allows
+ok 493 - setWrenShares: the household owner only; every value a chip; the total within the pool; the stored map changes what the door allows
+  ---
+  duration_ms: 4.024121
+  type: 'test'
+  ...
+# Subtest: the missed-blocks automation (CEO 2026-12-26) uses its normal actions like any Wren job; auto:true only adds its 10-a-day limit
+ok 494 - the missed-blocks automation (CEO 2026-12-26) uses its normal actions like any Wren job; auto:true only adds its 10-a-day limit
+  ---
+  duration_ms: 25.801651
+  type: 'test'
+  ...
+# Subtest: founding price: only a verified waitlist address, once per address; other accounts and ended plans refused; price ids from the server
+ok 495 - founding price: only a verified waitlist address, once per address; other accounts and ended plans refused; price ids from the server
+  ---
+  duration_ms: 2.88125
+  type: 'test'
+  ...
+# Subtest: voice: a month of minutes is the plan's voice dollar cap; a household shares one pool
+ok 496 - voice: a month of minutes is the plan's voice dollar cap; a household shares one pool
+  ---
+  duration_ms: 0.236546
+  type: 'test'
+  ...
+1..496
+# tests 496
+# suites 0
+# pass 495
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 1
+# duration_ms 4652.345723
+
+
