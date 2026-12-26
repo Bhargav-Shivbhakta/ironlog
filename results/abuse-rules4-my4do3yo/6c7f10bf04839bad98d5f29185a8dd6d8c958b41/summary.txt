@@ -1,0 +1,9 @@
+request: abuse-rules4-my4do3yo by builder
+PASS 25s #1 cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub "node --test --test-concurrency=1 admin.test.js circles.test.js colours.test.js community.test.js diet.test.js functions-only.test.js grants.test.js" 2>&1 | grep -E "^(not )?ok|^    (not )?ok|^# (pass|fail)|@ L[0-9]+" | cut -c1-400 | head -150
+    not ok 6 - owner, editor and coach create and update records; viewer and stranger cannot
+    not ok 7 - records keep the stamps and the null owner of a shared space
+    not ok 9 - comments: owner, editor and coach write them; a viewer reads only
+    not ok 13 - circle history: members who can write add entries; the owner reads and purges; nobody edits
+    not ok 15 - role lowered to viewer: writes stop at once
+    not ok 18 - circle task lists: an editor adds a list and a task with its list id; a viewer reads but cannot write; a stranger neither
+    not ok 19 - circle shared lists: an editor adds a list and its items as separate records; a viewer reads but cannot write; a stranger neither

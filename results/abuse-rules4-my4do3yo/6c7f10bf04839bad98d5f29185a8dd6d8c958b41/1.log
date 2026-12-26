@@ -1,0 +1,153 @@
+$ cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub "node --test --test-concurrency=1 admin.test.js circles.test.js colours.test.js community.test.js diet.test.js functions-only.test.js grants.test.js" 2>&1 | grep -E "^(not )?ok|^    (not )?ok|^# (pass|fail)|@ L[0-9]+" | cut -c1-400 | head -150
+ok 1 - anyone may get the two public documents, signed in or not
+# false for 'create' @ L757, false for 'update' @ L757
+# false for 'update' @ L757
+# false for 'delete' @ L757
+# false for 'create' @ L757, false for 'update' @ L757
+# false for 'update' @ L757
+# false for 'delete' @ L757
+# false for 'create' @ L757, false for 'update' @ L757
+# false for 'create' @ L757, false for 'update' @ L757
+# false for 'update' @ L757
+# false for 'delete' @ L757
+# false for 'create' @ L757, false for 'update' @ L757
+# false for 'update' @ L757
+# false for 'delete' @ L757
+# false for 'create' @ L757, false for 'update' @ L757
+# false for 'create' @ L757, false for 'update' @ L757
+# false for 'update' @ L757
+# false for 'delete' @ L757
+# false for 'create' @ L757, false for 'update' @ L757
+# false for 'update' @ L757
+# false for 'delete' @ L757
+# false for 'create' @ L757, false for 'update' @ L757
+ok 2 - nobody writes, deletes or lists them from a client, admin included; no other site document is readable
+ok 3 - history, admin log, config, ops and server records: no client access, admin included (the log is append-only by the server)
+# false for 'create' @ L426, evaluation error at L581:24 for 'create' @ L581, false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'create' @ L426, false for 'create' @ L581
+# false for 'delete' @ L427, false for 'delete' @ L597
+# evaluation error at L631:26 for 'create' @ L631, evaluation error at L635:26 for 'update' @ L635, false for 'create' @ L631
+ok 4 - an admin cannot read or change anyone's data
+ok 5 - members of every role read the circle, its members and its records; a stranger and signed-out cannot
+# evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, Service call error. Function: [get], Argument: [path_value {
+# ]. for 'create' @ L696
+not ok 6 - owner, editor and coach create and update records; viewer and stranger cannot
+    evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, Service call error. Function: [get], Argument: [path_value {
+    ]. for 'create' @ L696
+# false for 'create' @ L696, false for 'update' @ L698
+# evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, false for 'create' @ L696
+# evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, false for 'create' @ L696
+# evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, false for 'create' @ L696
+# evaluation error at L698:26 for 'update' @ L698, false for 'update' @ L698
+# evaluation error at L698:26 for 'update' @ L698, false for 'update' @ L698
+# evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, false for 'create' @ L696
+# evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, Service call error. Function: [get], Argument: [path_value {
+# ]. for 'create' @ L696
+not ok 7 - records keep the stamps and the null owner of a shared space
+    evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, Service call error. Function: [get], Argument: [path_value {
+    ]. for 'create' @ L696
+# evaluation error at L701:26 for 'delete' @ L701, false for 'delete' @ L701
+# evaluation error at L701:26 for 'delete' @ L701, false for 'delete' @ L701
+# evaluation error at L701:26 for 'delete' @ L701, false for 'delete' @ L701
+# evaluation error at L701:26 for 'delete' @ L701, false for 'delete' @ L701
+ok 8 - hard delete: the circle owner only
+# evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, Service call error. Function: [get], Argument: [path_value {
+# ]. for 'create' @ L696
+not ok 9 - comments: owner, editor and coach write them; a viewer reads only
+    evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, Service call error. Function: [get], Argument: [path_value {
+    ]. for 'create' @ L696
+# false for 'create' @ L696, false for 'update' @ L698
+# false for 'create' @ L696, false for 'update' @ L698
+# false for 'create' @ L696, false for 'update' @ L698
+ok 10 - kinds outside the circle list are denied (read and write), including personal-only kinds
+# evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, false for 'create' @ L696
+# evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, false for 'create' @ L696
+# evaluation error at L698:26 for 'update' @ L698, false for 'update' @ L698
+ok 11 - a closing circle is read-only for everyone, owner included
+# false for 'update' @ L679
+# false for 'delete' @ L679
+# false for 'create' @ L679, false for 'update' @ L679
+# false for 'update' @ L682, false for 'update' @ L698
+# false for 'create' @ L682, false for 'create' @ L696, false for 'update' @ L682, false for 'update' @ L698
+# false for 'create' @ L682, false for 'create' @ L696, false for 'update' @ L682, false for 'update' @ L698
+# false for 'delete' @ L682, false for 'delete' @ L701
+ok 12 - the circle and its member list are written by functions only (no role change, no join, no close)
+# evaluation error at L686:26 for 'create' @ L686, false for 'create' @ L696, false for 'update' @ L692, false for 'update' @ L698, Service call error. Function: [get], Argument: [path_value {
+# ]. for 'create' @ L686, false for 'create' @ L696
+not ok 13 - circle history: members who can write add entries; the owner reads and purges; nobody edits
+    evaluation error at L686:26 for 'create' @ L686, false for 'create' @ L696, false for 'update' @ L692, false for 'update' @ L698, Service call error. Function: [get], Argument: [path_value {
+    ]. for 'create' @ L686, false for 'create' @ L696
+# evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, false for 'create' @ L696
+ok 14 - leaving or removal ends access at once (membership document deleted by a function)
+# evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, Service call error. Function: [get], Argument: [path_value {
+# ]. for 'create' @ L696
+not ok 15 - role lowered to viewer: writes stop at once
+    evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, Service call error. Function: [get], Argument: [path_value {
+    ]. for 'create' @ L696
+# false for 'create' @ L426, false for 'create' @ L581, false for 'update' @ L426, false for 'update' @ L587
+# false for 'update' @ L426, false for 'update' @ L587
+# false for 'delete' @ L427, false for 'delete' @ L597
+ok 16 - my circles list (circleRefs): the person reads it; only functions write it
+# evaluation error at L698:26 for 'update' @ L698, false for 'update' @ L698
+# false for 'create' @ L682, false for 'create' @ L696, false for 'update' @ L682, false for 'update' @ L698
+# false for 'update' @ L679
+ok 17 - a closing circle is read-only for everyone but the owner delete; members and ownership are never client-writable
+# evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, Service call error. Function: [get], Argument: [path_value {
+# ]. for 'create' @ L696
+not ok 18 - circle task lists: an editor adds a list and a task with its list id; a viewer reads but cannot write; a stranger neither
+    evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, Service call error. Function: [get], Argument: [path_value {
+    ]. for 'create' @ L696
+# evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, Service call error. Function: [get], Argument: [path_value {
+# ]. for 'create' @ L696
+not ok 19 - circle shared lists: an editor adds a list and its items as separate records; a viewer reads but cannot write; a stranger neither
+    evaluation error at L696:26 for 'create' @ L696, evaluation error at L698:26 for 'update' @ L698, Service call error. Function: [get], Argument: [path_value {
+    ]. for 'create' @ L696
+# false for 'create' @ L631, evaluation error at L635:26 for 'update' @ L635, false for 'create' @ L631
+# evaluation error at L635:26 for 'update' @ L635, false for 'update' @ L635
+# evaluation error at L635:26 for 'update' @ L635, false for 'update' @ L635
+# evaluation error at L635:26 for 'update' @ L635, false for 'update' @ L635
+# evaluation error at L635:26 for 'update' @ L635, false for 'update' @ L635
+# evaluation error at L635:26 for 'update' @ L635, false for 'update' @ L635
+# evaluation error at L635:26 for 'update' @ L635, false for 'update' @ L635
+# false for 'create' @ L631, evaluation error at L635:26 for 'update' @ L635, false for 'update' @ L635
+# false for 'delete' @ L640
+# evaluation error at L635:26 for 'update' @ L635, false for 'update' @ L635
+# evaluation error at L631:26 for 'create' @ L631, evaluation error at L635:26 for 'update' @ L635, false for 'create' @ L631
+ok 20 - your own colour always; theirs only as far as their switch: the colour field and nothing else
+# false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'update' @ L426, false for 'update' @ L587
+# false for 'create' @ L426, evaluation error at L581:24 for 'create' @ L581, false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'create' @ L426, false for 'create' @ L581
+# false for 'delete' @ L427, false for 'delete' @ L597
+# false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'update' @ L426, false for 'update' @ L587
+# false for 'create' @ L426, evaluation error at L581:24 for 'create' @ L581, false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'create' @ L426, false for 'create' @ L581
+# false for 'delete' @ L427, false for 'delete' @ L597
+# false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'update' @ L426, false for 'update' @ L587
+# false for 'create' @ L426, evaluation error at L581:24 for 'create' @ L581, false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'create' @ L426, false for 'create' @ L581
+# false for 'delete' @ L427, false for 'delete' @ L597
+# false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'update' @ L426, false for 'update' @ L587
+# false for 'create' @ L426, evaluation error at L581:24 for 'create' @ L581, false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'create' @ L426, false for 'create' @ L581
+# false for 'delete' @ L427, false for 'delete' @ L597
+# false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'update' @ L426, false for 'update' @ L587
+# false for 'create' @ L426, evaluation error at L581:24 for 'create' @ L581, false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'create' @ L426, false for 'create' @ L581
+# false for 'delete' @ L427, false for 'delete' @ L597
+# false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'update' @ L426, false for 'update' @ L587
+# false for 'create' @ L426, evaluation error at L581:24 for 'create' @ L581, false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'create' @ L426, false for 'create' @ L581
+# false for 'delete' @ L427, false for 'delete' @ L597
+# false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'update' @ L426, false for 'update' @ L587
+# false for 'create' @ L426, evaluation error at L581:24 for 'create' @ L581, false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'create' @ L426, false for 'create' @ L581
+# false for 'delete' @ L427, false for 'delete' @ L597
+# false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'update' @ L426, false for 'update' @ L587
+# false for 'create' @ L426, evaluation error at L581:24 for 'create' @ L581, false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'create' @ L426, false for 'create' @ L581
+# false for 'delete' @ L427, false for 'delete' @ L597
+# false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'update' @ L426, false for 'update' @ L587
+# false for 'create' @ L426, evaluation error at L581:24 for 'create' @ L581, false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'create' @ L426, false for 'create' @ L581
+# false for 'delete' @ L427, false for 'delete' @ L597
+# false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'update' @ L426, false for 'update' @ L587
+# false for 'create' @ L426, evaluation error at L581:24 for 'create' @ L581, false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'create' @ L426, false for 'create' @ L581
+# false for 'delete' @ L427, false for 'delete' @ L597
+# false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'update' @ L426, false for 'update' @ L587
+# false for 'create' @ L426, evaluation error at L581:24 for 'create' @ L581, false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'create' @ L426, false for 'create' @ L581
+# false for 'delete' @ L427, false for 'delete' @ L597
+# false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'update' @ L426, false for 'update' @ L587
+# false for 'create' @ L426, evaluation error at L581:24 for 'create' @ L581, false for 'update' @ L426, evaluation error at L587:24 for 'update' @ L587, false for 'create' @ L426, false for 'create' @ L581
+# false for 'delete' @ L427, false for 'delete' @ L597
+
+
