@@ -1,0 +1,10 @@
+{
+ "name": "lc-grocery-a5-390-my4mun8c",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/ui-check.js 'features/grocery/dev.html?widgets=grocery:L' --looks precision,almanac,daylight --widths 390 --larger",
+   "minutes": 45
+  }
+ ]
+}
