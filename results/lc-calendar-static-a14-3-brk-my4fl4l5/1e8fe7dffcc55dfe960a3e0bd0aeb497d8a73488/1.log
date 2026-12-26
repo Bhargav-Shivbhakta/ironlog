@@ -1,0 +1,10 @@
+$ node tools/test/launch/break.js calendar A14 3; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js calendar
+break.js: A14 #3 engines/calendar/adapters.js: Wren saying "no repeat" is understood as no repeat
+break.js: A14 broken for calendar
+  not ok 73 - parseRepeat asks for the calendar shape and understands {freq,every,days} and "no repeat"
+FAIL calendar: unit tests 86 pass, 1 fail, in 17 files
+PASS calendar: no JS errors on the door at 390
+PASS calendar: no JS errors on the door at 1440
+1 FAILED
+
+
