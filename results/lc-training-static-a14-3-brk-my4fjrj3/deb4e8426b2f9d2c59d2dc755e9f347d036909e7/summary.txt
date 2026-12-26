@@ -1,0 +1,5 @@
+request: lc-training-static-a14-3-brk-my4fjrj3 by builder
+FAIL 42s #1 node tools/test/launch/break.js training A14 3; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js training
+    not ok 73 - starter: the full-body programme for the kit, first day today, then every other day, valid
+    not ok 183 - a new user who answers "At home" gets a workout for today, with home equipment
+    FAIL training: unit tests 195 pass, 2 fail, in 42 files
