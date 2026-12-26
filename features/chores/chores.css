@@ -46,6 +46,7 @@
 [data-app="chores"] .shl>li{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 0;min-width:0}
 [data-app="chores"] .shl>li+li{box-shadow:inset 0 var(--layout-hairline) 0 var(--color-line)}
 [data-app="chores"] .shl .tick{margin-inline:-10px -6px}
+[data-app="chores"] .shl>li>.mk{width:var(--touch-min);height:var(--touch-min);display:grid;place-items:center;flex:none;margin-inline:-10px -6px;color:var(--color-ink-2)}   /* "Whole home" (always on) lines up with the ticks above */
 [data-app="chores"] .shl .t{flex:1;min-width:0;font-size:var(--type-body-size);line-height:1.3}
 [data-app="chores"] .shl .t small{display:block;font-size:var(--type-footnote-size);line-height:1.38;color:var(--color-ink-2)}
 [data-app="chores"] .shl .t .acts{display:flex;flex-wrap:wrap;gap:0 4px;margin:2px 0 -6px -10px}
