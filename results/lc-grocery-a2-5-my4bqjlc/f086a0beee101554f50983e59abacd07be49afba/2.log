@@ -1,0 +1,9 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/grocery-s.json --page "features/grocery/dev.html?widgets=grocery:S" --widths 390
+PASS precision 390 | daily  0 taps | S: see the list and progress (no tap)
+PASS precision 390 | daily  1 tap  | S: tick an item bought
+PASS precision 390 | daily  2 taps | S: tick, then Undo from the toast
+PASS precision 390 | weekly 2 taps | S: enter quantity and price (item, Save)
+PASS precision 390 | weekly 2 taps | S: remove an item (item, Remove)
+grocery-s.json: 5 job runs, 5 passed, 0 failed; 5 jobs (3 daily, max 2 taps; 2 weekly, max 2 taps)
+
+
