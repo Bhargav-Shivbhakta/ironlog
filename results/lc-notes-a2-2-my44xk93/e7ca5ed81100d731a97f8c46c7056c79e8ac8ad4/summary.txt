@@ -1,0 +1,3 @@
+request: lc-notes-a2-2-my44xk93 by builder
+PASS 13s #1 V=1 node tools/test/training-taps.js tools/test/jobs/notes-tall.json --page "features/notes/dev.html?widgets=notes:T" --widths 1440
+PASS 15s #2 V=1 node tools/test/training-taps.js tools/test/jobs/notes-wide.json --page "features/notes/dev.html?widgets=notes:W" --widths 1440
