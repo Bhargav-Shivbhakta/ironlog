@@ -2,6 +2,9 @@
 // groups every app shares. kg or lb is chosen per exercise (each keeps its own); this page holds the unit a new exercise starts in (engines/training
 // meta-tools units.default). The programme, equipment, circle and connections open Training's own sheets.
 import { PRESETS } from './library.js';
+import { starterDraft } from '../../engines/training/programmes.js';
+import { buildProgramme } from './programme.js';
+import { dateKey } from '../../engines/time/civil.js';
 import { readPrefs, PREFS, BARS, PLATE_CHOICES, platesFor, REST_CHOICES } from './prefs.js';
 
 const on = (s) => !!s.training;
@@ -18,6 +21,15 @@ async function setPref(s, k, v) {
   return async () => { await s.hub.kv.set('training.' + k, was); P[k] = was == null ? PREFS[k] : was; };
 }
 const prefToggle = (id, label, k, syn) => ({ id, kind: 'toggle', label, owner: 'training.' + k, show: on, syn, value: (s) => !!pref(s, k), rec: PREFS[k], set: (s, v) => setPref(s, k, !!v) });
+// the first workout: with no programme yet (or only the one setup made), the 3-day full-body starter for this equipment, its first day today
+async function starter(s, kit) {
+  const st = s.hub && s.hub.store; if (!st) return null;
+  const cur = await st.get({ kind: 'trainingPlan', id: 'plan' }).catch(() => null), json = cur && !cur.deleted && cur.json ? (typeof cur.json === 'string' ? JSON.parse(cur.json) : cur.json) : null;
+  if (json && !json.starter) return null;
+  const d = starterDraft(kit, dateKey(Date.now()));
+  await st.create('trainingPlan', { json: JSON.stringify({ ...buildProgramme(d), starter: d.starter }) }, { id: 'plan' });
+  return async () => { if (json) await st.create('trainingPlan', { json: typeof cur.json === 'string' ? cur.json : JSON.stringify(cur.json) }, { id: 'plan' }); else await st.softDelete({ kind: 'trainingPlan', id: 'plan' }); };
+}
 const restText = (v) => (!v ? 'Each exercise\u2019s own' : v % 60 ? Math.floor(v / 60) + ' min ' + (v % 60) + ' s' : v / 60 + ' min');
 // the plates you have: one switch a plate, for kg and for lb (a page of its own, opened from Training › Bar and plates)
 const plateRows = (u) => PLATE_CHOICES[u].map((x) => ({ id: 'pl-' + u + '-' + String(x).replace('.', '_'), kind: 'toggle', label: x + ' ' + u, owner: 'training.plates.' + u + '.' + x, show: on, syn: 'plates discs weights ' + u,
@@ -67,7 +79,8 @@ export const SETTINGS = {
   ],
   setup: [
     { q: 'Where do you train?', answers: [['gym', 'At a gym'], ['home', 'At home'], ['none', 'No equipment']], rec: 'gym',
-      apply: async (s, v) => { const was = s.training.equipment; await s.hub.kv.set('training.equipment', PRESETS[v]); s.training.equipment = PRESETS[v]; return async () => s.hub.kv.set('training.equipment', was); } },
+      apply: async (s, v) => { const was = s.training.equipment; await s.hub.kv.set('training.equipment', PRESETS[v]); s.training.equipment = PRESETS[v]; const back = await starter(s, v);
+        return async () => { await s.hub.kv.set('training.equipment', was); if (back) await back(); }; } },
     { q: 'What do you lift in?', row: 'unit', answers: [['kg', 'Kilograms'], ['lb', 'Pounds']] },
   ],
   pages: [{ id: 'training-plates', title: 'Plates you have', help: 'Switch off a plate you do not have; the calculator then makes each weight without it.', syn: 'plates discs',
