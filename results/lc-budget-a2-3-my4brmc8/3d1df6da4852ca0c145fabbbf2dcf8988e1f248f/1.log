@@ -1,0 +1,7 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/budget-plan.json --page "features/budget/preview.html?widgets=budget:L" --widths 390
+PASS precision 390 | weekly 2 taps | Plan the budget: see suggestions, set aside for yearly bills (two taps)
+PASS precision 390 | weekly 3 taps | Plan the budget: use one suggestion (three taps, Undo offered)
+PASS precision 390 | weekly 3 taps | Plan the budget: use every suggestion at once (three taps)
+budget-plan.json: 3 job runs, 3 passed, 0 failed; 3 jobs (0 daily, max -Infinity taps; 3 weekly, max 3 taps)
+
+
