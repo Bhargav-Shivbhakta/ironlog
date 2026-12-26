@@ -1,0 +1,16 @@
+$ NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'app/index.html?widgets=training:L' --looks precision,almanac,daylight --widths 390 --larger
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(28) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2340>390
+precision 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(28) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2340>390
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(24) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2340>390
+almanac 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(24) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2340>390
+daylight 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(16) toast:PASS js:PASS
+  warn overlap: clipped Today pages 1950>390
+daylight 390 +Larger | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:PASS contrast:PASS(22) toast:PASS js:PASS
+  warn overlap: clipped Today pages 2340>390
+RESULT: PASS (6 warnings)
+
+
