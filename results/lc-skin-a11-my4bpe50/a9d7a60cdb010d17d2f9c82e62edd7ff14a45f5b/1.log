@@ -1,0 +1,16 @@
+$ node tools/test/launch/a11-offline.js skin
+build:  | Build failed: a widget is over its first-paint budget (see the list above). Fix it, or record the debt with --write-budget (debts only go down).
+PASS skin: the release build has app/index.html
+PASS the service worker controls the page after one visit (skin, 390)
+PASS the door draws offline (skin, 390)
+PASS skin's own controls found to tap offline: k.settings (skin, 390)
+PASS every file came from the device offline, after taps on k.settings (skin, 390)
+PASS no JS errors offline (skin, 390)
+PASS the service worker controls the page after one visit (skin, 1440)
+PASS the door draws offline (skin, 1440)
+PASS skin's own controls found to tap offline: k.tab|today, k.tab|routine, k.tab|shelf, k.tab|photos (skin, 1440)
+PASS every file came from the device offline, after taps on k.tab|today, k.tab|routine, k.tab|shelf, k.tab|photos (skin, 1440)
+PASS no JS errors offline (skin, 1440)
+ALL PASS
+
+
