@@ -1,0 +1,7 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/training-gyms.json --page "app/index.html?widgets=training:L" --widths 390
+PASS precision 390 | weekly 4 taps | Add a second gym with its own equipment
+PASS precision 390 | weekly 3 taps | Switch gym from the swap sheet, and Undo
+PASS precision 390 | weekly 3 taps | Rename the gym in use
+training-gyms.json: 3 job runs, 3 passed, 0 failed; 3 jobs (0 daily, max -Infinity taps; 3 weekly, max 3 taps)
+
+
