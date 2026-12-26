@@ -1,0 +1,7 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/chores-door.json --page "app/chores/index.html" --widths 390
+PASS precision 390 | daily  1 tap  | Door (phone): mark a chore done, the circle answers the tap
+PASS precision 390 | daily  1 tap  | Door (phone): Undo the chore just done
+PASS precision 390 | weekly 1 tap  | Door (phone): Coming up fills the page, the tools sit on the title's row; a Coming up row opens its chore (CEO 2026-12-25)
+chores-door.json: 3 job runs, 3 passed, 0 failed; 3 jobs (2 daily, max 1 taps; 1 weekly, max 1 taps)
+
+
