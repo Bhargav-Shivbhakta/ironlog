@@ -132,6 +132,8 @@ test('a log that uses a food with no Grocery product says so once', async () => 
   const { id } = await d.engine.library.foods.save({ name: 'Market fig', unit: 'g', basis: 100, calories: 70, allergens: [] });
   const rec = await d.engine.library.recipes.save({ name: 'Figs', servings: 1, items: [{ foodId: id, qty: 100, unit: 'g' }] });
   await m.load();
-  assert.match((await m.act.logSaved(rec.id)).msg, /Not linked to Grocery.*Market fig/);
-  await m.load(); assert.ok(!/Not linked/.test((await m.act.logSaved(rec.id)).msg));
+  assert.equal((await m.act.logSaved(rec.id)).msg, 'Figs logged. Link Market fig to Grocery under Ingredients to track stock.');
+  await m.load(); assert.ok(!/Grocery/.test((await m.act.logSaved(rec.id)).msg));
+  const f2 = await d.engine.library.foods.save({ name: 'Banana', unit: 'g', basis: 100, calories: 90, allergens: [] }); await m.load();
+  assert.match((await m.act.logFood(f2.id, 100, {})).msg, /^Banana logged\b[^.]*\. Link it to Grocery under Ingredients to track stock\.$/, 'the food logged is "it"');
 });

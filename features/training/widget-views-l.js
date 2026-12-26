@@ -6,8 +6,11 @@ import { plan, pastRow } from './widget-views-base.js';
 export { headTools } from './widget-views-base.js';
 export { fit } from './fit.js';
 
+// no exercise to log: say why, and offer the laptop's two ways on (L-5): add an exercise, or swap the day
+const emptyDay = (m) => pastRow(m) + `<p class="wsub">${m.state.past ? 'Nothing planned that day.' : m.live().length ? 'No exercises left today.' : 'No workout planned today.'}</p>` +
+  `<div class="rowb">${btn('sheet|add', 'Add exercise', 'btn--primary', 'plus')}${btn('sheet|swap', 'Swap today', 'btn--neutral', 'replace')}</div>`;
 export function logger(m, opt = {}) {
-  const S = m.state, e = m.curEx(); if (!e) return pastRow(m) + `<p class="wsub">${S.past ? 'Nothing planned that day.' : 'No exercises left today.'}</p>`;
+  const S = m.state, e = m.curEx(); if (!e) return emptyDay(m);
   const idx = S.ex.indexOf(e), L = m.live(), pos = L.indexOf(e), s = m.nextSet(e), ci = s ? e.sets.indexOf(s) : e.sets.length - 1, reps = e.repUnit === 'sec' ? 'sec' : 'reps', open = S.guided && !S.past; let h = pastRow(m);
   if (!m.anyDone() && S.warm.some((w) => !w[1])) { const wd = S.warm.filter((w) => w[1]).length; h += `<button type="button" class="wl warm${opt.big ? '' : ' xr'}" data-act="t.sheet|warm">${ic('flame')}<span class="t">Warm-up</span><span class="v">${wd} of ${S.warm.length} done</span>${ic('chevron-right', 'icon--s')}</button>`; }
   if (m.decor) h += m.decor.overlap();
