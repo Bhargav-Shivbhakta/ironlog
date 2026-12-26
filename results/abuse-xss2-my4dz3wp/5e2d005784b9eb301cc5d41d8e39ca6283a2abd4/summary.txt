@@ -1,0 +1,4 @@
+request: abuse-xss2-my4dz3wp by builder
+FAIL 9s #1 XSS_ROUTES=todo XSS_WIDTHS=390 node tools/test/xss-payloads.js
+    FAIL 390px #todo: injected img[onerror], img[src=x], svg[onload], inline script, a[href=javascript:window.__xss=1], iframe[src=javascript:window.__xss=1], iframe, a payload ran (2) (payload shown as text)
+    FAIL 390px: the payload's text reached 1 of 1 screens

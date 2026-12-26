@@ -1,0 +1,9 @@
+$ XSS_ROUTES=todo XSS_WIDTHS=390 node tools/test/xss-payloads.js
+PASS 390px: payloads written (183 records changed, 4 made, 0 refused by the store)
+FAIL 390px #todo: injected img[onerror], img[src=x], svg[onload], inline script, a[href=javascript:window.__xss=1], iframe[src=javascript:window.__xss=1], iframe, a payload ran (2) (payload shown as text)
+FAIL 390px: the payload's text reached 1 of 1 screens
+390px JS errors: 0
+FIRST INJECTION: 390px #todo after tapping [data-act="td.menu|filter|P"]: <button type="button" tabindex="-1" role="menuitemradio" aria-checked="false" class="" data-act="td.filter|P|tag:from budget zqxj" '=""><img src="x" onerror="window.__xss=(window.__xss||0)+1"><svg onload="window.__xss=(window.__xss||0)+1"></svg><script>window.__xss=(window.__xss||0)+1</script>[m](javascript:window.__xss=1)<a href="javascript:window.__xss=1">a</a><iframe src="javascript:window.__xss=1"></iframe>{{constructor.constructor('window.__xss=1')()}}"&gt;<span>@from budget zqxj"'&gt;&lt;img src=x onerror="window.__xss=(window.__xss||0)+1"&gt;&lt;svg onload="window.__xss=(window.__xss||0 IN ?
+2 FAILED
+
+
