@@ -1,0 +1,2 @@
+request: abuse-probe-my4cg9nl by builder
+PASS 3s #1 cd test/rules && cp zz-probe/probe.test.js . && firebase emulators:exec --only firestore --project demo-probe "node --test probe.test.js" 2>&1 | grep -E "PROBE|ok|not ok|Error" | head -40
