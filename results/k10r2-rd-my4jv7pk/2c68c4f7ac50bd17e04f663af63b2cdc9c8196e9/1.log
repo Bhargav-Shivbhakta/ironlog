@@ -1,0 +1,86 @@
+$ cd functions && npm ci --ignore-scripts --no-audit --no-fund && cd .. && export GCLOUD_PROJECT=demo-hub && rm -rf /tmp/emu-bk && firebase emulators:exec --only firestore --project demo-hub --export-on-exit=/tmp/emu-bk "node tools/release/emulator/restore-and-delete.js --phase backup" && firebase emulators:exec --only auth,firestore,storage --project demo-hub --import=/tmp/emu-bk "node tools/release/emulator/restore-and-delete.js --phase restore"
+
+added 208 packages in 918ms
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode tools/release/emulator/restore-and-delete.js --phase backup[22m
+PASS backup: seeded and counted
+E2E (backup): ALL PASS
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi [22m[39m Automatically exporting data using --export-on-exit "/tmp/emu-bk" please wait for the export to finish...
+[36m[1mi [22m[39m Found running emulator hub for project [1mdemo-hub[22m at http://127.0.0.1:4400
+[36m[1mi [22m[39m Creating export directory /tmp/emu-bk
+[36m[1mi [22m[39m Exporting data to: /tmp/emu-bk
+[36m[1mi  emulators:[22m[39m Received export request. Exporting data to /tmp/emu-bk.
+[32m[1m✔  emulators:[22m[39m Export complete.
+[32m[1m✔ [22m[39m Export complete
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: auth, firestore, storage
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[36m[1mi  firestore:[22m[39m Importing data from /tmp/emu-bk/firestore_export/firestore_export.overall_export_metadata
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Storage Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  storage:[22m[39m downloading cloud-storage-rules-runtime-v1.1.3.jar...
+[33m[1m⚠ [22m[39m Unexpected rules runtime error: WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::arrayBaseOffset has been called by com.google.protobuf.UnsafeUtil$MemoryAccessor (file:/home/runner/.cache/firebase/emulators/cloud-storage-rules-runtime-v1.1.3.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.protobuf.UnsafeUtil$MemoryAccessor
+WARNING: sun.misc.Unsafe::arrayBaseOffset will be removed in a future release
+
+[36m[1mi [22m[39m Running script: [1mnode tools/release/emulator/restore-and-delete.js --phase restore[22m
+collection households         1         1  same
+collection users              2         2  same
+group      diet               0         0  same
+group      members            1         1  same
+group      todo               6         6  same
+PASS restore: the imported export has the recorded counts (restore-drill compare: DRILL PASS)
+PASS restore: a document under a field-less parent came back
+scratch copy: named database restore-e2e
+PASS copy-back dry run counts: 2 missing, 1 different, 3 same, 1 only in live
+PASS mode missing: the 2 lost documents are created, the changed one is left
+PASS after mode missing: nothing missing, 1 still different
+PASS mode overwrite: the changed document is put back
+PASS CHECK PASS: live holds every document of the backup under users/u3
+PASS a document written after the backup, and another person, are left alone
+PASS the scratch copy was never written
+PASS a document that appeared meanwhile is kept (create-only)
+PASS overwrite: newer (number or Timestamp updatedAt) and changed-since-the-dry-run documents are kept; only the older broken one is put back
+PASS a strange path is refused
+{"severity":"INFO","message":"deletion.requested","outcome":"now"}
+{"severity":"INFO","message":"deletion.done","outcome":"ok"}
+PASS deletion: the immediate run finishes
+PASS deletion: users/<uid> and every subcollection are gone
+PASS deletion: nothing of the person is left in Firestore (server records, invites, Kroger state, stored AI answers, waitlist address, community, membership)
+PASS deletion: the partner and other people keep everything
+PASS deletion: Storage users/, exports/, skinPhotos/ and the household folder of the person are empty
+PASS deletion: the partner's household files stay
+PASS deletion: files in a household the person left earlier go; that household's other files stay
+PASS deletion: the Auth user is gone
+PASS deletion: the tombstone holds no personal data
+E2E (restore): ALL PASS
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  auth:[22m[39m Stopping Authentication Emulator
+[36m[1mi  storage:[22m[39m Stopping Storage Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: '@firebase/util@1.15.4',
+npm warn EBADENGINE   required: { node: '>=24.12.0' },
+npm warn EBADENGINE   current: { node: 'v22.24.0', npm: '10.9.9' }
+npm warn EBADENGINE }
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+
+
+
+
