@@ -1,0 +1,18 @@
+$ node tools/test/launch/break.js today A14; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/own-clicks.js
+break.js: A14 #1 features/today/plan-time.js: a free time starts on the next 15-minute mark (rounded down instead)
+break.js: A14 broken for today
+PASS 390: Appearance, People colours: a matched pair saves on one tap
+PASS 390: colour pair: no JS errors
+PASS 390: Appearance, Style: a look applies on one tap
+PASS 390: look: no JS errors
+PASS 390: Diet settings, Allow Diet notifications: one tap switches it
+PASS 390: notifications: no JS errors
+PASS 1440: Appearance, People colours: a matched pair saves on one tap
+PASS 1440: colour pair: no JS errors
+PASS 1440: Appearance, Style: a look applies on one tap
+PASS 1440: look: no JS errors
+PASS 1440: Diet settings, Allow Diet notifications: one tap switches it
+PASS 1440: notifications: no JS errors
+ALL PASS
+
+

@@ -1,0 +1,2 @@
+request: lc-today-a14-clicks-a14-brk-my4fjl24 by builder
+PASS 105s #1 node tools/test/launch/break.js today A14; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/own-clicks.js
