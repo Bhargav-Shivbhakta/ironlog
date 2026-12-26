@@ -1,0 +1,14 @@
+{
+ "name": "lc-today-a6-my4my0vc",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/launch/a6-keys.js today",
+   "minutes": 45
+  },
+  {
+   "run": "THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'app/index.html'",
+   "minutes": 45
+  }
+ ]
+}
