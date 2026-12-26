@@ -1,0 +1,15 @@
+$ node tools/test/launch/a8-undo.js training
+PASS every change shows Undo or asks first: 5 of 33 controls change data (training 390)
+PASS Undo writes the change back (training 390)
+WARN saves only a remembered choice (settings), no toast (training 390): t.sheet|warm
+PASS no JS errors (training 390)
+PASS a double tap makes one new record, not two (5 controls tried) (training 390)
+PASS two changes in the same millisecond both reach the store (t.tick|0|0 + t.tick|0|1) (training 390)
+PASS every change shows Undo or asks first: 0 of 90 controls change data (training 1440)
+PASS Undo writes the change back (training 1440)
+PASS no JS errors (training 1440)
+PASS a double tap makes one new record, not two (0 controls tried) (training 1440)
+WARN same millisecond: no two controls that change data on the first screen (training 1440)
+ALL PASS (2 warnings)
+
+
