@@ -1,0 +1,6 @@
+request: lc-training-static-my4l2ay8 by builder
+PASS 0s #1 node tools/test/launch/a1-parity.js training
+PASS 1s #2 node tools/test/launch/a12-safe.js training
+PASS 0s #3 node --test --test-name-pattern='^training:|bug: training ' test/migration/release-migrate.test.js > /tmp/a13.log 2>&1; s=$?; cat /tmp/a13.log; grep -q '^# pass [1-9]' /tmp/a13.log && [ $s = 0 ]
+PASS 40s #4 node tools/test/launch/a14-unit.js training
+PASS 0s #5 node tools/test/launch/a17-tokens.js training --verbose
