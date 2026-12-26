@@ -27,7 +27,7 @@ export function createRead({ store, today, historyDays = 400, unitFor = () => 'k
   const kept = (r) => (r && !r.deleted ? r : null);
   const workout = (date, mode, day, o = {}) => Promise.resolve(store.get({ kind: 'workouts', id: workoutId(date, mode, day), owner: o.owner }, owner(o))).then(kept);
   async function plan(date, o = {}) {
-    const rec = await store.get({ kind: 'trainingPlan', id: 'plan', owner: o.owner }), json = rec && rec.json;
+    const rec = await store.get({ kind: 'trainingPlan', id: 'plan', owner: o.owner }), json = rec && !rec.deleted && rec.json;      // a programme taken away (Undo) is gone
     if (!json) return null;
     if (planKey !== json) { planCache = buildPlan(typeof json === 'string' ? JSON.parse(json) : json); planKey = json; }
     return planCache ? { phase: planCache.phaseFor(date), deload: planCache.deloadFor(date), resolved: planCache.resolve(date), engine: planCache } : null;
