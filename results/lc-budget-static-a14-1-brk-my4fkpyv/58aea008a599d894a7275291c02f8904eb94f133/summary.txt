@@ -1,0 +1,5 @@
+request: lc-budget-static-a14-1-brk-my4fkpyv by builder
+FAIL 24s #1 node tools/test/launch/break.js budget A14 1; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js budget
+    not ok 27 - golden recurDate / recurNext / billStepDate / ordinal / summary: month ends, leap years, every frequency
+    not ok 39 - golden repeating items and auto-pay bills: what gets logged, which dates move on, how many
+    FAIL budget: unit tests 140 pass, 2 fail, in 25 files

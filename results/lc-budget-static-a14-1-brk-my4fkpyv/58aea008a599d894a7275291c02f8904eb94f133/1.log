@@ -1,0 +1,11 @@
+$ node tools/test/launch/break.js budget A14 1; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js budget
+break.js: A14 #1 engines/budget/dates.js: a date on the 31st moves to the end of a shorter month
+break.js: A14 broken for budget
+  not ok 27 - golden recurDate / recurNext / billStepDate / ordinal / summary: month ends, leap years, every frequency
+  not ok 39 - golden repeating items and auto-pay bills: what gets logged, which dates move on, how many
+FAIL budget: unit tests 140 pass, 2 fail, in 25 files
+PASS budget: no JS errors on the door at 390
+PASS budget: no JS errors on the door at 1440
+1 FAILED
+
+
