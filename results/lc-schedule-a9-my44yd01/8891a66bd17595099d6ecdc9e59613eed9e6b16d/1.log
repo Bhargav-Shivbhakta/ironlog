@@ -1,0 +1,14 @@
+$ node tools/test/view-only.js schedule
+PASS the widget is drawn (schedule, view)
+PASS no Today edit mode (schedule, view)
+PASS says it is view only (schedule, view)
+PASS the store can be watched (schedule, view)
+PASS nothing written after 6 taps (schedule, view)
+PASS no field left to type a change into (schedule, view)
+PASS nothing offered that the store has to refuse (schedule, view)
+PASS no JS errors (schedule, view)
+PASS the widget is drawn (schedule, edit)
+PASS with edit the controls stay (schedule, edit)
+ALL PASS
+
+
