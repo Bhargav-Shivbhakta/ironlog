@@ -1,0 +1,14 @@
+{
+ "name": "lc-chores-a6-my4mw45t",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/launch/a6-keys.js chores",
+   "minutes": 45
+  },
+  {
+   "run": "THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/chores/dev.html?widgets=chores:L'",
+   "minutes": 45
+  }
+ ]
+}
