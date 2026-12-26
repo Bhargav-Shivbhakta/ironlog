@@ -1,0 +1,15 @@
+$ node tools/test/launch/break.js todo A14 1; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js todo
+break.js: A14 #1 engines/todo/dates.js: the 31st plus a month is the last day of that month
+break.js: A14 broken for todo
+  not ok 10 - the real functions pass the same comparators
+  not ok 36 - repeat: every rule, 4 zones, month ends, leap day, clock changes: same date as the live app
+  not ok 37 - months: the 31st plus a month is the last day, as live
+  not ok 43 - ticking: the next occurrence and the un-tick equal live (repeat words, no due, month ends)
+  not ok 65 - nextDue: yearly keeps the date; a leap day lands on Feb 28
+  not ok 98 - repeat: month ends clamp, leap day, weekday rules
+FAIL todo: unit tests 103 pass, 6 fail, in 20 files
+PASS todo: no JS errors on the door at 390
+PASS todo: no JS errors on the door at 1440
+1 FAILED
+
+
