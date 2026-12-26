@@ -1,0 +1,5 @@
+request: lc-grocery-static-a14-3-brk-my4c8p5o by builder
+FAIL 28s #1 node tools/test/launch/break.js grocery A14 3; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js grocery
+    not ok 39 - smart list: merges two recipes, converts units, skips what the pantry has, explains, warns for allergies
+    not ok 85 - check what we read: choices, allergens unticked, have plenty skipped, on the list
+    FAIL grocery: unit tests 124 pass, 2 fail, in 28 files
