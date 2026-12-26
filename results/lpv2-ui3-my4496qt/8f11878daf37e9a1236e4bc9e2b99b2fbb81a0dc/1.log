@@ -1,0 +1,72 @@
+$ (python3 -m http.server 8941 --bind 127.0.0.1 >/dev/null 2>&1 &) ; sleep 2 ; node tools/test/ui-check.js site/landing/mix/index.html --widths 390,1440 --no-toast | grep -E 'FAIL|^[0-9]|width' ; echo ===BEFORE; git checkout HEAD~1 -- site && node tools/test/ui-check.js site/landing/mix/index.html --widths 390,1440 --no-toast | grep -E 'FAIL|^[0-9]|width'
+page 390 | overlap:WARN(6) text13:FAIL(80) targets:FAIL(4) scroll:PASS tabbar:n/a contrast:FAIL(4/158) js:PASS
+  FAIL text13: 12.6px "6:30"
+  FAIL text13: 11.0px "Tuesday 22 December"
+  FAIL text13: 11.8px "Your day"
+  FAIL text13: 10.8px "1 of 6 done"
+  FAIL text13: 11.4px "06:30"
+  FAIL text13: 12.0px "Wake up"
+  FAIL text13: 10.1px "Alarm, weekdays"
+  FAIL text13: 11.4px "07:15"
+  FAIL text13: 12.0px "Gym, upper body A"
+  FAIL text13: 10.1px "45 min"
+  FAIL targets: 68x34 Deep work at N:N
+  FAIL targets: 21x34 Lunch at N:N
+  FAIL targets: 33x34 Gym at N:N
+  FAIL targets: 27x34 Dinner at N:N
+  FAIL contrast: 1.26:1 34px "The alarm hands you the day."
+  FAIL contrast: 1.28:1 17px "Stop it, and Schedule is already"
+  FAIL contrast: 2.33:1 34px "The day closes on one screen."
+  FAIL contrast: 1.11:1 17px "What got done, what moves to tom"
+page 1440 | overlap:WARN(7) text13:FAIL(106) targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(4/179) js:PASS
+  FAIL text13: 11.9px "Tuesday 22 December"
+  FAIL text13: 12.7px "Your day"
+  FAIL text13: 11.7px "1 of 6 done"
+  FAIL text13: 12.3px "06:30"
+  FAIL text13: 10.9px "Alarm, weekdays"
+  FAIL text13: 12.3px "07:15"
+  FAIL text13: 10.9px "45 min"
+  FAIL text13: 10.4px "Training"
+  FAIL text13: 12.3px "09:00"
+  FAIL text13: 10.9px "Until 12:30"
+  FAIL contrast: 1.26:1 53px "The alarm hands you the day."
+  FAIL contrast: 1.28:1 20px "Stop it, and Schedule is already"
+  FAIL contrast: 1.10:1 53px "The day closes on one screen."
+  FAIL contrast: 1.11:1 20px "What got done, what moves to tom"
+RESULT: FAIL (5 failing checks, 2 warnings)
+===BEFORE
+page 390 | overlap:WARN(5) text13:FAIL(62) targets:FAIL(5) scroll:PASS tabbar:n/a contrast:FAIL(3/157) js:PASS
+  FAIL text13: 11.4px "6:29"
+  FAIL text13: 10.0px "Tuesday 22 December"
+  FAIL text13: 10.6px "Your day"
+  FAIL text13: 9.8px "1 of 6 done"
+  FAIL text13: 7.8px "Today"
+  FAIL text13: 7.8px "Apps"
+  FAIL text13: 7.8px "Search"
+  FAIL text13: 7.8px "Profile"
+  FAIL text13: 11.9px "Alarm"
+  FAIL text13: 12.4px "Gym day, Alex"
+  FAIL targets: 68x34 Deep work at N:N
+  FAIL targets: 21x34 Lunch at N:N
+  FAIL targets: 33x34 Gym at N:N
+  FAIL targets: 27x34 Dinner at N:N
+  FAIL targets: 342x23 signup--email
+  FAIL contrast: 4.16:1 18px "pm"
+  FAIL contrast: 2.12:1 34px "The day closes on one screen."
+  FAIL contrast: 1.25:1 17px "What got done, what moves to tom"
+page 1440 | overlap:WARN(6) text13:FAIL(78) targets:PASS scroll:PASS tabbar:n/a contrast:FAIL(2/180) js:PASS
+  FAIL text13: 11.2px "Today"
+  FAIL text13: 11.2px "Apps"
+  FAIL text13: 11.2px "Search"
+  FAIL text13: 11.2px "Profile"
+  FAIL text13: 12.5px "Wrenna"
+  FAIL text13: 9.8px "pm, Tue 22 Dec"
+  FAIL text13: 9.5px "Plan"
+  FAIL text13: 11.0px "To-Do"
+  FAIL text13: 11.0px "Schedule"
+  FAIL text13: 11.0px "Calendar"
+  FAIL contrast: 1.10:1 53px "The day closes on one screen."
+  FAIL contrast: 1.11:1 20px "What got done, what moves to tom"
+RESULT: FAIL (5 failing checks, 2 warnings)
+
+
