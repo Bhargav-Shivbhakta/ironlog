@@ -1,0 +1,128 @@
+$ cd test/rules && cp ../../firestore.rules . && printf '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore --project demo-hub "node --test --test-concurrency=1 zz-vfy-probe3.test.js"
+[33m[1m⚠  emulators:[22m[39m You are not currently authenticated so some features may not work correctly. Please run [1mfirebase login[22m to authenticate the CLI.
+[36m[1mi  emulators:[22m[39m Starting emulators: firestore
+[36m[1mi  emulators:[22m[39m Detected demo project ID "demo-hub", emulated services will use a demo configuration and attempts to access non-emulated services for this project will fail.
+[33m[1m⚠ [22m[39m It appears you are running in a CI environment. You can avoid downloading the Firestore Emulator repeatedly by caching the /home/runner/.cache/firebase/emulators directory.
+[36m[1mi  firestore:[22m[39m downloading cloud-firestore-emulator-v1.19.8.jar...
+[36m[1mi  firestore:[22m[39m Firestore Emulator logging to [1mfirestore-debug.log[22m
+[32m[1m✔  firestore:[22m[39m Firestore Emulator UI websocket is running on 9150.
+[36m[1mi [22m[39m Running script: [1mnode --test --test-concurrency=1 zz-vfy-probe3.test.js[22m
+TAP version 13
+# [2026-12-26T10:59:59.039Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a33402 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L391, evaluation error at L546:24 for 'create' @ L546, false for 'update' @ L391, evaluation error at L551:24 for 'update' @ L551, false for 'update' @ L391, false for 'update' @ L551
+# PROBE R2-1a merge without proof delete (old behaviour) = refused permission-denied
+# PROBE R2-1b merge with proof: delete() = ALLOWED
+# PROBE R2-1c partner still sees a photo = false
+# PROBE R2-1d stop record merge with proof delete = ALLOWED
+# PROBE R2-1e reply-reset merge (reply nulls + proof delete) by owner = ALLOWED
+# [2026-12-26T10:59:59.417Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a33409 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L391, evaluation error at L415:24 for 'create' @ L415, false for 'create' @ L546, false for 'update' @ L391, false for 'update' @ L432, false for 'update' @ L551, false for 'update' @ L391, evaluation error at L551:24 for 'update' @ L551, false for 'create' @ L391, false for 'create' @ L415, false for 'create' @ L546, false for 'update' @ L391, false for 'update' @ L551
+# PROBE R2-1f partner B re-adds a photo to the shared record = refused permission-denied
+# Subtest: R2-1 old pledgeShares photo record: merge with proof delete, as the new client sends it
+ok 1 - R2-1 old pledgeShares photo record: merge with proof delete, as the new client sends it
+  ---
+  duration_ms: 3636.853861
+  type: 'test'
+  ...
+# PROBE R2-2a owner first photo = ALLOWED
+# PROBE R2-2b owner second photo same day (merge, fresh create stamps) = ALLOWED
+# PROBE R2-2c owner writes a past day = ALLOWED
+# [2026-12-26T10:59:59.744Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a33410 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L391, false for 'create' @ L546, false for 'update' @ L391, false for 'update' @ L551
+# PROBE R2-2d[view] partner B merge-set A's day with B stamps = refused permission-denied
+# [2026-12-26T10:59:59.770Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a33411 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L391, false for 'update' @ L551
+# PROBE R2-2e[view] partner B update A's day = refused permission-denied
+# [2026-12-26T10:59:59.812Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a33412 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L391, evaluation error at L415:24 for 'create' @ L415, false for 'create' @ L546, false for 'update' @ L391, false for 'update' @ L432, false for 'update' @ L551, false for 'create' @ L391, false for 'create' @ L546, false for 'update' @ L391, false for 'update' @ L551
+# PROBE R2-2f[view] partner B partnerWrite create = refused permission-denied
+# PROBE R2-2g[view] partner B read = refused permission-denied
+# [2026-12-26T10:59:59.922Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a33416 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L391, false for 'create' @ L546, false for 'update' @ L391, false for 'update' @ L551
+# PROBE R2-2d[edit] partner B merge-set A's day with B stamps = refused permission-denied
+# [2026-12-26T10:59:59.958Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a33417 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L391, false for 'update' @ L551
+# PROBE R2-2e[edit] partner B update A's day = refused permission-denied
+# [2026-12-26T10:59:59.989Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a33418 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L391, evaluation error at L415:24 for 'create' @ L415, false for 'create' @ L546, false for 'update' @ L391, false for 'update' @ L432, false for 'update' @ L551, false for 'create' @ L391, false for 'create' @ L546, false for 'update' @ L391, false for 'update' @ L551
+# PROBE R2-2f[edit] partner B partnerWrite create = refused permission-denied
+# PROBE R2-2g[edit] partner B read = refused permission-denied
+# [2026-12-26T11:00:00.034Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a3341a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L391, false for 'create' @ L546, false for 'update' @ L391, false for 'update' @ L551
+# PROBE R2-2h stranger X merge-set = refused permission-denied
+# [2026-12-26T11:00:00.061Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a3341b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L391, evaluation error at L546:24 for 'create' @ L546, false for 'update' @ L391, evaluation error at L551:24 for 'update' @ L551, false for 'create' @ L391, false for 'create' @ L546
+# PROBE R2-2i owner kept: "yes" (not bool) = refused permission-denied
+# [2026-12-26T11:00:00.085Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a3341c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'create' @ L391, evaluation error at L546:24 for 'create' @ L546, false for 'update' @ L391, evaluation error at L551:24 for 'update' @ L551, false for 'update' @ L391, false for 'update' @ L551
+# PROBE R2-2j owner createdBy someone else on rewrite = refused permission-denied
+# Subtest: R2-2 pledgeProofs as a day kind: owner rewrites a day; nobody else can, at any level
+ok 2 - R2-2 pledgeProofs as a day kind: owner rewrites a day; nobody else can, at any level
+  ---
+  duration_ms: 666.610887
+  type: 'test'
+  ...
+# PROBE R2-3a A first write = ALLOWED
+# PROBE R2-3b A heartbeat (merge, fresh create stamps) = ALLOWED
+# PROBE R2-3c A leave (state left, merge) = ALLOWED
+# [2026-12-26T11:00:00.322Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a33421 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L594:26 for 'create' @ L594, evaluation error at L598:26 for 'update' @ L598, false for 'update' @ L598
+# PROBE R2-3d B merge-set A's id claiming uid A = refused permission-denied
+# [2026-12-26T11:00:00.352Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a33422 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L594:26 for 'create' @ L594, evaluation error at L598:26 for 'update' @ L598, false for 'update' @ L598
+# PROBE R2-3e B merge-set A's id with uid B = refused permission-denied
+# [2026-12-26T11:00:00.377Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a33423 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L594:26 for 'create' @ L594, evaluation error at L598:26 for 'update' @ L598, false for 'update' @ L598
+# PROBE R2-3f B merge-set A's id with B stamps and uid A = refused permission-denied
+# PROBE R2-3g B own record = ALLOWED
+# [2026-12-26T11:00:00.428Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a33425 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L594:26 for 'create' @ L594, evaluation error at L598:26 for 'update' @ L598, false for 'create' @ L594
+# PROBE R2-3h X (not a member) own-looking record = refused permission-denied
+# [2026-12-26T11:00:00.467Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a33426 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L594:26 for 'create' @ L594, evaluation error at L598:26 for 'update' @ L598, false for 'update' @ L598
+# PROBE R2-3i A changes owner field on rewrite = refused permission-denied
+# [2026-12-26T11:00:00.496Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a33427 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# evaluation error at L603:26 for 'delete' @ L603, false for 'delete' @ L603
+# PROBE R2-3j B deletes A's record = refused permission-denied
+# Subtest: R2-3 focusPresence as a household day kind: own heartbeat and leave; nobody else's record
+ok 3 - R2-3 focusPresence as a household day kind: own heartbeat and leave; nobody else's record
+  ---
+  duration_ms: 412.800131
+  type: 'test'
+  ...
+# PROBE R2-4a remove one day (proofs.d delete) = ALLOWED
+# [2026-12-26T11:00:00.700Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a3342b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L391, evaluation error at L551:24 for 'update' @ L551, false for 'update' @ L391, false for 'update' @ L551
+# PROBE R2-4b change a day = refused permission-denied
+# [2026-12-26T11:00:00.721Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a3342c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L391, evaluation error at L551:24 for 'update' @ L551, false for 'update' @ L391, false for 'update' @ L551
+# PROBE R2-4c add a day = refused permission-denied
+# PROBE R2-4d replace map with a subset = ALLOWED
+# PROBE R2-4e drop the whole map = ALLOWED
+# [2026-12-26T11:00:00.793Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x32a3342f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# false for 'update' @ L391, evaluation error at L551:24 for 'update' @ L551, false for 'update' @ L391, false for 'update' @ L551
+# PROBE R2-4f re-add a map after it is gone = refused permission-denied
+# PROBE R2-4g a normal tick = ALLOWED
+# Subtest: R2-4 old proofs map: may only shrink
+ok 4 - R2-4 old proofs map: may only shrink
+  ---
+  duration_ms: 319.676836
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5245.801605
+[32m[1m✔ [22m[39m Script exited successfully (code 0)
+[36m[1mi  emulators:[22m[39m Shutting down emulators.
+[36m[1mi  firestore:[22m[39m Stopping Firestore Emulator
+[36m[1mi  hub:[22m[39m Stopping emulator hub
+[36m[1mi  logging:[22m[39m Stopping Logging Emulator
+
+
+
