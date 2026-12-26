@@ -1,0 +1,10 @@
+$ node tools/test/launch/break.js notes A14 2; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js notes
+break.js: A14 #2 engines/notes/dates.js: overdue by the right number of days
+break.js: A14 broken for notes
+  not ok 64 - dueInfo: same words and colours as live for 200 days either side of 4 "todays", in 4 time zones
+FAIL notes: unit tests 159 pass, 1 fail, in 35 files
+PASS notes: no JS errors on the door at 390
+PASS notes: no JS errors on the door at 1440
+1 FAILED
+
+
