@@ -6,10 +6,11 @@
 import { planWeek, recipeImport } from '../../engines/diet/index.js';
 import { createFoodDb } from './food-db.js';
 
-export const PATHS = Object.freeze({ capabilities: 'diet/capabilities', photo: 'ai/diet/photo', voice: 'ai/diet/voice', plan: 'ai/diet/plan', swap: 'ai/diet/swap', search: 'food/search', barcode: 'food/barcode', recipe: 'ai/diet/recipe' });
+export const PATHS = Object.freeze({ capabilities: 'diet/capabilities', photo: 'ai/diet/photo', voice: 'ai/diet/voice', estimate: 'ai/diet/estimate', plan: 'ai/diet/plan', swap: 'ai/diet/swap', search: 'food/search', barcode: 'food/barcode', recipe: 'ai/diet/recipe' });
 export const FEATURES = Object.freeze([
   { key: 'photo', title: 'Photo logging', needs: 'ai', line: 'Take a photo of your plate and confirm the items.' },
   { key: 'voice', title: 'Voice logging', needs: 'ai', line: 'Say what you ate and confirm the items.' },
+  { key: 'estimate', title: 'Ask Wren about a food', needs: 'ai', on: true, line: 'Wren estimates a food you type. You check it before it is saved.' },
   { key: 'plan', title: 'AI meal plan and swaps', needs: 'ai', line: 'A plan that uses your pantry and fits your budget. Without it, the rules plan runs.' },
   { key: 'search', title: 'Food database search', needs: 'food', line: 'Search packaged and restaurant foods.' },
   { key: 'barcode', title: 'Barcode lookup', needs: 'food', line: 'Scan a barcode and fill in the label.' },
@@ -92,6 +93,13 @@ export function createServices({ transport, fetchFn, kv = null, online = () => (
       const r = await call(PATHS.voice, { text: t, country }); if (!r.ok) return r;
       const items = normalizeItems(r.data.items).map((f) => ({ ...f, source: f.source === 'restaurant' ? 'restaurant' : f.allergens ? f.source : 'estimate' })); if (!items.length) return fail('not_found');
       return { ok: true, items, heard: t };
+    },
+    // Ask Wren (launch check 2026-12-26, CEO): one typed food -> Wren's estimate for one serving (task diet.estimateFood through the AI door, so it counts
+    // as a Wren action like any other); the person checks and edits it before it is saved
+    async estimate({ text }) {
+      const g = await gate('estimate'); if (g) return g; const t = String(text || '').trim(); if (t.length < 2 || t.length > 160) return fail('bad_input');
+      const r = await call(PATHS.estimate, { text: t, country }); if (!r.ok) return r; const f = normalizeItems([r.data.item])[0]; if (!f) return fail('not_found');
+      return { ok: true, item: { ...f, source: 'estimate' } };
     },
     // meal plan through the AI door; with no key, no quota or any failure the rules plan from the engine is used and the answer says so (`via`)
     async plan({ S, options, targets = null, pantryNames = [] }) {

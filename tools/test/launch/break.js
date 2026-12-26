@@ -2,11 +2,12 @@
 // One deliberate break per launch line, applied INSIDE a disposable checkout (the GitHub runner), to prove each row of the launch report
 // can turn FAIL (tools/test/launch-check.js --break A5). Refuses to run in a working tree unless LC_BREAK_OK=1 (GitHub sets CI=true).
 // Idempotent: a second call for the same line does nothing. Never edits anything outside the runner's checkout.
-//   node tools/test/launch/break.js <app> <line>
+//   node tools/test/launch/break.js <app> <line> [n]     A14 takes n = 1, 2 or 3: one of the app's three real code breaks (a14-breaks.js)
+// Exit 3 when the break cannot be applied (its text is gone): the job then runs the line unbroken, so it reads as NOT caught, never as caught.
 const fs = require('fs'), path = require('path'), A = require('./apps');
-const [app, line] = process.argv.slice(2);
+const [app, line, which] = process.argv.slice(2);
 if (!process.env.CI && !process.env.LC_BREAK_OK) { console.log('break.js: refused, not a CI checkout (set LC_BREAK_OK=1 in a throwaway copy)'); process.exit(2); }
-const R = (f) => path.join(A.ROOT, f), mark = R(`.lc-break-${line}`);
+const R = (f) => path.join(A.ROOT, f), mark = R(`.lc-break-${line}${which ? '-' + which : ''}`);
 if (fs.existsSync(mark)) process.exit(0);
 const cssOf = (dir) => (A.exists(dir) ? fs.readdirSync(R(dir)).filter((f) => f.endsWith('.css')).map((f) => dir + '/' + f) : []);
 const appCss = () => [...cssOf(`features/${app}`), 'design/kit/base.css'];
@@ -35,8 +36,8 @@ const B = {
   A12: () => fs.writeFileSync(R(`features/${app}/zz-lc-break.js`), `export const who = '${['pat', 'person'].join('.')}${'@'}${['mailbox', 'lc', 'net'].join('-').replace(/-net$/, '.net')}';\nexport const say = '${'This is safe ' + 'to eat'}';\n`),
   // the copier changes one field of every record of this app
   A13: () => { const w = require(R('tools/release/apps')).APPS[app].writes; sub('src/migration/util.js', 'out[path] = Object.assign({ owner, createdBy: by, createdAt: t, updatedBy: by, updatedAt: t, migratedFrom: oldRef }, data);', `out[path] = Object.assign({ owner, createdBy: by, createdAt: t, updatedBy: by, updatedAt: t, migratedFrom: oldRef }, data); if (${w}.test(path)) { const k = Object.keys(data || {})[0]; if (k) out[path][k] = 'lc-break'; }`); },
-  // a golden test fails and the door throws
-  A14: () => { const d = A.exists(`engines/${app}`) ? `engines/${app}` : `features/${app}`; fs.writeFileSync(R(d + '/zz-lc-break.test.js'), "const { test } = require('node:test'); const assert = require('node:assert'); test('launch-check deliberate break', () => assert.equal(1 + 1, 3));\n"); },
+  // one real behaviour of the app broken in its code (a14-breaks.js, three per app, one per job): the app's own tests must FAIL
+  A14: () => { const set = require('./a14-breaks').BREAKS[app] || [], b = set[(+which || 1) - 1]; if (!b) throw new Error(`break A14: no break ${which || 1} for ${app}`); sub(b[0], b[2], b[3]); console.log(`break.js: A14 #${which || 1} ${b[0]}: ${b[1]}`); },
   // every time on the screens written 24-hour, whatever the setting (Auto in en-US is 12-hour: strays)
   A7: () => sub('core/ui/time-text.js', 'export const timeText = (t) => clockText(t, timeOptions());', "export const timeText = (t) => clockText(t, { ...timeOptions(), hours: '24' });"),
   // Today stops removing what a widget below already shows
@@ -45,4 +46,5 @@ const B = {
   A17: () => append(cssOf(`features/${app}`).slice(0, 1).concat(cssOf(`features/${app}`).length ? [] : ['design/kit/base.css']), '.lc-break { color: #123456; border-radius: 7px; transition: opacity 230ms cubic-bezier(.2,.8,.2,1); }'),
 };
 if (!B[line]) { console.log(`break.js: no break for ${line}`); process.exit(2); }
-B[line](); fs.writeFileSync(mark, ''); console.log(`break.js: ${line} broken for ${app}`);
+try { B[line](); } catch (e) { console.log('break.js: NOT APPLIED ' + e.message); process.exit(3); }
+fs.writeFileSync(mark, ''); console.log(`break.js: ${line} broken for ${app}`);
