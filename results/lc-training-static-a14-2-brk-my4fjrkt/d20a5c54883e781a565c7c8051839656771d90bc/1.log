@@ -1,0 +1,10 @@
+$ node tools/test/launch/break.js training A14 2; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js training
+break.js: A14 #2 engines/training/programmes.js: a ready programme never has the same move twice in a day
+break.js: A14 broken for training
+  not ok 71 - 50 or more ready programmes, each valid, each move in the library with the kit's equipment
+FAIL training: unit tests 196 pass, 1 fail, in 42 files
+PASS training: no JS errors on the door at 390
+PASS training: no JS errors on the door at 1440
+1 FAILED
+
+
