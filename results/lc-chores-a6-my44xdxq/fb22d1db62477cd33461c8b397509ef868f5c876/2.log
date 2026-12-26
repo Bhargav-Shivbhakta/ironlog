@@ -1,0 +1,22 @@
+$ THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/chores/dev.html?widgets=chores:L'
+buttons.js: 216 control-state measurements (144 labels, 132 icons) over features/chores/dev.html?widgets=chores:L · looks precision/almanac/daylight · light/dark · default/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 12
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/chores/dev.html?widgets=chores:L 390 precision light  rest 0s 0
+features/chores/dev.html?widgets=chores:L 390 precision dark  rest 4s 18
+features/chores/dev.html?widgets=chores:L 390 almanac light  rest 4s 36
+features/chores/dev.html?widgets=chores:L 390 almanac dark  rest 4s 54
+features/chores/dev.html?widgets=chores:L 390 daylight light  rest 4s 72
+features/chores/dev.html?widgets=chores:L 390 daylight dark  rest 4s 90
+features/chores/dev.html?widgets=chores:L 1440 precision light  rest 4s 108
+features/chores/dev.html?widgets=chores:L 1440 precision dark  rest 4s 126
+features/chores/dev.html?widgets=chores:L 1440 almanac light  rest 4s 144
+features/chores/dev.html?widgets=chores:L 1440 almanac dark  rest 4s 162
+features/chores/dev.html?widgets=chores:L 1440 daylight light  rest 4s 180
+features/chores/dev.html?widgets=chores:L 1440 daylight dark  rest 4s 198
+
+
