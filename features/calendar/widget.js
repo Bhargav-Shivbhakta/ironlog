@@ -1,7 +1,7 @@
 // The Calendar widget on Today: registers it in core/widgets, draws S / M / L / Wide / Tall, opens the menus and sheets, and routes every control
 // (data-act="cal.<name>|<arg>"; the frame owns w.move and w.size). Every change goes through the engine, which hands back an Undo; this file shows the toast.
 import { PEEK_KEY } from './peek.js';
-import { openSheet } from '../../core/ui/sheet.js';
+import { openSheet, setSheetFoot } from '../../core/ui/sheet.js';
 import { toast } from '../../core/ui/toast.js';
 import { overlayRoot } from '../../core/ui/root.js';
 import { placeToast } from '../toast-place.js';
@@ -12,11 +12,12 @@ import { fit, collapse } from './fit.js';
 import { saveScroll, restoreScroll } from './grid.js';
 import { addDays } from '../../engines/time/civil.js';
 import { t } from '../../engines/calendar/strings.js';
+import { saveText } from '../../core/ui/download.js';
 
 const DETENT = { item: 'medium', edit: 'large', browse: 'large', show: 'medium', search: 'large', find: 'large', plan: 'large', suggest: 'large', capture: 'large', calendars: 'large', accounts: 'large', settings: 'large', insights: 'large', bin: 'medium', backup: 'large', share: 'large', invite: 'large', booking: 'large', rotations: 'large', zones: 'large', year: 'large', wall: 'large', poll: 'large', cancel: 'medium', steps: 'large', keys: 'medium', slot: 'medium', yearly: 'large' };
 // deps: {engine, services, registry, kv?, today, bus?, onOpen?(app, ref), saveFile?(name, text, type), look?, openUrl?(url)}
 export function installCalendar(deps) {
-  const { engine, services, registry, today, onOpen = () => {}, saveFile = defaultSave, openUrl = defaultOpen } = deps;
+  const { engine, services, registry, today, onOpen = () => {}, saveFile = saveText, openUrl = defaultOpen } = deps;
   const UI = { view: {}, sel: null, wk: null, mo: null, draft: null, stack: [] }, ctx = { deps, engine, services, UI, saveFile, onOpen, openUrl };
   const once = createGuard();
   let ready = null, loadedFor = null, handle = null, S = null, menu = null, seq = 0, V = null;
@@ -95,17 +96,16 @@ export function installCalendar(deps) {
   const draw = (v) => ui.ALL[S.type](v || V, S, ctx);
   ctx.show = async (type, state = {}) => {
     await ensureUI(); await painted(); V = await build({ reuse: !(handle && handle.el.isConnected) && !!had }); if (ui.ALL[type].load) await ui.ALL[type].load(V, state, ctx); S = { type, ...state }; const c = draw(); ctx.closeMenu();
-    if (handle && handle.el.isConnected) { setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; footer(c); handle.body.scrollTop = 0; handle.el.dataset.sheetName = type; handle.el.dataset.detent = DETENT[type] || 'medium'; focusIn(c); return; }
+    if (handle && handle.el.isConnected) { setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; setSheetFoot(handle.el, c.f); handle.body.scrollTop = 0; handle.el.dataset.sheetName = type; handle.el.dataset.detent = DETENT[type] || 'medium'; focusIn(c); return; }
     handle = openSheet({ title: c.t, body: c.b, footer: c.f || '', detent: DETENT[type] || 'medium', onClose: () => { if (me === handle) { handle = null; S = null; } } });
     const me = handle; handle.el.dataset.app = 'calendar'; handle.el.dataset.sheetName = type; handle.el.classList.add('wsheet'); setHead(handle.el.querySelector('h3'), c);
     for (const ev of ['input', 'change', 'submit']) handle.el.addEventListener(ev, onForm); focusIn(c);
   };
   const focusIn = (c) => { if (c.focus) setTimeout(() => { const f = handle && handle.el.querySelector(c.focus); if (f) try { f.focus({ preventScroll: true }); } catch { /* gone */ } }, 30); };
-  function footer(c) { let f = handle.el.querySelector('.sheet-foot'); if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove(); }
   function redrawSheet(v) {
     if (!handle || !handle.el.isConnected || !S) return; const ae = document.activeElement, inSheet = handle.el.contains(ae);
     if (inSheet && ae.matches('input[data-in],textarea[data-in]')) return;
-    const c = draw(v), body = handle.body, y = body.scrollTop, fa = inSheet && ae.dataset && ae.dataset.act; setHead(handle.el.querySelector('h3'), c); const sv = saveScroll(body); body.innerHTML = c.b; body.scrollTop = y; restoreScroll(body, v, sv); footer(c);
+    const c = draw(v), body = handle.body, y = body.scrollTop, fa = inSheet && ae.dataset && ae.dataset.act; setHead(handle.el.querySelector('h3'), c); const sv = saveScroll(body); body.innerHTML = c.b; body.scrollTop = y; restoreScroll(body, v, sv); setSheetFoot(handle.el, c.f);
     if (fa) { const el = [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (el && !el.disabled) try { el.focus({ preventScroll: true }); } catch { /* gone */ } }
   }
   ctx.redraw = () => redrawSheet(V); ctx.sheet = () => S; ctx.setSheet = (s) => { S = s; };
@@ -131,6 +131,5 @@ export function installCalendar(deps) {
   const timer = setInterval(async () => { if (typeof document !== 'undefined' && document.hidden) return; try { if (loadedFor !== today()) { await ensure(); await refresh(); } } catch { /* next tick */ } }, 30000);
   return { refresh, show: ctx.show, open: ctx.show, mountApp, ready: ensureUI, get acts() { return Object.keys(ctx.acts || {}); }, engine, ctx, dispose() { clearInterval(timer); } };
 }
-function defaultSave(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 function defaultOpen(url) { const u = /^https?:\/\//.test(url) ? url : 'https://' + url; window.open(u, '_blank', 'noopener'); }
 export { ic, esc };

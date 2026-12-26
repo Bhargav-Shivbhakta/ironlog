@@ -119,3 +119,4 @@ accessibility, security, legal), checks, verifier, docs, release, owner confirms
 | T-401 | Run the data migration for real (backup first), verify counts | Data lead (Opus) + Data checker (Haiku) | To do |
 | T-402 | Point every icon at the new app; keep the old app read-only for 30 days | Release manager (Haiku) | To do |
 | T-403 | Final audit and retirement of the old code | Auditor (Opus) + Program lead (Opus) | To do |
+| T-404 | C-1 debt: merge real helper copies into core/ — withTimeout x5, emit x6, tileNum x4, strip x3, plural x3, mmss, b64, qtyText, btn, ibtn, seg, chips x2; recheck sv and setJSON once their builders commit (baseline raised to 1085 on 2026-12-26 by verifier review) | Core engineer (Opus) | C-1 | To do |

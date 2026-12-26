@@ -2,10 +2,9 @@
 // notes, a smart folder's notes, the smart folder form, and "Move to a folder" for one note or list. Built from the kit parts the other sheets use.
 import { ic, esc, btn, row, seg } from './html2.js';
 import { describeSmart, DUE, KINDS, cleanSmart } from '../../engines/notes/folders.js';
-import { SHEETS3 } from './sheets3.js';
+import { SHEETS3, kindIcon } from './sheets3.js';
 
 const list = (h) => `<ul class="list" role="list">${h}</ul>`;
-const kindIcon = (h) => (h.type === 'note' ? 'notebook-pen' : 'list-checks');
 const count = (n) => n + (n === 1 ? ' note or list' : ' notes and lists');
 const items = (hs) => (hs.length ? list(hs.slice(0, 60).map((h) => row(kindIcon(h), h.title || 'Untitled', h.locked ? 'Locked' : '', h.pin ? `<span class="row-trail" role="img" aria-label="Pinned">${ic('pin')}</span>` : '', 'pick|' + h.id)).join('')) : '<p class="nt-empty">Nothing here yet</p>');
 const form = (key, label, ph, value = '', button = 'Save') => `<form class="nt-add" data-form="${key}"><div class="input-wrap"><input class="input" name="q" value="${esc(value)}" placeholder="${esc(ph)}" aria-label="${esc(label)}" maxlength="40" autocomplete="off"></div><button class="btn btn--neutral" type="submit">${esc(button)}</button></form>`;

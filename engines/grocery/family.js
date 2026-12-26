@@ -3,9 +3,9 @@
 // price book), claims are a field on the line, the live trip and its notes are fields on the week. "Added by" is the record's createdBy, "bought by" its last writer.
 import * as Ln from './lines.js';
 import { round } from './units.js';
+import { clipText as clip } from '../../core/text/clip.js';
 
 export const ms = (v) => (typeof v === 'number' ? v : v && typeof v.toMillis === 'function' ? v.toMillis() : v && v.seconds ? v.seconds * 1000 : v ? Date.parse(v) || 0 : 0);
-const clip = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 // whole cents shared by weight, the leftover cents to the biggest remainders, so the parts always add up to the total
 export function cents(total, weights) {
   const sum = weights.reduce((s, w) => s + w, 0); if (!weights.length || !sum) return weights.map(() => 0);

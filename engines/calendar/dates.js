@@ -1,9 +1,8 @@
 // Date and time helpers for the Calendar: Monday-first weeks, month grids, words for days. Everything works on date keys ('YYYY-MM-DD') and minutes, never on the device zone.
-import { addDays, weekday, daysBetween, parseKey, startOfWeek, weekStartIndex } from '../time/civil.js';
+import { addDays, weekday, daysBetween, parseKey, startOfWeek, startOfWeek as monday, weekStartIndex, pad as p2 } from '../time/civil.js';
 export { addDays, weekday, daysBetween, parseKey };
-const p2 = (n) => String(n).padStart(2, '0');
 export const dow = (k) => (weekday(k) + 6) % 7;                          // 0 = Monday
-export const monday = (k) => startOfWeek(k);          // the first day of k's week: Monday, or the person's choice in Language and region (the name stays)
+export { monday };          // the first day of k's week: Monday, or the person's choice in Language and region (the name stays)
 export const col = (k) => (dow(k) - weekStartIndex() + 7) % 7;          // k's column in a week drawn from that first day
 // a Monday-first list of seven (day names), turned to start on the person's first day
 export const byWeek = (a) => { const i = weekStartIndex(); return [...a.slice(i), ...a.slice(0, i)]; };

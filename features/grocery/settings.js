@@ -6,13 +6,13 @@
 import { moneyText, dateText } from '../../core/region/region.js';
 import { DEFAULT_SETTINGS } from '../../engines/grocery/engine.js';
 import { addDays } from '../../engines/time/civil.js';
+import { withCurrent as withCur } from '../../core/ui/options.js';
 
 const on = (s) => !!s.grocery;
 const st = (s) => s.grocery.set;
 const open = (a) => (s) => s.ctx.openApp('grocery', a);
 const reread = async (s) => { s.grocery.set = await s.grocery.eng.settings(); };
 const BUDGETS = [50, 75, 100, 125, 150, 175, 200, 250, 300, 400];
-const withCur = (list, cur) => (cur == null || list.some(([v]) => v === cur) ? list : [...list, [cur, String(cur)]]);
 
 export const SETTINGS = {
   app: 'grocery',

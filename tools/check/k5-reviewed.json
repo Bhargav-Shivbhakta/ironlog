@@ -286,8 +286,8 @@
   {
    "file": "doors/signin.js",
    "code": ".innerHTML = `<style>.signin [hidden]{display:none!important}</style><main class=\"signin\" ",
-   "sha": "1075aca07835373a",
-   "why": "fixed sign-in form markup, no data (entry re-reviewed after the statement changed)"
+   "sha": "183b8f89a3203896",
+   "why": "fixed sign-in form markup: brand constants, style strings, legal and waitlist links built from import.meta.url and passed through escHtml; no data (re-reviewed 2026-12-26 after the waitlist link was added)"
   },
   {
    "file": "features/calendar/laptop.js",
@@ -390,6 +390,24 @@
    "code": ".innerHTML = `<div class=\"adm-head\"><h1 tabindex=\"-1\">Waitlist</h1><div class=\"adm-actions",
    "sha": "11eb68f3a7fccc4b",
    "why": "admin waitlist: fixed header and icon; the public emails go through line() and esc() in rows(), the search box value through esc(), counts through num()"
+  },
+  {
+   "file": "features/budget/widget.js",
+   "code": ".innerHTML = `<div class=\"pa\"><div style=\"max-width:420px;margin:15vh auto;text-align:cent",
+   "sha": "2d000ccdbb326c2c",
+   "why": "the locked Budget page: lockedBody() is fixed markup (lock icon, 'Budget is locked', the Unlock button), no data"
+  },
+  {
+   "file": "features/notes/laptop.js",
+   "code": ".innerHTML = '<div class=\"npanes\"><nav class=\"nl-col\" aria-label=\"Notes and lists\"></nav><",
+   "sha": "4992acbe6510e11c",
+   "why": "the empty two-pane frame of the laptop page: fixed markup and one icon (ic('chevron-left')); the panes are filled later by column() and pane()"
+  },
+  {
+   "file": "features/today/plan-time.js",
+   "code": ".innerHTML = `<p class=\"pt-cap\">Drop on a time</p><ol class=\"thr pt-rows\">${freeRowsHTML(s",
+   "sha": "78f52e89c4da0dc8",
+   "why": "the 'Drop on a time' box: freeRowsHTML() puts every time through esc(timeText(...)) and the slot index is a number; no other data"
   }
  ]
 }

@@ -8,6 +8,7 @@
 // "Create an account" and ?screen=create show "<name> opens soon" and a link to the landing's waitlist form instead of the form.
 // The server refuses a new account anyway (functions/account/gate.js); this only says so before anyone types.
 import { BRAND, pair } from '../core/brand.js';
+import { escHtml } from '../core/text/escape.js';
 import { signupOpen as signupOpenNow, waitlistUrl } from './signup-open.js';
 
 // app/legal/ from here: doors/ in the source tree and assets/ in the built site are both one folder below the root
@@ -22,7 +23,7 @@ export function signInScreen({ root, identity, doc = root.ownerDocument, screen 
     // the approved sign-in (design/nav-mockup-v2.html P0): the logo slot and the name, one inset group for email and password, one big button
     const field = 'display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;font-size:var(--type-body-size)', input = 'flex:1;min-width:0;height:48px;border:0;background:none;font:inherit;color:inherit;outline-offset:-2px';
     const box = 'display:flex;align-items:flex-start;gap:12px;min-height:44px;padding:10px 4px;font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);color:var(--color-ink)', tick = 'flex:none;width:22px;height:22px;margin:0;accent-color:var(--color-accent)';
-    const a = (name, text) => `<a href="${legalUrl(name)}" target="_blank" rel="noopener" style="color:var(--color-accent-ink);text-decoration:underline">${text}</a>`;
+    const a = (name, text) => `<a href="${escHtml(legalUrl(name))}" target="_blank" rel="noopener" style="color:var(--color-accent-ink);text-decoration:underline">${text}</a>`;
     // the <style>: an inline display:flex beats the hidden attribute, so without it the hidden rows (password in reset, the sign-up rows) still showed
     root.innerHTML = `<style>.signin [hidden]{display:none!important}</style><main class="signin" style="max-width:400px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:max(10vh,48px) 24px 24px;box-sizing:border-box;font:var(--type-body-size)/1.35 var(--font-sans,system-ui);color:var(--color-ink)">` +
       `<span role="img" aria-label="${BRAND.name} logo" style="display:block;width:84px;height:84px;border-radius:22px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.18)">${pair(BRAND.icon, 'alt="" width="84" height="84"')}</span>` +
@@ -40,7 +41,7 @@ export function signInScreen({ root, identity, doc = root.ownerDocument, screen 
       `<button type="button" class="btn btn--plain" data-forgot style="font-size:var(--type-body-size);min-height:44px;margin-top:6px">Forgot password?</button>` +
       `<section data-soon hidden aria-labelledby="signin-soon" style="width:100%;margin-top:32px;text-align:center"><h2 id="signin-soon" style="margin:0;font-size:var(--type-title-2-size);line-height:var(--type-title-2-line);font-weight:600;outline:none">${BRAND.name} opens soon</h2>` +
       `<p style="margin:8px 0 0;font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--color-ink-2)">Join the waitlist and we’ll tell you the day it opens.</p>` +
-      `<a class="btn btn--primary" href="${waitlistUrl()}" data-waitlist style="display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:52px;margin-top:24px;border-radius:14px;font-size:var(--type-body-size);font-weight:600;text-decoration:none">Join the waitlist</a></section>` +
+      `<a class="btn btn--primary" href="${escHtml(waitlistUrl())}" data-waitlist style="display:flex;align-items:center;justify-content:center;width:100%;box-sizing:border-box;min-height:52px;margin-top:24px;border-radius:14px;font-size:var(--type-body-size);font-weight:600;text-decoration:none">Join the waitlist</a></section>` +
       `<p style="margin:auto 0 0;padding-top:32px"><button type="button" class="btn btn--plain" data-mode style="font-size:var(--type-body-size);min-height:44px">Create an account</button></p>` +
       `<nav aria-label="Legal" style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:12px;font-size:var(--type-subhead-size);line-height:var(--type-subhead-line)">${a('terms', 'Terms')}${a('privacy', 'Privacy')}${a('health-disclaimer', 'Health')}${a('cookies', 'Cookies')}${a('accessibility', 'Accessibility')}</nav></main>`;
     const form = root.querySelector('form'), err = root.querySelector('[data-err]'), mode = root.querySelector('[data-mode]');

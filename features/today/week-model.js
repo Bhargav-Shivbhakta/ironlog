@@ -2,12 +2,12 @@
 // read in place: events, tasks with a day, chores due, bills and renewals (all through Calendar's range, the same items Calendar shows), and planned meals
 // (Diet). Routine blocks stay on the Day view. Each item opens in its own app; a day opens in Calendar. Pure: week-view.js reads and draws.
 import { APP } from '../../engines/calendar/sources.js';
+import { addDays, weekStartOf } from '../../engines/time/civil.js';
 
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const day = (k) => Date.parse(k + 'T00:00:00Z') / 864e5;
-export const addDays = (k, n) => new Date((day(k) + n) * 864e5).toISOString().slice(0, 10);
-export const mondayOf = (k) => addDays(k, -((new Date(k + 'T00:00:00Z').getUTCDay() + 6) % 7));
+export { addDays, weekStartOf as mondayOf };          // the week starts on Monday here, whatever the person's own week start
 const LEAVE = new Set(['routine', 'busy']);          // routine blocks stay on the Day view; another calendar's busy times are not things to do
 const hhmm = (t) => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
 const hash = (app, act) => '#' + encodeURIComponent(app) + (act ? '?open=' + encodeURIComponent(act) : '');

@@ -7,8 +7,8 @@ import { addDays, daysBetween } from '../time/civil.js';
 import { createOriginal } from './original.js';
 import { createReset } from './reset.js';
 import * as P from './programme.js';
+import { TEXT } from './meals.js';
 
-const TEXT = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 const NUMS = ['calories', 'protein', 'carbs', 'fat', 'fiber', 'sugar', 'satFat', 'sodium', 'calcium', 'iron', 'potassium', 'vitaminD'];
 export const EXPORT_VERSION = 1, EXPORT_KINDS = ['foods', 'recipes', 'meals', 'diary'];
 export function createLibrary({ store, today, emit, setup }) {

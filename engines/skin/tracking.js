@@ -1,5 +1,5 @@
 // Nightly check-in, weekly check-in and reviews. Ported from the live app (trackSave in skin-core.js, dueNote, reaction rules, monthly review save).
-import { daysBetween, addDays, weekStart } from './civil.js';
+import { daysBetween, addDays, weekStart as weekKey } from './civil.js';
 
 export const FEELS = ['better', 'same', 'worse'];
 export const REACTIONS = ['No reaction', 'Mild dryness', 'Redness', 'Peeling', 'Burning', 'More bumps', 'Irritation', 'Other'];
@@ -36,7 +36,7 @@ export function dueText(arr, interval, label, today) {
   return 'Logged ' + since + ' day' + (since === 1 ? '' : 's') + ' ago. Next due in ' + (interval - since) + ' day' + (interval - since === 1 ? '' : 's') + '.';
 }
 // the weekly review: one note per week, the week starting Sunday (live weekStartFor)
-export const weekKey = (date) => weekStart(date);
+export { weekKey };          // the week's Sunday (civil.js weekStart)
 export const saveWeekly = (reviews, date, w) => { reviews[weekKey(date)] = { improved: String(w.improved || '').trim(), unc: String(w.unc || '').trim(), spots: Number(w.spots) || 0, savedAt: w.savedAt || null }; return reviews; };
 // month review: each field Better / Same / Worse, a score 0..10, a note
 export const saveReview = (reviews, key, results, score, note) => { reviews[key] = { results: results || {}, score: Math.max(0, Math.min(10, Number(score) || 0)), note: String(note || '').trim() }; return reviews; };

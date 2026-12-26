@@ -1,11 +1,10 @@
 // Birthdays, anniversaries and other yearly days (live reminders, `occasions` on the store). A record: {name, month: 1..12, day: 1..31, year?, categoryId, circle: 'close'|'other', remind?}.
 // A Feb 29 day is kept on Feb 28 in years without one (live reminderHitsDate). Close circle: a gift task a week ahead; everyone: a night-before note and a wish on the day (AUT-013).
-import { addDays, daysBetween, parseKey } from '../time/civil.js';
+import { addDays, daysBetween, parseKey, pad as p2 } from '../time/civil.js';
 import { dim, isLeap } from './dates.js';
 
 export const DEFAULT_CATEGORIES = [{ id: 'cat-birthday', name: 'Birthday', icon: 'cake' }, { id: 'cat-anniversary', name: 'Anniversary', icon: 'heart' }];
 export const daysInMonth = (m) => [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1] || 31;      // live reminderDaysInMonth (Feb counts 29)
-const p2 = (n) => String(n).padStart(2, '0');
 // live reminderHitsDate: r has month/day as 2-digit strings in the live app; the engine stores numbers; both are accepted
 export function hitsDate(r, date) {
   const m = +r.month, d = +r.day, mm = +date.slice(5, 7), dd = +date.slice(8, 10);

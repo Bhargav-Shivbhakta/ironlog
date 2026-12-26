@@ -19,7 +19,7 @@ import { spendKey, addDays, ymAdd, pad2 } from '../../engines/budget/dates.js';
 
 export const TABS = [['today', 'Today'], '|', ['overview', 'Overview'], ['tx', 'Transactions'], ['bills', 'Bills'], ['subs', 'Subscriptions'], '|', ['accounts', 'Accounts'], ['invest', 'Investments'], ['income', 'Income'], ['debt', 'Debt'], '|', ['shared', 'Shared'], ['forecast', 'Forecast'], ['cash', 'Month ahead'], ['tax', 'Tax'],      // short names: the row fits one line at 1440 with the gear
   ['settings', ic('settings', 'icon--s') + '<span class="sr-only">Settings</span>']];      // the Settings tab: a gear, so the row still fits
-// CEO 2026-12-23 (mockup-door.html): six tabs on top; a tab that holds more than one page shows them as a second row. Every page of TABS
+// CEO 2026-12-23 (design/budget-door-mockup.html): six tabs on top; a tab that holds more than one page shows them as a second row. Every page of TABS
 // stays reachable at its own address (#budget-<page>), so no control or link is lost (TABS above is the full list).
 export const GROUPS = [['today', 'Today', ['today']], ['spending', 'Spending', ['overview', 'tx', 'subs']], ['bills', 'Bills', ['bills', 'cash']], ['money', 'Money', ['accounts', 'invest', 'income', 'debt']], ['shared', 'Shared', ['shared']], ['plan', 'Plan', ['forecast', 'tax']]];
 const NAMES = Object.fromEntries(TABS.filter(Array.isArray));

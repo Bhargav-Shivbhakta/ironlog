@@ -4,9 +4,9 @@
 import { RULES } from './config.js';
 import { NUM, scaled, zero } from './nutrition.js';
 import { statusOf, entryN, parseTime, dayRows, totals, goals } from './diary-day.js';
-import { addDays, weekday } from '../time/civil.js';
+import { addDays, weekStartOf as monday } from '../time/civil.js';
 export { statusOf, entryN, parseTime, dayRows, totals, goals };
-export const monday = (date) => addDays(date, -((weekday(date) + 6) % 7));
+export { monday };          // always Monday (the diet week), whatever the person's own week start
 
 // What the page shows for the day: eaten entries only, nothing virtual (apps/diet.html diaryNutrients).
 export function diaryNutrients(S, pid, date) {

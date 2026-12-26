@@ -1,13 +1,12 @@
 // Minutes, "HH:MM", 5-minute snapping and the routine day (the day turns over at 04:30, not at midnight).
 // Ported from apps/schedule.html: toMinutes, minutesToTime, sortKey, dayMinutes, durLabel, formatMinutesCompact, todayStr, nowMinutesOfRoutineDay.
 // Everything works on plain numbers and date keys, never on the device zone, so the same inputs give the same output anywhere.
-import { addDays, toZone } from '../time/civil.js';
+import { addDays, toZone, pad as p2 } from '../time/civil.js';
 
 export const DAY_TURN = 270;                      // 04:30: before this the routine day is still "yesterday" (live todayStr)
 export const STEP = 5;                            // drag and the time chips snap to 5 minutes
 export const toMin = (hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); return h * 60 + m; };          // live toMinutes (no checks)
 export const okTime = (t) => /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(t || ''));
-const p2 = (n) => String(n).padStart(2, '0');
 export const hm = (min) => { const m = Math.max(0, Math.min(1439, min)); return p2(Math.floor(m / 60)) + ':' + p2(m % 60); };   // live minutesToTime (clamps)
 export const hmWrap = (min) => { const m = ((Math.round(min) % 1440) + 1440) % 1440; return p2(Math.floor(m / 60)) + ':' + p2(m % 60); };
 export const snap = (min, step = STEP) => Math.round(min / step) * step;

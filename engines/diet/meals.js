@@ -2,8 +2,9 @@
 // asked of `mayEdit(uid)` here and again by the store's permit and the rules on the write. Recipes are per person too: a recipe the other person
 // does not have is copied to them with the same id, so their meal can show and log it. Every change returns one undo.
 import { plain } from './engine-state.js';
+// TEXT(v, n): control characters to spaces, trimmed, at most n characters (engine-library.js uses this one too; diet engines import only ./, time and fieldops)
+export const TEXT = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 
-const TEXT = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 const blocks = (l) => (Array.isArray(l) ? l : []).map((b) => ({ wd: TEXT(b && b.wd, 12), label: TEXT(b && b.label, 80) })).filter((b) => b.wd && b.label).slice(0, 60);
 
 export function createMeals({ store, emit = () => {}, household = () => [], mayEdit = null }) {

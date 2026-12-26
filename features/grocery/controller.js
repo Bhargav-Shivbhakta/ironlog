@@ -20,6 +20,7 @@ import { openPage, PAGE_VIEWS, routeOf, viewOf, takeOver } from './pages.js';
 import PLUGINS from './g10-index.js';
 import { openSettings } from '../settings/go.js';
 import { createWake } from './wake.js';
+import { saveText as download } from '../../core/ui/download.js';
 
 const SHEETS = { list: A.listSheet, item: A.itemSheet, add: A.addSheet, pantry: A.pantrySheet, finish: A.finishSheet, scan: B.scanSheet, receipt: B.receiptSheet, ai: B.aiSheet, prices: B.pricesSheet, more: B.moreSheet, settings: B.settingsSheet, history: B.historySheet, insights: B.insightsSheet, warn: B.warnSheet, starter: B.starterSheet, helper: B.helperSheet, cook: B.cookSheet, weight: B.weightSheet, subs: B.subsSheet, offers: B.offersSheet, photo: B.photoSheet, products: PC.productsSheet, product: PC.productSheet };
 const DETENT = { products: 'large', product: 'large', list: 'large', pantry: 'large', finish: 'large', settings: 'large', history: 'large', insights: 'large', offers: 'large', photo: 'large', subs: 'large', starter: 'large', cook: 'large', add: 'large' };
@@ -174,7 +175,6 @@ export function installController({ model: m, cook, registry, today, onAction = 
   for (const p of PLUGINS) if (p.actions) Object.assign(act, p.actions(api));
   const closeSheetSoft = () => { if (name === 'warn') closeSheet(); };
   function redrawSheetForce(n) { if (handle && name === n) { const c = SHEETS[n](m, X); handle.body.innerHTML = c.b; let f = handle.el.querySelector('.sheet-foot'); if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove(); setHead(handle.el.querySelector('h3'), c); } }
-  function download(file, text, type) { const a = document.createElement('a'), u = URL.createObjectURL(new Blob([text], { type })); a.href = u; a.download = file; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); }
 
   const onClick = (e) => { const t = e.target.closest('[data-act^="g."],[data-act^="c."],[data-act^="sheet."]'); if (!t || t.tagName === 'SELECT' || (t.tagName === 'INPUT' && t.type !== 'checkbox' && t.type !== 'button')) return;
     const a = t.dataset.act; if (a === 'sheet.close') { if (handle && handle.isPage && handle.el.contains(t)) { e.stopPropagation(); closeSheet(); } return; } const i = a.indexOf('|'), k = i < 0 ? a : a.slice(0, i), v = i < 0 ? '' : a.slice(i + 1), f = act[k]; if (!f) return; if (t.tagName === 'A') e.preventDefault(); e.stopPropagation();

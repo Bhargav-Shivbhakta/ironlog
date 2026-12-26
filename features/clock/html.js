@@ -9,6 +9,6 @@ export const tk = (act, on, label) => `<button type="button" class="tick" data-a
 export const seg = (name, opts, cur, act, cls) => `<div class="seg ${cls || ''}" role="radiogroup" aria-label="${esc(name)}">${opts.map(([v, l]) => `<button type="button" role="radio" aria-checked="${String(cur) === String(v)}" data-act="${act}|${esc(v)}">${l || v}</button>`).join('')}</div>`;
 export const chips = (name, opts, cur, act) => `<div class="chips" role="group" aria-label="${esc(name)}">${opts.map(([v, l]) => `<button type="button" class="chip" aria-pressed="${String(cur) === String(v)}" data-act="${act}|${esc(v)}">${l || v}</button>`).join('')}</div>`;
 export const tileNum = (look, big, small) => (look === 'almanac' ? `<div class="t-num">${big}<small>${small}</small></div>` : `<div class="t-big">${big}<small>${small}</small></div>`);
-export const tileMeter = (p, big, small) => { const c = 119.4; return `<div class="t-meter"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="19" class="tr"/><circle cx="23" cy="23" r="19" class="vl" stroke-dasharray="${c}" stroke-dashoffset="${(c * (1 - Math.max(0, Math.min(1, p)))).toFixed(1)}"/></svg><div><div class="numc">${big}</div><div class="lbl2">${small}</div></div></div>`; };
+export { tileMeter } from '../../core/ui/ring.js';
 export { tbar } from '../budget/html.js';
 export const xr = (h) => h.replace(/class="/, 'class="xr ');

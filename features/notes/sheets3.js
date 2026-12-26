@@ -5,7 +5,7 @@ import { dueBlock, lookBlock } from './sheets.js';
 
 const list = (h) => `<ul class="list" role="list">${h}</ul>`;
 const note = (t) => `<p class="nt-foot">${esc(t)}</p>`;
-const kindIcon = (h) => (h.type === 'note' ? 'notebook-pen' : 'list-checks');
+export const kindIcon = (h) => (h.type === 'note' ? 'notebook-pen' : 'list-checks');
 export const REASONS = [['Spam or ads', 'Spam or ads'], ['Rude or hurtful', 'Rude or hurtful'], ['Something that should not be here', 'Something that should not be here']];
 
 export const SHEETS3 = {

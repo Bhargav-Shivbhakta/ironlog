@@ -4,7 +4,7 @@ import { ic, page, seg, nav, b, ib, moreBtn, menu, bar, empty } from '../pages-a
 import { esc, dur, hmOf, hmShow } from './html.js';
 import { timesIn } from '../../core/ui/times-in.js';
 import { DAY_LONG, DAY_SHORT, MONTHS, LINK_LABEL, dom, longDate } from './model.js';
-import { addDays, weekday, startOfWeek } from '../../engines/time/civil.js';
+import { addDays, weekday, startOfWeek as monday } from '../../engines/time/civil.js';
 import { WEEK_ORDER } from '../../engines/schedule/blocks.js';
 import { DTL } from './widget-views.js';
 
@@ -14,7 +14,7 @@ const short = (d) => `${DAY_SHORT[weekday(d)]} ${dom(d)} ${MONTHS[+d.slice(5, 7)
 const ref = (x) => x.date + '~' + x.id;
 const mins = (t) => { const [h, mm] = String(t || '0:0').split(':'); return (+h || 0) * 60 + (+mm || 0); };
 const lenOf = (x) => { const a = mins(x.start), z = mins(x.end); return z >= a ? z - a : z + 1440 - a; };
-const monday = (d) => startOfWeek(d);          // the first day of the week (Language and region; the name stays)
+// monday(d): the first day of the week (Language and region; the name stays)
 const tick = (act, on, label) => `<button type="button" class="icon-btn" role="checkbox" aria-checked="${!!on}" data-act="${esc(act)}" aria-label="${esc(label)}"><i class="rd">${on ? ic('check') : ''}</i></button>`;
 
 async function dayOf(ctx, date) {

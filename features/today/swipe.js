@@ -3,7 +3,7 @@
 //    the first and last page rubber-band; trackpads turn one page per sideways gesture; Reduce motion: no slide or spring
 //  - the page dots are one 44 px control: tap a dot, slide along it to scrub, arrow keys / Home / End step; Page Up / Page Down on the page
 // bindSwipe(root, {onPage}) -> {go(i, smooth), sync(), unbind()}. `onPage(i)` is told the page that is now showing.
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { reducedMotion as reduced } from '../../core/ui/viewport.js';
 const boxOf = (root) => root.querySelector('.tpages');
 
 export function bindSwipe(root, { onPage = () => {}, isEdit = () => false, onSwipeStart = () => {} } = {}) {

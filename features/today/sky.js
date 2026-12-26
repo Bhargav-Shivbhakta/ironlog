@@ -1,6 +1,7 @@
 // The Daylight look's sky (design/today-mockup.html Field / skyDef / SKY): a canvas of slow-moving colour behind white type, one palette per
 // light of the day (morning, day, evening, night) or the open app's own colour. paintSkies(root) draws every canvas[data-sky] inside root.
 import { SKY, SKY_MIX } from '../../design/kit/sky.js';   // generated from design/tokens.json look.daylight.sky
+import { reducedMotion as reduced } from '../../core/ui/viewport.js';
 export { SKY };
 const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
 const mixHex = (a, b, t) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16), c = [16, 8, 0].map((s) => { const x = A >> s & 255, y = B >> s & 255; return Math.round(x + (y - x) * t); }); return '#' + c.map((v) => ('0' + v.toString(16)).slice(-2)).join(''); };
@@ -21,7 +22,6 @@ function paint(ctx, p, W, H, t) {
   });
 }
 let noise = null, running = new Set(), loop = 0, last = 0;
-const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function tick(now) {
   if (now - last > 40) { last = now; for (const f of [...running]) { if (!f.cv.isConnected) running.delete(f); else if (f.visible) f.draw(now); } }
   loop = running.size ? requestAnimationFrame(tick) : 0;

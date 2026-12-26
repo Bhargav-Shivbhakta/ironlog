@@ -1,11 +1,10 @@
 // The sheets. tx / month / needs are the mockup's (design/widgets/budget.html APP.sheets); menu, review, import, autos, services are added
 // (every live control keeps a home; these hold what the mockup left to "the Budget app"). Each returns {t, sub, b, f}.
 import { ic, esc, btn, seg, chips, bar, money, dayName, niceDate } from './html.js';
-import { catMeter, projLine, sharedHead, sharedRow, billRow } from './views.js';
+import { catMeter, projLine, sharedHead, sharedRow, billRow, fx } from './views.js';
 import { CURRENCIES } from '../../engines/budget/core.js';
 import { dateKey } from '../../engines/time/civil.js';
 
-const fx = (m) => (v, o) => money(v, o, m.sym);
 // by percent: two people type only their own part, the other covers the rest; more people each get a field and a running total
 // the running total under the percent fields (also redrawn on every keystroke by widget.js)
 export function pctTotalText(m, d) {

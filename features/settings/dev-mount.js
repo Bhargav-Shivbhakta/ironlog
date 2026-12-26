@@ -1,6 +1,8 @@
 // An app's Settings page on its dev page (features/<app>/dev.html has no shell and no router): the same rows, drawn by page.js mountTab,
 // over a hub that holds only that app's engine. Opened by the app's own way in (location.hash = #settings?p=app:<app>, features/settings/go.js)
 // and by a laptop gear tab (<div data-sv-tab="<app>">). Escape or Close shuts it. For the parity tests and the dev pages only.
+import { escHtml } from '../../core/text/escape.js';
+
 export function mountDevSettings({ app, engine, partner = '', kv = null }) {
   const doc = document, store = new Map();
   const hub = { engine: async (a) => (a === app ? engine : Promise.reject(new Error('not on this page'))), kv: kv || { get: async (k) => store.get(k), set: async (k, v) => { store.set(k, v); } } };
@@ -16,7 +18,7 @@ export function mountDevSettings({ app, engine, partner = '', kv = null }) {
   function open() {
     close(); box = doc.createElement('section'); box.className = 'sv-dev'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Settings');
     box.style.cssText = 'position:fixed;inset:0;z-index:50;overflow:auto;background:var(--color-bg,#fff);padding:16px';
-    box.innerHTML = `<button type="button" class="btn btn--plain btn--s" data-sv-devclose>Close</button><div data-sv-tab="${app}"></div>`;
+    box.innerHTML = `<button type="button" class="btn btn--plain btn--s" data-sv-devclose>Close</button><div data-sv-tab="${escHtml(app)}"></div>`;
     doc.body.append(box); box.querySelector('[data-sv-devclose]').addEventListener('click', close); mount(box.querySelector('[data-sv-tab]'));
   }
   const route = () => { const m = /^#settings\?p=([^&]+)/.exec(location.hash); if (m && decodeURIComponent(m[1]) === 'app:' + app) open(); };

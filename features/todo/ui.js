@@ -1,6 +1,6 @@
 // The To-Do and Up next controls that load on first use: menus, sheets, and every data-act handler. widget.js (the Today view) stays small and loads this on the first tap
 // (or when the browser is idle). `installUi(ctx)` fills in ctx.openMenu / closeMenu / show / redraw / sheet..., and returns {dispatch, onForm, acts}.
-import { openSheet } from '../../core/ui/sheet.js';
+import { openSheet, setSheetFoot } from '../../core/ui/sheet.js';
 import { toast } from '../../core/ui/toast.js';
 import { overlayRoot } from '../../core/ui/root.js';
 import { placeToast } from '../toast-place.js';
@@ -53,7 +53,7 @@ export function installUi(ctx) {
     // on a laptop the bigger screens open as routed pages (#todo-search ...), on a phone as sheets
     const asPage = PAGE_VIEWS.includes(type) && (forcePage || !!(handle && handle.isPage && handle.el.isConnected) || (typeof window !== 'undefined' && window.innerWidth > 700));
     if (handle && handle.el.isConnected && !!handle.isPage !== asPage) { const old = handle; handle = null; leaving = true; old.close(true); leaving = false; }
-    if (handle && handle.el.isConnected) { setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; footer(c); handle.body.scrollTop = 0; handle.el.dataset.sheetName = type; handle.el.dataset.detent = DETENT[type] || 'medium'; if (asPage && router && !routing) router.go(routeOf(type)); return; }
+    if (handle && handle.el.isConnected) { setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; setSheetFoot(handle.el, c.f); handle.body.scrollTop = 0; handle.el.dataset.sheetName = type; handle.el.dataset.detent = DETENT[type] || 'medium'; if (asPage && router && !routing) router.go(routeOf(type)); return; }
     // the control that opened it gets the keyboard back when it closes, even if the widget has redrawn since
     const opener = focusKey(document.activeElement) || ctx.lastKey;
     const gone = () => { if (me === handle) { handle = null; S = null; } if (asPage && router && !leaving) ctx.leavePage(); setTimeout(() => { if (!handle) restore(opener); }, 0); };
@@ -63,11 +63,10 @@ export function installUi(ctx) {
     for (const ev of ['input', 'change', 'submit']) handle.el.addEventListener(ev, onForm);
     if (type === 'search') { const f = () => { const i = handle && handle.el.querySelector('[data-in="td.search"]'); if (i) i.focus({ preventScroll: true }); }; f(); setTimeout(f, 60); setTimeout(f, 320); }   // the cursor goes to the box, not the title
   };
-  function footer(c) { let f = handle.el.querySelector('.sheet-foot'); if (c.f) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; handle.el.append(f); } f.innerHTML = c.f; } else if (f) f.remove(); }
   function redrawSheet(v) {
     if (!handle || !handle.el.isConnected || !S) return; const ae = document.activeElement, inSheet = handle.el.contains(ae);
     if (inSheet && ae.matches('input[data-in],textarea[data-in]')) return;                    // typing: never replace the field under the cursor
-    const c = draw(v), body = handle.body, y = body.scrollTop, fa = inSheet && ae.dataset && ae.dataset.act; setHead(handle.el.querySelector('h3'), c); body.innerHTML = c.b; body.scrollTop = y; footer(c);
+    const c = draw(v), body = handle.body, y = body.scrollTop, fa = inSheet && ae.dataset && ae.dataset.act; setHead(handle.el.querySelector('h3'), c); body.innerHTML = c.b; body.scrollTop = y; setSheetFoot(handle.el, c.f);
     if (fa) { const el = [...handle.el.querySelectorAll('[data-act]')].find((x) => x.dataset.act === fa); if (el && !el.disabled) try { el.focus({ preventScroll: true }); } catch { /* gone */ } }
   }
   ctx.redraw = () => redrawSheet(ctx.V()); ctx.redrawSheet = redrawSheet; ctx.sheet = () => S; ctx.setSheet = (s) => { S = s; };

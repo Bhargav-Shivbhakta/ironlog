@@ -5,6 +5,7 @@
 import { drinkText } from '../../core/region/region.js';
 import { AUTOMATIONS } from '../../engines/water/automations-read.js';
 import { DEFAULTS } from '../../engines/water/config.js';
+import { withCurrent as withCur } from '../../core/ui/options.js';
 
 const on = (s) => !!s.water;
 const w = (s) => s.water.eng.state();
@@ -16,7 +17,6 @@ async function put(s, patch) {
 }
 const sw = (id, label, key, syn, extra = {}) => ({ id, kind: 'toggle', label, owner: 'water.' + key, show: on, syn, value: (s) => w(s)[key] !== false, rec: DEFAULTS[key] !== false, set: (s, v) => put(s, { [key]: !!v }), ...extra });
 const pick = (id, label, key, opts, extra = {}) => ({ id, kind: 'pick', label, owner: 'water.' + key, show: on, opts, value: (s) => w(s)[key], rec: DEFAULTS[key], set: (s, v) => put(s, { [key]: v }), ...extra });
-const withCur = (list, cur) => (cur == null || list.some(([v]) => v === cur) ? list : [...list, [cur, String(cur)]]);
 const ml = (v) => drinkText(v);
 const GOALS = Array.from({ length: 41 }, (_, i) => 1000 + i * 100);          // 1 to 5 litres in 100 ml steps (the old field took any amount: the current one is kept too)
 // a quick button is a name and a size; the presets, plus the one you have now (your own name is kept)

@@ -8,12 +8,13 @@ import { viewOf } from './model.js';
 import { TD, focusLeft } from './views.js';
 import { fit } from './fit.js';
 import { focusKey, refocus } from './focus.js';
+import { saveText } from '../../core/ui/download.js';
 
 // deps: {engine, upnext, services, registry, kv?, today, blocks?: async () => [labels], upSources?: () => [...], onOpen?(app, ref), here?: async () => {lat, lon}, saveFile?(name, text, type), look?}
 let UN = null;                                                                       // the Up next views load with the first Up next widget
 const upView = async () => UN || (UN = (await import('./upviews.js')).UN);
 export function installTodo(deps) {
-  const { engine, upnext, services, registry, today, onOpen = () => {}, saveFile = defaultSave } = deps, look = deps.look || (() => document.documentElement.dataset.look || 'precision');
+  const { engine, upnext, services, registry, today, onOpen = () => {}, saveFile = saveText } = deps, look = deps.look || (() => document.documentElement.dataset.look || 'precision');
   const UI = { view: {}, filter: {}, draft: {}, tsel: null, tdone: false }, ctx = { deps, engine, upnext, services, UI, saveFile, onOpen };
   let ready = null, loadedFor = null, seq = 0, extra = {};
   if (typeof document !== 'undefined' && !document.querySelector('link[data-todo-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./todo.css', import.meta.url).href; l.dataset.todoCss = ''; document.head.append(l); }
@@ -125,4 +126,3 @@ export function installTodo(deps) {
   }, 1000);
   return { ctx, refresh, show: (...a) => ctx.show(...a), route: async (r) => { const { viewOf } = await import('./pages.js'); if (viewOf(r && r.name) || ui) return (await loadUi()).route(r); }, open: (...a) => ctx.show(...a), acts: async () => (await loadUi()).acts, loadUi, engine, dispose() { clearInterval(timer); } };
 }
-function defaultSave(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }

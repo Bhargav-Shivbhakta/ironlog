@@ -4,7 +4,7 @@ import { summary as recurSummary } from '../../engines/budget/recurring.js';
 import { currencyWords } from '../../engines/budget/core.js';
 import { ic, esc, btn, ibtn, seg, chips, bar, tileNum, tileMeter, tbar, xr, money, dayName } from './html.js';
 
-const fx = (m) => (v, o) => money(v, o, m.sym);
+export const fx = (m) => (v, o) => money(v, o, m.sym);
 const WHO = (m) => [['mine', 'Mine'], ['you', 'Shared, I paid'], ...m.others().map((o) => ['m:' + o.uid, `${o.name} paid`])];
 const billNeeds = (v) => v.needs.filter((x) => x.kind === 'bill');
 const settleNeed = (v) => v.needs.find((x) => x.kind === 'settle');

@@ -24,6 +24,7 @@ import { fit } from './fit.js';
 import { mmss, esc } from './html.js';
 import { insightData, buildCards } from './insights.js';
 import { createWake } from './prefs.js';
+import { saveText } from '../../core/ui/download.js';
 
 const SHEETS = { year: yearSheet, day: H.day, preview: H.preview, endconfirm: H.endconfirm, restorecf: H.restorecf, quick: G.quick, gen: G.gen, voice: G.voice, csv: G.csv, connect: G.connect, photos: G.photos, comment: G.comment, checkin: A.checkin, ready: A.ready, workout: A.workout, more: A.more, swap: A.swap, setopt: A.setopt, plates: B.plates, add: B.add, warm: B.warm, cardio: B.cardio, guided: B.guided, confirm: B.confirm, finished: B.finished, insights: Cc.insights, target: B.target, start: B.start, programme: P.programme, pgday: P.pgday, pick: E.pick, library: E.library, exinfo: E.exinfo, equipment: E.equipment, circle: F.circle, assign: F.assign };
 const DETENT = { year: 'large', gen: 'large', photos: 'large', csv: 'medium', comment: 'large', voice: 'medium', assign: 'large', circle: 'large', library: 'large', exinfo: 'large', programme: 'large', pgday: 'large', workout: 'large', guided: 'large', insights: 'large', history: 'large', checkin: 'large' };
@@ -38,7 +39,7 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
   registry.register({ type: 'training', app: 'training', title: 'Training logger', icon: 'dumbbell',
     async load(size) { await ensure(); if (m.keepSnap) m.keepSnap(); requestAnimationFrame(() => requestAnimationFrame(() => fit())); return { body: widgetBody(m, size, look()), tools: headTools(m, size) }; } });
 
-  const more = installMore({ m, D, engine, say: (r) => say(r), done: (r) => done(r), show: (...a) => show(...a), redraw: () => redrawSheet(), closeSheet: () => closeSheet(), refresh: () => refresh(), sheetName: () => name, download: (...a) => download(...a) });
+  const more = installMore({ m, D, engine, say: (r) => say(r), done: (r) => done(r), show: (...a) => show(...a), redraw: () => redrawSheet(), closeSheet: () => closeSheet(), refresh: () => refresh(), sheetName: () => name, download: (text, filename) => saveText(filename, text, 'text/csv') });
   // ---------- drawing ----------
   const live = createLive({ native: nativeLive() });     // lock screen / Dynamic Island rest timer, only inside the iPhone app
   const wake = createWake();         // keep the screen on while a workout is under way, when the person asked for it (Settings › Training)
@@ -103,7 +104,6 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     for (const p of pair ? [pair.before, pair.after] : []) if (!D.phUrls[p.id]) { try { const b = await m.photos.image(p.id); D.phUrls[p.id] = URL.createObjectURL(new Blob([b], { type: p.mime || 'image/jpeg' })); } catch { D.phErr = 'The photo vault is locked. Unlock it in Skin first.'; } }
   }
   async function thumbOf(file) { try { const bmp = await createImageBitmap(file), k = Math.min(1, 320 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); const b = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.8)); return new Uint8Array(await b.arrayBuffer()); } catch { return null; } }
-  const download = (text, filename) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = filename; document.body.append(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 500); };
   let insCache = null;
   const engineProfile = () => m.profile, engineStore = () => m.store;
   const setHead = (h3, c) => { h3.innerHTML = esc(c.t) + (c.sub ? `<span class="sub">${esc(c.sub)}</span>` : ''); };
@@ -189,7 +189,7 @@ export function installTraining({ model: m, registry, who = 'You', look = () => 
     quick: (n) => m.act.quick(+n).then((r) => { closeSheet(); return done(r); }),
     'vc.mic': () => { const R = window.SpeechRecognition || window.webkitSpeechRecognition; if (!R) return; const r = new R(); r.lang = document.documentElement.lang || 'en-US'; r.onresult = (e) => { D.vc.text = e.results[0][0].transcript; D.vcHit = parseVoice(D.vc.text, m.live()); redrawSheet(); }; try { r.start(); } catch { /* already listening */ } },
     'vc.go': async () => { const t = (D.vc && D.vc.text) || ''; D.vcHit = parseVoice(t, m.live()); const r = await m.act.voice(t); if (D.vcHit) { D.vc.text = ''; closeSheet(); } await done(r); },
-    'csv.x': async (t) => { const out = await engine.history.exportCsv(t); if (!out) { D.csvRes = 'Nothing to export yet.'; return redrawSheet(); } download(out.csv, out.filename); D.csvRes = out.count + ' rows saved as ' + out.filename; redrawSheet(); },
+    'csv.x': async (t) => { const out = await engine.history.exportCsv(t); if (!out) { D.csvRes = 'Nothing to export yet.'; return redrawSheet(); } saveText(out.filename, out.csv, 'text/csv'); D.csvRes = out.count + ' rows saved as ' + out.filename; redrawSheet(); },
     provider: (v) => { const [id, on] = v.split('|'); return m.act.provider(id, on === '1').then(async (r) => { D.prov = await m.providers(); redrawSheet(); say(r); }); },
     'connect.go': (id) => { const c = m.deps.connect; if (c && c.start) c.start(id); },
     photosOn: (v) => m.act.photosOn(v === '1').then(async (r) => { await loadPhotos(); redrawSheet(); say(r); }),

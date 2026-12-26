@@ -5,9 +5,9 @@ import { addDays } from '../../engines/time/civil.js';
 import { weekOf } from '../../engines/pledge/stats.js';
 import { timeText } from '../../core/ui/time-text.js';
 import * as timer from './timer.js';
+import { saveText as download } from '../../core/ui/download.js';
 
 const fin = (ctx, r, ok) => { if (r.error) { ctx.say({ msg: r.message || 'Could not do that', noUndo: true, err: true }); return false; } if (ok) ctx.say({ msg: ok, undo: r.undo }); return true; };
-const download = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(text instanceof Blob ? text : new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
 export function makeActs(ctx) {
   const { m, eng } = ctx, R = async (p, ok) => { const r = await p; if (!r) return r; await m.load(); const g = fin(ctx, r, ok); await ctx.refresh(); return g; };
   const referee = async (a, ok) => {

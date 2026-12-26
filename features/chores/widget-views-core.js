@@ -1,6 +1,7 @@
 // The widget bodies S, M and L and what every size shares (the Today peek loads this file; Wide and Tall are widget-views-wide.js): ported from design/widgets/chores.html (wS ... wT) onto the model (model.js).
 // Same markup, same controls; the two people of the mockup become "you" and the other people of the household (any number).
 import { ic, esc, btn, tk, ibtn, chip, seg, av } from './html.js';
+import { addDays as plusDays } from '../../engines/time/civil.js';
 
 const FITS = [[15, '15 min'], [30, '30 min'], [60, '1 h'], [120, '2 h']];
 const row = (m, r, o = {}) => {
@@ -42,7 +43,6 @@ export function okCard(m) { const w = m.waiting || []; if (!w.length) return '';
 // Coming up (CEO 2026-12-25): the chores due in the next four days, under today's list. Each row shows only while it fits (.fitrow, fit.js), so the Today card
 // keeps its size and the phone page fills its room; a row opens the chore.
 const WDN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const plusDays = (k, n) => new Date(Date.parse(k + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 export function comingUp(m) {
   const t = m.b.today, last = plusDays(t, 4), on = new Set((m.b.mine || []).concat(m.b.others || []).map((r) => r.id));
   const up = (m.b.all || []).filter((r) => r.nd && r.nd > t && r.nd <= last && !on.has(r.id) && r.status !== 'resting').sort((a, b) => a.nd.localeCompare(b.nd) || a.name.localeCompare(b.name)).slice(0, 6);

@@ -5,3 +5,5 @@ const mq = new Map();
 const query = (q) => { let m = mq.get(q); if (!m && typeof globalThis.matchMedia === 'function') { m = globalThis.matchMedia(q); mq.set(q, m); } return m; };
 export const atLeast = (px) => { const m = query(`(min-width: ${px}px)`); return m ? m.matches : (globalThis.innerWidth || 0) >= px; };
 export const isWide = () => atLeast(701);          // the laptop layout (phone <= 700 px)
+// the person asked for less motion (system setting); false where there is no matchMedia (C-1: three copies in features/today until 2026-12-26)
+export const reducedMotion = () => { const m = query('(prefers-reduced-motion: reduce)'); return m ? m.matches : false; };

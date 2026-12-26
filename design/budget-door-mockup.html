@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en" data-look="precision" data-theme="light" data-size="compact">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Budget · door mockup (rating gap 4)</title>
-<!-- MOCKUP ONLY, for the CEO (rating gap 4): the phone door as the Budget app screen instead of the widget card, and the laptop page with
+<!-- MOCKUP ONLY, for the CEO (rating gap 4; moved here from features/budget/mockup-door.html on 2026-12-26 so it does not ship with the app): the phone door as the Budget app screen instead of the widget card, and the laptop page with
      6 tabs instead of 12 (the rest as a second row inside the tab they belong to). Made-up numbers, no engine, nothing is saved; every
      control of today's door has a place here (listed in the comment at the end). Kit tokens and components only. -->
-<link rel="stylesheet" href="../../design/kit/index.css">
+<link rel="stylesheet" href="kit/index.css">
 <style>
   body{margin:0;background:var(--color-bg);color:var(--color-ink);font-family:var(--font-sans)}
   .mk{--accent:var(--app-budget-ink);max-width:1200px;margin:0 auto;padding:var(--space-4) var(--space-4) calc(var(--touch-min) * 2)}
@@ -32,8 +32,8 @@
 <body>
 <main class="mk" data-app="budget" id="mk"></main>
 <script type="module">
-import { icon, setIconBase } from '../../core/ui/icon.js';
-setIconBase('../../design/kit/icons.svg');
+import { icon, setIconBase } from '../core/ui/icon.js';
+setIconBase('kit/icons.svg');
 const q = new URLSearchParams(location.search), tab = q.get('tab') || 'today';
 const TABS = [['today', 'Today'], ['spending', 'Spending'], ['bills', 'Bills'], ['money', 'Money'], ['shared', 'Shared'], ['plan', 'Plan']];
 const SUB = { spending: ['Overview', 'Transactions', 'Subscriptions', 'History'], money: ['Accounts', 'Investments', 'Income', 'Debt', 'Net worth'], plan: ['Plan the budget', 'Goals', 'Food limit', 'What if', 'Years ahead', 'Forecast', 'Tax'], bills: ['Bills', 'Repeats'], shared: ['Owed', 'Settle up', 'Groups'] };

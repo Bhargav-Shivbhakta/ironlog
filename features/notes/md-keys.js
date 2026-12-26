@@ -84,7 +84,7 @@ export function tableAction(ed, what) {
     const t = ed.querySelector('table[data-new]'); if (t) { t.removeAttribute('data-new'); caretIn(t.rows[0].cells[0]); } changed(ed); return true; }   // the cursor goes to the first cell
   const cell = cellOf(ed); if (!cell) return false; const tr = cell.parentNode, table = tr.closest('table'), col = cell.cellIndex, rows = [...table.rows];
   if (what === 'row') { const r = newRow(tr); tr.after(r); caretIn(r.cells[Math.min(col, r.cells.length - 1)]); }
-  else if (what === 'col') { if (rows[0].cells.length >= 12) return false; for (const r of rows) { const c = doc.createElement(r.cells[col] && r.cells[col].tagName === 'TH' ? 'th' : 'td'); c.innerHTML = '<br>'; r.cells[col] ? r.cells[col].after(c) : r.append(c); } caretIn(tr.cells[col + 1]); }
+  else if (what === 'col') { if (rows[0].cells.length >= 12) return false; for (const r of rows) { const c = doc.createElement(r.cells[col] && r.cells[col].tagName === 'TH' ? 'th' : 'td'); c.append(doc.createElement('br')); r.cells[col] ? r.cells[col].after(c) : r.append(c); } caretIn(tr.cells[col + 1]); }
   else if (what === 'delrow') { if (rows.length <= 1) { table.remove(); } else { const next = tr.nextElementSibling || tr.previousElementSibling; tr.remove(); caretIn(next.cells[Math.min(col, next.cells.length - 1)]); } }
   else if (what === 'delcol') { if (rows[0].cells.length <= 1) { table.remove(); } else { for (const r of rows) if (r.cells[col]) r.cells[col].remove(); caretIn(tr.cells[Math.max(0, col - 1)]); } }
   else return false;

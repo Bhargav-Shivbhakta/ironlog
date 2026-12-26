@@ -5,6 +5,7 @@ import { addDays, weekday } from '../../engines/time/civil.js';
 import { dayName } from '../../engines/training/checkin.js';
 import { effortName } from './model-view.js';
 import { ic, esc, seg, button, iconButton, section, empty, select, field, niceDate, weekLabel, plural, num } from './pages-lib.js';
+import { saveText } from '../../core/ui/download.js';
 
 const TABLES = [['lift', 'Workouts'], ['daily', 'Check-ins'], ['cardio', 'Cardio']];
 const NOUN = { lift: ['workout', 'workouts'], daily: ['check-in', 'check-ins'], cardio: ['cardio session', 'cardio sessions'] };
@@ -126,7 +127,7 @@ export const acts = {
   purgeall: async (ctx) => { if (await ctx.confirm('Delete everything here for good?', 'This cannot be undone.', 'Delete all')) { await ctx.engine.history.purgeAll(); await ctx.changed(); ctx.say('Recently deleted is empty'); } },
   csv: async (ctx) => {
     const H = state(ctx), out = await ctx.engine.history.exportCsv(H.table, H.f); if (!out) return ctx.say('Nothing to export with these filters', null, 'error');
-    const { download } = await import('./pages-backup.js'); download(out.csv, out.filename, 'text/csv'); ctx.say(plural(out.count, 'row') + ' saved');
+    saveText(out.filename, out.csv, 'text/csv'); ctx.say(plural(out.count, 'row') + ' saved');
   },
   edit: (ctx, id) => { const H = state(ctx), k = H.table + id; H.edit = H.edit === k ? null : k; if (H.edit) H.open.add(k); redrawList(ctx); if (H.edit) setTimeout(() => { const f = ctx.body && ctx.body.querySelector('[data-edit] input'); if (f) f.focus(); }, 0); },
   eset: async (ctx, what, el) => { const root = el.closest('[data-edit]'); if (!root) return; editSet(root, el, what); await saveEdit(ctx, root); },

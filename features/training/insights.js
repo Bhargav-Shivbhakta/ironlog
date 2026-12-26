@@ -1,6 +1,5 @@
 // Training insight cards (design/analytics-mockup.html, approved): plain advice first, the numbers behind "Why?". The advice comes from the Insights engine (T1 to T4);
 // this file gives it Training's records and draws the cards and the one merged volume chart.
-import { addDays, weekday } from '../../engines/time/civil.js';
 import { createInsights } from '../../engines/insights/index.js';
 import { TRAINING } from '../../engines/insights/defs/training.js';
 import { liftsOf, e1rmInput, legsInput, muscleInput, planInput, sleepInput } from '../../engines/insights/adapters/body.js';
@@ -8,7 +7,6 @@ import { ic, esc } from './html.js';
 import * as C from './chart.js';
 
 const r1 = (n) => Math.round(n * 10) / 10, k1 = (kg) => r1(kg / 1000);
-const mondayOf = (d) => addDays(d, -((weekday(d) + 6) % 7));
 const avg = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 
 export async function insightData(engine, today, unitFor = () => 'kg') {

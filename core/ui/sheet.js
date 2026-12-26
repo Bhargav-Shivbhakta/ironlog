@@ -134,3 +134,9 @@ function grabber(s) {
   };
   s.el.addEventListener('pointerup', end); s.el.addEventListener('pointercancel', end);
 }
+// Redraws an open sheet's footer from a sheet builder's markup: makes the .sheet-foot when there is markup and none yet, removes it when
+// there is none (C-1: copied as footer() in Calendar and To-Do until 2026-12-26). html is markup the builder has already made safe.
+export function setSheetFoot(sheetEl, html) {
+  let f = sheetEl.querySelector('.sheet-foot');
+  if (html) { if (!f) { f = document.createElement('div'); f.className = 'sheet-foot'; sheetEl.append(f); } f.innerHTML = html; } else if (f) f.remove();
+}

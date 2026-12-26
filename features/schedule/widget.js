@@ -9,8 +9,6 @@ import { addDays, weekday } from '../../engines/time/civil.js';
 import { toMin } from '../../engines/schedule/clock.js';
 import { move as tlMove, resize as tlResize, overlapping, warning, nearestFree, liftsOnHold, HOLD_MS, HOLD_SLOP_PX } from '../../engines/schedule/timeline.js';
 import { rankTasks, } from '../../engines/schedule/agenda.js';
-import { parseTimetable } from '../../engines/schedule/parse.js';
-import { WEEK_ORDER, validateWeek } from '../../engines/schedule/blocks.js';
 import { widgetBody, headTools, headMeta } from './widget-views.js';
 import * as A from './sheets.js';
 import * as B from './sheets2.js';
@@ -19,8 +17,9 @@ import { longDate, DAY_SHORT } from './model.js';
 import { fit } from './fit.js';
 import * as X from './extras.js';
 import * as M from './more.js';
-import { urlOk } from '../../engines/schedule/extras.js';
+import * as R from './routine-acts.js';
 import { PEEK_KEY } from './peek.js';
+import { saveText } from '../../core/ui/download.js';
 
 const SHEETS = { block: A.block, event: A.event, day: A.day, task: A.task, week: A.week, free: A.free, search: A.search, cats: A.cats, add: A.add, timeline: B.timeline, replan: B.replan, review: B.review, both: B.both, routine: B.routine, starters: B.starters, copyday: B.copyday, suggest: B.suggest, paste: B.paste, automations: B.automations, sharing: B.sharing, insights: B.insights, settings: B.settings, ...M.SHEETS };
 const DETENT = { block: 'medium', event: 'large', day: 'large', task: 'large', week: 'large', free: 'medium', search: 'large', cats: 'medium', add: 'large', timeline: 'large', replan: 'medium', review: 'medium', both: 'large', routine: 'large', starters: 'large', copyday: 'medium', suggest: 'large', paste: 'large', automations: 'large', sharing: 'large', insights: 'large', settings: 'large', calendars: 'large', plan: 'large', reminders: 'large' };
@@ -325,33 +324,6 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     'sh.lv': async (a) => { const [id, lv] = a.split('~'); D.who = id; const r = await S.setShare(id, lv); await m.load(); await shareView(); await redrawSheet(); say(r); },
     'sh.pause': async (h) => { const r = await S.pauseShare(+h); await m.load(); await redrawSheet(); say(r); },
     'sh.resume': async () => { await S.saveSettings({ pausedUntil: 0 }); await m.load(); await redrawSheet(); say({ msg: 'Sharing is back', noUndo: true }); },
-    // routine
-    'rt.open': () => show('routine'),
-    'rt.day': async (v) => { D.day = v; D.alt = 0; D.edit = null; await redrawSheet(); },
-    'rt.new': async () => { D.edit = { id: '', activity: '', start: '09:00', end: '10:00', link: '', url: '', category: '', fixed: false, steps: [] }; D.edit0 = editFields(D.edit); D.confirm = null; D.err = ''; await redrawSheet(); },
-    'rt.edit': async (id) => { const dd = D.week[D.day], list = D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks, b = list.find((x) => x.id === id); if (b) { D.edit = { id, activity: b.activity, start: b.start, end: b.end, link: (b.link && b.link.app !== 'url' && b.link.app) || '', url: (b.link && b.link.url) || '', category: b.category || '', fixed: !!b.fixed, steps: (b.steps || []).map((x) => ({ title: x.title || x.name || '', minutes: +x.minutes || 0 })) }; D.edit0 = editFields(D.edit); D.confirm = null; D.err = ''; await redrawSheet(); } },
-    'rt.cat': async (v) => { D.edit.category = v; await redrawSheet(); },
-    'rt.cats': async () => { draftReturn = D; await show('catedit'); D.ret = true; await redrawSheet(); },      // the draft stays; "Back to the block" returns to it
-    'rt.keep': async () => { D.confirm = null; await redrawSheet(); },
-    'rt.discard': async () => { const all = D.confirm && D.confirm.all; D.confirm = null; D.edit = null; D.edit0 = null; if (all) return closeSheet(); await redrawSheet(); },
-    'rt.link': async (v) => { D.edit.link = v; await redrawSheet(); }, 'rt.fixed': async (v) => { D.edit.fixed = v === '1'; await redrawSheet(); }, 'rt.step.add': async () => { (D.edit.steps = D.edit.steps || []).push({ title: '', minutes: 5 }); await redrawSheet(); const i = document.querySelector('[data-in="rt.step.' + (D.edit.steps.length - 1) + '.title"]'); if (i) i.focus(); }, 'rt.step.del': async (i) => { D.edit.steps.splice(+i, 1); await redrawSheet(); }, 'rt.cancel': async () => { if (editDirty()) { D.confirm = { all: false }; return redrawSheet(); } D.edit = null; await redrawSheet(); },
-    'rt.save': async () => { const e = D.edit, tt = await typed(), st = tt(e.start), en = tt(e.end); if (!e.activity.trim() || !st || !en) { D.err = `Type a name and times like ${hmShow('09:00')}.`; return redrawSheet(); }
-      const u = urlOk(e.url); if (u.error) { D.err = u.message; return redrawSheet(); }
-      const dd = D.week[D.day], list = (D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks).slice(), nb = { ...(list.find((x) => x.id === e.id) || {}), start: st, end: en, activity: e.activity.trim(), link: e.url && e.url.trim() ? { app: 'url', url: u.url, label: 'Link' } : e.link ? { app: e.link } : null }; if (e.category) nb.category = e.category; else delete nb.category; if (e.fixed) nb.fixed = true; else delete nb.fixed; { const st = (e.steps || []).filter((x) => String(x.title || '').trim()).map((x) => ({ title: String(x.title).trim().slice(0, 60), minutes: Math.max(0, Math.min(240, Math.round(+x.minutes || 0))) })); if (st.length) nb.steps = st; else delete nb.steps; } if (!e.id) delete nb.id;
-      const next = e.id ? list.map((x) => (x.id === e.id ? nb : x)) : list.concat(nb); const bad = validateWeek({ [D.day]: next }, [D.day]); if (bad) { D.err = bad.message; return redrawSheet(); }
-      return saveRoutine(next, e.id ? e.activity.trim() + ' saved' : e.activity.trim() + ' added'); },
-    'rt.del': async () => { const e = D.edit, dd = D.week[D.day], list = (D.alt && dd.variants ? dd.variants.alts[D.alt - 1] : dd.blocks).filter((x) => x.id !== e.id); return saveRoutine(list, e.activity + ' removed'); },
-    'rt.alt': async (v) => { const dd = D.week[D.day], prev = JSON.parse(JSON.stringify(dd)); const variants = v === '1' ? { ref: m.b.today.slice(0, 8) + '01', every: 2, alts: [dd.blocks.map((b) => ({ ...b }))] } : null; await S.saveDay(D.day, dd.blocks, variants); D.week = await S.week(); D.alt = 0; await refresh(); say({ msg: v === '1' ? D.day + ' now alternates weeks' : D.day + ' is the same every week', undo: async () => { await S.saveDay(D.day, prev.blocks, prev.variants); } }); },
-    'rt.altsel': async (v) => { D.alt = +v; await redrawSheet(); },
-    'rt.starter': () => show('starters'), 'rt.use': async (id) => { const r = await S.applyStarter(id); closeSheet(); await refresh(); say(r); },
-    'rt.copyday': () => { const day = D.day; D = { day }; return show('copyday'); }, 'rt.cp': async (v) => { D.to.has(v) ? D.to.delete(v) : D.to.add(v); await redrawSheet(); },
-    'rt.cpgo': async () => { const r = await S.copyDay(D.day, [...D.to]); closeSheet(); await refresh(); say(r); },
-    'rt.lastweek': async () => { const r = await S.copyLastWeek(); await refresh(); say(r); },
-    'rt.suggest': () => show('suggest'), 'rt.sg': async (i) => { D.pick.has(+i) ? D.pick.delete(+i) : D.pick.add(+i); await redrawSheet(); },
-    'rt.sggo': async () => { const r = await S.acceptSuggestions([...D.pick].map((i) => D.list[i])); closeSheet(); await refresh(); say(r); },
-    'rt.paste': () => show('paste'),
-    'pt.read': async () => { D.res = parseTimetable(D.text); await redrawSheet(); },
-    'pt.add': async () => { const week = await S.week(), prev = JSON.parse(JSON.stringify(week)); for (const b of D.res.blocks) week[b.day].blocks.push({ start: b.start, end: b.end, activity: b.activity }); for (const d of WEEK_ORDER) await S.saveDay(d, week[d].blocks, week[d].variants); closeSheet(); await refresh(); say({ msg: D.res.blocks.length + ' blocks added', undo: async () => { for (const d of WEEK_ORDER) await S.saveDay(d, prev[d].blocks, prev[d].variants); } }); },
     // automations
     'am.open': () => show('automations'),
     am: async (a) => { const [id, mode] = a.split('~'), r = await S.automations.setMode(id, mode); D.auto = await autoData(); await m.load(); await redrawSheet(); if (r.error) say({ msg: 'Not available yet', noUndo: true }); },
@@ -371,19 +343,17 @@ export function installSchedule({ model: m, registry, today, look, deps = {} }) 
     'set.studyOpen': async (v) => { await S.saveSettings({ studyOpen: v === '1' }); await m.load(); await redrawSheet(); }, 'set.none': () => {},
     'pl.add': async () => { const n = (D.plName || '').trim(); if (!n) return; const st = await S.settings(), geo = deps.geocode ? await deps.geocode(n).catch(() => null) : null; await S.saveSettings({ places: [...(st.places || []), { name: n, ...(geo ? { lat: geo.lat, lng: geo.lng } : {}) }] }); D.plName = ''; await m.load(); await redrawSheet(); say({ msg: n + ' saved' + (geo ? '' : '. No map position, so set travel minutes yourself.'), undo: async () => { await S.saveSettings({ places: st.places || [] }); } }); },
     'pl.del': async (i) => { const st = await S.settings(), prev = st.places || [], p = prev[+i]; await S.saveSettings({ places: prev.filter((_, k) => k !== +i) }); await m.load(); await redrawSheet(); say({ msg: (p ? p.name : 'Place') + ' removed', undo: async () => { await S.saveSettings({ places: prev }); } }); },
-    'data.ics': async () => { const t = await S.exportIcs(m.b.today, 14); download('schedule.ics', 'text/calendar', t); if (!handle) return say({ msg: 'Saved schedule.ics', noUndo: true }); D.msg = 'Saved schedule.ics'; await redrawSheet(); },          // from Settings › Schedule there is no sheet: a toast says it
-    'data.json': async () => { const t = await S.exportJson(); download('schedule-backup.json', 'application/json', t); if (!handle) return say({ msg: 'Saved schedule-backup.json', noUndo: true }); D.msg = 'Saved schedule-backup.json'; await redrawSheet(); },
+    'data.ics': async () => { const t = await S.exportIcs(m.b.today, 14); saveText('schedule.ics', t, 'text/calendar'); if (!handle) return say({ msg: 'Saved schedule.ics', noUndo: true }); D.msg = 'Saved schedule.ics'; await redrawSheet(); },          // from Settings › Schedule there is no sheet: a toast says it
+    'data.json': async () => { const t = await S.exportJson(); saveText('schedule-backup.json', t, 'application/json'); if (!handle) return say({ msg: 'Saved schedule-backup.json', noUndo: true }); D.msg = 'Saved schedule-backup.json'; await redrawSheet(); },
     'data.import': () => { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/json,.json'; inp.onchange = async () => { const f = inp.files[0]; if (!f) return; const r = await S.importJson(await f.text()); D.msg = r && r.error ? r.message || 'That file could not be read.' : 'Restored'; await refresh(); }; inp.click(); },
     open: () => { closeMenu(); if (deps.open) return deps.open('schedule'); say({ msg: 'Schedule opens here', noUndo: true }); },
     menu: (a, el) => { const [k, arg] = a.split('~'); openMenu(k, arg, el); }, 'menu.close': () => closeMenu(), 'sheet.close': () => closeSheet(),
   };
   const returnDraft = async () => { if (!draftReturn) return false; const saved = draftReturn; draftReturn = null; await show('routine'); D = saved; D.ret = false; D.cats = (await S.categories()).cats; await redrawSheet(); return true; };
   const mc = { m, S, deps, say, show, refresh, redraw: () => redrawSheet(), D: () => D, setD: (x) => { D = x; }, close: () => closeSheet() };
+  Object.assign(act, R.acts({ ...mc, setDraft: (x) => { draftReturn = x; }, editFields, editDirty, typed }));
   Object.assign(act, M.acts(mc));
   Object.assign(act, X.acts({ m, S, deps, say, show, refresh, returnDraft, redraw: () => redrawSheet(), D: () => D, setD: (x) => { D = x; }, parseRef, run, close: () => closeSheet() }));
-  async function saveRoutine(list, msg) { const dd = D.week[D.day], prev = JSON.parse(JSON.stringify(dd)); let variants = dd.variants, blocks = dd.blocks; if (D.alt && variants) { const alts = variants.alts.map((x, i) => (i === D.alt - 1 ? list : x)); variants = { ...variants, alts }; } else blocks = list;
-    await S.saveDay(D.day, blocks, variants); D.week = await S.week(); D.edit = null; D.edit0 = null; await refresh(); say({ msg, undo: async () => { await S.saveDay(D.day, prev.blocks, prev.variants); D.week = await S.week(); } }); }
-  function download(file, type, text) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = file; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 
   // each tick of the timeline selects a block (a tap that was not a drag)
   // the tray (rating gap 7): a task picked from "To place" goes where the timeline is tapped, on the 5-minute grid

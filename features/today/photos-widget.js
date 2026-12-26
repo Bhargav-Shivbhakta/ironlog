@@ -3,6 +3,7 @@ import { icon as ic } from '../../core/ui/icon.js';
 import { escapeHTML as esc } from '../../core/widgets/frame.js';
 import { openSheet } from '../../core/ui/sheet.js';
 import { sizeClass } from '../../core/ui/size.js';
+import { reducedMotion as reduced } from '../../core/ui/viewport.js';
 import { say, formSheet, button, note } from './settings-ui.js';
 import { photo as shrink } from './settings.js';
 import { createTodayStore } from './store.js';
@@ -10,7 +11,6 @@ import * as M from './photos-model.js';
 
 export const bodyHTML = () => '<div class="ph" data-ph aria-busy="true"><p class="widget-sub">Photos</p></div>';
 const state = new Map();            // widget id -> {seq, i, playing, timer}
-const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function settingsOf(hub, id) {
   const l = hub.kv ? await createTodayStore(hub.kv).load(sizeClass(window.innerWidth)).catch(() => null) : null;

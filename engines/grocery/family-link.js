@@ -2,8 +2,8 @@
 // The link id is the key (160 random bits). A KID link can only send asks and sees nothing. A SHOPPER link sees names and amounts of one week's open lines
 // (no prices, pantry, Budget or names of people), may send ticks and notes, and ends after 24 h or when the trip is finished. A guest writes only into the
 // link's inbox, 30 slots at most (s00 to s29); a member's app reads the inbox, applies it and empties it. Stopping a link is final.
+import { clipText as clip } from '../../core/text/clip.js';
 export const KID_DAYS = 30, SHOP_HOURS = 24, SLOTS = 30, MAX_ITEMS = 150;
-const clip = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 export const SLOT = (i) => 's' + String(i).padStart(2, '0');
 
 export function newLinkId(random = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n))) {
