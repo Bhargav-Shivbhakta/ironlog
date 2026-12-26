@@ -1,0 +1,16 @@
+$ node tools/test/launch/break.js schedule A14 3; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js schedule
+break.js: A14 #3 engines/schedule/automations.js: a rule switched off does nothing
+break.js: A14 broken for schedule
+  not ok 1 - AUT-001: a workout ticks the Training block, once, with Undo; a block you unticked is left alone
+  not ok 2 - every rule has a mode and a default; Off does nothing; Ask leaves a proposal
+  not ok 3 - AUT-002/004: a block is ticked only when EVERY linked item is done; undoing a chore removes only the rule’s tick
+  not ok 4 - AUT-007: ticking a block ticks what is linked, one toast line, one Undo; no ping-pong
+  not ok 5 - AUT-006: focus minutes tick the focus block; AUT-041: wake and sleep ask once, then follow
+  not ok 78 - NEVER moves without a tap: the rule on Ask me only makes a proposal, and Undo puts the block back
+  not ok 79 - on Do it a missed block moves at once, once, with one Undo; on Off nothing happens
+FAIL schedule: unit tests 104 pass, 7 fail, in 15 files
+PASS schedule: no JS errors on the door at 390
+PASS schedule: no JS errors on the door at 1440
+1 FAILED
+
+
