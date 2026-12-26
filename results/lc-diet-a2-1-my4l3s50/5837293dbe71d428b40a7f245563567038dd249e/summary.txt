@@ -1,0 +1,5 @@
+request: lc-diet-a2-1-my4l3s50 by builder
+PASS 44s #1 V=1 node tools/test/training-taps.js tools/test/jobs/diet-cook.json --page "features/diet/dev.html?widgets=diet:L&partner=1&hour=12" --widths 390
+PASS 83s #2 V=1 node tools/test/training-taps.js tools/test/jobs/diet-core.json --page "features/diet/dev.html?widgets=diet:L" --widths 390
+PASS 12s #3 V=1 node tools/test/training-taps.js tools/test/jobs/diet-door.json --page "app/diet/index.html" --widths 390
+PASS 42s #4 V=1 node tools/test/training-taps.js tools/test/jobs/diet-history.json --page "features/diet/dev.html?widgets=diet:L" --widths 390
