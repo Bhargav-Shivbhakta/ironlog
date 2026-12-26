@@ -11,6 +11,7 @@ import { mealsFromDiet, mealOfRecipe } from '../../engines/grocery/smart.js';
 
 export const STORES_DEFAULT = ['Supermarket', 'Market', 'Pharmacy'];
 export const PST = ['Full', '75%', 'Half', '25%', 'Low', 'Finished'], PST_RATIO = { Full: 1, '75%': 0.75, Half: 0.5, '25%': 0.25, Low: 0.1, Finished: 0 };
+export const ONCE_MS = 800;
 const unitText = (p) => (p ? (p.purchaseQty || 1) + ' ' + p.purchaseUnit : '');
 
 // deps: {engine, services, automations, people: () => [{id, name, allergies}], today, io?}
@@ -56,8 +57,14 @@ export function createModel({ engine: g, services, automations, people = () => [
   };
   const after = async (r) => { await m.load(); if (r && r.undo) m.undo = r.undo; return r; };
   const wrap = (fn) => async (...a) => after(await fn(...a));
+  // one change per tap (launch A8): the same add (or tick, or remove) of the same thing is ignored while the first is saving and for ONCE_MS after it
+  // (a double tap, a tap that bounces), so it is never made twice; another item, or the same one a moment later, goes through.
+  const busy = new Map(), last = new Map(), clock = ports.now || Date.now;
+  const once = (name, fn) => async (...a) => { const k = name + '|' + JSON.stringify(a.slice(0, name === 'tick' || name === 'remove' || name === 'product' ? 1 : a.length));
+    if (busy.has(k) || clock() - (last.get(k) || -Infinity) < ONCE_MS) return null;
+    const run = fn(...a); busy.set(k, run); let r = null; try { r = await run; return r; } finally { busy.delete(k); if (r && !r.warn && !r.error) last.set(k, clock()); } };   // a question (allergy) or an error is no change: Add anyway goes through
   const A = {};
-  A.tick = wrap((id) => g.tick(id));
+  A.tick = once('tick', wrap((id) => g.tick(id)));
   A.cat = async (c) => { m.ui.cat = c; await m.load(); return null; };
   A.wk = async (w) => { w = +w; if (w < 1) return false; m.ui.wk = w; await m.load(); return null; };
   A.plan = async () => { m.ui.wk = null; const D = await m.load(); return { msg: 'Shopping ' + D.cur.label.toLowerCase(), noUndo: true }; };
@@ -69,15 +76,15 @@ export function createModel({ engine: g, services, automations, people = () => [
     const r = await g.editLine(id, set, { ts: Date.now() });
     const nm = Ln.itemName(x, m.D.products); return { ...r, msg: nm + ': ' + (q ? q + ' bought, $' + (q * (isNaN(p) ? x.unitPrice : p)).toFixed(2) : 'saved') }; });
   A.setPhoto = wrap(async (id, url) => { const r = await g.editLine(id, 'photo', url); return { ...r, msg: url ? 'Photo added' : 'Photo removed' }; });
-  A.remove = wrap((id) => g.removeLine(id));
-  A.addProduct = async (pid, qty = 1, { force = false } = {}) => {
+  A.remove = once('remove', wrap((id) => g.removeLine(id)));
+  A.addProduct = once('product', async (pid, qty = 1, { force = false } = {}) => {
     const p = m.D.products.find((q) => q.id === pid); if (!p) return { error: 'No such product' };
     if (!force && m.D.people.length) { const c = checkForPeople(p, m.D.people); if (c.level === 'stop' || c.level === 'avoid') return { warn: c, product: p }; }
     return after(await g.addLine({ productId: pid, qty, week: m.D.active }));
-  };
-  A.addNew = wrap(async (name, store, price) => { name = String(name || '').trim(); if (!name) return { error: 'Type what you need' }; const r = await g.addLine({ name: name.charAt(0).toUpperCase() + name.slice(1), store: store || m.ui.newStore || 'Supermarket', category: 'food', qty: 1, price: parseFloat(price) || 0, week: m.D.active }); return { ...r, msg: 'Added ' + name + ' · ' + (store || m.ui.newStore || 'Supermarket') }; });
-  A.addText = wrap((text) => g.addText(text));
-  A.addPredicted = wrap((ids) => g.addPredicted(ids)); A.addLow = wrap(() => g.addLow());
+  });
+  A.addNew = once('new', wrap(async (name, store, price) => { name = String(name || '').trim(); if (!name) return { error: 'Type what you need' }; const r = await g.addLine({ name: name.charAt(0).toUpperCase() + name.slice(1), store: store || m.ui.newStore || 'Supermarket', category: 'food', qty: 1, price: parseFloat(price) || 0, week: m.D.active }); return { ...r, msg: 'Added ' + name + ' · ' + (store || m.ui.newStore || 'Supermarket') }; }));
+  A.addText = once('text', wrap((text) => g.addText(text)));
+  A.addPredicted = once('pred', wrap((ids) => g.addPredicted(ids))); A.addLow = once('low', wrap(() => g.addLow()));
   A.pantryState = wrap(async (pid, label) => { const p = m.D.products.find((q) => q.id === pid), full = pantryFull((m.D.pantry[pid] || {}).onHand || 0, p.purchaseQty || 1); return { ...(await g.editPantry(pid, 'onHand', Math.round(full * PST_RATIO[label] * 100) / 100)), msg: p.name + ': ' + label.toLowerCase() }; });
   A.have = wrap((pid) => g.assumeFull(pid)); A.setLoc = wrap((pid, v) => g.editPantry(pid, 'location', v)); A.setExp = wrap((pid, v) => g.editPantry(pid, 'expiry', v));
   A.rollSet = (id, k, v) => { m.ui.roll[id] = { ...(m.ui.roll[id] || {}), [k]: v }; };

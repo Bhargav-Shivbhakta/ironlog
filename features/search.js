@@ -5,6 +5,7 @@ import { icon as ic } from '../core/ui/icon.js';
 import { escapeHTML as esc } from '../core/widgets/frame.js';
 
 const FRESH = 15000, MAX = 8;
+const dayWords = (key) => { const d = new Date(key + 'T12:00:00'); return isNaN(d) ? key : d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', ''); };
 // extra: what Search's filters and inline actions use (id, date as YYYY-MM-DD, done, onList / product, who)
 const row = (app, icon, title, sub, text = '', extra = null) => ({ app, icon, title: String(title || '').trim(), sub, hay: `${title} ${text}`.toLowerCase(), ...extra });
 async function budget(h) {
@@ -33,7 +34,9 @@ export const SOURCES = {
 export const LIVE = {
   notes: async (h, q) => (await h.engine('notes')).search(q, { limit: MAX }).filter((r) => r.kind !== 'task').map((r) => row('todo', 'notebook-pen', r.title || r.hit, (r.kind === 'list' ? 'List' : 'Note') + (r.hit ? ' · ' + r.hit : ''))).map((r) => ({ ...r, app: 'notes' })),
   calendar: async (h, q) => (await (await h.engine('calendar')).view.search(q)).items.filter((i) => !['routine', 'chore', 'task'].includes(i.src) && i.app !== 'budget').map((i) => row('calendar', 'calendar-days', i.title, `Event · ${i.date}${i.place ? ' · ' + i.place : ''}`, i.place || '', { date: i.date || '' })),
-  schedule: async (h, q) => (await (await h.engine('schedule')).search(q)).map((r) => row('schedule', 'calendar-clock', r.title, r.sub)),
+  // the time in the person's Time setting (core/ui/time-text.js), never the engine's 24-hour text (launch A7); an event's date as "Mon 28 Dec"
+  schedule: async (h, q) => { const [list, { timeText }] = await Promise.all([(await h.engine('schedule')).search(q), import('../core/ui/time-text.js')]);
+    return list.map((r) => row('schedule', 'calendar-clock', r.title, r.lead != null ? [r.kind === 'event' && /^\d{4}-\d\d-\d\d$/.test(r.date || '') ? r.lead.replace(r.date, dayWords(r.date)) : r.lead, r.time ? timeText(r.time) || r.time : ''].filter(Boolean).join(' ') : r.sub)); },
 };
 
 export async function findContent(h, q, { owned = h.owns || (() => true), cache = new Map(), now = Date.now } = {}) {
