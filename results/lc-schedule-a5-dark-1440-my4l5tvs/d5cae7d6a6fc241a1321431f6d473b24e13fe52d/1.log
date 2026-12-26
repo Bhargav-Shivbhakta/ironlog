@@ -1,0 +1,22 @@
+$ NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'features/schedule/dev.html?widgets=schedule:L' --looks precision,almanac,daylight --widths 1440 --larger
+precision 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 459>459
+  warn overlap: clipped Study session missedReviewTo 431>431
+precision 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(23) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 459>459
+  warn overlap: clipped Study session missedReviewTo 431>431
+almanac 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 461>461
+  warn overlap: clipped Study session missedReviewTo 429>429
+almanac 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(24) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 461>461
+  warn overlap: clipped Study session missedReviewTo 429>429
+daylight 1440 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 461>461
+  warn overlap: clipped Study session missedReviewTo 429>429
+daylight 1440 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(20) toast:n/a js:PASS
+  warn overlap: clipped Schedule widget, large 461>461
+  warn overlap: clipped Study session missedReviewTo 429>429
+RESULT: PASS (6 warnings)
+
+
