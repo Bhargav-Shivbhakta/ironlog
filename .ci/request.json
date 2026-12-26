@@ -1,0 +1,26 @@
+{
+ "name": "lc-today-static-my4mxoak",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/launch/a1-parity.js today",
+   "minutes": 15
+  },
+  {
+   "run": "node tools/test/launch/a12-safe.js today",
+   "minutes": 15
+  },
+  {
+   "run": "node --test --test-name-pattern='^today:|bug: today ' test/migration/release-migrate.test.js > /tmp/a13.log 2>&1; s=$?; cat /tmp/a13.log; grep -q '^# pass [1-9]' /tmp/a13.log && [ $s = 0 ]",
+   "minutes": 15
+  },
+  {
+   "run": "node tools/test/launch/a14-unit.js today",
+   "minutes": 15
+  },
+  {
+   "run": "node tools/test/launch/a17-tokens.js today --verbose",
+   "minutes": 15
+  }
+ ]
+}
