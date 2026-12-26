@@ -19,5 +19,7 @@ export function bodyW(m) { const S = m.state;
   return `<div class="wide-b"><div class="wide-l">${readyLine(m)}${S.saved ? wideSaved(m) : `<p class="mini-h">${esc(plan(S))} · ${m.live().length} exercises</p>` + exList(m, 3)}${streakLine(m)}</div><div class="wide-r">${S.restDay ? restView(m) : S.saved ? doneView(m, 4) : logger(m)}</div></div>`; }
 export const goalsRow = (m) => `<div class="goals">${m.state.goals.map((g) => `<button type="button" class="goal" data-act="t.sheet|ready" aria-label="${g[0]} ${fmtN(g[2])} of ${fmtN(g[3])} ${g[1]}">${ring(g[3] ? g[2] / g[3] : 0, 46, '', '')}<span>${g[0]}</span><small>${g[3] >= 1000 ? (g[2] / 1000).toFixed(1) + 'k' : g[2]}</small><small>of ${g[3] >= 1000 ? (g[3] / 1000).toFixed(1) + 'k' : g[3]}</small></button>`).join('')}</div>`;
 export function bodyT(m) { const S = m.state;
-  return goalsRow(m) + readyLine(m) + '<div class="divider"></div>' + (S.restDay ? restView(m) : S.saved ? doneView(m, 5) : logger(m, { all: true, big: true }) + '<p class="mini-h">Up next</p>' + exList(m, 5, true).replace(/class="wl jump"/g, 'class="wl jump xr"')) + streakLine(m); }
+  return goalsRow(m) + readyLine(m) + '<div class="divider"></div>' + (S.restDay ? restView(m) : S.saved ? doneView(m, 5) : logger(m, { all: true, big: true }) + upNext(m)) + streakLine(m); }
+// the exercises after this one; nothing (no empty heading) when there are none, as for a new user with no programme
+const upNext = (m) => { const l = exList(m, 5, true); return l ? '<p class="mini-h">Up next</p>' + l.replace(/class="wl jump"/g, 'class="wl jump xr"') : ''; };
 export const bodyWT = (m, size) => (size === 'W' ? bodyW(m) : bodyT(m));

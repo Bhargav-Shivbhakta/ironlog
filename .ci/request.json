@@ -1,0 +1,22 @@
+{
+ "name": "lc-grocery-a2-5-my4mum6a",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/grocery-products.json --page \"features/grocery/dev.html?widgets=grocery:L\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/grocery-s.json --page \"features/grocery/dev.html?widgets=grocery:S\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/grocery-shop.json --page \"features/grocery/dev.html?widgets=grocery:L\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/grocery-tall.json --page \"features/grocery/dev.html?widgets=grocery:T\" --widths 1440",
+   "minutes": 12
+  }
+ ]
+}
