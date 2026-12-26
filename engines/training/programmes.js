@@ -3,6 +3,8 @@
 // They are general training templates, not medical or coaching advice. Status: written by us, NOT yet reviewed by a qualified coach (training-ten §5 asks for that).
 // readyProgrammes() lists them; readyDraft(id, today) gives the draft that features/training/programme.js (validate, buildProgramme) turns into the plan the engine reads.
 
+import { weekday } from '../time/civil.js';
+
 // equipment sets, the same as features/training/library.js PRESETS (gym = anything)
 export const KITS = { gym: 'Gym', home: 'Dumbbells and bands', none: 'No equipment' };
 // slot -> [exercise name, library equipment] per kit; null = the slot is left out with that kit
@@ -79,4 +81,14 @@ export function readyDraft(id, today) {
   const p = readyProgrammes().find((x) => x.id === id); if (!p) return null; const sp = SPLITS[p.split];
   return { deload: { on: true, every: 4 }, diet: { on: false }, name: p.name, start: today, ready: p.id, phases: [{ name: 'Build', weeks: 8 }, { name: 'Push on', weeks: 8 }],
     days: Object.fromEntries(WEEK.map((w) => [w, sp.days[w] ? { name: D[sp.days[w]].name, exercises: dayOf(sp.days[w], p.kit, p.goal) } : { name: '', exercises: [] }])) };
+}
+// The first workout (first-run setup, launch check 2026-12-26): the 3-day full-body programme for the person's kit, turned so its first day is TODAY
+// (today, +2 days, +4 days), so a new user who answers "Where do you train?" has a real workout to start straight away. `starter` marks it as the
+// setup's own, so running setup again may replace it, never a programme the person made or picked.
+export const STARTER = 'full3';
+export function starterDraft(kit, today) {
+  const k = KITS[kit] ? kit : 'gym', sp = SPLITS[STARTER], order = Object.values(sp.days), wd = (weekday(today) + 6) % 7;   // 0 = Monday
+  const days = Object.fromEntries(WEEK.map((w) => [w, { name: '', exercises: [] }]));
+  order.forEach((t, i) => { days[WEEK[(wd + 2 * i) % 7]] = { name: D[t].name, exercises: dayOf(t, k, 'fit') }; });
+  return { deload: { on: true, every: 4 }, diet: { on: false }, name: 'Full body starter', start: today, starter: k, phases: [{ name: 'Build', weeks: 8 }, { name: 'Push on', weeks: 8 }], days };
 }
