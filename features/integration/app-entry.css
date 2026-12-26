@@ -29,9 +29,10 @@ html[data-app-door="water"] .content>.lt:has(+[data-app-page] .door-screen),.con
 }
 @media (min-width:701px){
   /* Skin and Pledge on a laptop: their own page header (on the phone the shell's large title is the header, as on every door) */
-  html[data-app-door="skin"] .content>.lt,html[data-app-door="pledge"] .content>.lt{display:none}
   html[data-app-door] .wgrid-wrap[data-app-page] .wgrid>.widget{height:calc(100dvh - 190px);min-height:480px}
   html[data-app-door] .content>.lt{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3) var(--space-5)}
+  /* after the rule above (same weight): the shell's title would show above the page's own, twice "Skin" (launch A16) */
+  html[data-app-door="skin"] .content>.lt,html[data-app-door="pledge"] .content>.lt{display:none}
   .door-screen.papp .pc-shell{min-height:calc(100dvh - 80px)}
   .door-screen.papp .pc-rail{position:static;height:auto}
 }

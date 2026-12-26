@@ -1,0 +1,22 @@
+{
+ "name": "lc-chores-a2-1-my4mvjd8",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/chores-app.json --page \"features/chores/dev.html?widgets=chores:L&history=1&svc=1&merge=1\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/chores-appon.json --page \"features/chores/dev.html?widgets=chores:L&history=1&svc=1&svcon=1\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/chores-door.json --page \"app/chores/index.html\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/chores-extra.json --page \"features/chores/dev.html?widgets=chores:L&history=1&svc=1&merge=1\" --widths 390",
+   "minutes": 12
+  }
+ ]
+}
