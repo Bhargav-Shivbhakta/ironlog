@@ -1,0 +1,22 @@
+{
+ "name": "lc-chores-a2-4-my4mvn98",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/chores-settings.json --page \"app/chores/index.html\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/chores-setup.json --page \"features/chores/dev.html?widgets=chores:L&empty=1\" --widths 390",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/chores-tall.json --page \"features/chores/dev.html?widgets=chores:T\" --widths 1440",
+   "minutes": 12
+  },
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/chores-time.json --page \"features/chores/dev.html?widgets=chores:L\" --widths 390",
+   "minutes": 12
+  }
+ ]
+}
