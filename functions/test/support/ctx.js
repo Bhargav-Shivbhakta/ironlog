@@ -17,7 +17,7 @@ function testCtx(o = {}) {
   const claims = {}; const sent = []; const enq = []; const mails = [];
   const ctx = makeContext({
     db, now: () => clock.t, http, sleep: async () => {}, log: { info: (m, f) => logs.push(['I', m, f]), warn: (m, f) => logs.push(['W', m, f]), error: (m, f) => logs.push(['E', m, f]) },
-    secrets: o.secrets || {}, flags: async () => o.flags || {}, id: (() => { let n = 0; return () => `id${++n}`; })(),
+    secrets: o.secrets || {}, flags: async () => (o.closed ? (o.flags || {}) : { signupsOpen: true, ...(o.flags || {}) }),   // sign-up open unless a test asks for closed (account/gate.js; signup-gate.test.js) id: (() => { let n = 0; return () => `id${++n}`; })(),
     auth: { setClaims: async (uid, c) => { claims[uid] = c; }, revokedAfter: async (uid) => (o.revoked || {})[uid] || 0, deleteUser: async (uid) => { (o.deleted || []).push(uid); } },
     tasks: { enqueue: async (t) => { enq.push(t); } }, fcm: { send: async (m) => { sent.push(m); return (o.fcmResult || (() => ({ ok: true })))(m); } },
     mail: { send: async (m) => { mails.push(m); } }, storage: o.storage, oidc: o.oidc, googleToken: o.googleToken,

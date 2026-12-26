@@ -10,7 +10,7 @@ const v = (raw) => validate(raw, reg);
 
 test('an empty or broken config gives the defaults, never a throw', () => {
   for (const raw of [undefined, null, 'mix', 42, [], { variant: 'nope' }, { signup: 'maybe' }]) {
-    const r = v(raw); assert.equal(r.config.variant, 'mix'); assert.equal(r.config.signup, 'open');
+    const r = v(raw); assert.equal(r.config.variant, 'mix'); assert.equal(r.config.signup, 'waitlist', 'coming soon: the waitlist is the default');
   }
   assert.ok(v('x').errors.length); assert.equal(v({}).errors.length, 0);
   const big = { copy: { 'c2-hero-playground': { headline: 'x'.repeat(30000) } } };
@@ -23,7 +23,8 @@ test('variants and signup modes', () => {
   const c = v({ variant: 'custom', sections: ['c2-nav', 'c2-hero-playground', 'nope', 'c2-hero-playground', 'faq', 7] });
   assert.equal(c.config.variant, 'custom'); assert.deepEqual(c.config.sections, ['c2-nav', 'c2-hero-playground', 'faq']);
   assert.equal(c.warnings.filter((w) => /unknown section|twice/.test(w)).length, 3);
-  assert.deepEqual(sectionsOf(c.config, reg, 'custom'), ['c2-nav', 'c2-hero-playground', 'faq']);
+  assert.deepEqual(sectionsOf(c.config, reg, 'custom'), ['c2-nav', 'c2-hero-playground', 'faq', 'signup'], 'waitlist (the default): the form is added');
+  assert.deepEqual(sectionsOf({ ...c.config, signup: 'open' }, reg, 'custom'), ['c2-nav', 'c2-hero-playground', 'faq']);
   assert.equal(v({ variant: 'custom', sections: ['c2-nav', 'footer'] }).config.variant, 'mix', 'a list with no main section is not a page');
   assert.equal(v({ sections: Array.from({ length: 40 }, () => 'faq') }).config.sections.length, 1);
 });
@@ -109,4 +110,36 @@ test('A/B warnings say what to fix', () => {
   assert.match(validate({ abTest: { variants: ['c1', 'c2'], split: [60, 60] } }, reg).warnings.join(), /add up to 120%, they must add up to 100%/);
   assert.match(validate({ abTest: { variants: ['c1'], split: [100] } }, reg).warnings.join(), /pick 2 to 4 designs/);
   assert.match(validate({ abTest: { variants: ['c1', 'c1'], split: [50, 50] } }, reg).warnings.join(), /only once/);
+});
+
+test('coming soon: the default is the waitlist in config.js, the schema and default-config.json, and every design gets an email form', async () => {
+  const { DEFAULTS } = await import('../config.js');
+  assert.equal(DEFAULTS.signup, 'waitlist'); assert.equal(schema.properties.signup.default, 'waitlist');
+  const def = JSON.parse(fs.readFileSync(new URL('default-config.json', L), 'utf8')); assert.equal(def.signup, 'waitlist');
+  for (const x of ['c1', 'c2', 'c3', 'mix']) assert.ok(sectionsOf(v({ variant: x }).config, reg, x).some((id) => id === 'signup' || id === 'c3-pricing'), x);
+});
+test('modeHtml (the build): waitlist hides the open blocks, shows the waitlist ones, sends every create/join button to the form and keeps the original', async () => {
+  const { modeHtml, WAIT_CTA } = await import('../assemble.js');
+  const src = '<div class="a" data-mode="open"><a class="btn" href="../app/?screen=create" data-cta="create">Create your household</a></div>'
+    + '<p class="b" data-mode="waitlist" hidden>Soon</p><a href="#join" data-cta="join">Start free</a><button type="submit" data-cta="join">Start free</button><a href="../app/" data-cta="signin">Sign in</a>';
+  const w = modeHtml(src, 'waitlist', '#signup');
+  assert.match(w, /<div class="a" data-mode="open" hidden>/); assert.match(w, /<p class="b" data-mode="waitlist">Soon/);
+  assert.equal((w.match(new RegExp(WAIT_CTA, 'g')) || []).length, 3);
+  assert.doesNotMatch(w.replace(/data-open-href="[^"]*"/g, ''), /screen=create/, 'no live link to the create screen');
+  assert.match(w, /href="#signup" data-open-href="\.\.\/app\/\?screen=create" data-cta="create" data-open-text="Create your household"/);
+  assert.match(w, /<a href="\.\.\/app\/" data-cta="signin">Sign in<\/a>/, 'Sign in stays');
+  assert.equal(modeHtml(w, 'waitlist', '#signup'), w, 'twice is the same');
+  const o = modeHtml(src, 'open', '#signup'); assert.match(o, /<div class="a" data-mode="open">/); assert.match(o, /<p class="b" data-mode="waitlist" hidden>/); assert.match(o, /screen=create" data-cta="create">Create your household/);
+});
+test('the built live page (site/index.html) is in waitlist mode before any script: no create link, the form shown, the coming-soon lines', () => {
+  const html = fs.readFileSync(new URL('../index.html', L), 'utf8');
+  const links = [...html.matchAll(/<a\b[^>]*>/g)].map((m) => m[0]);
+  assert.equal(links.filter((a) => / href="[^"]*screen=create"/.test(a)).length, 0, 'no <a href> to ?screen=create');
+  for (const a of links.filter((x) => /data-cta="(create|join)"/.test(x))) assert.match(a, / href="#signup"/, a);
+  assert.match(html, /<form class="su-wait" data-mode="waitlist" novalidate>/, 'the form is not hidden');
+  assert.match(html, /<div class="su-open" data-mode="open" hidden>/);
+  assert.match(html, /Opening soon\. Join the waitlist and we’ll tell you the day it opens\./);
+  assert.match(html, /the basic version still works/);
+  assert.match(html, /href="\.\.\/app\/legal\/privacy\.html#waitlist"/); assert.match(html, /href="leave\/"/);
+  for (const v of ['c1', 'c2', 'c3', 'mix']) assert.doesNotMatch(fs.readFileSync(new URL(`${v}/index.html`, L), 'utf8'), / href="[^"]*screen=create"/, v + ': the design page does not link the create screen');
 });

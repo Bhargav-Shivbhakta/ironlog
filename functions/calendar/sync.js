@@ -7,6 +7,7 @@
 const dns = require('node:dns').promises;
 const net = require('node:net');
 const { fail, isApp } = require('../lib/errors');
+const gate = require('../account/gate');
 const { requireSignedIn } = require('../lib/entitled');
 const limit = require('../lib/limit');
 const http = require('../lib/http');
@@ -143,6 +144,7 @@ async function run(ctx, req) {
   const uid = await requireSignedIn(ctx, req, { verified: true });
   const d = req.data || {}, fn = Object.prototype.hasOwnProperty.call(OPS, d.op) ? OPS[d.op] : null; if (!fn) fail('input.invalid');
   await limit.hit(ctx, uid, 'calendar', RATE);
+  if (d.op === 'connect') await gate.requireMemberOrOpen(ctx, uid);                   // sign-up gate (account/gate.js): no new calendar link while closed
   return fn(ctx, uid, d);
 }
 // the browser comes back here from Google or Microsoft. Answers {status, redirect?, text}

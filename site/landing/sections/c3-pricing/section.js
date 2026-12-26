@@ -1,6 +1,7 @@
 // c3 pricing: the $0 Today screen, the two paid tiers and the sign-up card with the finished nest (design/landing-c3.html).
 // The form checks the email and sends nothing; the page's signup mode can turn it into the waitlist (site/landing/landing.js).
 import { RM, now, clamp, Wren, drawWren, onFrame } from '../../kits/c3/kit.js';
+import { sentBefore, remember } from '../../joined.js';
 
 export function mount(root) {
   const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
@@ -16,8 +17,15 @@ $('#c3-pricing--joinForm') && $('#c3-pricing--joinForm').addEventListener('submi
   if (mode === 'open') { window.__landing && window.__landing.count && window.__landing.count('signup'); const a = document.querySelector('[data-cta="create"][href]'); location.href = a ? a.href : new URL('../../../../app/?screen=create', import.meta.url).href; return; }
   if (mode === 'waitlist') {
     msg.textContent = 'Adding you…';
+    const brand = document.documentElement.dataset.lpBrand, address = em.value.trim(), before = sentBefore(address);
     fetch('/api/landing-waitlist', { method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'omit', body: JSON.stringify({ email: em.value.trim(), variant: (window.__landing || {}).variant || '' }) })
-      .then((r) => { if (!r.ok) throw new Error(); msg.textContent = `You’re on the list. We’ll write once, when ${document.documentElement.dataset.lpBrand} opens.`; joinT = now(); window.__landing && window.__landing.count && window.__landing.count('signup'); })
+      .then(async (r) => {
+        if (r.status === 429) { msg.textContent = 'Too many tries from here. Wait a while, then try again.'; return; }
+        if (!r.ok) throw new Error();
+        const again = await before; await remember(address);
+        msg.textContent = again ? `You’re already on the list. We’ll email you the day ${brand} opens.` : `You’re on the list. We’ll email you the day ${brand} opens.`;
+        joinT = now(); if (!again && window.__landing && window.__landing.count) window.__landing.count('signup');
+      })
       .catch(() => { msg.textContent = 'We couldn’t add you just now. Nothing was saved; try again in a minute.'; });
     return;
   }

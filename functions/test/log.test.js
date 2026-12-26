@@ -57,7 +57,7 @@ test('real handlers with the real logger: the AI door, the waitlist and the coun
   ai._.db.seed(`entitlements/${UID}`, { effective: { b: YEAR }, subs: { p: { provider: 'paddle', status: 'active', expiresAt: YEAR * 1000, bundles: ['b'], eventTime: 1 } }, grants: {}, v: 1 }); ai._.db.seed(`users/${UID}/account/consent`, { ai: true });
   const r = await require('../ai/door').run(ai, req(UID, { task: 'diet.swap', input: { food: { name: `rice for ${EMAIL}`, kcal: 200 } } })); assert.equal(r.source, 'ai');
   const site = testCtx(); site.log = a.log;
-  await require('../ops/landing').handleWaitlist(site, { method: 'POST', rawBody: JSON.stringify({ email: EMAIL, variant: 'mix' }) });
+  await require('../ops/landing').handleWaitlist(site, { method: 'POST', rawBody: JSON.stringify({ email: EMAIL, variant: 'mix' }), headers: { origin: 'https://wrenna.app', 'content-type': 'application/json', 'x-forwarded-host': 'wrenna.app', 'x-forwarded-for': '203.0.113.5, 35.191.0.1' } });
   await require('../ops/feature-count').handle(site, { method: 'POST', rawBody: JSON.stringify({ counts: { 'open.today': 1, [EMAIL]: 1 } }) });
   assert.ok(a.lines.length >= 3); clean(a.lines);
 });

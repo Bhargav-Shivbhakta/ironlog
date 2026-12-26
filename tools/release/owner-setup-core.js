@@ -48,8 +48,9 @@ async function apply(ctx, o) {
   for (const st of p.steps) {
     const u = uid(st.who), req = (data) => asReq(ctx, u, data, verified[st.who]);
     if (st.do === 'userDoc') await hh.onUserCreated(ctx, { uid: u, displayName: names[st.who] || '' });
-    else if (st.do === 'createHousehold') await hh.createHousehold(ctx, req());
-    else if (st.do === 'joinHousehold') { const { code } = await hh.createInvite(ctx, asReq(ctx, owner, {}, verified.owner)); await hh.joinHousehold(ctx, req({ code })); }
+    // {setup: true}: the two owners' household is made while sign-up is still closed for everyone else (functions/account/gate.js)
+    else if (st.do === 'createHousehold') await hh.createHousehold(ctx, req(), { setup: true });
+    else if (st.do === 'joinHousehold') { const { code } = await hh.createInvite(ctx, asReq(ctx, owner, {}, verified.owner)); await hh.joinHousehold(ctx, req({ code }), { setup: true }); }
     else if (st.do === 'ownerGrant') await ent.setOwnerGrant(ctx, u, untilMs);
     else if (st.do === 'householdSync') await ent.syncHousehold(ctx, u);
     else if (st.do === 'addPeople') { const s = await state(ctx, o); for (const name of s.missingPeople) await hh.addPerson(ctx, req({ name })); }

@@ -35,7 +35,12 @@ export function accountFlows({ auth, functions, allowSignUp, pending, now, call 
       // Platform the ticket is simply applied by the auth trigger. A ticket that cannot be had (offline, server not on yet) is not fatal here:
       // where the blocking function runs, Auth itself then refuses with a clear message
       try { await functions.call('signupTicket', { email, birthDate, accept: Object.fromEntries(CONSENTS.map((k) => [k, true])) }); }
-      catch (e) { if (/tooYoung/.test(String((e && (e.details?.code || e.message || e.code)) || ''))) throw Object.assign(new Error('account/too-young: refused by the server'), { code: 'account/too-young' }); }
+      catch (e) {
+        const why = String((e && (e.details?.code || e.message || e.code)) || '');
+        if (/tooYoung/.test(why)) throw Object.assign(new Error('account/too-young: refused by the server'), { code: 'account/too-young' });
+        // sign-up is not open (functions/account/gate.js) or stopped: no account is made, not even in Auth
+        if (/signupClosed|feature\.off/.test(why)) throw Object.assign(new Error('auth/sign-up-closed: sign-up is not open'), { code: 'auth/sign-up-closed' });
+      }
       let made;
       try { made = await auth.signUp(email, password); }
       catch (e) { if (/ageRequired|BLOCKING_FUNCTION/.test(String((e && (e.message || e.code)) || ''))) throw Object.assign(new Error('account/age-step: the server needs the age step first'), { code: 'account/age-step' }); throw e; }

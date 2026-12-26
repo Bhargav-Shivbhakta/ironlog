@@ -10,7 +10,8 @@
 .ls-signup .su-alt a{color:var(--color-ink);padding:var(--space-xs) var(--space-2xs);border-radius:var(--r-xs)}
 .ls-signup .su-wait{max-width:520px;justify-items:stretch;text-align:left}
 .ls-signup .su-wait label{font-size:var(--text-sm);font-weight:500;color:var(--color-ink-2)}
-.ls-signup .su-field{display:flex;gap:var(--space-xs);padding:var(--space-2xs);border-radius:var(--r-pill);background:var(--color-paper-2);box-shadow:inset 0 0 0 1.5px var(--color-rule);transition:box-shadow 120ms var(--ease-out)}
+/* no transition on the ring: the focus ring is there the moment the field is focused (tools/landing/a11y-check.mjs reads it at once) */
+.ls-signup .su-field{display:flex;gap:var(--space-xs);padding:var(--space-2xs);border-radius:var(--r-pill);background:var(--color-paper-2);box-shadow:inset 0 0 0 1.5px var(--color-rule)}
 .ls-signup .su-field:hover{box-shadow:inset 0 0 0 1.5px var(--color-muted)}
 .ls-signup .su-field:focus-within{box-shadow:inset 0 0 0 2px var(--color-focus)}
 .ls-signup .su-field input{flex:1;min-width:0;height:52px;border:0;background:none;padding:0 var(--space-md);font-size:var(--text-lg);color:var(--color-ink);outline:none}
@@ -19,6 +20,10 @@
 .ls-signup .su-msg{min-height:1.5em;font-size:var(--text-md);color:var(--color-ink)}
 .ls-signup .su-msg.bad{color:var(--color-error)}
 .ls-signup .su-note{text-align:center}
+.ls-signup .su-note a{color:var(--color-ink);padding:var(--space-xs) var(--space-2xs);border-radius:var(--r-xs)}
+.ls-signup .su-wait .su-alt{text-align:center}
+/* a box people never see (off screen, out of the tab order, hidden from screen readers): only form-filling bots type in it */
+.ls-signup .su-hp{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
 /* the nest and Wren on Night (brand mascot, dark set; the twigs in the app colours) */
 .ls-signup .ntwig{fill:none;stroke:var(--tw,var(--straw));stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 .ls-signup .ntwig.starter{stroke:var(--straw);stroke-width:5}

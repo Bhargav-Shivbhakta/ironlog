@@ -3,12 +3,14 @@
 // 256 random bits, shown once, stored only as a SHA-256 hash, scoped to "add health samples for this uid", revocable, 1,000 samples a day, Body bundle checked on every call.
 // A third public HTTP endpoint (exception to page 8 F2): needs a DECISIONS entry. The token is never logged or returned again.
 const { fail } = require('../lib/errors');
+const gate = require('../account/gate');
 const { sha256, randomToken } = require('../lib/crypto');
 const { requireSignedIn } = require('../lib/entitled');
 const limit = require('../lib/limit'); const { bytesOf } = require('../lib/schema'); const store = require('../lib/store'); const health = require('./health');
 
 async function createToken(ctx, req) {
   const uid = await requireSignedIn(ctx, req); await limit.hit(ctx, uid, 'health');
+  await gate.requireMemberOrOpen(ctx, uid);                                             // sign-up gate (account/gate.js)
   if (!(await health.bodyActive(ctx, uid))) fail('entitlement.required', { bundle: 'b' });
   const existing = await ctx.db.collection('healthTokens').where('uid', '==', uid).where('revoked', '==', false).limit(6).get(); if (existing.size >= 5) fail('quota.exceeded');
   const token = `hh_${randomToken(32)}`; await ctx.db.doc(`healthTokens/${sha256(token)}`).set({ uid, revoked: false, label: String((req.data && req.data.label) || 'Shortcut').slice(0, 30), createdAt: ctx.now(), lastUsedAt: null });

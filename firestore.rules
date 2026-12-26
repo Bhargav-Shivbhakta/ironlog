@@ -284,6 +284,19 @@ service cloud.firestore {
         && changeOk(uid, kind, id, cid);
     }
 
+    // ---------- sign-up gate (functions/account/gate.js; CEO 2026-12-25 "coming soon") ----------
+    // A person writes their own records (records, share settings, edit history, inbox, community items) only once they are or were in a
+    // household (users/{uid}.householdId, or wasMember: true; both written only by the create, join and leave functions, which are gated
+    // too), or while config/flags.signupsOpen is true (the admin site's "Open sign-up"; a missing doc or flag = closed). An account made
+    // around the closed sign-up (console, a stray Auth sign-up) writes none of those; reads of its own tree stay open, and paths this
+    // function does not guard (the old Hub's legacy paths, for the owners listed in config/legacyHub only) keep their own rules.
+    function joinedOrOpen() {
+      let u = /databases/$(database)/documents/users/$(me());
+      let f = /databases/$(database)/documents/config/flags;
+      return (exists(u) && ((get(u).data.get('householdId', '') is string && get(u).data.get('householdId', '') != '') || get(u).data.get('wasMember', false) == true))
+        || (exists(f) && get(f).data.get('signupsOpen', false) == true);
+    }
+
     // ---------- the person's own doc (exception 1) ----------
     match /users/{uid} {
       allow read: if signedIn() && me() == uid;
@@ -292,7 +305,7 @@ service cloud.firestore {
       // (join/leave; functions/account/account.js completeSignup) and must stay as they are
       allow update: if signedIn() && me() == uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['displayName', 'color'])
-        && request.resource.data.keys().hasOnly(['displayName', 'color', 'householdId', 'ageBand', 'birthYear']);
+        && request.resource.data.keys().hasOnly(['displayName', 'color', 'householdId', 'ageBand', 'birthYear', 'wasMember']);
     }
 
     // Everything in your own tree: readable by you.
@@ -336,7 +349,7 @@ service cloud.firestore {
       allow read: if signedIn() && (me() == uid || isPartnerOf(uid));
       allow create: if signedIn() && me() == uid && sharesDoc(kind)
         && newOwner() == uid && request.resource.data.get('level', '') in ['none', 'view', 'edit']
-        && stampedNew() && smallDoc();
+        && stampedNew() && smallDoc() && joinedOrOpen();
       allow update: if signedIn() && me() == uid && sharesDoc(kind)
         && oldOwner() == uid && newOwner() == uid
         && request.resource.data.get('level', '') in ['none', 'view', 'edit']
@@ -358,8 +371,8 @@ service cloud.firestore {
             || (request.resource.data.before is map && request.resource.data.before.keys().size() <= 60))
         && request.resource.data.get('docId', '').size() < 200
         && stampedNew() && smallDoc()
-        && (me() == uid
-            || (((request.resource.data.get('kind', '') == 'pledgeShares'
+        && ((me() == uid && joinedOrOpen())
+            || (me() != uid && ((request.resource.data.get('kind', '') == 'pledgeShares'
                    && request.resource.data.get('op', '') == 'update'
                    && pledgeReplier(uid, get(/databases/$(database)/documents/users/$(uid)/pledgeShares/$(request.resource.data.docId)).data))
                  || (request.resource.data.get('kind', '') != 'pledgeShares' && canWrite(uid, request.resource.data.get('kind', ''))))
@@ -374,7 +387,7 @@ service cloud.firestore {
         && newOwner() == uid && request.resource.data.get('from', '') == me()
         && request.resource.data.get('status', '') == 'new'
         && stampedNew() && smallDoc()
-        && ((request.resource.data.get('type', '') in ['served', 'handoff', 'note'] && (me() == uid || isPartnerOf(uid)))
+        && ((request.resource.data.get('type', '') in ['served', 'handoff', 'note'] && ((me() == uid && joinedOrOpen()) || (me() != uid && isPartnerOf(uid))))
             // A coach proposes new targets or plan changes; the owner accepts and the app applies them (G-5).
             || (request.resource.data.get('type', '') == 'proposal' && me() != uid
                 && request.resource.data.get('kind', '') in ['goals', 'trainingPlan']
@@ -435,7 +448,7 @@ service cloud.firestore {
       allow create: if signedIn() && !specialKind(kind)
         && (shareableKind(kind) || neverShareable(kind))
         && newOwner() == uid && stampedNew() && smallDoc()
-        && (me() == uid || (!privateDoc(kind, id) && partnerCreateOk(kind) && canWrite(uid, kind) && partnerLoggedNew(uid, kind, id)))
+        && ((me() == uid && joinedOrOpen()) || (me() != uid && !privateDoc(kind, id) && partnerCreateOk(kind) && canWrite(uid, kind) && partnerLoggedNew(uid, kind, id)))
         && paidWriteOk(uid, kind);
       allow update: if signedIn() && !specialKind(kind)
         && (shareableKind(kind) || neverShareable(kind))
@@ -443,7 +456,7 @@ service cloud.firestore {
         && (stampedUpdate()                                            // normal update
             || (dayKind(kind) && stampedNew())                         // late create of a day record (offline)
             || (me() == uid && ownerFixedKind(kind) && stampedNew()))  // late create of an owner-only fixed doc
-        && (me() == uid || (!privateDoc(kind, id) && partnerUpdateOk(kind) && ((kind == 'pledgeShares' && pledgeReplier(uid, resource.data)) || (kind != 'pledgeShares' && canWrite(uid, kind))) && partnerLoggedUpdate(uid, kind, id)))
+        && ((me() == uid && joinedOrOpen()) || (me() != uid && !privateDoc(kind, id) && partnerUpdateOk(kind) && ((kind == 'pledgeShares' && pledgeReplier(uid, resource.data)) || (kind != 'pledgeShares' && canWrite(uid, kind))) && partnerLoggedUpdate(uid, kind, id)))
         && paidWriteOk(uid, kind);
       // Hard delete: the owner only (the app soft-deletes; the purge removes). A partner "delete" is a soft delete.
       allow delete: if signedIn() && me() == uid && !specialKind(kind);
@@ -460,6 +473,12 @@ service cloud.firestore {
         allow write: if false;
       }
       match /people/{pid} {
+        allow read: if isMember(hid);
+        allow write: if false;
+      }
+      // Wren shares and use (CEO 2026-12-25): every member reads them; no client writes them, the owner included. Only the household owner
+      // changes the shares, through setWrenShares (functions/ai/shares.js checks createdBy); the AI door writes the use. test/rules/wren-shares.test.js
+      match /wren/{doc} {
         allow read: if isMember(hid);
         allow write: if false;
       }
@@ -610,7 +629,7 @@ service cloud.firestore {
     }
 
     // ---------- Skin community (engines/skin/community.js, data/store/firestore-backend.js) ----------
-    // Shared routines and product reviews. Signed-in people read an item once a moderator has set state 'live' (admin SDK:
+    // Shared routines and product reviews (every create needs joinedOrOpen(): the sign-up gate). Signed-in people read an item once a moderator has set state 'live' (admin SDK:
     // functions/scripts/community-queue.js). Every new or edited item is 'pending' again. An item holds NO user id, email or photo:
     // who wrote it is in community/owners/items/{id}, readable by that person alone. At most 5 new items a day each, one review
     // per product each. Reports are write-only. The client also screens the text (engines/skin/community.js screen()).
@@ -645,21 +664,21 @@ service cloud.firestore {
     match /community/routines/items/{id} {
       allow get: if signedIn() && (resource.data.state == 'live' || cOwns(id));
       allow list: if signedIn() && resource.data.state == 'live' && request.query.limit <= 50;
-      allow create: if cNewOk('routines', id) && cRoutine(request.resource.data);
+      allow create: if cNewOk('routines', id) && cRoutine(request.resource.data) && joinedOrOpen();
       allow update: if cOwns(id) && resource.data.state != 'hidden' && cRoutine(request.resource.data);
       allow delete: if cOwns(id) && !existsAfter(cOwnerDoc(id));
     }
     match /community/reviews/items/{id} {
       allow get: if signedIn() && (resource.data.state == 'live' || cOwns(id));
       allow list: if signedIn() && resource.data.state == 'live' && request.query.limit <= 50;
-      allow create: if cNewOk('reviews', id) && cReview(request.resource.data)
+      allow create: if cNewOk('reviews', id) && cReview(request.resource.data) && joinedOrOpen()
         && getAfter(/databases/$(database)/documents/community/people/users/$(request.auth.uid)/reviewed/$(request.resource.data.key)).data.item == id;
       allow update: if cOwns(id) && resource.data.state != 'hidden' && cReview(request.resource.data) && request.resource.data.key == resource.data.key;
       allow delete: if cOwns(id) && !existsAfter(cOwnerDoc(id));
     }
     match /community/owners/items/{id} {
       allow get, list: if signedIn() && resource.data.uid == me();
-      allow create: if signedIn() && request.resource.data.keys().hasOnly(['uid', 'kind']) && request.resource.data.uid == me()
+      allow create: if signedIn() && joinedOrOpen() && request.resource.data.keys().hasOnly(['uid', 'kind']) && request.resource.data.uid == me()
         && request.resource.data.kind in ['routines', 'reviews']
         && !exists(/databases/$(database)/documents/community/$(request.resource.data.kind)/items/$(id))
         && existsAfter(/databases/$(database)/documents/community/$(request.resource.data.kind)/items/$(id));
@@ -667,7 +686,7 @@ service cloud.firestore {
     }
     match /community/people/users/{uid} {
       allow get: if signedIn() && uid == me();
-      allow create: if signedIn() && uid == me() && request.resource.data.keys().hasOnly(['start', 'n', 'last', 'at'])
+      allow create: if signedIn() && uid == me() && joinedOrOpen() && request.resource.data.keys().hasOnly(['start', 'n', 'last', 'at'])
         && request.resource.data.start == request.time && request.resource.data.at == request.time && request.resource.data.n == 1 && request.resource.data.last is string;
       allow update: if signedIn() && uid == me() && request.resource.data.keys().hasOnly(['start', 'n', 'last', 'at'])
         && request.resource.data.at == request.time && request.resource.data.last is string
@@ -675,14 +694,14 @@ service cloud.firestore {
           || (request.resource.data.start == resource.data.start && request.resource.data.n == resource.data.n + 1 && request.resource.data.n <= 5));
       match /reviewed/{key} {
         allow get: if signedIn() && uid == me();
-        allow create: if signedIn() && uid == me() && request.resource.data.keys().hasOnly(['item'])
+        allow create: if signedIn() && uid == me() && joinedOrOpen() && request.resource.data.keys().hasOnly(['item'])
           && existsAfter(/databases/$(database)/documents/community/reviews/items/$(request.resource.data.item))
           && !exists(/databases/$(database)/documents/community/reviews/items/$(request.resource.data.item));
         allow delete: if signedIn() && uid == me() && !existsAfter(/databases/$(database)/documents/community/reviews/items/$(resource.data.item));
       }
     }
     match /community/reports/items/{rid} {
-      allow create: if signedIn() && request.resource.data.keys().hasOnly(['item', 'kind', 'reason', 'by', 'at'])
+      allow create: if signedIn() && joinedOrOpen() && request.resource.data.keys().hasOnly(['item', 'kind', 'reason', 'by', 'at'])
         && request.resource.data.by == me() && rid == request.resource.data.item + '_' + me() && request.resource.data.at == request.time
         && request.resource.data.kind in ['routines', 'reviews'] && request.resource.data.reason in ['spam', 'harmful', 'personal', 'medical', 'other']
         && get(/databases/$(database)/documents/community/$(request.resource.data.kind)/items/$(request.resource.data.item)).data.state == 'live';

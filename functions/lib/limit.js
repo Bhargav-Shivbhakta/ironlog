@@ -84,4 +84,16 @@ async function ipHit(ctx, ip, group) {
   const { sha256 } = require('./crypto'); const path = `ipLimits/${sha256(`${ip}|${dayKey(ctx.now())}`).slice(0, 40)}`;
   return count(ctx, path, group, lim, windowSec, { expireAt: ctx.ts(ctx.now() + 2 * 86400e3) });
 }
-module.exports = { hit, reserve, release, addCost, usage, lookup, ipOf, ipHit, count, dayKey, monthKey };
+// The caller's IP from X-Forwarded-For, counted from the END: each proxy we trust appends the address that connected to it, so the
+// entries before them are whatever the caller sent and can be faked. hops = how many trusted proxies stand in front of the function:
+//   1  the function's own address (Google's front end appends the connecting client: the last entry)
+//   2  through a Firebase Hosting rewrite (Hosting appends the browser's address, then Google's front end appends Hosting's: the last
+//      but one). The landing endpoints use 2 (functions/index.js; LANDING_XFF_HOPS overrides; check once on the first deploy).
+// A shorter list (a direct call to the function's address) gives its first entry. Never stored: only hashed into a day key (ipHit).
+function forwardedIp(headers, hops = 1) {
+  const raw = headers && (headers['x-forwarded-for'] || headers['X-Forwarded-For']);
+  const list = String(Array.isArray(raw) ? raw.join(',') : raw || '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (!list.length) return '';
+  return list[Math.max(0, list.length - Math.max(1, hops | 0))].slice(0, 64);
+}
+module.exports = { forwardedIp, hit, reserve, release, addCost, usage, lookup, ipOf, ipHit, count, dayKey, monthKey };

@@ -10,11 +10,12 @@
 import registry from './registry.js';
 import defaults from './default-config.js';
 import { validate, pickVariant, sectionsOf, safeHref } from './config.js';
-import { resolve, wrap, styles, ROLES } from './assemble.js';
+import { resolve, wrap, styles, ROLES, WAIT_CTA } from './assemble.js';
 import { boot } from './boot.js';
 
 const HERE = new URL('./', import.meta.url);
-const ROOT = new URL('../../', import.meta.url).href;           // the site root (the build makes this '../': site/ is the root there)
+const ROOT = new URL('../../', import.meta.url).href;           // the repo root (the build makes this '../': site/ is the root there)
+const SITE = new URL('../', import.meta.url).href;              // the landing site's root (site/; the root in the built site)
 const CACHE = 'wrenna.landing.config', WAIT_MS = 450, DOC = 'site/landing';
 const store = { get: (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) { /* private mode */ } } };
 const once = { get: (k) => { try { return sessionStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (_) { /* private mode */ } } };
@@ -69,7 +70,7 @@ async function render(ids, { unify = false } = {}) {
   const want = [...styles(list, registry.families), ...(unify ? ['unify.css'] : [])].map((h) => new URL(h, HERE).href).filter((h) => !have.has(h));
   await Promise.all(want.map((href) => new Promise((ok) => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = ok; document.head.append(l); })));
   const anchors = new Set(), by = { banner: [], nav: [], main: [], footer: [] };
-  for (const s of list) by[ROLES.includes(s.entry.role) ? s.entry.role : 'main'].push(wrap(s, byBase[s.base], { rootPrefix: ROOT, anchors, brand: registry.brand }));
+  for (const s of list) by[ROLES.includes(s.entry.role) ? s.entry.role : 'main'].push(wrap(s, byBase[s.base], { rootPrefix: ROOT, sitePrefix: SITE, anchors, brand: registry.brand }));
   const tpl = document.createElement('template');
   tpl.innerHTML = [...by.banner, ...by.nav, `<main id="main">${by.main.join('\n')}</main>`, ...by.footer].join('\n');
   const ann = tpl.content.querySelector('[data-ls="announcement"]'); if (ann) ann.hidden = true;
@@ -96,14 +97,19 @@ export function apply(config, doc = document) {
   const mode = config.signup;
   roots.forEach((r) => { r.dataset.signup = mode; });
   doc.querySelectorAll('[data-mode]').forEach((el) => { el.hidden = el.dataset.mode !== mode; });
-  if (mode === 'waitlist') {
-    const target = doc.getElementById('signup') ? '#signup' : doc.getElementById('join') ? '#join' : null;
-    doc.querySelectorAll('[data-cta="create"], [data-cta="join"]').forEach((a) => {
+  // waitlist: every create or join button goes to the email form and says so; the link's own address and text are kept (data-open-href,
+  // data-open-text; the build writes the default mode into the page the same way, assemble.js modeHtml), so open mode puts them back
+  const target = doc.getElementById('signup') ? '#signup' : doc.getElementById('join') ? '#join' : null;
+  doc.querySelectorAll('[data-cta="create"], [data-cta="join"]').forEach((a) => {
+    if (mode === 'waitlist') {
       if (a.closest('[data-mode="open"]')) return;
-      if (a.tagName === 'A' && target) a.setAttribute('href', target);
-      if (!a.dataset.lpCopy) a.textContent = 'Join the waitlist';
-    });
-  }
+      if (a.tagName === 'A' && target && a.getAttribute('href') !== target) { if (a.dataset.openHref === undefined) a.dataset.openHref = a.getAttribute('href'); a.setAttribute('href', target); }
+      if (!a.dataset.lpCopy) { if (a.dataset.openText === undefined) a.dataset.openText = a.textContent; a.textContent = WAIT_CTA; }
+    } else {
+      if (a.dataset.openHref !== undefined) a.setAttribute('href', a.dataset.openHref);
+      if (a.dataset.openText !== undefined && !a.dataset.lpCopy) a.textContent = a.dataset.openText;
+    }
+  });
   // the banner
   const ban = doc.querySelector('[data-ls="announcement"]'), a = config.announcement;
   if (ban) {

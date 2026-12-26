@@ -6,6 +6,7 @@
 // safe path, key problems) is returned as {source:'rules', reason, fallback:'rules'} so the app uses its on-device rules version at once.
 // The door never writes the person's data, never calls other tools and keeps no conversation state.
 const { fail, AppError } = require('../lib/errors');
+const gate = require('../account/gate');
 const { requireSignedIn, bundleActive, bundlesActive } = require('../lib/entitled');
 const { validate, bytesOf } = require('../lib/schema');
 const { sha256 } = require('../lib/crypto');
@@ -37,6 +38,7 @@ const OWN_DAY = 300;   // calls a day with the person's own key (it costs them, 
 async function run(ctx, req) {
   const d = req.data || {}; const task = typeof d.task === 'string' ? tasks.get(d.task) : null; if (!task) fail('input.invalid');
   const uid = await requireSignedIn(ctx, req, { verified: true });
+  await gate.requireMemberOrOpen(ctx, uid);                                             // sign-up gate (account/gate.js)
   const maxBytes = task.vision ? (Math.ceil(ctx.plans.IMAGE_MAX_BYTES * 1.4) + 8192) * (task.images || 1) : task.maxBytes || ctx.plans.LIMITS_PAYLOAD_BYTES; if (bytesOf(d) > maxBytes) fail('input.tooLarge');
   const flags = (await ctx.flags()) || {}; const ks = flags.killSwitch || {};
   if (ks.ai || ks[`ai.${task.name}`] || (flags.degradeStep || 0) >= 3) return rules('feature.off');

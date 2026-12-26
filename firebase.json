@@ -54,6 +54,13 @@
           }
         },
         {
+          "source": "/api/landing-waitlist-leave",
+          "function": {
+            "functionId": "landingWaitlistLeave",
+            "region": "us-central1"
+          }
+        },
+        {
           "source": "/api/feature-count",
           "function": {
             "functionId": "featureCount",
@@ -192,6 +199,13 @@
           "source": "/api/landing-waitlist",
           "function": {
             "functionId": "landingWaitlist",
+            "region": "us-central1"
+          }
+        },
+        {
+          "source": "/api/landing-waitlist-leave",
+          "function": {
+            "functionId": "landingWaitlistLeave",
             "region": "us-central1"
           }
         },

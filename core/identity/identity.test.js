@@ -187,6 +187,16 @@ test('sign-up asks the server for a ticket first: a refused age makes no account
   await assert.rejects(blocked.signUp({ email: 'b@example.test', password: 'sample-pass-1', ...ADULT }), (e) => e.code === 'account/age-step');
 });
 
+test('sign-up closed on the server (coming soon, functions/account/gate.js): the ticket is refused, so no account is made, not even in Auth', async () => {
+  const w = world(); const p = w.person(); await p.id.ready;
+  for (const code of ['account.signupClosed', 'feature.off']) {
+    let made = 0; const auth = { ...p.auth, signUp: async () => { made++; return { uid: 'n' }; } };
+    const id = createIdentity({ auth, functions: { call: async () => { throw Object.assign(new Error(code), { details: { code } }); } }, store: p.store, bus: p.bus, allowSignUp: true, now: () => w.clock.t });
+    await assert.rejects(id.signUp({ email: 'c@example.test', password: 'sample-pass-1', ...ADULT }), (e) => e.code === 'auth/sign-up-closed', code);
+    assert.equal(made, 0, code);
+  }
+});
+
 test('an account with no users/{uid} document is still signed in: me() answers with empty name and colour', async () => {
   const w = world(); const a = await signedUp(w, 'sam@example.test');
   w.server.commit([{ op: 'delete', path: 'users/uid1' }]); await settle();

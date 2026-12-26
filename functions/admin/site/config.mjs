@@ -11,7 +11,8 @@ export const LIMITS = {
   sections: 20, sectionId: 40, copy: { headline: 80, subline: 160, cta: 32 }, priceAmount: 24, priceNote: 60,
   announcement: 140, linkLabel: 40, href: 300, abVariants: 4, abKey: 40, bytes: 20000,
 };
-export const DEFAULTS = { variant: 'mix', signup: 'open' };
+// signup: 'waitlist' while the site says coming soon (CEO 2026-12-25); the admin site switches to 'open' when sign-up opens
+export const DEFAULTS = { variant: 'mix', signup: 'waitlist' };
 
 const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
 // plain text only: control characters out, whitespace collapsed, trimmed

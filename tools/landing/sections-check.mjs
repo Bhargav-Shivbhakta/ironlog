@@ -43,7 +43,9 @@ async function open(config, { W = 1440, query = '', init = null } = {}) {
   });
   return { p, ctx, errs, beacons, st };
 }
-const expectSections = (ids) => ids.filter((id) => reg.sections[id]);
+// the default sign-up mode is the waitlist (coming soon, 2026-12-25): a page with no email form gets the shared sign-up (config.js sectionsOf)
+const { sectionsOf } = await import('../../site/landing/config.js');
+const expectSections = (ids) => sectionsOf({ signup: 'waitlist', sections: ids }, reg, 'custom').filter((id) => reg.sections[id]);
 const jsOf = (ids) => ids.filter((id) => reg.sections[id].js);
 const filler = 'faq';                               // a main section with no script, so nav/footer/banner can stand "alone" (a page needs one main section)
 
@@ -82,7 +84,7 @@ for (const W of widths) {
 { const draft = { variant: 'custom', sections: ['c3-nav', 'c3-hey-wren', 'faq', 'footer'], copy: { faq: { headline: 'Draft headline' } } };
   const r = await open({ variant: 'c1' }, { query: '?preview=1', init: `sessionStorage.setItem('wrenna.landing.preview', ${JSON.stringify(JSON.stringify(draft))})` });
   const h = await r.p.evaluate(() => (document.querySelector('[data-ls="faq"] h2') || {}).textContent);
-  ok(r.st.sections.filter((s) => s !== 'announcement').join(' ') === 'c3-nav c3-hey-wren faq footer' && h === 'Draft headline' && r.beacons.length === 0, 'preview=1: the draft shows, nothing counted ' + r.st.sections.join(' '));
+  ok(r.st.sections.filter((s) => s !== 'announcement').join(' ') === 'c3-nav c3-hey-wren faq signup footer' && h === 'Draft headline' && r.beacons.length === 0, 'preview=1: the draft shows, nothing counted ' + r.st.sections.join(' '));
   await r.ctx.close(); }
 // waitlist mode on a concept page that has its own sign-up card (c3 #join)
 { const r = await open({ variant: 'c3', signup: 'waitlist' });

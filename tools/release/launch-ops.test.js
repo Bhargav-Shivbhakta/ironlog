@@ -23,6 +23,7 @@ test('firebase.json hosting is the generated config: production and staging targ
     assert.equal(hdr(all, 'X-Content-Type-Options'), 'nosniff'); assert.equal(hdr(all, 'Cache-Control'), 'no-cache');
     assert.deepEqual(t.rewrites, [{ source: '/api/client-error', function: { functionId: 'clientError', region: 'us-central1' } },
       { source: '/api/landing-event', function: { functionId: 'landingEvent', region: 'us-central1' } }, { source: '/api/landing-waitlist', function: { functionId: 'landingWaitlist', region: 'us-central1' } },
+      { source: '/api/landing-waitlist-leave', function: { functionId: 'landingWaitlistLeave', region: 'us-central1' } },
       { source: '/api/feature-count', function: { functionId: 'featureCount', region: 'us-central1' } }]);
     const err = t.headers.find((b) => b.regex && new RegExp(b.regex).test('/404.html')); assert.ok(err && new RegExp(err.regex).test('/app/offline.html') && !new RegExp(err.regex).test('/index.html'));
     assert.equal(hdr(err, 'X-Robots-Tag'), 'noindex', 'the error pages are never indexed');

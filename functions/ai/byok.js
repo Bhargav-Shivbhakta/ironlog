@@ -4,6 +4,7 @@
 // and never returned, logged or sent to the client again: the app only sees account/byok = {has, last4, status}.
 // Every error is handled with a plain code: ai.keyInvalid, ai.keyNoAccess, ai.outOfCredit, ai.rateLimited, ai.unavailable, ai.modelUnavailable.
 const { fail } = require('../lib/errors');
+const gate = require('../account/gate');
 const { encrypt, decrypt } = require('../lib/crypto');
 const limit = require('../lib/limit');
 const { requireSignedIn } = require('../lib/entitled');
@@ -14,7 +15,7 @@ const KID = (ctx) => ctx.secret('ENC_CURRENT_KID') || '1';
 const status = (ctx, uid, s) => ctx.db.doc(`users/${uid}/account/byok`).set(s);
 
 async function save(ctx, req) {
-  const uid = await requireSignedIn(ctx, req); await limit.hit(ctx, uid, 'byok');
+  const uid = await requireSignedIn(ctx, req); await limit.hit(ctx, uid, 'byok'); await gate.requireMemberOrOpen(ctx, uid);   // sign-up gate
   const key = req.data && req.data.key; if (typeof key !== 'string' || !FORMAT.test(key.trim())) fail('ai.keyInvalid'); // wrong shape: no network call at all
   const k = key.trim();
   // one real, tiny call proves the key works and has credit; the key is not stored unless it does (or only the credit is the problem)
@@ -37,7 +38,7 @@ async function test(ctx, req) { // "Check my key" button: same tiny call, update
   if (!r.ok) fail(r.code, { retryAfterSec: r.retryAfterSec }); return { status: 'ok' };
 }
 async function toggle(ctx, req) { // "use my own key" on/off (the app can't write account/*). Off: always allowed; on: verified email and the byok rate
-  const on = !!(req.data && req.data.enabled); const uid = await requireSignedIn(ctx, req, { verified: on }); if (on) await limit.hit(ctx, uid, 'byok'); const cur = await settings(ctx, uid); if (!cur.has) fail('ai.noOwnKey');
+  const on = !!(req.data && req.data.enabled); const uid = await requireSignedIn(ctx, req, { verified: on }); if (on) { await limit.hit(ctx, uid, 'byok'); await gate.requireMemberOrOpen(ctx, uid); } const cur = await settings(ctx, uid); if (!cur.has) fail('ai.noOwnKey');
   await status(ctx, uid, { ...cur, enabled: on }); return { enabled: on };
 }
 async function load(ctx, uid) { // used by the door only

@@ -26,6 +26,8 @@
 .ls-c3-nest-film .hero-l h1{font-size: var(--text-hero); line-height: .96; letter-spacing: -.045em; max-width: 9.5ch;}
 .ls-c3-nest-film .lead{font-size: var(--text-lead); line-height: 1.45; color: var(--color-ink-2); max-width: 30ch; margin-top: 28px;}
 .ls-c3-nest-film .actions{display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px;}
+/* coming soon (signup mode waitlist): one line under the buttons */
+.ls-c3-nest-film .soon{margin-top: 20px; font-size: var(--text-md); line-height: 1.45; font-weight: 600; color: var(--color-ink); max-width: 32ch;}
 .ls-c3-nest-film .nest-l h2{font-size: var(--text-h3); line-height: 1.02; letter-spacing: -.035em; max-width: 13ch;}
 .ls-c3-nest-film .grp{margin-top: 28px;}
 .ls-c3-nest-film .grp + .grp{margin-top: 20px;}

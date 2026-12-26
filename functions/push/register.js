@@ -1,5 +1,6 @@
 'use strict';
 const { fail } = require('../lib/errors');
+const gate = require('../account/gate');
 const { sha256 } = require('../lib/crypto');
 const { requireSignedIn } = require('../lib/entitled');
 const limit = require('../lib/limit'); const daily = require('./daily'); const { endpointOk } = require('./hosts');
@@ -9,6 +10,7 @@ const DOORS = ['today', 'training', 'diet', 'todo', 'schedule', 'calendar', 'gro
 const MAX_DEVICES = 10;
 async function register(ctx, req) {
   const uid = await requireSignedIn(ctx, req, { verified: false }); await limit.hit(ctx, uid, 'push');
+  await gate.requireMemberOrOpen(ctx, uid);                                             // sign-up gate (account/gate.js)
   const { token, door, platform, subscription } = req.data || {};
   if (subscription !== undefined) return registerWeb(ctx, uid, door, subscription);   // direct web push: the browser's PushSubscription
   if (typeof token !== 'string' || token.length < 20 || token.length > 4096 || !/^[\w:.\-]+$/.test(token)) fail('input.invalid');

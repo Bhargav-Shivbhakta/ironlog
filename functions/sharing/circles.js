@@ -4,6 +4,7 @@
 // the person; recorded on the member doc), and no bundle (the owner's purchase covers the circle, sharing-model Q1, recommended).
 const { requireEntitled } = require('../lib/entitled');
 const { fail } = require('../lib/errors');
+const gate = require('../account/gate');
 const store = require('../lib/store');
 const cfg = require('../config/sharing');
 const invites = require('./invites'); const grants = require('./grants');
@@ -18,7 +19,8 @@ async function ownerOnly(ctx, cid, uid) { const c = await circle(ctx, cid); if (
 async function refs(ctx, uid) { return (await ctx.db.collection(`users/${uid}/circleRefs`).get()).docs.map((d) => ({ cid: d.id, ...d.data() })); }
 
 async function createCircle(ctx, req) {
-  const { uid } = await guard(ctx, req, 'circle'); const d = req.data || {}; const app = cfg.APPS[d.app]; const name = cleanName(d.name);
+  const { uid } = await guard(ctx, req, 'circle'); await gate.requireMemberOrOpen(ctx, uid);   // sign-up gate (account/gate.js)
+  const d = req.data || {}; const app = cfg.APPS[d.app]; const name = cleanName(d.name);
   if (!app || !name) fail('input.invalid'); if (d.age16 !== true) fail('circle.ageRequired');
   const mine = await refs(ctx, uid); if (mine.length >= cfg.LIMITS.total || mine.filter((r) => r.app === d.app).length >= cfg.LIMITS.perApp) fail('circle.limit');
   const u = (await store.get(ctx.db, `users/${uid}`)) || {}; const cid = `c_${ctx.id().replace(/-/g, '')}`;
@@ -44,7 +46,8 @@ async function previewCircleInvite(ctx, req) {
   return { app: c.app, name: c.name, shape: c.shape, role: inv.role, inviter: owner.displayName || '', sees: c.shape === 'A' ? Object.keys(grants.kindsFor(c.app, inv.role, inv.extra)) : cfg.CIRCLE_KINDS.filter((k) => k !== 'comments' || inv.role !== 'viewer'), ownerSeesYourName: true };
 }
 async function acceptCircleInvite(ctx, req) {
-  const { uid } = await guard(ctx, req); const d = req.data || {}; if (d.age16 !== true) fail('circle.ageRequired');
+  const { uid } = await guard(ctx, req); await gate.requireMemberOrOpen(ctx, uid);   // sign-up gate (account/gate.js)
+  const d = req.data || {}; if (d.age16 !== true) fail('circle.ageRequired');
   const { hash, inv } = await invites.lookup(ctx, uid, d.code, 'circle'); const c = await circle(ctx, inv.cid);
   if (c.state !== 'active') fail('circle.closing'); if (await safety.isBlocked(ctx, uid, c.ownerUid) || await safety.isBlocked(ctx, uid, inv.createdBy)) fail('invite.invalid');
   const mine = await refs(ctx, uid); if (mine.some((r) => r.cid === inv.cid)) fail('household.exists');

@@ -378,6 +378,18 @@ Create **support@**, **privacy@** and **security@** on the domain (LAUNCH-READIN
 `tools/release/help-pages.js`) uses placeholders on the reserved domain `wrenna.example` (`SUPPORT`, `PRIVACY`, `SECURITY` at the top of that
 file). Put the real addresses there, run `node tools/release/help-pages.js`, commit. The production deploy refuses to run until then.
 
+## K1b. The landing waitlist: its domain and daily cap (coming soon, DECISIONS 2026-12-25/26)
+
+- **Domain:** the waitlist endpoints accept only requests from our own pages. Until the domain is decided they accept the placeholder
+  `https://wrenna.app` and `https://www.wrenna.app` plus the project's own `https://<project>.web.app` and `https://<project>.firebaseapp.com`.
+  When the domain is chosen, put it in `functions/.env.<project>` as `LANDING_ORIGINS=https://<domain>,https://www.<domain>` (comma
+  separated, not secret) and deploy the functions: the list **replaces** the wrenna.app placeholder; the project's own domains stay.
+- **First deploy check:** join the waitlist once from the live page and once with `curl` to the function's own address. The first must
+  work, the second must answer 403. If the first answers 403, the rewrite adds a different number of X-Forwarded-For hops: set
+  `LANDING_XFF_HOPS` in the same file (default 2) and deploy again.
+- **Daily cap:** all waitlist joins and leaves together stop at 2,000 a day (429 until the next day, with a warning in the logs). Change it
+  in Firestore `config/flags.waitlistDayCap` (a number).
+
 ## K2. Identity Platform: the age step nobody can skip (CEO step, before public sign-up)
 
 The sign-up asks for the date of birth (18 and over) and the consents. A person who calls Firebase Auth directly could skip that screen, so a
