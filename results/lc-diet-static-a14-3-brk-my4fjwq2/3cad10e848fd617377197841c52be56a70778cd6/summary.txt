@@ -1,0 +1,4 @@
+request: lc-diet-static-a14-3-brk-my4fjwq2 by builder
+FAIL 18s #1 node tools/test/launch/break.js diet A14 3; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js diet
+    not ok 27 - workout day (AUT-040): protein goes up inside the rule; calories go up only for Keep and Gain, never for Lose
+    FAIL diet: unit tests 204 pass, 1 fail, in 35 files
