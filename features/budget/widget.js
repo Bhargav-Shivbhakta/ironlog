@@ -24,7 +24,11 @@ export function installBudget({ model: m, registry, look = () => document.docume
   let handle = null, name = null, ready = null; const D = { tx: null, err: '', imp: null, review: [], settings: {}, toggles: [] };
   if (typeof document !== 'undefined' && !document.querySelector('link[data-budget-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./budget.css', import.meta.url).href; l.dataset.budgetCss = ''; document.head.append(l); }
   let started = false;
-  const ensure = () => (ready = ready || eng.loadCurrency().then(() => m.load()).then(async () => { D.set = await eng.settings(); }).then(() => { if (!started) { started = true; setTimeout(() => startAutos().catch(() => {}), 4000); } }));
+  // BUD-251: the first open gives the default categories (engines/budget/seed.js), once, with Undo; never while looking at someone else's Budget
+  let seeded = null;
+  const seedOnce = async () => { try { if (localStorage.getItem('hub.viewAs')) return; } catch { /* no storage: go on */ }
+    try { if ((await eng.settings()).catsSeeded || !eng.mk) return; seeded = await (await import('../../engines/budget/seed.js')).seedDefaults(eng); } catch { seeded = null; } };
+  const ensure = () => (ready = ready || eng.loadCurrency().then(seedOnce).then(() => m.load()).then(() => { if (seeded) { const r = seeded; seeded = null; say(r.msg, r.undo, 'ok'); } }).then(async () => { D.set = await eng.settings(); }).then(() => { if (!started) { started = true; setTimeout(() => startAutos().catch(() => {}), 4000); } }));
   // the whole history is read only when a screen needs it (History, Reviews, the app sections); the widget runs on this and last month
   async function loadData() { D.book = await eng.book(); D.set = await eng.settings(); }
   const reload = async () => { await m.load(); if (D.book) await loadData(); else D.set = await eng.settings(); };
@@ -75,6 +79,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
     const show = () => { toast({ message, kind, action: own || undo ? own || { label: 'Undo', run: async () => { await undo(); await refresh(); toast({ message: 'Undone' }); placeToast(); } } : null }); placeToast(); };
     const t0 = performance.now(), wait = () => (document.querySelector('.sheet.is-leaving') && performance.now() - t0 < 700 ? requestAnimationFrame(wait) : show()); wait();
   };
+  if (eng.onRefused) eng.onRefused((msg) => { say(msg, null, 'error'); refresh().catch(() => {}); });   // a refused save is never silent (C-3)
   const done = async (r) => { await refresh(); if (r && r.msg) say(r.msg, r.noUndo ? null : r.undo, r.error ? 'error' : 'ok'); if (r && r.focus) { const e = document.querySelector(r.focus); if (e) e.focus(); } };
 
   const applyUsual = (d) => m.applyUsual(d, D.set);
