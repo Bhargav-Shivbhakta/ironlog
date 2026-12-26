@@ -1,0 +1,14 @@
+$ node tools/test/launch/a8-undo.js skin
+PASS every change shows Undo or asks first: 1 of 2 controls change data (skin 390)
+PASS Undo writes the change back (skin 390)
+PASS no JS errors (skin 390)
+PASS a double tap makes one new record, not two (1 controls tried) (skin 390)
+WARN same millisecond: no two controls that change data on the first screen (skin 390)
+PASS every change shows Undo or asks first: 0 of 6 controls change data (skin 1440)
+PASS Undo writes the change back (skin 1440)
+PASS no JS errors (skin 1440)
+PASS a double tap makes one new record, not two (0 controls tried) (skin 1440)
+WARN same millisecond: no two controls that change data on the first screen (skin 1440)
+ALL PASS (2 warnings)
+
+
