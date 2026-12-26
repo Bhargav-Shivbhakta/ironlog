@@ -1,0 +1,5 @@
+request: lc-diet-static-a14-1-brk-my4c7nqt by builder
+FAIL 17s #1 node tools/test/launch/break.js diet A14 1; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js diet
+    not ok 2 - not enough data yet: needs 3 weigh-ins and 5 logged days in the week; says what is missing
+    not ok 8 - confidence says how sure the card is
+    FAIL diet: unit tests 203 pass, 2 fail, in 35 files

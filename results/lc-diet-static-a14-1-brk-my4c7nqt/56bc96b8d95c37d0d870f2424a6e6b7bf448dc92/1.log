@@ -1,0 +1,11 @@
+$ node tools/test/launch/break.js diet A14 1; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js diet
+break.js: A14 #1 engines/diet/adaptive.js: a day on the first day of the window counts
+break.js: A14 broken for diet
+  not ok 2 - not enough data yet: needs 3 weigh-ins and 5 logged days in the week; says what is missing
+  not ok 8 - confidence says how sure the card is
+FAIL diet: unit tests 203 pass, 2 fail, in 35 files
+PASS diet: no JS errors on the door at 390
+PASS diet: no JS errors on the door at 1440
+1 FAILED
+
+
