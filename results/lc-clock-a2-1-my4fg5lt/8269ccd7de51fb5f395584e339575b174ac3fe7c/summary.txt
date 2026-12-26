@@ -1,0 +1,5 @@
+request: lc-clock-a2-1-my4fg5lt by builder
+PASS 11s #1 V=1 node tools/test/training-taps.js tools/test/jobs/clock-door.json --page "app/clock/index.html" --widths 390
+PASS 17s #2 V=1 node tools/test/training-taps.js tools/test/jobs/clock-hero.json --page "features/clock/dev.html?widgets=clock:L&hero=1&running=1" --widths 390
+PASS 75s #3 V=1 node tools/test/training-taps.js tools/test/jobs/clock-l.json --page "features/clock/dev.html?widgets=clock:L" --widths 390
+PASS 30s #4 V=1 node tools/test/training-taps.js tools/test/jobs/clock-m-running.json --page "features/clock/dev.html?widgets=clock:M&running=1" --widths 390
