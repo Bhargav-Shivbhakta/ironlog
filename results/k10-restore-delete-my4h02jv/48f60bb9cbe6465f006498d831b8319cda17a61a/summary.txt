@@ -1,0 +1,2 @@
+request: k10-restore-delete-my4h02jv by builder
+PASS 20s #1 cd functions && npm ci --ignore-scripts --no-audit --no-fund && cd .. && export GCLOUD_PROJECT=demo-hub && rm -rf /tmp/emu-bk && firebase emulators:exec --only firestore --project demo-hub --export-on-exit=/tmp/emu-bk "node tools/release/emulator/restore-and-delete.js --phase backup" && firebase emulators:exec --only auth,firestore,storage --project demo-hub --import=/tmp/emu-bk "node tools/release/emulator/restore-and-delete.js --phase restore"
