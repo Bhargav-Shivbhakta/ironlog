@@ -1,0 +1,68 @@
+$ cd test/rules && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"storage":{"rules":"storage.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"storage":{"host":"127.0.0.1","port":9199},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore,storage --project demo-hub "node --test --test-concurrency=1 abuse.test.js storage.test.js" 2>&1 | grep -E "^(not )?ok|^# (pass|fail)|^  error|PERMISSION_DENIED" | head -80
+# [2026-12-26T12:09:02.863Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515336 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:03.019Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515338 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:03.050Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51533a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+ok 1 - quota.no on a person: no new record of that kind (or of any kind with all); updates and deletes go on; other kinds go on
+# [2026-12-26T12:09:03.441Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51533f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:03.511Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515340 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:03.549Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515341 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:03.570Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515342 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:03.586Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515343 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:03.604Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515344 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+ok 2 - quota.until in the future pauses every write of that person (own, partner, household, circle, shares, inbox); past, it writes again; others are not paused
+# [2026-12-26T12:09:03.994Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51534b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:04.040Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51534c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:04.160Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515350 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:04.220Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515352 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+ok 3 - quota.no on a household or a circle stops new records there (both members); changing goes on
+# [2026-12-26T12:09:04.413Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515355 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:04.424Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515356 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:04.461Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515358 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:04.465Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515357 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:04.472Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515359 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+ok 4 - a person can never write their own quota (or take it away); the name can still change while a quota is set
+# [2026-12-26T12:09:04.651Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51535b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:04.676Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51535c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:04.693Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51535d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:04.708Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51535e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:04.747Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51535f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:04.764Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515360 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:04.791Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515361 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:04.815Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515362 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:04.843Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515363 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:04.867Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515364 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+ok 5 - typed-in fields are sized: short ones (title, name, label, location, url) 2,000 characters, long ones recordChars(kind): 16,000, a note 300,000
+# [2026-12-26T12:09:05.009Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515367 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.020Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515368 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.077Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51536b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+ok 6 - quota.no edit (far past the data size) stops changes too; deleting still goes on
+# [2026-12-26T12:09:05.225Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51536e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.238Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51536f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.244Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515370 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.257Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515371 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.266Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515372 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.279Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515373 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.284Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515374 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.300Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515375 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.306Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515376 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.310Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515377 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.316Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515378 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.320Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515379 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.326Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51537a error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.332Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51537b error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.350Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51537c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.357Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51537d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.371Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51537e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.404Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a51537f error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.409Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515380 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.415Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515381 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.422Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515382 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.435Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515383 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+# [2026-12-26T12:09:05.457Z]  @firebase/firestore: Firestore (10.14.1): GrpcConnection RPC 'Write' stream 0x7a515384 error. Code: 7 Message: 7 PERMISSION_DENIED: 
+ok 7 - cross-person matrix: a stranger, a household partner and a circle member write nothing of another person's that the owner did not open
+ok 8 - nobody writes a sealed photo from the client (create, overwrite or delete), with or without the Body bundle; only its owner reads it
+ok 9 - every other path is denied, signed in or not
+# pass 9
+# fail 0
+
+
