@@ -1,0 +1,14 @@
+{
+ "name": "lc-skin-a6-my4mwup9",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/launch/a6-keys.js skin",
+   "minutes": 45
+  },
+  {
+   "run": "THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/skin/dev.html?widgets=skin:L'",
+   "minutes": 45
+  }
+ ]
+}
