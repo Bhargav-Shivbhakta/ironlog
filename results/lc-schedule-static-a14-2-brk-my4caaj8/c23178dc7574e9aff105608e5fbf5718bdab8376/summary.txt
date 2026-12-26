@@ -1,0 +1,5 @@
+request: lc-schedule-static-a14-2-brk-my4caaj8 by builder
+FAIL 18s #1 node tools/test/launch/break.js schedule A14 2; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js schedule
+    not ok 21 - events: add, repeat, edit, delete and restore; bad input is refused with a plain message
+    not ok 46 - events on a date (repeats, month ends, automatic blocks) equal the live ones in three zones
+    FAIL schedule: unit tests 109 pass, 2 fail, in 15 files
