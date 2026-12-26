@@ -1,0 +1,19 @@
+$ node tools/test/view-only.js calendar
+PASS the widget is drawn (calendar, view)
+PASS no Today edit mode (calendar, view)
+PASS says it is view only (calendar, view)
+PASS the store can be watched (calendar, view)
+PASS nothing written after 13 taps (calendar, view)
+PASS no field left to type a change into (calendar, view)
+PASS nothing offered that the store has to refuse (calendar, view)
+PASS no JS errors (calendar, view)
+PASS the widget is drawn (calendar, own)
+PASS the store can be watched (calendar, own)
+PASS nothing written after 31 taps (calendar, own)
+PASS nothing offered that the store has to refuse (calendar, own)
+PASS no JS errors (calendar, own)
+PASS the widget is drawn (calendar, edit)
+PASS with edit the controls stay (calendar, edit)
+ALL PASS
+
+
