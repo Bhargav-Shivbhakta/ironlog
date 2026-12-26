@@ -1,0 +1,42 @@
+request: abuse3-vc-my4jfdev by builder
+FAIL 67s #1 cp test/rules/variants/vC.rules firestore.rules && cp firestore.rules test/rules/firestore.rules && cd test/rules && printf '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore --project demo-hub "node --test --test-concurrency=1 kinds.test.js levels.test.js grants.test.js old-writes.test.js abuse-holes.test.js abuse.test.js household.test.js personal.test.js"
+    not ok 1 - 1: a partner cannot add to a full owner tree (the kind, all) or change anything in an edit-stopped one; under the caps it can
+    error: |-
+    not ok 3 - 2: a partner's typed-in fields are sized like the owner's: a 5,000-character name, 300,000-character notes are refused
+    error: |-
+    not ok 14 - a person can never write their own quota (or take it away); the name can still change while a quota is set
+    error: |-
+    not ok 30 - household and grant together: the higher access wins, a lower grant never reduces household edit
+    error: |-
+    not ok 1 - workouts
+    error: |-
+    not ok 2 - cardio
+    error: |-
+    not ok 3 - checkins
+    error: |-
+    not ok 4 - water
+    error: |-
+    not ok 5 - trainingPlan
+    error: |-
+    not ok 6 - body
+    error: |-
+    not ok 7 - waterPlan
+    error: |-
+    not ok 9 - recipes
+    error: |-
+    not ok 10 - meals
+    error: |-
+    not ok 11 - diary
+    error: |-
+    not ok 12 - goals
+    error: |-
+    not ok 20 - routines
+    error: |-
+    not ok 21 - blockDone
+    error: |-
+    not ok 22 - scheduleCategories
+    error: |-
+    not ok 23 - events
+    error: |-
+    not ok 26 - tasks
+    error: |-
