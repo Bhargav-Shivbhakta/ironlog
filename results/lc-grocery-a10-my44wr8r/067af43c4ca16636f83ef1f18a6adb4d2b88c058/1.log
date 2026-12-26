@@ -1,0 +1,30 @@
+$ node tools/test/launch/a10-speed.js grocery
+building dist/ (tools/release/build.js --no-budget) ...
+Measuring dist, ?seed=0.
+Net slow4g (1.6 Mbps, 150 ms RTT), CPU 4x, median of 3. Budgets: bytes <= 80 KB (Today 150), ready cold <= 1.5 s, warm <= 0.5 s, long task <= 50 ms.
+
+### phone
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| grocery | 502 | 200 | 100 | 46 | 1.22 | 0.23 | 0.56 | - | - | 1.24 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+### laptop
+
+| Door | KB raw | KB gzip | KB gz by ready | Files | Ready cold s | Ready warm s | Warm first content s (snapshot) | 1st widget cold s | KB gz by 1st widget | FCP cold s | Long tasks cold (n / worst ms) | Long warm (n / worst) | Reads | Errors | Flags |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--|--|--:|--:|--|
+| grocery | 654 | 264 | 95 | 85 | 1.21 | 0.23 | 0.42 | - | - | 1.25 | 0 / 0 | 0 / 0 | 0 | 0 | BYTES |
+
+Worst frames, grocery phone cold (t ms, duration, scripts: ms invoker function file@pos):
+  186 313ms  
+  507 139ms  138 TimerHandler:setTimeout m index.html?seed=0 329
+
+Worst frames, grocery laptop cold (t ms, duration, scripts: ms invoker function file@pos):
+  182 313ms  
+PASS grocery phone: ready cold 1.22 s, warm 0.23 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 100 KB gz by ready
+PASS grocery laptop: ready cold 1.21 s, warm 0.23 s; long tasks cold 0 (worst 0 ms), warm 0 (worst 0 ms); 95 KB gz by ready
+ALL PASS
+grocery phone cold ready 1.22 warm 0.23
+grocery laptop cold ready 1.21 warm 0.23
+
+
