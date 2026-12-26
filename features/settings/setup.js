@@ -37,5 +37,11 @@ export async function answer({ model, page, s, step, value }) {
   let out = null;
   if (q.apply) out = await q.apply(s, v); else if (q.row) { const r = rowOf(page, q.row); if (r && r.set) await r.set(s, v); }
   if (out && out.then) { try { sessionStorage.setItem('hub.setupThen', out.then); } catch { /* the person opens it themselves */ } }
+  // the latest answer decides; one picked again over an earlier one's addition undoes both, back to before the setup
+  const was = ADDED.get(q), now = out && out.added ? out.added : null;
+  ADDED.set(q, now && was ? { msg: now.msg, undo: async () => { await now.undo(); await was.undo(); } } : now || was || null);
   try { const all = JSON.parse(sessionStorage.getItem('hub.setupAnswers') || '{}'); all[step] = v; sessionStorage.setItem('hub.setupAnswers', JSON.stringify(all)); } catch { /* the summary shows less */ }
 }
+// What an answer added beside its setting (Training's starter programme): shown once, with its Undo, when the setup ends (Done, Skip, the app's settings)
+const ADDED = new Map();
+export function takeAdded() { const list = [...ADDED.values()].filter(Boolean); ADDED.clear(); return list; }

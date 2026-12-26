@@ -147,7 +147,8 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
     const found = (d) => (d.exists ? mark(r.kind, loc.owner, [rec(d)])[0] : null);
     const key = `${s.uid}|${loc.path}`;
     const note = (d) => { if (!d.exists && d.fromCache === false && !SYSTEM_DOC.test(loc.path)) absent.add(key); return d; };       // the account's own records can appear from the server side (a function), so they are asked again
-    if (o.source === 'server') return found(note(await backend.get(loc.path, { source: 'server' })));
+    // strict: the server's own answer or an error, never the cache's "not here" (a new device offline would read an existing record as absent)
+    if (o.source === 'server') { if (o.strict && !backend.online()) throw err('unavailable', 'offline: the server could not be asked'); const d = await backend.get(loc.path, { source: 'server' }); if (o.strict && d.fromCache !== false) throw err('unavailable', 'the server could not be asked'); return found(note(d)); }
     if (absent.has(key)) return null;
     // a cache read of a record the cache lacks goes on to the server: callers in the same moment share that one read
     const local = () => askServer(`${key}|cache`, async () => note(await backend.get(loc.path, { source: 'cache' })));
@@ -164,7 +165,7 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
     const s = session(); const loc = locate(kind, null, o.owner, s); allow('read', loc, kind);
     const q = toQuery(where, o);
     const out = (rows) => mark(kind, loc.owner, rows.map(rec));
-    if (o.source) return out(await backend.query(loc.coll, q, { source: o.source }));
+    if (o.source) { if (o.strict && (o.source !== 'server' || !backend.online())) throw err('unavailable', 'offline: the server could not be asked'); return out(await backend.query(loc.coll, q, { source: o.source })); }
     // No source named: a new device's cache is empty (or partial), so each query asks the server once per
     // page visit, then reads the cache. Offline, or if the server can't answer, the cache answers.
     const key = `${s.uid}|${loc.coll}|${JSON.stringify(q)}`;
