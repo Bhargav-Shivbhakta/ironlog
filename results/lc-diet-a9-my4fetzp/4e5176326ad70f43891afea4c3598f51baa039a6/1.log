@@ -1,0 +1,19 @@
+$ node tools/test/view-only.js diet
+PASS the widget is drawn (diet, view)
+PASS no Today edit mode (diet, view)
+PASS says it is view only (diet, view)
+PASS the store can be watched (diet, view)
+PASS nothing written after 14 taps (diet, view)
+PASS no field left to type a change into (diet, view)
+PASS nothing offered that the store has to refuse (diet, view)
+PASS no JS errors (diet, view)
+PASS the widget is drawn (diet, own)
+PASS the store can be watched (diet, own)
+PASS nothing written after 34 taps (diet, own)
+FAIL nothing offered that the store has to refuse (diet, own) | ["create settings"]
+PASS no JS errors (diet, own)
+PASS the widget is drawn (diet, edit)
+PASS with edit the controls stay (diet, edit)
+1 FAILED
+
+
