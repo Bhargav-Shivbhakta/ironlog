@@ -1,0 +1,3 @@
+request: lc-training-a2-3-my4hyko4 by builder
+PASS 21s #1 V=1 node tools/test/training-taps.js tools/test/jobs/training-tall.json --page "app/index.html?widgets=training:T" --widths 1440
+PASS 23s #2 V=1 node tools/test/training-taps.js tools/test/jobs/training-wide.json --page "app/index.html?widgets=training:W" --widths 1440
