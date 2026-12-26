@@ -1,0 +1,2 @@
+request: abuse-probe2-my4cvm7q by builder
+PASS 11s #1 cd test/rules && cp zz-probe/probe.test.js . && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore --project demo-probe "node --test probe.test.js" 2>&1 | grep -E "PROBE|^ok|^not ok|Error" | head -40

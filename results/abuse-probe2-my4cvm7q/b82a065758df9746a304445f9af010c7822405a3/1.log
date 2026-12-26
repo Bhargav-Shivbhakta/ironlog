@@ -1,0 +1,13 @@
+$ cd test/rules && cp zz-probe/probe.test.js . && cp ../../firestore.rules ../../storage.rules . && printf '{"firestore":{"rules":"firestore.rules"},"emulators":{"firestore":{"host":"127.0.0.1","port":8080},"ui":{"enabled":false}}}' > firebase.ci.json && firebase emulators:exec --config firebase.ci.json --only firestore --project demo-probe "node --test probe.test.js" 2>&1 | grep -E "PROBE|^ok|^not ok|Error" | head -40
+# PROBE c1 small:DENY 7 PERMISSION_DENIED: evaluation error at L4:38 for 'create' @ L4, evaluation error at L4:38 for 'update' @ L4, Unsupported operation error. Received: string(map). Expected: string(int), string(float) | big:DENY 7 PERMISSION_DENIED: evaluation error at L4:38 for 'create' @ L4, evaluation error at L4:38 for 'update' @ L4, Unsupported operation error. Received: string(map). Expected: string(int), string(float)
+ok 1 - probe c1
+# PROBE c2 small:DENY 7 PERMISSION_DENIED: evaluation error at L5:38 for 'create' @ L5, evaluation error at L5:38 for 'update' @ L5, Unsupported operation error. Received: string(list). Expected: string(int), string(float | big:DENY 7 PERMISSION_DENIED: evaluation error at L5:38 for 'create' @ L5, evaluation error at L5:38 for 'update' @ L5, Unsupported operation error. Received: string(list). Expected: string(int), string(float
+ok 2 - probe c2
+# PROBE c3 small:DENY 7 PERMISSION_DENIED: evaluation error at L6:38 for 'create' @ L6, evaluation error at L6:38 for 'update' @ L6, Unsupported operation error. Received: string(map). Expected: string(int), string(float) | big:DENY 7 PERMISSION_DENIED: evaluation error at L6:38 for 'create' @ L6, evaluation error at L6:38 for 'update' @ L6, Unsupported operation error. Received: string(map). Expected: string(int), string(float)
+ok 3 - probe c3
+# PROBE c6 small:DENY 7 PERMISSION_DENIED: evaluation error at L7:38 for 'create' @ L7, evaluation error at L7:38 for 'update' @ L7, Unsupported operation error. Received: string(map). Expected: string(int), string(float) | big:DENY 7 PERMISSION_DENIED: evaluation error at L7:38 for 'create' @ L7, evaluation error at L7:38 for 'update' @ L7, Unsupported operation error. Received: string(map). Expected: string(int), string(float)
+ok 4 - probe c6
+# PROBE c7 small:DENY 7 PERMISSION_DENIED: evaluation error at L8:38 for 'create' @ L8, evaluation error at L8:38 for 'update' @ L8, Unsupported operation error. Received: string(list). Expected: string(int), string(float | big:DENY 7 PERMISSION_DENIED: evaluation error at L8:38 for 'create' @ L8, evaluation error at L8:38 for 'update' @ L8, Unsupported operation error. Received: string(list). Expected: string(int), string(float
+ok 5 - probe c7
+
+
