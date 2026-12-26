@@ -1,7 +1,8 @@
 // The kind registry: where each kind lives, who may share it, how its id is made, how it syncs.
 // Source of truth for the list: docs/DATA-MODEL.md §3.3 and docs/architecture/07-data-access.md §7.2, §7.8.
 //   scope: U personal (users/{uid}/…), H household (households/{hid}/…), UH either (caller chooses)
-//   share: S follows the owner's share level; never = never shareable; hh = household (both members, no levels)
+//   share: S follows the owner's share level; never = never shareable; hh = household (both members, no levels);
+//          ref = one named reader: the record says who may read it and firestore.rules checks that (pledgeProofShares only)
 //   id:    random | fixed (one record per day or per plan: written with merge, never overwritten whole)
 //   sync:  window | all | single (7.2)
 const TABLE = `
@@ -46,6 +47,8 @@ skinPhotos U never fixed all
 skinVault U never fixed single
 pledges U never random all
 pledgeShares U S fixed all
+pledgeProofs U never fixed all
+pledgeProofShares U ref fixed all
 alarms U S random all
 clockLog U never random window
 focusSessions U S random window
@@ -81,7 +84,9 @@ personalPlan U never fixed single
 // listItems = one record per item of a Notes list (kind `lists` holds the head); healthInbox = what the health ingest function wrote (functions write, the person reads, marks imported, deletes; never shared).
 // clockLog = Clock's history of alarms, timers and snoozes beyond the 200 kept on the device (personal, never shared).
 // skinPhotos = sealed progress photos (the image bytes are in Storage `skinPhotos/{uid}/`); skinVault = the wrapped photo key and its recovery data (end-to-end: the server never holds the key). Both owner only, never shared.
-// pledges = the owner's whole pledge records (notes, numbers, sources, prize photo): owner only. pledgeShares = one redacted record per shared pledge (id = the pledge id: status, streak, "A pledge" unless the owner shows names), the only Pledge data a partner reads; the partner's reply fields are written into it.
+// pledges = the owner's whole pledge records (notes, numbers, sources, prize photo): owner only. pledgeShares = one redacted record per shared pledge (id = the pledge id: status, streak, "A pledge" unless the owner shows names), the only Pledge data a partner reads; the partner's reply fields are written into it. It never holds a photo (review M3).
+// pledgeProofs = the owner's proof photos, one record per pledge and day ({pledgeId}_{date}), the last 7 days only (review M4: never inside the pledge).
+// pledgeProofShares = the one proof photo a pledge's agreed referee may see (id = the pledge id, `referee` names them): read by that person only.
 // private = the AI key (never shared); personalPlan = the phased plan and personal values (docs/PLAN-DATA.md; owner only).
 
 export const KINDS = Object.freeze(Object.fromEntries(TABLE.trim().split('\n').map((l) => {

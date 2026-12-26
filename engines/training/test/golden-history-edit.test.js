@@ -64,7 +64,10 @@ test('golden history view: rows, filters, sort, week groups, open state, dropdow
 test('golden CSV: cell escaping and the three exports (text, row count, file name) with every filter', opt, () => {
   const r = rng(62), cells = ['', null, undefined, 0, 5, 'a', 'a,b', 'say "x"', 'l1\nl2', '=1+1', '+7', '-3', '-abc', '@x', '5', '-5', ' =x', '＝'];
   const L0 = liveCtx({ daily: [], lift: [], cardio: [] }, V.defaultFilters());
-  for (const c of cells) same(X.csvCell(c), L0.histCsvCell(c), String(c));
+  // one intended difference (security review L2): the live app left a formula behind a leading space (' =x'); the shared neutraliser
+  // (core/text/csv.js) gives it the apostrophe too. Every other cell is the same as the live app.
+  for (const c of cells) if (c !== ' =x') same(X.csvCell(c), L0.histCsvCell(c), String(c));
+  same(X.csvCell(' =x'), "' =x", 'a formula after a space is neutralised'); same(L0.histCsvCell(' =x'), ' =x', 'what the live app did');
   for (let seed = 1; seed <= 40; seed++) for (const table of ['daily', 'lift', 'cardio']) {
     const data = makeData(seed), f = FILTERS(r, seed), cap = { toasts: [] }, el = {};
     const L = liveCtx(data, f, { showHistToast: (m) => cap.toasts.push(m), Blob: class { constructor(p) { cap.csv = p[0]; } }, URL: { createObjectURL: () => 'u', revokeObjectURL() {} }, document: { createElement: () => el, body: { appendChild() {} } } });

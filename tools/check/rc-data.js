@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'), { pathToFileURL } = require('url');
 const L = require('./lib');
 
-const SPECIAL = ['shares', 'changes', 'inbox', 'healthInbox', 'pushSubscriptions'];        // own match blocks in firestore.rules (healthInbox: functions write, the person reads and clears; pushSubscriptions: registerPush writes, the person reads)
+const SPECIAL = ['shares', 'changes', 'inbox', 'healthInbox', 'pushSubscriptions', 'pledgeProofShares'];        // own match blocks in firestore.rules (healthInbox: functions write, the person reads and clears; pushSubscriptions: registerPush writes, the person reads)
 const FILE_LETTER = { personal: 'p', grants: 'g', household: 'h', circles: 'c', 'functions-only': 'f' };
 const CLASS_FNS = [['S', 'shareableKind'], ['N', 'neverShareable'], ['X', 'specialKind'], ['D', 'dayKind'], ['F', 'ownerFixedKind'],
   ['Hh', 'householdKind'], ['HD', 'householdDayKind'], ['C', 'circleKind']];
@@ -32,7 +32,7 @@ function parseDoc(text) {
   return { found: true, rows, codes };
 }
 const named = (kind, tests) => Object.entries(tests).filter(([f, s]) => FILE_LETTER[f] && (new RegExp('[\'"/ ]' + kind + '[\'"/ ]').test(s) || (ALIAS[kind] && ALIAS[kind].test(s)))).map(([f]) => FILE_LETTER[f]).sort();
-const cls = i => i.scope === 'U' ? (i.share === 'S' ? 'S' : 'never') : i.scope === 'H' ? 'hh' : (i.share === 'S' ? 'S+hh' : 'never+hh');
+const cls = i => i.share === 'ref' ? 'named reader' : i.scope === 'U' ? (i.share === 'S' ? 'S' : 'never') : i.scope === 'H' ? 'hh' : (i.share === 'S' ? 'S+hh' : 'never+hh');
 
 // inp: {kinds, server, docText, rulesText, tests: {name: text}}. Returns {problems: [[kind, what]], info}
 function analyse({ kinds, server, docText, rulesText, tests }) {

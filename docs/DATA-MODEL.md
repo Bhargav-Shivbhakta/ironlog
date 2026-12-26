@@ -638,6 +638,8 @@ Budget preferences: `U/settings/budget` (never shared).
 | Kind | Share | Id | Fields | Replaces |
 |---|---|---|---|---|
 | `pledges` | never | random | `title, why, kind, mode, src:{type, refKind, refId, min, target}, days[], start, perWeek, misses, prize:{name, url, imagePath}, log{date:1/0}, claimed` | `apps/pledge-v3/data/state` |
+| `pledgeProofs` | never | fixed (`{pledgeId}_{date}`) | `pledge, date, img` (a JPEG data URL, 70,000 characters at most); the last 7 days only, older ones hard-deleted by the app (security review M4) | `proofs{date}` inside the pledge, moved out on load |
+| `pledgeProofShares` | named reader | fixed (the pledge id) | `referee, pledge, date, img`: the newest proof of the last 7 days, read only by the referee it names (security review M3) | — |
 | `alarms` | S | random | `time, label, days[], sound, on, tz` | Clock `alarms` |
 | `focusSessions` | S | random | `startedAt, minutes, task, source:'clock'/'schedule'` | `focusSessions` |
 | `dailyScores` | S | `{date}` | Insights score cache, recomputable | `overallLog` |
@@ -1218,11 +1220,13 @@ needs extra care (weight, body, period, birth year, progress photos: opt-in by n
 | `skinVault` | `users/{uid}/skinVault/{id}` | Skin (planned) | never | N | G p | R1 | S |
 | `pledges` | `users/{uid}/pledges/{id}` | Pledge (planned) | never | N | G p | R1 | T |
 | `pledgeShares` | `users/{uid}/pledgeShares/{id}` | Pledge (planned) | S | S D | G p | R1 | T |
+| `pledgeProofs` | `users/{uid}/pledgeProofs/{id}` | Pledge (planned) | never | N D | G p | R1 | H+ |
+| `pledgeProofShares` | `users/{uid}/pledgeProofShares/{id}` | Pledge (planned) | named reader | X | G p | R1 | H+ |
 | `alarms` | `users/{uid}/alarms/{id}` | Clock (planned) | S | S | G | R1 | — |
 | `focusSessions` | `users/{uid}/focusSessions/{id}` | Clock (planned) | S | S | G | R1 | P |
-| `focusPresence` | `households/{hid}/focusPresence/{id}` | Clock (focus together; id is {room}_{uid}) | hh | Hh | G h | R2 | — |
+| `focusPresence` | `households/{hid}/focusPresence/{id}` | Clock (focus together; id is {room}_{uid}) | hh | Hh HD | G h | R2 | — |
 | `dailyScores` | `users/{uid}/dailyScores/{id}` | Hub (planned) | S | S D | G | R1 | H |
-| `transactions` | `users/{uid}/transactions/{id} or households/{hid}/transactions/{id}` | Budget (planned) | S+hh | S Hh | G | R2 | M |
+| `transactions` | `users/{uid}/transactions/{id} or households/{hid}/transactions/{id}` | Budget (planned) | S+hh | S Hh | G h | R2 | M |
 | `budgetCategories` | `users/{uid}/budgetCategories/{id} or households/{hid}/budgetCategories/{id}` | Budget (planned) | S+hh | S Hh | G | R2 | M |
 | `bills` | `users/{uid}/bills/{id} or households/{hid}/bills/{id}` | Budget (planned) | S+hh | S Hh | G | R2 | M |
 | `recurring` | `users/{uid}/recurring/{id} or households/{hid}/recurring/{id}` | Budget (planned) | S+hh | S Hh | G | R2 | M |
@@ -1246,7 +1250,7 @@ needs extra care (weight, body, period, birth year, progress photos: opt-in by n
 | `private` | `users/{uid}/private/{id}` | Core: AI | never | N | G p | R5 | S |
 | `personalPlan` | `users/{uid}/personalPlan/{id}` | Core: plan loader | never | N F | G g | R1 | H+ |
 | `account` | `users/{uid}/account/{id}` | Core: billing | functions-only | X | f | R8 | M-low |
-| `grants` | `users/{uid}/grants/{grantee}__{kind}` | Core: sharing | functions-only (owner may lower edit→view) | X | g | R8 | — |
+| `grants` | `users/{uid}/grants/{grantee}__{kind}` | Core: sharing | functions-only (owner may lower edit→view) | X | g p | R8 | — |
 | `circleRefs` | `users/{uid}/circleRefs/{cid}` | Core: sharing | functions-only | X | c | R8 | — |
 | `busySlots` | `users/{uid}/busySlots/{id}` | Core: sharing | functions-only; grantee reads (view) | X | g | R8 | P |
 | `households` | `households/{hid}, members/{uid}, people/{pid}` | Core: identity | functions-only | own match | h | R9 | — |

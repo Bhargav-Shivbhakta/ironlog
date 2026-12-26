@@ -5,7 +5,7 @@ import { KINDS, SHAREABLE, SERVER_KINDS, kindInfo } from './kinds.js';
 test('registry: every kind has a valid shape', () => {
   for (const k of Object.values(KINDS)) {
     assert.ok(['U', 'H', 'UH'].includes(k.scope), k.kind);
-    assert.ok(['S', 'never', 'hh'].includes(k.share), k.kind);
+    assert.ok(['S', 'never', 'hh', 'ref'].includes(k.share), k.kind);
     assert.ok(['random', 'fixed'].includes(k.id), k.kind);
     assert.ok(['window', 'all', 'single'].includes(k.sync), k.kind);
   }

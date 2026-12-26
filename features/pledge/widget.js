@@ -69,6 +69,7 @@ export function installPledge({ model: m, registry, today, look = () => document
   }
   const closeSheet = () => { if (!handle) return; const h = handle; handle = null; name = null; h.close(true); };
   const ctx = { m, eng, ready, store, get D() { return D; }, set D(v) { D = v; }, redraw: () => redrawSheet(), hasSheet: () => !!handle, say, run, closeSheet, show, refresh, today, automations, dev, mod };
+  if (eng && eng.onProblem) eng.onProblem((msg) => say({ msg, noUndo: true, err: true }));   // a refused save or share is never silent (C-3)
 
   // ---------- core actions ----------
   const act = {

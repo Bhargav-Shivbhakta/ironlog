@@ -11,9 +11,9 @@ export function view(p, T, { level = 'view', titles = false } = {}) {
   return { id: p.id, title: open ? p.title : 'A pledge', status: c.status, streak: c.streak, daysLeft: c.daysLeft, missed: c.missed, allowed: c.allowed, prize: open ? (p.prize && p.prize.name) || '' : '', tickedToday: !!(p.log && p.log[T]), dueToday: dueToday(p, T), claim: p.claim ? p.claim.state : null, level };
 }
 // The ONE record a partner may read (kind `pledgeShares`, id = the pledge id). Built here from what the owner chose; the pledge itself stays owner-only.
-// It never holds notes, numbers, source data, the why, the prize photo or the link. The one photo it can hold is a proof photo (rating gap 6):
-// the newest of the last 7 days, only for an agreed referee and only when the owner switched on proofShare for that pledge.
-// It never holds notes, numbers, source data, the why or the link. `reply` and `claimReply` (each with its writer, `replyBy` / `claimReplyBy`) are written by the partner, never by this function.
+// It never holds notes, numbers, source data, the why, the prize photo, any proof photo or the link (every Pledge reader can read it; review M3).
+// The proof photo (rating gap 6), the newest of the last 7 days, for an agreed referee when the owner switched on proofShare, goes in its own
+// record that only that referee reads (pledgeProofShares, engines/pledge/proofs.js); `photo` here only says that there is one. `reply` and `claimReply` (each with its writer, `replyBy` / `claimReplyBy`) are written by the partner, never by this function.
 export function proofFor(p, T) {
   const s = p && p.supporter; if (!s || s.role !== 'referee' || s.state !== 'agreed' || p.proofShare !== true) return null;
   const from = addDays(T, -6), d = Object.keys(p.proofs || {}).filter((k) => k >= from && k <= T && /^data:image\/jpeg;base64,/.test(p.proofs[k])).sort().pop();
@@ -22,7 +22,7 @@ export function proofFor(p, T) {
 export function shareRecord(p, T, { titles = false } = {}) {
   const v = view(p, T, { titles }), s = p && p.supporter;
   if (!v || !(s || p.squad)) return { active: false, title: '', prize: '', status: 'stopped', streak: 0, daysLeft: 0, missed: 0, allowed: 0, tickedToday: false, dueToday: false, claim: null, supporter: null, squad: false, day: T };
-  return { active: true, title: v.title, prize: v.prize, status: v.status, streak: v.streak, daysLeft: v.daysLeft, missed: v.missed, allowed: v.allowed, tickedToday: v.tickedToday, dueToday: v.dueToday, claim: v.claim, supporter: s ? { uid: s.uid, role: s.role, state: s.state, cheer: s.cheer !== false, since: s.since || null } : null, squad: !!p.squad, day: T, proof: proofFor(p, T) };
+  return { active: true, title: v.title, prize: v.prize, status: v.status, streak: v.streak, daysLeft: v.daysLeft, missed: v.missed, allowed: v.allowed, tickedToday: v.tickedToday, dueToday: v.dueToday, claim: v.claim, supporter: s ? { uid: s.uid, role: s.role, state: s.state, cheer: s.cheer !== false, since: s.since || null } : null, squad: !!p.squad, day: T, photo: !!proofFor(p, T) };
 }
 // squad: who ticked today, nothing else. `items` are share records (own ones built with shareRecord, others read from `pledgeShares`)
 export function squadRow(members, itemsByUid, T) {

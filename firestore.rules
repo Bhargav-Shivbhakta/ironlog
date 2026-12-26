@@ -1,6 +1,6 @@
 // Rules for the new data model (docs/DATA-MODEL.md §3.5 revision 7) extended with grants, circles and roles
 // (docs/product/sharing-model.md §7, T-115 / PLAN 4.7). NOT DEPLOYED. Supersedes tools/data/firestore.rules (kept for history).
-// Tests: test/rules/rules.test.js (Firestore emulator; see test/rules/README.md). Reviewed by the security lead (K-1, K-10).
+// Tests: test/rules/*.test.js (Firestore emulator; see test/rules/README.md). Reviewed by the security lead (K-1, K-10).
 // Added in this file: users/{uid}/grants (Shape A, role grants), circles/{cid}/... (Shape B), `account` kind (read only),
 // `personalPlan` kind (owner only, never shared), `busySlots` (function-written, grant view only), proposal inbox type.
 //
@@ -84,17 +84,20 @@ service cloud.firestore {
     // Sign-in, device and personal-app settings: never visible to anyone else.
     function neverShareable(k) {
       return k in ['private', 'reminders', 'settings', 'layouts', 'photos',
-                   'automations', 'proposals', 'automationRuns', 'taskTemplates', 'personalPlan', 'clockLog', 'skinPhotos', 'skinVault', 'pledges'];
+                   'automations', 'proposals', 'automationRuns', 'taskTemplates', 'personalPlan', 'clockLog', 'skinPhotos', 'skinVault', 'pledges',
+                   'pledgeProofs'];
     }
     // Kinds with their own match blocks below (not handled by the generic personal rule).
     // grants/circleRefs/account/busySlots are written by Cloud Functions only; the person reads them (own-tree read rule).
     // pushSubscriptions: written only by registerPush/unregisterPush (format checks, 10-device cap, push-service hosts only; review M2), read by the person.
-    function specialKind(k) { return k in ['shares', 'changes', 'inbox', 'grants', 'circleRefs', 'account', 'busySlots', 'bankFeed', 'healthInbox', 'pushSubscriptions']; }
+    // pledgeProofShares: the one proof photo a pledge's referee may see; read by the owner and the referee it names, nobody else (review M3).
+    function specialKind(k) { return k in ['shares', 'changes', 'inbox', 'grants', 'circleRefs', 'account', 'busySlots', 'bankFeed', 'healthInbox', 'pushSubscriptions',
+                                           'pledgeProofShares']; }
     // One-record-per-day (or per fixed key) kinds: two offline devices may both "create" the same id.
     function dayKind(k) {
       return k in ['workouts', 'checkins', 'water', 'skinDone', 'skinTracking', 'skinReviews', 'blockDone',
                    'dailyScores', 'goals', 'trainingPlan', 'body', 'waterPlan', 'skinPlan', 'routines',
-                   'scheduleCategories', 'pledgeShares'];
+                   'scheduleCategories', 'pledgeShares', 'pledgeProofs'];
     }
     // Fixed-id never-shareable docs (settings/clock, layouts/compact, automations/rules): late create, owner only.
     function ownerFixedKind(k) { return k in ['settings', 'layouts', 'automations', 'personalPlan']; }
@@ -107,9 +110,58 @@ service cloud.firestore {
     }
     // focus together (Clock): each member writes only their own presence ({room}_{uid}, uid = the writer), at any share level, so a view-only
     // partner can still be seen focusing; nobody changes or removes anyone else's (engines/clock/rooms.js)
-    function presenceOk(kind, id) { return kind != 'focusPresence' || (request.resource.data.get('uid', '') == request.auth.uid && id == request.resource.data.get('room', '') + '_' + request.auth.uid); }
+    // review L6: only the fields rooms.js writes, each small and of a fixed shape. The name others see comes from the household's member list
+    // (features/clock: rooms.js nameOf), never from this record, so a record cannot pose as someone else.
+    function presenceOk(kind, id) {
+      return kind != 'focusPresence' || (request.resource.data.get('uid', '') == request.auth.uid && id == request.resource.data.get('room', '') + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['room', 'uid', 'name', 'state', 'at', 'minutes', 'label', 'host', 'owner', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'deleted', 'v', 'lastChangeId'])
+        && request.resource.data.room is string && request.resource.data.room.matches('[A-Z0-9]{4,8}')
+        && request.resource.data.get('state', '') in ['idle', 'paused', 'work', 'break', 'left']
+        && request.resource.data.get('name', '') is string && request.resource.data.get('name', '').size() <= 60
+        && request.resource.data.get('label', '') is string && request.resource.data.get('label', '').size() <= 40
+        && request.resource.data.get('at', 0) is number && request.resource.data.get('minutes', 0) is number
+        && request.resource.data.get('minutes', 0) >= 0 && request.resource.data.get('minutes', 0) <= 1440
+        && request.resource.data.get('host', false) is bool);
+    }
     function presenceOwnOld(kind) { return kind != 'focusPresence' || resource.data.get('uid', '') == request.auth.uid; }
-    function householdDayKind(k) { return k in ['pantry', 'shopWeeks', 'settings']; }
+    // focusPresence: a member's own record is written again on every heartbeat and on leave (store.create merges a fixed id with fresh create stamps)
+    function householdDayKind(k) { return k in ['pantry', 'shopWeeks', 'settings', 'focusPresence']; }
+
+    // ---------- Budget comments and reactions on a household transaction (review L4) ----------
+    // comments [{by, at, text}] and reactions {uid: 'ok'|'thanks'|'ask'}: a member adds, changes or removes ONLY entries signed with their own uid.
+    // A write may take away at most one comment and add at most one (an edit is both), each by me; the other entries stay exactly as they were
+    // (the sizes must add up, so a duplicate cannot hide a removal). Reactions: only my own key changes. A new transaction starts with none
+    // but mine. engines/budget/engine.js writes them with arrayUnion / arrayRemove and `reactions.<me>`, so it never rewrites anyone else's.
+    function commentOk(c) {
+      return c is map && c.keys().hasOnly(['by', 'at', 'text']) && c.get('by', '') == me()
+        && c.get('text', null) is string && c.text.size() > 0 && c.text.size() <= 280 && c.get('at', null) is number;
+    }
+    function commentsChangeOk(a, b) {
+      return a == b
+        || (a == null && b is list && (b.size() == 0 || (b.size() == 1 && b[0] is map && b[0].get('by', '') == me())))
+        || (a is list && a.size() <= 40 && b == null && (a.size() == 0 || (a.size() == 1 && commentOk(a[0]))))
+        || (a is list && a.size() <= 40 && b is list
+            && b.removeAll(a).size() <= 1 && a.removeAll(b).size() <= 1
+            && a.size() - b.size() == a.removeAll(b).size() - b.removeAll(a).size()
+            && (b.removeAll(a).size() == 0 || (b.removeAll(a)[0] is map && b.removeAll(a)[0].get('by', '') == me()))
+            && (a.removeAll(b).size() == 0 || commentOk(a.removeAll(b)[0])));
+    }
+    function reactionOk(a) { return !(me() in a) || a[me()] in ['ok', 'thanks', 'ask']; }
+    function reactionsChangeOk(a, b) {
+      return a == b
+        || (a == null && b is map && b.keys().hasOnly([me()]))
+        || (a is map && b == null && a.keys().hasOnly([me()]) && reactionOk(a))
+        || (a is map && b is map && a.diff(b).affectedKeys().hasOnly([me()]) && reactionOk(a));
+    }
+    function txnNotesNew(kind) {
+      return kind != 'transactions'
+        || (commentsChangeOk(request.resource.data.get('comments', null), null) && reactionsChangeOk(request.resource.data.get('reactions', null), null));
+    }
+    function txnNotesUpdate(kind) {
+      return kind != 'transactions'
+        || (commentsChangeOk(request.resource.data.get('comments', null), resource.data.get('comments', null))
+            && reactionsChangeOk(request.resource.data.get('reactions', null), resource.data.get('reactions', null)));
+    }
 
     // ---------- household records follow a level (CEO 2026-12-22): every household kind ----------
     // Both members read them. Whoever started the household may always change them; anyone who joined only while the starter's share doc for that kind
@@ -160,7 +212,7 @@ service cloud.firestore {
     // Reading and deleting are never gated. The lists between catalog:begin and catalog:end are printed by `node functions/lib/catalog.js`.
     // catalog:begin
     function bundleOf(k) {
-      return k in ['workouts', 'cardio', 'checkins', 'water', 'waterPlan', 'diary', 'goals', 'recipes', 'meals', 'trainingPlan', 'body', 'skinPlan', 'skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews', 'skinPhotos', 'skinVault', 'pledges', 'pledgeShares', 'foods'] ? 'b'
+      return k in ['workouts', 'cardio', 'checkins', 'water', 'waterPlan', 'diary', 'goals', 'recipes', 'meals', 'trainingPlan', 'body', 'skinPlan', 'skinDone', 'skinProducts', 'skinCheckins', 'skinTracking', 'skinReviews', 'skinPhotos', 'skinVault', 'pledges', 'pledgeShares', 'pledgeProofs', 'pledgeProofShares', 'foods'] ? 'b'
            : k in ['routines', 'blockDone', 'scheduleCategories', 'taskLists', 'taskTemplates'] ? 'd'
            : k in ['transactions', 'budgetCategories', 'bills', 'recurring', 'debts', 'accounts', 'investments', 'incomeSources', 'taxReturns', 'chores', 'choreLog', 'products', 'pantry', 'pantryMoves', 'shopWeeks', 'shopLines', 'notes', 'lists', 'listItems'] ? 'h' : '';
     }
@@ -438,6 +490,52 @@ service cloud.firestore {
       allow get: if signedIn() && me() != uid && resource.data.get('share', false) == true && isPartnerOf(uid);
     }
 
+    // ---------- Pledge: the referee's proof photo (review M3) ----------
+    // pledgeProofShares/{pledgeId} {referee, pledge, date, img}: written by the owner only while they switched "Show my photos" on for a pledge
+    // with an agreed referee (engines/pledge/share.js proofFor); removed when that ends. A `get` by the referee it names, and only while that
+    // person can still read the owner's Pledge (household share level, or a circle grant): a household partner or a Pledge-circle viewer who
+    // is not the named referee is refused, whatever their level. Nobody but the owner lists, writes or deletes.
+    match /users/{uid}/pledgeProofShares/{pid} {
+      allow get: if signedIn() && (me() == uid
+        || (resource.data.get('referee', '') == me()
+            && (partnerCan(uid, 'pledgeShares', ['view', 'edit']) || grantRead(uid, 'pledgeShares'))));
+      allow list: if signedIn() && me() == uid;
+      allow create, update: if signedIn() && me() == uid && joinedOrOpen()
+        && newOwner() == uid && (stampedNew() || stampedUpdate()) && smallDoc()
+        && request.resource.data.get('referee', null) is string && request.resource.data.referee.size() > 0 && request.resource.data.referee.size() <= 128
+        && request.resource.data.referee != uid
+        && request.resource.data.get('pledge', null) == pid
+        && request.resource.data.get('date', null) is string && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.get('img', null) is string && request.resource.data.img.size() <= 70000
+        && request.resource.data.img.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')
+        && paidWriteOk(uid, 'pledgeShares');
+      allow delete: if signedIn() && me() == uid;
+    }
+
+    // ---------- Pledge proof photos (review M4): one small record per pledge and day, never inside the pledge ----------
+    // pledgeProofs/{pledgeId}_{date} {pledge, date, img}: a JPEG data URL of at most 70,000 characters (the app makes them under 60,000).
+    // A pledge record may lose its old `proofs` map (the move to pledgeProofs, engines/pledge/proofs.js) but never gain or change one, so
+    // no app version can grow a pledge past Firestore's 1 MiB again. New photos past 7 days are deleted by the app (owner-only hard delete);
+    // photos moved from the old map are all kept (`kept: true`), because dropping them needs the owner's OK (D-5).
+    function proofRecordOk(kind, id) {
+      return kind != 'pledgeProofs'
+        || (request.resource.data.get('img', null) is string && request.resource.data.img.size() <= 70000
+            && request.resource.data.img.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')
+            && request.resource.data.get('pledge', null) is string && request.resource.data.get('date', null) is string
+            && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+            && request.resource.data.get('kept', false) is bool);       // kept: moved from the old map, never trimmed (D-5: no data dropped)
+    }
+    function noNewProofsOnCreate(kind) { return kind != 'pledges' || !request.resource.data.keys().hasAny(['proofs']); }
+    // the shared record every Pledge reader sees never carries a photo (review M3): `proof` may only be null (older app versions send null)
+    function shareHasNoPhoto(kind) { return kind != 'pledgeShares' || request.resource.data.get('proof', null) == null; }
+    function noNewProofsOnUpdate(kind) {
+      return kind != 'pledges' || !request.resource.data.keys().hasAny(['proofs'])
+        || request.resource.data.get('proofs', null) == resource.data.get('proofs', null)
+        || (request.resource.data.proofs is map && resource.data.get('proofs', null) is map
+            && request.resource.data.proofs.diff(resource.data.proofs).addedKeys().size() == 0
+            && request.resource.data.proofs.diff(resource.data.proofs).changedKeys().size() == 0);   // the migration moves days out one by one
+    }
+
     // ---------- personal records ----------
     // No `c ? a : b` with a record read in it (2026-12-23): a `set` also evaluates the update rule with resource == null, and that ternary crashed
     // the emulator's rules engine (IllegalStateException "ternary operator predicate is always boolean"); the client retried forever. Same logic in && / ||.
@@ -447,12 +545,12 @@ service cloud.firestore {
         && (me() == uid || (!privateDoc(kind, id) && (partnerCan(uid, kind, ['view', 'edit']) || grantRead(uid, kind))));
       allow create: if signedIn() && !specialKind(kind)
         && (shareableKind(kind) || neverShareable(kind))
-        && newOwner() == uid && stampedNew() && smallDoc()
+        && newOwner() == uid && stampedNew() && smallDoc() && proofRecordOk(kind, id) && noNewProofsOnCreate(kind) && shareHasNoPhoto(kind)
         && ((me() == uid && joinedOrOpen()) || (me() != uid && !privateDoc(kind, id) && partnerCreateOk(kind) && canWrite(uid, kind) && partnerLoggedNew(uid, kind, id)))
         && paidWriteOk(uid, kind);
       allow update: if signedIn() && !specialKind(kind)
         && (shareableKind(kind) || neverShareable(kind))
-        && oldOwner() == uid && newOwner() == uid && smallDoc()
+        && oldOwner() == uid && newOwner() == uid && smallDoc() && proofRecordOk(kind, id) && noNewProofsOnUpdate(kind) && shareHasNoPhoto(kind)
         && (stampedUpdate()                                            // normal update
             || (dayKind(kind) && stampedNew())                         // late create of a day record (offline)
             || (me() == uid && ownerFixedKind(kind) && stampedNew()))  // late create of an owner-only fixed doc
@@ -476,8 +574,9 @@ service cloud.firestore {
         allow read: if isMember(hid);
         allow write: if false;
       }
-      // Wren shares and use (CEO 2026-12-25): every member reads them; no client writes them, the owner included. Only the household owner
-      // changes the shares, through setWrenShares (functions/ai/shares.js checks createdBy); the AI door writes the use. test/rules/wren-shares.test.js
+      // Wren shares and use (CEO 2026-12-25): every member reads them; no client writes them, the owner included. Only Cloud Functions write
+      // here (the household owner's share change and the AI door's use are server code that comes with the pricing work, with its own rules test).
+      // Until that lands, the block is read-for-members, write-false and covered by no test of its own (security review L10).
       match /wren/{doc} {
         allow read: if isMember(hid);
         allow write: if false;
@@ -495,12 +594,12 @@ service cloud.firestore {
         allow create: if isMember(hid) && householdKind(kind)
           && newOwner() != 'MISSING' && householdOwnerOk(hid, newOwner())
           && stampedNew() && smallDoc() && colourOwn(kind, id) && (householdMay(hid, householdShareKey(kind, id)) || assigneeSpawn(hid, kind) || kind == 'focusPresence') && presenceOk(kind, id)
-          && householdPaidOk(hid, kind);
+          && txnNotesNew(kind) && householdPaidOk(hid, kind);
         allow update: if isMember(hid) && householdKind(kind)
           && oldOwner() != 'MISSING' && newOwner() == oldOwner() && householdOwnerOk(hid, oldOwner())
           && (stampedUpdate() || (householdDayKind(kind) && stampedNew()))
           && smallDoc() && (colourOwn(kind, id) || colourOnly()) && (householdMay(hid, householdShareKey(kind, id)) || assigneeUpdate(hid, kind) || kind == 'focusPresence') && presenceOk(kind, id) && presenceOwnOld(kind)
-          && householdPaidOk(hid, kind);
+          && txnNotesUpdate(kind) && householdPaidOk(hid, kind);
         allow delete: if isMember(hid) && householdKind(kind)
           && oldOwner() != 'MISSING' && householdOwnerOk(hid, oldOwner()) && colourOwn(kind, id) && (householdMay(hid, householdShareKey(kind, id)) || kind == 'focusPresence') && presenceOwnOld(kind);
       }
@@ -609,7 +708,7 @@ service cloud.firestore {
       }
     }
 
-    // ---------- The public landing page (site/landing/landing.js) and the admin site (admin/, docs/ADMIN.md) ----------
+    // ---------- The public landing page (site/landing/landing.js) and the admin site (admin/, functions/admin/index.js) ----------
     // site/landing and site/support: public documents, read signed out. NO client writes them, admins included: the admin
     // functions do, so every change is checked and logged (adminLog). History (siteVersions), adminLog, config and ops
     // have no rule: denied to every client. Admins get no access to anyone's data.

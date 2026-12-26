@@ -29,4 +29,4 @@ export async function peek(h, reg, c = {}) {      // lazy.js PEEKS: via('../diet
   const hold = c.hold && c.hold('diet', { widget: '.widget[data-type="diet"]', ctl: '[data-act^="d."]', kind });   // taps before the full widget are held and replayed once on the same control
   return { upgraded: () => hold && hold.done() };
 }
-export { peek as peekDiet };
+// no `peekDiet` alias: lazy.js loads `peek`, and Diet's first paint sits on its 8 KB budget (each byte counts; tools/release/widget-budget.json)

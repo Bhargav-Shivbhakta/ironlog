@@ -10,7 +10,7 @@ export const FORFEIT_APPS = { chores: 'Chores', schedule: 'Schedule', todo: 'To-
 export const DEFAULTS = { ai: false, photoStorage: false, health: false, remind: true, restPerMonth: 2, shareTitles: false, github: false, githubUser: '', strava: false };
 
 export function createExtra(c) {
-  const { deps, S, T, nowMin, now, ports, row, view, calcOf, write, back, emit, clone, load, list, mine, syncLinked, rest } = c;
+  const { deps, S, T, nowMin, now, ports, row, view, calcOf, write, back, emit, clone, load, list, mine, syncLinked, rest, proofs = null } = c;
   const store = deps.store, me = () => (deps.me ? deps.me() : store.me && store.me()), others = () => (deps.people ? deps.people() : []).filter((x) => x.uid !== me());
   let cfg = { ...DEFAULTS };
   // the AI client, the photo store, the templates and the backup code are loaded when first used, not when the door opens
@@ -19,13 +19,27 @@ export function createExtra(c) {
   async function settings() { const r = await store.get({ kind: 'settings', id: 'pledge' }).catch(() => null); cfg = { ...DEFAULTS, ...(r || {}) }; for (const k of ['id', 'owner', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy', 'lastChangeId', 'deleted', 'v']) delete cfg[k]; return { ...cfg }; }
   async function setSettings(patch) { const old = { ...cfg }; cfg = { ...cfg, ...patch }; await store.create('settings', patch, { id: 'pledge' }); if ('shareTitles' in patch) await publishAll(); return { undo: async () => { cfg = old; await store.create('settings', Object.fromEntries(Object.keys(patch).map((k) => [k, old[k]])), { id: 'pledge' }); if ('shareTitles' in patch) await publishAll(); } }; }
   // ---- what partners may read: one redacted `pledgeShares` record per shared pledge (the pledge itself is owner-only) ----
-  const pub = { last: new Map(), known: new Set(), cfg: null };
+  const pub = { last: new Map(), known: new Set(), cfg: null, err: null };
+  const SHARE_ERR = 'Saved for you, but your partner can’t see the change yet. Check your connection and open Pledge again.';
   const cfgReady = () => pub.cfg || (pub.cfg = settings().catch(() => cfg));
   async function publish(id) {
-    await cfgReady(); const p = row(id), want = !!(p && !p.deleted && (p.supporter || p.squad)); if (!want && !pub.known.has(id)) return;
+    await cfgReady(); const p = row(id), want = !!(p && !p.deleted && (p.supporter || p.squad));
+    if (proofs) await proofs.publish(id, want ? p : null);            // the referee's photo: its own record, only they read it (review M3)
+    if (!want && !pub.known.has(id)) return;
     const rec = SH.shareRecord(want ? view(p) : null, T(), { titles: !!cfg.shareTitles }), key = JSON.stringify(rec); if (pub.last.get(id) === key) return;
-    try { await store.create('pledgeShares', rec, { id }); pub.last.set(id, key); if (want) pub.known.add(id); else pub.known.delete(id); } catch { /* offline or refused: tried again at the next change or load */ }
+    // proof: removed on every write. store.create merges a fixed id, so a record written by an older version would keep its photo, and the rules
+    // refuse a shared record with a photo in it: without this every later write of it was refused (verifier, M3)
+    try { await store.create('pledgeShares', { ...rec, proof: store.fv.del() }, { id }); pub.last.set(id, key); if (want) pub.known.add(id); else pub.known.delete(id); }
+    catch { problem(SHARE_ERR); }   // tried again at the next change or load
   }
+  // C-3: a refused Pledge write is never silent. The server's refusal comes after the write was accepted on the device (store onFailure), so the
+  // screen registers one callback (onProblem) that shows it; with none registered it waits in shareProblem() for the next result.
+  let onProb = null;
+  function problem(msg) { if (onProb) { try { onProb(msg); return; } catch { /* the screen went away: keep it */ } } pub.err = msg; }
+  const onProblem = (cb) => { onProb = typeof cb === 'function' ? cb : null; if (onProb && pub.err) { const e = pub.err; pub.err = null; problem(e); } };
+  const shareProblem = () => { const e = pub.err; pub.err = null; return e; };
+  const SAVE_ERR = 'That was not saved: the server refused it. Open Pledge again and retry.';
+  if (store.onFailure) store.onFailure((w) => { if (w.code !== 'permission-denied' && w.code !== 'invalid-argument') return; if (w.kind === 'pledgeShares' || w.kind === 'pledgeProofShares') problem(SHARE_ERR); else if (w.kind === 'pledges' || w.kind === 'pledgeProofs') problem(SAVE_ERR); });
   async function publishAll() { await cfgReady(); const ids = new Set([...list().filter((p) => p.supporter || p.squad).map((p) => p.id), ...pub.known]); for (const id of ids) await publish(id); }
   // the partner's answers (written into the share record) come back into the pledge; this is also how a pledge that was shared before this record existed gets its record
   async function syncShares() {
@@ -36,7 +50,7 @@ export function createExtra(c) {
       const named = (by) => !!p.supporter && by === p.supporter.uid;
       if (r.reply && named(r.replyBy) && p.supporter.state === 'invited') { await write(r.id, { supporter: r.reply === 'yes' ? SH.accept(p.supporter, now()) : undefined }); did = true; }
       if (r.claimReply && named(r.claimReplyBy) && p.claim && p.claim.state === 'awaiting' && p.supporter && p.supporter.role === 'referee' && p.supporter.state === 'agreed') { const st = r.claimReply === 'ok' ? SH.confirmStep(p, now()) : SH.rejectStep(p, now()); await write(r.id, { claim: st.claim, claimed: st.claimed || undefined }); if (r.claimReply === 'ok') { await release(r.id); emit('pledge.claimed', { pledgeId: r.id, date: T() }); } did = true; }
-      if (did || r.reply || r.claimReply) { try { await store.create('pledgeShares', { reply: null, replyBy: null, claimReply: null, claimReplyBy: null }, { id: r.id }); } catch { /* next load */ } pub.last.delete(r.id); }
+      if (did || r.reply || r.claimReply) { try { await store.create('pledgeShares', { reply: null, replyBy: null, claimReply: null, claimReplyBy: null, proof: store.fv.del() }, { id: r.id }); } catch { problem(SHARE_ERR); } pub.last.delete(r.id); }
     }
     await publishAll();
   }
@@ -78,7 +92,7 @@ export function createExtra(c) {
   // pledges where the person is the supporter: only the redacted record the owner chose to share
   const theirs = async (uid) => (await store.query('pledgeShares', [], { owner: uid, source: 'server' }).catch(() => store.query('pledgeShares', [], { owner: uid })).catch(() => [])).filter((r) => r.active && r.supporter && r.supporter.uid === me());
   const signed = (answer, by) => (by === me() ? answer || null : null);   // an answer counts only when I wrote it
-  async function supporting() { const out = []; for (const m of others()) for (const r of await theirs(m.uid)) if (r.supporter.state === 'agreed' || (signed(r.reply, r.replyBy) === 'yes')) out.push({ owner: m, view: { id: r.id, title: r.title, status: r.status, streak: r.streak, daysLeft: r.daysLeft, missed: r.missed, allowed: r.allowed, prize: r.prize, tickedToday: r.day === T() && !!r.tickedToday, dueToday: !!r.dueToday, claim: r.claim, level: r.supporter.role, cheers: r.supporter.cheer !== false, reply: signed(r.claimReply, r.claimReplyBy), since: r.supporter.since || null, day: r.day, proof: r.proof && /^data:image\/jpeg;base64,/.test(r.proof.img || '') ? { date: String(r.proof.date || ''), img: r.proof.img } : null } }); return out; }
+  async function supporting() { const out = []; for (const m of others()) for (const r of await theirs(m.uid)) if (r.supporter.state === 'agreed' || (signed(r.reply, r.replyBy) === 'yes')) out.push({ owner: m, view: { id: r.id, title: r.title, status: r.status, streak: r.streak, daysLeft: r.daysLeft, missed: r.missed, allowed: r.allowed, prize: r.prize, tickedToday: r.day === T() && !!r.tickedToday, dueToday: !!r.dueToday, claim: r.claim, level: r.supporter.role, cheers: r.supporter.cheer !== false, reply: signed(r.claimReply, r.claimReplyBy), since: r.supporter.since || null, day: r.day, proof: r.photo === true && r.supporter.role === 'referee' && proofs ? await proofs.theirs(m.uid, r.id) : null } }); return out; }   // the photo: only the referee reads it, from its own record (review M3)
   // invitations to me (someone asked me to cheer them on or give the OK) and my answer; either side can stop at any time
   async function invites() { const out = []; for (const m of others()) for (const r of await theirs(m.uid)) if (r.supporter.state !== 'agreed' && !signed(r.reply, r.replyBy)) out.push({ id: r.id, owner: m, role: r.supporter.role, title: r.title }); return out; }
   async function answer(id, owner, yes) {
@@ -106,7 +120,7 @@ export function createExtra(c) {
     for (const m of plan.merge) { const snap = back(m.id, ['log']); await write(m.id, { log: m.log }); merged.push(snap); }
     await load(); return { created: made.length, merged: merged.length, same: plan.same, errors: r.errors, undo: async () => { for (const id of made) await store.softDelete({ kind: 'pledges', id }); await load(); } };
   }
-  const TP_CLEAN = (d) => { const o = { ...d }; for (const k of ['owner', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'lastChangeId', 'deleted', 'v', 'legacyId']) delete o[k]; return o; };
+  const TP_CLEAN = (d) => { const o = { ...d }; for (const k of ['owner', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'lastChangeId', 'deleted', 'v', 'legacyId', 'proofs']) delete o[k]; return o; };   // proofs: never in a pledge again (review M4)
   async function migrateOld(state) {
     const IO = await IOm(), m = IO.migrate(state, [...(deps.people ? deps.people() : []), { uid: me(), name: deps.myName || '' }].filter((x) => x.name)), mineRecs = m.records.filter((r) => r.uid === me()), made = [];
     for (const r of mineRecs) { const x = await store.create('pledges', TP_CLEAN(r.data), { id: r.id }); made.push(x.id); if (r.deleted) await store.softDelete({ kind: 'pledges', id: x.id }); }
@@ -132,5 +146,5 @@ export function createExtra(c) {
   const ask = async (name, data) => { if (!deps.call) return { error: 'server', ready: false, message: 'Not available yet.' }; try { return await deps.call(name, data); } catch (e) { return { error: (e && e.code) || 'server', ready: false, message: (e && e.message) || 'Not available yet.' }; } };
   const stake = { status: (pledgeId) => ask('stakeStatus', { pledgeId }), arm: (pledgeId, amount) => ask('stakeArm', { pledgeId, amount }), cancel: (pledgeId) => ask('stakeCancel', { pledgeId }) };
   const strava = { connect: () => ask('stravaConnect', {}), exchange: (code, state) => ask('stravaExchange', { code, state }) };
-  return { release, api: { stake, strava, publish, publishAll, syncShares, settings, setSettings, setForfeit, runForfeit, reserve, release, lastChanceBlock, invite, agreed, setSupport, setHidden, stopSupport, cheer, nudge, supporting, invites, answer, squad, stats: statsOf, recap, insightInput, todayInfo, nightTick, exportJson, exportCsv, restore, migrateOld, photo, clearPhoto, suggestSource: async (t) => (await ad()).ai.suggestSource(t), rewrite: async (t) => (await ad()).ai.rewrite(t), aiRecap: async (f) => (await ad()).ai.recap(f), goalProposals, chores, remindRecap, canRemind, restsLeft: (id, d = T()) => restsLeft(row(id), d) } };
+  return { release, api: { stake, strava, publish, publishAll, syncShares, shareProblem, onProblem, settings, setSettings, setForfeit, runForfeit, reserve, release, lastChanceBlock, invite, agreed, setSupport, setHidden, stopSupport, cheer, nudge, supporting, invites, answer, squad, stats: statsOf, recap, insightInput, todayInfo, nightTick, exportJson, exportCsv, restore, migrateOld, photo, clearPhoto, suggestSource: async (t) => (await ad()).ai.suggestSource(t), rewrite: async (t) => (await ad()).ai.rewrite(t), aiRecap: async (f) => (await ad()).ai.recap(f), goalProposals, chores, remindRecap, canRemind, restsLeft: (id, d = T()) => restsLeft(row(id), d) } };
 }

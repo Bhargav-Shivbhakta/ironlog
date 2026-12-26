@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import zlib from 'node:zlib';
-import { listLines, readImport, paprikaRecipes, unzip } from '../import-apps.js';
+import { listLines, readImport, paprikaRecipes, unzip, LIMITS, TOO_BIG } from '../import-apps.js';
 import { parseList } from '../shop-capture.js';
 
 const ANYLIST = 'Groceries\n\nProduce\n• Bananas (6)\n• Baby spinach\n\nDairy\n• Milk - 2 gallons\n[x] Eggs\n• Greek yogurt x 3\n';
@@ -36,4 +36,22 @@ test('readImport: a text or HTML list, an empty file, a broken file: a plain ans
   assert.deepEqual(await readImport({ name: 'list.txt', text: ANYLIST }), { kind: 'list', lines: ['6 Bananas', 'Baby spinach', '2 gallons Milk', '3 Greek yogurt'] });
   assert.deepEqual((await readImport({ name: 'list.html', text: '<h2>Produce</h2><ul><li>Apples</li><li>Pears (4)</li></ul>' })).lines, ['Apples', '4 Pears']);
   assert.equal((await readImport({ name: 'x.txt', text: '' })).kind, 'none'); assert.equal((await readImport({ name: 'x.paprikarecipes', bytes: new Uint8Array([1, 2, 3]) })).kind, 'none');
+});
+
+// security review L3: a shared .paprikarecipes file is untrusted
+test('limits: a file over 20 MB is refused unread, a zip bomb stops at 50 MB of real output, and at most 2,000 recipes are read', async () => {
+  assert.equal(LIMITS.fileBytes, 20 * 1024 * 1024); assert.equal(LIMITS.unpackedBytes, 50 * 1024 * 1024); assert.equal(LIMITS.recipes, 2000);
+  const big = new Uint8Array(LIMITS.fileBytes + 1); big[0] = 0x50; big[1] = 0x4b;
+  assert.deepEqual(await readImport({ name: 'x.paprikarecipes', bytes: big }), { kind: 'none', why: TOO_BIG });
+  assert.deepEqual(await readImport({ name: 'x.txt', text: 'a'.repeat(LIMITS.fileBytes + 1) }), { kind: 'none', why: TOO_BIG });
+  // a bomb: 60 MB of zeros gzipped inside one entry (about 60 KB on disk), and the zip says it is small
+  const bomb = zlib.gzipSync(Buffer.alloc(60 * 1024 * 1024)); assert.ok(bomb.length < LIMITS.fileBytes);
+  assert.deepEqual(await readImport({ name: 'bomb.paprikarecipes', bytes: zip([['Bomb.paprikarecipe', bomb, false]]) }), { kind: 'none', why: TOO_BIG }, 'gzip inside the zip');
+  assert.deepEqual(await readImport({ name: 'bomb.paprikarecipe', bytes: new Uint8Array(bomb) }), { kind: 'none', why: TOO_BIG }, 'one gzipped recipe');
+  const deflated = zip([['A.paprikarecipe', Buffer.alloc(30 * 1024 * 1024), true], ['B.paprikarecipe', Buffer.alloc(30 * 1024 * 1024), true]]);
+  await assert.rejects(unzip(deflated), (e) => e.code === 'too-big', 'deflated entries share one 50 MB budget');
+  // 2,100 recipes: 2,000 come back and the rest are never inflated
+  const many = zip(Array.from({ length: 2100 }, (_, i) => ['R' + i + '.paprikarecipe', rec('Recipe ' + i, '1 onion'), false]));
+  const r = await readImport({ name: 'many.paprikarecipes', bytes: many }); assert.equal(r.kind, 'recipes'); assert.equal(r.recipes.length, 2000); assert.equal(r.recipes[1999].name, 'Recipe 1999');
+  assert.equal((await unzip(many)).length, 2000, 'unzip stops at the limit');
 });

@@ -264,3 +264,97 @@ test('the Skin vault record: a partner can never read or write it, new place or 
   await assertFails(as('X').doc('users/A/skinPlan/vault').get());
   await assertSucceeds(as('A').doc('users/A/skinPlan/vault').get());
 });
+
+// ================= Pledge proof pictures (security review M3, M4) =================
+// M3: the photo is in pledgeProofShares/{pledgeId}, read only by the referee it names, while that person can still read A's Pledge.
+// B = household partner, R = a Pledge-circle member with a grant (the referee in one case), G = a Pledge-circle viewer who is not the referee.
+const IMG = 'data:image/jpeg;base64,' + 'A'.repeat(100);
+const proofShare = (referee, o = {}) => stamp('A', { owner: 'A', referee, pledge: 'p1', date: '2027-01-01', img: IMG, ...o });
+const circleGrant = (u) => getEnv().withSecurityRulesDisabled(async ctx => { const t = new Date(); await ctx.firestore().doc('users/A/grants/' + u + '__pledgeShares').set({ owner: 'A', grantee: u, kind: 'pledgeShares', role: 'viewer', level: 'view', createdBy: 'fn', createdAt: t, updatedBy: 'fn', updatedAt: t }); });
+test('M3 pledgeProofShares: only the named referee reads the photo; the household partner and a Pledge-circle viewer who are not the referee are refused', async () => {
+  await shareDoc('pledgeShares', 'view'); await circleGrant('G'); await circleGrant('R');
+  // the referee is the household partner B
+  await assertSucceeds(as('A').doc('users/A/pledgeProofShares/p1').set(proofShare('B')));
+  await assertSucceeds(as('A').doc('users/A/pledgeProofShares/p1').get());                    // the owner
+  await assertSucceeds(as('B').doc('users/A/pledgeProofShares/p1').get());                    // allowed: B is the named referee
+  await assertFails(as('G').doc('users/A/pledgeProofShares/p1').get());                       // refused: circle viewer, not the referee
+  await assertFails(as('R').doc('users/A/pledgeProofShares/p1').get());                       // refused: another circle member
+  await assertFails(as('X').doc('users/A/pledgeProofShares/p1').get());                       // refused: a stranger
+  await assertFails(as(null).doc('users/A/pledgeProofShares/p1').get());
+  await assertFails(as('B').collection('users/A/pledgeProofShares').get());                    // nobody but the owner lists
+  // the referee is the circle member R: the household partner B is refused at every share level, G too
+  await assertSucceeds(as('A').doc('users/A/pledgeProofShares/p1').set(proofShare('R')));
+  await assertSucceeds(as('R').doc('users/A/pledgeProofShares/p1').get());                    // allowed: R is the named referee (circle grant)
+  for (const level of ['view', 'edit']) { await shareDoc('pledgeShares', level); await assertFails(as('B').doc('users/A/pledgeProofShares/p1').get()); }   // refused: the partner
+  await assertFails(as('G').doc('users/A/pledgeProofShares/p1').get());
+  // a referee who can no longer read A's Pledge (share none, no grant) is refused too
+  await assertSucceeds(as('A').doc('users/A/pledgeProofShares/p1').set(proofShare('B')));
+  await shareDoc('pledgeShares', 'none'); await assertFails(as('B').doc('users/A/pledgeProofShares/p1').get());
+  await assertSucceeds(as('A').doc('users/A/pledgeProofShares/p1').set(proofShare('X')));
+  await assertFails(as('X').doc('users/A/pledgeProofShares/p1').get());                       // named, but no household or circle tie to A
+  // only the owner writes, and only a real photo record
+  await shareDoc('pledgeShares', 'edit');
+  await assertFails(as('B').doc('users/A/pledgeProofShares/p2').set(stamp('B', { owner: 'A', referee: 'B', pledge: 'p2', date: '2027-01-01', img: IMG })));
+  await assertFails(partnerWrite('B', 'A', 'pledgeProofShares', 'p1', 'update', { referee: 'B' }));
+  await assertFails(as('B').doc('users/A/pledgeProofShares/p1').delete());
+  await assertFails(as('A').doc('users/A/pledgeProofShares/p3').set(proofShare('B', { pledge: 'p3', img: 'data:image/jpeg;base64,' + 'A'.repeat(70000) })));   // too big
+  await assertFails(as('A').doc('users/A/pledgeProofShares/p3').set(proofShare('B', { pledge: 'p3', img: 'data:image/png;base64,AAAA' })));                 // not a JPEG
+  await assertFails(as('A').doc('users/A/pledgeProofShares/p3').set(proofShare('A', { pledge: 'p3' })));                                                    // yourself
+  await assertFails(as('A').doc('users/A/pledgeProofShares/p3').set(proofShare('B')));                                                                      // pledge must be the id
+  await assertSucceeds(as('A').doc('users/A/pledgeProofShares/p1').delete());
+});
+test('M3 pledgeShares: the record every Pledge reader sees can no longer carry a photo (proof must be null)', async () => {
+  const rec = (o) => stamp('A', { owner: 'A', active: true, title: 'A pledge', supporter: { uid: 'B', role: 'referee', state: 'agreed' }, ...o });
+  await assertFails(as('A').doc('users/A/pledgeShares/p1').set(rec({ proof: { date: '2027-01-01', img: IMG } })));
+  await assertSucceeds(as('A').doc('users/A/pledgeShares/p1').set(rec({ proof: null })));                          // what older app versions send
+  await assertSucceeds(as('A').doc('users/A/pledgeShares/p1').set(rec({})));
+  await assertFails(as('A').doc('users/A/pledgeShares/p1').update(upd('A', { proof: { date: '2027-01-01', img: IMG } })));
+});
+// M4: one small record per pledge and day; the pledge itself may lose its old `proofs` map but never gain one.
+test('M4 pledgeProofs: the owner keeps photo records; the partner never reads them; only small JPEGs; a pledge can never grow a proofs map again', async () => {
+  const big = 'data:image/jpeg;base64,' + 'A'.repeat(59900);
+  for (let d = 1; d <= 9; d++) await assertSucceeds(as('A').doc('users/A/pledgeProofs/p1_2027-01-0' + d).set(stamp('A', { owner: 'A', pledge: 'p1', date: '2027-01-0' + d, img: big })));   // nine 60 KB photos: each its own record
+  await assertSucceeds(as('A').doc('users/A/pledgeProofs/p1_2027-01-01').delete());            // the 7-day prune
+  for (const level of ['view', 'edit']) { await shareDoc('pledgeProofs', level); await shareDoc('pledgeShares', level); await assertFails(as('B').doc('users/A/pledgeProofs/p1_2027-01-02').get()); await assertFails(as('B').collection('users/A/pledgeProofs').get()); }
+  await assertFails(as('X').doc('users/A/pledgeProofs/p1_2027-01-02').get());
+  await assertFails(as('A').doc('users/A/pledgeProofs/p1_x').set(stamp('A', { owner: 'A', pledge: 'p1', date: '2027-01-01', img: 'data:image/jpeg;base64,' + 'A'.repeat(70000) })));
+  await assertFails(as('A').doc('users/A/pledgeProofs/p1_x').set(stamp('A', { owner: 'A', pledge: 'p1', date: 'today', img: IMG })));
+  await assertFails(as('A').doc('users/A/pledgeProofs/p1_x').set(stamp('A', { owner: 'A', pledge: 'p1', date: '2027-01-01', img: 'javascript:alert(1)' })));
+  // the pledge record: a new one has no proofs; an old one (seeded with a proofs map) still saves ticks, may drop the map, never changes it
+  await assertFails(as('A').doc('users/A/pledges/n1').set(stamp('A', { owner: 'A', title: 'Run', proofs: { '2027-01-01': IMG } })));
+  await assertSucceeds(as('A').doc('users/A/pledges/n1').set(stamp('A', { owner: 'A', title: 'Run' })));
+  await assertFails(as('A').doc('users/A/pledges/n1').update(upd('A', { ['proofs.2027-01-02']: IMG })));
+  await getEnv().withSecurityRulesDisabled(async ctx => { const t = new Date(); await ctx.firestore().doc('users/A/pledges/old').set({ owner: 'A', title: 'Old', proofs: { '2027-01-01': IMG }, createdBy: 'A', createdAt: t, updatedBy: 'A', updatedAt: t }); });
+  await assertSucceeds(as('A').doc('users/A/pledges/old').update(upd('A', { ['log.2027-01-02']: 1 })));             // proofs untouched: allowed
+  await assertFails(as('A').doc('users/A/pledges/old').update(upd('A', { ['proofs.2027-01-02']: IMG })));           // adding a day: refused
+  await assertSucceeds(as('A').doc('users/A/pledges/old').update(upd('A', { proofs: firebase.firestore.FieldValue.delete() })));   // the migration drops the map
+});
+
+// Verifier round (M3, M4): writes as data/store sends them for a fixed id: a merge-set with fresh create stamps (store.js create).
+const merge = { merge: true };
+test('M3 an old shared record with a photo (written by an older version): the next publish removes the photo; without that it is refused', async () => {
+  await getEnv().withSecurityRulesDisabled(async ctx => { const t = new Date(); await ctx.firestore().doc('users/A/pledgeShares/p1').set({ owner: 'A', active: true, title: 'A pledge', supporter: { uid: 'B', role: 'referee', state: 'agreed' }, proof: { date: '2027-01-01', img: IMG }, createdBy: 'A', createdAt: t, updatedBy: 'A', updatedAt: t }); });
+  const rec = { owner: 'A', active: true, title: 'A pledge', streak: 2, supporter: { uid: 'B', role: 'referee', state: 'agreed' }, photo: true };
+  await assertFails(as('A').doc('users/A/pledgeShares/p1').set(stamp('A', rec), merge));                                        // the photo would stay: refused
+  await assertSucceeds(as('A').doc('users/A/pledgeShares/p1').set(stamp('A', { ...rec, proof: firebase.firestore.FieldValue.delete() }), merge));   // what the app sends now
+  await assertSucceeds(as('A').doc('users/A/pledgeShares/p1').set(stamp('A', { ...rec, streak: 3, proof: firebase.firestore.FieldValue.delete() }), merge));   // and every write after it
+  await shareDoc('pledgeShares', 'view'); const d = await as('B').doc('users/A/pledgeShares/p1').get(); if ('proof' in d.data()) throw new Error('photo still in the shared record');
+});
+test('M4 a same-day photo replace and its Undo (merge-set with fresh create stamps on an existing record) are allowed; kept must be true or false', async () => {
+  const P = 'users/A/pledgeProofs/p1_2027-01-01', r = (img, o = {}) => stamp('A', { owner: 'A', pledge: 'p1', date: '2027-01-01', img, kept: false, ...o });
+  await assertSucceeds(as('A').doc(P).set(r(IMG), merge));
+  await assertSucceeds(as('A').doc(P).set(r(IMG + 'B'), merge));                                                              // replace
+  await assertSucceeds(as('A').doc(P).set(r(IMG), merge));                                                                     // Undo
+  await assertSucceeds(as('A').doc(P).set(r(IMG, { kept: true }), merge));                                                      // a moved photo
+  await assertFails(as('A').doc(P).set(r(IMG, { kept: 'yes' }), merge));
+  await assertFails(as('B').doc(P).set(stamp('B', { owner: 'A', pledge: 'p1', date: '2027-01-01', img: IMG }), merge));       // still the owner only
+});
+test('M4 migration: an old proofs map may lose days one by one (or all at once), never gain or change one', async () => {
+  await getEnv().withSecurityRulesDisabled(async ctx => { const t = new Date(); await ctx.firestore().doc('users/A/pledges/old').set({ owner: 'A', title: 'Old', proofs: { '2027-01-01': IMG, '2027-01-02': IMG, '2027-01-03': 'data:image/png;base64,AA' }, createdBy: 'A', createdAt: t, updatedBy: 'A', updatedAt: t }); });
+  const FV = firebase.firestore.FieldValue, ref = as('A').doc('users/A/pledges/old');
+  await assertSucceeds(ref.update(upd('A', { 'proofs.2027-01-01': FV.delete() })));
+  await assertFails(ref.update(upd('A', { 'proofs.2027-01-02': IMG + 'X' })));                                                    // changing one
+  await assertFails(ref.update(upd('A', { 'proofs.2027-01-02': FV.delete(), 'proofs.2027-01-09': IMG })));                     // swapping one in
+  await assertSucceeds(ref.update(upd('A', { 'proofs.2027-01-02': FV.delete() })));
+  await assertSucceeds(ref.update(upd('A', { proofs: FV.delete() })));
+});

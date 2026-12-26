@@ -387,8 +387,16 @@ file). Put the real addresses there, run `node tools/release/help-pages.js`, com
 - **First deploy check:** join the waitlist once from the live page and once with `curl` to the function's own address. The first must
   work, the second must answer 403. If the first answers 403, the rewrite adds a different number of X-Forwarded-For hops: set
   `LANDING_XFF_HOPS` in the same file (default 2) and deploy again.
-- **Daily cap:** all waitlist joins and leaves together stop at 2,000 a day (429 until the next day, with a warning in the logs). Change it
-  in Firestore `config/flags.waitlistDayCap` (a number).
+- **Daily caps (security review M1):** joins and leaves each have their own cap, so a flood of joins never stops anyone leaving. Joins stop at
+  10,000 a day, leaves at 2,000 (429 until the 24-hour window ends). Change them in Firestore `config/flags.waitlistDayCap` (joins) and
+  `config/flags.waitlistLeaveDayCap` (leaves), both numbers. Reaching either cap raises the ops alert **`waitlist.cap`** (ops/alert.js: an
+  ERROR log line and one email to `OPS_ALERT_EMAIL`, at most one per instance every 10 minutes). If it fires: check the admin site's
+  waitlist for junk addresses, raise the cap for the day if the traffic is real, and see the next point.
+- **These caps only limit the damage.** Anyone who calls the function's own address with made-up forwarding headers can still fill the join
+  cap and add addresses that are not theirs, or take an address off the list. Real protection needs one of: a challenge on the page
+  (reCAPTCHA Enterprise or App Check on the landing page) or a mailed confirmation link (double opt-in: an entry stays `pending` until the
+  person clicks the link, and leaving is a mailed link too). Both wait on the email provider, which the CEO has not chosen yet; until then,
+  never send launch mail to the list as it is. The landing page itself (site/) is not changed for this.
 
 ## K2. Identity Platform: the age step nobody can skip (CEO step, before public sign-up)
 

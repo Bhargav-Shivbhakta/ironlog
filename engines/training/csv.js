@@ -3,12 +3,13 @@ import { dayName } from './checkin.js';
 import { dailyRows, liftRows, cardioRows } from './histview.js';
 import { kcalForEntry } from './cardio.js';
 import { effortLabel } from './history.js';
+import { neutral } from '../../core/text/csv.js';
 
-// Quotes cells with , " or line breaks; a text cell that starts with = + - @ gets a leading ' so a spreadsheet does not run it as a formula.
+// Quotes cells with , " or line breaks; a text cell that starts like a formula (= + - @, a tab or a CR, after spaces or quotes) gets a
+// leading ' so a spreadsheet does not run it (core/text/csv.js, review L2). Numbers stay numbers.
 export function csvCell(v) {
   if (v == null) return '';
-  let s = String(v);
-  if (typeof v === 'string' && /^[=+\-@]/.test(s) && isNaN(Number(s))) s = "'" + s;
+  const s = neutral(v);
   return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 export const toCsv = (header, rows) => '﻿' + [header].concat(rows).map((r) => r.map(csvCell).join(',')).join('\r\n');

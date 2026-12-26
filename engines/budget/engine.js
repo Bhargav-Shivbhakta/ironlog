@@ -67,8 +67,11 @@ export function createBudget({ store, bus, today, now = Date.now, me, partner = 
   async function editTxn(scope, id, form) {
     const t = await one(scope, 'transactions', id); if (!t) return { ok: false, error: 'Not found' };
     const r = applyEdit(t, form, { today: today() }); if (r.error) return { ok: false, error: r.error };
-    if (r.scope !== scope) { await del(scope, 'transactions', id); await mk(r.scope, 'transactions', r.txn, id); return { ok: true, msg: 'Saved', undo: async () => { await del(r.scope, 'transactions', id); await st.restore(ref(scope, 'transactions', id)); } }; }
-    const fields = toRec(r.txn); const before = toRec(t);
+    // moving between personal and shared: the comments and reactions stay behind (a new record starts with none but its writer's; review L4)
+    if (r.scope !== scope) { const moved = { ...r.txn }; delete moved.comments; delete moved.reactions; await del(scope, 'transactions', id); await mk(r.scope, 'transactions', moved, id); return { ok: true, msg: 'Saved', undo: async () => { await del(r.scope, 'transactions', id); await st.restore(ref(scope, 'transactions', id)); } }; }
+    // comments and reactions are never part of an edit: each person writes only their own (commentTxn, reactTxn). Writing back the copy this
+    // device read could undo someone's newer comment, and the rules refuse that (review L4); the edit would then fail for no visible reason.
+    const notes = ['comments', 'reactions'], fields = toRec(r.txn); const before = toRec(t); for (const k of notes) { delete fields[k]; delete before[k]; }
     for (const k of Object.keys(before)) if (!(k in fields)) fields[k] = null;
     await st.update(ref(scope, 'transactions', id), fields); await logIt({ kind: 'edit', scope, tx: id, label: nameOf(r.txn) + ' changed', before, after: fields });
     return { ok: true, msg: 'Saved', undo: async () => st.update(ref(scope, 'transactions', id), before) };
@@ -79,17 +82,34 @@ export function createBudget({ store, bus, today, now = Date.now, me, partner = 
     if (!['ok', 'thanks', 'ask'].includes(kind)) return { ok: false, error: 'Unknown reaction' };
     const t = await one(scope, 'transactions', id); if (!t) return { ok: false, error: 'Not found' }; const before = { ...(t.reactions || {}) }, next = { ...before };
     if (next[me] === kind) delete next[me]; else next[me] = kind;
-    await st.update(ref(scope, 'transactions', id), { reactions: Object.keys(next).length ? next : null }); return { ok: true, on: next[me] === kind, msg: next[me] === kind ? 'Reaction added' : 'Reaction removed', undo: async () => st.update(ref(scope, 'transactions', id), { reactions: Object.keys(before).length ? before : null }) };
+    // only my own key is written (`reactions.<me>`), so the other person's reaction is never rewritten (firestore.rules reactionsChangeOk, review L4)
+    const mine = (v) => st.update(ref(scope, 'transactions', id), { ['reactions.' + me]: v == null ? st.fv.del() : v });
+    await mine(next[me]); return { ok: true, on: next[me] === kind, msg: next[me] === kind ? 'Reaction added' : 'Reaction removed', undo: async () => mine(before[me]) };
   }
   async function commentTxn(scope, id, text) {
     const t = await one(scope, 'transactions', id); if (!t) return { ok: false, error: 'Not found' }; const x = String(text || '').trim().slice(0, 280); if (!x) return { ok: false, error: 'Write a comment' };
-    const before = Array.isArray(t.comments) ? t.comments : [], next = [...before, { by: me, at: now(), text: x }].slice(-40);
-    await st.update(ref(scope, 'transactions', id), { comments: next }); return { ok: true, msg: 'Comment added', undo: async () => st.update(ref(scope, 'transactions', id), { comments: before.length ? before : null }) };
+    // added with arrayUnion, taken back with arrayRemove of exactly this one: nobody else's comment is rewritten, and two people commenting at once
+    // both keep theirs (firestore.rules commentsChangeOk lets each person add, change or remove only their own; review L4). 40 at most.
+    const before = Array.isArray(t.comments) ? t.comments : []; if (before.length >= 40) return { ok: false, error: 'This one has 40 comments already' };
+    const c = { by: me, at: now(), text: x };
+    await st.update(ref(scope, 'transactions', id), { comments: st.fv.arrayUnion(c) }); return { ok: true, msg: 'Comment added', undo: async () => st.update(ref(scope, 'transactions', id), { comments: st.fv.arrayRemove(c) }) };
   }
+  // a person removes or changes only their own comment (`at` names it); Undo puts it back
+  async function uncommentTxn(scope, id, at, text = null) {
+    const t = await one(scope, 'transactions', id); if (!t) return { ok: false, error: 'Not found' }; const c = (Array.isArray(t.comments) ? t.comments : []).find((x) => x.by === me && x.at === at); if (!c) return { ok: false, error: 'Not your comment' };
+    const x = text == null ? null : String(text).trim().slice(0, 280), r = ref(scope, 'transactions', id);
+    if (x) { await st.update(r, { comments: st.fv.arrayRemove(c) }); await st.update(r, { comments: st.fv.arrayUnion({ ...c, text: x }) }); return { ok: true, msg: 'Comment changed', undo: async () => { await st.update(r, { comments: st.fv.arrayRemove({ ...c, text: x }) }); await st.update(r, { comments: st.fv.arrayUnion(c) }); } }; }
+    await st.update(r, { comments: st.fv.arrayRemove(c) }); return { ok: true, msg: 'Comment removed', undo: async () => st.update(r, { comments: st.fv.arrayUnion(c) }) };
+  }
+  // C-3: a write the server refuses (most often an edit made on an old copy, after the other person changed the same record) is said in plain
+  // words. The refusal comes after the write was accepted on the device, so the screen registers one callback (features/budget/widget.js).
+  const REFUSED = 'Someone changed this. Reload and try again.', BUDGET_KINDS = new Set(Object.values(KINDS));
+  let refusedCb = null; const onRefused = (cb) => { refusedCb = typeof cb === 'function' ? cb : null; };
+  if (store.onFailure) store.onFailure((w) => { if (!BUDGET_KINDS.has(w.kind) || !['permission-denied', 'failed-precondition', 'aborted'].includes(w.code)) return; if (refusedCb) { try { refusedCb(REFUSED, w); } catch { /* the screen went away */ } } });
   const deleteTxn = async (scope, id) => { const t = await one(scope, 'transactions', id), undo = await del(scope, 'transactions', id); await logIt({ kind: 'delete', scope, tx: id, label: nameOf(t) + ' deleted' }); return { ok: true, msg: 'Deleted', undo }; };
   async function againTxn(scope, id) {
     const t = await one(scope, 'transactions', id); if (!t) return { ok: false };
-    const c = { ...t, id: ids(), date: today(), createdAt: now() }; delete c.settled; delete c.recurId; delete c.billId; delete c.status;
+    const c = { ...t, id: ids(), date: today(), createdAt: now() }; delete c.settled; delete c.recurId; delete c.billId; delete c.status; delete c.comments; delete c.reactions;   // a new one starts without the old one's notes
     if (scope === 'shared' && t.type === 'expense') c.settled = false;
     await mk(scope, 'transactions', c, c.id); emit('tx.added', { scope }); return { ok: true, id: c.id, msg: 'Added again for today', undo: async () => { await del(scope, 'transactions', c.id); } };
   }
@@ -176,5 +196,5 @@ export function createBudget({ store, bus, today, now = Date.now, me, partner = 
     for (const [kind, list] of Object.entries(mine)) if (KINDS[kind] && Array.isArray(list)) for (const x of list) if (x && x.id) undos.push(await del('personal', KINDS[kind], x.id));
     return { ok: true, count: undos.length, msg: undos.length ? 'Your Budget data is deleted' : 'Nothing of yours to delete', undo: async () => { for (const u of undos.reverse()) await u(); } };
   }
-  return { deleteMine, book, bookWin, recordNetWorth, cache, settings, today, me, partner, members: memberList, names, get currency() { return currencyCode(); }, loadCurrency, setCurrency: setHouseholdCurrency, setReceipt, derived, addTxn, editTxn, commentTxn, reactTxn, history, undoTo, deleteTxn, againTxn, repeatTxn, runMaterialize, payBill, unpayBill, settleUp, unsettleTxn, pendingRepeats, put, remove, saveBill, mk, ref, del, toRec, fromRec, emit, ids, now, store };
+  return { deleteMine, book, bookWin, recordNetWorth, cache, settings, today, me, partner, members: memberList, names, get currency() { return currencyCode(); }, loadCurrency, setCurrency: setHouseholdCurrency, setReceipt, derived, addTxn, editTxn, commentTxn, uncommentTxn, reactTxn, onRefused, REFUSED, history, undoTo, deleteTxn, againTxn, repeatTxn, runMaterialize, payBill, unpayBill, settleUp, unsettleTxn, pendingRepeats, put, remove, saveBill, mk, ref, del, toRec, fromRec, emit, ids, now, store };
 }

@@ -5,6 +5,7 @@ import { toMin } from './dates.js';
 import { repeatOf } from './repeat.js';
 import { stepDepth, STEP_DEPTH } from './actions.js';
 import { BRAND } from '../../core/brand.js';
+import { neutral } from '../../core/text/csv.js';   // formula starts neutralised (review L2)
 
 export function parseCSV(text) {
   const rows = []; let row = [], cell = '', q = false; const s = String(text || '').replace(/^\uFEFF/, '');
@@ -15,7 +16,7 @@ export function parseCSV(text) {
   }
   row.push(cell); if (row.some((x) => x !== '')) rows.push(row); return rows;
 }
-const csvCell = (v) => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) || /^[=+\-@]/.test(s) ? '"' + (/^[=+\-@]/.test(s) ? "'" : '') + s.replace(/"/g, '""') + '"' : s; };   // a leading = + - @ is made safe for spreadsheets
+const csvCell = (v) => { const s = neutral(v); return /[",\n\r]/.test(s) || s !== String(v == null ? '' : v) ? '"' + s.replace(/"/g, '""') + '"' : s; };   // a leading = + - @ is made safe for spreadsheets
 export const COLUMNS = ['title', 'list', 'due', 'time', 'priority', 'repeat', 'tags', 'estimate_min', 'done', 'done_on', 'notes', 'link', 'steps'];
 // own CSV repeat cell: "weekly:1", plus ":nth=2:wd=3", ":nth=-1:work", ":done" (counted from when done), ":until=2027-06-30"
 export function repeatCell(r) { let c = r.freq + ':' + r.every; if (r.nth != null) c += ':nth=' + r.nth + (r.workday ? ':work' : ':wd=' + r.weekday); if (r.fromDone) c += ':done'; if (r.until) c += ':until=' + r.until; return c; }

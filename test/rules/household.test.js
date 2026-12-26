@@ -106,3 +106,70 @@ test('focusPresence: each member writes only their own record, at any share leve
   for (const db of [as('X'), as(null)]) { await assertFails(db.doc(P('A')).get()); await assertFails(db.collection(H + '/focusPresence').get()); await assertFails(db.doc(P('X')).set(rec('X'))); }
   await assertSucceeds(as('A').doc(P('A')).delete());
 });
+
+// ================= Budget: comment entries and reactions (security review L4) =================
+// Comment entries [{by, at, text}] and reactions {uid: kind} on a shared transaction: each member adds, changes or removes only their own.
+test('L4 Budget: a member adds, edits or deletes only their own comment and reaction; another member\'s are refused', async () => {
+  const T = H + '/transactions/t1', FV = firebase.firestore.FieldValue, c = (by, text, at = 1) => ({ by, at, text });
+  await assertSucceeds(as('A').doc(T).set(stamp('A', { owner: null, amount: 12, date: '2027-01-02' })));
+  // adding: your own, signed with your uid
+  await assertSucceeds(as('A').doc(T).update(upd('A', { comments: FV.arrayUnion(c('A', 'Lunch with Sam')) })));
+  await assertSucceeds(as('B').doc(T).update(upd('B', { comments: FV.arrayUnion(c('B', 'Thanks', 2)) })));
+  await assertFails(as('B').doc(T).update(upd('B', { comments: FV.arrayUnion(c('A', 'Written as A', 3)) })));       // B posing as A
+  await assertFails(as('B').doc(T).update(upd('B', { comments: FV.arrayUnion(c('B', 'x'.repeat(281), 3)) })));     // too long
+  await assertFails(as('B').doc(T).update(upd('B', { comments: FV.arrayUnion({ by: 'B', at: 3, text: 'hi', extra: 1 }) })));
+  // editing: B may not rewrite A's comment, may rewrite B's own
+  await assertFails(as('B').doc(T).update(upd('B', { comments: [c('A', 'Changed by B'), c('B', 'Thanks', 2)] })));
+  await assertSucceeds(as('B').doc(T).update(upd('B', { comments: [c('A', 'Lunch with Sam'), c('B', 'Thanks a lot', 2)] })));
+  // deleting: B may not remove A's comment (alone, or swapped for one of B's), may remove B's own
+  await assertFails(as('B').doc(T).update(upd('B', { comments: FV.arrayRemove(c('A', 'Lunch with Sam')) })));
+  await assertFails(as('B').doc(T).update(upd('B', { comments: [c('B', 'Thanks a lot', 2), c('B', 'Another', 3)] })));
+  await assertFails(as('B').doc(T).update(upd('B', { comments: null })));
+  await assertSucceeds(as('B').doc(T).update(upd('B', { comments: FV.arrayRemove(c('B', 'Thanks a lot', 2)) })));
+  await assertSucceeds(as('A').doc(T).update(upd('A', { comments: FV.arrayRemove(c('A', 'Lunch with Sam')) })));
+  // reactions: only your own key
+  await assertSucceeds(as('A').doc(T).update(upd('A', { 'reactions.A': 'ok' })));
+  await assertSucceeds(as('B').doc(T).update(upd('B', { 'reactions.B': 'thanks' })));
+  await assertFails(as('B').doc(T).update(upd('B', { 'reactions.A': 'ask' })));                                     // B changing A's
+  await assertFails(as('B').doc(T).update(upd('B', { 'reactions.A': FV.delete() })));                               // B removing A's
+  await assertFails(as('B').doc(T).update(upd('B', { reactions: { B: 'ok' } })));                                   // rewriting the map drops A's
+  await assertFails(as('B').doc(T).update(upd('B', { 'reactions.B': 'love' })));                                    // not a reaction
+  await assertSucceeds(as('B').doc(T).update(upd('B', { 'reactions.B': FV.delete() })));
+  // other edits of the transaction leave the comment list alone and still work; a new transaction starts with none but your own
+  await assertSucceeds(as('B').doc(T).update(upd('B', { amount: 13 })));
+  await assertFails(as('B').doc(H + '/transactions/t2').set(stamp('B', { owner: null, amount: 1, comments: [c('A', 'Forged')] })));
+  await assertFails(as('B').doc(H + '/transactions/t2').set(stamp('B', { owner: null, amount: 1, reactions: { A: 'ok' } })));
+  await assertSucceeds(as('B').doc(H + '/transactions/t2').set(stamp('B', { owner: null, amount: 1, comments: [c('B', 'Mine')], reactions: { B: 'ok' } })));
+});
+
+// ================= focusPresence fields (security review L6) =================
+// each bad value goes to a fresh record (a create), next to a good one for the same room that succeeds, so the refusal is the field's
+test('L6 focusPresence: only the fields the app writes, each small and of a fixed shape', async () => {
+  const P = (u, room) => H + '/focusPresence/' + room + '_' + u, rec = (u, room, o = {}) => stamp(u, { owner: null, room, uid: u, name: u, state: 'work', at: 1, minutes: 25, label: 'Essay', host: true, ...o });
+  await assertSucceeds(as('A').doc(P('A', 'ROOM1')).set(rec('A', 'ROOM1')));
+  await assertSucceeds(as('A').doc(P('A', 'ROOM1')).update(upd('A', { state: 'left', at: 2 })));                     // leaving
+  await assertSucceeds(as('A').doc(P('A', 'ROOM1')).update(upd('A', { state: 'work', minutes: 30, label: 'x'.repeat(40) })));
+  await assertFails(as('A').doc(P('A', 'ROOM1')).update(upd('A', { label: 'x'.repeat(41) })));
+  await assertFails(as('A').doc(P('A', 'ROOM1')).update(upd('A', { state: 'asleep' })));
+  const bad = [{ label: 'x'.repeat(41) }, { name: 'x'.repeat(61) }, { state: 'sleeping' }, { minutes: 5000 }, { minutes: -1 }, { at: 'now' }, { host: 'yes' }, { note: 'extra' }, { label: 'x'.repeat(200000) }];
+  for (let i = 0; i < bad.length; i++) {
+    const room = 'BAD' + String.fromCharCode(65 + i);
+    await assertFails(as('A').doc(P('A', room)).set(rec('A', room, bad[i])), JSON.stringify(bad[i]).slice(0, 40));
+    await assertSucceeds(as('B').doc(P('B', room)).set(rec('B', room)));                                         // the same room with good fields: fine
+  }
+  await assertFails(as('A').doc(P('A', 'ab')).set(rec('A', 'ab')));                                                // room code shape
+  await assertFails(as('A').doc(P('A', 'R00M-1')).set(rec('A', 'R00M-1')));
+  await assertFails(as('A').doc(P('A', 'ABCDEFGHI')).set(rec('A', 'ABCDEFGHI')));                                  // 9 characters
+});
+
+// Verifier round (L6): the real heartbeat and leave are store.create on the member's own record: a merge-set with fresh create stamps.
+test('L6 focusPresence heartbeat and leave, as the store writes them (merge-set, fresh create stamps), pass for your own record only', async () => {
+  const P = (u) => H + '/focusPresence/ROOM1_' + u, rec = (u, o = {}) => stamp(u, { owner: null, room: 'ROOM1', uid: u, name: u, state: 'work', at: 1, minutes: 5, label: '', ...o }), merge = { merge: true };
+  await assertSucceeds(as('A').doc(P('A')).set(rec('A', { host: true }), merge));                                              // create
+  await assertSucceeds(as('A').doc(P('A')).set(rec('A', { at: 2, minutes: 6 }), merge));                                      // heartbeat
+  await assertSucceeds(as('A').doc(P('A')).set(stamp('A', { owner: null, room: 'ROOM1', uid: 'A', state: 'left', at: 3 }), merge));   // leave
+  await assertSucceeds(as('B').doc(P('B')).set(rec('B'), merge));
+  await assertFails(as('B').doc(P('A')).set(rec('B'), merge));                                                                 // not someone else's
+  await assertFails(as('B').doc(P('A')).set(stamp('B', { owner: null, room: 'ROOM1', uid: 'A', state: 'left', at: 4 }), merge));
+  await assertFails(as('A').doc(P('A')).set(rec('A', { label: 'x'.repeat(41) }), merge));                                     // the field checks still hold
+});

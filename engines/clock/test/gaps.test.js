@@ -159,3 +159,16 @@ test('briefing with weather: Today\'s last reading as one line, rain under 30 % 
   const E = await setup({ deps: { weather: { today: async () => ({ high: '20°' }) } } }); assert.equal((await E.briefing()).weather, 'Weather: High of 20°.');
   const F = await setup({ deps: { weather: { today: async () => { throw new Error('x'); } } } }); assert.equal((await F.briefing()).weather, '', 'weather that fails leaves the brief without it');
 });
+test('focus together (review L6): the name shown comes from the member list, never from the record; fields are cut to their limits; leaving works on the real store', async () => {
+  const { createRooms } = await import('../rooms.js'), { createMemoryServer } = await import('../../../data/store/memory-backend.js');
+  const server = createMemoryServer({ clock: () => 1000 }), A = await setup({ uid: 'alex', server }), S = await setup({ uid: 'sam', server });
+  const names = { alex: 'Alex', sam: 'Sam' }, nameOf = (u) => names[u] || null;
+  const ra = createRooms(A.store, { me: () => 'alex', who: () => ({ name: 'Alex' }), nameOf, focus: () => A.focus(), now: () => A.state.ms, rand: () => 0.3 });
+  const rs = createRooms(S.store, { me: () => 'sam', who: () => ({ name: 'Sam' }), nameOf, focus: () => S.focus(), now: () => S.state.ms });
+  const room = await ra.create(); await rs.join(room.id);
+  // Alex writes a record by hand that claims to be Sam, with a huge label: Sam still sees "Alex", and the label is cut
+  await A.store.create('focusPresence', { room: room.id, uid: 'alex', name: 'Sam', state: 'work', at: 1, minutes: 99999, label: 'x'.repeat(500) }, { id: room.id + '_alex', owner: null });
+  const seen = await rs.room(room.id); assert.equal(seen.members.alex.name, 'Alex'); assert.equal(seen.members.alex.label.length, 40); assert.equal(seen.members.alex.minutes, 1440);
+  names.alex = undefined; assert.equal((await rs.room(room.id)).members.alex.name, 'Someone', 'not in the member list: no name taken from the record');
+  await rs.leave(room.id); assert.deepEqual(Object.keys((await ra.room(room.id)).members), ['alex'], 'leaving works on the real store');
+});

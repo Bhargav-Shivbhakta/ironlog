@@ -30,6 +30,6 @@ test('the history keeps the newest 50; reactions are one per person and toggle, 
   const { b } = setup(), cat = (await b.book()).shared.categories[0]; await b.addTxn({ amount: '40', scope: 'shared', type: 'expense', categoryId: cat && cat.id, who: 'ann', note: 'Shop' });
   const id = (await b.book()).shared.transactions[0].id;
   const r = await b.reactTxn('shared', id, 'thanks'); assert.equal(r.on, true); assert.deepEqual((await b.book()).shared.transactions[0].reactions, { ann: 'thanks' });
-  assert.equal((await b.reactTxn('shared', id, 'thanks')).on, false); assert.ok(!(await b.book()).shared.transactions[0].reactions);
+  assert.equal((await b.reactTxn('shared', id, 'thanks')).on, false); assert.deepEqual((await b.book()).shared.transactions[0].reactions || {}, {}, 'only my key is removed (review L4)');
   assert.equal((await b.reactTxn('shared', id, 'nope')).ok, false);
 });

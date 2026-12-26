@@ -1,5 +1,6 @@
 // CSV in and out (budget-ten #9 and #19, Must, no paid service). Import reads any bank's file: it finds the columns, remembers the mapping,
 // reads dates and amounts in common shapes, and never adds the same row twice (even if the same file is imported again).
+import { neutral } from '../../core/text/csv.js';   // formula starts neutralised (review L2)
 export function parseCsv(text) {
   let s = String(text || '').replace(/^\uFEFF/, ''); if (!s.trim()) return [];
   const first = s.split(/\r?\n/)[0], delim = [',', ';', '\t'].map((d) => [d, first.split(d).length]).sort((a, b) => b[1] - a[1])[0][0];
@@ -68,7 +69,7 @@ export function dedupe(candidates, existing) {
   return { fresh, dup };
 }
 // -- export --
-const cell = (v) => { let s = v == null ? '' : String(v); if (/^[=+\-@]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s; return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const cell = (v) => { const s = neutral(v); return /[",\n\r;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
 export const EXPORT_COLUMNS = ['date', 'type', 'amount', 'category', 'scope', 'paid_by', 'split_owed', 'settled', 'note'];
 export function toCsv(rows, catName) {
   return [EXPORT_COLUMNS.join(',')].concat(rows.map((t) => [t.date, t.type, (Number(t.amount) || 0).toFixed(2), catName(t._scope || 'personal', t.categoryId), t._scope || 'personal', t.who || '',

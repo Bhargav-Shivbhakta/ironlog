@@ -7,7 +7,7 @@ import { moneyText } from '../../core/region/region.js';
 import { runOf, readText, finished, wake } from './timer.js';
 import { MOODS } from '../../engines/pledge/mood.js';
 // rating gap 7: how today felt, one word, on any pledge that is due (tap the same word again to clear it)
-// rating gap 6: a photo that shows it was done (kept on the pledge; a referee sees it only if you switch that on in Partner)
+// rating gap 6: a photo that shows it was done (its own record, the last 7 days kept, engines/pledge/proofs.js; only your referee sees it, and only if you switch that on in Partner)
 const proofRow = (m, r) => { if (r.st !== 'active' || !r.dueToday || r.linked) return ''; const img = (r.p.proofs || {})[m.b.today];
   return `<div class="sgroup"><h4>Photo for today</h4>${img ? `<div class="pl-proof"><img src="${esc(img)}" alt="Today’s photo for ${esc(r.p.title)}">${btn('proofrm|' + r.id, 'Remove', 'btn--neutral', 'trash-2')}</div>` : `<label class="btn btn--secondary btn--s filebtn">${ic('camera', 'icon--s')}<span>Add a photo</span><input type="file" accept="image/*" data-chg="p.proof|${esc(r.id)}" hidden></label>`}</div>`; };
 const moodRow = (m, r) => (r.st === 'active' && r.dueToday ? `<div class="sgroup"><h4>How did it feel today?</h4><div class="chips" role="group" aria-label="How did it feel today">${MOODS.map(([v, w]) => `<button type="button" class="chip" data-act="p.mood|${esc(r.id)}~${v}" aria-pressed="${(r.p.moods || {})[m.b.today] === v}">${w}</button>`).join('')}</div></div>` : '');

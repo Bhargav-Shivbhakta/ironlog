@@ -9,7 +9,7 @@ import { speechCtor, shrinkImage } from './camera.js';
 import { toast } from '../../core/ui/toast.js';
 import { placeToast } from '../toast-place.js';
 import { useStyle } from './shop-style.js';
-import { readImport } from '../../engines/grocery/import-apps.js';
+import { readImport, LIMITS as IMPORT_LIMITS, TOO_BIG } from '../../engines/grocery/import-apps.js';
 import { packPaste } from '../../engines/diet/recipe-import.js';
 
 const tile = (act, icn, t, extra = '') => `<button type="button" class="cap-tile" data-act="${act}"${extra}>${ic(icn)}<span>${t}</span></button>`;
@@ -86,7 +86,8 @@ function actions(api) {
   const onSubmit = (e) => { const f = e.target.closest && e.target.closest('[data-form="g.capq"]'); if (!f) return; e.preventDefault(); const items = parseList(new FormData(f).get('q')); if (items.length) check(items); };
   const onChange = (e) => { const t = e.target; if (t && t.id === 'cap-file' && t.files && t.files[0]) readPhotoFile(api, t.files[0]); if (t && t.id === 'imp-file' && t.files && t.files[0]) readFile(t.files[0]); };
   const readFile = async (file) => { X().capErr = null; X().busy = true; api.redraw();
-    let r; try { r = await readImport({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) }); } catch { r = { kind: 'none', why: 'That file could not be read.' }; } X().busy = false;
+    // a file over the limit is never read into memory (review L3)
+    let r; try { r = file.size > IMPORT_LIMITS.fileBytes ? { kind: 'none', why: TOO_BIG } : await readImport({ name: file.name, bytes: new Uint8Array(await file.arrayBuffer()) }); } catch { r = { kind: 'none', why: 'That file could not be read.' }; } X().busy = false;
     if (r.kind === 'list') return check(parseList(r.lines.join('\n')));
     if (r.kind === 'recipes') { X().impRecipes = r.recipes; X().impPick = new Set(); return api.show('capimport'); }
     X().capErr = r.why; return api.redraw(); };

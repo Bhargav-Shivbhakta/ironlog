@@ -56,7 +56,7 @@ async function send(ctx, { uid, template, url, expiresAt, counts, day }) {
 // Ops alerts to the CEO (ops/alert.js). Each fact line is cut to 160 plain characters (letters, digits, spaces and . , : ; % $ ( ) / + = - _ #);
 // at most 12 lines. No link is sent: the runbook is named by its path in the repo.
 const OPS_TITLES = { 'ai.spend': 'AI spend', 'firestore.reads': 'Firestore reads are unusually high', 'firestore.writes': 'Firestore writes are unusually high',
-  backup: 'Daily backup', uptime: 'A check failed', errors: 'Error reports' };
+  backup: 'Daily backup', uptime: 'A check failed', errors: 'Error reports', 'waitlist.cap': 'The waitlist reached its daily cap' };
 const plain = (s) => String(s == null ? '' : s).replace(/[^A-Za-z0-9 .,:;%$()/+=_#-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 160);
 async function sendOps(ctx, { kind, facts = [], recovered = false }) {
   await base.requireOn(ctx, 'resend', 'mail', [...SECRETS, 'OPS_ALERT_EMAIL']);

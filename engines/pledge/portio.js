@@ -5,6 +5,7 @@
 import { calc, plen } from './core.js';
 import { srcText } from './sources.js';
 import { instant as iso } from '../time/civil.js';
+import { neutral } from '../../core/text/csv.js';   // formula starts neutralised in the CSV (review L2)
 
 export const FORMAT = 4;
 const ps = (x) => (Array.isArray(x) ? x : []);
@@ -34,8 +35,9 @@ export function migrate(state, people) {
 export function exportJson(pledges, now = Date.now()) {
   return JSON.stringify({ app: 'pledge', format: FORMAT, exportedAt: iso(now), pledges: pledges.filter((p) => !p.deleted).map(({ id, ...r }) => ({ id, ...stripStore(r) })) }, null, 1);
 }
-const stripStore = (r) => { const o = { ...r }; for (const k of ['owner', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'lastChangeId', 'deleted', 'v']) delete o[k]; return o; };
-const q = (v) => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+// proofs: the last 7 days of photos live in their own records (engines/pledge/proofs.js) and are not part of a backup
+const stripStore = (r) => { const o = { ...r }; for (const k of ['owner', 'createdBy', 'createdAt', 'updatedBy', 'updatedAt', 'lastChangeId', 'deleted', 'v', 'proofs']) delete o[k]; return o; };
+const q = (v) => { v = neutral(v); return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
 export function exportCsv(pledges, T, calcFn = calc) {
   const head = ['title', 'ticks itself from', 'start', 'days', 'kept', 'due', 'missed', 'streak', 'status', 'prize'], rows = pledges.filter((p) => !p.deleted).map((p) => { const c = calcFn(p, T); return [p.title, p.kind === 'linked' ? srcText(p.src) : 'I tick it', p.start, plen(p), c.done, c.totalDue, c.missed, c.streak, c.status, (p.prize && p.prize.name) || '']; });
   return [head].concat(rows).map((r) => r.map(q).join(',')).join('\n');

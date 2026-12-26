@@ -10,6 +10,7 @@ import { claimStep, confirmStep, rejectStep } from './share.js';
 import { createMore } from './engine-more.js';
 import { cleanSave } from './quit.js';
 import { cleanMood } from './mood.js';
+import { createProofs, isProofImg } from './proofs.js';
 
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const NEW = { why: '', kind: 'own', mode: 'days', days: [0, 1, 2, 3, 4, 5, 6], perWeek: 3, length: 28, misses: 0, log: {}, claimed: null, remind: { on: true, onlyIfNotDone: true, early: true } };
@@ -24,6 +25,8 @@ export function createPledge(deps) {
   const me = () => (deps.me ? deps.me() : store.me && store.me());
   const ref = (id) => ({ kind: 'pledges', id });
   const row = (id) => S.rows.get(id) || null;
+  const proofs = createProofs({ store, T: () => today() });   // photos in their own records (proofs.js; review M3, M4); `proofs` on a row is in memory only
+  const withProofs = (id) => { const p = S.rows.get(id); if (p) S.rows.set(id, { ...p, proofs: proofs.of(id) }); };
   // a pledge as the maths sees it: quit pledges are kept every day that has no slip (once the day is over, or late in the evening)
   function view(p) {
     if (!p) return null; if (!p.quit || p.claimed) return p;
@@ -33,7 +36,9 @@ export function createPledge(deps) {
   }
   const CALC = new WeakMap();   // a record is replaced (never changed in place) on every write, so its answer can wait for the next write
   const calcOf = (p) => { if (!p || typeof p !== 'object') return calc(view(p), T()); const key = T() + (p.quit ? (nowMin() >= S.nightFrom ? 'n' : 'd') : ''), hit = CALC.get(p); if (hit && hit.key === key) return hit.v; const v = calc(view(p), T()); CALC.set(p, { key, v }); return v; };
-  async function load() { const rs = await store.query('pledges', [], { source: 'server' }).catch(() => store.query('pledges', [])); S.rows = new Map(rs.filter((r) => !r.deleted).map((r) => [r.id, r])); S.loaded = true; await more.api.checkFailed().catch(() => {}); await more.api.syncShares().catch(() => {}); return list(); }
+  async function load() { const rs = await store.query('pledges', [], { source: 'server' }).catch(() => store.query('pledges', [])); S.rows = new Map(rs.filter((r) => !r.deleted).map((r) => [r.id, r])); S.loaded = true;
+    await proofs.load().catch(() => {}); for (const p of [...S.rows.values()]) { if (p.proofs) await proofs.migrate(p, (patch) => store.update(ref(p.id), patch)).catch(() => {}); withProofs(p.id); }
+    await more.api.checkFailed().catch(() => {}); await more.api.syncShares().catch(() => {}); return list(); }
   const list = () => [...S.rows.values()].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0) || (a.id < b.id ? -1 : 1));
   const set = (id, patch) => { const p = S.rows.get(id); if (!p) return null; const q = clone(p); for (const [k, v] of Object.entries(patch)) { if (v === undefined || (v && v.__fv === 'delete')) { const [a, b] = k.split('.'); if (b) delete (q[a] || {})[b]; else delete q[k]; } else if (k.includes('.')) { const [a, b] = k.split('.'); q[a] = q[a] || {}; q[a][b] = v; } else q[k] = v; } S.rows.set(id, q); return q; };
   // write: local copy first (the screen can draw at once), then the store; a refusal puts the old copy back
@@ -101,7 +106,13 @@ export function createPledge(deps) {
   // rating gap 7: one mood word a day (mood.js); the same value again clears it
   async function mood(id, date, v) { const p = row(id); if (!p) return { error: 'missing' }; const snap = back(id, ['moods']), n = cleanMood(v), was = (p.moods || {})[date]; const r = await write(id, { ['moods.' + date]: n && n !== was ? n : undefined }); return r.error ? r : { on: !!(n && n !== was), undo: () => write(id, snap) }; }
   // rating gap 6: a proof photo for a day (shrunk on the device to a small JPEG); null removes it; Undo puts it back
-  async function proof(id, date, img) { const p = row(id); if (!p) return { error: 'missing' }; if (img && !(/^data:image\/jpeg;base64,/.test(img) && img.length <= 60000)) return { error: 'too-big', message: 'That photo is too big. Try another.' }; const snap = back(id, ['proofs']); const r = await write(id, { ['proofs.' + date]: img || undefined }); if (r.error) return r; await more.api.publish(id); return { undo: async () => { await write(id, snap); await more.api.publish(id); } }; }
+  // each photo is its own record (proofs.js), the last 7 days kept; the pledge itself never holds one (review M4)
+  async function proof(id, date, img) {
+    const p = row(id); if (!p) return { error: 'missing' }; if (img && !isProofImg(img)) return { error: 'too-big', message: 'That photo is too big. Try another.' };
+    const was = proofs.of(id)[date] || null, wasKept = proofs.isKept(id, date), put = async (v, kept = false) => { await proofs.set(id, date, v, { kept }); withProofs(id); await more.api.publish(id); };
+    try { await put(img || null); } catch { withProofs(id); return { error: 'refused', message: 'Could not save that. Try again.' }; }
+    return { undo: async () => { await put(was, wasKept).catch(() => {}); } };   // a replaced photo comes back as it was (kept or not)
+  }
   async function claim(id) {
     const p = row(id); if (!p) return { error: 'missing' }; const c = calcOf(p); if (c.status !== 'earned') return { error: 'not-earned', message: 'Not kept yet.' };
     const s = claimStep(p, now()), snap = back(id, ['claimed', 'claim']), r = await write(id, { claimed: s.claimed || undefined, claim: s.claim || undefined }); if (r.error) return r;
@@ -118,7 +129,7 @@ export function createPledge(deps) {
     const r = await write(id, { start: T(), log: {}, notes: {}, vals: {}, at: {}, rest: {}, slips: {}, pauses: [], claimed: null, claim: null, failedAt: undefined }); if (r.error) return r; if (p.kind === 'linked') await more.syncLinked();
     return { calc: calcOf(row(id)), undo: () => write(id, snap) };
   }
-  const more = createMore({ deps, S, T, nowMin, now, ports, row, view, calcOf, write, set, back, emit, clone, load, list, loadFacts, needsOf, earliest, evaluate, tickBase: tick });
+  const more = createMore({ deps, S, T, nowMin, now, ports, row, view, calcOf, write, set, back, emit, clone, load, list, loadFacts, needsOf, earliest, evaluate, tickBase: tick, proofs });
   const api = { load, list, get: (id) => view(row(id)), raw: row, view, calc: calcOf, due: (p) => dueToday(view(p), T()), add, edit, remove, bin, recover, tick, note, mood, proof, claim, confirm, restart, today: T, ...more.api };
   return api;
 }

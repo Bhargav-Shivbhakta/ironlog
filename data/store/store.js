@@ -54,6 +54,8 @@ export function createStore({ backend, bus, ids = newId, telemetry = () => {} })
     // household records: the plug may say "view only" (firestore.rules householdMay is the server's word for it)
     if (loc.scope === 'household' && action === 'write' && plugs.household && !writable(kind, loc.path.slice(loc.path.lastIndexOf('/') + 1), change)) throw err('permission-denied', 'View only. Ask for full edit in Sharing.');
     if (loc.scope !== 'partner') return;
+    // `ref` kinds name their one reader in the record itself; the server's rule checks it (firestore.rules pledgeProofShares). Never written by anyone else.
+    if (loc.k.share === 'ref') { if (action === 'read') return; throw err('permission-denied', `${kind} is written by its owner only`); }
     if (loc.k.share !== 'S') throw err('permission-denied', `${kind} is never shared`);
     if (!plugs.permit || plugs.permit(action, kind, loc.owner, change) !== true) throw err('permission-denied', `no ${action} access to ${kind} of ${loc.owner}`);
   }

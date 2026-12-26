@@ -18,8 +18,12 @@
 //   and the privacy policy). The answer is the same whether or not it was on the list.
 // Both endpoints refuse a request without an Origin header of ours or that did not come through our Hosting rewrite (403; ORIGINS and
 //   viaHosting below), or not sent as Content-Type application/json (415), so another site's form or a plain cross-site post cannot fill
-//   or empty the list. All their writes together stop at a cap a day (config/flags.waitlistDayCap, default 2,000; 429), the backstop for
-//   a caller who fakes the forwarding headers on the function's own address. Both are limited per instance and per caller IP
+//   or empty the list. Joins and leaves each stop at their own cap a day (config/flags.waitlistDayCap, default 10,000 joins;
+//   config/flags.waitlistLeaveDayCap, default 2,000 leaves; 429), the backstop for a caller who fakes the forwarding headers on the
+//   function's own address. Separate caps, so a flood of joins never stops anyone leaving (security review M1). Reaching a cap raises the
+//   ops alert `waitlist.cap` (ops/alert.js: an ERROR log line and one email). These caps only limit the damage: real protection needs a
+//   challenge (reCAPTCHA / App Check on the page) or a mailed confirmation link (double opt-in), both waiting on the email provider the
+//   CEO has not chosen yet (docs/RELEASE.md K1b). Both are limited per instance and per caller IP
 //   (lib/limit.js ipHit, LIMITS.waitlistIp, as calendarPublic): the IP is the trusted X-Forwarded-For hop (lib/limit.js forwardedIp,
 //   index.js), only used to key a counter by sha256(ip | day), kept two days at most (ipLimits/, TTL), never stored itself. No App Check:
 //   the page loads no Firebase SDK (docs/DECISIONS.md 2026-12-25).
@@ -27,7 +31,7 @@
 const VARIANTS = new Set(['c1', 'c2', 'c3', 'mix', 'custom']);
 const EVENTS = new Set(['view', 'signup']);
 const EMAIL = /^[^\s@<>()[\]\\,;:"]{1,64}@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
-const LIMITS = { eventBytes: 200, waitBytes: 600, perInstanceMinute: 600, waitPerInstanceMinute: 60, waitDayCap: 2000, waitHops: 2, shards: 10 };
+const LIMITS = { eventBytes: 200, waitBytes: 600, perInstanceMinute: 600, waitPerInstanceMinute: 60, waitDayCap: 10000, leaveDayCap: 2000, alertEveryMs: 10 * 60000, waitHops: 2, shards: 10 };
 const { sha256: sha } = require('../lib/crypto');
 const limit = require('../lib/limit');
 // the addresses the landing page is served from: the project's own Firebase Hosting domains (production and staging are separate
@@ -48,12 +52,24 @@ function viaHosting(headers, origins, hops) {
   const n = header(headers, 'x-forwarded-for').split(',').map((s) => s.trim()).filter(Boolean).length;
   return !!host && hosts.has(host) && n >= hops;
 }
-// every waitlist write (join or leave) counts against one cap a day for the whole site: config/flags.waitlistDayCap, default 2,000
-async function dayCapHit(ctx, fn) {
-  const cap = Number(((await ctx.flags().catch(() => ({}))) || {}).waitlistDayCap) || LIMITS.waitDayCap;
-  const r = await limit.count(ctx, 'limits/_waitlistDay', 'waitlistDay', cap, 86400);
+// joins and leaves each count against their own cap a day for the whole site (review M1): a join flood fills only the join cap.
+// config/flags.waitlistDayCap (joins, default 10,000) and config/flags.waitlistLeaveDayCap (leaves, default 2,000); separate counter documents.
+const CAPS = {
+  join: { flag: 'waitlistDayCap', def: () => LIMITS.waitDayCap, path: 'limits/_waitlistDay', group: 'waitlistDay', fn: 'landingWaitlist' },
+  leave: { flag: 'waitlistLeaveDayCap', def: () => LIMITS.leaveDayCap, path: 'limits/_waitlistLeaveDay', group: 'waitlistLeaveDay', fn: 'landingWaitlistLeave' },
+};
+const alerted = { join: 0, leave: 0 };   // per instance: the owner's alert is raised at most once every LIMITS.alertEveryMs, so a flood does not add two writes per request
+async function dayCapHit(ctx, which) {
+  const c = CAPS[which], flags = (await ctx.flags().catch(() => ({}))) || {};
+  const set = Number(flags[c.flag]), cap = Number.isFinite(set) && set > 0 ? Math.floor(set) : c.def();
+  const r = await limit.count(ctx, c.path, c.group, cap, 86400);
   if (r.ok) return null;
-  ctx.log.warn('waitlist day cap', { fn, outcome: 'dayCap', count: cap });
+  ctx.log.warn('waitlist day cap', { fn: c.fn, outcome: 'dayCap', code: which, count: cap });
+  if (ctx.now() - alerted[which] >= LIMITS.alertEveryMs) {
+    alerted[which] = ctx.now();
+    try { await require('./alert').raise(ctx, 'waitlist.cap', [`Waitlist ${which} cap reached: ${cap} a day (config/flags.${c.flag}).`, `Every ${which} is refused (429) until the window ends.`, 'Runbook: docs/RELEASE.md K1b.']); }
+    catch (e) { ctx.log.warn('waitlist cap alert failed', { fn: c.fn, code: (e && e.code) || 'unknown' }); }
+  }
   return { status: 429, body: { code: 'rate.limited', retryAfterSec: Math.max(1, r.retryAfterSec || 3600) } };
 }
 function header(headers, k) { const key = Object.keys(headers || {}).find((x) => x.toLowerCase() === k); const v = key ? headers[key] : ''; return Array.isArray(v) ? v.join(',') : String(v || ''); }
@@ -114,7 +130,7 @@ async function handleWaitlist(ctx, { method, rawBody, ip = '', headers = {}, ori
   if (!email) return { status: 400, body: { code: 'input.email' } };
   const over = await limited(ctx, ip); if (over) return over;
   if (typeof r.b.website === 'string' && r.b.website.trim()) { ctx.log.info('waitlist', { fn: 'landingWaitlist', outcome: 'trap' }); return { status: 200, body: { status: 'ok' } }; }
-  const capped = await dayCapHit(ctx, 'landingWaitlist'); if (capped) return capped;
+  const capped = await dayCapHit(ctx, 'join'); if (capped) return capped;
   const now = ctx.now(), ref = ctx.db.doc(`waitlist/${sha(email.toLowerCase())}`);
   const again = await ctx.db.runTransaction(async (tx) => {
     const s = await tx.get(ref); const d = s.exists ? s.data() : null;
@@ -131,7 +147,7 @@ async function handleLeave(ctx, { method, rawBody, ip = '', headers = {}, origin
   const foreign = fromOurPage(headers, origins, hops); if (foreign) return foreign;
   const email = emailOf(r.b); if (!email) return { status: 400, body: { code: 'input.email' } };
   const over = await limited(ctx, ip); if (over) return over;
-  const capped = await dayCapHit(ctx, 'landingWaitlistLeave'); if (capped) return capped;
+  const capped = await dayCapHit(ctx, 'leave'); if (capped) return capped;
   const ref = ctx.db.doc(`waitlist/${sha(email.toLowerCase())}`), had = (await ref.get()).exists;
   if (had) await ref.delete();
   ctx.log.info('waitlist', { fn: 'landingWaitlistLeave', outcome: had ? 'removed' : 'none' });
@@ -148,4 +164,4 @@ function sumDays(docs) {
   return Object.values(by).sort((a, b) => (a.day < b.day ? -1 : 1));
 }
 
-module.exports = { handleEvent, handleWaitlist, handleLeave, originsOf, fromOurPage, viaHosting, sumDays, LIMITS, VARIANTS, EVENTS, _bursts: { eventBurst, waitBurst } };
+module.exports = { handleEvent, handleWaitlist, handleLeave, originsOf, fromOurPage, viaHosting, sumDays, LIMITS, VARIANTS, EVENTS, _bursts: { eventBurst, waitBurst }, _alerted: alerted };

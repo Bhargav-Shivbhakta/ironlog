@@ -7,11 +7,11 @@ const { assertSucceeds, assertFails } = require('@firebase/rules-unit-testing');
 const { useRules, as, stamp, partnerWrite, H, getEnv } = require('./helpers');
 useRules('demo-hub-kinds');
 
-const SPECIAL = ['shares', 'changes', 'inbox', 'healthInbox', 'pushSubscriptions'];  // own match blocks, tested in personal.test.js (healthInbox, pushSubscriptions: functions-only.test.js)
+const SPECIAL = ['shares', 'changes', 'inbox', 'healthInbox', 'pushSubscriptions', 'pledgeProofShares'];  // own match blocks, tested in personal.test.js (healthInbox, pushSubscriptions: functions-only.test.js)
 const PATCH = { pledgeShares: { reply: 'yes', replyBy: 'B' } };                           // a partner may only write their answer on a pledge that names them (rules)
-const NAMED = { pledgeShares: { active: true, supporter: { uid: 'B' } } };
+const NAMED = { pledgeShares: { active: true, supporter: { uid: 'B' } }, pledgeProofs: { pledge: 'p1', date: '2027-01-01', img: 'data:image/jpeg;base64,AAAA' } };   // pledgeProofs: a photo record must be one (review M4)
 // household kinds whose record belongs to one member: the id and fields that name the writer (focusPresence: {room}_{uid}, household.test.js goes deeper)
-const HOWN = { focusPresence: (u) => ({ id: 'R1_' + u, data: { room: 'R1', uid: u } }) };
+const HOWN = { focusPresence: (u) => ({ id: 'ROOM1_' + u, data: { room: 'ROOM1', uid: u, state: 'idle' } }) };
 const SEEDED = ['workouts', 'diary', 'trainingPlan', 'body', 'checkins', 'water'];   // helpers.js already gives A's share docs for these
 const setShare = (kind, level) => getEnv().withSecurityRulesDisabled(async ctx => {
   const t = new Date(), by = { createdBy: 'A', createdAt: t, updatedBy: 'A', updatedAt: t };

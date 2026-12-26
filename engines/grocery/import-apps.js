@@ -27,9 +27,23 @@ export function listLines(text) {
 }
 const SECTIONS = /^(produce|fruit|vegetables|fruits? (and|&) vegetables|dairy|dairy (and|&) eggs|meat|meat (and|&) seafood|seafood|fish|bakery|bread|frozen|frozen foods|pantry|canned( goods)?|dry goods|baking|snacks|beverages|drinks|household|personal care|health|beauty|baby|pets?|deli|cheese|spices|condiments|breakfast|cereal|international|other|misc(ellaneous)?|groceries|grocery list|shopping list)$/i;
 
+// Limits (security review L3): a shared .paprikarecipes file is untrusted. Files over 20 MB are refused before they are read; inflating stops
+// once 50 MB have come out in all (a zip bomb's sizes can lie, so the count is of real bytes, not of what the zip says); at most 2,000
+// recipes are read, and the entries after that are never inflated. A file past a limit is refused whole, with a plain reason.
+export const LIMITS = Object.freeze({ fileBytes: 20 * 1024 * 1024, unpackedBytes: 50 * 1024 * 1024, recipes: 2000 });
+const tooBig = () => Object.assign(new Error('too big'), { code: 'too-big' });
 // zip (stored or deflated entries) -> [{name, bytes}]; gzip -> bytes. Browser and Node both have DecompressionStream.
-const inflate = async (bytes, kind) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream(kind))).arrayBuffer());
-export async function unzip(buf) {
+// `budget` {left} is shared by every entry of one file: each inflated byte takes one, and none left throws too-big.
+async function inflate(bytes, kind, budget = { left: LIMITS.unpackedBytes }) {
+  const rd = new Blob([bytes]).stream().pipeThrough(new DecompressionStream(kind)).getReader(), parts = []; let n = 0;
+  for (;;) {
+    const { done, value } = await rd.read(); if (done) break;
+    n += value.length; budget.left -= value.length; if (budget.left < 0) { await rd.cancel().catch(() => {}); throw tooBig(); }
+    parts.push(value);
+  }
+  const out = new Uint8Array(n); let at = 0; for (const x of parts) { out.set(x, at); at += x.length; } return out;
+}
+export async function unzip(buf, { budget = { left: LIMITS.unpackedBytes }, max = LIMITS.recipes } = {}) {
   const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf), v = new DataView(b.buffer, b.byteOffset, b.byteLength), out = [];
   let e = -1; for (let i = b.length - 22; i >= Math.max(0, b.length - 66000); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
   if (e < 0) throw new Error('not a zip');
@@ -40,7 +54,9 @@ export async function unzip(buf) {
     const name = new TextDecoder().decode(b.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
     const start = at + 30 + v.getUint16(at + 26, true) + v.getUint16(at + 28, true), data = b.subarray(start, start + size);
     if (name.endsWith('/')) continue;
-    out.push({ name, bytes: method === 0 ? data : method === 8 ? await inflate(data, 'deflate-raw') : null });
+    if (out.length >= max) break;                                                   // the recipe limit: later entries are not inflated
+    if (method === 0) { budget.left -= data.length; if (budget.left < 0) throw tooBig(); }
+    out.push({ name, bytes: method === 0 ? data : method === 8 ? await inflate(data, 'deflate-raw', budget) : null });
   }
   return out.filter((x) => x.bytes);
 }
@@ -53,17 +69,23 @@ export function paprikaRecipe(j) {
 }
 // a .paprikarecipes (zip) or .paprikarecipe (gzip) file -> recipes
 export async function paprikaRecipes(buf) {
-  const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf), json = async (x) => JSON.parse(new TextDecoder().decode(isGzip(x) ? await inflate(x, 'gzip') : x));
-  const parts = isGzip(b) ? [{ name: 'one.paprikarecipe', bytes: b }] : await unzip(b), out = [];
-  for (const p of parts) { if (!/\.paprikarecipe$/i.test(p.name) && parts.length > 1) continue; try { const r = paprikaRecipe(await json(p.bytes)); if (r) out.push(r); } catch { /* one bad recipe never stops the rest */ } }
-  return out.slice(0, 2000);
+  const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf); if (b.length > LIMITS.fileBytes) throw tooBig();
+  const budget = { left: LIMITS.unpackedBytes }, json = async (x) => JSON.parse(new TextDecoder().decode(isGzip(x) ? await inflate(x, 'gzip', budget) : x));
+  const parts = isGzip(b) ? [{ name: 'one.paprikarecipe', bytes: b }] : await unzip(b, { budget }), out = [];
+  for (const p of parts) {
+    if (out.length >= LIMITS.recipes) break; if (!/\.paprikarecipe$/i.test(p.name) && parts.length > 1) continue;
+    try { const r = paprikaRecipe(await json(p.bytes)); if (r) out.push(r); } catch (e) { if (e && e.code === 'too-big') throw e; /* one bad recipe never stops the rest */ }
+  }
+  return out;
 }
+export const TOO_BIG = 'That file is too big to bring in (20 MB at most, 2,000 recipes). Export fewer recipes at a time.';
 // a file from another app -> {kind: 'list', lines} | {kind: 'recipes', recipes} | {kind: 'none', why}
 export async function readImport({ name = '', bytes = null, text = null }) {
   const n = String(name).toLowerCase();
+  if ((bytes && bytes.length > LIMITS.fileBytes) || (text != null && String(text).length > LIMITS.fileBytes)) return { kind: 'none', why: TOO_BIG };
   try {
     if (/\.paprikarecipes?$/.test(n) || (bytes && (isGzip(bytes) || (bytes[0] === 0x50 && bytes[1] === 0x4b)))) { const r = await paprikaRecipes(bytes); return r.length ? { kind: 'recipes', recipes: r } : { kind: 'none', why: 'No recipes found in that file.' }; }
     const t = text != null ? text : new TextDecoder().decode(bytes || new Uint8Array()), body = /\.html?$/.test(n) || /^\s*</.test(t) ? t.replace(/<li[^>]*>/gi, '\n• ').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ') : t;
     const lines = listLines(body); return lines.length ? { kind: 'list', lines } : { kind: 'none', why: 'No items found in that file.' };
-  } catch { return { kind: 'none', why: 'That file could not be read. Export it again, or paste the list.' }; }
+  } catch (e) { return { kind: 'none', why: e && e.code === 'too-big' ? TOO_BIG : 'That file could not be read. Export it again, or paste the list.' }; }
 }

@@ -109,13 +109,32 @@ test('waitlist: a call that skips our Hosting rewrite is refused (no or a foreig
   assert.equal(L.viaHosting({ 'x-forwarded-host': 'WRENNA.app', 'x-forwarded-for': 'a, b' }, new Set(['https://wrenna.app']), 2), true);
   assert.equal(L.viaHosting({ 'x-forwarded-host': 'wrenna.app', 'x-forwarded-for': 'a, b' }, new Set(['https://wrenna.app']), 3), false, 'hops is a minimum');
 });
-test('waitlist: one cap a day for the whole site (config/flags.waitlistDayCap, default 2,000), join and leave together', async () => {
-  reset(); const ctx = testCtx({ flags: { waitlistDayCap: 3 } });
-  for (let i = 0; i < 2; i++) assert.equal((await L.handleWaitlist(ctx, { ...post({ email: `p${i}@example.test` }), ip: `198.51.100.${i}` })).status, 200);
-  assert.equal((await L.handleLeave(ctx, { ...post({ email: 'p0@example.test' }), ip: '198.51.100.9' })).status, 200);
+test('waitlist: joins and leaves have separate caps a day (config/flags.waitlistDayCap default 10,000, waitlistLeaveDayCap default 2,000): a join flood never blocks leaving (review M1)', async () => {
+  reset(); L._alerted.join = 0; L._alerted.leave = 0; const ctx = testCtx({ flags: { waitlistDayCap: 3, waitlistLeaveDayCap: 2 } });
+  for (let i = 0; i < 3; i++) assert.equal((await L.handleWaitlist(ctx, { ...post({ email: `p${i}@example.test` }), ip: `198.51.100.${i}` })).status, 200);
   const over = await L.handleWaitlist(ctx, { ...post({ email: 'late@example.test' }), ip: '198.51.100.7' }); assert.equal(over.status, 429); assert.ok(over.body.retryAfterSec > 0);
   assert.equal(ctx._.db.read('waitlist/' + require('../lib/crypto').sha256('late@example.test')), undefined, 'nothing written over the cap');
-  assert.ok(ctx._.logs.some((l) => l[0] === 'W' && /day cap/.test(l[1])), 'the cap warns ops');
+  assert.ok(ctx._.logs.some((l) => l[0] === 'W' && /day cap/.test(l[1])), 'the cap warns in the logs');
+  // the join cap is full, and leaving still works: its own counter
+  assert.equal((await L.handleLeave(ctx, { ...post({ email: 'p0@example.test' }), ip: '198.51.100.9' })).status, 200, 'leave works while the join cap is full');
+  assert.equal(ctx._.db.read('waitlist/' + require('../lib/crypto').sha256('p0@example.test')), undefined, 'and the address is gone');
+  assert.equal((await L.handleLeave(ctx, { ...post({ email: 'p1@example.test' }), ip: '198.51.100.10' })).status, 200);
+  assert.equal((await L.handleLeave(ctx, { ...post({ email: 'p2@example.test' }), ip: '198.51.100.11' })).status, 429, 'the leave cap is its own');
   ctx._.clock.t += 86400e3; assert.equal((await L.handleWaitlist(ctx, { ...post({ email: 'late@example.test' }), ip: '198.51.100.7' })).status, 200, 'a day later it works again');
-  assert.equal(L.LIMITS.waitDayCap, 2000, 'the default');
+  assert.equal(L.LIMITS.waitDayCap, 10000, 'the join default'); assert.equal(L.LIMITS.leaveDayCap, 2000, 'the leave default');
+});
+test('waitlist: reaching a cap raises the owner alert (ops alert waitlist.cap), once per instance per 10 minutes, not on every refused request', async () => {
+  reset(); L._alerted.join = 0; L._alerted.leave = 0; const ctx = testCtx({ flags: { waitlistDayCap: 1, waitlistLeaveDayCap: 1 } });
+  assert.equal((await L.handleWaitlist(ctx, { ...post({ email: 'a@example.test' }), ip: '198.51.100.1' })).status, 200);
+  assert.equal(ctx._.db.read('ops/alerts/items/waitlist.cap'), undefined, 'no alert under the cap');
+  for (let i = 0; i < 5; i++) assert.equal((await L.handleWaitlist(ctx, { ...post({ email: `f${i}@example.test` }), ip: `198.51.100.${20 + i}` })).status, 429);
+  const al = ctx._.db.read('ops/alerts/items/waitlist.cap'); assert.equal(al.open, true); assert.equal(al.count, 1, 'one alert for the whole flood');
+  assert.ok(ctx._.logs.some((l) => l[0] === 'E' && /ops alert/.test(l[1])), 'the ERROR line Cloud Logging pages on');
+  assert.ok(!JSON.stringify(ctx._.logs).includes('example.test'), 'no address in any log or alert');
+  ctx._.clock.t += 10 * 60000; await L.handleWaitlist(ctx, { ...post({ email: 'g@example.test' }), ip: '198.51.100.40' });
+  assert.equal(ctx._.db.read('ops/alerts/items/waitlist.cap').count, 2, 'raised again after 10 minutes');
+  assert.equal((await L.handleLeave(ctx, { ...post({ email: 'a@example.test' }), ip: '198.51.100.2' })).status, 200);
+  assert.equal((await L.handleLeave(ctx, { ...post({ email: 'b@example.test' }), ip: '198.51.100.3' })).status, 429);
+  assert.equal(ctx._.db.read('ops/alerts/items/waitlist.cap').count, 3, 'the leave cap alerts too');
+  assert.ok(require('../adapters/resend').OPS_TITLES['waitlist.cap'], 'the alert email has a title');
 });
