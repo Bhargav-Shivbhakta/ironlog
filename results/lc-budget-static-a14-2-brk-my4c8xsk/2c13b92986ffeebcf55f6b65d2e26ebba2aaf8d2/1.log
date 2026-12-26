@@ -1,0 +1,12 @@
+$ node tools/test/launch/break.js budget A14 2; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js budget
+break.js: A14 #2 engines/budget/month.js: my share of a shared cost
+break.js: A14 broken for budget
+  not ok 10 - derived widget numbers and the read budget
+  not ok 28 - golden debts due soon, accounts maturing soon, shared balance, month sums
+  not ok 32 - golden Overview stats, charts, accounts, investments, debts: the same numbers and order the live screens draw
+FAIL budget: unit tests 136 pass, 3 fail, in 25 files
+PASS budget: no JS errors on the door at 390
+PASS budget: no JS errors on the door at 1440
+1 FAILED
+
+
