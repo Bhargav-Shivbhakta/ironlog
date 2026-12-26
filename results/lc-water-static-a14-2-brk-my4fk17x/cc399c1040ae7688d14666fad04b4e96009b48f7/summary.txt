@@ -1,0 +1,9 @@
+request: lc-water-static-a14-2-brk-my4fk17x by builder
+FAIL 38s #1 node tools/test/launch/break.js water A14 2; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js water
+    not ok 2 - weather client: request is rounded to a city, answer validated
+    not ok 3 - weather client errors: each one has a code and a plain message
+    not ok 4 - one retry on a timeout or an upstream error, none on a refusal
+    not ok 7 - health client: native phone bridge first, then the server adapter; errors are plain
+    not ok 8 - engine: weather goal is off by default; Ask lists it, accept raises today only, Do applies it, errors change nothing, undo reverts
+    not ok 9 - engine: health import is off by default, on adds one import drink, twice changes nothing, event emitted
+    FAIL water: unit tests 68 pass, 6 fail, in 14 files
