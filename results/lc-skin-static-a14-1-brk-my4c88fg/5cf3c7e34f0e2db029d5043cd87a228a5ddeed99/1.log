@@ -1,0 +1,11 @@
+$ node tools/test/launch/break.js skin A14 1; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js skin
+break.js: A14 #1 engines/skin/adapt.js: the longest session is the one that counts
+break.js: A14 broken for skin
+  not ok 7 - SKN-UV: a hard Training day proposes skipping strong actives; Ask first; Undo
+  not ok 57 - adapt: UV, dry air, hard day; thresholds; declined and accepted are not offered again; no data, no proposal
+FAIL skin: unit tests 100 pass, 2 fail, in 18 files
+PASS skin: no JS errors on the door at 390
+PASS skin: no JS errors on the door at 1440
+1 FAILED
+
+
