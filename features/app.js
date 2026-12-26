@@ -88,7 +88,9 @@ export function createApp({ root, door, router, registry, owned, store, time, id
   async function draw(again = false) {
     const route = router.current() || { name: door.landing }, name = route.name;
     const keep = document.activeElement?.dataset?.act, content = root.querySelector('.content'), scroll = content ? +content.dataset.last || 0 : 0;      // the place kept by the scroll listener below: reading scrollTop would force the whole layout inside this task
-    const base = { route: name, app: name === 'today' || ['apps', 'search', 'settings', 'insights', 'notfound'].includes(name) ? 'today' : name, title: router.current()?.title || 'Today', owned, name: nameOf(), big: false, panelOn: true, groups: groups(), folded: prefs.getJSON('navFold', []), me: meRow() };
+    // an app's first-run setup (#settings?p=setup:<app>) belongs to that app: the nav marks the app, in its colour, not Profile (launch check A4)
+    const setupOf = name === 'settings' ? (/^setup:([a-z]+)$/.exec((route.params || {}).p || '') || [])[1] || null : null;
+    const base = { route: name, setup: setupOf, app: setupOf || (name === 'today' || ['apps', 'search', 'settings', 'insights', 'notfound'].includes(name) ? 'today' : name), title: router.current()?.title || 'Today', owned, name: nameOf(), big: false, panelOn: true, groups: groups(), folded: prefs.getJSON('navFold', []), me: meRow() };
     let v = null, html, args;
     if (name === 'today') {
       const [t, tb] = await Promise.all([ensureToday(), import('./chrome-tools.js')]); v = await t.view();

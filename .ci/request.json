@@ -1,0 +1,10 @@
+{
+ "name": "lc-chores-a5-390-my4mvrsh",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/ui-check.js 'features/chores/dev.html?widgets=chores:L' --looks precision,almanac,daylight --widths 390 --larger",
+   "minutes": 45
+  }
+ ]
+}
