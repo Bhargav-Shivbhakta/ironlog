@@ -1,0 +1,7 @@
+request: hard-r2-my4jil3n by builder
+PASS 104s #1 all node tests
+PASS 2s #2 functions tests
+PASS 97s #3 firestore + storage rules (emulator)
+PASS 16s #4 cd functions && npm ci --ignore-scripts --no-audit --no-fund && cd .. && export GCLOUD_PROJECT=demo-hub && rm -rf /tmp/emu-bk && firebase emulators:exec --only firestore --project demo-hub --export-on-exit=/tmp/emu-bk "node tools/release/emulator/restore-and-delete.js --phase backup" && firebase emulators:exec --only auth,firestore,storage --project demo-hub --import=/tmp/emu-bk "node tools/release/emulator/restore-and-delete.js --phase restore"
+PASS 3s #5 node tools/test/admin-frame.js
+PASS 0s #6 cd functions && node scripts/make-indexes.js --check
