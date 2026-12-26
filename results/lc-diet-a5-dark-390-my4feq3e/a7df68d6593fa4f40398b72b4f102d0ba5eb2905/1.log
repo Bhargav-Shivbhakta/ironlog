@@ -1,0 +1,21 @@
+$ NODE_OPTIONS=--require=./tools/test/launch/dark.js node tools/test/ui-check.js 'features/diet/dev.html?widgets=diet:L' --looks precision,almanac,daylight --widths 390 --larger
+precision 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+  warn overlap: ellipsis Tofu is out · 491 kcal 127>122
+precision 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+  warn overlap: ellipsis Dinner · 7:30 PM 122>118
+  warn overlap: ellipsis Tofu is out · 491 kcal 135>118
+almanac 390 | overlap:WARN(1) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+  warn overlap: ellipsis Tofu is out · 491 kcal 127>120
+almanac 390 +Larger | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+  warn overlap: ellipsis Dinner · 7:30 PM 122>116
+  warn overlap: ellipsis Tofu is out · 491 kcal 135>116
+daylight 390 | overlap:WARN(2) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+  warn overlap: clipped Diet widget, large 358>358
+  warn overlap: ellipsis Tofu is out · 491 kcal 127>120
+daylight 390 +Larger | overlap:WARN(3) text13:PASS targets:PASS scroll:PASS tabbar:n/a contrast:PASS(28) toast:PASS js:PASS
+  warn overlap: clipped Diet widget, large 358>358
+  warn overlap: ellipsis Dinner · 7:30 PM 122>116
+  warn overlap: ellipsis Tofu is out · 491 kcal 135>116
+RESULT: PASS (6 warnings)
+
+
