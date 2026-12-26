@@ -1,0 +1,13 @@
+$ node tools/test/launch/break.js water A14 3; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js water
+break.js: A14 #3 engines/water/automations-read.js: a rule's own mode is used when it has one
+break.js: A14 broken for water
+  not ok 8 - engine: weather goal is off by default; Ask lists it, accept raises today only, Do applies it, errors change nothing, undo reverts
+  not ok 10 - defaults: follow Do, replan Do, goal Ask
+  not ok 12 - follow in Do mode applies at once with one Undo; in Ask mode it waits; Off does nothing
+  not ok 13 - replan: behind pace with a missed drink re-spreads what is left; says what it did; one Undo
+FAIL water: unit tests 70 pass, 4 fail, in 14 files
+PASS water: no JS errors on the door at 390
+PASS water: no JS errors on the door at 1440
+1 FAILED
+
+
