@@ -1,0 +1,22 @@
+$ THEME=light,dark WIDTHS=390,1440 STATES=default,pressed,disabled,selected node tools/test/buttons.js 'features/diet/dev.html?widgets=diet:L'
+buttons.js: 408 control-state measurements (336 labels, 168 icons) over features/diet/dev.html?widgets=diet:L · looks precision/almanac/daylight · light/dark · default/pressed/disabled/selected
+below target: 0 (0 distinct)
+auto-dark opt-out: ok (meta color-scheme only light, root color-scheme only)
+not shown (could not be brought into view uncovered): 36
+behind an open sheet (measured in the rest scene instead): 0
+scenes that could not run (browser closed 3 times): none
+JS errors: none
+features/diet/dev.html?widgets=diet:L 390 precision light  rest 0s 0
+features/diet/dev.html?widgets=diet:L 390 precision dark  rest 4s 34
+features/diet/dev.html?widgets=diet:L 390 almanac light  rest 5s 68
+features/diet/dev.html?widgets=diet:L 390 almanac dark  rest 3s 102
+features/diet/dev.html?widgets=diet:L 390 daylight light  rest 4s 136
+features/diet/dev.html?widgets=diet:L 390 daylight dark  rest 4s 170
+features/diet/dev.html?widgets=diet:L 1440 precision light  rest 4s 204
+features/diet/dev.html?widgets=diet:L 1440 precision dark  rest 4s 238
+features/diet/dev.html?widgets=diet:L 1440 almanac light  rest 4s 272
+features/diet/dev.html?widgets=diet:L 1440 almanac dark  rest 4s 306
+features/diet/dev.html?widgets=diet:L 1440 daylight light  rest 4s 340
+features/diet/dev.html?widgets=diet:L 1440 daylight dark  rest 4s 374
+
+
