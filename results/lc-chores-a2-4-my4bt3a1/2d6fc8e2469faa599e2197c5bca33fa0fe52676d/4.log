@@ -1,0 +1,8 @@
+$ V=1 node tools/test/training-taps.js tools/test/jobs/chores-time.json --page "features/chores/dev.html?widgets=chores:L" --widths 390
+PASS precision 390 | daily  2 taps | Speed clean: I have 15 min, then start the timer
+PASS precision 390 | daily  1 tap  | Stop the speed-clean timer
+PASS precision 390 | weekly 3 taps | Done, with how long it took (open the chore, 15 min, Mark done)
+PASS precision 390 | weekly 3 taps | Done, timed with Time it (open the chore, Time it, Mark done)
+chores-time.json: 4 job runs, 4 passed, 0 failed; 4 jobs (2 daily, max 2 taps; 2 weekly, max 3 taps)
+
+
