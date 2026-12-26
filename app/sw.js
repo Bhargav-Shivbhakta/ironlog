@@ -6,7 +6,7 @@
 //   push      an alert with the app closed (Calendar, Schedule, To-Do, Water, Clock …): shown as sent by the notify engine; a tap opens its page
 //   update    a new VERSION installs beside the old worker and WAITS; the page shows "Update ready" and posts {type:'SKIP_WAITING'}; activate removes old caches.
 // Bump VERSION in the same commit as any change to a cached file (cache names are versioned: hub-app-<VERSION>).
-const VERSION = 'a13';
+const VERSION = 'a14';
 const PRECACHE = null;       // tools/release/build.js writes the exact shell file list here (dist/app/sw.js); null = the dev tree: the list is found by reading the imports
 const ALIASES = {};          // tools/release/build.js: second names of precached files ({ 'assets/x.css': 'features/…/x-HASH.css' }), stored from the one download
 const SHELL_CACHE = 'hub-app-shell-' + VERSION, LAZY_CACHE = 'hub-app-lazy-' + VERSION, PREFIX = 'hub-app-';

@@ -110,6 +110,8 @@ accessibility, security, legal), checks, verifier, docs, release, owner confirms
 | T-506 | Payments: subscriptions (web checkout; App Store in-app purchase if we ship there), plan limits enforced on the server | Build lead (Opus) + Legal lead | To do |
 | T-507 | Legal for launch: privacy policy, terms, health-data and age rules, US and EU privacy, data export and deletion, original art only (LEG-001/002) | Legal lead (Opus) | To do |
 | T-509 | Per-app entitlements: Entitlements engine and rules per app (not per plan), bundle, Paddle products, the basic cross-app fallbacks (list each one), Today always free; update architecture page 11 and PRODUCT.md | Architecture lead + Build lead | Design written (docs/security/ENTITLEMENTS.md); build is B7 |
+| AC-9 | After launch: optional 2-step sign-in with a passkey or an authenticator app (TOTP; needs the Identity Platform upgrade), never SMS, with recovery codes; then bank linking can use it (docs/ACCOUNTS.md §15; CEO 2026-12-26). Mockup first (P-2) | Security lead + Build lead | To do (after launch) |
+| AC-10 | Accounts and sign-in pass (docs/ACCOUNTS.md): plain error words with no account enumeration, 10-character password, our own email-link page, resend cooldown, change email and password with re-authentication. Needs an independent verifier (P-5), the design critic for the Account rows and the link page (U-9), and the owner's console step 13 | Builder → Verifier | Verify |
 | T-508 | Multi-user clean-up: remove every hard-coded person, goal and plan from the code (supersedes T-014) | Build lead + Data lead | To do |
 
 ## Phase 4: Switch-over

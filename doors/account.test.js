@@ -38,8 +38,38 @@ test('Account rows: email row only while unverified; Sign out everywhere asks on
   assert.match(accountBlock({ identity: id }), /Send the link again/); assert.doesNotMatch(accountBlock({ identity: ident({ verified: true }) }), /Send the link again/);
   assert.match(accountBlock({ identity: id }), /data-act="acc.everywhere"/); assert.match(accountBlock({ identity: id, sure: true }), /Yes, sign out everywhere/);
   assert.deepEqual(await accountAct('acc.everywhere', { identity: id }), { sure: true }); assert.deepEqual(await accountAct('acc.everywhere.no', { identity: id }), { sure: false });
-  assert.deepEqual(await accountAct('acc.everywhere.yes', { identity: id, signOut: async () => order.push('local') }), { signedOut: true }); assert.deepEqual(order, ['everywhere', 'local']);
+  // through the door's sign-out (doors/session.js does the revoke, then this device); without one, the server revoke alone
+  assert.deepEqual(await accountAct('acc.everywhere.yes', { identity: id, signOut: async (o) => order.push(['door', o]) }), { signedOut: true }); assert.deepEqual(order, [['door', { everywhere: true }]]);
+  order = []; assert.deepEqual(await accountAct('acc.everywhere.yes', { identity: id, guard: async () => order.push('guard') }), { signedOut: true }); assert.deepEqual(order, ['guard', 'everywhere']);
   order = []; id.signOutEverywhere = async () => { throw Object.assign(new Error('x'), { code: 'functions/unavailable' }); };
-  await assert.rejects(accountAct('acc.everywhere.yes', { identity: id, signOut: async () => order.push('local') }), /still signed in/); assert.deepEqual(order, []);
+  await assert.rejects(accountAct('acc.everywhere.yes', { identity: id, signOut: async () => { throw Object.assign(new Error('x'), { code: 'functions/unavailable' }); } }), /No connection\. You are still signed in/); assert.deepEqual(order, []);
+  await assert.rejects(accountAct('acc.everywhere.yes', { identity: id, guard: async () => {} }), /No connection\. You are still signed in/);
   assert.equal((await accountAct('acc.verify.send', { identity: id })).said, TEXT.sent); assert.equal(await accountAct('other', { identity: id }), null);
+});
+
+test('Account rows (docs/ACCOUNTS.md): change email and change password ask for the current password, say plainly what happened, keep what was typed when refused; resend waits a minute', async () => {
+  const calls = []; const id = ident({ verified: true });
+  Object.assign(id, { email: () => 'sam@example.test',
+    changeEmail: async (to, pw) => { calls.push(['email', to, pw]); if (pw !== 'right-pass-ok') throw Object.assign(new Error('x'), { code: 'auth/wrong-password' }); },
+    changePassword: async (cur, next) => { calls.push(['pw', cur, next]); if (cur !== 'right-pass-ok') throw Object.assign(new Error('x'), { code: 'auth/invalid-credential' }); if (next.length < 10) throw Object.assign(new Error('x'), { code: 'auth/weak-password' }); } });
+  const closed = accountBlock({ identity: id });
+  assert.match(closed, /sam@example\.test/); assert.match(closed, /data-act="acc.email"/); assert.match(closed, /data-act="acc.pw"/); assert.doesNotMatch(closed, /type="password"/);
+  assert.deepEqual(await accountAct('acc.email', { identity: id }), { sure: false, open: 'email' });
+  const em = accountBlock({ identity: id, open: 'email', draft: 'new@x.test' });
+  assert.match(em, /autocomplete="email"[^>]*value="new@x\.test"/); assert.match(em, /autocomplete="current-password"/); assert.match(em, /autocomplete="username" value="sam@example\.test" hidden/);
+  const pwb = accountBlock({ identity: id, open: 'password' });
+  assert.match(pwb, /autocomplete="new-password" minlength="10"/); assert.match(pwb, /autocomplete="current-password"/);
+  const sheet = (vals) => ({ querySelector: (sel) => { const k = /data-acc="(\w+)"/.exec(sel)[1]; return k in vals ? { value: vals[k] } : null; } });
+  await assert.rejects(accountAct('acc.email.go', { identity: id, el: sheet({ newEmail: 'new@x.test' }) }), (e) => /Type the new email and your password/.test(e.message) && e.keep.draft === 'new@x.test');
+  await assert.rejects(accountAct('acc.email.go', { identity: id, el: sheet({ newEmail: 'new@x.test', password: 'nope' }) }), (e) => e.message === 'That password is not right.' && e.keep.open === 'email');
+  const ok = await accountAct('acc.email.go', { identity: id, el: sheet({ newEmail: ' new@x.test ', password: 'right-pass-ok' }) });
+  assert.equal(ok.open, null); assert.match(ok.said, /Link sent to new@x\.test\. .*changes only then/);
+  await assert.rejects(accountAct('acc.pw.go', { identity: id, el: sheet({ password: 'nope', newPassword: 'brand-new-pass' }) }), (e) => e.message === 'Your current password is not right.');
+  await assert.rejects(accountAct('acc.pw.go', { identity: id, el: sheet({ password: 'right-pass-ok', newPassword: 'short' }) }), (e) => /at least 10 characters/.test(e.message));
+  assert.match((await accountAct('acc.pw.go', { identity: id, el: sheet({ password: 'right-pass-ok', newPassword: 'brand-new-pass' }) })).said, /Password changed/);
+  assert.deepEqual(await accountAct('acc.close', { identity: id }), { sure: false, open: null });
+  // resend: the identity's one-minute wait shows as its own sentence, in the banner and in the rows
+  const u = ident(); u.sendVerification = async () => { throw Object.assign(new Error('x'), { code: 'auth/cooldown', waitSec: 40 }); };
+  await assert.rejects(accountAct('acc.verify.send', { identity: u }), (e) => e.message === TEXT.wait);
+  const f = fakeWin(); const b = verifyBanner({ win: f.win, identity: u }); b.show(); await f.click(b.el, 'send'); assert.ok(b.el.innerHTML.includes(TEXT.wait));
 });

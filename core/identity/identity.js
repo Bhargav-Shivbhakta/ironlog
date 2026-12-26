@@ -5,10 +5,12 @@ const PROFILE_FIELDS = ['displayName', 'color'];
 
 // The consents a new account gives. Sign-up, the age step and password reset are in account.js, loaded when one of them is first used.
 export const CONSENTS = ['terms', 'privacy', 'notMedical', 'healthData'];
+export const VERIFY_COOLDOWN_MS = 60_000;
 
-export function createIdentity({ auth, functions, store, bus, allowSignUp = false, pending = null, now = () => Date.now() }) {
+// writes {pending(), sent()}: the device's unsent changes (doors/backends.js); without it (dev, tests) nothing is ever unsent
+export function createIdentity({ auth, functions, store, bus, allowSignUp = false, pending = null, now = () => Date.now(), writes = null }) {
   let user = null, profile = null, household = null, members = [], hid = null;
-  let offProfile = null, offMembers = null, lastPartner;
+  let offProfile = null, offMembers = null, lastPartner, lastVerify = 0;
   const PROFILE_WAIT = 4000;
   let readyResolve; const ready = new Promise((r) => { readyResolve = r; });
 
@@ -78,8 +80,38 @@ export function createIdentity({ auth, functions, store, bus, allowSignUp = fals
     needsAge: () => !!profile && !profile.ageBand,
     async confirmAge(form) { return (await flows()).confirmAge(form); },
     emailVerified: () => (user ? user.emailVerified !== false : true),       // unknown (dev backends) counts as verified
-    async sendVerification() { if (!auth.sendVerification) throw Object.assign(new Error('unavailable'), { code: 'unavailable' }); return auth.sendVerification(); },
+    // "Send again" waits VERIFY_COOLDOWN_MS between sends (this tab), on top of Firebase's own limit; too soon throws auth/cooldown with the seconds left
+    async sendVerification() {
+      if (!auth.sendVerification) throw Object.assign(new Error('unavailable'), { code: 'unavailable' });
+      const left = lastVerify ? lastVerify + VERIFY_COOLDOWN_MS - now() : 0;
+      if (left > 0) throw Object.assign(new Error('auth/cooldown: sent a moment ago'), { code: 'auth/cooldown', waitSec: Math.ceil(left / 1000) });
+      const r = await auth.sendVerification(); lastVerify = now(); return r;
+    },
+    email: () => (user ? user.email || auth.current?.()?.email || '' : ''),
+    // both ask for the current password first (re-authentication). The new password must pass the same rule as sign-up.
+    async changePassword(current, next) {
+      if (!auth.changePassword) throw Object.assign(new Error('unavailable'), { code: 'unavailable' });
+      const why = (await import('./auth-errors.js')).passwordProblem(next); if (why) throw Object.assign(new Error('auth/weak-password: ' + why), { code: 'auth/weak-password' });
+      if (auth.checkPassword && !(await auth.checkPassword(next)).ok) throw Object.assign(new Error('auth/password-does-not-meet-requirements'), { code: 'auth/password-does-not-meet-requirements' });
+      return auth.changePassword(current, next);
+    },
+    // the address changes only when the link sent to the NEW address is opened; until then nothing changes (and the old address is told then)
+    async changeEmail(next, password) {
+      if (!auth.changeEmail) throw Object.assign(new Error('unavailable'), { code: 'unavailable' });
+      const to = String(next || '').trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) throw Object.assign(new Error('auth/invalid-email'), { code: 'auth/invalid-email' });
+      if (to.toLowerCase() === String(user?.email || '').toLowerCase()) throw Object.assign(new Error('auth/same-email'), { code: 'auth/same-email' });
+      await auth.changeEmail(to, password); return { sentTo: to };
+    },
     async checkVerified() { if (!auth.reloadUser) return true; const ok = await auth.reloadUser(); if (ok && user) user = { ...user, emailVerified: true }; return ok; },
+    // changes made on this device that the server does not have yet (offline): a sign-out clears the device copy, so they would be lost.
+    // True when this visit has writes in flight, when the queue (earlier visits' offline writes too) is not empty within `ms`, or when the check fails.
+    async unsentChanges(ms = 1500) {
+      if (!writes) return false; if (writes.pending() > 0) return true;
+      let timer; const late = new Promise((r) => { timer = setTimeout(() => r(true), ms); });
+      try { return await Promise.race([Promise.resolve().then(() => writes.sent()).then(() => false, () => true), late]); } finally { clearTimeout(timer); }   // a failed check counts as unsent (ask, never lose quietly)
+    },
+    waitUntilSent: () => (writes ? Promise.resolve(writes.sent()).catch(() => {}) : Promise.resolve()),
     async signOut({ everywhere = false } = {}) { return auth.signOut({ everywhere }); },
     signOutEverywhere() { return auth.signOut({ everywhere: true }); },
     setAiConsent: (on) => functions.call('setConsent', { ai: on === true }),

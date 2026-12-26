@@ -56,9 +56,9 @@ async function usage(ctx, uid, key, caps) {
   return { leftToday: Math.max(0, caps.day - day), leftMonth: Math.max(0, caps.month - mon) };
 }
 // Free lookups that cost us (food, maps, weather; ENTITLEMENTS §5.3): per account a minute window (LIMITS[group]) and a daily cap, and per
-// caller IP the same two. The IP is never stored: only sha256(ip | day) keys an ipLimits/{hash} counter, which a TTL policy removes after
+// caller IP the same two. The IP is never stored: only a keyed hash of ip | day (ipKey) keys an ipLimits/ counter, which a TTL policy removes after
 // its day ends (expireAt, ipExpire), so counters cannot be joined across days or to an account. No IP (tests, the emulator) = only the account limits.
-// expireAt of an ipLimits/{sha256(ip|day)} counter: fixed by the key's own UTC day (end of that day + 1 hour), never moved by a later write
+// expireAt of an ipLimits/{ipKey(ip, day)} counter: fixed by the key's own UTC day (end of that day + 1 hour), never moved by a later write
 // (K-10 H6). With Firestore's TTL delay (up to about a day after expireAt) a counter is gone within 3 days of its first write.
 const ipExpire = (ctx) => ctx.ts(Date.parse(dayKey(ctx.now()) + 'T00:00:00Z') + 86400e3 + 3600e3);
 const ipOf = (req) => { const r = req && req.rawRequest; const h = r && r.headers ? String(r.headers['x-forwarded-for'] || '').split(',')[0].trim() : ''; return String((r && r.ip) || h || '').slice(0, 64); };
@@ -71,20 +71,32 @@ async function count(ctx, path, group, lim, windowSec, extra) {
     tx.set(ref, { rate: { [group]: nw }, ...(extra || {}) }, { merge: true }); return { ok: true };
   });
 }
+// The ipLimits/ key: HMAC-SHA256 of 'ip:' + ip + '|' + day with the server secret LOG_SALT (as lib/log.js), so nobody can rebuild it by
+// hashing every address for the day (docs/ACCOUNTS.md §14). No LOG_SALT: a plain hash (tests, the emulator); in production that is never
+// silent: a WARNING at startup (below) says to set it (LAUNCH-READINESS OP-13).
+const saltNow = () => (process.env.LOG_SALT && process.env.LOG_SALT !== 'off' ? process.env.LOG_SALT : '');
+function ipKey(ip, day) { const C = require('./crypto'), salt = saltNow(); return (salt ? C.hmacHex(salt, `ip:${ip}|${day}`) : C.sha256(`${ip}|${day}`)).slice(0, 40); }
+const inProduction = () => !!process.env.K_SERVICE && process.env.FUNCTIONS_EMULATOR !== 'true';      // Cloud Run sets K_SERVICE; the emulator sets FUNCTIONS_EMULATOR
+function warnIfNoSalt(out = console.warn) {
+  if (!inProduction() || saltNow()) return false;
+  out(JSON.stringify({ severity: 'WARNING', event: 'config.logSaltMissing', message: 'LOG_SALT is not set: IP rate-limit keys and log user codes are unkeyed. Set LOG_SALT (32+ random characters) in production.' }));
+  return true;
+}
+warnIfNoSalt();
 async function lookup(ctx, req, uid, group) {
   const cap = ctx.plans.LOOKUP_CAPS[group];
   await hit(ctx, uid, group);
   const day = await count(ctx, `limits/${uid}`, `${group}Day`, cap.day, 86400); if (!day.ok) fail('quota.exceeded', { retryAfterSec: day.retryAfterSec });
   const ip = ipOf(req); if (!ip) return;
-  const { sha256 } = require('./crypto'); const path = `ipLimits/${sha256(`${ip}|${dayKey(ctx.now())}`).slice(0, 40)}`; const exp = { expireAt: ipExpire(ctx) };
+  const path = `ipLimits/${ipKey(ip, dayKey(ctx.now()))}`; const exp = { expireAt: ipExpire(ctx) };
   const m = await count(ctx, path, group, cap.ipMinute, 60, exp); if (!m.ok) fail('rate.limited', { retryAfterSec: m.retryAfterSec });
   const dd = await count(ctx, path, `${group}Day`, cap.ipDay, 86400, exp); if (!dd.ok) fail('quota.exceeded', { retryAfterSec: dd.retryAfterSec });
 }
-// A public page with no account (calendarPublic): per caller IP, keyed like lookup() by sha256(ip | day) in ipLimits/ (TTL 2 days), never
+// A public page with no account (calendarPublic): per caller IP, keyed like lookup() by ipKey(ip, day) in ipLimits/ (gone within 3 days), never
 // the IP itself. No IP (tests, the emulator) = no IP limit. Returns {ok, retryAfterSec}; does not throw (an HTTP page answers 429 itself).
 async function ipHit(ctx, ip, group) {
   if (!ip) return { ok: true }; const { limit: lim, windowSec } = ctx.plans.LIMITS[group];
-  const { sha256 } = require('./crypto'); const path = `ipLimits/${sha256(`${ip}|${dayKey(ctx.now())}`).slice(0, 40)}`;
+  const path = `ipLimits/${ipKey(ip, dayKey(ctx.now()))}`;
   return count(ctx, path, group, lim, windowSec, { expireAt: ipExpire(ctx) });
 }
 // The caller's IP from X-Forwarded-For, counted from the END: each proxy we trust appends the address that connected to it, so the
@@ -100,3 +112,4 @@ function forwardedIp(headers, hops = 1) {
   return list[Math.max(0, list.length - Math.max(1, hops | 0))].slice(0, 64);
 }
 module.exports = { forwardedIp, hit, reserve, release, addCost, usage, lookup, ipOf, ipHit, count, dayKey, monthKey };
+Object.assign(module.exports, { ipKey, ipExpire, warnIfNoSalt });

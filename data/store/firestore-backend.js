@@ -9,7 +9,7 @@ const isMap = (v) => v && typeof v === 'object' && !Array.isArray(v) && !isFv(v)
 
 export function createFirestoreBackend({ sdk, app, db, net, cacheBytes = CACHE_BYTES }) {
   const fs = db || sdk.initializeFirestore(app, { localCache: sdk.persistentLocalCache({ cacheSizeBytes: cacheBytes, tabManager: sdk.persistentMultipleTabManager() }) });
-  const stats = { reads: 0, writes: 0 }; let pendingN = 0;
+  const stats = { reads: 0, writes: 0 }; let pendingN = 0, cleared = null;
   const network = net || { online: () => (typeof navigator === 'undefined' ? true : navigator.onLine), subscribe: (cb) => { if (typeof addEventListener === 'undefined') return () => {}; const f = () => cb(navigator.onLine); addEventListener('online', f); addEventListener('offline', f); return () => { removeEventListener('online', f); removeEventListener('offline', f); }; } };
 
   const toSdk = (v) => {
@@ -71,7 +71,10 @@ export function createFirestoreBackend({ sdk, app, db, net, cacheBytes = CACHE_B
       acked.catch(() => {});          // the store handles the failure; this only prevents an unhandled-rejection warning
       return { accepted: Promise.resolve(), acked };   // the SDK applies the write to its cache synchronously
     },
-    async clearCache() { await sdk.terminate(fs); await sdk.clearIndexedDbPersistence(fs); },
+    // once per page: the store's sign-out and doors/session.js wait on the same promise (a second terminate would not wait for the first)
+    clearCache() { return cleared || (cleared = (async () => { await sdk.terminate(fs); await sdk.clearIndexedDbPersistence(fs); })()); },
+    // resolves when every write this device has queued (this visit's and earlier ones kept offline) is on the server (doors/unsent.js)
+    waitForSent: () => sdk.waitForPendingWrites(fs),
     _db: fs,
   };
 }

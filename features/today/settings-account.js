@@ -10,18 +10,19 @@ const why = (e) => new Error(WHY[String(e?.code || '').replace('functions/', '')
 
 function account(ctx) {
   const me = () => ctx.identity.me() || {};
-  let everywhere = false, mine = null;
+  let everywhere = false, mine = null, open = null, draft = '';        // open/draft: the change of email or password being typed (doors/account.js)
   const load = async () => { const hub = await ctx.hub(), c = await readColours(hub.store, ctx.identity); mine = c.mine; return hub; };
   // Settings v2 (SPEC §4 Account): the name saves on Done (no Save button); your colour's one home is Appearance › People colours; Sign out is on
   // Profile; Export and Delete account are in Privacy and data (features/settings). Signed-in devices and Sign out everywhere stay here.
   const colourRow = () => `<ul class="list" role="list"><li><button type="button" class="row sv-link" data-act="a.colours"><span class="row-text"><span class="row-title">Your colour</span><span class="row-sub sv-in">${ic('arrow-up-right', 'icon--s')}in Appearance</span></span><span class="sv-v">${esc((NAMED.find((x) => x[1] === mine) || [''])[0].replace(/^./, (c) => c.toUpperCase()))}</span>${ic('chevron-right', 'icon--s chev')}</button></li></ul>`;
   return formSheet('Account', async () => (await load(), '') + `<label class="set-field"><span>Your name</span><input class="input" data-name data-act="a.name" data-enter="a.name" maxlength="40" value="${esc(me().displayName || '')}" autocomplete="name" enterkeyhint="done"></label>` +
-    colourRow() + accountBlock({ identity: ctx.identity, sure: everywhere }),
+    colourRow() + accountBlock({ identity: ctx.identity, sure: everywhere, open, draft }),
   async (k, v, el, s) => {
     if (k.startsWith('acc.')) {
-      const r = await accountAct(k, { identity: ctx.identity, signOut: async () => { await s.close(true); await ctx.signOut(); } });
+      let r; try { r = await accountAct(k, { identity: ctx.identity, el: s.el, signOut: async (o) => { await s.close(true); await ctx.signOut(o); } }); }
+      catch (e) { if (e.keep) ({ open, draft = '' } = e.keep); throw e; }       // a refused change stays open, with the email typed so far
       if (r?.signedOut) return false;
-      everywhere = !!r?.sure; if (r?.said) say(r.said);
+      everywhere = !!r?.sure; if (r && 'open' in r) { open = r.open; draft = r.draft || ''; } if (r?.said) say(r.said);
     }
     else if (k === 'a.name') { const n = s.el.querySelector('[data-name]').value.trim(); if (!n) { say('Type a name first.', null, 'error'); return false; } const was = me().displayName; if (was === n) return false; await ctx.setProfile({ displayName: n }); say('Name saved', was ? async () => { await ctx.setProfile({ displayName: was }); s.draw(); } : null); }
     else if (k === 'a.colours') { await s.close(true); (await import('./settings-colours.js')).coloursSheet(ctx); return false; }

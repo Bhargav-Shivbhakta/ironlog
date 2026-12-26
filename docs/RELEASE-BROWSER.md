@@ -197,3 +197,22 @@ rollback: Firebase console → Firestore → Rules → history → the previous 
 
 If a live check fails with "waiting for GitHub Pages", open **Actions → pages build and deployment** and press **Re-run all jobs**, or
 **Settings → Pages** to see the last deploy; then run the workflow with steps `checks` only.
+
+## 13. Sign-in settings (Authentication; once, before sign-up opens)
+
+All in **console.firebase.google.com → iron-log-bfc55 → Build → Authentication**. What each one does: [ACCOUNTS.md](ACCOUNTS.md).
+
+1. **Email enumeration protection: on.** **Settings → User actions** → tick **Email enumeration protection (recommended)** → **Save**.
+   (Then Firebase answers the same for an unknown email and a wrong password, and only real accounts get a reset email.)
+2. **Authorised domains.** **Settings → Authorized domains → Add domain**: the live site's host (the host of `LIVE_URL`, e.g.
+   `<you>.github.io`) and the production domain when there is one. Remove any host you do not use. The email links' "Continue" works only
+   for these hosts (without it the emails still go, with no Continue link).
+3. **The action URL (our own page for the email links).** **Templates** → **Email address verification** → ✎ → **Customize action URL**
+   → `https://<the live host>/app/` (the app's own page, ending in `/app/`) → **Save**. It applies to all the templates. Then on the same
+   tab, for each template (verification, password reset, email address change): **Sender name** `Wrenna`, the **Subject** as you like it
+   → **Save**. Leave **Email address change** switched on: it tells the old address when the email changes, with an undo link.
+   Check: send yourself a reset from the sign-in screen; the link opens a Wrenna page "Choose a new password", not a Firebase page.
+4. **Password policy.** **Settings → Password policy** (if the console shows it; it may need the Identity Platform upgrade of AC-6) →
+   **Require enforcement**, **Minimum length 10** → leave the character rules off (the app's rule is length only) → **Save**.
+   The app already refuses fewer than 10 characters; this makes Firebase's own server refuse them too.
+5. Later, with the Wrenna domain (LG-21): **Templates → Customize domain** to send from it (Firebase shows the DNS records to add).

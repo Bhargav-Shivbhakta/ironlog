@@ -10,7 +10,7 @@ const srv = require('./srv'); const A = require('assert/strict');
     await submit('', ''); await submit('a@x.test', 'bad'); await submit('a@x.test', 'bad'); await submit('a@x.test', 'good'); await done; log.push(root.innerHTML === '' ? 'closed' : 'open');
     return { log, size: [...root.querySelectorAll('input,button')].length };
   });
-  A.deepEqual(out.log, ['Enter your email and password.', 'That email and password do not match.', 'No connection. Try again when you are online.', 'No connection. Try again when you are online.', 'closed'].map((x, i) => (i === 3 ? 'No connection. Try again when you are online.' : x)).slice(0, 3).concat(['No connection. Try again when you are online.', 'closed']).slice(0, 5), JSON.stringify(out.log));
+  A.deepEqual(out.log, ['Enter your email and password.', 'That email and password don’t match. Check them, or reset your password.', 'No connection. Try again when you are online.', 'No connection. Try again when you are online.', 'closed'].map((x, i) => (i === 3 ? 'No connection. Try again when you are online.' : x)).slice(0, 3).concat(['No connection. Try again when you are online.', 'closed']).slice(0, 5), JSON.stringify(out.log));
   console.log('PASS sign-in screen', JSON.stringify(out.log));
   // Forgot password: the email only; the same neutral answer for a known and an unknown address; a malformed one and no connection are told
   const rs = await p.evaluate(async () => {

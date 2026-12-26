@@ -2,6 +2,18 @@
 
 Newest first. Each entry gives the decision, why, and where it lives in the code.
 
+## 2026-12-26 CEO: no phone number; email-link confirmation for launch; optional passkey or authenticator 2-step after launch
+- Wrenna collects **no phone number** and sends **no SMS**. Confirming an email stays a **link** (Firebase's), not a typed code.
+- After launch: **optional** 2-step sign-in with a **passkey or an authenticator app** (BOARD AC-9). SMS is ruled out (cost per message, SIM-swap risk, more personal data).
+- Why and the options weighed: docs/ACCOUNTS.md §11 and §15.
+
+## 2026-12-26 Builder: accounts and sign-in pass (docs/ACCOUNTS.md)
+- **Passwords: 10 characters at least** (was 8), on sign-up, the reset page and Change password (`core/identity/auth-errors.js` MIN_PASSWORD), plus the console's password policy where set (`validatePassword`).
+- **One message table for every auth error** (`core/identity/auth-errors.js`): on sign-in a wrong password, an unknown email and a disabled account read the same, so no message reveals whether an email has an account.
+- **Our own page for the email links** (`doors/auth-action.js`, opened by `doors/door.js` when the address has `oobCode`), replacing Firebase's default page once the console's action URL points at the app (RELEASE-BROWSER step 13).
+- **Change email and change password** in Settings → Account (re-authentication first; the email changes only when the link to the new address is opened). **Resend confirmation** waits a minute between sends.
+- **Sign-out with unsent changes asks first** (`doors/unsent.js`): "Yes, wait" (and Escape) sends them, then signs out; only "Sign out and lose them" drops them. **Delete account offers the data first** (`features/settings/delete-offer.js`). **The sign-up IP counter moved to `ipLimits/`** (TTL 2 days); `limits/ip_*` never expired. The privacy draft now states all ten points ACCOUNTS.md §14 listed (lead's request, 2026-12-26).
+
 ## 2026-12-25 CEO: two plans, no trial, no refunds, Wren in actions, household shares, 70 % floor
 
 1. **Two plans, each with all 14 apps.** No free plan, no single-app plans. Personal (1 person) $9.99 a month or $79.99 a year; Household (up to 6 people) $14.99 a month or $119.99 a year. **Founding** offer for waitlist addresses: $59.99 a year Personal, $89.99 a year Household, locked while they stay subscribed. Code: `functions/config/plans.js` `PLANS`, `PRODUCTS` (six product keys, each granting bundles b, d and h, so the rules and the entitlement system are unchanged); `billing/entitlements.js` (only a Household product covers other members, up to 5 besides the payer); founding: `billing/checkout.js` `startCheckout` puts the founding price on a Paddle checkout only for a verified email that is on the waitlist, once per address; a founding price seen on a subscription not made that way is logged (`founding.unlisted`) for review. Owner grants keep working (Household caps, scale 1).

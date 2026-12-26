@@ -75,6 +75,8 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   };
   const uidNow = () => (identity.me() ? identity.me().uid : null);
   switched(uidNow());
+  // the links in the account emails (confirm, reset, change of email) open here once the console's action URL is the app (doors/auth-action.js, docs/ACCOUNTS.md)
+  if (bk.mode === 'firebase' && /[?&]oobCode=/.test(win.location.search)) { const done = await (await import('./auth-action.js')).actionScreen({ win, root: win.document.getElementById('app-root'), auth: bk.identityParts.auth, identity }); if (done.left) return; }
   if (bk.mode === 'firebase' && !identity.me()) { await (await import('./signin.js')).signInScreen({ root: win.document.getElementById('app-root'), identity }); for (let i = 0; i < 100 && !(identity.me() && (identity.hasProfile() || i >= 50)); i++) await new Promise((r) => setTimeout(r, 100)); switched(uidNow()); }
   await yieldToMain();               // let the page paint and take a tap between the setup steps (no long task)
   const store = createTodayStore(kv);
@@ -130,7 +132,7 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   const { loc, win: hw } = browserHash(win);
   const router = createRouter({ table: ROUTES, landing: door.landing, loc, win: hw, closeSheet: () => sheetCount() > 0 && (closeTopSheet(), true), onRoute: (r) => bus.emit('route.changed', { door: door.id, screen: r.name }) });
   // Sign out (doors/session.js)
-  const signOut = async () => (await import('./session.js')).signOut({ win, writer, identity, kv, ls, setOwner });
+  const signOut = async (o) => (await import('./session.js')).signOut({ win, writer, identity, kv, ls, setOwner, clearCache: bk.clearCache, force: !!(o && o.force === true), everywhere: !!(o && o.everywhere === true) });
   const app = createApp({ root: win.document.getElementById('app-root'), door, router, registry, owned, store, time, identity: view ? view.viewIdentity(identity) : identity, account: identity, people, hub: () => hubP, signOut, doorUrl: (a) => { const p = doorPath(a); return p ? new URL(p, appRoot).href : null; } });
   // an app's door opens the whole app (doors/app-entry.js): loaded when an app is opened, never for Today (the shell budget). It adds routes, so a first one is awaited.
   const entry = (n) => n === 'today' || import('./app-entry.js').then((m) => m.enterApp({ win, router, registry, owned, ROUTES })).catch(console.error);
@@ -151,7 +153,9 @@ export async function boot(doorId, { win = window, kv = idbKv(), owned = devOwne
   new win.MutationObserver(() => { if (!root.dataset.snapshot) writer.touch(); }).observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-state'] }); writer.touch();
   // the kept screen belongs to one account: signing out, or a different account signing in on this device, deletes it (checked above before the first paint too; doors/snap.js checks the owner before painting)
   switched(uidNow());
-  bus.on('session.changed', (env) => { const uid = env && env.data && env.data.uid; switched(uid || null); if (!uid) writer.stop(); });
+  bus.on('session.changed', (env) => { const uid = env && env.data && env.data.uid; switched(uid || null); if (!uid) writer.stop();
+    // the session ended elsewhere (another tab signed out, a change of email or password, Sign out everywhere): this tab shows sign-in, never a stale signed-in app
+    if (!uid && bk.mode === 'firebase' && !win.__hubSigningOut) import('./session.js').then((m) => m.endedElsewhere({ win, writer, kv, ls, setOwner, clearCache: bk.clearCache })).catch(() => win.location.reload()); });
   bus.on('share.levels', () => app.redrawWhenIdle());       // what I may change arrived or changed
   // coming back to the app is a new visit (CEO 2026-12-22): the store asks the server again on each first read (data/store/store.js), time rules catch up
   let away = false;

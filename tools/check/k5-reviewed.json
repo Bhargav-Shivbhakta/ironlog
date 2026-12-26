@@ -408,6 +408,12 @@
    "code": ".innerHTML = `<p class=\"pt-cap\">Drop on a time</p><ol class=\"thr pt-rows\">${freeRowsHTML(s",
    "sha": "78f52e89c4da0dc8",
    "why": "the 'Drop on a time' box: freeRowsHTML() puts every time through esc(timeText(...)) and the slot index is a number; no other data"
+  },
+  {
+   "file": "doors/auth-action.js",
+   "code": ".innerHTML = `<style>.signin [hidden]{display:none!important}</style><main class",
+   "sha": "ded1e93930fa58d1",
+   "why": "fixed action-page markup: brand constants, style strings, MIN_PASSWORD; every text through escHtml"
   }
  ]
 }

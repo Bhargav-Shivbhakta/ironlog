@@ -13,7 +13,8 @@ export function createSheets({ root, account, people, owned, style, refresh, tod
     hub: async () => { if (!hub) throw new Error('Still starting. Try again.'); return hub(); },
     open: (app) => (['today', 'apps', 'search', 'settings', 'insights'].includes(app) ? router.go(app) : act('open', app)),
     setProfile: async (f) => { await account.setProfile(f); await render(); },
-    signOut: async () => { if (signOut) return signOut(); await account.signOut(); win.location.reload(); },
+    // the options go through (Sign out everywhere: {everywhere: true}, doors/account.js); without the door's sign-out (dev), the plain one
+    signOut: async (o) => { if (signOut) return signOut(o); await (o && o.everywhere ? account.signOutEverywhere() : account.signOut()); win.location.reload(); },
   };
   const say = (t) => { toast(t); placeToast(); };
   return {

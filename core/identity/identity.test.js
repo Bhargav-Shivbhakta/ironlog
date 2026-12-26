@@ -203,3 +203,25 @@ test('an account with no users/{uid} document is still signed in: me() answers w
   assert.equal(a.id.hasProfile(), false);
   assert.deepEqual(a.id.me(), { uid: 'uid1', displayName: '', color: '', householdId: '' });
 });
+test('accounts (docs/ACCOUNTS.md): sign-up needs 10 characters; change password and email need the current password; resend waits a minute', async () => {
+  const w = world(); const p = w.person(); await p.id.ready;
+  await assert.rejects(p.id.signUp({ email: 'short@example.test', password: 'nine-char', ...ADULT }), (e) => e.code === 'auth/weak-password');
+  assert.equal(w.authService.users.has('short@example.test'), false, 'no account was made');
+  p.auth.checkPassword = async (pw) => ({ ok: !pw.includes('password') });
+  await assert.rejects(p.id.signUp({ email: 'pol@example.test', password: 'password-abcd', ...ADULT }), (e) => e.code === 'auth/password-does-not-meet-requirements');
+  delete p.auth.checkPassword;
+  await p.id.signUp({ email: 'ok@example.test', password: 'sample-pass-1', ...ADULT }); await settle(); assert.equal(p.id.email(), 'ok@example.test');
+  await assert.rejects(p.id.changePassword('wrong-pass-1', 'another-pass-two'), (e) => e.code === 'auth/invalid-credential');
+  await assert.rejects(p.id.changePassword('sample-pass-1', 'short'), (e) => e.code === 'auth/weak-password');
+  await p.id.changePassword('sample-pass-1', 'another-pass-two'); await p.id.signOut(); await settle();
+  await assert.rejects(p.id.signIn({ email: 'ok@example.test', password: 'sample-pass-1' })); await p.id.signIn({ email: 'ok@example.test', password: 'another-pass-two' }); await settle();
+  await assert.rejects(p.id.changeEmail('ok@example.test', 'another-pass-two'), (e) => e.code === 'auth/same-email');
+  await assert.rejects(p.id.changeEmail('not-an-email', 'another-pass-two'), (e) => e.code === 'auth/invalid-email');
+  await assert.rejects(p.id.changeEmail('new@example.test', 'wrong-pass-1'), (e) => e.code === 'auth/invalid-credential');
+  assert.deepEqual(await p.id.changeEmail('new@example.test', 'another-pass-two'), { sentTo: 'new@example.test' });
+  assert.equal(w.authService.users.get('ok@example.test').pendingEmail, 'new@example.test'); assert.equal(p.id.email(), 'ok@example.test', 'changes only when the link is opened');
+  let n = 0; p.auth.sendVerification = async () => { n++; };
+  await p.id.sendVerification(); await assert.rejects(p.id.sendVerification(), (e) => e.code === 'auth/cooldown' && e.waitSec === 60);
+  w.clock.t += 59_000; await assert.rejects(p.id.sendVerification(), (e) => e.code === 'auth/cooldown' && e.waitSec === 1);
+  w.clock.t += 1_000; await p.id.sendVerification(); assert.equal(n, 2);
+});

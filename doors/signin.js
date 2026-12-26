@@ -10,6 +10,7 @@
 import { BRAND, pair } from '../core/brand.js';
 import { escHtml } from '../core/text/escape.js';
 import { signupOpen as signupOpenNow, waitlistUrl } from './signup-open.js';
+import { authMessage, passwordProblem, MIN_PASSWORD } from '../core/identity/auth-errors.js';
 
 // app/legal/ from here: doors/ in the source tree and assets/ in the built site are both one folder below the root
 export const legalUrl = (name) => new URL(`../app/legal/${name}.html`, import.meta.url).href;
@@ -30,14 +31,14 @@ export function signInScreen({ root, identity, doc = root.ownerDocument, screen 
       `<p role="img" aria-label="${BRAND.name}" style="margin:20px 0 0;height:30px;line-height:0;width:178px">${pair(BRAND.word, 'alt="" width="178" height="30" style="width:178px;height:30px;max-width:none;margin:0 auto"')}</p><p style="margin:14px 0 0;font-size:var(--type-subhead-size);line-height:var(--type-subhead-line);text-align:center;color:var(--color-ink-2)">${BRAND.tagline}</p>` +
       `<h1 style="margin:6px 0 0;font-size:var(--type-body-size);font-weight:400;color:var(--color-ink-2)">Sign in</h1>` +
       `<form novalidate style="width:100%;margin-top:32px"><div style="background:var(--color-surface);border-radius:14px;overflow:hidden">` +
-      `<label style="${field}"><span style="width:88px;flex:none">Email</span><input name="email" type="email" autocomplete="username" required placeholder="name@example.com" style="${input}"></label>` +
-      `<label style="${field};box-shadow:inset 0 1px 0 var(--color-line)"><span style="width:88px;flex:none">Password</span><input name="password" type="password" autocomplete="current-password" required placeholder="Required" style="${input}"></label>` +
-      `<label data-create hidden style="${field};box-shadow:inset 0 1px 0 var(--color-line)"><span style="width:88px;flex:none">Born</span><input name="birthDate" type="date" autocomplete="bday" required aria-label="Date of birth" style="${input}"></label></div>` +
+      `<label style="${field}"><span style="width:88px;flex:none">Email</span><input name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" required aria-describedby="signin-err" placeholder="name@example.com" style="${input}"></label>` +
+      `<label style="${field};box-shadow:inset 0 1px 0 var(--color-line)"><span style="width:88px;flex:none">Password</span><input name="password" type="password" autocomplete="current-password" required aria-describedby="signin-err" placeholder="Required" style="${input}"></label>` +
+      `<label data-create hidden style="${field};box-shadow:inset 0 1px 0 var(--color-line)"><span style="width:88px;flex:none">Born</span><input name="birthDate" type="date" autocomplete="bday" required aria-label="Born, date of birth" style="${input}"></label></div>` +
       `<div data-create hidden style="margin-top:14px">` +
       `<label style="${box}"><input type="checkbox" name="terms" style="${tick}"><span>I agree to the ${a('terms', 'Terms of service')} and the ${a('privacy', 'Privacy policy')}.</span></label>` +
       `<label style="${box}"><input type="checkbox" name="notMedical" style="${tick}"><span>I understand ${BRAND.name} gives general wellness information, not ${a('health-disclaimer', 'medical advice')}.</span></label>` +
       `<label style="${box}"><input type="checkbox" name="healthData" style="${tick}"><span>I agree that ${BRAND.name} stores my health information (food, workouts, body measures, skin notes) to run the app. It is never sold or used for ads.</span></label></div>` +
-      `<p role="alert" data-err style="color:var(--color-danger,#b00020);min-height:1.4em;margin:12px 4px;font-size:var(--type-subhead-size)"></p><button type="submit" class="btn btn--primary" style="width:100%;min-height:52px;border-radius:14px;font-size:var(--type-body-size);font-weight:600">Sign in</button></form>` +
+      `<p role="alert" id="signin-err" data-err style="color:var(--color-danger,#b00020);min-height:1.4em;margin:12px 4px;font-size:var(--type-subhead-size)"></p><button type="submit" class="btn btn--primary" style="width:100%;min-height:52px;border-radius:14px;font-size:var(--type-body-size);font-weight:600">Sign in</button></form>` +
       `<button type="button" class="btn btn--plain" data-forgot style="font-size:var(--type-body-size);min-height:44px;margin-top:6px">Forgot password?</button>` +
       `<section data-soon hidden aria-labelledby="signin-soon" style="width:100%;margin-top:32px;text-align:center"><h2 id="signin-soon" style="margin:0;font-size:var(--type-title-2-size);line-height:var(--type-title-2-line);font-weight:600;outline:none">${BRAND.name} opens soon</h2>` +
       `<p style="margin:8px 0 0;font-size:var(--type-body-size);line-height:var(--type-body-line);color:var(--color-ink-2)">Join the waitlist and we’ll tell you the day it opens.</p>` +
@@ -64,7 +65,9 @@ export function signInScreen({ root, identity, doc = root.ownerDocument, screen 
       create = on; err.textContent = ''; forgot.hidden = create; onlyCreate.forEach((x) => { x.hidden = !create; });
       root.querySelector('h1').textContent = create ? 'Create your account' : 'Sign in';
       form.querySelector('[type=submit]').textContent = create ? 'Create account' : 'Sign in'; mode.textContent = create ? 'I already have an account' : 'Create an account';
-      form.querySelector('[name=password]').autocomplete = create ? 'new-password' : 'current-password';
+      // a new password: password managers offer a strong one that fits the rule (passwordrules: Safari; minlength: the others)
+      const pwIn = form.querySelector('[name=password]'); pwIn.autocomplete = create ? 'new-password' : 'current-password'; pwIn.placeholder = create ? `At least ${MIN_PASSWORD} characters` : 'Required';
+      if (create) { pwIn.minLength = MIN_PASSWORD; pwIn.setAttribute('passwordrules', `minlength: ${MIN_PASSWORD}; required: lower; required: digit;`); } else { pwIn.removeAttribute('minlength'); pwIn.removeAttribute('passwordrules'); }
       if (create && stopped()) say(TOO_YOUNG);
     };
     // sign-up closed: the "opens soon" block in place of the form; "I already have an account" goes back to Sign in
@@ -87,13 +90,13 @@ export function signInScreen({ root, identity, doc = root.ownerDocument, screen 
       if (reset) {
         if (!email) return say('Enter your email.');
         try { await identity.resetPassword(email); say('If an account uses this email, a link to reset the password is on its way. Check your inbox.', true); }
-        catch (x) { const code = String(x && x.code); say(/invalid-email/.test(code) ? 'That email address is not complete.' : /too-many/.test(code) ? 'Too many tries. Wait a few minutes, then try again.' : /network/.test(code) ? 'No connection. Try again when you are online.' : 'Password reset is not available right now. Try again later.'); }
+        catch (x) { say(authMessage(x, 'reset')); }        // core/identity/auth-errors.js: never says whether the address has an account
         return;
       }
       err.style.color = bad;
       if (create && stopped()) { err.textContent = TOO_YOUNG; return; }
       if (!email || !password) { err.textContent = 'Enter your email and password.'; return; }
-      if (create && password.length < 8) { err.textContent = 'Use at least 8 characters for the password.'; return; }
+      const weak = create && passwordProblem(password); if (weak) { err.textContent = weak; return; }
       const birthDate = String(f.get('birthDate') || ''), accept = { terms: f.get('terms') === 'on', privacy: f.get('terms') === 'on', notMedical: f.get('notMedical') === 'on', healthData: f.get('healthData') === 'on' };
       if (create && !birthDate) { err.textContent = 'Enter your date of birth.'; return; }
       if (create && !Object.values(accept).every(Boolean)) { err.textContent = 'Tick each box to create your account.'; return; }
@@ -101,16 +104,8 @@ export function signInScreen({ root, identity, doc = root.ownerDocument, screen 
       catch (x) {
         const code = String(x && x.code);
         if (/too-young/.test(code)) { try { ss?.setItem(AGE_STOP, '1'); } catch { /* storage closed */ } }
-        err.textContent = /network|unavailable/.test(code) ? 'No connection. Try again when you are online.'
-          : !create ? 'That email and password do not match.'
-            : /too-young/.test(code) ? TOO_YOUNG
-              : /birth-date/.test(code) ? 'That date of birth is not a real date.'
-                : /account\/consent/.test(code) ? 'Tick each box to create your account.'
-                  : /age-step/.test(code) ? 'The account could not be made yet. Check your date of birth and try again in a minute.'
-                  : /email-already-in-use/.test(code) ? 'That email already has an account. Sign in instead.'
-                    : /invalid-email/.test(code) ? 'That email address is not complete.'
-                      : /weak-password/.test(code) ? 'Use a longer password.'
-                        : /not-allowed|sign-up-closed/.test(code) ? 'New accounts are closed right now.' : 'The account could not be made. Try again.';
+        // plain words for every code (core/identity/auth-errors.js); on sign-in a wrong password, an unknown email and a switched-off account read the same
+        err.textContent = create && /too-young/.test(code) ? TOO_YOUNG : authMessage(x, create ? 'signup' : 'signin');
       }
     });
   });

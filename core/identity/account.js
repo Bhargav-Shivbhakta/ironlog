@@ -1,5 +1,6 @@
 // Account flows of the identity engine (identity.js loads this on first use): sign-up with its age gate, password reset, the age step.
 import { CONSENTS } from './identity.js';
+import { passwordProblem } from './auth-errors.js';
 
 // The sign-up age gate: the CEO's minimum age (DECISIONS 2026-12-17 "minimum age 18"); the server (functions/account/account.js) checks again.
 export const MIN_AGE = 18;
@@ -31,6 +32,9 @@ export function accountFlows({ auth, functions, allowSignUp, pending, now, call 
       if (age === null) throw Object.assign(new Error('account/birth-date: not a real date of birth'), { code: 'account/birth-date' });
       if (age < MIN_AGE) throw Object.assign(new Error('account/too-young: under the minimum age'), { code: 'account/too-young' });
       if (!CONSENTS.every((k) => accept && accept[k] === true)) throw Object.assign(new Error('account/consent: every box is needed'), { code: 'account/consent' });
+      // the password rule (at least MIN_PASSWORD characters), then the project's own policy where Firebase has one (RELEASE-BROWSER step 13)
+      const weak = passwordProblem(password); if (weak) throw Object.assign(new Error('auth/weak-password: ' + weak), { code: 'auth/weak-password' });
+      if (auth.checkPassword && !(await auth.checkPassword(password)).ok) throw Object.assign(new Error('auth/password-does-not-meet-requirements'), { code: 'auth/password-does-not-meet-requirements' });
       // the ticket lets the Identity Platform blocking function (functions/index.js beforeUserCreated) allow this address; without Identity
       // Platform the ticket is simply applied by the auth trigger. A ticket that cannot be had (offline, server not on yet) is not fatal here:
       // where the blocking function runs, Auth itself then refuses with a clear message

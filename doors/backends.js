@@ -48,9 +48,10 @@ export async function createBackends({ win, bus, config, importer }) {
   }
   const app = app0(sdk, config), auth = sdk.auth.getAuth(app), fns = sdk.functions.getFunctions(app, config.region || 'us-central1');
   const { createFirestoreBackend } = await import('../data/store/firestore-backend.js');       // only the Firebase build needs it
-  const dataStore = createStore({ backend: createFirestoreBackend({ sdk: sdk.firestore, app }), bus });
+  const fsBackend = createFirestoreBackend({ sdk: sdk.firestore, app }), dataStore = createStore({ backend: fsBackend, bus });
   const functions = createFirebaseFunctions({ sdk: sdk.functions, functions: fns });
-  const identityParts = { auth: createFirebaseAuth({ sdk: sdk.auth, auth, revokeEverywhere: () => functions.call('revokeSessions', {}) }), functions, store: dataStore };   // Sign out everywhere (functions/account/account.js)
+  const identityParts = { auth: createFirebaseAuth({ sdk: sdk.auth, auth, revokeEverywhere: () => functions.call('revokeSessions', {}), continueUrl: appUrl(win) }), functions, store: dataStore,
+    writes: { pending: () => dataStore.stats().pending, sent: () => fsBackend.waitForSent() } };   // unsent changes before a sign-out (doors/unsent.js)   // Sign out everywhere (functions/account/account.js)
   // once Identity exists: the Data store learns who is signed in and what the partner lets me do (R-9: view by default, edit per app, read from their share docs)
   const levelOf = createShareLevels({ watchShares: (uid, cb, onError) => dataStore.system.watchShares(uid, cb, onError), bus });
   const plug = (identity, { levelOf: levels = levelOf, circleLevelOf } = {}) => dataStore.plug({ session: () => identity.session(), permit: createPermit({ me: () => identity.me() && identity.me().uid, partnerOf: () => (identity.partner() || {}).uid || null, levelOf: levels, circleLevelOf }), historyEntry: (e) => ({ ...e }),
@@ -60,8 +61,11 @@ export async function createBackends({ win, bus, config, importer }) {
       return createHouseholdPermit({ me: () => me, household: identity.household, levelOf: levels })(householdShareKey(kind, id)) || ((levels.assigneeTick?.(by) ?? true) && assigneeMay({ me, kind, ...change })); } });
   // the Skin community is public data, outside the personal store: its own small port, made when Skin is first opened
   const community = async () => (await import('../data/store/firestore-backend.js')).createCommunityPort({ sdk: sdk.firestore, db: sdk.firestore.getFirestore(app), auth });
-  return { community, server: [config.firebase.projectId, auth, check && sdk.appCheck, check], mode, identityParts, dataStore, call: serverCall((n, p) => functions.call(n, p)), plug, levelOf, devSeed: false };
+  return { community, server: [config.firebase.projectId, auth, check && sdk.appCheck, check], mode, identityParts, dataStore, clearCache: () => fsBackend.clearCache(), call: serverCall((n, p) => functions.call(n, p)), plug, levelOf, devSeed: false };
 }
+// where the account emails' "Continue" leads: the app's own page on this site (doors/ in the source tree and assets/ in the built site are one
+// folder below the root, as doors/signin.js legalUrl); only http(s) pages, never a file or the test harness's about:blank
+const appUrl = (win) => { try { const u = new URL('../app/', import.meta.url); return /^https?:$/.test(u.protocol) && u.origin === win.location.origin ? u.href : null; } catch { return null; } };
 let cached = new WeakMap();
 // config.appName (app/config.js): the new app's sign-in is kept apart from the old Hub's on the same site (its own saved session), so a
 // person can be signed in to the old Hub with the shared old login and to the new app with their own account at the same time.

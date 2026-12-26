@@ -95,6 +95,9 @@ const RUN = {
 };
 async function run(ctx, [, pageId, rowId]) {
   const r = findRow(pageId, rowId); if (!r) return;
+  // Delete account: "Download your data first?" before the final question (features/settings/delete-offer.js); not when stopping a deletion
+  if (r.run === 'deleteAccount' && !last.s.deletePending) { const [{ offerExport }, { confirmDialog }] = await Promise.all([import('./delete-offer.js'), import('../../core/ui/dialog.js')]);
+    if (!(await offerExport({ ask: confirmDialog, exportData: () => RUN.exportData(ctx) }))) return; }
   const ask = typeof r.confirm === 'function' ? r.confirm(last.s) : r.confirm;
   if (ask) { const { confirmDialog } = await import('../../core/ui/dialog.js'); if (!(await confirmDialog({ title: labelOf(r, last.s) + '?', body: ask, confirm: labelOf(r, last.s).replace(/ to recommended$/, ''), danger: r.kind === 'danger' }))) return; }
   if (r.open) return r.open(last.s);

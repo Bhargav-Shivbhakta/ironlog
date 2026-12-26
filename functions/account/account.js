@@ -20,7 +20,7 @@ const household = require('../sharing/household');
 const LEGAL_VERSION = '2026-12-22-draft';          // app/legal/*.html carry the same date; change both together
 const MIN_AGE = 18; const FLOOR_AGE = 13;           // config/flags.minAge may raise it, or lower it to 13 at the lowest (CEO decision only)
 const CONSENTS = ['terms', 'privacy', 'notMedical', 'healthData'];
-const SIGNUP_RATE = { limit: 10, windowSec: 3600 }; const CONSENT_RATE = { limit: 30, windowSec: 3600 }; const LOG_MAX = 50;
+const SIGNUP_RATE = { limit: 10, windowSec: 3600 }; const SIGNUP_IP = { limit: 20, windowSec: 3600 }; const CONSENT_RATE = { limit: 30, windowSec: 3600 }; const LOG_MAX = 50;
 
 // whole years between a civil date and today's UTC date; null for anything that is not a real past date
 function ageOn(birthDate, nowMs) {
@@ -80,7 +80,7 @@ async function revokeSessions(ctx, req) {
 // --- The age step the raw SDK cannot skip (Identity Platform blocking function, index.js beforeUserCreated) -------------------------------
 // 1 signupTicket {email, birthDate, accept}: BEFORE the account exists (no sign-in; App Check). Same age and consent checks as completeSignup;
 //   under the minimum age it refuses and stores nothing. Else signupTickets/{sha256(email)} = {ageBand, birthYear, version, expires}, 30 minutes,
-//   one use. The answer never says whether the address already has an account. Rate limited per caller IP (hashed, as lib/limit.js lookup).
+//   one use. The answer never says whether the address already has an account. Rate limited per caller IP (a keyed hash by day in ipLimits/, gone within 3 days).
 // 2 beforeCreate (the blocking function): an email account is made only while sign-up is open (account/gate.js) and a live ticket for
 //   that address exists. Accounts made with the Admin SDK (owner setup, console) do not run blocking functions.
 // 3 applyTicket (the auth trigger onUserCreated, after the profile): writes the band, birth year and consents, deletes the ticket.
@@ -90,7 +90,13 @@ async function signupTicket(ctx, req) {
   if (!(req.app && req.app.appId)) fail('appcheck.required');
   const d = req.data || {}; const email = typeof d.email === 'string' ? d.email.trim() : ''; const acc = d.accept && typeof d.accept === 'object' ? d.accept : {};
   if (!EMAIL.test(email) || !CONSENTS.every((k) => acc[k] === true)) fail('input.invalid');
-  const ip = limit.ipOf(req); if (ip) { const key = `ip_${require('../lib/crypto').sha256(`${ip}|${limit.dayKey(ctx.now())}`).slice(0, 40)}`; await limit.hit(ctx, key, 'signupTicket', { limit: 20, windowSec: 3600 }); }
+  // per caller IP: a counter in ipLimits/ under a keyed hash of ip | day, which the TTL policy on expireAt removes within 3 days (lib/limit.js
+  // ipExpire; the same store, key and expiry as lookup and ipHit). It was limits/ip_<hash>, which never expired (docs/ACCOUNTS.md §14).
+  const ip = limit.ipOf(req); if (ip) {
+    const path = `ipLimits/${limit.ipKey(ip, limit.dayKey(ctx.now()))}`;          // keyed hash (lib/limit.js ipKey, HMAC with LOG_SALT); never the IP
+    const r = await limit.count(ctx, path, 'signupTicket', SIGNUP_IP.limit, SIGNUP_IP.windowSec, { expireAt: limit.ipExpire(ctx) });
+    if (!r.ok) fail('rate.limited', { retryAfterSec: r.retryAfterSec });
+  }
   await gate.requireOpen(ctx);
   const nowMs = ctx.now(); const age = ageOn(d.birthDate, nowMs); if (age === null) fail('input.invalid');
   if (age < await minAge(ctx)) { ctx.log.info('signup.refused', { fn: 'signupTicket', outcome: 'tooYoung' }); fail('account.tooYoung'); }

@@ -17,13 +17,13 @@ export function createFakeAuthService({ onUserCreated = () => {} } = {}) {
     client() {
       const c = { _uid: null,
         _cbs: new Set(),
-        _set(uid) { c._uid = uid; for (const cb of [...c._cbs]) cb(uid ? { uid, claims: { ...byUid.get(uid).claims } } : null); },
-        current: () => (c._uid ? { uid: c._uid, claims: { ...byUid.get(c._uid).claims } } : null),
+        _set(uid) { c._uid = uid; for (const cb of [...c._cbs]) cb(uid ? { uid, email: byUid.get(uid).email, claims: { ...byUid.get(uid).claims } } : null); },
+        current: () => (c._uid ? { uid: c._uid, email: byUid.get(c._uid).email, claims: { ...byUid.get(c._uid).claims } } : null),
         onChange(cb) { c._cbs.add(cb); queueMicrotask(() => cb(c.current())); return () => c._cbs.delete(cb); },
         async signUp(email, password) {
           if (users.has(email)) throw fail('auth/email-already-in-use', email);
-          if (String(password).length < 8) throw fail('auth/weak-password', 'at least 8 characters');
-          const uid = `uid${++n}`; const u = { uid, password, claims: {} }; users.set(email, u); byUid.set(uid, u);
+          if (String(password).length < 10) throw fail('auth/weak-password', 'at least 10 characters');
+          const uid = `uid${++n}`; const u = { uid, email, password, claims: {} }; users.set(email, u); byUid.set(uid, u);
           await onUserCreated(uid, email); c._set(uid); return { uid };
         },
         async signIn(email, password) {
@@ -31,6 +31,10 @@ export function createFakeAuthService({ onUserCreated = () => {} } = {}) {
           c._set(u.uid); return { uid: u.uid };
         },
         async resetPassword(email) { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email))) throw fail('auth/invalid-email', email); if (users.has(email)) svc.resets.push(email); else throw fail('auth/user-not-found', email); },
+        // the signed-in person's own steps: password again first; a new email waits in `pendingEmail` until its link is "opened"
+        async reauth(password) { const u = c._uid && byUid.get(c._uid); if (!u) throw fail('auth/no-user', 'auth/no-user'); if (u.password !== password) throw fail('auth/invalid-credential', 'auth/invalid-credential'); },
+        async changePassword(current, next) { await c.reauth(current); byUid.get(c._uid).password = next; },
+        async changeEmail(next, password) { await c.reauth(password); byUid.get(c._uid).pendingEmail = next; },
         async signOut({ everywhere = false } = {}) { const uid = c._uid; if (everywhere && uid) svc.revokeAll(uid); else c._set(null); },
         async refresh() { c._set(c._uid); },
       };
