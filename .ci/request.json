@@ -1,0 +1,10 @@
+{
+ "name": "lc-grocery-a2-6-my4mumxm",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "V=1 node tools/test/training-taps.js tools/test/jobs/grocery-wide.json --page \"features/grocery/dev.html?widgets=grocery:W\" --widths 1440",
+   "minutes": 12
+  }
+ ]
+}

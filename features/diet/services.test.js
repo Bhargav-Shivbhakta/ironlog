@@ -13,8 +13,8 @@ test('switches are off until the server says the key exists, and cannot be turne
   const { s } = make(caps({ ai: false, food: false })); assert.ok((await s.settings()).every((x) => (['offbarcode', 'fooddb'].includes(x.key) ? x.on : !x.on) && (x.needs === 'none' ? x.available : !x.available)), 'the free databases need no key and start on; the rest start off');
   const r = await s.setFlag('photo', true); assert.equal(r.ok, false); assert.equal(r.reason, 'no_key');
   assert.equal((await s.photo({ imageBase64: 'abc' })).code, 'not_configured', 'off means nothing is sent');
-  const { s: s2, calls } = make(caps({ ai: true, food: true })); await on(s2, 'photo', 'barcode'); assert.equal((await s2.settings()).filter((x) => x.on).length, 4, 'photo, barcode, the Open Food Facts barcode lookup and the free databases'); assert.equal(calls.every(([p]) => p === PATHS.capabilities), true);
-  assert.equal(FEATURES.length, 8); assert.match(FEATURES.find((f) => f.key === 'offbarcode').line, /Only the barcode number is sent to Open Food Facts/);
+  const { s: s2, calls } = make(caps({ ai: true, food: true })); await on(s2, 'photo', 'barcode'); assert.equal((await s2.settings()).filter((x) => x.on).length, 5, 'photo, barcode, the Open Food Facts barcode lookup, the free databases and Ask Wren (on by default where the server has AI, 2026-12-26)'); assert.equal(calls.every(([p]) => p === PATHS.capabilities), true);
+  assert.equal(FEATURES.length, 9); assert.match(FEATURES.find((f) => f.key === 'offbarcode').line, /Only the barcode number is sent to Open Food Facts/);
 });
 test('Open Food Facts alone (no FatSecret key) is enough for barcode and search', async () => {
   const { s } = make(caps({ ai: false, food: false, off: true })); assert.equal((await s.setFlag('barcode', true)).ok, true);
