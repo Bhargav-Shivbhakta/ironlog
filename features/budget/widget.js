@@ -24,11 +24,14 @@ export function installBudget({ model: m, registry, look = () => document.docume
   let handle = null, name = null, ready = null; const D = { tx: null, err: '', imp: null, review: [], settings: {}, toggles: [] };
   if (typeof document !== 'undefined' && !document.querySelector('link[data-budget-css]')) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./budget.css', import.meta.url).href; l.dataset.budgetCss = ''; document.head.append(l); }
   let started = false;
-  // BUD-251: the first open gives the default categories (engines/budget/seed.js), once, with Undo; never while looking at someone else's Budget
-  let seeded = null;
-  const seedOnce = async () => { try { if (localStorage.getItem('hub.viewAs')) return; } catch { /* no storage: go on */ }
-    try { if ((await eng.settings()).catsSeeded || !eng.mk) return; seeded = await (await import('../../engines/budget/seed.js')).seedDefaults(eng); } catch { seeded = null; } };
-  const ensure = () => (ready = ready || eng.loadCurrency().then(seedOnce).then(() => m.load()).then(() => { if (seeded) { const r = seeded; seeded = null; say(r.msg, r.undo, 'ok'); } }).then(async () => { D.set = await eng.settings(); }).then(() => { if (!started) { started = true; setTimeout(() => startAutos().catch(() => {}), 4000); } }));
+  // BUD-251: the first open gives the default categories (engines/budget/seed.js), once, with Undo; never while looking at someone else's Budget.
+  // Off the open path (launch A10: Today's laptop open stays under 50 ms a task): it starts with the other late work (4 s), and the Add spending form
+  // waits for it, so a first tap never finds an empty Category list.
+  let seedP = null;
+  const seedOnce = () => (seedP = seedP || (async () => { try { if (localStorage.getItem('hub.viewAs')) return; } catch { /* no storage: go on */ }
+    let r = null; try { if ((D.set || (await eng.settings())).catsSeeded || !eng.mk) return; r = await (await import('../../engines/budget/seed.js')).seedDefaults(eng); } catch { r = null; }
+    if (r) { await refresh(); say(r.msg, r.undo, 'ok'); } })());
+  const ensure = () => (ready = ready || eng.loadCurrency().then(() => m.load()).then(async () => { D.set = await eng.settings(); }).then(() => { if (!started) { started = true; setTimeout(() => seedOnce(), 4000); setTimeout(() => startAutos().catch(() => {}), 4000); } }));
   // the whole history is read only when a screen needs it (History, Reviews, the app sections); the widget runs on this and last month
   async function loadData() { D.book = await eng.book(); D.set = await eng.settings(); }
   const reload = async () => { await m.load(); if (D.book) await loadData(); else D.set = await eng.settings(); };
@@ -99,6 +102,7 @@ export function installBudget({ model: m, registry, look = () => document.docume
   async function show(n) {
     if (LOCK.isLocked()) { const r = await LOCK.unlock(); if (!r.ok) { toast({ message: r.error, kind: 'error' }); placeToast(); return; } }
     if (APPSHEETS.includes(n)) await ensureApp();
+    if (n === 'form') await seedOnce();
     await prep(n); const c = SHEETS[n](m, D); name = n;
     if (handle && handle.el.isConnected) {
       setHead(handle.el.querySelector('h3'), c); handle.body.innerHTML = c.b; let f = handle.el.querySelector('.sheet-foot');
