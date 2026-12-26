@@ -1,0 +1,4 @@
+request: lc-skin-static-a14-2-brk-my4fk5o2 by builder
+FAIL 17s #1 node tools/test/launch/break.js skin A14 2; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js skin
+    not ok 57 - adapt: UV, dry air, hard day; thresholds; declined and accepted are not offered again; no data, no proposal
+    FAIL skin: unit tests 101 pass, 1 fail, in 18 files
