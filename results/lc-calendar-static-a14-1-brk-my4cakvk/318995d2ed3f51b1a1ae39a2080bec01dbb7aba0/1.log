@@ -1,0 +1,11 @@
+$ node tools/test/launch/break.js calendar A14 1; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js calendar
+break.js: A14 #1 engines/calendar/parse.js: "every Friday" starts on the next Friday
+break.js: A14 broken for calendar
+  not ok 40 - "next Fri" and "every Friday" from a Saturday: Friday 1 January
+  not ok 41 - a repeat starts on the next such weekday, never today
+FAIL calendar: unit tests 85 pass, 2 fail, in 17 files
+PASS calendar: no JS errors on the door at 390
+PASS calendar: no JS errors on the door at 1440
+1 FAILED
+
+
