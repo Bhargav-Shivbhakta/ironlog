@@ -1,0 +1,4 @@
+request: lc-chores-static-a14-3-brk-my4c9aej by builder
+FAIL 24s #1 node tools/test/launch/break.js chores A14 3; b=$?; if [ $b = 3 ]; then echo 'BREAK NOT APPLIED: this run is unbroken'; elif [ $b != 0 ]; then exit $b; fi; node tools/test/launch/a14-unit.js chores
+    not ok 4 - a list may fill its budget exactly, and money keeps its cents
+    FAIL chores: unit tests 121 pass, 1 fail, in 17 files
