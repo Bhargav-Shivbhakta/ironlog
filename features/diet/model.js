@@ -43,9 +43,11 @@ export function createModel({ engine, today, kv, grocery, ports = {}, services =
     const fresh = (s.unlinked || []).filter((id) => !told.has(id)); if (!fresh.length) return '';
     for (const id of fresh) told.add(id); if (kv) kv.set('diet.unlinkedTold', [...told]);
     const names = fresh.map((id) => (food(id) || {}).name).filter(Boolean);
-    return ' · Not linked to Grocery, so stock stays the same: ' + names.slice(0, 2).join(', ') + (names.length > 2 ? ' and ' + (names.length - 2) + ' more' : '') + '. Link them under Ingredients.';
+    // one plain sentence (verifier 2026-12-26): "Banana logged. Link it to Grocery under Ingredients to track stock."; a food other than the one named is named
+    const it = (msg) => (names.length === 1 && msg.toLowerCase().includes(names[0].toLowerCase()) ? 'it' : names.length === 1 ? names[0] : names.length === 2 ? names.join(' and ') : names.slice(0, 2).join(', ') + ' and ' + (names.length - 2) + ' more');
+    return (msg) => msg.replace(/[.\s]*$/, '') + '. Link ' + it(msg) + ' to Grocery under Ingredients to track stock.';
   };
-  const out = (msg, res, extra) => ({ msg: msg ? msg + unlinkedNote(res) : msg, action: undoer(res), res, ...extra });
+  const out = (msg, res, extra) => { const n = msg ? unlinkedNote(res) : ''; return { msg: n ? n(msg) : msg, action: undoer(res), res, ...extra }; };
   const guard = async (fs, run, then) => { const c = checkFoods(fs); if (c.level !== 'none' && !(m.pending && m.pending.force)) { m.pending = { run: then || run }; return { sheet: 'check', arg: c }; } return run(); };
   const row = (key) => m.v.rows.find((r) => r.key === key || r.id === key);
 
