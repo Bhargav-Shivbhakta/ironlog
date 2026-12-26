@@ -1,0 +1,22 @@
+{
+ "name": "lc-clock-a3-my4mv2il",
+ "by": "builder",
+ "commands": [
+  {
+   "run": "node tools/test/shot.js 'app/clock/index.html' 390 \"$CI_SHOTS/clock-door-390.png\" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log",
+   "minutes": 10
+  },
+  {
+   "run": "node tools/test/shot.js 'app/clock/index.html' 1024 \"$CI_SHOTS/clock-door-1024.png\" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log",
+   "minutes": 10
+  },
+  {
+   "run": "node tools/test/shot.js 'app/clock/index.html' 1440 \"$CI_SHOTS/clock-door-1440.png\" | tee /tmp/shot.log; grep -q 'errors: none' /tmp/shot.log",
+   "minutes": 10
+  },
+  {
+   "run": "node tools/test/launch/only.js clock -- node tools/test/doors-open.js",
+   "minutes": 10
+  }
+ ]
+}
